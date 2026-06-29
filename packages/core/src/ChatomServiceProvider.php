@@ -12,6 +12,7 @@ use Chatom\Console\Commands\RelayCommand;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Drivers\PushDriver;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Exceptions\ActionNotAllowedException;
@@ -33,6 +34,7 @@ use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
 use Chatom\Repositories\Channels\EloquentChannelRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
+use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Reactions\EloquentReactionRepository;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\ChannelTypeRegistry;
@@ -88,6 +90,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MessageRepository::class, EloquentMessageRepository::class);
         $this->app->bind(ChannelRepository::class, EloquentChannelRepository::class);
         $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
+        $this->app->bind(PinRepository::class, EloquentPinRepository::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

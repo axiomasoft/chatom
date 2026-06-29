@@ -11,6 +11,7 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Channels\ChannelService;
 use Chatom\Services\Members\ReadReceiptService;
 use Chatom\Services\Messages\MessageService;
+use Chatom\Services\Pins\PinService;
 use Chatom\Services\Presence\PresenceService;
 use Chatom\Services\Presence\TypingService;
 use Chatom\Services\Reactions\ReactionService;
@@ -28,6 +29,7 @@ final readonly class Chatom
         private ChannelService $channels,
         private MessageService $messages,
         private ReactionService $reactions,
+        private PinService $pins,
         private ReadReceiptService $readReceipts,
         private TypingService $typing,
         private PresenceService $presence,
@@ -47,6 +49,11 @@ final readonly class Chatom
     public function reactions(): ReactionService
     {
         return $this->reactions;
+    }
+
+    public function pins(): PinService
+    {
+        return $this->pins;
     }
 
     public function readReceipts(): ReadReceiptService

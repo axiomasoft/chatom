@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Http\Controllers\ChannelController;
 use Chatom\Http\Controllers\MessageController;
+use Chatom\Http\Controllers\PinController;
 use Chatom\Http\Controllers\PresenceController;
 use Chatom\Http\Controllers\ReactionController;
 use Chatom\Http\Controllers\ReadReceiptController;
@@ -51,6 +52,11 @@ Route::prefix(Config::routePrefix())
         // Reactions
         Route::post('messages/{message}/reactions', [ReactionController::class, 'store'])->name('reactions.store');
         Route::delete('messages/{message}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy');
+
+        // Pins
+        Route::post('messages/{message}/pin', [PinController::class, 'store'])->name('pins.store');
+        Route::delete('messages/{message}/pin', [PinController::class, 'destroy'])->name('pins.destroy');
+        Route::get('channels/{channel}/pins', [PinController::class, 'index'])->name('channels.pins');
 
         // Read receipts (cursor model)
         Route::post('channels/{channel}/read', [ReadReceiptController::class, 'store'])->name('reads.store');
