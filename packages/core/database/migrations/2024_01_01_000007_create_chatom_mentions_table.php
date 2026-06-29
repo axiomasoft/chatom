@@ -2,38 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\ChatomSchema;
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * Default-panel mentions table. Column source is PanelTablesBuilder (shared with
+ * generated per-panel schema).
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->table(), function (Blueprint $table): void {
-            ChatomSchema::key(table: $table);
-            ChatomSchema::reference(table: $table, column: 'message_id');
-            ChatomSchema::actor(table: $table, column: 'user_id');
-
-            $table->timestamp('created_at')->nullable();
-
-            $table->unique(['message_id', 'user_id']);
-
-            $table->foreign('message_id')
-                ->references('id')
-                ->on(config('chatom.table_names.messages'))
-                ->cascadeOnDelete();
-        });
+        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'mentions');
     }
 
     public function down(): void
     {
-        Schema::dropIfExists($this->table());
+        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'mentions');
     }
 
-    private function table(): string
+    private function panel(): Panel
     {
-        return config('chatom.table_names.mentions');
+        return (new Panel)->id('default');
     }
 };

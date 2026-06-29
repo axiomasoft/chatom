@@ -2,40 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\ChatomSchema;
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * Default-panel attachments table. Column source is PanelTablesBuilder (shared
+ * with generated per-panel schema).
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->table(), function (Blueprint $table): void {
-            ChatomSchema::key(table: $table);
-            ChatomSchema::reference(table: $table, column: 'message_id');
-
-            $table->string('type');
-            $table->string('url');
-            $table->unsignedInteger('size_bytes');
-            $table->string('name')->nullable();
-            $table->json('meta')->nullable();
-            $table->timestamps();
-
-            $table->foreign('message_id')
-                ->references('id')
-                ->on(config('chatom.table_names.messages'))
-                ->cascadeOnDelete();
-        });
+        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'attachments');
     }
 
     public function down(): void
     {
-        Schema::dropIfExists($this->table());
+        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'attachments');
     }
 
-    private function table(): string
+    private function panel(): Panel
     {
-        return config('chatom.table_names.attachments');
+        return (new Panel)->id('default');
     }
 };

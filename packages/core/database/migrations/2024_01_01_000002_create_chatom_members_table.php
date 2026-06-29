@@ -2,47 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\ChatomSchema;
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * Default-panel members table. Column source is PanelTablesBuilder (shared with
+ * generated per-panel schema). The default panel keeps participants enabled.
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->table(), function (Blueprint $table): void {
-            ChatomSchema::key(table: $table);
-            ChatomSchema::reference(table: $table, column: 'channel_id');
-            ChatomSchema::actor(table: $table, column: 'user_id');
-
-            $table->string('channel_role');
-            $table->timestamp('joined_at');
-            $table->timestamp('left_at')->nullable();
-            $table->timestamp('muted_until')->nullable();
-            ChatomSchema::reference(table: $table, column: 'last_read_message_id', nullable: true);
-            $table->timestamp('last_read_at')->nullable();
-            $table->unsignedInteger('unread_count')->default(0);
-            $table->boolean('notifications')->default(true);
-            $table->timestamps();
-
-            $table->unique(['channel_id', 'user_id']);
-            $table->index(['user_id', 'left_at']);
-
-            $table->foreign('channel_id')
-                ->references('id')
-                ->on(config('chatom.table_names.channels'))
-                ->cascadeOnDelete();
-        });
+        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'members');
     }
 
     public function down(): void
     {
-        Schema::dropIfExists($this->table());
+        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'members');
     }
 
-    private function table(): string
+    private function panel(): Panel
     {
-        return config('chatom.table_names.members');
+        return (new Panel)->id('default');
     }
 };

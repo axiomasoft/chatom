@@ -2,44 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\ChatomSchema;
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * Default-panel pins table. Column source is PanelTablesBuilder (shared with
+ * generated per-panel schema).
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->table(), function (Blueprint $table): void {
-            ChatomSchema::key(table: $table);
-            ChatomSchema::reference(table: $table, column: 'channel_id');
-            ChatomSchema::reference(table: $table, column: 'message_id');
-            ChatomSchema::actor(table: $table, column: 'pinned_by');
-
-            $table->timestamp('pinned_at');
-
-            $table->unique(['channel_id', 'message_id']);
-
-            $table->foreign('channel_id')
-                ->references('id')
-                ->on(config('chatom.table_names.channels'))
-                ->cascadeOnDelete();
-
-            $table->foreign('message_id')
-                ->references('id')
-                ->on(config('chatom.table_names.messages'))
-                ->cascadeOnDelete();
-        });
+        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'pins');
     }
 
     public function down(): void
     {
-        Schema::dropIfExists($this->table());
+        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'pins');
     }
 
-    private function table(): string
+    private function panel(): Panel
     {
-        return config('chatom.table_names.pins');
+        return (new Panel)->id('default');
     }
 };

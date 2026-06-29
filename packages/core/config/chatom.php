@@ -125,6 +125,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Generated per-panel migrations
+    |--------------------------------------------------------------------------
+    | Output directory for PanelMigrationGenerator. Null resolves to the app's
+    | database/migrations at generation time.
+    */
+    'migrations' => [
+        'path' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | extra_data jsonb escape hatch (global default; per-panel toggleable)
     |--------------------------------------------------------------------------
     */

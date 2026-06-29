@@ -145,6 +145,24 @@ final class Panel
     }
 
     /**
+     * The explicit table prefix for this panel, or null when none was set (the
+     * panel then relies on an explicit table map or the global defaults).
+     */
+    public function tablePrefixValue(): ?string
+    {
+        return $this->tablePrefix;
+    }
+
+    /**
+     * Whether this panel writes to its own per-panel tables rather than the
+     * shared default-panel schema: it carries a prefix or an explicit table map.
+     */
+    public function hasOwnTables(): bool
+    {
+        return $this->tablePrefix !== null || $this->tableMap !== [];
+    }
+
+    /**
      * Resolve a physical table name for a base entity key: explicit map wins,
      * then a panel prefix ("{prefix}_{base}"), else the global default table.
      */

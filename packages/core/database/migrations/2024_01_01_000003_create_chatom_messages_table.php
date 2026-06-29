@@ -2,54 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\ChatomSchema;
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * Default-panel messages table. Column source is PanelTablesBuilder (shared with
+ * generated per-panel schema).
+ */
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create($this->table(), function (Blueprint $table): void {
-            ChatomSchema::key(table: $table);
-            ChatomSchema::panel(table: $table);
-            ChatomSchema::reference(table: $table, column: 'channel_id');
-            ChatomSchema::actor(table: $table, column: 'sender_id');
-
-            $table->string('type');
-            $table->text('body')->nullable();
-            $table->string('status');
-            $table->boolean('silent')->default(false);
-            ChatomSchema::reference(table: $table, column: 'reply_to_id', nullable: true);
-            ChatomSchema::reference(table: $table, column: 'parent_id', nullable: true);
-            ChatomSchema::reference(table: $table, column: 'thread_root_id', nullable: true);
-            $table->unsignedInteger('reply_count')->default(0);
-            ChatomSchema::reference(table: $table, column: 'quoted_message_id', nullable: true);
-            $table->string('client_message_id')->nullable();
-            $table->json('reaction_summary')->nullable();
-            ChatomSchema::extraData(table: $table);
-            $table->timestamp('edited_at')->nullable();
-            $table->softDeletes();
-            $table->timestamps();
-
-            $table->index(['channel_id', 'created_at']);
-            $table->unique(['channel_id', 'client_message_id']);
-
-            $table->foreign('channel_id')
-                ->references('id')
-                ->on(config('chatom.table_names.channels'))
-                ->cascadeOnDelete();
-        });
+        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'messages');
     }
 
     public function down(): void
     {
-        Schema::dropIfExists($this->table());
+        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'messages');
     }
 
-    private function table(): string
+    private function panel(): Panel
     {
-        return config('chatom.table_names.messages');
+        return (new Panel)->id('default');
     }
 };
