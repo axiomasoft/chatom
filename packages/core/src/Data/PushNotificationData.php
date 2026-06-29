@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Data;
+
+/**
+ * Payload handed to a PushDriver for delivery to one or many recipients.
+ */
+final readonly class PushNotificationData
+{
+    /**
+     * @param  array<string, mixed>  $data  provider-agnostic custom payload
+     */
+    public function __construct(
+        public string $title,
+        public string $body,
+        public array $data = [],
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function from(array $attributes): self
+    {
+        return new self(
+            title: $attributes['title'],
+            body: $attributes['body'],
+            data: $attributes['data'] ?? [],
+        );
+    }
+}
