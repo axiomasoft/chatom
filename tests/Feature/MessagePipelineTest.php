@@ -328,8 +328,8 @@ it('rejects an attachment over the configured size limit', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// ParseMentions — @id tokens populate $data->mentions (direct pipe; nothing in
-// the core pipeline persists mention rows, so the DTO is the source of truth)
+// ParseMentions — @id tokens populate $data->mentions (direct pipe; the
+// PersistMentions pipe later writes these rows, covered in PersistMentionsTest)
 // ---------------------------------------------------------------------------
 
 it('parses @-mentions from the body into the command, merging caller mentions', function (): void {

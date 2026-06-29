@@ -19,6 +19,7 @@ use Chatom\Pipeline\Pipes\EnforceRateLimit;
 use Chatom\Pipeline\Pipes\NormalizeContent;
 use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
 use Chatom\Pipeline\Pipes\ParseMentions;
+use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Pipeline\Pipes\PersistMessage;
 use Chatom\Pipeline\Pipes\TriggerWebhooks;
 use Chatom\Pipeline\Pipes\ValidateAttachments;
@@ -208,11 +209,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Send pipeline (ADR-004) — the 10 ordered stages of MessageService::send
+    | Send pipeline (ADR-004) — the ordered stages of MessageService::send
     |--------------------------------------------------------------------------
-    | Pipes before PersistMessage are synchronous and may reject the send; pipes
-    | after it are side-effects on the stored message. A channel type and a panel
-    | may append extra pipes after these core steps without patching the package.
+    | Pipes before PersistMessage are synchronous and may reject the send. The
+    | PersistMessage boundary stores the message; PersistMentions then writes the
+    | parsed mention rows synchronously in the same transaction. The remaining
+    | pipes are side-effects on the stored message. A channel type and a panel may
+    | append extra pipes after these core steps without patching the package.
     */
     'pipeline' => [
         'send_message' => [
@@ -223,6 +226,7 @@ return [
             ApplyContentFilters::class,
             EnforceRateLimit::class,
             PersistMessage::class,
+            PersistMentions::class,
             BroadcastMessage::class,
             TriggerWebhooks::class,
             NotifyOfflineMembers::class,

@@ -12,15 +12,33 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed mention read, resolved panel-aware (D3/D13). The model class
- * comes from the panel's model map, so rows always come from the right schema.
- * Read-only: opens no transactions and dispatches no events.
+ * Eloquent-backed mention read/store, resolved panel-aware (D3/D13). The model
+ * class comes from the panel's model map, so rows always land in the right
+ * schema. Opens no transactions and dispatches no events — the write runs inside
+ * the send pipeline's surrounding transaction.
  */
 final readonly class EloquentMentionRepository implements MentionRepository
 {
     public function __construct(
         private PanelRegistry $panels,
     ) {}
+
+    public function storeForMessage(string $messageId, array $userIds, ?string $panel = null): void
+    {
+        $model = $this->query(panel: $panel);
+
+        foreach (array_unique($userIds) as $userId) {
+            $model->newQuery()->firstOrCreate(
+                attributes: [
+                    'message_id' => $messageId,
+                    'user_id' => $userId,
+                ],
+                values: [
+                    'created_at' => now(),
+                ],
+            );
+        }
+    }
 
     public function forUser(
         string|int $userId,

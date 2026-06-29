@@ -8,10 +8,11 @@ use Chatom\Models\Mentions\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read access to an actor's mentions (F2 mentions-inbox), resolved panel-aware
- * (D3/D13): the concrete model and physical table come from the panel's
- * model/table map. Read-only — it opens no transactions and dispatches no events;
- * mention rows are written by the send pipeline's ParseMentions pipe.
+ * Read/store access to an actor's mentions (F2 mentions-inbox), resolved
+ * panel-aware (D3/D13): the concrete model and physical table come from the
+ * panel's model/table map. It opens no transactions and dispatches no events —
+ * the write runs inside the send pipeline's surrounding transaction, so the
+ * mention rows commit together with their message.
  */
 interface MentionRepository
 {
@@ -28,4 +29,14 @@ interface MentionRepository
         int $limit = 50,
         ?string $panel = null,
     ): CursorPaginator;
+
+    /**
+     * Persist the durable mention rows for a just-sent message: one row per
+     * mentioned user. Idempotent on unique(message_id, user_id) — a retried send
+     * (same message) never duplicates a row — and a no-op for an empty target
+     * list. Opens no transaction (the send pipeline already wraps it).
+     *
+     * @param  array<int, string|int>  $userIds
+     */
+    public function storeForMessage(string $messageId, array $userIds, ?string $panel = null): void;
 }
