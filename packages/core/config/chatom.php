@@ -12,6 +12,16 @@ use Chatom\Models\Reaction;
 use Chatom\Models\WebhookDelivery;
 use Chatom\Models\WebhookEndpoint;
 use Chatom\Panels\DefaultChatPanel;
+use Chatom\Pipeline\Pipes\ApplyContentFilters;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
+use Chatom\Pipeline\Pipes\BroadcastMessage;
+use Chatom\Pipeline\Pipes\EnforceRateLimit;
+use Chatom\Pipeline\Pipes\NormalizeContent;
+use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
+use Chatom\Pipeline\Pipes\ParseMentions;
+use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\TriggerWebhooks;
+use Chatom\Pipeline\Pipes\ValidateAttachments;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
@@ -142,6 +152,64 @@ return [
     */
     'extra_data' => [
         'enabled' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Message body normalisation
+    |--------------------------------------------------------------------------
+    | Maximum body length enforced by NormalizeContent; 0 disables the limit.
+    */
+    'messages' => [
+        'max_length' => 4000,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Attachment validation (ValidateAttachments pipe)
+    |--------------------------------------------------------------------------
+    | allowed_types: AttachmentType values; empty = allow all. max_size: bytes
+    | per AttachmentType value plus a 'default'; 0 = unbounded.
+    */
+    'attachments' => [
+        'allowed_types' => [],
+        'max_size' => [
+            'default' => 25 * 1024 * 1024,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cheap synchronous content filtering (ApplyContentFilters pipe)
+    |--------------------------------------------------------------------------
+    | A case-insensitive substring blocklist; empty = no-op. Heavier automod is
+    | a driver concern (F4), not a config flag.
+    */
+    'content_filters' => [
+        'blocklist' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Send pipeline (ADR-004) — the 10 ordered stages of MessageService::send
+    |--------------------------------------------------------------------------
+    | Pipes before PersistMessage are synchronous and may reject the send; pipes
+    | after it are side-effects on the stored message. A channel type and a panel
+    | may append extra pipes after these core steps without patching the package.
+    */
+    'pipeline' => [
+        'send_message' => [
+            NormalizeContent::class,
+            ParseMentions::class,
+            AuthorizeSender::class,
+            ValidateAttachments::class,
+            ApplyContentFilters::class,
+            EnforceRateLimit::class,
+            PersistMessage::class,
+            BroadcastMessage::class,
+            TriggerWebhooks::class,
+            NotifyOfflineMembers::class,
+        ],
     ],
 
     /*

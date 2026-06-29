@@ -7,7 +7,13 @@ namespace Chatom;
 use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
+use Chatom\Contracts\ChannelRepository;
+use Chatom\Contracts\MessageRepository;
+use Chatom\Contracts\PresenceStore;
+use Chatom\Contracts\PushDriver;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Repositories\Eloquent\EloquentChannelRepository;
+use Chatom\Repositories\Eloquent\EloquentMessageRepository;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Contracts\Foundation\Application;
@@ -50,6 +56,24 @@ final class ChatomServiceProvider extends ServiceProvider
         // Zero-config resolver (no own state), bound explicitly for consistency
         // with the other registry singletons and to keep one instance per app.
         $this->app->singleton(IdStrategyResolver::class);
+
+        // Read/store repositories (the swap seam for a non-Eloquent store at
+        // extreme scale): the default panel-aware Eloquent implementations.
+        $this->app->bind(MessageRepository::class, EloquentMessageRepository::class);
+        $this->app->bind(ChannelRepository::class, EloquentChannelRepository::class);
+
+        // PresenceStore / PushDriver are resolved through the ChatManager driver
+        // registry; bind the contracts to the configured driver so pipes and
+        // services can depend on the contract directly.
+        $this->app->bind(
+            PresenceStore::class,
+            static fn (Application $app): PresenceStore => $app->make(ChatManager::class)->presenceStore(),
+        );
+
+        $this->app->bind(
+            PushDriver::class,
+            static fn (Application $app): PushDriver => $app->make(ChatManager::class)->pushDriver(),
+        );
     }
 
     public function boot(): void

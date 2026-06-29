@@ -33,4 +33,32 @@ final readonly class SendMessageData
         public array $mentions = [],
         public bool $silent = false,
     ) {}
+
+    /**
+     * An immutable copy with the given fields overridden. Pipes that enrich the
+     * command (NormalizeContent rewriting the body, ParseMentions filling
+     * mentions) return a fresh DTO via this helper rather than mutating the
+     * readonly original — the pipeline then carries the enriched copy forward.
+     *
+     * @param  array<int, string|int>|null  $mentions
+     */
+    public function with(
+        ?string $body = null,
+        ?array $mentions = null,
+    ): self {
+        return new self(
+            channelId: $this->channelId,
+            sender: $this->sender,
+            body: $body ?? $this->body,
+            type: $this->type,
+            panel: $this->panel,
+            replyToId: $this->replyToId,
+            parentId: $this->parentId,
+            attachments: $this->attachments,
+            extraData: $this->extraData,
+            clientMessageId: $this->clientMessageId,
+            mentions: $mentions ?? $this->mentions,
+            silent: $this->silent,
+        );
+    }
 }
