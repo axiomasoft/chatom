@@ -20,8 +20,10 @@ use Illuminate\Support\Facades\Bus;
  *
  * Each tick: OutboxRelay::process() fans pending outbox rows out into per-
  * endpoint deliveries + jobs, then any non-terminal delivery whose next_retry_at
- * has come due is re-dispatched. The due-retry sweep is the durable safety net
- * for setups without a running queue worker.
+ * has come due is re-dispatched. This due-retry sweep is the SINGLE owner of
+ * retries — DeliverWebhook never self-releases, so retries flow only through
+ * this tick. Schedule it withoutOverlapping() so two ticks can't re-arm the
+ * same due row at once.
  */
 final class RelayCommand extends Command
 {

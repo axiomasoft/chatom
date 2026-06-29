@@ -24,10 +24,17 @@ use Throwable;
  *   - 2xx        → delivery 'delivered'; endpoint failure_count reset, touched.
  *   - non-2xx /
  *     transport  → attempts++, last_error recorded. If attempts are left, the
- *     exception      delivery is rescheduled (next_retry_at + release) on the
- *                    configured backoff; otherwise it is parked 'dead' (DLQ) and
- *                    the endpoint's failure_count is bumped — once it reaches
- *                    disable_after_failures the endpoint is auto-disabled.
+ *     exception      delivery is parked 'failed' with next_retry_at on the
+ *                    configured backoff and the job returns; the relay tick
+ *                    (chatom:relay) re-dispatches it once due. Otherwise it is
+ *                    parked 'dead' (DLQ) and the endpoint's failure_count is
+ *                    bumped — once it reaches disable_after_failures the endpoint
+ *                    is auto-disabled.
+ *
+ * Retry has a SINGLE owner: the relay's due-retry sweep, NOT the queue. The job
+ * never self-releases, so a running worker and a scheduled relay can't both
+ * re-arm the same failed row (no double-POST, no attempts race). The relay is
+ * required anyway to drain the outbox, so it is the natural retry heartbeat.
  *
  * Idempotent on the delivery row: a job for an already-terminal delivery
  * (delivered|dead) is a no-op, so a re-dispatch never double-delivers.
@@ -113,7 +120,8 @@ final class DeliverWebhook implements ShouldQueue
 
     /**
      * Account a failed attempt: bump attempts, record the error, then either
-     * reschedule on backoff (durable next_retry_at + queue release) or, once the
+     * arm the next retry (durable next_retry_at on backoff — the relay sweep
+     * re-dispatches it once due, the job does NOT self-release) or, once the
      * attempt budget is spent, park the delivery dead and bump the endpoint's
      * failure counter — auto-disabling it past the configured threshold.
      */
@@ -130,8 +138,6 @@ final class DeliverWebhook implements ShouldQueue
                 'next_retry_at' => now()->addSeconds($backoff),
                 'last_error' => $error,
             ])->save();
-
-            $this->release($backoff);
 
             return;
         }
