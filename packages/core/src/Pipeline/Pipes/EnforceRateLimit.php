@@ -9,6 +9,7 @@ use Chatom\Contracts\MessagePipe;
 use Chatom\Contracts\MessageRepository;
 use Chatom\Data\SendMessageData;
 use Chatom\Exceptions\RateLimitExceededException;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Support\ChannelTypeDefinition;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\Config;
@@ -31,6 +32,7 @@ final class EnforceRateLimit implements MessagePipe
         private readonly ChannelRepository $channels,
         private readonly ChannelTypeRegistry $types,
         private readonly MessageRepository $messages,
+        private readonly PanelRegistry $panels,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -41,7 +43,8 @@ final class EnforceRateLimit implements MessagePipe
 
         $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
         $channelType = $channel === null ? 'messaging' : $channel->type;
-        $slowMode = $this->definition($channelType)->slowModeSeconds;
+        $panel = $this->panels->get($data->panel ?? 'default');
+        $slowMode = (int) ($panel->settingValue('slow_mode', null) ?? $this->definition($channelType)->slowModeSeconds);
 
         if ($slowMode <= 0) {
             return $next($data);

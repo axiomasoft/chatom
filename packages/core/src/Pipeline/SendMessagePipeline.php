@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Runs a SendMessageData command through the configured send pipeline and
  * returns the persisted Message. The pipe list is composed per send:
- *   global pipes (config chatom.pipeline.send_message)
+ *   base pipes (panel pipeline override ?? config chatom.pipeline.send_message)
  *   + the channel type's extraPipes
  *   + the panel's extraPipes
  * The PersistMessage pipe is the boundary — pipes before it are synchronous and
@@ -59,9 +59,11 @@ final readonly class SendMessagePipeline
     }
 
     /**
-     * The ordered pipe FQCNs for this send: the global pipeline, then the channel
-     * type's extra pipes, then the panel's extra pipes. Domain extensions append
-     * after the core steps without patching the package (F1/D2).
+     * The ordered pipe FQCNs for this send: the base pipeline (the panel's full
+     * pipeline override when set, else the global pipeline), then the channel
+     * type's extra pipes, then the panel's extra pipes. A panel REPLACES the base
+     * list while extra pipes still append, so domain extensions extend the core
+     * steps without patching the package (F1/D2).
      *
      * @return array<int, class-string>
      */
@@ -74,7 +76,7 @@ final readonly class SendMessagePipeline
             : [];
 
         return [
-            ...Config::pipeline('send_message'),
+            ...($panel->pipelineOverride() ?? Config::pipeline('send_message')),
             ...$typePipes,
             ...$panel->extraPipes(),
         ];

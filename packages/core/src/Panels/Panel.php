@@ -18,6 +18,8 @@ final class Panel
      * @param  array<string, class-string>  $modelMap  entity key => model class
      * @param  array<string, bool>  $features  feature flag overrides
      * @param  array<int, class-string>  $extraPipes  extra MessagePipe classes for the send pipeline
+     * @param  array<int, class-string>|null  $pipelineOverride  full replacement for the global base send pipeline
+     * @param  array<string, mixed>  $settings  per-panel setting overrides (scalars/arrays only)
      */
     public function __construct(
         private string $id = '',
@@ -31,6 +33,8 @@ final class Panel
         private array $modelMap = [],
         private array $features = [],
         private array $extraPipes = [],
+        private ?array $pipelineOverride = null,
+        private array $settings = [],
         private ?string $resource = null,
     ) {}
 
@@ -128,6 +132,36 @@ final class Panel
     public function pipes(array $pipes): self
     {
         $this->extraPipes = $pipes;
+
+        return $this;
+    }
+
+    /**
+     * Fully replace the global base send pipeline for this panel. The channel
+     * type's extraPipes and the panel's own extraPipes still append on top.
+     *
+     * @param  array<int, class-string>  $pipes
+     */
+    public function pipeline(array $pipes): self
+    {
+        $this->pipelineOverride = $pipes;
+
+        return $this;
+    }
+
+    public function setting(string $key, mixed $value): self
+    {
+        $this->settings[$key] = $value;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    public function settings(array $values): self
+    {
+        $this->settings = [...$this->settings, ...$values];
 
         return $this;
     }
@@ -236,6 +270,26 @@ final class Panel
     public function extraPipes(): array
     {
         return $this->extraPipes;
+    }
+
+    /**
+     * The panel's full replacement for the global base send pipeline, or null
+     * when the panel only appends extra pipes (panel-override ?? global).
+     *
+     * @return array<int, class-string>|null
+     */
+    public function pipelineOverride(): ?array
+    {
+        return $this->pipelineOverride;
+    }
+
+    /**
+     * Resolve a per-panel setting by dotted key (without the "chatom." prefix):
+     * a panel override wins, else the global chatom config, else the default.
+     */
+    public function settingValue(string $key, mixed $default = null): mixed
+    {
+        return $this->settings[$key] ?? config("chatom.{$key}", $default);
     }
 
     public function hostModel(): ?string

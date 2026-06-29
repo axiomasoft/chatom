@@ -7,16 +7,21 @@ namespace Chatom\Pipeline\Pipes;
 use Chatom\Contracts\MessagePipe;
 use Chatom\Data\SendMessageData;
 use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Panels\PanelRegistry;
 use Closure;
 
 /**
  * Pipe 1 — trim and normalise the body, then enforce the configured maximum
  * length. Runs BEFORE PersistMessage: it may reject the send (empty body with no
  * attachments, body over the limit). Returns an enriched DTO copy carrying the
- * normalised body.
+ * normalised body. The length ceiling is a per-panel setting (panel ?? global).
  */
 final class NormalizeContent implements MessagePipe
 {
+    public function __construct(
+        private readonly PanelRegistry $panels,
+    ) {}
+
     public function handle(SendMessageData $data, Closure $next): mixed
     {
         $body = trim(preg_replace('/[ \t]+/', ' ', $data->body) ?? '');
@@ -25,7 +30,9 @@ final class NormalizeContent implements MessagePipe
             throw new MessageRejectedException(reason: 'empty_message');
         }
 
-        $max = (int) config('chatom.messages.max_length', 4000);
+        $panel = $this->panels->get($data->panel ?? 'default');
+
+        $max = (int) $panel->settingValue('messages.max_length', 4000);
 
         if ($max > 0 && mb_strlen($body) > $max) {
             throw new MessageRejectedException(reason: 'message_too_long');
