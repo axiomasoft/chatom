@@ -12,6 +12,7 @@ use Chatom\Data\PushNotificationData;
 use Chatom\Data\SendMessageData;
 use Chatom\Pipeline\SendContext;
 use Closure;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pipe 10 — side-effect, AFTER the boundary. Pushes the new message to members
@@ -19,6 +20,11 @@ use Closure;
  * (Null = silent). Offline-ness comes from the PresenceStore (its own miss =
  * treat as offline). The sender and muted/notifications-off members are skipped.
  * A silent message notifies no one.
+ *
+ * The push fan-out is deferred to DB::afterCommit (F10): the pipeline runs in a
+ * transaction, so members are notified only once the message has committed, and
+ * no push transport runs while the transaction is open. Outside a transaction
+ * afterCommit runs the callback immediately.
  */
 final readonly class NotifyOfflineMembers implements MessagePipe
 {
@@ -38,10 +44,12 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         $recipients = $this->offlineRecipients(data: $data);
 
         if ($recipients !== []) {
-            $this->manager->pushDriver()->sendBulk(
+            $notification = $this->notification(data: $data);
+
+            DB::afterCommit(fn () => $this->manager->pushDriver()->sendBulk(
                 userIds: $recipients,
-                notification: $this->notification(data: $data),
-            );
+                notification: $notification,
+            ));
         }
 
         return $next($data);

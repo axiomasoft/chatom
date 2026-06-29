@@ -6,6 +6,7 @@ namespace Chatom\Pipeline\Pipes;
 
 use Chatom\Contracts\ChannelRepository;
 use Chatom\Contracts\MessagePipe;
+use Chatom\Contracts\MessageRepository;
 use Chatom\Data\SendMessageData;
 use Chatom\Exceptions\RateLimitExceededException;
 use Chatom\Support\ChannelTypeDefinition;
@@ -19,16 +20,25 @@ use Illuminate\Support\Facades\RateLimiter;
  * and may reject with RateLimitExceededException carrying the cooldown. The
  * window comes from the channel type's slowModeSeconds; a zero floor is a no-op.
  * Uses Laravel's RateLimiter so the cooldown survives across requests/workers.
+ *
+ * Idempotency precedence (F7): a legitimate retry of an already-persisted
+ * client_message_id is NOT a new attempt, so it must pass through without
+ * tripping slow mode (PersistMessage then short-circuits to the original row).
  */
 final class EnforceRateLimit implements MessagePipe
 {
     public function __construct(
         private readonly ChannelRepository $channels,
         private readonly ChannelTypeRegistry $types,
+        private readonly MessageRepository $messages,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
+        if ($this->isIdempotentRetry(data: $data)) {
+            return $next($data);
+        }
+
         $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
         $channelType = $channel === null ? 'messaging' : $channel->type;
         $slowMode = $this->definition($channelType)->slowModeSeconds;
@@ -46,6 +56,24 @@ final class EnforceRateLimit implements MessagePipe
         RateLimiter::hit(key: $key, decaySeconds: $slowMode);
 
         return $next($data);
+    }
+
+    /**
+     * Whether this command re-sends an already-persisted client_message_id. Such a
+     * retry is idempotent (PersistMessage returns the original), so charging slow
+     * mode against it would wrongly reject a safe retry.
+     */
+    private function isIdempotentRetry(SendMessageData $data): bool
+    {
+        if ($data->clientMessageId === null) {
+            return false;
+        }
+
+        return $this->messages->findByClientMessageId(
+            channelId: $data->channelId,
+            clientMessageId: $data->clientMessageId,
+            panel: $data->panel,
+        ) !== null;
     }
 
     private function key(SendMessageData $data): string

@@ -11,6 +11,7 @@ use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\Config;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Runs a SendMessageData command through the configured send pipeline and
@@ -20,6 +21,15 @@ use Illuminate\Pipeline\Pipeline;
  *   + the panel's extraPipes
  * The PersistMessage pipe is the boundary — pipes before it are synchronous and
  * may reject; pipes after it are side-effects on the stored message.
+ *
+ * Atomicity (F10): the whole pipeline runs inside a single DB::transaction, so
+ * the message row (PersistMessage) and the webhook outbox row (TriggerWebhooks)
+ * commit together or not at all. Pre-persist rejections (auth, rate limit,
+ * oversized attachment) throw before anything is written and roll the empty
+ * transaction back. The realtime/push side-effects (BroadcastMessage,
+ * NotifyOfflineMembers) defer their work via DB::afterCommit, so nothing is
+ * fanned out for a send that ultimately rolls back, and no slow transport runs
+ * while the transaction is open.
  *
  * A fresh SendContext is bound per send so PersistMessage can publish the stored
  * Message to the post-boundary pipes (and back to this runner) without a
@@ -38,10 +48,12 @@ final readonly class SendMessagePipeline
         $context = new SendContext;
         $this->container->instance(SendContext::class, $context);
 
-        $this->container->make(Pipeline::class)
-            ->send($data)
-            ->through($this->pipes(data: $data))
-            ->thenReturn();
+        DB::transaction(function () use ($data): void {
+            $this->container->make(Pipeline::class)
+                ->send($data)
+                ->through($this->pipes(data: $data))
+                ->thenReturn();
+        });
 
         return $context->message();
     }

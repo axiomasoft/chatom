@@ -7,14 +7,21 @@ namespace Chatom\Pipeline\Pipes;
 use Chatom\ChatManager;
 use Chatom\Contracts\MessagePipe;
 use Chatom\Data\SendMessageData;
+use Chatom\Models\Message;
 use Chatom\Pipeline\SendContext;
 use Closure;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pipe 8 — side-effect, AFTER the boundary. Fans the stored message out over the
  * realtime transport via the configured BroadcastDriver. With the Null driver
  * this is silent (tests/CI). Runs only once a message exists; a silent message
  * is not broadcast.
+ *
+ * The transport call is deferred to DB::afterCommit (F10): the pipeline runs in a
+ * transaction, so we must broadcast only once the message+outbox have committed,
+ * and never while the transaction is open. Outside a transaction afterCommit runs
+ * the callback immediately.
  */
 final readonly class BroadcastMessage implements MessagePipe
 {
@@ -28,19 +35,24 @@ final readonly class BroadcastMessage implements MessagePipe
         if ($this->context->hasMessage() && ! $data->silent) {
             $message = $this->context->message();
 
-            $this->manager->broadcastDriver()->toChannel(
-                channelId: $data->channelId,
-                event: 'message.created',
-                payload: [
-                    'id' => (string) $message->getKey(),
-                    'channel_id' => $data->channelId,
-                    'sender_id' => (string) $data->sender->getChatomId(),
-                    'type' => $message->type->value,
-                    'body' => $message->body,
-                ],
-            );
+            DB::afterCommit(fn () => $this->broadcast(data: $data, message: $message));
         }
 
         return $next($data);
+    }
+
+    private function broadcast(SendMessageData $data, Message $message): void
+    {
+        $this->manager->broadcastDriver()->toChannel(
+            channelId: $data->channelId,
+            event: 'message.created',
+            payload: [
+                'id' => (string) $message->getKey(),
+                'channel_id' => $data->channelId,
+                'sender_id' => (string) $data->sender->getChatomId(),
+                'type' => $message->type->value,
+                'body' => $message->body,
+            ],
+        );
     }
 }

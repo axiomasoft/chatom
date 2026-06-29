@@ -98,7 +98,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'drivers' => [
-        'broadcast' => env('CHATOM_BROADCAST', 'echo'),     // echo|redis|null
+        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis|null (Unit 10 ships echo)
         'storage' => env('CHATOM_STORAGE', 'flysystem'),    // flysystem|null
         'push' => env('CHATOM_PUSH', 'null'),               // null|...
         'search' => env('CHATOM_SEARCH', 'database'),       // database|null

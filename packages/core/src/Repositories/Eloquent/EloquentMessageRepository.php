@@ -63,10 +63,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
     {
         $limit = min($limit, Config::paginationMax());
 
-        return $this->query(panel: $panel)->newQuery()
+        $model = $this->query(panel: $panel);
+
+        return $model->newQuery()
             ->where('channel_id', $channelId)
             ->latest('created_at')
-            ->orderByDesc($this->query(panel: $panel)->getKeyName())
+            ->orderByDesc($model->getKeyName())
             ->cursorPaginate(
                 perPage: $limit,
                 cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,

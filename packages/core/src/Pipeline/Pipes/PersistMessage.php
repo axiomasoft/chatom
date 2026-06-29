@@ -11,6 +11,7 @@ use Chatom\Enums\MessageStatus;
 use Chatom\Models\Message;
 use Chatom\Pipeline\SendContext;
 use Closure;
+use Illuminate\Database\QueryException;
 
 /**
  * Pipe 7 — THE BOUNDARY. Persists the message via MessageRepository::create with
@@ -22,9 +23,11 @@ use Closure;
  * is published through SendContext so the post-boundary pipes and MessageService
  * can read it without changing the MessagePipe param type.
  *
- * Idempotency (F7): if the command carries a client_message_id and a message
- * already exists for (channel, client_message_id), the original is reused and no
- * duplicate is written — a safely retryable send.
+ * Idempotency (F7), race-safe: a pre-insert SELECT short-circuits the common
+ * retry (fast path). Under a real concurrent race two sends can both miss that
+ * SELECT and try to insert — the second then trips the unique(channel_id,
+ * client_message_id) index. We catch that one violation and re-read the original
+ * the winner stored, so a duplicate is never surfaced and the send never 500s.
  */
 final readonly class PersistMessage implements MessagePipe
 {
@@ -48,6 +51,21 @@ final readonly class PersistMessage implements MessagePipe
             return $existing;
         }
 
+        try {
+            return $this->store(data: $data);
+        } catch (QueryException $e) {
+            $raced = $this->racedDuplicate(data: $data, exception: $e);
+
+            if ($raced !== null) {
+                return $raced;
+            }
+
+            throw $e;
+        }
+    }
+
+    private function store(SendMessageData $data): Message
+    {
         return $this->messages->create(
             attributes: [
                 'channel_id' => $data->channelId,
@@ -80,5 +98,36 @@ final readonly class PersistMessage implements MessagePipe
             clientMessageId: $data->clientMessageId,
             panel: $data->panel,
         );
+    }
+
+    /**
+     * When an insert lost the idempotency race, re-read the winner's row. Returns
+     * the original only when the command carried an idempotency key AND the failure
+     * was a unique violation that the now-present row explains; otherwise null so
+     * the caller rethrows (a genuine DB error must not masquerade as a duplicate).
+     */
+    private function racedDuplicate(SendMessageData $data, QueryException $exception): ?Message
+    {
+        if ($data->clientMessageId === null || ! $this->isUniqueViolation($exception)) {
+            return null;
+        }
+
+        return $this->existing(data: $data);
+    }
+
+    /**
+     * Whether the QueryException is a unique-constraint violation across drivers:
+     * Postgres SQLSTATE 23505, the generic integrity-constraint class 23000
+     * (MySQL 1062), or SQLite's "UNIQUE constraint failed" message.
+     */
+    private function isUniqueViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) ($exception->errorInfo[0] ?? $exception->getCode());
+
+        if (in_array($sqlState, ['23505', '23000'], strict: true)) {
+            return true;
+        }
+
+        return str_contains(strtolower($exception->getMessage()), 'unique constraint');
     }
 }
