@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Http\Controllers\ChannelController;
+use Chatom\Http\Controllers\MentionController;
 use Chatom\Http\Controllers\MessageController;
 use Chatom\Http\Controllers\PinController;
 use Chatom\Http\Controllers\PresenceController;
 use Chatom\Http\Controllers\ReactionController;
 use Chatom\Http\Controllers\ReadReceiptController;
+use Chatom\Http\Controllers\SearchController;
 use Chatom\Http\Controllers\TypingController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +50,12 @@ Route::prefix(Config::routePrefix())
         Route::post('channels/{channel}/messages', [MessageController::class, 'store'])->name('messages.store');
         Route::patch('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
         Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+
+        // Search (channel-scoped message search)
+        Route::get('channels/{channel}/search', [SearchController::class, 'index'])->name('channels.search');
+
+        // Mentions (per-actor inbox)
+        Route::get('mentions', [MentionController::class, 'index'])->name('mentions.index');
 
         // Reactions
         Route::post('messages/{message}/reactions', [ReactionController::class, 'store'])->name('reactions.store');
