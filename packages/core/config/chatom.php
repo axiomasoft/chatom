@@ -131,4 +131,108 @@ return [
         'enabled' => true,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Channel types — behaviour & policy presets (ADR-005)
+    |--------------------------------------------------------------------------
+    | A channel type is the behaviour/policy axis, strictly separate from a
+    | panel (storage/isolation). Each preset carries ONLY cheap synchronous
+    | flags (typing/read events, reactions, threads, attachments, slow-mode) and
+    | the role->action grant matrix. Infra-dependent features (push, search,
+    | automod) are NOT here — they are driver bindings (F4). Arrays only, so the
+    | config stays config-cache safe; hydrated via ChannelTypeDefinition::fromArray.
+    |
+    | Grant keys are MemberRole values; grant values are ChannelAction values.
+    */
+    'channel_types' => [
+
+        // Open social messaging: everyone talks, moderators police the room.
+        'messaging' => [
+            'typing_events' => true,
+            'read_events' => true,
+            'reactions' => true,
+            'threads' => false,
+            'attachments' => true,
+            'slow_mode_seconds' => 0,
+            'grants' => [
+                'owner' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'add_members', 'remove_members',
+                    'update_channel', 'pin_message', 'mute_members', 'add_reaction',
+                ],
+                'moderator' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'remove_members', 'pin_message',
+                    'mute_members', 'add_reaction',
+                ],
+                'member' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'add_reaction',
+                ],
+                'guest' => [
+                    'send_message', 'add_reaction',
+                ],
+            ],
+        ],
+
+        // Team space: like messaging, but members may also invite teammates.
+        'team' => [
+            'typing_events' => true,
+            'read_events' => true,
+            'reactions' => true,
+            'threads' => true,
+            'attachments' => true,
+            'slow_mode_seconds' => 0,
+            'grants' => [
+                'owner' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'add_members', 'remove_members',
+                    'update_channel', 'pin_message', 'mute_members', 'add_reaction',
+                ],
+                'moderator' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'add_members', 'remove_members',
+                    'pin_message', 'mute_members', 'add_reaction',
+                ],
+                'member' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'add_members', 'add_reaction',
+                ],
+                'guest' => [
+                    'send_message', 'add_reaction',
+                ],
+            ],
+        ],
+
+        // Support / helpdesk: moderators (agents) can remove any message and
+        // throttle the room; a slow-mode floor curbs message floods.
+        'support' => [
+            'typing_events' => true,
+            'read_events' => true,
+            'reactions' => false,
+            'threads' => false,
+            'attachments' => true,
+            'slow_mode_seconds' => 5,
+            'grants' => [
+                'owner' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'add_members', 'remove_members',
+                    'update_channel', 'pin_message', 'mute_members', 'add_reaction',
+                ],
+                'moderator' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                    'delete_any_message', 'remove_members', 'pin_message',
+                    'mute_members', 'add_reaction',
+                ],
+                'member' => [
+                    'send_message', 'edit_own_message', 'delete_own_message',
+                ],
+                'guest' => [
+                    'send_message',
+                ],
+            ],
+        ],
+
+    ],
+
 ];
