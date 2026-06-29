@@ -1,0 +1,384 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Panels\DefaultChatPanel;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
+ * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
+ * / PinHttpTest: a header-driven UserResolver bound via config reads the acting
+ * Chatable id from X-Chatom-Actor, so each request acts as a distinct subject.
+ *
+ *   POST channels/{channel}/attachments   (chatom.channels.attachments -> 201 AttachmentResource)
+ *
+ * The pipeline under test: UploadAttachmentRequest (required|file|max) -> membership
+ * (forChannel->view; not_a_member 403, channel_not_found 404) -> the panel's
+ * 'attachments' feature flag (attachments_disabled 422) -> AttachmentService::upload
+ * (MIME->type, panel-aware type/size validation, store via the StorageDriver) ->
+ * 201 AttachmentResource (type/url/size_bytes/name/meta).
+ *
+ * The default storage driver is 'flysystem', so each test fakes the configured
+ * attachments disk (chatom.attachments.disk) — no real bytes leave the test.
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Test actor wiring — a header-driven UserResolver bound via config
+// ---------------------------------------------------------------------------
+
+function attachmentActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : attachmentActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return attachmentActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    config()->set('chatom.drivers.broadcast', 'null');
+
+    // The default storage driver is 'flysystem'; fake the configured attachments
+    // disk so the upload writes to an in-memory disk, never a real filesystem.
+    config()->set('chatom.attachments.disk', 'attachments-test');
+    $this->disk = Storage::fake('attachments-test');
+});
+
+// ---------------------------------------------------------------------------
+// Helpers — request headers, routes, channel/member fixtures, panel registry
+// ---------------------------------------------------------------------------
+
+/**
+ * @return array<string, string>
+ */
+function attachmentHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function attachmentUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.'.$name, $parameters);
+}
+
+/**
+ * A persisted channel on the default-panel schema with the actor seated at the
+ * given role.
+ */
+function attachmentChannelWithMember(
+    string|int $actorId,
+    string $type = 'messaging',
+    MemberRole $role = MemberRole::Member,
+): Channel {
+    $channel = Channel::query()->create([
+        'type' => $type,
+        'name' => null,
+        'created_by' => 'creator-x',
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actorId,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+/**
+ * Swap in a fresh PanelRegistry whose default panel applies the given mutation
+ * (e.g. turning the 'attachments' feature off), so the controller's panel-aware
+ * feature check reads it. The channel still lives on the default schema.
+ *
+ * @param  callable(Panel): Panel  $mutate
+ */
+function attachmentRegisterDefaultPanel(callable $mutate): void
+{
+    $registry = new PanelRegistry;
+    $registry->register($mutate((new DefaultChatPanel)->resolve()));
+
+    app()->instance(PanelRegistry::class, $registry);
+}
+
+// ===========================================================================
+// 1. upload happy — a member uploads an image -> 201 AttachmentResource
+// ===========================================================================
+
+it('lets a member upload an image: 201 with the AttachmentResource shape', function (): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $response = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('member-1'),
+    );
+
+    $response->assertCreated()
+        ->assertJsonStructure(['data' => ['type', 'url', 'size_bytes', 'name', 'meta']])
+        ->assertJsonPath('data.type', AttachmentType::Image->value)
+        ->assertJsonPath('data.name', 'p.jpg')
+        ->assertJsonPath('data.meta', []);
+
+    $payload = $response->json('data');
+
+    expect($payload['type'])->toBe('image')
+        ->and($payload['url'])->toBeString()->not->toBe('')
+        ->and($payload['size_bytes'])->toBeInt()->toBeGreaterThan(0);
+
+    // The driver really stored the bytes: the returned url reverses to a path that
+    // exists on the faked disk (mirrors FlysystemStorageDriverTest).
+    $path = Str::after($payload['url'], rtrim($this->disk->url(''), '/').'/');
+    $this->disk->assertExists($path);
+});
+
+it('stores the binary under a panel- and channel-namespaced prefix', function (): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $url = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('member-1'),
+    )->json('data.url');
+
+    $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
+
+    // pathFor(): chatom/{panel}/{channel}/{uuid.ext} — default panel, this channel.
+    expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
+});
+
+// ===========================================================================
+// 2. MIME -> type — the inferred AttachmentType follows the file's MIME
+// ===========================================================================
+
+dataset('attachment_mime_to_type', [
+    'image/jpeg -> image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
+    'video/* -> video' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'video'],
+    'audio/* -> voice' => [fn () => UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'voice'],
+    'application/pdf -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
+]);
+
+it('infers the AttachmentType from the file MIME', function (callable $file, string $expectedType): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => $file()],
+        attachmentHeaders('member-1'),
+    )->assertCreated()
+        ->assertJsonPath('data.type', $expectedType);
+})->with('attachment_mime_to_type');
+
+// ===========================================================================
+// 3. type-not-allowed — a type outside the panel allow-list is rejected (422)
+// ===========================================================================
+
+it('422s a type outside the configured allow-list and stores nothing', function (): void {
+    // Only images are allowed; a pdf is a document -> rejected by AttachmentService.
+    config()->set('chatom.attachments.allowed_types', ['image']);
+
+    $channel = attachmentChannelWithMember('member-1');
+
+    $response = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->create('d.pdf', 4, 'application/pdf')],
+        attachmentHeaders('member-1'),
+    );
+
+    $response->assertStatus(422);
+
+    // AttachmentService raises MessageRejectedException(reason: attachment_type_not_allowed);
+    // the renderer maps the class basename to the error code and carries the reason
+    // as the message. The type-not-allowed cause therefore surfaces in `message`.
+    expect($response->json('message'))->toBe('attachment_type_not_allowed');
+
+    // Nothing was stored — the rejection happens before the driver is touched.
+    expect($this->disk->allFiles())->toBe([]);
+});
+
+it('accepts an allowed type under the same allow-list (control)', function (): void {
+    config()->set('chatom.attachments.allowed_types', ['image']);
+
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('ok.jpg')],
+        attachmentHeaders('member-1'),
+    )->assertCreated()
+        ->assertJsonPath('data.type', 'image');
+});
+
+// ===========================================================================
+// 4. size too large — over the per-type ceiling -> 413
+// ===========================================================================
+
+it('413s a file over the per-type size ceiling', function (): void {
+    // A per-type ceiling (no 'default' key) keeps the FormRequest max: rule off
+    // (it reads only max_size.default), so the over-limit file reaches the service
+    // and is rejected there with AttachmentTooLargeException -> 413.
+    config()->set('chatom.attachments.max_size', ['image' => 1024]);
+
+    $channel = attachmentChannelWithMember('member-1');
+
+    $response = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        // 2 KiB image: well over the 1024-byte image ceiling.
+        ['file' => UploadedFile::fake()->create('big.jpg', 2, 'image/jpeg')],
+        attachmentHeaders('member-1'),
+    );
+
+    $response->assertStatus(413)
+        ->assertJson(['error' => 'attachment_too_large']);
+
+    expect($this->disk->allFiles())->toBe([]);
+});
+
+it('accepts a file under the per-type ceiling (boundary control)', function (): void {
+    config()->set('chatom.attachments.max_size', ['image' => 5 * 1024]);
+
+    $channel = attachmentChannelWithMember('member-1');
+
+    // ~1 KiB image, comfortably under the 5 KiB ceiling.
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->create('small.jpg', 1, 'image/jpeg')],
+        attachmentHeaders('member-1'),
+    )->assertCreated()
+        ->assertJsonPath('data.type', 'image');
+});
+
+// ===========================================================================
+// 5. membership — outsider 403 not_a_member, unknown channel 404 channel_not_found
+// ===========================================================================
+
+it('403s not_a_member when an outsider uploads to a channel', function (): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('outsider'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'not_a_member']);
+
+    expect($this->disk->allFiles())->toBe([]);
+});
+
+it('404s channel_not_found when uploading to an unknown channel', function (): void {
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => 'does-not-exist']),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('member-1'),
+    )->assertStatus(404)
+        ->assertJson(['error' => 'channel_not_found']);
+
+    expect($this->disk->allFiles())->toBe([]);
+});
+
+// ===========================================================================
+// 6. panel feature flag — attachments off -> 422 attachments_disabled
+// ===========================================================================
+
+it('422s attachments_disabled when the panel has attachments turned off', function (): void {
+    // Default panel with the 'attachments' feature explicitly disabled.
+    attachmentRegisterDefaultPanel(fn (Panel $panel): Panel => $panel->feature('attachments', false));
+
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('member-1'),
+    )->assertStatus(422)
+        ->assertJson(['error' => 'attachments_disabled']);
+
+    expect($this->disk->allFiles())->toBe([]);
+});
+
+it('uploads on the default panel where attachments are enabled (control)', function (): void {
+    // No panel override: the built-in default panel enables attachments out of the box.
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('member-1'),
+    )->assertCreated();
+});
+
+// ===========================================================================
+// 7. validation / auth — missing file 422, no actor 401
+// ===========================================================================
+
+it('422s an upload with no file (FormRequest validation)', function (): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        [],
+        attachmentHeaders('member-1'),
+    )->assertStatus(422)
+        ->assertJsonValidationErrors(['file']);
+});
+
+it('401s the upload route when no actor can be resolved', function (): void {
+    $channel = attachmentChannelWithMember('member-1');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+    )->assertStatus(401)
+        ->assertJson(['error' => 'unauthenticated']);
+
+    expect($this->disk->allFiles())->toBe([]);
+});
