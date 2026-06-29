@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Panels;
+
+/**
+ * A panel value object built fluently (Filament-style mutable builder, NOT
+ * readonly): it carries one embedding's table map, model map, feature flags and
+ * id strategy. A panel is the storage/isolation axis (D2/D3), strictly separate
+ * from a channel type (the behaviour axis). Unset values fall back to the global
+ * chatom config, so a panel only declares what it overrides.
+ */
+final class Panel
+{
+    /**
+     * @param  array<string, string>  $tableMap  base entity key => physical table name
+     * @param  array<string, class-string>  $modelMap  entity key => model class
+     * @param  array<string, bool>  $features  feature flag overrides
+     * @param  array<int, class-string>  $extraPipes  extra MessagePipe classes for the send pipeline
+     */
+    public function __construct(
+        private string $id = '',
+        private ?string $hostModel = null,
+        private bool $hasParticipants = true,
+        private ?string $participantModel = null,
+        private string $channelType = 'messaging',
+        private ?string $idStrategy = null,
+        private ?string $tablePrefix = null,
+        private array $tableMap = [],
+        private array $modelMap = [],
+        private array $features = [],
+        private array $extraPipes = [],
+        private ?string $resource = null,
+    ) {}
+
+    public function id(string $id): self
+    {
+        $this->id = $id;
+
+        return $this;
+    }
+
+    public function host(string $model): self
+    {
+        $this->hostModel = $model;
+
+        return $this;
+    }
+
+    public function participants(string $model): self
+    {
+        $this->hasParticipants = true;
+        $this->participantModel = $model;
+
+        return $this;
+    }
+
+    public function withoutParticipants(): self
+    {
+        $this->hasParticipants = false;
+        $this->participantModel = null;
+
+        return $this;
+    }
+
+    public function channelType(string $type): self
+    {
+        $this->channelType = $type;
+
+        return $this;
+    }
+
+    public function idStrategy(string $strategy): self
+    {
+        $this->idStrategy = $strategy;
+
+        return $this;
+    }
+
+    public function tablePrefix(string $prefix): self
+    {
+        $this->tablePrefix = $prefix;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, string>  $map  base entity key => physical table name
+     */
+    public function tables(array $map): self
+    {
+        $this->tableMap = $map;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, class-string>  $map  entity key => model class
+     */
+    public function models(array $map): self
+    {
+        $this->modelMap = $map;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, bool>  $flags
+     */
+    public function features(array $flags): self
+    {
+        $this->features = $flags;
+
+        return $this;
+    }
+
+    public function feature(string $name, bool $on = true): self
+    {
+        $this->features[$name] = $on;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<int, class-string>  $pipes  extra MessagePipe classes
+     */
+    public function pipes(array $pipes): self
+    {
+        $this->extraPipes = $pipes;
+
+        return $this;
+    }
+
+    public function resource(string $resource): self
+    {
+        $this->resource = $resource;
+
+        return $this;
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    /**
+     * Resolve a physical table name for a base entity key: explicit map wins,
+     * then a panel prefix ("{prefix}_{base}"), else the global default table.
+     */
+    public function table(string $base): string
+    {
+        return $this->tableMap[$base]
+            ?? ($this->tablePrefix !== null
+                ? "{$this->tablePrefix}_{$base}"
+                : config("chatom.table_names.{$base}"));
+    }
+
+    /**
+     * Resolve the model class bound to an entity key: panel map wins, else the
+     * global default model (swappable per D3).
+     *
+     * @return class-string
+     */
+    public function model(string $entity): string
+    {
+        return $this->modelMap[$entity] ?? config("chatom.models.{$entity}");
+    }
+
+    /**
+     * The id strategy key for this panel (uuid7|ulid|bigint), falling back to
+     * the global default.
+     */
+    public function idStrategyKey(): string
+    {
+        return $this->idStrategy ?? config('chatom.ids.default');
+    }
+
+    /**
+     * Whether a feature is enabled for this panel. Panel-level overrides win
+     * over the per-feature defaults.
+     */
+    public function featureEnabled(string $name): bool
+    {
+        if (array_key_exists($name, $this->features)) {
+            return $this->features[$name];
+        }
+
+        return match ($name) {
+            'participants' => $this->hasParticipants,
+            'reactions', 'attachments', 'pins', 'reads', 'extra_data' => true,
+            'threads', 'mixed_participants' => false,
+            default => false,
+        };
+    }
+
+    /**
+     * The participant model for this panel, or null when participants are
+     * disabled. Defaults to the application's user model.
+     */
+    public function participantModel(): ?string
+    {
+        if (! $this->hasParticipants) {
+            return null;
+        }
+
+        return $this->participantModel ?? config('auth.providers.users.model');
+    }
+
+    public function channelTypeKey(): string
+    {
+        return $this->channelType;
+    }
+
+    /**
+     * @return array<int, class-string>
+     */
+    public function extraPipes(): array
+    {
+        return $this->extraPipes;
+    }
+
+    public function hostModel(): ?string
+    {
+        return $this->hostModel;
+    }
+
+    public function resourceClass(): ?string
+    {
+        return $this->resource;
+    }
+}

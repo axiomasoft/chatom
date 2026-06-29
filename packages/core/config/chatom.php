@@ -11,6 +11,7 @@ use Chatom\Models\Pin;
 use Chatom\Models\Reaction;
 use Chatom\Models\WebhookDelivery;
 use Chatom\Models\WebhookEndpoint;
+use Chatom\Panels\DefaultChatPanel;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
@@ -120,7 +121,7 @@ return [
     */
     'panels' => [],
 
-    'default_panel' => null,
+    'default_panel' => DefaultChatPanel::class,
 
     /*
     |--------------------------------------------------------------------------
