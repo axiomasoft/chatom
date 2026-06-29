@@ -1,30 +1,30 @@
 <?php
 
 declare(strict_types=1);
-use Chatom\Attachments\Attachment;
-use Chatom\Channels\Channel;
-use Chatom\Members\ChannelMember;
-use Chatom\Mentions\Mention;
-use Chatom\Messages\Message;
-use Chatom\Messages\Pipeline\Pipes\ApplyContentFilters;
-use Chatom\Messages\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Messages\Pipeline\Pipes\BroadcastMessage;
-use Chatom\Messages\Pipeline\Pipes\EnforceRateLimit;
-use Chatom\Messages\Pipeline\Pipes\NormalizeContent;
-use Chatom\Messages\Pipeline\Pipes\NotifyOfflineMembers;
-use Chatom\Messages\Pipeline\Pipes\ParseMentions;
-use Chatom\Messages\Pipeline\Pipes\PersistMessage;
-use Chatom\Messages\Pipeline\Pipes\TriggerWebhooks;
-use Chatom\Messages\Pipeline\Pipes\ValidateAttachments;
+use Chatom\Models\Attachment;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Mention;
+use Chatom\Models\Message;
+use Chatom\Models\OutboxMessage;
+use Chatom\Models\Pin;
+use Chatom\Models\Reaction;
+use Chatom\Models\WebhookDelivery;
+use Chatom\Models\WebhookEndpoint;
 use Chatom\Panels\DefaultChatPanel;
-use Chatom\Pins\Pin;
-use Chatom\Reactions\Reaction;
+use Chatom\Pipeline\Pipes\ApplyContentFilters;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
+use Chatom\Pipeline\Pipes\BroadcastMessage;
+use Chatom\Pipeline\Pipes\EnforceRateLimit;
+use Chatom\Pipeline\Pipes\NormalizeContent;
+use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
+use Chatom\Pipeline\Pipes\ParseMentions;
+use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\TriggerWebhooks;
+use Chatom\Pipeline\Pipes\ValidateAttachments;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
-use Chatom\Webhooks\OutboxMessage;
-use Chatom\Webhooks\WebhookDelivery;
-use Chatom\Webhooks\WebhookEndpoint;
 
 return [
 
@@ -262,7 +262,7 @@ return [
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
     | panel (storage/isolation). The three built-in presets — messaging, team and
-    | support — are the TYPED source of truth in Chatom\ChannelTypes\ChannelTypePresets,
+    | support — are the TYPED source of truth in Chatom\Support\ChannelTypePresets,
     | with grant matrices derived from the ChannelAction and MemberRole enums (no
     | magic strings, so an enum-case rename propagates). They need NOT be repeated
     | here.

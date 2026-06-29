@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
-use Chatom\Members\ChannelMember;
+use Chatom\Models\ChannelMember;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

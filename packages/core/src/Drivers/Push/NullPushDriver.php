@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Push;
 
-use Chatom\Drivers\Contracts\PushDriver;
-use Chatom\Messages\PushNotificationData;
+use Chatom\Contracts\PushDriver;
+use Chatom\Data\PushNotificationData;
 
 /**
  * No-op push transport. Drops notifications silently so the domain runs with no

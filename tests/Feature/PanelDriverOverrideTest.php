@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Channel;
 use Chatom\ChatManager;
+use Chatom\Contracts\BroadcastDriver;
 use Chatom\Contracts\Chatable;
-use Chatom\Drivers\Contracts\BroadcastDriver;
-use Chatom\Drivers\Contracts\PushDriver;
-use Chatom\Members\ChannelMember;
-use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\MessageService;
-use Chatom\Messages\PushNotificationData;
-use Chatom\Messages\SendMessageData;
+use Chatom\Contracts\PushDriver;
+use Chatom\Data\PushNotificationData;
+use Chatom\Data\SendMessageData;
+use Chatom\Enums\MemberRole;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Services\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Search;
 
-use Chatom\Drivers\Contracts\SearchDriver;
-use Chatom\Messages\Message;
+use Chatom\Contracts\SearchDriver;
+use Chatom\Models\Message;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Support\Collection;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Contracts;
 
-use Chatom\Messages\SendMessageData;
+use Chatom\Data\SendMessageData;
 
 /**
  * Backend-agnostic seam that produces an agent's reply to an incoming message.

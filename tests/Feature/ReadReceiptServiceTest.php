@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Channel;
 use Chatom\Contracts\Chatable;
-use Chatom\Members\ChannelMember;
-use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Events\MessagesRead;
-use Chatom\Members\ReadReceiptService;
-use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Message;
+use Chatom\Enums\MemberRole;
+use Chatom\Enums\MessageStatus;
+use Chatom\Enums\MessageType;
+use Chatom\Events\MessagesRead;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Message;
+use Chatom\Services\ReadReceiptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;

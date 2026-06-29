@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Channel;
-use Chatom\Channels\ChannelService;
-use Chatom\Channels\CreateChannelData;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
-use Chatom\Members\ChannelMember;
-use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Message;
-use Chatom\Reactions\Reaction;
+use Chatom\Data\CreateChannelData;
+use Chatom\Enums\MemberRole;
+use Chatom\Enums\MessageStatus;
+use Chatom\Enums\MessageType;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Message;
+use Chatom\Models\Reaction;
+use Chatom\Services\ChannelService;
 use Chatom\Support\Config;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

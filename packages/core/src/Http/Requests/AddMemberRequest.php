@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Chatom\Members\Enums\MemberRole;
+use Chatom\Enums\MemberRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 

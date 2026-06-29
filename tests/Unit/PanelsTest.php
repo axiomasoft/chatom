@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Channel;
 use Chatom\Exceptions\UnknownPanelException;
-use Chatom\Messages\Message;
+use Chatom\Models\Channel;
+use Chatom\Models\Message;
 use Chatom\Panels\ChatPanelProvider;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;

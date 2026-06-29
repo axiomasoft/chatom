@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\ChannelTypes\ChannelTypeDefinition;
-use Chatom\ChannelTypes\ChannelTypeRegistry;
 use Chatom\ChatManager;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Panels\PanelTableResolver;
 use Chatom\Presence\CachePresenceStore;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Support\ChannelTypeDefinition;
+use Chatom\Support\ChannelTypeRegistry;
 
 /*
 |--------------------------------------------------------------------------

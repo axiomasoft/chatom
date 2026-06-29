@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Channel;
-use Chatom\Channels\ChannelService;
-use Chatom\Channels\CreateChannelData;
-use Chatom\Channels\Events\ChannelArchived;
-use Chatom\Channels\Events\ChannelCreated;
-use Chatom\Channels\QueryChannelsData;
 use Chatom\Contracts\Chatable;
-use Chatom\Members\ChannelMember;
-use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Events\MemberAdded;
-use Chatom\Members\Events\MemberRemoved;
-use Chatom\Members\Events\MemberRoleChanged;
+use Chatom\Data\CreateChannelData;
+use Chatom\Data\QueryChannelsData;
+use Chatom\Enums\MemberRole;
+use Chatom\Events\ChannelArchived;
+use Chatom\Events\ChannelCreated;
+use Chatom\Events\MemberAdded;
+use Chatom\Events\MemberRemoved;
+use Chatom\Events\MemberRoleChanged;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Services\ChannelService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

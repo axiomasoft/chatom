@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Controllers;
 
-use Chatom\Channels\Channel;
 use Chatom\Chatom;
 use Chatom\Exceptions\ChannelNotFoundException;
-use Chatom\Panels\PanelPolicyResolver;
+use Chatom\Models\Channel;
+use Chatom\Policies\PanelPolicyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 

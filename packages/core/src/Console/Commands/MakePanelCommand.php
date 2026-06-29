@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Attachments\Attachment;
-use Chatom\Channels\Channel;
-use Chatom\Members\ChannelMember;
-use Chatom\Mentions\Mention;
-use Chatom\Messages\Message;
-use Chatom\Pins\Pin;
-use Chatom\Reactions\Reaction;
+use Chatom\Models\Attachment;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Mention;
+use Chatom\Models\Message;
+use Chatom\Models\Pin;
+use Chatom\Models\Reaction;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;

@@ -20,4 +20,4 @@ parameters:
         # outside this src-only analysis scope. It is exercised green by Pest.
         -
             identifier: trait.unused
-            path: packages/core/src/Concerns/HasChatomPanel.php
+            path: packages/core/src/Models/Concerns/HasChatomPanel.php

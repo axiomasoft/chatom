@@ -6,6 +6,7 @@ namespace Chatom\Presence;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Chatom\Contracts\PresenceStore;
 
 /**
  * In-memory PresenceStore for tests and single-process use. State lives only for

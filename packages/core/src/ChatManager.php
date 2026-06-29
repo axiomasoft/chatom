@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Contracts\BroadcastDriver;
+use Chatom\Contracts\PresenceStore;
+use Chatom\Contracts\PushDriver;
+use Chatom\Contracts\SearchDriver;
+use Chatom\Contracts\StorageDriver;
 use Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
 use Chatom\Drivers\Broadcast\RedisBroadcastDriver;
-use Chatom\Drivers\Contracts\BroadcastDriver;
-use Chatom\Drivers\Contracts\PushDriver;
-use Chatom\Drivers\Contracts\SearchDriver;
-use Chatom\Drivers\Contracts\StorageDriver;
 use Chatom\Drivers\Push\NullPushDriver;
 use Chatom\Drivers\Search\DatabaseSearchDriver;
 use Chatom\Drivers\Search\NullSearchDriver;
@@ -19,7 +20,6 @@ use Chatom\Drivers\Storage\NullStorageDriver;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Presence\ArrayPresenceStore;
 use Chatom\Presence\CachePresenceStore;
-use Chatom\Presence\PresenceStore;
 use Chatom\Presence\RedisPresenceStore;
 use Closure;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;

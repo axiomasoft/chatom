@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Facades;
 
-use Chatom\Channels\ChannelService;
-use Chatom\Members\ReadReceiptService;
-use Chatom\Messages\MessageService;
 use Chatom\Panels\ChatPanelProvider;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Presence\PresenceService;
-use Chatom\Presence\TypingService;
-use Chatom\Reactions\ReactionService;
+use Chatom\Services\ChannelService;
+use Chatom\Services\MessageService;
+use Chatom\Services\PresenceService;
+use Chatom\Services\ReactionService;
+use Chatom\Services\ReadReceiptService;
+use Chatom\Services\TypingService;
 use Illuminate\Support\Facades\Facade;
 
 /**
