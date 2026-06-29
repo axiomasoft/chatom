@@ -362,23 +362,21 @@ it('excludes archived channels from query() unless includeArchived is set', func
 });
 
 // ---------------------------------------------------------------------------
-// delete
-// ---------------------------------------------------------------------------
-//
-// NOTE (discrepancy with spec): the spec says delete() should be SOFT, but the
-// default-panel channels table carries no deleted_at column and the Channel model
-// does not use SoftDeletes — so delete() hard-deletes the row. This test pins the
-// ACTUAL behaviour (row removed entirely); the spec/code mismatch is reported.
+// delete — soft (deleted_at tombstone), consistent with messages (per spec)
 // ---------------------------------------------------------------------------
 
-it('deletes a channel via delete() (hard delete: row removed, no soft trash)', function (): void {
+it('soft-deletes a channel via delete() (deleted_at stamped, row recoverable)', function (): void {
     $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
     $key = $channel->getKey();
 
     channelService()->delete($channel);
 
+    // The default query scope hides trashed rows, but withTrashed() still finds it.
     expect(Channel::query()->whereKey($key)->exists())->toBeFalse()
-        // No SoftDeletes on Channel: the row is gone for good, not merely trashed.
+        ->and($channel->trashed())->toBeTrue()
+        ->and($channel->deleted_at)->not->toBeNull()
+        ->and(Channel::withTrashed()->whereKey($key)->exists())->toBeTrue()
+        // Channel uses SoftDeletes, mirroring Message.
         ->and(in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive(Channel::class), true))
-        ->toBeFalse();
+        ->toBeTrue();
 });

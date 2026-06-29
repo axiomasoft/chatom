@@ -9,11 +9,13 @@ use Chatom\Models\Concerns\HasExtraData;
 use Chatom\Support\Config;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
  * A conversation container on the default panel: its type, settings and the
- * denormalised last-message pointer used for list ordering.
+ * denormalised last-message pointer used for list ordering. Soft-deleted (a
+ * deleted_at tombstone) so delete() is reversible and consistent with messages.
  *
  * @property string $type
  * @property string|null $name
@@ -22,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $last_message_at
  * @property int $member_count
  * @property Carbon|null $archived_at
+ * @property Carbon|null $deleted_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
@@ -29,6 +32,7 @@ class Channel extends Model
 {
     use HasChatomKey;
     use HasExtraData;
+    use SoftDeletes;
 
     protected $guarded = [];
 

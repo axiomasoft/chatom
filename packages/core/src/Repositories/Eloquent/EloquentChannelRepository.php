@@ -33,6 +33,16 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         $channel = $this->channel(panel: $panel);
         $channel->fill($attributes);
+
+        // The list orders by (last_message_at desc, id desc) — both must be
+        // non-null for cursor pagination to be stable on SQLite and PG. A fresh
+        // channel has no messages yet, so seed last_message_at from the creation
+        // time; the first message advances it. This keeps message-less channels
+        // (e.g. direct rooms) addressable by the cursor.
+        if ($channel->getAttribute('last_message_at') === null) {
+            $channel->setAttribute('last_message_at', $channel->freshTimestamp());
+        }
+
         $channel->save();
 
         return $channel;
@@ -163,20 +173,32 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->first();
 
         if ($member === null) {
-            return $this->member(panel: $panel)->newQuery()->create([
+            $member = $this->member(panel: $panel)->newQuery()->create([
                 'channel_id' => $channelId,
                 'user_id' => $userId,
                 'channel_role' => $role,
                 'joined_at' => now(),
                 'notifications' => true,
             ]);
+
+            $this->adjustMemberCount(channelId: $channelId, delta: 1, panel: $panel);
+
+            return $member;
         }
+
+        // Only a previously-left member rejoining changes the active count; a
+        // role change on an already-active member leaves member_count untouched.
+        $wasInactive = $member->left_at !== null;
 
         $member->forceFill([
             'channel_role' => $role,
             'left_at' => null,
-            'joined_at' => $member->left_at !== null ? now() : $member->joined_at,
+            'joined_at' => $wasInactive ? now() : $member->joined_at,
         ])->save();
+
+        if ($wasInactive) {
+            $this->adjustMemberCount(channelId: $channelId, delta: 1, panel: $panel);
+        }
 
         return $member;
     }
@@ -185,7 +207,33 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         $member = $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
 
-        $member?->forceFill(['left_at' => now()])->save();
+        // memberOf only returns active members (left_at is null), so a hit here is
+        // always an active member leaving — decrement once, idempotently.
+        if ($member === null) {
+            return;
+        }
+
+        $member->forceFill(['left_at' => now()])->save();
+
+        $this->adjustMemberCount(channelId: $channelId, delta: -1, panel: $panel);
+    }
+
+    /**
+     * Keep the denormalised channels.member_count in sync with active membership.
+     * Runs inside the caller's transaction (alongside the membership write) and is
+     * clamped at zero so a stray decrement can never make the counter negative.
+     */
+    private function adjustMemberCount(string $channelId, int $delta, ?string $panel): void
+    {
+        $query = $this->channel(panel: $panel)->newQuery()->whereKey($channelId);
+
+        if ($delta >= 0) {
+            $query->increment('member_count', $delta);
+
+            return;
+        }
+
+        $query->where('member_count', '>=', abs($delta))->decrement('member_count', abs($delta));
     }
 
     public function updateMemberRole(

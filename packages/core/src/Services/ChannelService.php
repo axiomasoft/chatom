@@ -15,13 +15,16 @@ use Chatom\Events\ChannelUpdated;
 use Chatom\Events\MemberAdded;
 use Chatom\Events\MemberRemoved;
 use Chatom\Events\MemberRoleChanged;
+use Chatom\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Models\Channel;
 use Chatom\Models\ChannelMember;
+use Chatom\Panels\PanelRegistry;
 use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
+use RuntimeException;
 
 /**
  * The thin orchestration point for channel and membership lifecycle. All
@@ -43,19 +46,28 @@ final readonly class ChannelService
      */
     private const DIRECT_NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
 
+    /**
+     * The id-strategy keys for which deterministic direct-channel ids are valid
+     * (D15): only the uuid family has a key column that can store a UUIDv5 hash.
+     */
+    private const DIRECT_ID_STRATEGIES = ['uuid7'];
+
     public function __construct(
         private ChannelRepository $channels,
+        private PanelRegistry $panels,
         private Dispatcher $events,
     ) {}
 
     /**
      * Create a channel and seat its initial roster (the creator as Owner, the
      * supplied memberIds as Members), then fire ChannelCreated and one MemberAdded
-     * per seated member. The whole thing is one transaction.
+     * per seated member. Persistence is one transaction; the events fire AFTER it
+     * commits (F10), so a failing listener can never roll back the channel.
      */
     public function create(CreateChannelData $data): Channel
     {
-        return DB::transaction(function () use ($data): Channel {
+        /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
+        $result = DB::transaction(function () use ($data): array {
             $channel = $this->channels->create(
                 attributes: [
                     'type' => $data->type,
@@ -67,25 +79,48 @@ final readonly class ChannelService
                 panel: $data->panel,
             );
 
-            $this->events->dispatch(new ChannelCreated(channel: $channel));
-
-            $this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, panel: $data->panel);
+            $seated = [
+                $this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, panel: $data->panel),
+            ];
 
             foreach ($this->memberIdsExcept($data->memberIds, $data->createdBy) as $userId) {
-                $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, panel: $data->panel);
+                $seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, panel: $data->panel);
             }
 
-            return $channel;
+            return [$channel, $seated];
         });
+
+        [$channel, $seated] = $result;
+
+        $this->events->dispatch(new ChannelCreated(channel: $channel));
+
+        foreach ($seated as $member) {
+            $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+        }
+
+        return $channel;
     }
 
     /**
      * The canonical direct (1:1) channel for two actors, get-or-create. The id is
      * deterministic from the sorted participant pair (D15), so concurrent or
      * repeated calls converge on one frozen channel. Both actors are seated.
+     *
+     * D15 constraint — uuid-only: the deterministic id is a UUIDv5 hash, which
+     * needs a uuid key column. On a panel whose id strategy is bigint or ulid this
+     * is impossible (the hash would collide to id=0 or fail the ulid format), so
+     * direct() fails fast with DirectChannelsUnsupportedException. The default
+     * panel is uuid7, so direct() works out of the box there.
+     *
+     * Persistence runs in one transaction; ChannelCreated and MemberAdded fire
+     * AFTER it commits (F10) — a failing listener can never roll back the channel.
+     *
+     * @throws DirectChannelsUnsupportedException when the panel is not uuid-keyed
      */
     public function direct(Chatable $a, Chatable $b, ?string $panel = null): Channel
     {
+        $this->assertSupportsDirectChannels($panel);
+
         $channelId = $this->directChannelId(a: $a, b: $b);
 
         $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
@@ -94,11 +129,12 @@ final readonly class ChannelService
             return $existing;
         }
 
-        return DB::transaction(function () use ($channelId, $a, $b, $panel): Channel {
+        /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
+        $result = DB::transaction(function () use ($channelId, $a, $b, $panel): ?array {
             $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
 
             if ($existing !== null) {
-                return $existing;
+                return null;
             }
 
             $channel = $this->channels->create(
@@ -111,13 +147,30 @@ final readonly class ChannelService
                 panel: $panel,
             );
 
-            $this->events->dispatch(new ChannelCreated(channel: $channel));
+            $seated = [
+                $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, panel: $panel),
+                $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, panel: $panel),
+            ];
 
-            $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, panel: $panel);
-            $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, panel: $panel);
-
-            return $channel;
+            return [$channel, $seated];
         });
+
+        // Another writer won the race inside the transaction: return the existing
+        // channel without re-firing creation events.
+        if ($result === null) {
+            return $this->channels->findDirectChannel(channelId: $channelId, panel: $panel)
+                ?? throw new RuntimeException("Direct channel [{$channelId}] vanished after creation.");
+        }
+
+        [$channel, $seated] = $result;
+
+        $this->events->dispatch(new ChannelCreated(channel: $channel));
+
+        foreach ($seated as $member) {
+            $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+        }
+
+        return $channel;
     }
 
     /**
@@ -162,16 +215,21 @@ final readonly class ChannelService
     }
 
     /**
-     * Add (or reactivate) an actor as a member and fire MemberAdded.
+     * Add (or reactivate) an actor as a member and fire MemberAdded after the row
+     * is persisted.
      */
     public function addMember(Channel $channel, Chatable $actor, MemberRole $role = MemberRole::Member): ChannelMember
     {
-        return $this->seat(
+        $member = $this->seat(
             channel: $channel,
             userId: $actor->getChatomId(),
             role: $role,
             panel: $this->panelOf($channel),
         );
+
+        $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+
+        return $member;
     }
 
     /**
@@ -279,21 +337,38 @@ final readonly class ChannelService
     }
 
     /**
-     * Persist one membership and fire MemberAdded. Shared by create/direct/
-     * addMember so the seat-and-announce step lives in exactly one place.
+     * Persist one membership (persist-only, no events). Shared by create/direct/
+     * addMember so the seat step lives in exactly one place; the caller decides
+     * when to fire MemberAdded so creation events can be deferred until after the
+     * transaction commits (F10).
      */
     private function seat(Channel $channel, string|int $userId, MemberRole $role, ?string $panel): ChannelMember
     {
-        $member = $this->channels->addMember(
+        return $this->channels->addMember(
             channelId: (string) $channel->getKey(),
             userId: $userId,
             role: $role,
             panel: $panel,
         );
+    }
 
-        $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+    /**
+     * Guard the D15 uuid-only constraint: a deterministic DM id is a UUIDv5 hash,
+     * so the target panel must use a uuid id strategy. A bigint or ulid key cannot
+     * hold the hash, so we fail fast before touching the database.
+     *
+     * @throws DirectChannelsUnsupportedException
+     */
+    private function assertSupportsDirectChannels(?string $panel): void
+    {
+        $resolved = $this->panels->get($panel ?? 'default');
+        $strategy = $resolved->idStrategyKey();
 
-        return $member;
+        if (in_array($strategy, self::DIRECT_ID_STRATEGIES, true)) {
+            return;
+        }
+
+        throw DirectChannelsUnsupportedException::forPanel(panel: $resolved->getId(), strategy: $strategy);
     }
 
     /**

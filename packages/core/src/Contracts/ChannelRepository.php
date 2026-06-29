@@ -36,8 +36,9 @@ interface ChannelRepository
     public function update(Channel $channel, array $attributes): Channel;
 
     /**
-     * Soft-delete a channel (the panel's model uses no soft-delete by default;
-     * implementations archive-then-delete or hard-delete per their model).
+     * Soft-delete a channel: the default panel's Channel model uses SoftDeletes,
+     * so delete() stamps deleted_at and keeps the row recoverable (consistent with
+     * messages). Stays inside the caller's transaction and dispatches no events.
      */
     public function delete(Channel $channel): void;
 

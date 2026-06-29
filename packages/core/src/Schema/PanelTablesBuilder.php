@@ -137,6 +137,7 @@ final class PanelTablesBuilder
         $table->timestamp('last_message_at')->nullable()->index();
         $table->unsignedInteger('member_count')->default(0);
         $table->timestamp('archived_at')->nullable();
+        $table->softDeletes();
         $table->timestamps();
 
         $table->index(['panel', 'type']);
