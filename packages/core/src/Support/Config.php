@@ -86,6 +86,60 @@ final class Config
     }
 
     /**
+     * The HTTP request timeout (seconds) for a single webhook delivery POST.
+     */
+    public static function webhookTimeout(): int
+    {
+        return (int) config('chatom.webhooks.timeout', 10);
+    }
+
+    /**
+     * The total number of delivery attempts before a webhook delivery is parked
+     * as dead (DLQ).
+     */
+    public static function webhookMaxAttempts(): int
+    {
+        return (int) config('chatom.webhooks.max_attempts', 5);
+    }
+
+    /**
+     * The backoff delay (seconds) to wait before retrying after the given 1-based
+     * attempt number just failed. Past the configured tail the last entry caps
+     * further retries.
+     */
+    public static function webhookBackoff(int $attempt): int
+    {
+        /** @var array<int, int> $schedule */
+        $schedule = config('chatom.webhooks.backoff', [10, 30, 60, 300]);
+
+        if ($schedule === []) {
+            return 0;
+        }
+
+        $index = max(0, $attempt - 1);
+
+        return (int) ($schedule[$index] ?? $schedule[array_key_last($schedule)]);
+    }
+
+    /**
+     * The number of consecutive endpoint failures that flips an endpoint's
+     * is_active off (circuit breaker against a permanently broken receiver).
+     */
+    public static function webhookDisableAfterFailures(): int
+    {
+        return (int) config('chatom.webhooks.disable_after_failures', 10);
+    }
+
+    /**
+     * The age in days past which dispatched outbox rows and terminal webhook
+     * deliveries are eligible for pruning by chatom:prune.
+     */
+    public static function webhookRetentionDays(): int
+    {
+        return (int) config('chatom.webhooks.retention_days', 30);
+    }
+
+    /**
      * Default cursor-pagination page size.
      */
     public static function paginationDefault(): int

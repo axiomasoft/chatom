@@ -231,6 +231,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Webhook delivery — outbox relay HTTP fan-out (F10)
+    |--------------------------------------------------------------------------
+    | The reliable side-channel (distinct from low-latency realtime broadcast):
+    | OutboxRelay drains pending outbox rows into per-endpoint WebhookDelivery
+    | rows and dispatches DeliverWebhook jobs. Each job POSTs the signed payload
+    | with at-least-once delivery — exponential backoff on failure, a dead-letter
+    | terminal state after max_attempts, and endpoint auto-disable once an
+    | endpoint accrues disable_after_failures consecutive dead deliveries.
+    |
+    | timeout: HTTP request timeout (seconds) for a single POST.
+    | max_attempts: total tries before a delivery is parked as dead (DLQ).
+    | backoff: per-retry delay in seconds, indexed by the just-failed attempt
+    |   number (1-based); the last entry caps further retries.
+    | disable_after_failures: consecutive endpoint failures that flip is_active off.
+    | retention_days: age (days) past which dispatched outbox rows and terminal
+    |   (delivered|dead) deliveries are pruned by chatom:prune.
+    */
+    'webhooks' => [
+        'timeout' => env('CHATOM_WEBHOOK_TIMEOUT', 10),
+        'max_attempts' => env('CHATOM_WEBHOOK_MAX_ATTEMPTS', 5),
+        'backoff' => [10, 30, 60, 300],
+        'disable_after_failures' => env('CHATOM_WEBHOOK_DISABLE_AFTER', 10),
+        'retention_days' => env('CHATOM_WEBHOOK_RETENTION_DAYS', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Channel types — behaviour & policy presets (ADR-005)
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a

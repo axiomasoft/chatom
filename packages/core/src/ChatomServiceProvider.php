@@ -7,6 +7,8 @@ namespace Chatom;
 use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
+use Chatom\Console\Commands\PruneCommand;
+use Chatom\Console\Commands\RelayCommand;
 use Chatom\Contracts\ChannelRepository;
 use Chatom\Contracts\MessageRepository;
 use Chatom\Contracts\PresenceStore;
@@ -126,6 +128,8 @@ final class ChatomServiceProvider extends ServiceProvider
                 InstallCommand::class,
                 MakePanelCommand::class,
                 PanelMigrationsCommand::class,
+                RelayCommand::class,
+                PruneCommand::class,
             ]);
         }
     }

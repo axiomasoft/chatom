@@ -14,12 +14,15 @@ use Illuminate\Support\Carbon;
  * A single delivery attempt of an event to a webhook endpoint, with retry
  * bookkeeping.
  *
+ * @property string $endpoint_id
  * @property string $event
  * @property array<string, mixed> $payload
  * @property string $status
  * @property int $attempts
  * @property Carbon|null $next_retry_at
  * @property string|null $last_error
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

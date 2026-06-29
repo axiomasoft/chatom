@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dispatched_at
  * @property int $attempts
  * @property string $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
