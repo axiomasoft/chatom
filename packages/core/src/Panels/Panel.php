@@ -292,9 +292,10 @@ final class Panel
      * when the panel keeps the configured default (panel-override ?? global) so
      * the ChatManager resolves chatom.drivers.{kind}.
      *
-     * Reality (F4): only 'broadcast' and 'push' are consumed today (BroadcastMessage,
-     * NotifyOfflineMembers). 'search'/'storage' overrides are accepted as declarative
-     * data but deferred — no override is wired until those drivers gain a consumer.
+     * Reality (F4): the 'broadcast', 'push' and 'storage' overrides are wired to a
+     * consumer (BroadcastMessage + BroadcastDomainEvents, NotifyOfflineMembers,
+     * AttachmentService). A 'search' override is read by SearchService where a
+     * search driver is configured; with the Null search driver it is inert.
      */
     public function driverOverride(string $kind): ?string
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
@@ -46,6 +47,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -123,6 +125,11 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->registerHttpStack();
         $this->registerPolicies();
         $this->registerExceptionRendering();
+
+        // Bridge the post-commit domain facts (edit/delete, reaction add/remove,
+        // member add/remove, read cursor) to the realtime transport. message.created
+        // is owned by the send pipeline's BroadcastMessage pipe, not this subscriber.
+        Event::subscribe(BroadcastDomainEvents::class);
 
         if ($this->app->runningInConsole()) {
             $this->publishes([

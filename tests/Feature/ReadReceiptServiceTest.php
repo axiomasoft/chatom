@@ -158,6 +158,42 @@ it('is a no-op when the channel has no messages', function (): void {
     Event::assertNotDispatched(MessagesRead::class);
 });
 
+it('does NOT fire MessagesRead when re-marking the position the cursor already holds', function (): void {
+    Event::fake([MessagesRead::class]);
+
+    $channel = rrChannel();
+    $member = rrMember($channel, 'reader');
+
+    $target = rrMessage($channel, 'author', ['body' => 'only']);
+    $member->forceFill(['last_read_message_id' => $target->getKey()])->save();
+
+    // The cursor already sits on this message: re-marking advances nothing, so the
+    // read fact (and any realtime fan-out) must stay silent — event = transition.
+    readReceiptService()->markRead($channel, readReceiptActor('reader'), $target);
+
+    Event::assertNotDispatched(MessagesRead::class);
+});
+
+it('fires MessagesRead exactly once on a forward cursor advance', function (): void {
+    Event::fake([MessagesRead::class]);
+    Carbon::setTestNow('2026-06-29 12:00:00');
+
+    $channel = rrChannel();
+    rrMember($channel, 'reader');
+
+    $first = rrMessage($channel, 'author', ['body' => 'one']);
+    Carbon::setTestNow(now()->addSecond());
+    $second = rrMessage($channel, 'author', ['body' => 'two']);
+
+    // First read up to $first is a real advance; re-marking $first changes nothing
+    // (silent); advancing to $second is a second real transition.
+    readReceiptService()->markRead($channel, readReceiptActor('reader'), $first);
+    readReceiptService()->markRead($channel, readReceiptActor('reader'), $first);
+    readReceiptService()->markRead($channel, readReceiptActor('reader'), $second);
+
+    Event::assertDispatchedTimes(MessagesRead::class, 2);
+});
+
 // ---------------------------------------------------------------------------
 // unreadCount (F7) — excludes own / silent / soft-deleted, honours the cursor
 // ---------------------------------------------------------------------------

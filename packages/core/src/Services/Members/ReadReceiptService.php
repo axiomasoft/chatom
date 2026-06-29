@@ -34,6 +34,11 @@ final readonly class ReadReceiptService
      * Advance a reader's cursor to a message (default: the channel's latest) and
      * reset their unread counter, then fire MessagesRead. A no-op when the reader
      * is not an active member or the channel has no messages.
+     *
+     * MessagesRead is a state-transition fact, not a request: it fires ONLY when
+     * the cursor actually moves forward (parity with PresenceService). Re-marking
+     * the position the member already holds advances nothing and stays silent, so
+     * realtime listeners and read-receipt fan-out never see a spurious read.
      */
     public function markRead(Channel $channel, Chatable $reader, ?Message $upTo = null): void
     {
@@ -57,6 +62,7 @@ final readonly class ReadReceiptService
         }
 
         $lastReadMessageId = (string) $target->getKey();
+        $advanced = $this->cursorMessageId($member) !== $lastReadMessageId;
 
         $this->channels->markMemberRead(
             member: $member,
@@ -64,11 +70,13 @@ final readonly class ReadReceiptService
             readAt: now(),
         );
 
-        $this->events->dispatch(new MessagesRead(
-            channel: $channel,
-            reader: $reader,
-            lastReadMessageId: $lastReadMessageId,
-        ));
+        if ($advanced) {
+            $this->events->dispatch(new MessagesRead(
+                channel: $channel,
+                reader: $reader,
+                lastReadMessageId: $lastReadMessageId,
+            ));
+        }
     }
 
     /**

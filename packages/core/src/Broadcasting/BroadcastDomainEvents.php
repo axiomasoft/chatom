@@ -1,0 +1,243 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Broadcasting;
+
+use Chatom\ChatManager;
+use Chatom\Events\Members\MemberAdded;
+use Chatom\Events\Members\MemberRemoved;
+use Chatom\Events\Members\MessagesRead;
+use Chatom\Events\Messages\MessageDeleted;
+use Chatom\Events\Messages\MessageEdited;
+use Chatom\Events\Reactions\ReactionAdded;
+use Chatom\Events\Reactions\ReactionRemoved;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\ChannelTypeRegistry;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The bridge from chatom domain events to the realtime transport (F4): the
+ * services already dispatch one fact per mutation AFTER the row work commits, and
+ * this subscriber fans each fact out over the panel's BroadcastDriver so the UI
+ * stays in sync without re-querying. message.created is NOT handled here — the
+ * send pipeline's BroadcastMessage pipe owns it; this covers only the mutations
+ * (edit/delete, reaction add/remove, member add/remove, read cursor).
+ *
+ * Panel resolution mirrors PanelPolicyResolver: the model's `panel` discriminator
+ * selects the panel, an unknown/missing one falls back to the default, and the
+ * panel's broadcast override (panel-override ?? configured) names the driver.
+ *
+ * The fan-out is wrapped in DB::afterCommit for safety (F10 parity with
+ * BroadcastMessage): every dispatch already happens after the service's
+ * transaction commits, so outside a transaction afterCommit runs the callback
+ * immediately — but the wrapper guarantees we never broadcast a mutation that a
+ * surrounding transaction later rolls back. With the Null driver this is silent
+ * (tests/CI).
+ */
+final readonly class BroadcastDomainEvents
+{
+    public function __construct(
+        private ChatManager $manager,
+        private PanelRegistry $panels,
+        private ChannelTypeRegistry $channelTypes,
+    ) {}
+
+    /**
+     * Map each domain fact to its handler (idiomatic Laravel subscriber). The
+     * dispatcher resolves this subscriber from the container, so the singleton
+     * registries are injected once.
+     *
+     * @return array<class-string, string>
+     */
+    public function subscribe(Dispatcher $events): array
+    {
+        return [
+            MessageEdited::class => 'handleMessageEdited',
+            MessageDeleted::class => 'handleMessageDeleted',
+            ReactionAdded::class => 'handleReactionAdded',
+            ReactionRemoved::class => 'handleReactionRemoved',
+            MemberAdded::class => 'handleMemberAdded',
+            MemberRemoved::class => 'handleMemberRemoved',
+            MessagesRead::class => 'handleMessagesRead',
+        ];
+    }
+
+    public function handleMessageEdited(MessageEdited $event): void
+    {
+        $message = $event->message;
+
+        $this->fanOut(
+            model: $message,
+            channelId: (string) $message->getAttribute('channel_id'),
+            event: 'message.updated',
+            payload: [
+                'id' => (string) $message->getKey(),
+                'channel_id' => (string) $message->getAttribute('channel_id'),
+                'type' => $message->type->value,
+                'body' => $message->body,
+                'edited_at' => $message->edited_at?->toIso8601String(),
+            ],
+        );
+    }
+
+    public function handleMessageDeleted(MessageDeleted $event): void
+    {
+        $message = $event->message;
+
+        $this->fanOut(
+            model: $message,
+            channelId: (string) $message->getAttribute('channel_id'),
+            event: 'message.deleted',
+            payload: [
+                'id' => (string) $message->getKey(),
+                'channel_id' => (string) $message->getAttribute('channel_id'),
+                'scope' => $event->scope->value,
+            ],
+        );
+    }
+
+    public function handleReactionAdded(ReactionAdded $event): void
+    {
+        $message = $event->message;
+        $channelId = (string) $message->getAttribute('channel_id');
+
+        $this->fanOut(
+            model: $message,
+            channelId: $channelId,
+            event: 'reaction.added',
+            payload: [
+                'message_id' => (string) $message->getKey(),
+                'channel_id' => $channelId,
+                'emoji' => $event->reaction->getAttribute('emoji'),
+                'user_id' => (string) $event->reaction->getAttribute('user_id'),
+            ],
+        );
+    }
+
+    public function handleReactionRemoved(ReactionRemoved $event): void
+    {
+        $message = $event->message;
+        $channelId = (string) $message->getAttribute('channel_id');
+
+        $this->fanOut(
+            model: $message,
+            channelId: $channelId,
+            event: 'reaction.removed',
+            payload: [
+                'message_id' => (string) $message->getKey(),
+                'channel_id' => $channelId,
+                'emoji' => $event->emoji,
+                'user_id' => (string) $event->userId,
+            ],
+        );
+    }
+
+    public function handleMemberAdded(MemberAdded $event): void
+    {
+        $channel = $event->channel;
+        $member = $event->member;
+
+        $this->fanOut(
+            model: $channel,
+            channelId: (string) $channel->getKey(),
+            event: 'member.added',
+            payload: [
+                'channel_id' => (string) $channel->getKey(),
+                'user_id' => (string) $member->getAttribute('user_id'),
+                'role' => $member->channel_role->value,
+            ],
+        );
+    }
+
+    public function handleMemberRemoved(MemberRemoved $event): void
+    {
+        $channel = $event->channel;
+
+        $this->fanOut(
+            model: $channel,
+            channelId: (string) $channel->getKey(),
+            event: 'member.removed',
+            payload: [
+                'channel_id' => (string) $channel->getKey(),
+                'user_id' => (string) $event->userId,
+            ],
+        );
+    }
+
+    /**
+     * Read receipts fan out only when the channel type opts into read events
+     * (ChannelTypeDefinition::readEvents). An unknown channel type does not throw
+     * here — it simply means no read fan-out (config-flag honesty without a crash
+     * on a stray type).
+     */
+    public function handleMessagesRead(MessagesRead $event): void
+    {
+        $channel = $event->channel;
+
+        if (! $this->readEventsEnabled($channel->getAttribute('type'))) {
+            return;
+        }
+
+        $this->fanOut(
+            model: $channel,
+            channelId: (string) $channel->getKey(),
+            event: 'message.read',
+            payload: [
+                'channel_id' => (string) $channel->getKey(),
+                'reader_id' => (string) $event->reader->getChatomId(),
+                'last_read_message_id' => $event->lastReadMessageId,
+            ],
+        );
+    }
+
+    /**
+     * Resolve the panel's broadcast driver from the model's discriminator and fan
+     * the payload out to the channel, deferred to after the surrounding commit.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function fanOut(Model $model, string $channelId, string $event, array $payload): void
+    {
+        $driver = $this->panelOf($model)->driverOverride('broadcast');
+
+        DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
+            channelId: $channelId,
+            event: $event,
+            payload: $payload,
+        ));
+    }
+
+    /**
+     * Whether the channel type opts into read events. A missing/unknown type
+     * resolves to no read fan-out rather than throwing (mirrors the lenient panel
+     * resolution).
+     */
+    private function readEventsEnabled(mixed $type): bool
+    {
+        if (! is_string($type) || ! $this->channelTypes->has($type)) {
+            return false;
+        }
+
+        return $this->channelTypes->get($type)->readEvents;
+    }
+
+    /**
+     * The panel that owns a model, by its `panel` discriminator. A non-string or
+     * unregistered value falls back to the default panel (parity with
+     * PanelPolicyResolver), so the broadcast override resolves to the right driver.
+     */
+    private function panelOf(Model $model): Panel
+    {
+        $name = $model->getAttribute('panel');
+
+        if (! is_string($name) || ! $this->panels->has($name)) {
+            return $this->panels->default();
+        }
+
+        return $this->panels->get($name);
+    }
+}
