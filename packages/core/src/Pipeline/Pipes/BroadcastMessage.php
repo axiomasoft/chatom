@@ -8,6 +8,7 @@ use Chatom\ChatManager;
 use Chatom\Contracts\MessagePipe;
 use Chatom\Data\SendMessageData;
 use Chatom\Models\Message;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -28,22 +29,24 @@ final readonly class BroadcastMessage implements MessagePipe
     public function __construct(
         private ChatManager $manager,
         private SendContext $context,
+        private PanelRegistry $panels,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
         if ($this->context->hasMessage() && ! $data->silent) {
             $message = $this->context->message();
+            $broadcastDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('broadcast');
 
-            DB::afterCommit(fn () => $this->broadcast(data: $data, message: $message));
+            DB::afterCommit(fn () => $this->broadcast(data: $data, message: $message, driver: $broadcastDriver));
         }
 
         return $next($data);
     }
 
-    private function broadcast(SendMessageData $data, Message $message): void
+    private function broadcast(SendMessageData $data, Message $message, ?string $driver): void
     {
-        $this->manager->broadcastDriver()->toChannel(
+        $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $data->channelId,
             event: 'message.created',
             payload: [

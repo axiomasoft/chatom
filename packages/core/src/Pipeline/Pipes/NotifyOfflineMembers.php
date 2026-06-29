@@ -10,6 +10,7 @@ use Chatom\Contracts\MessagePipe;
 use Chatom\Contracts\PresenceStore;
 use Chatom\Data\PushNotificationData;
 use Chatom\Data\SendMessageData;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         private PresenceStore $presence,
         private ChannelRepository $channels,
         private SendContext $context,
+        private PanelRegistry $panels,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -45,8 +47,9 @@ final readonly class NotifyOfflineMembers implements MessagePipe
 
         if ($recipients !== []) {
             $notification = $this->notification(data: $data);
+            $pushDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('push');
 
-            DB::afterCommit(fn () => $this->manager->pushDriver()->sendBulk(
+            DB::afterCommit(fn () => $this->manager->pushDriver($pushDriver)->sendBulk(
                 userIds: $recipients,
                 notification: $notification,
             ));

@@ -16,6 +16,7 @@ use Chatom\Events\MemberAdded;
 use Chatom\Events\MemberRemoved;
 use Chatom\Events\MemberRoleChanged;
 use Chatom\Exceptions\DirectChannelsUnsupportedException;
+use Chatom\Exceptions\InvalidChannelTypeException;
 use Chatom\Models\Channel;
 use Chatom\Models\ChannelMember;
 use Chatom\Panels\PanelRegistry;
@@ -66,6 +67,8 @@ final readonly class ChannelService
      */
     public function create(CreateChannelData $data): Channel
     {
+        $this->assertChannelTypeAllowed($data->type, $data->panel);
+
         /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
         $result = DB::transaction(function () use ($data): array {
             $channel = $this->channels->create(
@@ -349,6 +352,30 @@ final readonly class ChannelService
             userId: $userId,
             role: $role,
             panel: $panel,
+        );
+    }
+
+    /**
+     * Enforce the panel's channel-type scope: when the panel restricts the types
+     * it accepts (allowedChannelTypes is not null), a create() of any other type
+     * fails fast before the transaction opens. An unset scope (null) allows every
+     * registered type, so behaviour is identical to before (panel-override ??
+     * global). This is an extra restriction on top of the channel-type existence
+     * check; direct() bypasses it (the internal 'direct' type is a dedicated API).
+     *
+     * @throws InvalidChannelTypeException
+     */
+    private function assertChannelTypeAllowed(string $type, ?string $panel): void
+    {
+        $resolved = $this->panels->get($panel ?? 'default');
+        $allowed = $resolved->allowedChannelTypes();
+
+        if ($allowed === null || in_array($type, $allowed, true)) {
+            return;
+        }
+
+        throw new InvalidChannelTypeException(
+            "Channel type [{$type}] is not allowed on panel [{$resolved->getId()}].",
         );
     }
 

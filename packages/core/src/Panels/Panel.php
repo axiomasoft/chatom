@@ -21,6 +21,8 @@ final class Panel
      * @param  array<int, class-string>|null  $pipelineOverride  full replacement for the global base send pipeline
      * @param  array<string, mixed>  $settings  per-panel setting overrides (scalars/arrays only)
      * @param  array<string, class-string>  $policyMap  entity key (channel|message) => policy class
+     * @param  array<string, string>  $driverMap  driver kind (broadcast|push) => driver name
+     * @param  array<int, string>|null  $allowedChannelTypes  channel-type keys this panel allows, or null for all
      */
     public function __construct(
         private string $id = '',
@@ -37,6 +39,8 @@ final class Panel
         private ?array $pipelineOverride = null,
         private array $settings = [],
         private array $policyMap = [],
+        private array $driverMap = [],
+        private ?array $allowedChannelTypes = null,
         private ?string $resource = null,
     ) {}
 
@@ -121,6 +125,43 @@ final class Panel
     public function policies(array $map): self
     {
         $this->policyMap = $map;
+
+        return $this;
+    }
+
+    /**
+     * Override the infrastructure driver of a kind for this panel (panel-override
+     * ?? global): the named driver is used instead of the configured default. Only
+     * 'broadcast' and 'push' are wired to a consumer today; other kinds are stored
+     * as declarative data until a consumer reads them.
+     */
+    public function driver(string $kind, string $name): self
+    {
+        $this->driverMap[$kind] = $name;
+
+        return $this;
+    }
+
+    /**
+     * @param  array<string, string>  $map  driver kind => driver name
+     */
+    public function drivers(array $map): self
+    {
+        $this->driverMap = [...$this->driverMap, ...$map];
+
+        return $this;
+    }
+
+    /**
+     * Restrict the channel types this panel may create to the given keys; any
+     * other type is rejected by ChannelService::create(). Unset (null) allows
+     * every registered type (panel-override ?? global).
+     *
+     * @param  array<int, string>  $keys
+     */
+    public function channelTypes(array $keys): self
+    {
+        $this->allowedChannelTypes = $keys;
 
         return $this;
     }
@@ -244,6 +285,33 @@ final class Panel
     public function policyFor(string $entity): ?string
     {
         return $this->policyMap[$entity] ?? null;
+    }
+
+    /**
+     * The driver name this panel overrides for an infrastructure kind, or null
+     * when the panel keeps the configured default (panel-override ?? global) so
+     * the ChatManager resolves chatom.drivers.{kind}.
+     *
+     * Reality (F4): only 'broadcast' and 'push' are consumed today (BroadcastMessage,
+     * NotifyOfflineMembers). 'search'/'storage' overrides are accepted as declarative
+     * data but deferred — no override is wired until those drivers gain a consumer.
+     */
+    public function driverOverride(string $kind): ?string
+    {
+        return $this->driverMap[$kind] ?? null;
+    }
+
+    /**
+     * The channel-type keys this panel restricts creation to, or null when every
+     * registered type is allowed (panel-override ?? global). This is an extra scope
+     * on top of the channel-type existence check; the internal 'direct' type is not
+     * subject to it (direct() is a dedicated special-type API).
+     *
+     * @return array<int, string>|null
+     */
+    public function allowedChannelTypes(): ?array
+    {
+        return $this->allowedChannelTypes;
     }
 
     /**
