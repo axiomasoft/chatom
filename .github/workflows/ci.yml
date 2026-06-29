@@ -99,13 +99,10 @@ jobs:
   test-postgres:
     name: PHP ${{ matrix.php }} · Laravel 12 (Postgres 16)
     runs-on: ubuntu-latest
-    # TODO(chatom): tests/TestCase::defineEnvironment() hardcodes the SQLite
-    # ':memory:' connection, so this job does NOT yet exercise Postgres for the
-    # package's own suite. It is kept green/non-blocking until the TestCase is
-    # taught to read DB_CONNECTION from the environment (see report). The job
-    # already provisions a real Postgres `chatom_test` DB and proves the suite
-    # passes with PG env present, so flipping the switch later is a one-liner.
-    continue-on-error: true
+    # The suite runs against a real Postgres 16 service: tests/TestCase reads
+    # DB_CONNECTION=pgsql from this job's env and wires the `testing` connection
+    # to the `chatom_test` database (SQLite stays the default for every other
+    # job), proving the package's Postgres-first portability (D5).
     strategy:
       fail-fast: false
       matrix:
