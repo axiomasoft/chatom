@@ -7,6 +7,8 @@ namespace Chatom\Contracts;
 use Chatom\Enums\MemberRole;
 use Chatom\Models\Channel;
 use Chatom\Models\ChannelMember;
+use DateTimeInterface;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,9 +28,76 @@ interface ChannelRepository
     public function create(array $attributes, ?string $panel = null): Channel;
 
     /**
+     * Apply a partial update to a channel and return it refreshed. Stays inside
+     * the caller's transaction and dispatches no events.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(Channel $channel, array $attributes): Channel;
+
+    /**
+     * Soft-delete a channel (the panel's model uses no soft-delete by default;
+     * implementations archive-then-delete or hard-delete per their model).
+     */
+    public function delete(Channel $channel): void;
+
+    /**
      * Look up a channel by its key within a panel, or null when absent.
      */
     public function find(string $id, ?string $panel = null): ?Channel;
+
+    /**
+     * Cursor-paginated active channels an actor belongs to, newest-activity
+     * first. Archived channels are excluded unless $includeArchived is set.
+     *
+     * @return CursorPaginator<int, Channel>
+     */
+    public function paginateForUser(
+        string|int $userId,
+        ?string $type = null,
+        bool $includeArchived = false,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $panel = null,
+    ): CursorPaginator;
+
+    /**
+     * Add an actor as an active member (or reactivate a previously-left one),
+     * idempotently. Returns the active membership row.
+     */
+    public function addMember(
+        string $channelId,
+        string|int $userId,
+        MemberRole $role,
+        ?string $panel = null,
+    ): ChannelMember;
+
+    /**
+     * Soft-remove an actor's active membership (sets left_at). Idempotent: a
+     * non-member is a no-op.
+     */
+    public function removeMember(string $channelId, string|int $userId, ?string $panel = null): void;
+
+    /**
+     * Set the role of an active member and return the refreshed row.
+     */
+    public function updateMemberRole(
+        string $channelId,
+        string|int $userId,
+        MemberRole $role,
+        ?string $panel = null,
+    ): ChannelMember;
+
+    /**
+     * Set (or clear, with null) an active member's muted_until and return the
+     * refreshed row.
+     */
+    public function setMemberMute(
+        string $channelId,
+        string|int $userId,
+        ?DateTimeInterface $until,
+        ?string $panel = null,
+    ): ChannelMember;
 
     /**
      * The canonical direct (1:1) channel for an ordered participant pair, or
@@ -53,6 +122,32 @@ interface ChannelRepository
      * a current member (left_at is null = active).
      */
     public function memberOf(string $channelId, string|int $userId, ?string $panel = null): ?ChannelMember;
+
+    /**
+     * Every active membership of a channel (left_at is null). Used by read-state
+     * aggregation and total-unread roll-ups.
+     *
+     * @return Collection<int, ChannelMember>
+     */
+    public function activeMembers(string $channelId, ?string $panel = null): Collection;
+
+    /**
+     * Every active membership held by an actor across channels (left_at is null).
+     * Drives the total-unread roll-up.
+     *
+     * @return Collection<int, ChannelMember>
+     */
+    public function membershipsOf(string|int $userId, ?string $panel = null): Collection;
+
+    /**
+     * Advance a member's read cursor to a message and reset their unread counter.
+     * Stamps last_read_at; stays inside the caller's transaction.
+     */
+    public function markMemberRead(
+        ChannelMember $member,
+        string $lastReadMessageId,
+        DateTimeInterface $readAt,
+    ): ChannelMember;
 
     /**
      * Whether an actor is an active member of a channel.

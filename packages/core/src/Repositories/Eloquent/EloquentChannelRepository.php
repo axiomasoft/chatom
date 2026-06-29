@@ -6,9 +6,15 @@ namespace Chatom\Repositories\Eloquent;
 
 use Chatom\Contracts\ChannelRepository;
 use Chatom\Enums\MemberRole;
+use Chatom\Exceptions\NotAMemberException;
 use Chatom\Models\Channel;
 use Chatom\Models\ChannelMember;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\Config;
+use DateTimeInterface;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,9 +38,52 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $channel;
     }
 
+    public function update(Channel $channel, array $attributes): Channel
+    {
+        $channel->fill($attributes);
+        $channel->save();
+
+        return $channel;
+    }
+
+    public function delete(Channel $channel): void
+    {
+        $channel->delete();
+    }
+
     public function find(string $id, ?string $panel = null): ?Channel
     {
         return $this->channel(panel: $panel)->newQuery()->find($id);
+    }
+
+    public function paginateForUser(
+        string|int $userId,
+        ?string $type = null,
+        bool $includeArchived = false,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $panel = null,
+    ): CursorPaginator {
+        $limit = min($limit, Config::paginationMax());
+
+        $channelIds = $this->member(panel: $panel)->newQuery()
+            ->where('user_id', $userId)
+            ->whereNull('left_at')
+            ->pluck('channel_id');
+
+        $channel = $this->channel(panel: $panel);
+
+        $query = $channel->newQuery()
+            ->whereIn($channel->getKeyName(), $channelIds)
+            ->when($type !== null, fn ($q) => $q->where('type', $type))
+            ->when(! $includeArchived, fn ($q) => $q->whereNull('archived_at'))
+            ->orderByDesc('last_message_at')
+            ->orderByDesc($channel->getKeyName());
+
+        return $query->cursorPaginate(
+            perPage: $limit,
+            cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+        );
     }
 
     public function findDirectChannel(string $channelId, ?string $panel = null): ?Channel
@@ -72,6 +121,99 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->first();
     }
 
+    public function activeMembers(string $channelId, ?string $panel = null): Collection
+    {
+        return $this->member(panel: $panel)->newQuery()
+            ->where('channel_id', $channelId)
+            ->whereNull('left_at')
+            ->get();
+    }
+
+    public function membershipsOf(string|int $userId, ?string $panel = null): Collection
+    {
+        return $this->member(panel: $panel)->newQuery()
+            ->where('user_id', $userId)
+            ->whereNull('left_at')
+            ->get();
+    }
+
+    public function markMemberRead(
+        ChannelMember $member,
+        string $lastReadMessageId,
+        DateTimeInterface $readAt,
+    ): ChannelMember {
+        $member->forceFill([
+            'last_read_message_id' => $lastReadMessageId,
+            'last_read_at' => $readAt,
+            'unread_count' => 0,
+        ])->save();
+
+        return $member;
+    }
+
+    public function addMember(
+        string $channelId,
+        string|int $userId,
+        MemberRole $role,
+        ?string $panel = null,
+    ): ChannelMember {
+        $member = $this->member(panel: $panel)->newQuery()
+            ->where('channel_id', $channelId)
+            ->where('user_id', $userId)
+            ->first();
+
+        if ($member === null) {
+            return $this->member(panel: $panel)->newQuery()->create([
+                'channel_id' => $channelId,
+                'user_id' => $userId,
+                'channel_role' => $role,
+                'joined_at' => now(),
+                'notifications' => true,
+            ]);
+        }
+
+        $member->forceFill([
+            'channel_role' => $role,
+            'left_at' => null,
+            'joined_at' => $member->left_at !== null ? now() : $member->joined_at,
+        ])->save();
+
+        return $member;
+    }
+
+    public function removeMember(string $channelId, string|int $userId, ?string $panel = null): void
+    {
+        $member = $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
+
+        $member?->forceFill(['left_at' => now()])->save();
+    }
+
+    public function updateMemberRole(
+        string $channelId,
+        string|int $userId,
+        MemberRole $role,
+        ?string $panel = null,
+    ): ChannelMember {
+        $member = $this->requireMember(channelId: $channelId, userId: $userId, panel: $panel);
+
+        $member->forceFill(['channel_role' => $role])->save();
+
+        return $member;
+    }
+
+    public function setMemberMute(
+        string $channelId,
+        string|int $userId,
+        ?DateTimeInterface $until,
+        ?string $panel = null,
+    ): ChannelMember {
+        $member = $this->requireMember(channelId: $channelId, userId: $userId, panel: $panel);
+
+        $member->forceFill(['muted_until' => $until !== null ? Carbon::instance($until) : null])->save();
+
+        return $member;
+    }
+
     public function isMember(string $channelId, string|int $userId, ?string $panel = null): bool
     {
         return $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel) !== null;
@@ -90,6 +232,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->where('notifications', true)
             ->where('user_id', '!=', $exceptUserId)
             ->pluck('user_id');
+    }
+
+    private function requireMember(string $channelId, string|int $userId, ?string $panel): ChannelMember
+    {
+        $member = $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
+
+        if ($member === null) {
+            throw new NotAMemberException(
+                "Actor [{$userId}] is not an active member of channel [{$channelId}].",
+            );
+        }
+
+        return $member;
     }
 
     private function channel(?string $panel): Channel

@@ -75,6 +75,41 @@ final readonly class EloquentMessageRepository implements MessageRepository
             );
     }
 
+    public function latestInChannel(string $channelId, ?string $panel = null): ?Message
+    {
+        $model = $this->query(panel: $panel);
+
+        return $model->newQuery()
+            ->where('channel_id', $channelId)
+            ->latest('created_at')
+            ->orderByDesc($model->getKeyName())
+            ->first();
+    }
+
+    public function countUnread(
+        string $channelId,
+        string|int $readerId,
+        ?string $afterMessageId,
+        ?string $panel = null,
+    ): int {
+        $model = $this->query(panel: $panel);
+
+        return $model->newQuery()
+            ->where('channel_id', $channelId)
+            ->where('sender_id', '!=', $readerId)
+            ->where('silent', false)
+            ->when($afterMessageId !== null, function ($query) use ($afterMessageId, $panel): void {
+                $cursor = $this->find(id: $afterMessageId, panel: $panel);
+
+                if ($cursor === null) {
+                    return;
+                }
+
+                $query->where('created_at', '>', $cursor->getAttribute('created_at'));
+            })
+            ->count();
+    }
+
     /**
      * A fresh model instance of the panel's bound message class. Resolving the
      * class through the panel registry (not a hardcoded ::class) is what makes

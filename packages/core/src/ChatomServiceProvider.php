@@ -11,9 +11,11 @@ use Chatom\Contracts\ChannelRepository;
 use Chatom\Contracts\MessageRepository;
 use Chatom\Contracts\PresenceStore;
 use Chatom\Contracts\PushDriver;
+use Chatom\Contracts\ReactionRepository;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Repositories\Eloquent\EloquentChannelRepository;
 use Chatom\Repositories\Eloquent\EloquentMessageRepository;
+use Chatom\Repositories\Eloquent\EloquentReactionRepository;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Contracts\Foundation\Application;
@@ -61,6 +63,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // extreme scale): the default panel-aware Eloquent implementations.
         $this->app->bind(MessageRepository::class, EloquentMessageRepository::class);
         $this->app->bind(ChannelRepository::class, EloquentChannelRepository::class);
+        $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

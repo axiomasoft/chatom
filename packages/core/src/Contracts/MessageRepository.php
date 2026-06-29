@@ -57,4 +57,23 @@ interface MessageRepository
      * @return CursorPaginator<int, Message>
      */
     public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): CursorPaginator;
+
+    /**
+     * The most recent non-deleted message in a channel, or null when empty. Used
+     * by read receipts to resolve "mark everything read" without an explicit
+     * upper bound.
+     */
+    public function latestInChannel(string $channelId, ?string $panel = null): ?Message;
+
+    /**
+     * Count of unread messages for a reader: messages created after the reader's
+     * cursor message, excluding the reader's own messages, silent messages and
+     * soft-deleted rows (F7). A null cursor counts from the start of the channel.
+     */
+    public function countUnread(
+        string $channelId,
+        string|int $readerId,
+        ?string $afterMessageId,
+        ?string $panel = null,
+    ): int;
 }
