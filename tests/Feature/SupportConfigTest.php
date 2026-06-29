@@ -13,10 +13,11 @@ use Chatom\Support\Config;
 | accessors stay the single owner of every config key name.
 */
 
-it('returns a non-empty channel-types map', function (): void {
-    expect(Config::channelTypes())
-        ->toBeArray()
-        ->not->toBeEmpty();
+it('returns an empty channel-types override map by default', function (): void {
+    // The built-in messaging/team/support presets are the typed source of truth
+    // in Chatom\Support\ChannelTypePresets; this raw config map is the (empty by
+    // default) override/extend surface, resolved into ChannelTypeRegistry.
+    expect(Config::channelTypes())->toBe([]);
 });
 
 it('reads the configured presence driver name', function (): void {

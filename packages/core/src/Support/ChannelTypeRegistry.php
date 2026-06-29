@@ -19,14 +19,24 @@ final class ChannelTypeRegistry
     private array $types = [];
 
     /**
-     * Build a registry from the config presets map. Each preset is a plain array
-     * hydrated through ChannelTypeDefinition::fromArray (config-cache safe).
+     * Build a registry over the typed default presets (ChannelTypePresets — the
+     * source of truth, derived from the ChannelAction/MemberRole enums), then lay
+     * the config map on top. For each type present in config the plain array is
+     * hydrated through ChannelTypeDefinition::fromArray (config-cache safe) and
+     * REPLACES the default of that type wholesale; types absent from config keep
+     * their typed default; types only in config are added as custom types. So the
+     * code owns the defaults and config is the override/extend surface: an empty
+     * config yields exactly the three typed defaults.
      *
      * @param  array<string, array<string, mixed>>  $types
      */
     public static function fromConfig(array $types): self
     {
         $registry = new self;
+
+        foreach (ChannelTypePresets::definitions() as $type => $definition) {
+            $registry->register(type: $type, definition: $definition);
+        }
 
         foreach ($types as $type => $config) {
             $registry->register(type: $type, definition: ChannelTypeDefinition::fromArray($config));
