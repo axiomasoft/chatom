@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\MessagePipe;
-use Chatom\Contracts\MessageRepository;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\MessageStatus;
-use Chatom\Models\Message;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Models\Messages\Message;
 use Chatom\Pipeline\SendContext;
 use Closure;
 use Illuminate\Database\QueryException;

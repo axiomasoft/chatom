@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
-use Chatom\Contracts\BroadcastDriver;
 use Chatom\Contracts\Chatable;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
+use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
 use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Message;
-use Chatom\Models\OutboxMessage;
-use Chatom\Services\MessageService;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Services\Messages\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

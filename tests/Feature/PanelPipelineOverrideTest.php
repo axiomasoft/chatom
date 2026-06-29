@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Exceptions\MessageRejectedException;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Message;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Services\MessageService;
+use Chatom\Services\Messages\MessageService;
 use Chatom\Support\ChannelTypeDefinition;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;

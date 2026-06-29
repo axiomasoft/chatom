@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Message;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;

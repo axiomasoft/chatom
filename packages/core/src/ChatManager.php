@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom;
 
-use Chatom\Contracts\BroadcastDriver;
-use Chatom\Contracts\PresenceStore;
-use Chatom\Contracts\PushDriver;
-use Chatom\Contracts\SearchDriver;
-use Chatom\Contracts\StorageDriver;
+use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Contracts\Drivers\PushDriver;
+use Chatom\Contracts\Drivers\SearchDriver;
+use Chatom\Contracts\Drivers\StorageDriver;
+use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
 use Chatom\Drivers\Broadcast\RedisBroadcastDriver;

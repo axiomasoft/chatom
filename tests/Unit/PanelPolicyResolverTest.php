@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Channel;
-use Chatom\Models\Message;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Policies\ChannelPolicy;
-use Chatom\Policies\MessagePolicy;
-use Chatom\Policies\PanelPolicyResolver;
+use Chatom\Policies\Channels\ChannelPolicy;
+use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Policies\Panels\PanelPolicyResolver;
 use InvalidArgumentException;
 
 /**

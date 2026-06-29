@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Exceptions\AttachmentTooLargeException;
-use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\ChatomException;
-use Chatom\Exceptions\InvalidChannelTypeException;
-use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Exceptions\UnknownPanelException;
 
 it('exposes the machine-readable reason on MessageRejectedException', function (): void {
     $exception = new MessageRejectedException(reason: 'blocked_by_pipe');

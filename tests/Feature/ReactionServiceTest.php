@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Events\ReactionAdded;
-use Chatom\Events\ReactionRemoved;
-use Chatom\Exceptions\ReactionNotAllowedException;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Message;
-use Chatom\Models\Reaction;
-use Chatom\Services\ReactionService;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Events\Reactions\ReactionAdded;
+use Chatom\Events\Reactions\ReactionRemoved;
+use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Reactions\Reaction;
+use Chatom\Services\Reactions\ReactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;

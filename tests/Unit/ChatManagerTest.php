@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
-use Chatom\Contracts\BroadcastDriver;
+use Chatom\Contracts\Drivers\BroadcastDriver;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
 use Chatom\Drivers\Push\NullPushDriver;
 use Chatom\Drivers\Search\NullSearchDriver;

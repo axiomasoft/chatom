@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
-use Chatom\Contracts\BroadcastDriver;
+use Chatom\Contracts\Drivers\BroadcastDriver;
 use Chatom\Jobs\DeliverWebhook;
-use Chatom\Models\OutboxMessage;
-use Chatom\Models\WebhookDelivery;
-use Chatom\Models\WebhookEndpoint;
-use Chatom\Services\OutboxRelay;
+use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Webhooks\OutboxRelay;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;

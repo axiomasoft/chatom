@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources;
 
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
-use Chatom\Models\Message;
+use Chatom\Models\Messages\Message;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

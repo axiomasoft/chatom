@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Http\Controllers;
 
 use Chatom\Chatom;
-use Chatom\Exceptions\ChannelNotFoundException;
-use Chatom\Models\Channel;
-use Chatom\Policies\PanelPolicyResolver;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Broadcast;
 
-use Chatom\Contracts\BroadcastDriver;
+use Chatom\Contracts\Drivers\BroadcastDriver;
 
 /**
  * No-op realtime transport. Swallows every fan-out so the domain runs without a

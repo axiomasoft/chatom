@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Panels\PanelRegistry;
 use Closure;
 

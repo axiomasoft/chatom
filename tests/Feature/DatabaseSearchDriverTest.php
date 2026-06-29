@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Drivers\Search\DatabaseSearchDriver;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
-use Chatom\Models\Message;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;

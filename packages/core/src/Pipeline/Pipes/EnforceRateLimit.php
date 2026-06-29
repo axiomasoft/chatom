@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\ChannelRepository;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Contracts\MessageRepository;
-use Chatom\Data\SendMessageData;
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Messages\SendMessageData;
 use Chatom\Exceptions\RateLimitExceededException;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\ChannelTypeDefinition;

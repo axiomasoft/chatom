@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
-use Chatom\Models\Reaction;
+use Chatom\Models\Reactions\Reaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

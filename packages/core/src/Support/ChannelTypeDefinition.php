@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Support;
 
-use Chatom\Enums\ChannelAction;
-use Chatom\Enums\MemberRole;
+use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Enums\Members\MemberRole;
 
 /**
  * Behaviour-and-policy value object for a channel type (ADR-005). Holds ONLY

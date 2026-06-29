@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Models\Members;
+
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Support\Config;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Participation of an actor in a channel: their role, read cursor and the
+ * denormalised unread counter.
+ *
+ * @property MemberRole $channel_role
+ * @property Carbon $joined_at
+ * @property Carbon|null $left_at
+ * @property Carbon|null $muted_until
+ * @property Carbon|null $last_read_at
+ * @property int $unread_count
+ * @property bool $notifications
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+class ChannelMember extends Model
+{
+    use HasChatomKey;
+
+    protected $guarded = [];
+
+    /**
+     * Base entity key for per-panel subclasses (D13). Unused on the default
+     * panel, where getTable() resolves through Support\Config.
+     */
+    protected string $chatomEntity = 'members';
+
+    public function getTable(): string
+    {
+        return Config::table('members');
+    }
+
+    /**
+     * @return BelongsTo<Channel, $this>
+     */
+    public function channel(): BelongsTo
+    {
+        /** @var class-string<Channel> $related */
+        $related = Config::model('channel');
+
+        return $this->belongsTo(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'channel_role' => MemberRole::class,
+            'joined_at' => 'datetime',
+            'left_at' => 'datetime',
+            'muted_until' => 'datetime',
+            'last_read_at' => 'datetime',
+            'unread_count' => 'integer',
+            'notifications' => 'boolean',
+        ];
+    }
+}

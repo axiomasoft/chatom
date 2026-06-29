@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * A consumer model opts in by declaring the panel and entity it belongs to:
  *
- *     final class DemoMessage extends Chatom\Models\Message
+ *     final class DemoMessage extends Chatom\Models\Messages\Message
  *     {
  *         use HasChatomPanel;
  *

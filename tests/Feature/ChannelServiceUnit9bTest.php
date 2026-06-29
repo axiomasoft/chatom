@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
-use Chatom\Data\CreateChannelData;
-use Chatom\Data\QueryChannelsData;
-use Chatom\Enums\MemberRole;
-use Chatom\Events\ChannelCreated;
-use Chatom\Exceptions\DirectChannelsUnsupportedException;
-use Chatom\Models\Channel;
+use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Events\Channels\ChannelCreated;
+use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
+use Chatom\Models\Channels\Channel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Services\ChannelService;
+use Chatom\Services\Channels\ChannelService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

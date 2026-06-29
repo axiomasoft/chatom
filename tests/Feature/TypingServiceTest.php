@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
-use Chatom\Events\TypingStarted;
-use Chatom\Events\TypingStopped;
-use Chatom\Models\Channel;
-use Chatom\Services\TypingService;
+use Chatom\Events\Presence\TypingStarted;
+use Chatom\Events\Presence\TypingStopped;
+use Chatom\Models\Channels\Channel;
+use Chatom\Services\Presence\TypingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

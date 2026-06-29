@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\WebhookEvent;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Pipeline\SendContext;
-use Chatom\Services\WebhookDispatcher;
+use Chatom\Services\Webhooks\WebhookDispatcher;
 use Closure;
 
 /**

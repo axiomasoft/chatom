@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Support;
 
-use Chatom\Exceptions\InvalidChannelTypeException;
+use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 
 /**
  * In-memory registry of channel-type definitions (ADR-005). Resolved as a

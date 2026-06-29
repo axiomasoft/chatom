@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Console\Commands;
 
 use Chatom\Jobs\DeliverWebhook;
-use Chatom\Models\WebhookDelivery;
-use Chatom\Services\OutboxRelay;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Services\Webhooks\OutboxRelay;
 use Chatom\Support\Config;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Bus;

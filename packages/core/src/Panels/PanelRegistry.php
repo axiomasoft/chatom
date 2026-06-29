@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Panels;
 
-use Chatom\Exceptions\UnknownPanelException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
 
 /**
  * The central registry of resolved panels (F6): one place that owns every Panel

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
-use Chatom\Models\Message;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Artisan;
 

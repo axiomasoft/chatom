@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Http\Controllers;
 
 use Chatom\Chatom;
-use Chatom\Contracts\MessageRepository;
-use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Http\Requests\MarkReadRequest;
-use Chatom\Models\Channel;
-use Chatom\Models\Message;
-use Chatom\Policies\PanelPolicyResolver;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
+use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

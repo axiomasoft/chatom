@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Broadcast;
 
-use Chatom\Contracts\BroadcastDriver;
+use Chatom\Contracts\Drivers\BroadcastDriver;
 use Illuminate\Broadcasting\AnonymousEvent;
 use Illuminate\Support\Facades\Broadcast;
 

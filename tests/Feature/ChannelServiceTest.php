@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
-use Chatom\Data\CreateChannelData;
-use Chatom\Data\QueryChannelsData;
-use Chatom\Enums\MemberRole;
-use Chatom\Events\ChannelArchived;
-use Chatom\Events\ChannelCreated;
-use Chatom\Events\MemberAdded;
-use Chatom\Events\MemberRemoved;
-use Chatom\Events\MemberRoleChanged;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Services\ChannelService;
+use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Events\Channels\ChannelArchived;
+use Chatom\Events\Channels\ChannelCreated;
+use Chatom\Events\Members\MemberAdded;
+use Chatom\Events\Members\MemberRemoved;
+use Chatom\Events\Members\MemberRoleChanged;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Services\Channels\ChannelService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Storage;
 
-use Chatom\Contracts\StorageDriver;
-use Chatom\Exceptions\StorageDriverUnavailableException;
+use Chatom\Contracts\Drivers\StorageDriver;
+use Chatom\Exceptions\Drivers\StorageDriverUnavailableException;
 use Illuminate\Http\UploadedFile;
 
 /**

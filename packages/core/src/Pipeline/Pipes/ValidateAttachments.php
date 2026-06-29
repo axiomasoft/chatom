@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\AttachmentData;
-use Chatom\Data\SendMessageData;
-use Chatom\Exceptions\AttachmentTooLargeException;
-use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Attachments\AttachmentData;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Closure;

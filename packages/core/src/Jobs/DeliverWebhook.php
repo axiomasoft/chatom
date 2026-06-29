@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Jobs;
 
-use Chatom\Models\WebhookDelivery;
-use Chatom\Models\WebhookEndpoint;
-use Chatom\Services\WebhookDispatcher;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Webhooks\WebhookDispatcher;
 use Chatom\Support\Config;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

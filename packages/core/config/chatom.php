@@ -1,16 +1,16 @@
 <?php
 
 declare(strict_types=1);
-use Chatom\Models\Attachment;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Mention;
-use Chatom\Models\Message;
-use Chatom\Models\OutboxMessage;
-use Chatom\Models\Pin;
-use Chatom\Models\Reaction;
-use Chatom\Models\WebhookDelivery;
-use Chatom\Models\WebhookEndpoint;
+use Chatom\Models\Attachments\Attachment;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Mentions\Mention;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Pins\Pin;
+use Chatom\Models\Reactions\Reaction;
+use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Pipeline\Pipes\ApplyContentFilters;
 use Chatom\Pipeline\Pipes\AuthorizeSender;

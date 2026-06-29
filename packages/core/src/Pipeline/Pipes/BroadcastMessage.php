@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Pipeline\Pipes;
 
 use Chatom\ChatManager;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Models\Message;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;

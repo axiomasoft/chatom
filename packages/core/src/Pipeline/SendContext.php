@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline;
 
-use Chatom\Models\Message;
+use Chatom\Models\Messages\Message;
 use RuntimeException;
 
 /**

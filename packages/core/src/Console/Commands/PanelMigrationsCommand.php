@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Exceptions\UnknownPanelException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Panels\PanelMigrationGenerator;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Console\Command;

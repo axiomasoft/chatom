@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Data\Channels;
+
+/**
+ * Command describing a channel to create. The channel type is a key into the
+ * channel-type registry (kept as a string, not an enum).
+ */
+final readonly class CreateChannelData
+{
+    /**
+     * @param  array<int, string|int>  $memberIds
+     * @param  array<string, mixed>  $extraData
+     * @param  array<string, mixed>  $settings  overrides on top of the channel-type definition
+     */
+    public function __construct(
+        public string $type,
+        public string|int $createdBy,
+        public ?string $panel = null,
+        public ?string $name = null,
+        public array $memberIds = [],
+        public array $extraData = [],
+        public array $settings = [],
+    ) {}
+}

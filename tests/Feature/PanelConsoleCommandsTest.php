@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Exceptions\UnknownPanelException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Filesystem\Filesystem;

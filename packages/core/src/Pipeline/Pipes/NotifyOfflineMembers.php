@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Pipeline\Pipes;
 
 use Chatom\ChatManager;
-use Chatom\Contracts\ChannelRepository;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Contracts\PresenceStore;
-use Chatom\Data\PushNotificationData;
-use Chatom\Data\SendMessageData;
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Contracts\Presence\PresenceStore;
+use Chatom\Data\Messages\PushNotificationData;
+use Chatom\Data\Messages\SendMessageData;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;

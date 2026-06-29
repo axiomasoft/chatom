@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Support;
 
-use Chatom\Enums\ChannelAction;
-use Chatom\Enums\MemberRole;
+use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Enums\Members\MemberRole;
 
 /**
  * Typed source of truth for the default channel-type presets (ADR-005). The

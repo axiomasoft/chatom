@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\AttachmentType;
-use Chatom\Enums\DeleteScope;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Enums\WebhookEvent;
+use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Enums\Webhooks\WebhookEvent;
 
 it('backs every MemberRole case with its wire value', function (): void {
     expect(MemberRole::Owner->value)->toBe('owner')

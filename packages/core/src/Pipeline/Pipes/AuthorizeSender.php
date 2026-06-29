@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
-use Chatom\Contracts\ChannelRepository;
-use Chatom\Contracts\MessagePipe;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\ChannelAction;
-use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
-use Chatom\Services\SenderAuthorization;
+use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Closure;
 
 /**

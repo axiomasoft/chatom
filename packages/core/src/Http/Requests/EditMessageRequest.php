@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Chatom\Data\EditMessageData;
+use Chatom\Data\Messages\EditMessageData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
