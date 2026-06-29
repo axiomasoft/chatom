@@ -9,7 +9,6 @@ use Chatom\Enums\MessageType;
 use Chatom\Models\Attachment;
 use Chatom\Models\Channel;
 use Chatom\Models\ChannelMember;
-use Chatom\Models\Concerns\HasChatomKey;
 use Chatom\Models\Mention;
 use Chatom\Models\Message;
 use Chatom\Models\OutboxMessage;
@@ -473,10 +472,11 @@ it('resolves the webhook endpoint/delivery relations', function (): void {
 // ---------------------------------------------------------------------------
 
 it('resolves Channel::messages() through the config model map', function (): void {
-    // The shipped Message model is final, so a real subclass is impossible; this
-    // binds a sibling Eloquent model on the same messages table to prove the
-    // relation resolves the related class via Config::model('message'), not a
-    // hardcoded ::class. See report note.
+    // Real consumer D3 scenario: the shipped Message model is non-final, so a
+    // consumer can extend-and-swap it. The subclass inherits getTable() and the
+    // chatom key concern from Message — no duplication needed. Binding it into the
+    // map proves Channel::messages() resolves the related class via
+    // Config::model('message'), not a hardcoded ::class.
     config()->set('chatom.models.message', CustomChatomMessage::class);
 
     $channel = makeChannel();
@@ -495,21 +495,11 @@ it('resolves Channel::messages() through the config model map', function (): voi
 });
 
 /**
- * Sibling model bound into the message map slot for the swappability test. Not a
- * subclass of the final Message; it mirrors the table + chatom key concern so the
- * relation can resolve and persist it.
+ * Consumer subclass bound into the message map slot for the D3 extend-and-swap
+ * test. A real subclass of the shipped Message model — table, key strategy, casts
+ * and relations are all inherited.
  */
-class CustomChatomMessage extends Model
-{
-    use HasChatomKey;
-
-    protected $guarded = [];
-
-    public function getTable(): string
-    {
-        return config('chatom.table_names.messages');
-    }
-}
+class CustomChatomMessage extends Message {}
 
 // ---------------------------------------------------------------------------
 // Timestamps nuance — disabled created_at/updated_at must not be written

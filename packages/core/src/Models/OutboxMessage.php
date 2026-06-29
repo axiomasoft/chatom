@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class OutboxMessage extends Model
+class OutboxMessage extends Model
 {
     use HasChatomKey;
 

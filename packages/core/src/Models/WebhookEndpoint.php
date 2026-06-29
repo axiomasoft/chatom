@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class WebhookEndpoint extends Model
+class WebhookEndpoint extends Model
 {
     use HasChatomKey;
 

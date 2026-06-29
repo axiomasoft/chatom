@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Message extends Model
+class Message extends Model
 {
     use HasChatomKey;
     use HasExtraData;

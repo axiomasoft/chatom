@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Mention extends Model
+class Mention extends Model
 {
     use HasChatomKey;
 

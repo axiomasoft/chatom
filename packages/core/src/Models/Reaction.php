@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Reaction extends Model
+class Reaction extends Model
 {
     use HasChatomKey;
 

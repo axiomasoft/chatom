@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Pin extends Model
+class Pin extends Model
 {
     use HasChatomKey;
 

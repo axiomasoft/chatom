@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Channel extends Model
+class Channel extends Model
 {
     use HasChatomKey;
     use HasExtraData;

@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-final class Attachment extends Model
+class Attachment extends Model
 {
     use HasChatomKey;
 
