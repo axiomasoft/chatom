@@ -1,0 +1,164 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feat/core-scaffold]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-lint-${{ hashFiles('composer.json') }}
+          restore-keys: composer-lint-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Check code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  test:
+    name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+        laravel: ['11.*', '12.*']
+        include:
+          - laravel: '11.*'
+            testbench: '9.*'
+          - laravel: '12.*'
+            testbench: '10.*'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ matrix.php }}-${{ matrix.laravel }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ matrix.php }}-${{ matrix.laravel }}-
+
+      - name: Constrain Laravel & Testbench, then resolve
+        run: |
+          composer require --no-update --no-interaction --dev \
+            "orchestra/testbench:${{ matrix.testbench }}"
+          composer update --prefer-dist --prefer-stable --no-interaction --no-progress
+
+      - name: Show resolved versions
+        run: composer show laravel/framework orchestra/testbench | grep -E '^(name|versions)'
+
+      - name: Run tests (Pest, SQLite in-memory)
+        run: vendor/bin/pest --colors=always
+
+  test-postgres:
+    name: PHP ${{ matrix.php }} · Laravel 12 (Postgres 16)
+    runs-on: ubuntu-latest
+    # TODO(chatom): tests/TestCase::defineEnvironment() hardcodes the SQLite
+    # ':memory:' connection, so this job does NOT yet exercise Postgres for the
+    # package's own suite. It is kept green/non-blocking until the TestCase is
+    # taught to read DB_CONNECTION from the environment (see report). The job
+    # already provisions a real Postgres `chatom_test` DB and proves the suite
+    # passes with PG env present, so flipping the switch later is a one-liner.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4']
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: chatom
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: chatom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chatom -d chatom_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: chatom_test
+      DB_USERNAME: chatom
+      DB_PASSWORD: secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Wait for Postgres
+        run: |
+          until pg_isready -h 127.0.0.1 -p 5432 -U chatom; do
+            echo "Waiting for Postgres..."
+            sleep 1
+          done
+
+      - name: Verify test database name ends with _test
+        run: |
+          case "${DB_DATABASE}" in
+            *_test) echo "OK: ${DB_DATABASE}" ;;
+            *) echo "::error::DB_DATABASE='${DB_DATABASE}' must end with _test" && exit 1 ;;
+          esac
+
+      - name: Run tests (Pest, Postgres)
+        run: vendor/bin/pest --colors=always
