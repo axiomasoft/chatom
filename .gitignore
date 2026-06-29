@@ -1,0 +1,36 @@
+# --- PHP / Laravel package ---
+/vendor/
+composer.lock
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.pint.cache
+build/
+coverage/
+.env
+.env.*
+!.env.example
+
+# --- Machine-specific / ecosystem (mAInd swissknifeman) — НЕ коммитим ---
+# Несут абсолютные локальные пути (бинарь maind, путь проекта в Serena) или
+# зависят от локального реестра swissknifeman. Коммитятся только *.example.
+.mcp.json
+.mcp.json.bak
+.serena/
+.claude/settings.json
+.claude/settings.local.json
+.claude/settings.json.bak
+.claude/settings.local.json.bak
+.claude/auto-approve.env.ini
+.claude/memory.env.ini
+.claude/review-gate.env.ini
+.claude/maind-memory.sh
+.claude/agent-pack.lock.json
+
+# connect-канал: скиллы приходят из реестра swissknifeman, в репо их не держим
+.claude/skills/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp

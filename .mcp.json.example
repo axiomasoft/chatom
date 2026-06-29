@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "maind": {
+      "command": "<ABS_PATH_TO_SWISSKNIFEMAN>/packages/maind/bin/maind",
+      "args": [
+        "mcp",
+        "--scope",
+        "project:chatom"
+      ]
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "ide-assistant",
+        "--project",
+        "<ABS_PATH_TO_REPO>",
+        "--enable-web-dashboard",
+        "false"
+      ]
+    }
+  }
+}
