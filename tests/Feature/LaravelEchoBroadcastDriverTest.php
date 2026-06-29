@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver;
+use Illuminate\Contracts\Broadcasting\Broadcaster;
+use Illuminate\Support\Facades\Broadcast;
+
+/**
+ * Drives the real Echo broadcast driver through Laravel's broadcasting stack with
+ * NO live transport: a custom spy broadcaster connection records every fan-out so
+ * we can assert the channel naming / event / payload envelope the driver builds,
+ * and the plain `null` connection proves the calls never throw. The driver only
+ * names channels + payload; chatom owns no socket layer.
+ *
+ * Channel naming under test (the Broadcast facade prepends private-/presence-):
+ *   - toChannel  -> private  chatom.channel.{channelId}
+ *   - toUser     -> private  chatom.user.{userId}
+ *   - toPresence -> presence chatom.channel.{channelId}
+ */
+
+/**
+ * @return array<int, array{channels: array<int, string>, event: string, payload: array<string, mixed>}>
+ */
+function captureBroadcasts(Closure $work): array
+{
+    $captured = [];
+
+    $spy = new class($captured) implements Broadcaster
+    {
+        /**
+         * @param  array<int, array{channels: array<int, string>, event: string, payload: array<string, mixed>}>  $captured
+         */
+        public function __construct(public array &$captured) {}
+
+        public function auth($request) {}
+
+        public function validAuthenticationResponse($request, $result) {}
+
+        public function broadcast(array $channels, $event, array $payload = [])
+        {
+            $this->captured[] = [
+                'channels' => array_map(static fn ($channel): string => (string) $channel, $channels),
+                'event' => $event,
+                'payload' => $payload,
+            ];
+        }
+    };
+
+    Broadcast::extend('chatom-spy', static fn (): Broadcaster => $spy);
+    config()->set('broadcasting.connections.chatom-spy', ['driver' => 'chatom-spy']);
+    config()->set('broadcasting.default', 'chatom-spy');
+
+    $work();
+
+    return $captured;
+}
+
+it('does not throw when fanning out on the null broadcast connection', function (): void {
+    config()->set('broadcasting.default', 'null');
+
+    $driver = new LaravelEchoBroadcastDriver;
+
+    $driver->toChannel('ch-1', 'message.created', ['id' => 'm-1']);
+    $driver->toUser('u-1', 'message.created', ['id' => 'm-1']);
+    $driver->toUser(7, 'message.created', ['id' => 'm-1']);
+    $driver->toPresence('ch-1', 'user.typing', ['user' => 'u-1']);
+
+    expect(true)->toBeTrue();
+});
+
+it('broadcasts toChannel on a private chatom channel with the event and payload', function (): void {
+    $captured = captureBroadcasts(function (): void {
+        (new LaravelEchoBroadcastDriver)->toChannel('ch-42', 'message.created', ['id' => 'm-7']);
+    });
+
+    expect($captured)->toHaveCount(1)
+        ->and($captured[0]['channels'])->toBe(['private-chatom.channel.ch-42'])
+        ->and($captured[0]['event'])->toBe('message.created')
+        ->and($captured[0]['payload'])->toMatchArray(['id' => 'm-7']);
+});
+
+it('broadcasts toUser on a private chatom user channel', function (): void {
+    $captured = captureBroadcasts(function (): void {
+        (new LaravelEchoBroadcastDriver)->toUser(99, 'message.created', ['id' => 'm-7']);
+    });
+
+    expect($captured)->toHaveCount(1)
+        ->and($captured[0]['channels'])->toBe(['private-chatom.user.99'])
+        ->and($captured[0]['event'])->toBe('message.created');
+});
+
+it('broadcasts toPresence on a presence chatom channel', function (): void {
+    $captured = captureBroadcasts(function (): void {
+        (new LaravelEchoBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'u-1']);
+    });
+
+    expect($captured)->toHaveCount(1)
+        ->and($captured[0]['channels'])->toBe(['presence-chatom.channel.ch-42'])
+        ->and($captured[0]['event'])->toBe('user.typing')
+        ->and($captured[0]['payload'])->toMatchArray(['user' => 'u-1']);
+});
