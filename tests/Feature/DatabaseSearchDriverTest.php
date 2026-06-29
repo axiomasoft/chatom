@@ -112,6 +112,65 @@ it('does not let a bare percent wildcard term match every row (acceptance: liter
     expect($results->count())->toBeLessThan(2);
 });
 
+it('finds a body containing a literal underscore without treating it as a wildcard', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage($channel, 'a_b file_name here');
+    seedMessage($channel, 'totally unrelated content');
+
+    // `file_name` carries a literal `_`. The driver escapes it (`file\_name`) and
+    // applies the ESCAPE clause, so it matches the literal underscore — and does
+    // NOT act as a single-character wildcard that would sweep in unrelated rows.
+    $results = searchDriver()->search((string) $channel->getKey(), 'file_name');
+
+    expect($results->pluck('id')->all())
+        ->toBe([$hit->getKey()])
+        ->and($results)->toHaveCount(1);
+});
+
+it('finds a body containing a literal percent sign', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage($channel, 'discount 50% off');
+    seedMessage($channel, 'no special characters at all');
+
+    // `50%` carries a literal `%`. The driver escapes it (`50\%`) under the ESCAPE
+    // clause, so it matches exactly the body that contains it — not every row.
+    $results = searchDriver()->search((string) $channel->getKey(), '50%');
+
+    expect($results->pluck('id')->all())
+        ->toBe([$hit->getKey()])
+        ->and($results)->toHaveCount(1);
+});
+
+it('matches case-insensitively so a lowercase term hits a mixed-case body', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage($channel, 'Hello World');
+
+    // The LOWER(body) LIKE LOWER(?) wrapping makes the match case-insensitive on
+    // every supported database: the lowercase term hits the mixed-case body.
+    $results = searchDriver()->search((string) $channel->getKey(), 'hello');
+
+    expect($results->pluck('id')->all())
+        ->toBe([$hit->getKey()])
+        ->and($results)->toHaveCount(1);
+});
+
+it('still finds a plain substring term after the escaping change', function (): void {
+    $channel = searchChannel();
+
+    $hit = seedMessage($channel, 'quick brown fox');
+    seedMessage($channel, 'totally unrelated content');
+
+    // Control: a term with no LIKE metacharacters keeps matching as a substring.
+    $results = searchDriver()->search((string) $channel->getKey(), 'brown fox');
+
+    expect($results->pluck('id')->all())
+        ->toBe([$hit->getKey()])
+        ->and($results)->toHaveCount(1);
+});
+
 it('returns an empty collection for a blank query', function (): void {
     $channel = searchChannel();
     seedMessage($channel, 'anything at all');
