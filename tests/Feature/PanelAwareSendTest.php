@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
+use Chatom\Channels\Channel;
+use Chatom\Concerns\HasChatomPanel;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\SendMessageData;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Message;
-use Chatom\Models\OutboxMessage;
+use Chatom\Members\ChannelMember;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Message;
+use Chatom\Messages\MessageService;
+use Chatom\Messages\SendMessageData;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Services\MessageService;
+use Chatom\Webhooks\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 

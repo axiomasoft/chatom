@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\ChannelRepository;
-use Chatom\Contracts\MessageRepository;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Message;
+use Chatom\Channels\Channel;
+use Chatom\Channels\ChannelRepository;
+use Chatom\Members\ChannelMember;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Message;
+use Chatom\Messages\MessageRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

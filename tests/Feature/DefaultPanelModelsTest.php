@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\AttachmentType;
-use Chatom\Enums\MemberRole;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Models\Attachment;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Models\Mention;
-use Chatom\Models\Message;
-use Chatom\Models\OutboxMessage;
-use Chatom\Models\Pin;
-use Chatom\Models\Reaction;
-use Chatom\Models\WebhookDelivery;
-use Chatom\Models\WebhookEndpoint;
+use Chatom\Attachments\Attachment;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Channels\Channel;
+use Chatom\Members\ChannelMember;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Mentions\Mention;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Message;
+use Chatom\Pins\Pin;
+use Chatom\Reactions\Reaction;
+use Chatom\Webhooks\OutboxMessage;
+use Chatom\Webhooks\WebhookDelivery;
+use Chatom\Webhooks\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

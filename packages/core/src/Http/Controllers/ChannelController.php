@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Controllers;
 
+use Chatom\Channels\Channel;
+use Chatom\Channels\CreateChannelData;
+use Chatom\Channels\QueryChannelsData;
 use Chatom\Chatom;
-use Chatom\Data\CreateChannelData;
-use Chatom\Data\QueryChannelsData;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\ChannelNotFoundException;
 use Chatom\Http\Requests\AddMemberRequest;
@@ -15,8 +16,7 @@ use Chatom\Http\Requests\UpdateChannelRequest;
 use Chatom\Http\Resources\ChannelResource;
 use Chatom\Http\Resources\MemberResource;
 use Chatom\Http\UserResolution\IdChatable;
-use Chatom\Models\Channel;
-use Chatom\Policies\PanelPolicyResolver;
+use Chatom\Panels\PanelPolicyResolver;
 use Chatom\Support\Config;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Message;
+use Chatom\Channels\Channel;
+use Chatom\Concerns\HasChatomPanel;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Message;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Proves the D13 panel-aware mechanic: a CONCRETE per-panel model (a thin
- * subclass of a Chatom\Models\* base that declares $chatomPanel) resolves its
+ * subclass of a domain base model, e.g. Chatom\Messages\Message, that declares
+ * $chatomPanel) resolves its
  * table and key strategy through the PanelRegistry instead of the shared
  * default-panel config — without a runtime $table footgun.
  *

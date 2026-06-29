@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\ChannelAction;
-use Chatom\Enums\MemberRole;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypePresets;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\ChannelTypes\ChannelTypeDefinition;
+use Chatom\ChannelTypes\ChannelTypePresets;
+use Chatom\ChannelTypes\ChannelTypeRegistry;
+use Chatom\ChannelTypes\Enums\ChannelAction;
+use Chatom\Members\Enums\MemberRole;
 
 /*
 |--------------------------------------------------------------------------

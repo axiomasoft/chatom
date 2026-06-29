@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Panels;
 
-use Chatom\Data\SendMessageData;
-use Chatom\Models\Message;
+use Chatom\Messages\Message;
+use Chatom\Messages\SendMessageData;
 
 /**
  * Base class for a chat panel provider (D2). A consumer subclasses this and

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Search;
 
-use Chatom\Contracts\SearchDriver;
+use Chatom\Drivers\Contracts\SearchDriver;
 use Illuminate\Support\Collection;
 
 /**

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Channels\ChannelService;
 use Chatom\Exceptions\UnknownPanelException;
+use Chatom\Members\ReadReceiptService;
+use Chatom\Messages\MessageService;
 use Chatom\Panels\ChatPanelProvider;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Services\ChannelService;
-use Chatom\Services\MessageService;
-use Chatom\Services\PresenceService;
-use Chatom\Services\ReactionService;
-use Chatom\Services\ReadReceiptService;
-use Chatom\Services\TypingService;
+use Chatom\Presence\PresenceService;
+use Chatom\Presence\TypingService;
+use Chatom\Reactions\ReactionService;
 
 /**
  * The public entry point and façade target for the whole chat domain (Appendix C):

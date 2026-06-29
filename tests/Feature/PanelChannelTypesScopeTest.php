@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Channels\Channel;
+use Chatom\Channels\ChannelService;
+use Chatom\Channels\CreateChannelData;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\CreateChannelData;
 use Chatom\Exceptions\InvalidChannelTypeException;
-use Chatom\Models\Channel;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Services\ChannelService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

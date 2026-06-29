@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Chatom\Channels\Channel;
 use Chatom\Drivers\Search\DatabaseSearchDriver;
-use Chatom\Enums\MessageStatus;
-use Chatom\Enums\MessageType;
-use Chatom\Models\Channel;
-use Chatom\Models\Message;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Message;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Http\Controllers;
 
 use Chatom\Chatom;
-use Chatom\Contracts\MessageRepository;
 use Chatom\Exceptions\MessageNotFoundException;
 use Chatom\Http\Requests\AddReactionRequest;
 use Chatom\Http\Resources\ReactionResource;
-use Chatom\Models\Message;
+use Chatom\Messages\Message;
+use Chatom\Messages\MessageRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

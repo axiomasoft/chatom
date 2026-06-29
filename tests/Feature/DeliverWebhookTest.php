@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Jobs\DeliverWebhook;
-use Chatom\Models\WebhookDelivery;
-use Chatom\Models\WebhookEndpoint;
-use Chatom\Services\WebhookDispatcher;
+use Chatom\Webhooks\DeliverWebhook;
+use Chatom\Webhooks\WebhookDelivery;
+use Chatom\Webhooks\WebhookDispatcher;
+use Chatom\Webhooks\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;

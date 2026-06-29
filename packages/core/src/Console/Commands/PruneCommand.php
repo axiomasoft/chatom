@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Models\OutboxMessage;
-use Chatom\Models\WebhookDelivery;
 use Chatom\Support\Config;
+use Chatom\Webhooks\OutboxMessage;
+use Chatom\Webhooks\WebhookDelivery;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 

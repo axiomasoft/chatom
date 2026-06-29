@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Drivers\Storage;
 
 use Carbon\CarbonImmutable;
-use Chatom\Contracts\StorageDriver;
+use Chatom\Drivers\Contracts\StorageDriver;
 use Chatom\Support\Config;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;

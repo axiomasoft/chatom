@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Carbon\CarbonInterface;
+use Chatom\Channels\Channel;
 use Chatom\Contracts\Chatable;
-use Chatom\Enums\MemberRole;
-use Chatom\Events\PresenceChanged;
-use Chatom\Models\Channel;
-use Chatom\Models\ChannelMember;
-use Chatom\Services\PresenceService;
+use Chatom\Members\ChannelMember;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Presence\Events\PresenceChanged;
+use Chatom\Presence\PresenceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Channels\Channel;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
-use Chatom\Models\Channel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

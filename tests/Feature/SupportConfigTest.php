@@ -15,7 +15,7 @@ use Chatom\Support\Config;
 
 it('returns an empty channel-types override map by default', function (): void {
     // The built-in messaging/team/support presets are the typed source of truth
-    // in Chatom\Support\ChannelTypePresets; this raw config map is the (empty by
+    // in Chatom\ChannelTypes\ChannelTypePresets; this raw config map is the (empty by
     // default) override/extend surface, resolved into ChannelTypeRegistry.
     expect(Config::channelTypes())->toBe([]);
 });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Chatom\Enums\MessageType;
+use Chatom\Messages\Enums\MessageType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 

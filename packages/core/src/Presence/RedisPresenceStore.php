@@ -6,7 +6,6 @@ namespace Chatom\Presence;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Contracts\PresenceStore;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
 
