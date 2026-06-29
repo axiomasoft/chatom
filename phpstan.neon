@@ -13,3 +13,11 @@ parameters:
     # Unused-ignore reporting stays on (greenfield); add patterns/baseline once
     # Eloquent models exist and larastan surfaces real framework-magic errors.
     reportUnmatchedIgnoredErrors: true
+
+    ignoreErrors:
+        # HasChatomPanel is a consumer-facing concern (D13): only the SCAFFOLDED
+        # per-panel models (app/Chatom/Models/*) and the test suite use it, both
+        # outside this src-only analysis scope. It is exercised green by Pest.
+        -
+            identifier: trait.unused
+            path: packages/core/src/Models/Concerns/HasChatomPanel.php

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Chatom\Panels\ChatPanelProvider;
+use Chatom\Panels\Panel;
+
+/**
+ * Chat panel provider for the "{{ id }}" panel.
+ *
+ * You own this class: edit the feature flags, table/model maps, id strategy and
+ * pipes below, then run `chatom:panel:migrations {{ id }}` to generate the
+ * per-panel tables. Register it by adding {{ class }}::class to
+ * config('chatom.panels').
+ */
+final class {{ class }} extends ChatPanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->id('{{ id }}')
+            ->tablePrefix('{{ prefix }}'){{ host }}
+            ->idStrategy('{{ id_strategy }}')
+            ->models([
+{{ models }}
+            ]){{ participants }};
+    }
+}

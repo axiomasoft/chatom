@@ -26,6 +26,12 @@ class Reaction extends Model
 
     protected $guarded = [];
 
+    /**
+     * Base entity key for per-panel subclasses (D13). Unused on the default
+     * panel, where getTable() resolves through Support\Config.
+     */
+    protected string $chatomEntity = 'reactions';
+
     public function getTable(): string
     {
         return Config::table('reactions');

@@ -59,7 +59,7 @@ trait HasChatomKey
      */
     protected function newChatomKey(): string
     {
-        return match (Config::idStrategy()) {
+        return match ($this->chatomIdStrategyKey()) {
             'ulid' => (string) Str::ulid(),
             default => (string) Str::uuid7(),
         };
@@ -71,6 +71,18 @@ trait HasChatomKey
      */
     protected function usesGeneratedStringKey(): bool
     {
-        return in_array(Config::idStrategy(), ['uuid7', 'ulid'], strict: true);
+        return in_array($this->chatomIdStrategyKey(), ['uuid7', 'ulid'], strict: true);
+    }
+
+    /**
+     * The id strategy key (uuid7|ulid|bigint) that governs this model's key.
+     *
+     * Default-panel models read the global default; the HasChatomPanel concern
+     * overrides this to read the per-panel strategy (D13). Kept as a seam so the
+     * key behaviour follows the same panel that owns getTable().
+     */
+    protected function chatomIdStrategyKey(): string
+    {
+        return Config::idStrategy();
     }
 }

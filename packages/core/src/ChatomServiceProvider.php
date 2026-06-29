@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Console\Commands\InstallCommand;
+use Chatom\Console\Commands\MakePanelCommand;
+use Chatom\Console\Commands\PanelMigrationsCommand;
+use Chatom\Panels\PanelRegistry;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,6 +22,11 @@ final class ChatomServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
+
+        $this->app->singleton(PanelRegistry::class, static fn (): PanelRegistry => PanelRegistry::fromConfig(
+            config('chatom.panels', []),
+            config('chatom.default_panel'),
+        ));
     }
 
     public function boot(): void
@@ -32,6 +41,12 @@ final class ChatomServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
             ], 'chatom-migrations');
+
+            $this->commands([
+                InstallCommand::class,
+                MakePanelCommand::class,
+                PanelMigrationsCommand::class,
+            ]);
         }
     }
 }
