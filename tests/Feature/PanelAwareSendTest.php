@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Data\SendMessageData;
+use Chatom\Enums\MemberRole;
+use Chatom\Enums\MessageStatus;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Concerns\HasChatomPanel;
+use Chatom\Models\Message;
+use Chatom\Models\OutboxMessage;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Services\MessageService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Proves MessageService::send honours a panel: a SendMessageData carrying
+ * panel:'crm' drives the whole pipeline through the panel's per-panel (prefixed)
+ * schema — the channel/membership lookups, the AuthorizeSender grant evaluation
+ * and PersistMessage all land in crm_chat_* via the panel model map (D3/D13),
+ * while the row never appears in the shared default chatom_messages.
+ *
+ * RefreshDatabase still builds the default chatom_* schema (the global outbox is
+ * not per-panel and lives there); the prefixed panel tables are created on top.
+ */
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+
+    $this->panel = (new Panel)
+        ->id('crm')
+        ->tablePrefix('crm_chat')
+        ->channelType('messaging')
+        ->models([
+            'channel' => CrmPanelChannel::class,
+            'member' => CrmPanelMember::class,
+            'message' => CrmPanelMessage::class,
+        ]);
+
+    $registry = new PanelRegistry;
+    $registry->register((new Panel)->id('default')->channelType('messaging'));
+    $registry->register($this->panel);
+    app()->instance(PanelRegistry::class, $registry);
+
+    (new PanelTablesBuilder)->createAll($this->panel);
+});
+
+afterEach(function (): void {
+    (new PanelTablesBuilder)->dropAll($this->panel);
+});
+
+function crmSender(): Chatable
+{
+    return new class implements Chatable
+    {
+        public function getChatomId(): string|int
+        {
+            return 'crm-sender';
+        }
+
+        public function getChatomName(): string
+        {
+            return 'CRM User';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+it('sends a message into the panel-prefixed messages table, not the default one', function (): void {
+    $sender = crmSender();
+
+    $channel = CrmPanelChannel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    CrmPanelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    $message = app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'panel routed',
+        panel: 'crm',
+    ));
+
+    expect($message)->toBeInstanceOf(CrmPanelMessage::class)
+        ->and($message->getTable())->toBe('crm_chat_messages')
+        ->and($message->status)->toBe(MessageStatus::Sent)
+        ->and($message->body)->toBe('panel routed');
+
+    // The row physically lives in the prefixed table...
+    expect(Schema::hasTable('crm_chat_messages'))->toBeTrue()
+        ->and(CrmPanelMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
+        // ...and NOT in the shared default-panel messages table.
+        ->and(Message::query()->where('channel_id', $channel->getKey())->exists())->toBeFalse();
+
+    // The webhook outbox is global (not per-panel) and records the panel name.
+    $outbox = OutboxMessage::query()->where('event', 'message.created')->first();
+
+    expect($outbox)->not->toBeNull()
+        ->and($outbox->panel)->toBe('crm')
+        ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}");
+});
+
+/**
+ * Thin per-panel models bound into the crm panel's model map — exactly what
+ * chatom:make-panel scaffolds: a base-model subclass with HasChatomPanel plus the
+ * panel and entity it belongs to, so getTable() resolves to crm_chat_*.
+ */
+class CrmPanelChannel extends Channel
+{
+    use HasChatomPanel;
+
+    protected string $chatomPanel = 'crm';
+
+    protected string $chatomEntity = 'channels';
+}
+
+class CrmPanelMember extends ChannelMember
+{
+    use HasChatomPanel;
+
+    protected string $chatomPanel = 'crm';
+
+    protected string $chatomEntity = 'members';
+}
+
+class CrmPanelMessage extends Message
+{
+    use HasChatomPanel;
+
+    protected string $chatomPanel = 'crm';
+
+    protected string $chatomEntity = 'messages';
+}
