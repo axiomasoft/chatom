@@ -19,6 +19,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Base (default-panel) table names — shared schema (D12)
+    |--------------------------------------------------------------------------
+    | Migrations read these in runtime; panels override per-entity via map (D3).
+    */
+    'table_names' => [
+        'channels' => 'chatom_channels',
+        'members' => 'chatom_members',
+        'messages' => 'chatom_messages',
+        'reactions' => 'chatom_reactions',
+        'attachments' => 'chatom_attachments',
+        'pins' => 'chatom_pins',
+        'mentions' => 'chatom_mentions',
+        'outbox' => 'chatom_outbox',
+        'webhook_endpoints' => 'chatom_webhook_endpoints',
+        'webhook_deliveries' => 'chatom_webhook_deliveries',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Primary key strategy (default; per-panel override at generation time)
     |--------------------------------------------------------------------------
     | uuid7 (recommended, time-sortable) | ulid | bigint
