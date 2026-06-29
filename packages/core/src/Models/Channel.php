@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Models;
+
+use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Models\Concerns\HasExtraData;
+use Chatom\Support\Config;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * A conversation container on the default panel: its type, settings and the
+ * denormalised last-message pointer used for list ordering.
+ *
+ * @property string $type
+ * @property string|null $name
+ * @property array<string, mixed>|null $settings
+ * @property bool $frozen
+ * @property Carbon|null $last_message_at
+ * @property int $member_count
+ * @property Carbon|null $archived_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+final class Channel extends Model
+{
+    use HasChatomKey;
+    use HasExtraData;
+
+    protected $guarded = [];
+
+    public function getTable(): string
+    {
+        return Config::table('channels');
+    }
+
+    /**
+     * @return HasMany<ChannelMember, $this>
+     */
+    public function members(): HasMany
+    {
+        /** @var class-string<ChannelMember> $related */
+        $related = Config::model('member');
+
+        return $this->hasMany(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        /** @var class-string<Message> $related */
+        $related = Config::model('message');
+
+        return $this->hasMany(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return HasMany<Pin, $this>
+     */
+    public function pins(): HasMany
+    {
+        /** @var class-string<Pin> $related */
+        $related = Config::model('pin');
+
+        return $this->hasMany(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'settings' => 'array',
+            'frozen' => 'boolean',
+            'last_message_at' => 'datetime',
+            'member_count' => 'integer',
+            'archived_at' => 'datetime',
+        ];
+    }
+}

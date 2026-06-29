@@ -1,6 +1,16 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Models\Attachment;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Mention;
+use Chatom\Models\Message;
+use Chatom\Models\OutboxMessage;
+use Chatom\Models\Pin;
+use Chatom\Models\Reaction;
+use Chatom\Models\WebhookDelivery;
+use Chatom\Models\WebhookEndpoint;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
@@ -34,6 +44,26 @@ return [
         'outbox' => 'chatom_outbox',
         'webhook_endpoints' => 'chatom_webhook_endpoints',
         'webhook_deliveries' => 'chatom_webhook_deliveries',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default-panel Eloquent models — swappable per entity (D3)
+    |--------------------------------------------------------------------------
+    | Relations resolve the related class through this map, so an application
+    | may extend/replace a model without forking the package.
+    */
+    'models' => [
+        'channel' => Channel::class,
+        'member' => ChannelMember::class,
+        'message' => Message::class,
+        'reaction' => Reaction::class,
+        'attachment' => Attachment::class,
+        'pin' => Pin::class,
+        'mention' => Mention::class,
+        'outbox' => OutboxMessage::class,
+        'webhook_endpoint' => WebhookEndpoint::class,
+        'webhook_delivery' => WebhookDelivery::class,
     ],
 
     /*
