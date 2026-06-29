@@ -8,6 +8,9 @@ use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Schema\IdStrategyResolver;
+use Chatom\Support\ChannelTypeRegistry;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,6 +30,26 @@ final class ChatomServiceProvider extends ServiceProvider
             config('chatom.panels', []),
             config('chatom.default_panel'),
         ));
+
+        // The driver registry (ADR-004) is shared per app: it caches resolved
+        // driver instances, so a single instance must own that cache.
+        $this->app->singleton(
+            ChatManager::class,
+            static fn (Application $app): ChatManager => new ChatManager(container: $app),
+        );
+
+        // Channel-type definitions (ADR-005) are hydrated once from config
+        // presets; the resolved registry is read-only and shared per app.
+        $this->app->singleton(
+            ChannelTypeRegistry::class,
+            static fn (): ChannelTypeRegistry => ChannelTypeRegistry::fromConfig(
+                config('chatom.channel_types', []),
+            ),
+        );
+
+        // Zero-config resolver (no own state), bound explicitly for consistency
+        // with the other registry singletons and to keep one instance per app.
+        $this->app->singleton(IdStrategyResolver::class);
     }
 
     public function boot(): void

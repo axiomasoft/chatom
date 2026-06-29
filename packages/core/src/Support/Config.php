@@ -45,4 +45,97 @@ final class Config
     {
         return config('chatom.extra_data.enabled');
     }
+
+    /**
+     * The raw channel-type presets map (ADR-005), hydrated elsewhere into a
+     * ChannelTypeRegistry. Returns an empty map when unset.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function channelTypes(): array
+    {
+        return config('chatom.channel_types', []);
+    }
+
+    /**
+     * The configured driver name for a swappable type (broadcast|storage|push|
+     * search|presence), resolved by ChatManager.
+     */
+    public static function driver(string $type): string
+    {
+        return config("chatom.drivers.{$type}");
+    }
+
+    /**
+     * Ephemeral presence TTL in seconds for a kind (heartbeat|typing).
+     */
+    public static function presenceTtl(string $kind): int
+    {
+        return config("chatom.presence.{$kind}_ttl");
+    }
+
+    /**
+     * Default cursor-pagination page size.
+     */
+    public static function paginationDefault(): int
+    {
+        return config('chatom.pagination.default_limit');
+    }
+
+    /**
+     * Hard upper bound for cursor-pagination page size.
+     */
+    public static function paginationMax(): int
+    {
+        return config('chatom.pagination.max_limit');
+    }
+
+    /**
+     * The HTTP route prefix for chatom's API routes.
+     */
+    public static function routePrefix(): string
+    {
+        return config('chatom.route.prefix');
+    }
+
+    /**
+     * The middleware stack applied to chatom's API routes.
+     *
+     * @return array<int, string>
+     */
+    public static function routeMiddleware(): array
+    {
+        return config('chatom.route.middleware', []);
+    }
+
+    /**
+     * The configured pipe FQCN list for a message pipeline action. Returns an
+     * empty list when the action has no configured pipeline.
+     *
+     * @return array<int, class-string>
+     */
+    public static function pipeline(string $action): array
+    {
+        return config("chatom.pipeline.{$action}", []);
+    }
+
+    /**
+     * The raw list of registered panel provider FQCN (config-cache safe).
+     *
+     * @return array<int, class-string>
+     */
+    public static function panels(): array
+    {
+        return config('chatom.panels', []);
+    }
+
+    /**
+     * The default-panel provider FQCN, or null when none is configured.
+     *
+     * @return class-string|null
+     */
+    public static function defaultPanel(): ?string
+    {
+        return config('chatom.default_panel');
+    }
 }
