@@ -88,10 +88,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'drivers' => [
-        'broadcast' => env('CHATOM_BROADCAST', 'echo'),   // echo|redis|null
-        'storage' => env('CHATOM_STORAGE', 'flysystem'),  // flysystem|null
-        'push' => env('CHATOM_PUSH', 'null'),             // null|...
-        'search' => env('CHATOM_SEARCH', 'database'),     // database|null
+        'broadcast' => env('CHATOM_BROADCAST', 'echo'),     // echo|redis|null
+        'storage' => env('CHATOM_STORAGE', 'flysystem'),    // flysystem|null
+        'push' => env('CHATOM_PUSH', 'null'),               // null|...
+        'search' => env('CHATOM_SEARCH', 'database'),       // database|null
+        'presence' => env('CHATOM_PRESENCE', 'cache'),      // cache|array
     ],
 
     /*
