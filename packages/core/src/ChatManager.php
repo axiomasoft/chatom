@@ -9,15 +9,22 @@ use Chatom\Contracts\PresenceStore;
 use Chatom\Contracts\PushDriver;
 use Chatom\Contracts\SearchDriver;
 use Chatom\Contracts\StorageDriver;
+use Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
+use Chatom\Drivers\Broadcast\RedisBroadcastDriver;
 use Chatom\Drivers\Push\NullPushDriver;
+use Chatom\Drivers\Search\DatabaseSearchDriver;
 use Chatom\Drivers\Search\NullSearchDriver;
+use Chatom\Drivers\Storage\FlysystemStorageDriver;
 use Chatom\Drivers\Storage\NullStorageDriver;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Presence\ArrayPresenceStore;
 use Chatom\Presence\CachePresenceStore;
+use Chatom\Presence\RedisPresenceStore;
 use Closure;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use InvalidArgumentException;
 
 /**
@@ -25,11 +32,12 @@ use InvalidArgumentException;
  * the Laravel Manager pattern used by Cache/Queue: a config-keyed name resolves
  * to a registered factory, and resolved instances are cached per type+name.
  *
- * Only Null drivers and the two PresenceStore backends ship here; real
- * transports (echo/redis/flysystem/database) register themselves later via
- * {@see extend()}. Resolving an unknown or not-yet-registered name fails fast
- * with a clear exception (F4) rather than silently falling back — config flags
- * mean what they say.
+ * Built-ins cover both the zero-dependency defaults (Null transports, the
+ * Array/Cache presence stores) and the real drivers (Echo/Redis broadcast,
+ * Flysystem storage, Database search, Redis presence). A consumer registers
+ * further custom transports via {@see extend()}. Resolving an unknown or
+ * not-yet-registered name fails fast with a clear exception (F4) rather than
+ * silently falling back — config flags mean what they say.
  */
 final class ChatManager
 {
@@ -159,9 +167,27 @@ final class ChatManager
         );
 
         $this->extend(
+            type: 'broadcast',
+            name: 'echo',
+            factory: static fn (): BroadcastDriver => new LaravelEchoBroadcastDriver,
+        );
+
+        $this->extend(
+            type: 'broadcast',
+            name: 'redis',
+            factory: static fn (): BroadcastDriver => new RedisBroadcastDriver,
+        );
+
+        $this->extend(
             type: 'storage',
             name: 'null',
             factory: static fn (): StorageDriver => new NullStorageDriver,
+        );
+
+        $this->extend(
+            type: 'storage',
+            name: 'flysystem',
+            factory: static fn (): StorageDriver => new FlysystemStorageDriver,
         );
 
         $this->extend(
@@ -177,6 +203,14 @@ final class ChatManager
         );
 
         $this->extend(
+            type: 'search',
+            name: 'database',
+            factory: static fn (Container $container): SearchDriver => new DatabaseSearchDriver(
+                panels: $container->make(PanelRegistry::class),
+            ),
+        );
+
+        $this->extend(
             type: 'presence',
             name: 'array',
             factory: static fn (): PresenceStore => new ArrayPresenceStore,
@@ -187,6 +221,14 @@ final class ChatManager
             name: 'cache',
             factory: static fn (Container $container): PresenceStore => new CachePresenceStore(
                 cache: $container->make(CacheRepository::class),
+            ),
+        );
+
+        $this->extend(
+            type: 'presence',
+            name: 'redis',
+            factory: static fn (Container $container): PresenceStore => new RedisPresenceStore(
+                redis: $container->make(RedisFactory::class),
             ),
         );
     }

@@ -75,6 +75,17 @@ final class Config
     }
 
     /**
+     * The filesystem disk the FlysystemStorageDriver writes attachment binaries
+     * to. Null lets the driver fall back to the application default disk.
+     */
+    public static function attachmentsDisk(): ?string
+    {
+        $disk = config('chatom.attachments.disk');
+
+        return is_string($disk) && $disk !== '' ? $disk : null;
+    }
+
+    /**
      * Default cursor-pagination page size.
      */
     public static function paginationDefault(): int

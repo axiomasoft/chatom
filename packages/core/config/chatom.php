@@ -183,9 +183,12 @@ return [
     | Attachment validation (ValidateAttachments pipe)
     |--------------------------------------------------------------------------
     | allowed_types: AttachmentType values; empty = allow all. max_size: bytes
-    | per AttachmentType value plus a 'default'; 0 = unbounded.
+    | per AttachmentType value plus a 'default'; 0 = unbounded. disk: the
+    | filesystem disk FlysystemStorageDriver writes binaries to; null falls back
+    | to the application's default disk (filesystems.default).
     */
     'attachments' => [
+        'disk' => env('CHATOM_ATTACHMENTS_DISK'),
         'allowed_types' => [],
         'max_size' => [
             'default' => 25 * 1024 * 1024,

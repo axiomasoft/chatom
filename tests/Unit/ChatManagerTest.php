@@ -91,12 +91,12 @@ it('re-registering the same name clears the cached instance and rebuilds it', fu
 });
 
 it('fails fast when an unknown driver name is requested', function (): void {
-    makeChatManager()->broadcastDriver('echo');
-})->throws(InvalidArgumentException::class, 'Chatom [broadcast] driver [echo] is not registered');
+    makeChatManager()->broadcastDriver('pusher-saas');
+})->throws(InvalidArgumentException::class, 'Chatom [broadcast] driver [pusher-saas] is not registered');
 
 it('fails fast for an unknown storage driver name', function (): void {
-    makeChatManager()->storageDriver('flysystem');
-})->throws(InvalidArgumentException::class, 'Chatom [storage] driver [flysystem] is not registered');
+    makeChatManager()->storageDriver('s3-glacier');
+})->throws(InvalidArgumentException::class, 'Chatom [storage] driver [s3-glacier] is not registered');
 
 it('rejects an unknown type in extend', function (): void {
     makeChatManager()->extend('telemetry', 'spy', static fn (): object => new stdClass);
@@ -121,10 +121,10 @@ it('falls back to the configured presence store when no name is passed', functio
 });
 
 it('fails fast when the configured driver name is not registered', function (): void {
-    config()->set('chatom.drivers.broadcast', 'echo');
+    config()->set('chatom.drivers.broadcast', 'pusher-saas');
 
     makeChatManager()->broadcastDriver();
-})->throws(InvalidArgumentException::class, 'Chatom [broadcast] driver [echo] is not registered');
+})->throws(InvalidArgumentException::class, 'Chatom [broadcast] driver [pusher-saas] is not registered');
 
 it('fails fast when no driver is configured for the type', function (): void {
     config()->set('chatom.drivers.broadcast', '');
