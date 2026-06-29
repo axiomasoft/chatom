@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Enums\MessageType;
+use Chatom\Models\Channel;
+use Chatom\Models\Message;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Artisan;
+
+/**
+ * Proves the config-driven key (D6/D13): under chatom.ids.default = 'bigint' the
+ * default-panel models keep Eloquent's auto-increment integer key instead of the
+ * uuid7 string key exercised by DefaultPanelModelsTest.
+ *
+ * RefreshDatabase is intentionally absent (mirrors AltIdStrategyMigrationsTest):
+ * the override must land BEFORE the migration builds the integer-typed key
+ * column, and migrate:fresh must run outside the trait's wrapping transaction.
+ * The strategy is read at runtime by HasChatomKey::initializeHasChatomKey and by
+ * ChatomSchema at build time, so the override must precede both the model
+ * instantiation and the migration.
+ */
+beforeEach(function (): void {
+    config()->set('chatom.ids.default', 'bigint');
+
+    Artisan::call('migrate:fresh', ['--database' => 'testing']);
+});
+
+it('keeps an auto-incrementing integer key on the models under bigint', function (): void {
+    foreach ([Channel::class, Message::class] as $model) {
+        /** @var Model $instance */
+        $instance = new $model;
+
+        expect($instance->getIncrementing())->toBeTrue("{$model} should auto-increment under bigint")
+            ->and($instance->getKeyType())->toBe('int', "{$model} key type should be int under bigint");
+    }
+});
+
+it('assigns an auto-increment integer key on create under bigint', function (): void {
+    $channel = Channel::query()->create([
+        'type' => 'group',
+        'created_by' => 'actor-1',
+    ]);
+
+    expect($channel->getKey())->toBeInt()
+        ->and($channel->getKey())->toBeGreaterThan(0);
+
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => 'actor-1',
+        'type' => MessageType::Regular,
+        'status' => 'sent',
+    ]);
+
+    expect($message->getKey())->toBeInt()->toBeGreaterThan(0);
+
+    // A second channel increments the key — proves real auto-increment, not a
+    // one-off cast.
+    $second = Channel::query()->create([
+        'type' => 'group',
+        'created_by' => 'actor-2',
+    ]);
+
+    expect($second->getKey())->toBe($channel->getKey() + 1);
+});
