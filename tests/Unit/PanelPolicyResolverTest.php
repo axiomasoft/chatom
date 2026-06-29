@@ -10,6 +10,7 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\ChannelPolicy;
 use Chatom\Policies\MessagePolicy;
 use Chatom\Policies\PanelPolicyResolver;
+use InvalidArgumentException;
 
 /**
  * Unit coverage for the per-panel policy override resolver (Pb): forChannel/
@@ -74,6 +75,16 @@ function messageOnPanel(mixed $panel): Message
 final readonly class FixtureChannelPolicy extends ChannelPolicy {}
 
 final readonly class FixtureMessagePolicy extends MessagePolicy {}
+
+// ===========================================================================
+// Foreign policy fixtures — classes that do NOT extend the default policies, so
+// classFor()'s is_a($class, $default, true) guard must reject them (Unit R1).
+// Intentionally bare: no inheritance from ChannelPolicy/MessagePolicy.
+// ===========================================================================
+
+final readonly class ForeignChannelPolicy {}
+
+final readonly class ForeignMessagePolicy {}
 
 // ===========================================================================
 // forChannel — override wins, default otherwise
@@ -240,4 +251,52 @@ it('resolves both overrides independently when a panel declares channel and mess
 
     expect($resolver->forChannel(channelOnPanel('custom')))->toBeInstanceOf(FixtureChannelPolicy::class)
         ->and($resolver->forMessage(messageOnPanel('custom')))->toBeInstanceOf(FixtureMessagePolicy::class);
+});
+
+// ===========================================================================
+// classFor() guard (Unit R1) — a panel override that does NOT extend the default
+// policy is a configuration error and must fail loudly at resolution, not later
+// at the eventual covariant method call.
+// ===========================================================================
+
+it('throws when a channel panel override does not extend the default ChannelPolicy', function (): void {
+    registerPolicyPanels(
+        (new Panel)->id('custom')->policies(['channel' => ForeignChannelPolicy::class]),
+    );
+
+    expect(fn () => policyResolver()->forChannel(channelOnPanel('custom')))
+        ->toThrow(
+            InvalidArgumentException::class,
+            'Panel policy ['.ForeignChannelPolicy::class.'] for [channel] must extend ['.ChannelPolicy::class.'].',
+        );
+});
+
+it('throws when a message panel override does not extend the default MessagePolicy', function (): void {
+    registerPolicyPanels(
+        (new Panel)->id('custom')->policies(['message' => ForeignMessagePolicy::class]),
+    );
+
+    expect(fn () => policyResolver()->forMessage(messageOnPanel('custom')))
+        ->toThrow(
+            InvalidArgumentException::class,
+            'Panel policy ['.ForeignMessagePolicy::class.'] for [message] must extend ['.MessagePolicy::class.'].',
+        );
+});
+
+it('does not throw for a valid channel override that extends the default (control)', function (): void {
+    registerPolicyPanels(
+        (new Panel)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
+    );
+
+    expect(policyResolver()->forChannel(channelOnPanel('custom')))
+        ->toBeInstanceOf(FixtureChannelPolicy::class);
+});
+
+it('does not throw for a valid message override that extends the default (control)', function (): void {
+    registerPolicyPanels(
+        (new Panel)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
+    );
+
+    expect(policyResolver()->forMessage(messageOnPanel('custom')))
+        ->toBeInstanceOf(FixtureMessagePolicy::class);
 });

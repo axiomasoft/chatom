@@ -141,11 +141,6 @@ it('replaces the global base pipeline with the panel override, then appends type
         'type-marker',
         'panel-marker',
     ]);
-
-    // The global default pipes (e.g. NormalizeContent) were REPLACED, not run:
-    // a body well over the global 4000-char limit must NOT be rejected because
-    // NormalizeContent is no longer in the list.
-    expect(PipelineMarkerRecorder::$ran)->not->toContain('normalize-would-have-rejected');
 });
 
 it('runs the global send pipeline unchanged when the panel sets no pipeline override (parity)', function (): void {

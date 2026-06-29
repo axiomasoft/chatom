@@ -1,0 +1,460 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Data\CreateChannelData;
+use Chatom\Enums\MemberRole;
+use Chatom\Enums\MessageStatus;
+use Chatom\Enums\MessageType;
+use Chatom\Models\Channel;
+use Chatom\Models\ChannelMember;
+use Chatom\Models\Message;
+use Chatom\Services\ChannelService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+/**
+ * Drives the error-contract polish of the chatom HTTP access layer (Unit R1) over
+ * the real registered routes on SQLite + Null drivers. Two refinements are pinned:
+ *
+ *  - message_not_found / 404: MessageController::resolveMessage() throws the domain
+ *    MessageNotFoundException (a chatom JSON contract {error, message}) for an
+ *    absent message id on the PATCH/DELETE message routes, mirroring the
+ *    channel_not_found / 404 already proven for channels — NOT a bare Laravel 404.
+ *
+ *  - action_not_allowed vs not_a_member (both 403, distinct codes): a SEATED member
+ *    who lacks the management grant is refused a grant action with
+ *    action_not_allowed, while an OUTSIDER on a read/membership path keeps
+ *    not_a_member. The two codes are the whole point of the split, so the tests
+ *    assert they differ; the privileged actor performing the same grant action
+ *    succeeds, proving the 403 is about the missing grant and not a blanket denial.
+ *
+ * Actor wiring mirrors HttpAccessLayerTest: a header-driven UserResolver bound via
+ * config('chatom.user.resolver') reads the acting Chatable id from X-Chatom-Actor,
+ * so each request can act as a different subject (absent header => null => 401).
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Test actor wiring — a header-driven UserResolver bound via config
+// ---------------------------------------------------------------------------
+
+/**
+ * A minimal Chatable carrying an id (local to this suite to avoid coupling to an
+ * internal HTTP adapter).
+ */
+function errorContractActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : errorContractActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return errorContractActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+// ---------------------------------------------------------------------------
+// Helpers — request headers, routes, channel/member/message fixtures
+// ---------------------------------------------------------------------------
+
+/**
+ * @return array<string, string>
+ */
+function errorContractHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function errorContractUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.'.$name, $parameters);
+}
+
+function errorContractChannelSvc(): ChannelService
+{
+    return app(ChannelService::class);
+}
+
+/**
+ * A persisted channel of the given type with the actor seated at the given role.
+ */
+function errorContractChannelWithMember(
+    string|int $actorId,
+    string $type = 'messaging',
+    MemberRole $role = MemberRole::Member,
+): Channel {
+    $channel = Channel::query()->create([
+        'type' => $type,
+        'name' => null,
+        'created_by' => 'creator-x',
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actorId,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+/**
+ * Seat an additional member at the given role on an existing channel.
+ */
+function errorContractSeat(Channel $channel, string|int $actorId, MemberRole $role): ChannelMember
+{
+    return ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actorId,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+}
+
+/**
+ * A persisted message authored by the given sender in the given channel.
+ */
+function errorContractMessage(Channel $channel, string|int $senderId, string $body = 'hi'): Message
+{
+    return Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => $senderId,
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => $body,
+    ]);
+}
+
+// ===========================================================================
+// A. message_not_found — the domain 404 contract on the PATCH/DELETE message routes
+// ===========================================================================
+
+it('404s message_not_found when editing an unknown message as a channel member', function (): void {
+    // The actor is a seated member, so the denial is purely "no such message".
+    errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $response = $this->patchJson(
+        errorContractUrl('messages.update', ['message' => 'no-such-message']),
+        ['body' => 'edited'],
+        errorContractHeaders('member-1'),
+    );
+
+    $response->assertStatus(404)
+        ->assertExactJson([
+            'error' => 'message_not_found',
+            'message' => 'Unknown chatom message [no-such-message].',
+        ]);
+});
+
+it('404s message_not_found when deleting an unknown message as a channel member', function (): void {
+    errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $response = $this->deleteJson(
+        errorContractUrl('messages.destroy', ['message' => 'no-such-message']),
+        [],
+        errorContractHeaders('member-1'),
+    );
+
+    $response->assertStatus(404)
+        ->assertExactJson([
+            'error' => 'message_not_found',
+            'message' => 'Unknown chatom message [no-such-message].',
+        ]);
+});
+
+it('returns the SAME 404 contract form for an unknown message as for an unknown channel', function (): void {
+    errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $message = $this->patchJson(
+        errorContractUrl('messages.update', ['message' => 'ghost']),
+        ['body' => 'x'],
+        errorContractHeaders('member-1'),
+    );
+    $channel = $this->getJson(
+        errorContractUrl('channels.show', ['channel' => 'ghost']),
+        errorContractHeaders('member-1'),
+    );
+
+    // Both are a domain JSON contract: 404 + the {error, message} envelope, the
+    // error code being the snake_case of the entity that was not found.
+    $message->assertStatus(404);
+    $channel->assertStatus(404);
+
+    expect(array_keys($message->json()))->toEqualCanonicalizing(array_keys($channel->json()))
+        ->and(array_keys($message->json()))->toEqualCanonicalizing(['error', 'message'])
+        ->and($message->json('error'))->toBe('message_not_found')
+        ->and($channel->json('error'))->toBe('channel_not_found');
+});
+
+it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', function (): void {
+    errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $response = $this->deleteJson(
+        errorContractUrl('messages.destroy', ['message' => 'absent']),
+        [],
+        errorContractHeaders('member-1'),
+    );
+
+    $response->assertStatus(404);
+
+    // A bare Laravel 404 has no 'error' key (it carries {message: "..."} only); the
+    // chatom contract always names a machine-readable error code.
+    expect($response->json('error'))->toBe('message_not_found')
+        ->and($response->json())->toHaveKey('error');
+});
+
+// ===========================================================================
+// B. action_not_allowed vs not_a_member — both 403, distinct codes
+// ===========================================================================
+
+// --- B1. Grant denials on the CHANNEL routes -> action_not_allowed ----------
+
+it('403s action_not_allowed updating a channel as a member without the update grant', function (): void {
+    // messaging member grants: send/edit_own/delete_own/add_reaction — NO update_channel.
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    $this->patchJson(
+        errorContractUrl('channels.update', ['channel' => $channel->getKey()]),
+        ['name' => 'Renamed'],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+});
+
+it('403s action_not_allowed deleting a channel as a member without the grant', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    $this->deleteJson(
+        errorContractUrl('channels.destroy', ['channel' => $channel->getKey()]),
+        [],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+});
+
+it('403s action_not_allowed adding a member as a member without the add_members grant', function (): void {
+    // messaging member has no add_members grant.
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    $this->postJson(
+        errorContractUrl('channels.members.store', ['channel' => $channel->getKey()]),
+        ['user_id' => 'joiner', 'role' => MemberRole::Member->value],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+
+    expect(ChannelMember::query()->where('user_id', 'joiner')->exists())->toBeFalse();
+});
+
+it('403s action_not_allowed removing a member as a member without the remove_members grant', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+    errorContractSeat($channel, 'victim', MemberRole::Member);
+
+    $this->deleteJson(
+        errorContractUrl('channels.members.destroy', ['channel' => $channel->getKey(), 'member' => 'victim']),
+        [],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+});
+
+it('403s action_not_allowed archiving a channel as a member without the grant', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    $this->postJson(
+        errorContractUrl('channels.archive', ['channel' => $channel->getKey()]),
+        [],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+});
+
+it('403s action_not_allowed unarchiving a channel as a member without the grant', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    $this->postJson(
+        errorContractUrl('channels.unarchive', ['channel' => $channel->getKey()]),
+        [],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+});
+
+// --- B2. Grant denials on the MESSAGE routes -> action_not_allowed ----------
+
+it('403s action_not_allowed deleting another member message without delete_any grant', function (): void {
+    // messaging member lacks delete_any_message: removing someone else's message is denied.
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+    errorContractSeat($channel, 'author-2', MemberRole::Member);
+    $message = errorContractMessage($channel, 'author-2', body: 'not yours to delete');
+
+    $this->deleteJson(
+        errorContractUrl('messages.destroy', ['message' => $message->getKey()]),
+        [],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+
+    // The message is untouched (not soft-deleted).
+    expect(Message::query()->whereKey($message->getKey())->whereNull('deleted_at')->exists())->toBeTrue();
+});
+
+it('403s action_not_allowed editing another member message (not the owner)', function (): void {
+    // update requires ownership first; a non-owner is denied with action_not_allowed.
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+    errorContractSeat($channel, 'author-2', MemberRole::Member);
+    $message = errorContractMessage($channel, 'author-2', body: 'not yours to edit');
+
+    $this->patchJson(
+        errorContractUrl('messages.update', ['message' => $message->getKey()]),
+        ['body' => 'rewritten'],
+        errorContractHeaders('member-1'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'action_not_allowed']);
+
+    expect($message->fresh()->body)->toBe('not yours to edit');
+});
+
+// --- B3. Membership / view denials on the READ paths -> not_a_member --------
+
+it('403s not_a_member showing a channel as an outsider', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $this->getJson(
+        errorContractUrl('channels.show', ['channel' => $channel->getKey()]),
+        errorContractHeaders('outsider'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'not_a_member']);
+});
+
+it('403s not_a_member on the message index as an outsider', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $this->getJson(
+        errorContractUrl('messages.index', ['channel' => $channel->getKey()]),
+        errorContractHeaders('outsider'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'not_a_member']);
+});
+
+it('403s not_a_member starting typing as an outsider', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $this->postJson(
+        errorContractUrl('typing.start', ['channel' => $channel->getKey()]),
+        [],
+        errorContractHeaders('outsider'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'not_a_member']);
+});
+
+it('403s not_a_member marking a channel read as an outsider', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging');
+
+    $this->postJson(
+        errorContractUrl('reads.store', ['channel' => $channel->getKey()]),
+        [],
+        errorContractHeaders('outsider'),
+    )->assertStatus(403)
+        ->assertJson(['error' => 'not_a_member']);
+});
+
+// --- B4. The codes DIFFER for the two distinct 403 causes -------------------
+
+it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split)', function (): void {
+    $channel = errorContractChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+
+    // Same 403 status, different machine-readable cause.
+    $grantDenied = $this->patchJson(
+        errorContractUrl('channels.update', ['channel' => $channel->getKey()]),
+        ['name' => 'Nope'],
+        errorContractHeaders('member-1'),
+    );
+    $membershipDenied = $this->getJson(
+        errorContractUrl('channels.show', ['channel' => $channel->getKey()]),
+        errorContractHeaders('outsider'),
+    );
+
+    $grantDenied->assertStatus(403);
+    $membershipDenied->assertStatus(403);
+
+    expect($grantDenied->json('error'))->toBe('action_not_allowed')
+        ->and($membershipDenied->json('error'))->toBe('not_a_member')
+        ->and($grantDenied->json('error'))->not->toBe($membershipDenied->json('error'));
+});
+
+// --- B5. Control: the privileged actor succeeds at the same grant actions ----
+
+it('lets the owner update the channel — proving the 403 is the missing grant, not blanket', function (): void {
+    $channel = errorContractChannelSvc()->create(new CreateChannelData(
+        type: 'messaging',
+        createdBy: 'owner-1',
+        name: 'Before',
+    ));
+
+    $this->patchJson(
+        errorContractUrl('channels.update', ['channel' => $channel->getKey()]),
+        ['name' => 'After'],
+        errorContractHeaders('owner-1'),
+    )->assertOk()
+        ->assertJsonPath('data.name', 'After');
+
+    expect($channel->fresh()->name)->toBe('After');
+});
+
+it('lets a moderator delete another member message (delete_any grant holds)', function (): void {
+    // messaging moderator HAS delete_any_message.
+    $channel = errorContractChannelWithMember('mod-1', type: 'messaging', role: MemberRole::Moderator);
+    errorContractSeat($channel, 'author-2', MemberRole::Member);
+    $message = errorContractMessage($channel, 'author-2', body: 'moderate me');
+
+    $this->deleteJson(
+        errorContractUrl('messages.destroy', ['message' => $message->getKey()]),
+        [],
+        errorContractHeaders('mod-1'),
+    )->assertNoContent();
+
+    expect(Message::query()->whereKey($message->getKey())->whereNull('deleted_at')->exists())->toBeFalse();
+});
