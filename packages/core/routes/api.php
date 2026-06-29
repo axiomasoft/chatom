@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Http\Controllers\AttachmentController;
 use Chatom\Http\Controllers\ChannelController;
 use Chatom\Http\Controllers\MentionController;
 use Chatom\Http\Controllers\MessageController;
@@ -53,6 +54,9 @@ Route::prefix(Config::routePrefix())
 
         // Search (channel-scoped message search)
         Route::get('channels/{channel}/search', [SearchController::class, 'index'])->name('channels.search');
+
+        // Attachments (upload a binary, then reference it in attachments[])
+        Route::post('channels/{channel}/attachments', [AttachmentController::class, 'store'])->name('channels.attachments');
 
         // Mentions (per-actor inbox)
         Route::get('mentions', [MentionController::class, 'index'])->name('mentions.index');

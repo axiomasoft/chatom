@@ -17,6 +17,7 @@ use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
@@ -208,6 +209,7 @@ final class ChatomServiceProvider extends ServiceProvider
             $exception instanceof RateLimitExceededException => Response::HTTP_TOO_MANY_REQUESTS,
             $exception instanceof AttachmentTooLargeException => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
             $exception instanceof MessageRejectedException,
+            $exception instanceof AttachmentsDisabledException,
             $exception instanceof InvalidChannelTypeException,
             $exception instanceof DirectChannelsUnsupportedException => Response::HTTP_UNPROCESSABLE_ENTITY,
             default => Response::HTTP_BAD_REQUEST,
