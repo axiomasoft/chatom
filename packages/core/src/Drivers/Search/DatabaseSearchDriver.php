@@ -16,10 +16,13 @@ use Illuminate\Support\Collection;
  * everywhere with no external service, trading ranking/typo-tolerance for zero
  * setup. Manticore/Meilisearch drivers swap in for richer relevance.
  *
- * Portability over power: the query uses a plain `LIKE %term%`, which every
- * supported database understands. On PostgreSQL this is case-sensitive — a
- * dedicated PgSearchDriver would use ILIKE / pg_trgm, but that is a per-engine
- * optimisation, not the portable baseline here.
+ * Portability over power: the query is a `LIKE %term%` with an explicit
+ * `ESCAPE '\'` clause (without it SQLite/PostgreSQL ignore the escaping done by
+ * {@see escapeLike()}, dropping legitimate `_`/`%` matches) and a `LOWER(...)`
+ * wrapper for case-insensitivity that holds on every supported database. A
+ * dedicated PgSearchDriver would still use ILIKE / pg_trgm for ranking and
+ * typo-tolerance, but that is a per-engine optimisation, not the portable
+ * baseline here.
  *
  * Panel-aware on read: the message model is resolved through the default panel's
  * model map, so a per-panel Message subclass on its own table is searched
@@ -53,12 +56,23 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         }
 
         $model = $this->message();
+        $pattern = '%'.$this->escapeLike(value: $trimmed).'%';
 
         /** @var Collection<int, Message> $results */
         $results = $model->newQuery()
             ->where('channel_id', $channelId)
             ->whereNotNull('body')
-            ->where('body', 'like', '%'.$this->escapeLike(value: $trimmed).'%')
+            // An explicit ESCAPE clause is mandatory: without it SQLite and
+            // PostgreSQL have no default LIKE escape character, so the `\`
+            // produced by escapeLike() would be matched literally and a body
+            // containing `_`/`%` (e.g. `file_name`, `50%`) would never match.
+            // `LOWER(...)` makes the match portably case-insensitive (notably
+            // on PostgreSQL, where LIKE is case-sensitive); typo-tolerance and
+            // ranking still belong to a dedicated engine driver.
+            ->whereRaw(
+                "LOWER(body) LIKE LOWER(?) ESCAPE '\\'",
+                [$pattern],
+            )
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())
             ->limit($limit)
