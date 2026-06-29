@@ -99,6 +99,28 @@ final class Config
     }
 
     /**
+     * The configured UserResolver FQCN, or null to use the default
+     * AuthUserResolver.
+     *
+     * @return class-string|null
+     */
+    public static function userResolver(): ?string
+    {
+        return config('chatom.user.resolver');
+    }
+
+    /**
+     * The Chatable model used to resolve an acting actor by id, falling back to
+     * the application's user model.
+     *
+     * @return class-string|null
+     */
+    public static function userModel(): ?string
+    {
+        return config('chatom.user.model') ?? config('auth.providers.users.model');
+    }
+
+    /**
      * The middleware stack applied to chatom's API routes.
      *
      * @return array<int, string>

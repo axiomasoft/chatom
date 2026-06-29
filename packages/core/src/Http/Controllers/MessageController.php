@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Controllers;
+
+use Chatom\Chatom;
+use Chatom\Contracts\MessageRepository;
+use Chatom\Data\AttachmentData;
+use Chatom\Data\SendMessageData;
+use Chatom\Enums\DeleteScope;
+use Chatom\Enums\MessageType;
+use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Http\Requests\EditMessageRequest;
+use Chatom\Http\Requests\SendMessageRequest;
+use Chatom\Http\Resources\MessageResource;
+use Chatom\Models\Channel;
+use Chatom\Models\Message;
+use Chatom\Policies\ChannelPolicy;
+use Chatom\Policies\MessagePolicy;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+/**
+ * Thin HTTP entry for messages: history reads through MessageService, sends/edits/
+ * deletes through MessageService, lookups through the MessageRepository (read
+ * side), authorization through the policies, responses through MessageResource.
+ * No Eloquent calls live here.
+ */
+final class MessageController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly MessageRepository $messages,
+        private readonly ChannelPolicy $channelPolicy,
+        private readonly MessagePolicy $messagePolicy,
+    ) {}
+
+    /**
+     * Cursor-paginated channel history (read, view-authorized).
+     */
+    public function index(Request $request, string $channel): AnonymousResourceCollection
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail($this->channelPolicy->view($this->actor($request), $model));
+
+        $history = $this->chatom->messages()->history(
+            channel: $model,
+            cursor: $this->cursor($request),
+            limit: $this->paginationLimit($request),
+        );
+
+        return MessageResource::collection($history);
+    }
+
+    /**
+     * Send a message to a channel (write). Authorization beyond membership lives in
+     * the send pipeline (AuthorizeSender); the access layer only requires the
+     * actor to be able to view the channel.
+     */
+    public function store(SendMessageRequest $request, string $channel): JsonResponse
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail($this->channelPolicy->view($this->actor($request), $model));
+
+        $message = $this->chatom->messages()->send(new SendMessageData(
+            channelId: (string) $model->getKey(),
+            sender: $this->actor($request),
+            body: (string) ($request->validated('body') ?? ''),
+            type: $this->messageType($request),
+            panel: $this->panel($request),
+            replyToId: $this->nullableString($request->validated('reply_to_id')),
+            parentId: $this->nullableString($request->validated('parent_id')),
+            attachments: array_map(
+                static fn (array $payload): AttachmentData => AttachmentData::from($payload),
+                $request->attachmentPayloads(),
+            ),
+            extraData: $request->extraDataPayload(),
+            clientMessageId: $this->nullableString($request->validated('client_message_id')),
+            mentions: $request->mentionIds(),
+            silent: $request->boolean('silent'),
+        ));
+
+        return MessageResource::make($message)
+            ->response()
+            ->setStatusCode(HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * Edit a message body (write, update-authorized: own + grant).
+     */
+    public function update(EditMessageRequest $request, string $message): MessageResource
+    {
+        $model = $this->resolveMessage($request, $message);
+
+        $this->authorizeOrFail($this->messagePolicy->update($this->actor($request), $model));
+
+        $edited = $this->chatom->messages()->edit(
+            message: $model,
+            data: $request->toData(),
+        );
+
+        return MessageResource::make($edited);
+    }
+
+    /**
+     * Soft-delete a message (write, delete-authorized: own vs any).
+     */
+    public function destroy(Request $request, string $message): Response
+    {
+        $model = $this->resolveMessage($request, $message);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->messagePolicy->delete($actor, $model));
+
+        $this->chatom->messages()->delete(
+            message: $model,
+            actor: $actor,
+            scope: $this->deleteScope($request),
+        );
+
+        return response()->noContent();
+    }
+
+    private function messageType(SendMessageRequest $request): MessageType
+    {
+        $type = $request->validated('type');
+
+        return is_string($type) ? MessageType::from($type) : MessageType::Regular;
+    }
+
+    private function deleteScope(Request $request): DeleteScope
+    {
+        $scope = $request->input('scope');
+
+        return is_string($scope) ? DeleteScope::from($scope) : DeleteScope::SelfOnly;
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * absence.
+     */
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+
+    /**
+     * Resolve a route-bound message through the read repository (panel-aware), 404
+     * on absence.
+     */
+    private function resolveMessage(Request $request, string $id): Message
+    {
+        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+
+        if ($message === null) {
+            throw (new ModelNotFoundException)->setModel(Message::class, [$id]);
+        }
+
+        return $message;
+    }
+}

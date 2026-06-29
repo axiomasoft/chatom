@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Validates a partial channel update. Only the mutable presentation attributes
+ * are accepted; structural columns (type, id, ownership) are not editable here.
+ */
+final class UpdateChannelRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'settings' => ['sometimes', 'array'],
+            'extra_data' => ['sometimes', 'array'],
+        ];
+    }
+
+    /**
+     * The whitelisted set of attributes to apply to the channel.
+     *
+     * @return array<string, mixed>
+     */
+    public function channelAttributes(): array
+    {
+        /** @var array<string, mixed> $validated */
+        $validated = $this->validated();
+
+        return array_intersect_key($validated, array_flip(['name', 'settings', 'extra_data']));
+    }
+}

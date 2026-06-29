@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Controllers;
+
+use Chatom\Chatom;
+use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Models\Channel;
+use Chatom\Policies\ChannelPolicy;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * Thin HTTP entry for typing indicators (ephemeral, F10): start/stop touch the
+ * PresenceStore key through TypingService and broadcast over the configured
+ * driver (Null = silent). Channel lookup goes through the service; no Eloquent
+ * calls here.
+ */
+final class TypingController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly ChannelPolicy $policy,
+    ) {}
+
+    /**
+     * Mark the actor as typing in a channel (ephemeral, view-authorized).
+     */
+    public function start(Request $request, string $channel): Response
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policy->view($actor, $model));
+
+        $this->chatom->typing()->start(channel: $model, actor: $actor);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Clear the actor's typing state in a channel (ephemeral, view-authorized).
+     */
+    public function stop(Request $request, string $channel): Response
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policy->view($actor, $model));
+
+        $this->chatom->typing()->stop(channel: $model, actor: $actor);
+
+        return response()->noContent();
+    }
+
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+}

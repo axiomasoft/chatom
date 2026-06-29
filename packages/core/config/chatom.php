@@ -40,6 +40,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Acting user resolution (headless / HTTP access layer)
+    |--------------------------------------------------------------------------
+    | chatom never owns authentication. The ResolveChatomUser middleware resolves
+    | the acting Chatable through the configured resolver, falling back to the
+    | guard's authenticated user (AuthUserResolver). `model` is the Chatable model
+    | used to resolve an actor by id; it defaults to the application user model.
+    */
+    'user' => [
+        'resolver' => env('CHATOM_USER_RESOLVER'),
+        'model' => env('CHATOM_USER_MODEL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Base (default-panel) table names — shared schema (D12)
     |--------------------------------------------------------------------------
     | Migrations read these in runtime; panels override per-entity via map (D3).

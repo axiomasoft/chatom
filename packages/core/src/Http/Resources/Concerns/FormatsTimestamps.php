@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Resources\Concerns;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * Formats a model timestamp attribute as ISO-8601, reading it through
+ * getAttribute() so a column not declared on the model's @property map (the
+ * framework-managed created_at/updated_at) still serialises cleanly without
+ * tripping static analysis on a magic property access.
+ */
+trait FormatsTimestamps
+{
+    protected function isoAttribute(string $key): ?string
+    {
+        /** @var Model $model */
+        $model = $this->resource;
+
+        $value = $model->getAttribute($key);
+
+        return $value instanceof Carbon ? $value->toIso8601String() : null;
+    }
+}

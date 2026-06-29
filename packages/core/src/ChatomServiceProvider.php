@@ -12,14 +12,34 @@ use Chatom\Contracts\MessageRepository;
 use Chatom\Contracts\PresenceStore;
 use Chatom\Contracts\PushDriver;
 use Chatom\Contracts\ReactionRepository;
+use Chatom\Exceptions\AttachmentTooLargeException;
+use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Exceptions\ChatomException;
+use Chatom\Exceptions\DirectChannelsUnsupportedException;
+use Chatom\Exceptions\InvalidChannelTypeException;
+use Chatom\Exceptions\MessageRejectedException;
+use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\RateLimitExceededException;
+use Chatom\Exceptions\ReactionNotAllowedException;
+use Chatom\Http\Middleware\ResolveChatomUser;
+use Chatom\Models\Channel;
+use Chatom\Models\Message;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Policies\ChannelPolicy;
+use Chatom\Policies\MessagePolicy;
 use Chatom\Repositories\Eloquent\EloquentChannelRepository;
 use Chatom\Repositories\Eloquent\EloquentMessageRepository;
 use Chatom\Repositories\Eloquent\EloquentReactionRepository;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\ChannelTypeRegistry;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Minimal bootstrap provider (scaffold baseline).
@@ -77,11 +97,21 @@ final class ChatomServiceProvider extends ServiceProvider
             PushDriver::class,
             static fn (Application $app): PushDriver => $app->make(ChatManager::class)->pushDriver(),
         );
+
+        // The public root manager / façade target (Appendix C): one object handing
+        // out the orchestration services and the panel registry. Bound as a
+        // singleton under both the FQCN and the 'chatom' alias the Facade resolves.
+        $this->app->singleton(Chatom::class);
+        $this->app->alias(Chatom::class, 'chatom');
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        $this->registerHttpStack();
+        $this->registerPolicies();
+        $this->registerExceptionRendering();
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
@@ -98,5 +128,98 @@ final class ChatomServiceProvider extends ServiceProvider
                 PanelMigrationsCommand::class,
             ]);
         }
+    }
+
+    /**
+     * Wire the HTTP access layer (Unit 9c): alias the chatom.user middleware that
+     * resolves the acting Chatable, and load the REST routes.
+     */
+    private function registerHttpStack(): void
+    {
+        /** @var Router $router */
+        $router = $this->app->make('router');
+
+        $router->aliasMiddleware('chatom.user', ResolveChatomUser::class);
+
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+    }
+
+    /**
+     * Register the channel/message policies on the Gate. The controllers call the
+     * policies directly with a Chatable actor, but registering them here lets a
+     * consumer whose actor is also Authenticatable use Gate::authorize too.
+     */
+    private function registerPolicies(): void
+    {
+        Gate::policy(Channel::class, ChannelPolicy::class);
+        Gate::policy(Message::class, MessagePolicy::class);
+    }
+
+    /**
+     * Map the domain exceptions to their HTTP status codes (Appendix C). The
+     * exceptions stay status-agnostic; the mapping lives here as JSON
+     * {error, message} responses, with Retry-After on rate limiting.
+     */
+    private function registerExceptionRendering(): void
+    {
+        $this->app->afterResolving(
+            ExceptionHandler::class,
+            static function (ExceptionHandler $handler): void {
+                if (! method_exists($handler, 'renderable')) {
+                    return;
+                }
+
+                $handler->renderable(static function (ChatomException $exception, Request $request): ?Response {
+                    if (! $request->expectsJson() && ! $request->is('api/*')) {
+                        return null;
+                    }
+
+                    return self::renderChatomException($exception);
+                });
+            },
+        );
+    }
+
+    /**
+     * Build the JSON error response for a chatom exception, status-mapped by type.
+     */
+    private static function renderChatomException(ChatomException $exception): JsonResponse
+    {
+        $status = match (true) {
+            $exception instanceof ChannelNotFoundException => Response::HTTP_NOT_FOUND,
+            $exception instanceof NotAMemberException,
+            $exception instanceof ReactionNotAllowedException => Response::HTTP_FORBIDDEN,
+            $exception instanceof RateLimitExceededException => Response::HTTP_TOO_MANY_REQUESTS,
+            $exception instanceof AttachmentTooLargeException => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
+            $exception instanceof MessageRejectedException,
+            $exception instanceof InvalidChannelTypeException,
+            $exception instanceof DirectChannelsUnsupportedException => Response::HTTP_UNPROCESSABLE_ENTITY,
+            default => Response::HTTP_BAD_REQUEST,
+        };
+
+        $response = new JsonResponse(
+            data: [
+                'error' => self::errorCode($exception),
+                'message' => $exception->getMessage(),
+            ],
+            status: $status,
+        );
+
+        if ($exception instanceof RateLimitExceededException) {
+            $response->headers->set('Retry-After', (string) $exception->retryAfter());
+        }
+
+        return $response;
+    }
+
+    /**
+     * A machine-readable error code (snake_case of the exception base name).
+     */
+    private static function errorCode(ChatomException $exception): string
+    {
+        $base = class_basename($exception);
+        $base = preg_replace('/Exception$/', '', $base) ?? $base;
+
+        return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $base));
     }
 }

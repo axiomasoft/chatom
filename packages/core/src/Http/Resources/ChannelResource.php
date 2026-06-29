@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Resources;
+
+use Chatom\Http\Resources\Concerns\FormatsTimestamps;
+use Chatom\Models\Channel;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * The API shape of a channel. Read-only transformation of an already-loaded
+ * Channel — no queries, no authorization here (the controller authorizes).
+ *
+ * @mixin Channel
+ */
+final class ChannelResource extends JsonResource
+{
+    use FormatsTimestamps;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->getKey(),
+            'type' => $this->type,
+            'name' => $this->name,
+            'frozen' => (bool) $this->frozen,
+            'member_count' => (int) $this->member_count,
+            'settings' => $this->settings,
+            'extra_data' => $this->getAttribute('extra_data'),
+            'last_message_at' => $this->last_message_at?->toIso8601String(),
+            'archived_at' => $this->archived_at?->toIso8601String(),
+            'created_at' => $this->isoAttribute('created_at'),
+            'updated_at' => $this->isoAttribute('updated_at'),
+        ];
+    }
+}
