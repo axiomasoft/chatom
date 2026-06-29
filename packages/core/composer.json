@@ -1,0 +1,46 @@
+{
+    "name": "axioma-studio/chatom",
+    "description": "Embeddable, transport-agnostic Laravel chat domain core — panels, channels, members, messages, swappable drivers.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "messaging",
+        "channels",
+        "realtime",
+        "chatom"
+    ],
+    "homepage": "https://github.com/axioma-studio/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axioma-studio/chatom/issues",
+        "source": "https://github.com/axioma-studio/chatom"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^11.0|^12.0",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/queue": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\ChatomServiceProvider"
+            ]
+        }
+    }
+}

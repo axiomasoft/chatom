@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | HTTP routing
+    |--------------------------------------------------------------------------
+    */
+    'route' => [
+        'prefix' => env('CHATOM_ROUTE_PREFIX', 'api/v1/chatom'),
+        'middleware' => ['api'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Primary key strategy (default; per-panel override at generation time)
+    |--------------------------------------------------------------------------
+    | uuid7 (recommended, time-sortable) | ulid | bigint
+    */
+    'ids' => [
+        'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Swappable drivers (resolved by ChatManager)
+    |--------------------------------------------------------------------------
+    */
+    'drivers' => [
+        'broadcast' => env('CHATOM_BROADCAST', 'echo'),   // echo|redis|null
+        'storage' => env('CHATOM_STORAGE', 'flysystem'),  // flysystem|null
+        'push' => env('CHATOM_PUSH', 'null'),             // null|...
+        'search' => env('CHATOM_SEARCH', 'database'),     // database|null
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ephemeral presence / typing (PresenceStore TTL, seconds)
+    |--------------------------------------------------------------------------
+    */
+    'presence' => [
+        'heartbeat_ttl' => 30,
+        'typing_ttl' => 5,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cursor pagination bounds
+    |--------------------------------------------------------------------------
+    */
+    'pagination' => [
+        'default_limit' => 50,
+        'max_limit' => 100,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Panels — list of ChatPanelProvider FQCN (config-cache safe)
+    |--------------------------------------------------------------------------
+    */
+    'panels' => [],
+
+    'default_panel' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | extra_data jsonb escape hatch (global default; per-panel toggleable)
+    |--------------------------------------------------------------------------
+    */
+    'extra_data' => [
+        'enabled' => true,
+    ],
+
+];

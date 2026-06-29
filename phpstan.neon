@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - packages/core/src
+
+    level: 6
+
+    checkModelProperties: true
+    checkPhpDocMissingReturn: true
+
+    # Unused-ignore reporting stays on (greenfield); add patterns/baseline once
+    # Eloquent models exist and larastan surfaces real framework-magic errors.
+    reportUnmatchedIgnoredErrors: true
