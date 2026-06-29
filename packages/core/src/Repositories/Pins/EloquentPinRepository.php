@@ -36,12 +36,14 @@ final readonly class EloquentPinRepository implements PinRepository
         );
     }
 
-    public function unpin(string $channelId, string $messageId, ?string $panel = null): void
+    public function unpin(string $channelId, string $messageId, ?string $panel = null): bool
     {
-        $this->query(panel: $panel)->newQuery()
+        $deleted = $this->query(panel: $panel)->newQuery()
             ->where('channel_id', $channelId)
             ->where('message_id', $messageId)
             ->delete();
+
+        return $deleted > 0;
     }
 
     public function paginateForChannel(

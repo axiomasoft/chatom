@@ -34,13 +34,15 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         );
     }
 
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): void
+    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): bool
     {
-        $this->query(panel: $panel)->newQuery()
+        $deleted = $this->query(panel: $panel)->newQuery()
             ->where('message_id', $messageId)
             ->where('user_id', $userId)
             ->where('emoji', $emoji)
             ->delete();
+
+        return $deleted > 0;
     }
 
     public function forMessage(string $messageId, ?string $panel = null): Collection

@@ -302,7 +302,9 @@ it('lets an owner unpin a pinned message: 204 and the pin row is removed', funct
 // 7. unpin no-op — unpinning a non-pinned message -> 204, no side effects
 // ===========================================================================
 
-it('unpins an unpinned message as a no-op: 204 with no rows touched', function (): void {
+it('unpins an unpinned message as a no-op: 204, no rows touched, no event', function (): void {
+    Event::fake([MessageUnpinned::class]);
+
     $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
@@ -314,6 +316,9 @@ it('unpins an unpinned message as a no-op: 204 with no rows touched', function (
     )->assertNoContent();
 
     expect(Pin::query()->count())->toBe(0);
+
+    // Event = state transition: nothing was deleted, so MessageUnpinned must NOT fire.
+    Event::assertNotDispatched(MessageUnpinned::class);
 });
 
 // ===========================================================================
@@ -464,16 +469,16 @@ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
 });
 
 // ===========================================================================
-// 12. idempotent pin — a repeated pin dispatches MessagePinned once per request
+// 12. idempotent pin — MessagePinned fires once (on the transition), not per request
 // ===========================================================================
 
-it('dispatches one MessagePinned per pin request even when the second pin is a no-op insert', function (): void {
+it('dispatches MessagePinned once on the transition and not again on an idempotent repeat', function (): void {
     Event::fake([MessagePinned::class]);
 
     $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
-    // First pin creates the row.
+    // First pin creates the row — a real state transition.
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
@@ -482,10 +487,8 @@ it('dispatches one MessagePinned per pin request even when the second pin is a n
 
     Event::assertDispatchedTimes(MessagePinned::class, 1);
 
-    // Second pin is idempotent on the row, but the service still emits the fact.
-    // The DESIGN NOTE: PinService::pin dispatches MessagePinned unconditionally
-    // after the firstOrCreate, so a repeat raises a second MessagePinned. This is
-    // an at-least-once "pin requested & holds" signal, not a row-created signal.
+    // Second pin is idempotent on the row and still succeeds (201, same pin), but it
+    // is NOT a state transition, so MessagePinned must NOT fire again.
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
@@ -495,6 +498,7 @@ it('dispatches one MessagePinned per pin request even when the second pin is a n
     // No duplicate row was created by the second request.
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(1);
 
-    // Each pin REQUEST produced exactly one event: two requests => two events.
-    Event::assertDispatchedTimes(MessagePinned::class, 2);
+    // Event = state transition: two requests, one created row => exactly one event
+    // (mirrors PresenceService firing PresenceChanged only on the real edge).
+    Event::assertDispatchedTimes(MessagePinned::class, 1);
 });

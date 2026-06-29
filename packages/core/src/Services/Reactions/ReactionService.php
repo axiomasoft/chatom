@@ -40,7 +40,9 @@ final readonly class ReactionService
     /**
      * Add an actor's emoji reaction to a message (idempotent on
      * message+user+emoji), refresh the message's reaction_summary, and fire
-     * ReactionAdded.
+     * ReactionAdded ONLY on a real transition — when the row was created. The same
+     * actor re-adding the same emoji returns the existing row without re-firing the
+     * event (event = state transition, not request).
      *
      * @throws ReactionNotAllowedException when the actor may not react (member,
      *                                     flag and grant rules in canReact).
@@ -64,21 +66,25 @@ final readonly class ReactionService
             return $reaction;
         });
 
-        $this->events->dispatch(new ReactionAdded(message: $message, reaction: $reaction));
+        if ($reaction->wasRecentlyCreated) {
+            $this->events->dispatch(new ReactionAdded(message: $message, reaction: $reaction));
+        }
 
         return $reaction;
     }
 
     /**
      * Remove an actor's emoji reaction (idempotent), refresh the message's
-     * reaction_summary, and fire ReactionRemoved.
+     * reaction_summary, and fire ReactionRemoved ONLY on a real transition — when a
+     * row was actually deleted. Removing a reaction that was never there succeeds
+     * without firing the event (event = state transition, not request).
      */
     public function remove(Message $message, Chatable $actor, string $emoji): void
     {
         $panel = $this->panelOf($message);
 
-        DB::transaction(function () use ($message, $actor, $emoji, $panel): void {
-            $this->reactions->remove(
+        $removed = DB::transaction(function () use ($message, $actor, $emoji, $panel): bool {
+            $removed = $this->reactions->remove(
                 messageId: (string) $message->getKey(),
                 userId: $actor->getChatomId(),
                 emoji: $emoji,
@@ -86,13 +92,17 @@ final readonly class ReactionService
             );
 
             $this->refreshSummary(message: $message, panel: $panel);
+
+            return $removed;
         });
 
-        $this->events->dispatch(new ReactionRemoved(
-            message: $message,
-            userId: $actor->getChatomId(),
-            emoji: $emoji,
-        ));
+        if ($removed) {
+            $this->events->dispatch(new ReactionRemoved(
+                message: $message,
+                userId: $actor->getChatomId(),
+                emoji: $emoji,
+            ));
+        }
     }
 
     /**

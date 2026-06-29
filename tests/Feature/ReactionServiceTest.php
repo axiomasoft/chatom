@@ -149,6 +149,21 @@ it('is idempotent on the same message+user+emoji: no duplicate row, count stays 
         ->and($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
 });
 
+it('fires ReactionAdded exactly once on the transition, not on the idempotent repeat', function (): void {
+    Event::fake([ReactionAdded::class]);
+
+    $channel = reactionChannel(memberIds: ['reactor']);
+    $message = reactionMessage($channel);
+
+    // First add: a real transition (row created).
+    reactionService()->add($message, reactionActor('reactor'), '👍');
+    // Same actor, same emoji again: an idempotent no-op, NOT a transition.
+    reactionService()->add($message, reactionActor('reactor'), '👍');
+
+    // Event = state transition (mirrors PresenceService): one row created, one event.
+    Event::assertDispatchedTimes(ReactionAdded::class, 1);
+});
+
 // ---------------------------------------------------------------------------
 // add — channel type with reactions=false is rejected
 // ---------------------------------------------------------------------------
@@ -210,6 +225,23 @@ it('nulls the message summary when the last reaction is removed', function (): v
     reactionService()->remove($message, reactionActor('reactor'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBeNull();
+});
+
+it('removing a reaction that was never there is a no-op: fires NO ReactionRemoved', function (): void {
+    Event::fake([ReactionRemoved::class]);
+
+    $channel = reactionChannel(memberIds: ['reactor']);
+    $message = reactionMessage($channel);
+
+    // Nothing was ever added: removing succeeds harmlessly.
+    reactionService()->remove($message, reactionActor('reactor'), '👍');
+
+    expect(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(0)
+        ->and($message->fresh()->reaction_summary)->toBeNull();
+
+    // Event = state transition: no row deleted, so ReactionRemoved must NOT fire
+    // (mirrors PresenceService markOffline on an already-offline actor).
+    Event::assertNotDispatched(ReactionRemoved::class);
 });
 
 // ---------------------------------------------------------------------------

@@ -149,6 +149,22 @@ it('is idempotent on channel+message: a repeated pin returns the same row', func
         ->and(Pin::query()->where('message_id', $message->getKey())->count())->toBe(1);
 });
 
+it('fires MessagePinned exactly once on the transition, not on the idempotent repeat', function (): void {
+    Event::fake([MessagePinned::class]);
+
+    $channel = pinServiceChannel(members: ['owner' => MemberRole::Owner]);
+    $message = pinServiceMessage($channel);
+
+    // First pin: a real transition (row created).
+    pinService()->pin($message, pinServiceActor('owner'));
+    // Second pin while already pinned: an idempotent no-op, NOT a transition.
+    pinService()->pin($message, pinServiceActor('owner'));
+
+    // Event = state transition (mirrors PresenceService heartbeat): one row created,
+    // one event — the repeat does not re-fire.
+    Event::assertDispatchedTimes(MessagePinned::class, 1);
+});
+
 // ---------------------------------------------------------------------------
 // pin — authorization split: non-member vs member-without-grant
 // ---------------------------------------------------------------------------
@@ -216,18 +232,20 @@ it('unpins a pinned message and dispatches MessageUnpinned after the transaction
         ->and(Pin::query()->where('message_id', $message->getKey())->count())->toBe(0);
 });
 
-it('treats an unpin of a non-pinned message as a no-op (still dispatches the fact)', function (): void {
+it('treats an unpin of a non-pinned message as a no-op: succeeds but fires NO event', function (): void {
     Event::fake([MessageUnpinned::class]);
 
     $channel = pinServiceChannel(members: ['owner' => MemberRole::Owner]);
     $message = pinServiceMessage($channel);
 
+    // Authorized and harmless: nothing to delete, no error.
     pinService()->unpin($message, pinServiceActor('owner'));
 
     expect(Pin::query()->count())->toBe(0);
 
-    // The unpin is authorized and runs even with nothing to delete.
-    Event::assertDispatched(MessageUnpinned::class);
+    // Event = state transition: no row was deleted, so MessageUnpinned must NOT fire
+    // (mirrors PresenceService markOffline on an already-offline actor).
+    Event::assertNotDispatched(MessageUnpinned::class);
 });
 
 it('rejects an unpin from a member without the grant with ActionNotAllowedException', function (): void {

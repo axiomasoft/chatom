@@ -43,8 +43,10 @@ final readonly class PinService
 
     /**
      * Pin a message in its channel (idempotent on channel+message), then fire
-     * MessagePinned after commit. Requires the actor to be a member granted
-     * ChannelAction::PinMessage by the channel type.
+     * MessagePinned after commit ONLY on a real transition — when the row was
+     * created. A repeated pin returns the existing row without re-firing the event
+     * (event = state transition, not request). Requires the actor to be a member
+     * granted ChannelAction::PinMessage by the channel type.
      *
      * @throws NotAMemberException when the actor is not a member of the channel
      * @throws ActionNotAllowedException when the member lacks the PinMessage grant
@@ -61,15 +63,19 @@ final readonly class PinService
             panel: $panel,
         ));
 
-        $this->events->dispatch(new MessagePinned(channel: $channel, message: $message, pin: $pin));
+        if ($pin->wasRecentlyCreated) {
+            $this->events->dispatch(new MessagePinned(channel: $channel, message: $message, pin: $pin));
+        }
 
         return $pin;
     }
 
     /**
      * Unpin a message from its channel (idempotent: a missing pin is a no-op),
-     * then fire MessageUnpinned after commit. Requires the actor to be a member
-     * granted ChannelAction::PinMessage.
+     * then fire MessageUnpinned after commit ONLY on a real transition — when a row
+     * was actually deleted. Unpinning a non-pinned message succeeds without firing
+     * the event (event = state transition, not request). Requires the actor to be a
+     * member granted ChannelAction::PinMessage.
      *
      * @throws NotAMemberException when the actor is not a member of the channel
      * @throws ActionNotAllowedException when the member lacks the PinMessage grant
@@ -79,19 +85,19 @@ final readonly class PinService
         $panel = $this->panelOf($message);
         $channel = $this->authorize(message: $message, actor: $actor, panel: $panel);
 
-        DB::transaction(function () use ($channel, $message, $panel): void {
-            $this->pins->unpin(
-                channelId: (string) $channel->getKey(),
-                messageId: (string) $message->getKey(),
-                panel: $panel,
-            );
-        });
-
-        $this->events->dispatch(new MessageUnpinned(
-            channel: $channel,
-            message: $message,
-            userId: $actor->getChatomId(),
+        $unpinned = DB::transaction(fn (): bool => $this->pins->unpin(
+            channelId: (string) $channel->getKey(),
+            messageId: (string) $message->getKey(),
+            panel: $panel,
         ));
+
+        if ($unpinned) {
+            $this->events->dispatch(new MessageUnpinned(
+                channel: $channel,
+                message: $message,
+                userId: $actor->getChatomId(),
+            ));
+        }
     }
 
     /**

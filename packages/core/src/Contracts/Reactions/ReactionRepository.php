@@ -17,14 +17,17 @@ interface ReactionRepository
     /**
      * Add a reaction idempotently (unique message+user+emoji): returns the
      * existing row when the actor already reacted with this emoji, else creates it.
+     * The returned model carries `wasRecentlyCreated` so the caller can tell a real
+     * reaction from an idempotent no-op (event = state transition).
      */
     public function add(string $messageId, string|int $userId, string $emoji, ?string $panel = null): Reaction;
 
     /**
      * Remove an actor's reaction with a given emoji from a message. Idempotent: a
-     * missing reaction is a no-op.
+     * missing reaction is a no-op. Returns true when a row was actually deleted,
+     * false on a no-op, so the caller fires ReactionRemoved only on a real removal.
      */
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): void;
+    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): bool;
 
     /**
      * Every reaction on a message.

@@ -17,7 +17,8 @@ interface PinRepository
     /**
      * Pin a message idempotently (unique channel+message): returns the existing
      * row when the message is already pinned, else creates it stamping pinned_by /
-     * pinned_at.
+     * pinned_at. The returned model carries `wasRecentlyCreated` so the caller can
+     * tell a real pin from an idempotent no-op (event = state transition).
      */
     public function pin(
         string $channelId,
@@ -28,8 +29,10 @@ interface PinRepository
 
     /**
      * Remove a channel's pin for a message. Idempotent: a missing pin is a no-op.
+     * Returns true when a row was actually deleted, false on a no-op, so the caller
+     * fires MessageUnpinned only on a real unpin transition.
      */
-    public function unpin(string $channelId, string $messageId, ?string $panel = null): void;
+    public function unpin(string $channelId, string $messageId, ?string $panel = null): bool;
 
     /**
      * Cursor-paginated pins of a channel, newest pin first, with each pin's message
