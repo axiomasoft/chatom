@@ -76,6 +76,17 @@ final readonly class TypingService
             ->values();
     }
 
+    /**
+     * Broadcast a typing event on the channel's presence channel over the default
+     * broadcast driver.
+     *
+     * Unlike the send pipeline (BroadcastMessage), this deliberately resolves the
+     * driver WITHOUT a panel-level override: typing's public API carries no panel
+     * context, so there is no panel to read driverOverride('broadcast') from. The
+     * default driver is used by design — parity with the override-deferral note on
+     * Panel::driverOverride() (search/storage). Wiring a panel-aware typing
+     * broadcast is deferred until the typing API gains a panel selector.
+     */
     private function broadcast(Channel $channel, Chatable $actor, string $event): void
     {
         $this->manager->broadcastDriver()->toPresence(

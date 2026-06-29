@@ -14,11 +14,13 @@ use Chatom\Contracts\MessageRepository;
 use Chatom\Contracts\PresenceStore;
 use Chatom\Contracts\PushDriver;
 use Chatom\Contracts\ReactionRepository;
+use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\AttachmentTooLargeException;
 use Chatom\Exceptions\ChannelNotFoundException;
 use Chatom\Exceptions\ChatomException;
 use Chatom\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Exceptions\InvalidChannelTypeException;
+use Chatom\Exceptions\MessageNotFoundException;
 use Chatom\Exceptions\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Exceptions\RateLimitExceededException;
@@ -192,8 +194,10 @@ final class ChatomServiceProvider extends ServiceProvider
     private static function renderChatomException(ChatomException $exception): JsonResponse
     {
         $status = match (true) {
-            $exception instanceof ChannelNotFoundException => Response::HTTP_NOT_FOUND,
+            $exception instanceof ChannelNotFoundException,
+            $exception instanceof MessageNotFoundException => Response::HTTP_NOT_FOUND,
             $exception instanceof NotAMemberException,
+            $exception instanceof ActionNotAllowedException,
             $exception instanceof ReactionNotAllowedException => Response::HTTP_FORBIDDEN,
             $exception instanceof RateLimitExceededException => Response::HTTP_TOO_MANY_REQUESTS,
             $exception instanceof AttachmentTooLargeException => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,

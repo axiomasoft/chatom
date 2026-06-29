@@ -9,6 +9,7 @@ use Chatom\Models\Message;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Contracts\Container\Container;
+use InvalidArgumentException;
 
 /**
  * Resolves the policy to use for a given channel/message: a panel may swap in its
@@ -48,14 +49,24 @@ final readonly class PanelPolicyResolver
 
     /**
      * The policy class for a model's panel and entity key: the panel override wins,
-     * else the default policy class.
+     * else the default policy class. A panel override must extend the matching
+     * default policy (the return type holds covariantly); a foreign class is a
+     * configuration error and fails loudly rather than at the eventual method call.
      *
      * @param  class-string  $default
      * @return class-string
      */
     private function classFor(Channel|Message $model, string $entity, string $default): string
     {
-        return $this->panelOf($model)->policyFor($entity) ?? $default;
+        $class = $this->panelOf($model)->policyFor($entity) ?? $default;
+
+        if (! is_a($class, $default, true)) {
+            throw new InvalidArgumentException(
+                "Panel policy [{$class}] for [{$entity}] must extend [{$default}].",
+            );
+        }
+
+        return $class;
     }
 
     /**

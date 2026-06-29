@@ -10,14 +10,15 @@ use Chatom\Data\AttachmentData;
 use Chatom\Data\SendMessageData;
 use Chatom\Enums\DeleteScope;
 use Chatom\Enums\MessageType;
+use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\ChannelNotFoundException;
+use Chatom\Exceptions\MessageNotFoundException;
 use Chatom\Http\Requests\EditMessageRequest;
 use Chatom\Http\Requests\SendMessageRequest;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channel;
 use Chatom\Models\Message;
 use Chatom\Policies\PanelPolicyResolver;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -97,7 +98,10 @@ final class MessageController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $this->authorizeOrFail($this->policies->forMessage($model)->update($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forMessage($model)->update($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $edited = $this->chatom->messages()->edit(
             message: $model,
@@ -116,7 +120,10 @@ final class MessageController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policies->forMessage($model)->delete($actor, $model));
+        $this->authorizeOrFail(
+            $this->policies->forMessage($model)->delete($actor, $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $this->chatom->messages()->delete(
             message: $model,
@@ -170,7 +177,7 @@ final class MessageController extends Controller
         $message = $this->messages->find(id: $id, panel: $this->panel($request));
 
         if ($message === null) {
-            throw (new ModelNotFoundException)->setModel(Message::class, [$id]);
+            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
         }
 
         return $message;

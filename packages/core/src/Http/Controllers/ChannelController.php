@@ -7,6 +7,7 @@ namespace Chatom\Http\Controllers;
 use Chatom\Chatom;
 use Chatom\Data\CreateChannelData;
 use Chatom\Data\QueryChannelsData;
+use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\ChannelNotFoundException;
 use Chatom\Http\Requests\AddMemberRequest;
 use Chatom\Http\Requests\CreateChannelRequest;
@@ -94,7 +95,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->update($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->update($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $updated = $this->chatom->channels()->update(
             channel: $model,
@@ -111,7 +115,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $this->chatom->channels()->delete($model);
 
@@ -125,7 +132,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->addMember($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->addMember($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $member = $this->chatom->channels()->addMember(
             channel: $model,
@@ -145,7 +155,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->removeMember($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->removeMember($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         $this->chatom->channels()->removeMember(
             channel: $model,
@@ -162,7 +175,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         return ChannelResource::make($this->chatom->channels()->archive($model));
     }
@@ -174,7 +190,10 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
 
         return ChannelResource::make($this->chatom->channels()->unarchive($model));
     }

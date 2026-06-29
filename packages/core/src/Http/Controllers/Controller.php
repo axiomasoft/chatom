@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Controllers;
 
 use Chatom\Contracts\Chatable;
+use Chatom\Exceptions\ChatomException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Http\Middleware\ResolveChatomUser;
 use Chatom\Support\Config;
@@ -16,7 +17,9 @@ use Illuminate\Routing\Controller as BaseController;
  * plumbing every controller needs: pulling the ResolveChatomUser-stashed actor
  * out of the request attribute, resolving route-bound channels/messages through
  * the panel-aware services (never Eloquent directly), and turning a failed policy
- * check into the canonical NotAMemberException (mapped to 403). No business logic.
+ * check into a domain exception (NotAMemberException for membership/view denials,
+ * ActionNotAllowedException for grant denials — both 403, distinct error codes).
+ * No business logic.
  */
 abstract class Controller extends BaseController
 {
@@ -45,14 +48,22 @@ abstract class Controller extends BaseController
 
     /**
      * Turn a policy boolean into a 403 when it denies. Keeps the controllers a
-     * single readable line; the access decision lives in the policy.
+     * single readable line; the access decision lives in the policy. The exception
+     * type picks the machine-readable error code: membership/view denials default to
+     * NotAMemberException (not_a_member), grant denials pass ActionNotAllowedException
+     * (action_not_allowed) — both 403.
      *
-     * @throws NotAMemberException
+     * @param  class-string<ChatomException>  $exception
+     *
+     * @throws ChatomException
      */
-    protected function authorizeOrFail(bool $allowed, string $message = 'This action is unauthorized.'): void
-    {
+    protected function authorizeOrFail(
+        bool $allowed,
+        string $message = 'This action is unauthorized.',
+        string $exception = NotAMemberException::class,
+    ): void {
         if (! $allowed) {
-            throw new NotAMemberException($message);
+            throw new $exception($message);
         }
     }
 
