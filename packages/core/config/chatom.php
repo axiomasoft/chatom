@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Schema\AutoIncrementIds;
+use Chatom\Schema\UlidIds;
+use Chatom\Schema\Uuid7Ids;
 
 return [
 
@@ -22,6 +25,11 @@ return [
     */
     'ids' => [
         'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
+        'strategies' => [
+            'uuid7' => Uuid7Ids::class,
+            'ulid' => UlidIds::class,
+            'bigint' => AutoIncrementIds::class,
+        ],
     ],
 
     /*
