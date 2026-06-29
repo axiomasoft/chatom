@@ -642,7 +642,8 @@ it('404s a message route against an unknown message', function (): void {
         chatomUrl('reactions.store', ['message' => 'no-such-message']),
         ['emoji' => '👍'],
         actingHeaders('member-1'),
-    )->assertStatus(404);
+    )->assertStatus(404)
+        ->assertJson(['error' => 'message_not_found']);
 });
 
 it('403s (NotAMember) marking read in a channel the actor is not in', function (): void {

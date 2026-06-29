@@ -6,10 +6,10 @@ namespace Chatom\Http\Controllers;
 
 use Chatom\Chatom;
 use Chatom\Contracts\MessageRepository;
+use Chatom\Exceptions\MessageNotFoundException;
 use Chatom\Http\Requests\AddReactionRequest;
 use Chatom\Http\Resources\ReactionResource;
 use Chatom\Models\Message;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -68,7 +68,7 @@ final class ReactionController extends Controller
         $message = $this->messages->find(id: $id, panel: $this->panel($request));
 
         if ($message === null) {
-            throw (new ModelNotFoundException)->setModel(Message::class, [$id]);
+            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
         }
 
         return $message;
