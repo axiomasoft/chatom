@@ -149,9 +149,11 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the channel/message policies on the Gate. The controllers call the
-     * policies directly with a Chatable actor, but registering them here lets a
-     * consumer whose actor is also Authenticatable use Gate::authorize too.
+     * Register the default channel/message policies on the Gate as a generic
+     * fallback: it lets a consumer whose actor is also Authenticatable use
+     * Gate::authorize. The headless controller path resolves the policy per panel
+     * (PanelPolicyResolver), so a panel's policy override applies there, not on the
+     * Gate binding — acceptable for v1.
      */
     private function registerPolicies(): void
     {

@@ -15,7 +15,7 @@ use Chatom\Http\Resources\ChannelResource;
 use Chatom\Http\Resources\MemberResource;
 use Chatom\Http\UserResolution\IdChatable;
 use Chatom\Models\Channel;
-use Chatom\Policies\ChannelPolicy;
+use Chatom\Policies\PanelPolicyResolver;
 use Chatom\Support\Config;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,14 +25,15 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Thin HTTP entry for channels: reads go through ChannelService (and its
- * repository), writes through ChannelService, authorization through ChannelPolicy,
- * and every response is a Resource. No Eloquent calls live here.
+ * repository), writes through ChannelService, authorization through the panel's
+ * channel policy (PanelPolicyResolver), and every response is a Resource. No
+ * Eloquent calls live here.
  */
 final class ChannelController extends Controller
 {
     public function __construct(
         private readonly Chatom $chatom,
-        private readonly ChannelPolicy $policy,
+        private readonly PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -81,7 +82,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->view($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         return ChannelResource::make($model);
     }
@@ -93,7 +94,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->update($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->update($this->actor($request), $model));
 
         $updated = $this->chatom->channels()->update(
             channel: $model,
@@ -110,7 +111,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->delete($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
 
         $this->chatom->channels()->delete($model);
 
@@ -124,7 +125,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->addMember($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->addMember($this->actor($request), $model));
 
         $member = $this->chatom->channels()->addMember(
             channel: $model,
@@ -144,7 +145,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->removeMember($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->removeMember($this->actor($request), $model));
 
         $this->chatom->channels()->removeMember(
             channel: $model,
@@ -161,7 +162,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->delete($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
 
         return ChannelResource::make($this->chatom->channels()->archive($model));
     }
@@ -173,7 +174,7 @@ final class ChannelController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policy->delete($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->delete($this->actor($request), $model));
 
         return ChannelResource::make($this->chatom->channels()->unarchive($model));
     }

@@ -20,8 +20,13 @@ use Chatom\Services\SenderAuthorization;
  *
  * The acting subject is a Chatable (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.
+ *
+ * Not final: a panel may swap in its own policy via Panel::policies(['message' =>
+ * CustomMessagePolicy::class]) and reuse the grant logic through parent::. The
+ * subclass must itself be `readonly` (PHP only lets a readonly class be extended
+ * by another readonly class).
  */
-final readonly class MessagePolicy
+readonly class MessagePolicy
 {
     public function __construct(
         private SenderAuthorization $authorization,

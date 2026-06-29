@@ -7,7 +7,7 @@ namespace Chatom\Http\Controllers;
 use Chatom\Chatom;
 use Chatom\Exceptions\ChannelNotFoundException;
 use Chatom\Models\Channel;
-use Chatom\Policies\ChannelPolicy;
+use Chatom\Policies\PanelPolicyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -21,7 +21,7 @@ final class TypingController extends Controller
 {
     public function __construct(
         private readonly Chatom $chatom,
-        private readonly ChannelPolicy $policy,
+        private readonly PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -33,7 +33,7 @@ final class TypingController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policy->view($actor, $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->chatom->typing()->start(channel: $model, actor: $actor);
 
@@ -49,7 +49,7 @@ final class TypingController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policy->view($actor, $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->chatom->typing()->stop(channel: $model, actor: $actor);
 

@@ -16,8 +16,7 @@ use Chatom\Http\Requests\SendMessageRequest;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channel;
 use Chatom\Models\Message;
-use Chatom\Policies\ChannelPolicy;
-use Chatom\Policies\MessagePolicy;
+use Chatom\Policies\PanelPolicyResolver;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,16 +27,15 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 /**
  * Thin HTTP entry for messages: history reads through MessageService, sends/edits/
  * deletes through MessageService, lookups through the MessageRepository (read
- * side), authorization through the policies, responses through MessageResource.
- * No Eloquent calls live here.
+ * side), authorization through the panel's policies (PanelPolicyResolver),
+ * responses through MessageResource. No Eloquent calls live here.
  */
 final class MessageController extends Controller
 {
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
-        private readonly ChannelPolicy $channelPolicy,
-        private readonly MessagePolicy $messagePolicy,
+        private readonly PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -47,7 +45,7 @@ final class MessageController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->channelPolicy->view($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         $history = $this->chatom->messages()->history(
             channel: $model,
@@ -67,7 +65,7 @@ final class MessageController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->channelPolicy->view($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         $message = $this->chatom->messages()->send(new SendMessageData(
             channelId: (string) $model->getKey(),
@@ -99,7 +97,7 @@ final class MessageController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $this->authorizeOrFail($this->messagePolicy->update($this->actor($request), $model));
+        $this->authorizeOrFail($this->policies->forMessage($model)->update($this->actor($request), $model));
 
         $edited = $this->chatom->messages()->edit(
             message: $model,
@@ -118,7 +116,7 @@ final class MessageController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->messagePolicy->delete($actor, $model));
+        $this->authorizeOrFail($this->policies->forMessage($model)->delete($actor, $model));
 
         $this->chatom->messages()->delete(
             message: $model,

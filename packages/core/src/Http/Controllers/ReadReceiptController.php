@@ -10,7 +10,7 @@ use Chatom\Exceptions\ChannelNotFoundException;
 use Chatom\Http\Requests\MarkReadRequest;
 use Chatom\Models\Channel;
 use Chatom\Models\Message;
-use Chatom\Policies\ChannelPolicy;
+use Chatom\Policies\PanelPolicyResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,7 +25,7 @@ final class ReadReceiptController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
-        private readonly ChannelPolicy $policy,
+        private readonly PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -37,7 +37,7 @@ final class ReadReceiptController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policy->view($actor, $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->chatom->readReceipts()->markRead(
             channel: $model,
@@ -60,7 +60,7 @@ final class ReadReceiptController extends Controller
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail($this->policy->view($actor, $model));
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         return new JsonResponse([
             'channel_id' => (string) $model->getKey(),

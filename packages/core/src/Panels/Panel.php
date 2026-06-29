@@ -20,6 +20,7 @@ final class Panel
      * @param  array<int, class-string>  $extraPipes  extra MessagePipe classes for the send pipeline
      * @param  array<int, class-string>|null  $pipelineOverride  full replacement for the global base send pipeline
      * @param  array<string, mixed>  $settings  per-panel setting overrides (scalars/arrays only)
+     * @param  array<string, class-string>  $policyMap  entity key (channel|message) => policy class
      */
     public function __construct(
         private string $id = '',
@@ -35,6 +36,7 @@ final class Panel
         private array $extraPipes = [],
         private ?array $pipelineOverride = null,
         private array $settings = [],
+        private array $policyMap = [],
         private ?string $resource = null,
     ) {}
 
@@ -105,6 +107,20 @@ final class Panel
     public function models(array $map): self
     {
         $this->modelMap = $map;
+
+        return $this;
+    }
+
+    /**
+     * Override the authorization policy for this panel's channels and/or messages
+     * (custom logic on top of the channel-type grants). Keys are entity keys
+     * ('channel'|'message'); each class must extend the matching default policy.
+     *
+     * @param  array<string, class-string>  $map  entity key => policy class
+     */
+    public function policies(array $map): self
+    {
+        $this->policyMap = $map;
 
         return $this;
     }
@@ -217,6 +233,17 @@ final class Panel
     public function model(string $entity): string
     {
         return $this->modelMap[$entity] ?? config("chatom.models.{$entity}");
+    }
+
+    /**
+     * The policy class this panel overrides for an entity key ('channel'|'message'),
+     * or null when the panel keeps the default policy (panel-override ?? global).
+     *
+     * @return class-string|null
+     */
+    public function policyFor(string $entity): ?string
+    {
+        return $this->policyMap[$entity] ?? null;
     }
 
     /**
