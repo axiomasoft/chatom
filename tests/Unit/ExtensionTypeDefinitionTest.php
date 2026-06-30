@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Extensions\ExtensionHandler;
 use Chatom\Data\Extensions\LinkCardData;
 use Chatom\Exceptions\Extensions\InvalidExtensionDefinitionException;
 use Chatom\Support\ExtensionTypeDefinition;
+use Illuminate\Database\Eloquent\Model;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,11 +17,39 @@ use Chatom\Support\ExtensionTypeDefinition;
 | Mirrors ChannelTypesTest's ChannelTypeDefinition coverage: constructor
 | defaults, fromArray() hydration and with() immutability. Pins the guard()
 | invariants new to this VO — the `vendor.kind` slug shape, the enum-ish
-| storage/referencePolicy/nodeKind fields, and the interactive ⇒ handler-required
-| rule — each surfacing InvalidExtensionDefinitionException at construction.
+| storage/referencePolicy/nodeKind fields, the interactive ⇒ handler-required
+| rule, and the class-string contract check (review finding #4: a declared
+| handler/payload/model class must EXIST and implement its contract) — each
+| surfacing InvalidExtensionDefinitionException at construction.
 |
-| Stateless, dependency-free — constructed directly, no DB. A Unit test.
+| Stateless, dependency-free — constructed directly, no DB. A Unit test. The two
+| local stubs are real, contract-satisfying classes so the hydration/immutability
+| cases pass the #4 guard (which now rejects a non-existent or wrong-typed class).
 */
+
+/**
+ * A real ExtensionHandler stub for the definition cases that need a valid handler
+ * class-string (the #4 guard verifies is_a(ExtensionHandler::class)).
+ */
+final class FakePollHandler implements ExtensionHandler
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    {
+        return [];
+    }
+}
+
+/**
+ * A real Eloquent model stub for the cases that need a valid child-model class-string
+ * (the #4 guard verifies is_a(Model::class)).
+ */
+final class FakePollExtension extends Model
+{
+    protected $guarded = [];
+}
 
 it('applies the documented constructor defaults', function (): void {
     $definition = new ExtensionTypeDefinition(slug: 'acme.widget');
@@ -82,7 +113,7 @@ it('rejects an out-of-set nodeKind value', function (): void {
 
 it('accepts every legal storage value', function (string $storage): void {
     // A child_table kind requires a child model (Slice 4); inline/attachment must not.
-    $model = $storage === ExtensionTypeDefinition::STORAGE_CHILD_TABLE ? LinkCardData::class : null;
+    $model = $storage === ExtensionTypeDefinition::STORAGE_CHILD_TABLE ? FakePollExtension::class : null;
 
     expect((new ExtensionTypeDefinition(slug: 'acme.widget', storage: $storage, model: $model))->storage)
         ->toBe($storage);
@@ -122,11 +153,11 @@ it('allows an interactive definition that supplies a handler', function (): void
     $definition = new ExtensionTypeDefinition(
         slug: 'acme.poll',
         interactive: true,
-        handler: 'App\\Extensions\\PollHandler',
+        handler: FakePollHandler::class,
     );
 
     expect($definition->interactive)->toBeTrue()
-        ->and($definition->handler)->toBe('App\\Extensions\\PollHandler');
+        ->and($definition->handler)->toBe(FakePollHandler::class);
 });
 
 it('allows a non-interactive definition with no handler', function (): void {
@@ -151,11 +182,11 @@ it('allows a child_table definition that supplies a child model', function (): v
     $definition = new ExtensionTypeDefinition(
         slug: 'acme.poll',
         storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-        model: 'App\\Extensions\\PollExtension',
+        model: FakePollExtension::class,
     );
 
     expect($definition->usesChildTable())->toBeTrue()
-        ->and($definition->model)->toBe('App\\Extensions\\PollExtension');
+        ->and($definition->model)->toBe(FakePollExtension::class);
 });
 
 it('throws when a rowless definition declares a child model', function (string $storage): void {
@@ -190,9 +221,9 @@ it('hydrates every field from a snake_case config array', function (): void {
         'interactive' => true,
         'storage' => ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
         'reference_policy' => ExtensionTypeDefinition::POLICY_BOTH,
-        'handler' => 'App\\Extensions\\PollHandler',
+        'handler' => FakePollHandler::class,
         'node_kind' => ExtensionTypeDefinition::NODE_INLINE,
-        'model' => 'App\\Extensions\\PollExtension',
+        'model' => FakePollExtension::class,
     ]);
 
     expect($definition->slug)->toBe('acme.poll')
@@ -201,9 +232,9 @@ it('hydrates every field from a snake_case config array', function (): void {
         ->and($definition->interactive)->toBeTrue()
         ->and($definition->storage)->toBe(ExtensionTypeDefinition::STORAGE_CHILD_TABLE)
         ->and($definition->referencePolicy)->toBe(ExtensionTypeDefinition::POLICY_BOTH)
-        ->and($definition->handler)->toBe('App\\Extensions\\PollHandler')
+        ->and($definition->handler)->toBe(FakePollHandler::class)
         ->and($definition->nodeKind)->toBe(ExtensionTypeDefinition::NODE_INLINE)
-        ->and($definition->model)->toBe('App\\Extensions\\PollExtension');
+        ->and($definition->model)->toBe(FakePollExtension::class);
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
@@ -250,13 +281,13 @@ it('returns an immutable copy with overridden fields', function (): void {
         payload: LinkCardData::class,
         storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
         nodeKind: ExtensionTypeDefinition::NODE_INLINE,
-        model: 'App\\Extensions\\PollExtension',
+        model: FakePollExtension::class,
     );
 
     expect($copy->version)->toBe(5)
         ->and($copy->payload)->toBe(LinkCardData::class)
         ->and($copy->storage)->toBe(ExtensionTypeDefinition::STORAGE_CHILD_TABLE)
-        ->and($copy->model)->toBe('App\\Extensions\\PollExtension')
+        ->and($copy->model)->toBe(FakePollExtension::class)
         ->and($copy->nodeKind)->toBe(ExtensionTypeDefinition::NODE_INLINE)
         // untouched fields carry over from the original
         ->and($copy->slug)->toBe('acme.widget')
@@ -271,7 +302,7 @@ it('does not mutate the source definition on with()', function (): void {
     $original->with(
         version: 99,
         storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-        model: 'App\\Extensions\\PollExtension',
+        model: FakePollExtension::class,
     );
 
     expect($original->version)->toBe(1)

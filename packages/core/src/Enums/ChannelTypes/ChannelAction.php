@@ -21,4 +21,5 @@ enum ChannelAction: string
     case PinMessage = 'pin_message';
     case MuteMembers = 'mute_members';
     case AddReaction = 'add_reaction';
+    case InteractWithExtension = 'interact_with_extension';
 }

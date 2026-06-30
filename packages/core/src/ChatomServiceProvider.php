@@ -24,6 +24,8 @@ use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
 use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\ChatomException;
+use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
+use Chatom\Exceptions\Extensions\ExtensionNotInteractiveException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
@@ -221,7 +223,8 @@ final class ChatomServiceProvider extends ServiceProvider
     {
         $status = match (true) {
             $exception instanceof ChannelNotFoundException,
-            $exception instanceof MessageNotFoundException => Response::HTTP_NOT_FOUND,
+            $exception instanceof MessageNotFoundException,
+            $exception instanceof ExtensionInstanceNotFoundException => Response::HTTP_NOT_FOUND,
             $exception instanceof NotAMemberException,
             $exception instanceof ActionNotAllowedException,
             $exception instanceof ReactionNotAllowedException => Response::HTTP_FORBIDDEN,
@@ -230,6 +233,7 @@ final class ChatomServiceProvider extends ServiceProvider
             $exception instanceof MessageRejectedException,
             $exception instanceof AttachmentsDisabledException,
             $exception instanceof InvalidChannelTypeException,
+            $exception instanceof ExtensionNotInteractiveException,
             $exception instanceof DirectChannelsUnsupportedException => Response::HTTP_UNPROCESSABLE_ENTITY,
             default => Response::HTTP_BAD_REQUEST,
         };

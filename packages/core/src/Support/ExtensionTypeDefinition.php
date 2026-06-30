@@ -7,6 +7,7 @@ namespace Chatom\Support;
 use Chatom\Contracts\Extensions\ExtensionHandler;
 use Chatom\Contracts\Extensions\ExtensionPayload;
 use Chatom\Exceptions\Extensions\InvalidExtensionDefinitionException;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Behaviour-and-policy value object for one extension kind (ADR, Part A1),
@@ -203,7 +204,47 @@ final readonly class ExtensionTypeDefinition
             );
         }
 
+        $this->guardContracts();
         $this->guardChildModel();
+    }
+
+    /**
+     * Verify the declared class-strings exist and implement the right contract
+     * (Slice 3 carry-forward, review finding #4): a payload must be an
+     * ExtensionPayload, a handler an ExtensionHandler, a child model an Eloquent
+     * Model. A class that does not exist or does not satisfy its contract is a
+     * boot-time misconfiguration — fail fast here rather than fataling deep in the
+     * write/read/action path when the class is finally instantiated.
+     */
+    private function guardContracts(): void
+    {
+        $this->guardContract(class: $this->payload, contract: ExtensionPayload::class, role: 'payload');
+        $this->guardContract(class: $this->handler, contract: ExtensionHandler::class, role: 'handler');
+        $this->guardContract(class: $this->model, contract: Model::class, role: 'model');
+    }
+
+    /**
+     * Guard a single optional class-string against a contract. A null reference is
+     * legitimate (a payload-less / render-only / inline kind); a non-null one must
+     * name an existing class that is-a the contract.
+     */
+    private function guardContract(?string $class, string $contract, string $role): void
+    {
+        if ($class === null) {
+            return;
+        }
+
+        if (! class_exists($class)) {
+            throw new InvalidExtensionDefinitionException(
+                "The {$role} class [{$class}] declared by extension [{$this->slug}] does not exist.",
+            );
+        }
+
+        if (! is_a($class, $contract, allow_string: true)) {
+            throw new InvalidExtensionDefinitionException(
+                "The {$role} class [{$class}] declared by extension [{$this->slug}] must implement {$contract}.",
+            );
+        }
     }
 
     /**

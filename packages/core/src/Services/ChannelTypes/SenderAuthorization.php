@@ -67,6 +67,19 @@ final readonly class SenderAuthorization
     }
 
     /**
+     * Whether the member may interact with an interactive extension (poll vote,
+     * button press, …): the role must be granted ChannelAction::InteractWithExtension
+     * and the member must not be muted. Reused by an ExtensionHandler so the
+     * interaction rule is not duplicated per kind (Slice 6a). Unlike reactions there
+     * is no type-level on/off flag — an extension's presence in the document is the
+     * opt-in, so only the grant gates it.
+     */
+    public function canInteract(ChannelMember $member, string $channelType): bool
+    {
+        return $this->allows(member: $member, action: ChannelAction::InteractWithExtension, channelType: $channelType);
+    }
+
+    /**
      * Whether the member is currently muted (muted_until in the future).
      */
     public function isMuted(ChannelMember $member): bool

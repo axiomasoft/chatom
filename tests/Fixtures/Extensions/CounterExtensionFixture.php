@@ -68,10 +68,10 @@ final class CounterExtensionFixture
             slug: self::SLUG,
             version: 1,
             payload: CounterData::class,
-            interactive: false,
+            interactive: true,
             storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
             referencePolicy: ExtensionTypeDefinition::POLICY_BOTH,
-            handler: null,
+            handler: CounterHandler::class,
             nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
             model: CounterExtension::class,
         );
@@ -88,8 +88,10 @@ final class CounterExtensionFixture
         return [
             'version' => 1,
             'payload' => CounterData::class,
+            'interactive' => true,
             'storage' => ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
             'reference_policy' => ExtensionTypeDefinition::POLICY_BOTH,
+            'handler' => CounterHandler::class,
             'model' => CounterExtension::class,
             'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
         ];

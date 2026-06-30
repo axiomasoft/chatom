@@ -107,16 +107,19 @@ final class ChannelTypePresets
                 ChannelAction::PinMessage,
                 ChannelAction::MuteMembers,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Member->value => [
                 ChannelAction::SendMessage,
                 ChannelAction::EditOwnMessage,
                 ChannelAction::DeleteOwnMessage,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Guest->value => [
                 ChannelAction::SendMessage,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
         ]);
     }
@@ -138,6 +141,7 @@ final class ChannelTypePresets
                 ChannelAction::PinMessage,
                 ChannelAction::MuteMembers,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Member->value => [
                 ChannelAction::SendMessage,
@@ -145,10 +149,12 @@ final class ChannelTypePresets
                 ChannelAction::DeleteOwnMessage,
                 ChannelAction::AddMembers,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Guest->value => [
                 ChannelAction::SendMessage,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
         ]);
     }
@@ -169,11 +175,13 @@ final class ChannelTypePresets
                 ChannelAction::PinMessage,
                 ChannelAction::MuteMembers,
                 ChannelAction::AddReaction,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Member->value => [
                 ChannelAction::SendMessage,
                 ChannelAction::EditOwnMessage,
                 ChannelAction::DeleteOwnMessage,
+                ChannelAction::InteractWithExtension,
             ],
             MemberRole::Guest->value => [
                 ChannelAction::SendMessage,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Http\Controllers\AttachmentController;
 use Chatom\Http\Controllers\ChannelController;
+use Chatom\Http\Controllers\ExtensionActionController;
 use Chatom\Http\Controllers\MentionController;
 use Chatom\Http\Controllers\MessageController;
 use Chatom\Http\Controllers\PinController;
@@ -64,6 +65,9 @@ Route::prefix(Config::routePrefix())
         // Reactions
         Route::post('messages/{message}/reactions', [ReactionController::class, 'store'])->name('reactions.store');
         Route::delete('messages/{message}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy');
+
+        // Interactive extension actions (server-authoritative round-trip)
+        Route::post('messages/{message}/extensions/{instance}/actions', [ExtensionActionController::class, 'store'])->name('extensions.actions');
 
         // Pins
         Route::post('messages/{message}/pin', [PinController::class, 'store'])->name('pins.store');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Broadcasting;
 
 use Chatom\ChatManager;
+use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Events\Members\MemberAdded;
 use Chatom\Events\Members\MemberRemoved;
 use Chatom\Events\Members\MessagesRead;
@@ -60,6 +61,7 @@ final readonly class BroadcastDomainEvents
             MessageDeleted::class => 'handleMessageDeleted',
             ReactionAdded::class => 'handleReactionAdded',
             ReactionRemoved::class => 'handleReactionRemoved',
+            ExtensionUpdated::class => 'handleExtensionUpdated',
             MemberAdded::class => 'handleMemberAdded',
             MemberRemoved::class => 'handleMemberRemoved',
             MessagesRead::class => 'handleMessagesRead',
@@ -105,6 +107,8 @@ final readonly class BroadcastDomainEvents
         $message = $event->message;
         $channelId = (string) $message->getAttribute('channel_id');
 
+        $userId = (string) $event->reaction->getAttribute('user_id');
+
         $this->fanOut(
             model: $message,
             channelId: $channelId,
@@ -113,7 +117,11 @@ final readonly class BroadcastDomainEvents
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
                 'emoji' => $event->reaction->getAttribute('emoji'),
-                'user_id' => (string) $event->reaction->getAttribute('user_id'),
+                'user_id' => $userId,
+                // Actor-tag (cross-cutting infra): the same `actor_id` every mutation
+                // payload now carries, so one reconcile model dedups an optimistic
+                // actor's own echo. Additive — `user_id` is kept for existing consumers.
+                'actor_id' => $userId,
             ],
         );
     }
@@ -123,6 +131,8 @@ final readonly class BroadcastDomainEvents
         $message = $event->message;
         $channelId = (string) $message->getAttribute('channel_id');
 
+        $userId = (string) $event->userId;
+
         $this->fanOut(
             model: $message,
             channelId: $channelId,
@@ -131,7 +141,41 @@ final readonly class BroadcastDomainEvents
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
                 'emoji' => $event->emoji,
-                'user_id' => (string) $event->userId,
+                'user_id' => $userId,
+                // Actor-tag (cross-cutting infra), additive — see handleReactionAdded.
+                'actor_id' => $userId,
+            ],
+        );
+    }
+
+    /**
+     * An interactive extension instance advanced to a new state (Slice 6a). Fans
+     * `extension.updated` out to the message's channel, ACTOR-TAGGED: the payload
+     * carries the acting `actor_id` (and the action's `idempotency_key` when one was
+     * supplied) so the optimistic actor recognises its own echo and reconciles rather
+     * than double-applying. The payload carries the shared resolved instance `data`
+     * (the tally), NOT a per-viewer `voted` bit — that projection rides the REST
+     * response. Dispatched only on a real transition (ExtensionActionService gates
+     * it), after-commit, panel-aware (the fanOut wrapper).
+     */
+    public function handleExtensionUpdated(ExtensionUpdated $event): void
+    {
+        $message = $event->message;
+        $channelId = (string) $message->getAttribute('channel_id');
+
+        $this->fanOut(
+            model: $message,
+            channelId: $channelId,
+            event: 'extension.updated',
+            payload: [
+                'message_id' => (string) $message->getKey(),
+                'channel_id' => $channelId,
+                'instance_id' => $event->instanceId,
+                'type' => $event->type,
+                'version' => $event->version,
+                'data' => $event->data,
+                'actor_id' => $event->actorId,
+                'idempotency_key' => $event->idempotencyKey,
             ],
         );
     }

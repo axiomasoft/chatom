@@ -55,7 +55,12 @@ final readonly class BroadcastMessage implements MessagePipe
                 'sender_id' => (string) $data->sender->getChatomId(),
                 'type' => $message->type->value,
                 'body' => $message->body,
+                // The client-supplied idempotency key + the sender as the actor-tag:
+                // the optimistic sender reconciles its own pending message against this
+                // echo by (actor_id, client_message_id) — the same reconcile model the
+                // reaction/extension actor-tag uses. Additive; existing fields kept.
                 'client_message_id' => $message->client_message_id,
+                'actor_id' => (string) $data->sender->getChatomId(),
             ],
         );
     }

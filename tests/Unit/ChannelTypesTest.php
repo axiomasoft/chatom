@@ -24,11 +24,12 @@ it('backs every ChannelAction case with its wire value', function (): void {
         ->and(ChannelAction::UpdateChannel->value)->toBe('update_channel')
         ->and(ChannelAction::PinMessage->value)->toBe('pin_message')
         ->and(ChannelAction::MuteMembers->value)->toBe('mute_members')
-        ->and(ChannelAction::AddReaction->value)->toBe('add_reaction');
+        ->and(ChannelAction::AddReaction->value)->toBe('add_reaction')
+        ->and(ChannelAction::InteractWithExtension->value)->toBe('interact_with_extension');
 });
 
-it('names exactly ten channel actions', function (): void {
-    expect(ChannelAction::cases())->toHaveCount(10);
+it('names exactly eleven channel actions', function (): void {
+    expect(ChannelAction::cases())->toHaveCount(11);
 });
 
 /*

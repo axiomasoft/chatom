@@ -20,9 +20,11 @@ use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Pipeline\SendMessagePipeline;
+use Chatom\Services\Extensions\ExtensionChildWriter;
 use Chatom\Support\Config;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The single, thin orchestration point for the message lifecycle. send() is the
@@ -40,6 +42,7 @@ final readonly class MessageService
         private Dispatcher $events,
         private DocumentValidator $documentValidator,
         private PlainTextRenderer $plainTextRenderer,
+        private ExtensionChildWriter $extensionChildWriter,
     ) {}
 
     /**
@@ -84,6 +87,13 @@ final readonly class MessageService
      * The same size/node bounds the send path applies (FIX 2) hold here, because
      * the reused DocumentValidator enforces them inside validate().
      *
+     * Extension child rows are RECONCILED to the edited document inside the same
+     * transaction (review finding #3): new stateful instanceIds get a child row,
+     * existing ones are refreshed, and a row whose instanceId no longer appears in
+     * the document is DELETED — so an edit that removes an extension cleans up its
+     * row. The per-node write reuses the SAME ExtensionChildWriter the send pipe
+     * (AttachExtensions) drives, never a duplicate.
+     *
      * TODO(realtime-slice): the message.updated broadcast still carries only the
      * derived `body`; add the `content` document to the payload there (DEFER #4 —
      * belongs to the realtime/render slice, not this content boundary).
@@ -106,7 +116,17 @@ final readonly class MessageService
             $attributes['extra_data'] = $data->extraData;
         }
 
-        $message = $this->messages->update(message: $message, attributes: $attributes);
+        $message = DB::transaction(function () use ($message, $attributes, $document): Message {
+            $message = $this->messages->update(message: $message, attributes: $attributes);
+
+            $this->extensionChildWriter->reconcile(
+                document: $document,
+                messageId: (string) $message->getKey(),
+                panel: $this->panelOf($message),
+            );
+
+            return $message;
+        });
 
         $this->events->dispatch(new MessageEdited(message: $message));
 
@@ -138,5 +158,17 @@ final readonly class MessageService
             limit: $limit ?? Config::paginationDefault(),
             panel: $channel->getAttribute('panel'),
         );
+    }
+
+    /**
+     * The panel a message lives on, read from its discriminator column — the
+     * 'default' panel name when the column is null (the child-row write keys on the
+     * concrete panel name, mirroring AttachExtensions).
+     */
+    private function panelOf(Message $message): string
+    {
+        $panel = $message->getAttribute('panel');
+
+        return is_string($panel) && $panel !== '' ? $panel : 'default';
     }
 }
