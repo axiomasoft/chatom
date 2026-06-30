@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Chatom\Contracts\Extensions\ExtensionPayload;
+
+/**
+ * Typed `data` payload for the `{{ slug }}` extension.
+ *
+ * Hand-rolled `final readonly` DTO like Chatom's AttachmentData / LinkCardData —
+ * keep it illuminate/* only (no spatie/laravel-data). fromArray() builds the typed
+ * object leniently; rules() is the gate the write boundary runs against the raw
+ * node `data` array. Replace the example fields below with your real payload shape.
+ */
+final readonly class {{ class }} implements ExtensionPayload
+{
+    public function __construct(
+        public string $label,
+        public int $count = 0,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            label: is_string($data['label'] ?? null) ? $data['label'] : '',
+            count: is_int($data['count'] ?? null) ? $data['count'] : 0,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'label' => $this->label,
+            'count' => $this->count,
+        ];
+    }
+
+    /**
+     * Laravel validation rules for the node's `data` payload. The DocumentValidator
+     * runs these at the write boundary and rejects the whole send on failure — make
+     * them as strict as your contract (allowlist URLs, bound integers, cap strings).
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'label' => ['required', 'string', 'max:255'],
+            'count' => ['nullable', 'integer', 'min:0'],
+        ];
+    }
+}

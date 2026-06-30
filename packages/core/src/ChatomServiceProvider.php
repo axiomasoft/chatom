@@ -6,6 +6,7 @@ namespace Chatom;
 
 use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Console\Commands\InstallCommand;
+use Chatom\Console\Commands\MakeExtensionCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Console\Commands\PruneCommand;
@@ -156,6 +157,7 @@ final class ChatomServiceProvider extends ServiceProvider
 
             $this->commands([
                 InstallCommand::class,
+                MakeExtensionCommand::class,
                 MakePanelCommand::class,
                 PanelMigrationsCommand::class,
                 RelayCommand::class,
