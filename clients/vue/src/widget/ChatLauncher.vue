@@ -65,6 +65,7 @@ defineExpose({ el: buttonRef });
     ref="buttonRef"
     type="button"
     class="chatom-launcher"
+    data-testid="widget-launcher"
     :class="[`chatom-launcher--${corner}`, { 'chatom-launcher--open': open }]"
     :aria-label="ariaLabel"
     aria-haspopup="dialog"
@@ -107,6 +108,7 @@ defineExpose({ el: buttonRef });
     <span
       v-if="hasUnread && !open"
       class="chatom-launcher__badge chatom-badge"
+      data-testid="widget-launcher-badge"
       :aria-label="`${unread} unread`"
     >
       {{ badgeText }}

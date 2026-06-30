@@ -269,6 +269,57 @@ describe("component-override registry", () => {
     expect(wrapper.find(".my-avatar").text()).toContain("★Bob");
   });
 
+  it("applies and removes an Avatar override toggled at runtime", async () => {
+    const CustomAvatar: Component = defineComponent({
+      props: { id: String, name: String, src: String, size: String },
+      setup(props) {
+        return () => h("span", { class: "my-avatar" }, `★${props.name ?? ""}`);
+      },
+    });
+
+    const { fetch } = makeFetch([
+      { json: page([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
+    ]);
+    const { chat } = makeChat(fetch, { userId: "42" });
+
+    // A root host whose reactive `overrides` prop we flip, like the playground's
+    // toggle. The provider lives inside it so `setProps` (root-only) drives it.
+    const Host = defineComponent({
+      props: { overrides: { type: Object, required: true } },
+      setup(props) {
+        return () =>
+          h(ChatProvider, { chat } as never, {
+            default: () =>
+              h(
+                ChatomComponents,
+                { overrides: props.overrides as never },
+                { default: () => h(MessageList, { channelId: "c", nameFor: () => "Bob" }) },
+              ),
+          });
+      },
+    });
+
+    const wrapper = mount(Host, { props: { overrides: {} } });
+    await flush();
+    await nextTick();
+
+    // Starts on the default avatar (no override yet).
+    expect(wrapper.find(".my-avatar").exists()).toBe(false);
+    expect(wrapper.find(".chatom-avatar").exists()).toBe(true);
+
+    // Flip the override ON → the subtree re-skins live.
+    await wrapper.setProps({ overrides: { Avatar: CustomAvatar } });
+    await nextTick();
+    expect(wrapper.find(".my-avatar").exists()).toBe(true);
+    expect(wrapper.find(".chatom-avatar").exists()).toBe(false);
+
+    // Flip it OFF → the base default is restored.
+    await wrapper.setProps({ overrides: {} });
+    await nextTick();
+    expect(wrapper.find(".my-avatar").exists()).toBe(false);
+    expect(wrapper.find(".chatom-avatar").exists()).toBe(true);
+  });
+
   it("override of the Message row replaces the whole row", async () => {
     const CustomRow: Component = defineComponent({
       props: { message: { type: Object, required: true } },

@@ -150,6 +150,7 @@ function onKeydown(event: KeyboardEvent): void {
         v-if="inChannel"
         type="button"
         class="chatom-window__nav"
+        data-testid="widget-back"
         aria-label="Back to conversations"
         @click="emit('back')"
       >

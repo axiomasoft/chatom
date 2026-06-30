@@ -165,6 +165,7 @@ function onKeydown(event: KeyboardEvent): void {
       <textarea
         v-model="draft"
         class="chatom-message-input__textarea"
+        data-testid="composer-input"
         :placeholder="placeholder ?? 'Write a message…'"
         rows="1"
         @input="onInput"
@@ -174,6 +175,7 @@ function onKeydown(event: KeyboardEvent): void {
       <button
         type="submit"
         class="chatom-message-input__send"
+        data-testid="composer-send"
         :disabled="!canSend"
       >
         Send

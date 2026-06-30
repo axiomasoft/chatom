@@ -10,15 +10,18 @@
  *   </ChatomComponents>
  *
  * Renders only its default slot — it owns no markup of its own.
+ *
+ * The `overrides` prop is provided REACTIVELY, so a consumer can flip an override
+ * at runtime (a "use my avatar" toggle) and have the subtree re-skin live.
  */
-import { provideComponents, type ComponentOverrides } from "./registry.js";
+import { provideReactiveComponents, type ComponentOverrides } from "./registry.js";
 
 const props = defineProps<{
   /** The component overrides to provide to the subtree. */
   overrides: ComponentOverrides;
 }>();
 
-provideComponents(props.overrides);
+provideReactiveComponents(() => props.overrides);
 </script>
 
 <template>

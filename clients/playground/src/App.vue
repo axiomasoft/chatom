@@ -115,7 +115,7 @@ onMounted(() => {
 
 <template>
   <ChatProvider :chat="mock.chat">
-    <div ref="root" class="chatom pg-shell" :data-chatom-theme="theme">
+    <div ref="root" class="chatom pg-shell" data-testid="pg-root" :data-chatom-theme="theme">
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
 
@@ -128,6 +128,7 @@ onMounted(() => {
             class="pg-seg"
             :class="{ 'pg-seg--on': layout === opt.id }"
             :aria-pressed="layout === opt.id"
+            :data-testid="`pg-layout-${opt.id}`"
             @click="layout = opt.id"
           >
             {{ opt.label }}
@@ -135,10 +136,21 @@ onMounted(() => {
         </div>
 
         <div class="pg-actions">
-          <button type="button" class="pg-btn" @click="overridden = !overridden">
+          <button
+            type="button"
+            class="pg-btn"
+            data-testid="pg-toggle-avatars"
+            :aria-pressed="overridden"
+            @click="overridden = !overridden"
+          >
             {{ overridden ? "↺ Default avatars" : "★ Override avatars" }}
           </button>
-          <button type="button" class="pg-btn" @click="toggle">
+          <button
+            type="button"
+            class="pg-btn"
+            data-testid="pg-toggle-theme"
+            @click="toggle"
+          >
             {{ theme === "dark" ? "☀ Light" : "🌙 Dark" }}
           </button>
         </div>
@@ -148,7 +160,7 @@ onMounted(() => {
            (the avatar override therefore applies in every layout below). -->
       <ChatomComponents :overrides="overrides">
         <!-- EMBEDDED (U4a/U4b): the two-pane messenger. -->
-        <div v-if="layout === 'embedded'" class="chatom-app pg-app">
+        <div v-if="layout === 'embedded'" class="chatom-app pg-app" data-testid="pg-embedded">
           <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
 
           <ChannelView
@@ -196,7 +208,12 @@ onMounted(() => {
 
       <footer class="pg-toolbar">
         <SendTestButton v-if="layout === 'embedded' && activeChannelId" :channel-id="activeChannelId" />
-        <button type="button" class="pg-btn" @click="simulateIncoming">
+        <button
+          type="button"
+          class="pg-btn"
+          data-testid="pg-simulate-incoming"
+          @click="simulateIncoming"
+        >
           ⬇ Simulate incoming
         </button>
         <span class="pg-hint">Hover a message for actions · click a reaction to toggle</span>

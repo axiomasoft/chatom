@@ -20,6 +20,7 @@ export { default as ReactionPicker } from "./ReactionPicker.vue";
 export { default as ChatomComponents } from "./ChatomComponents.vue";
 export {
   provideComponents,
+  provideReactiveComponents,
   useComponents,
   resolveComponent,
   type ComponentOverrides,

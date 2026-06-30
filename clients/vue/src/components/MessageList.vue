@@ -146,7 +146,7 @@ watch(
 </script>
 
 <template>
-  <div ref="scroller" class="chatom-message-list">
+  <div ref="scroller" class="chatom-message-list" data-testid="message-list">
     <div v-if="hasMore" class="chatom-message-list__load-more">
       <slot name="load-more" :load-more="loadMore" :loading="loading">
         <button type="button" :disabled="loading" @click="loadMore">

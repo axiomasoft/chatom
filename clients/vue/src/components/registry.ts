@@ -27,9 +27,15 @@
 
 import {
   inject,
+  markRaw,
   provide,
+  shallowReactive,
+  toRaw,
+  toValue,
+  watchEffect,
   type Component,
   type InjectionKey,
+  type MaybeRefOrGetter,
 } from "vue";
 
 /**
@@ -78,6 +84,52 @@ const componentsKey: InjectionKey<Readonly<ComponentOverrides>> =
 export function provideComponents(overrides: ComponentOverrides): void {
   const parent = inject(componentsKey, EMPTY);
   provide(componentsKey, Object.freeze({ ...parent, ...overrides }));
+}
+
+/**
+ * Reactive variant of {@link provideComponents}: accepts a ref/getter and keeps
+ * the provided registry in sync as the source changes, so a consumer can TOGGLE
+ * an override at runtime (e.g. a "use my avatar" switch) and have it re-skin the
+ * subtree live. Static callers should prefer {@link provideComponents}; this one
+ * backs `<ChatomComponents>`, whose `overrides` prop may be reactive.
+ *
+ * It provides a single `shallowReactive` object (stable identity) repopulated by
+ * a `watchEffect`, so descendants that read `registry[key]` inside their own
+ * `computed` re-track on every change. `shallow` keeps the Component VALUES raw
+ * (Vue must not deep-proxy a component); only the key set is reactive. Keys
+ * removed from the source are deleted, so flipping an override OFF restores the
+ * base default.
+ */
+export function provideReactiveComponents(
+  source: MaybeRefOrGetter<ComponentOverrides>,
+): void {
+  const parent = inject(componentsKey, EMPTY);
+  const registry = shallowReactive<ComponentOverrides>({ ...parent });
+
+  watchEffect(() => {
+    const overrides = toValue(source);
+    const merged: ComponentOverrides = { ...parent, ...overrides };
+    // Sync in place to keep the provided object's identity stable.
+    for (const key of Object.keys(registry) as ComponentKey[]) {
+      if (!(key in merged)) {
+        delete registry[key];
+      }
+    }
+    for (const key of Object.keys(merged) as ComponentKey[]) {
+      const component = merged[key];
+      if (component === undefined) {
+        delete registry[key];
+        continue;
+      }
+      // Store the RAW, `markRaw`-tagged component: the source map may itself be a
+      // reactive prop, so unwrap (`toRaw`) before tagging — Vue must never
+      // deep-proxy a Component value (it warns + adds overhead). Only the
+      // registry's key set needs to be reactive.
+      registry[key] = markRaw(toRaw(component));
+    }
+  });
+
+  provide(componentsKey, registry as Readonly<ComponentOverrides>);
 }
 
 /**

@@ -63,6 +63,7 @@ export {
   // U4b — component-override registry (plan §4.1)
   ChatomComponents,
   provideComponents,
+  provideReactiveComponents,
   useComponents,
   resolveComponent,
   type ComponentOverrides,

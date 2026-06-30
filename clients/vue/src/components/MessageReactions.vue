@@ -44,6 +44,7 @@ function onToggle(emoji: string): void {
       <button
         type="button"
         class="chatom-reaction"
+        data-testid="reaction"
         :class="{ 'chatom-reaction--mine': hasMine(emoji) }"
         :aria-pressed="hasMine(emoji)"
         :aria-label="`${emoji} ${count}`"

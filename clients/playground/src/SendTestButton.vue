@@ -21,5 +21,5 @@ function fire(): void {
 </script>
 
 <template>
-  <button type="button" class="pg-btn" @click="fire">➤ Send test</button>
+  <button type="button" class="pg-btn" data-testid="pg-send-test" @click="fire">➤ Send test</button>
 </template>

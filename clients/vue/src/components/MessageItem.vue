@@ -174,6 +174,7 @@ watch(
       'chatom-message--failed': status === 'failed',
       'chatom-message--deleted': isDeleted,
     }"
+    data-testid="message"
     :data-message-id="message.id"
   >
     <div class="chatom-message__avatar-slot">

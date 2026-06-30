@@ -121,6 +121,7 @@ const isEmpty = computed(() => channels.value.length === 0);
             v-else
             type="button"
             class="chatom-channel-list__button"
+            data-testid="channel-list-item"
             @click="select(channel)"
           >
             <component
