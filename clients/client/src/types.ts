@@ -58,8 +58,19 @@ export type DeleteScope = "self" | "everyone";
  * still representable — `node.type` is the only discriminator the wire promises.
  */
 
-/** Inline text mark — `bold`, `italic`, or `code` (open for forward-compat). */
-export type ChatomTextMark = "bold" | "italic" | "code" | (string & {});
+/**
+ * Inline text mark — the canonical/wire shape is an OBJECT `{ type }`, matching
+ * the backend `DocumentValidator` (a text-node mark MUST be `{type:"bold"}`; a
+ * bare-string mark is REJECTED). `type` is `bold`/`italic`/`code`, kept OPEN
+ * (`string & {}`) for forward-compat, with optional `attrs` for future
+ * mark-level attributes (e.g. a future `link` mark's href). The frontend emits
+ * this object form; renderers additionally NORMALIZE a legacy/hostile bare
+ * string defensively so they never break on unexpected data.
+ */
+export interface ChatomTextMark {
+  type: "bold" | "italic" | "code" | (string & {});
+  attrs?: Record<string, unknown>;
+}
 
 /** A run of text with optional inline marks. */
 export interface ChatomTextNode {

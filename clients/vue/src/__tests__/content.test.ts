@@ -27,12 +27,15 @@ function paragraphDoc(inline: unknown[]): ChatomDocument {
 }
 
 describe("ChatomContent — base nodes", () => {
-  it("renders text with bold/italic/code marks via semantic classes", () => {
+  it("renders text with bold/italic/code OBJECT marks (backend wire shape) via semantic classes", () => {
+    // The marks are the OBJECT form `{ type: "bold" }` — exactly what the backend
+    // `DocumentValidator` requires/persists (a bare-string mark is REJECTED
+    // server-side). This is the fixture shape real server data carries.
     const doc = paragraphDoc([
       { type: "text", text: "plain " },
-      { type: "text", text: "B", marks: ["bold"] },
-      { type: "text", text: "I", marks: ["italic"] },
-      { type: "text", text: "C", marks: ["code"] },
+      { type: "text", text: "B", marks: [{ type: "bold" }] },
+      { type: "text", text: "I", marks: [{ type: "italic" }] },
+      { type: "text", text: "C", marks: [{ type: "code" }] },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
 
@@ -47,6 +50,24 @@ describe("ChatomContent — base nodes", () => {
     });
     expect(scripted.find("script").exists()).toBe(false);
     expect(scripted.text()).toContain("<script>x</script>");
+  });
+
+  it("defensively normalizes a legacy/hostile BARE-STRING mark to the same class", () => {
+    // Canonical shape is the object, but hostile/legacy data may carry a bare
+    // string. The renderer normalizes either form so it never breaks.
+    const doc = paragraphDoc([
+      { type: "text", text: "B", marks: ["bold"] },
+      { type: "text", text: "I", marks: ["italic"] },
+      { type: "text", text: "C", marks: ["code"] },
+      // A malformed mark (no usable type) is ignored, text still renders.
+      { type: "text", text: "X", marks: [{ foo: 1 }, null] },
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+
+    expect(wrapper.find(".chatom-text--bold").text()).toBe("B");
+    expect(wrapper.find(".chatom-text--italic").text()).toBe("I");
+    expect(wrapper.find(".chatom-text--code").text()).toBe("C");
+    expect(wrapper.text()).toContain("X");
   });
 
   it("renders a mention chip with the right attrs and emits mention-click", async () => {
@@ -69,6 +90,26 @@ describe("ChatomContent — base nodes", () => {
     expect(wrapper.find(".chatom-mention--link").text()).toBe("@u-9");
   });
 
+  it("falls back to @userId for an EMPTY-STRING label (no invisible chip)", () => {
+    // Matches the backend PlainTextRenderer: an empty label renders @userId.
+    const doc = paragraphDoc([
+      { type: "mention", attrs: { userId: "u-9", label: "" } },
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    expect(wrapper.find(".chatom-mention--link").text()).toBe("@u-9");
+  });
+
+  it("stringifies an int userId for display and the click emit", async () => {
+    const doc = paragraphDoc([
+      { type: "mention", attrs: { userId: 42 } } as never,
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    const chip = wrapper.find(".chatom-mention--link");
+    expect(chip.text()).toBe("@42");
+    await chip.trigger("click");
+    expect(wrapper.emitted("mention-click")).toEqual([["42"]]);
+  });
+
   it("renders an emoji (unicode, else :shortcode:)", () => {
     const unicode = mount(ChatomContent, {
       props: { doc: paragraphDoc([{ type: "emoji", attrs: { emoji: "🎉" } }]) },
@@ -79,6 +120,26 @@ describe("ChatomContent — base nodes", () => {
       props: { doc: paragraphDoc([{ type: "emoji", attrs: { shortcode: "tada" } }]) },
     });
     expect(shortcode.find(".chatom-emoji").text()).toBe(":tada:");
+  });
+
+  it("renders nothing for an emoji node with neither emoji nor shortcode", () => {
+    const wrapper = mount(ChatomContent, {
+      props: { doc: paragraphDoc([{ type: "emoji", attrs: {} }]) },
+    });
+    // No empty role="img" a11y dead-end.
+    expect(wrapper.find(".chatom-emoji").exists()).toBe(false);
+    expect(wrapper.find('[role="img"]').exists()).toBe(false);
+  });
+
+  it("coerces a non-string emoji attr — no `:[object Object]:` leak", () => {
+    const wrapper = mount(ChatomContent, {
+      props: {
+        doc: paragraphDoc([{ type: "emoji", attrs: { shortcode: {} } } as never]),
+      },
+    });
+    // The object did not leak into text; the node simply renders nothing.
+    expect(wrapper.text()).not.toContain("[object Object]");
+    expect(wrapper.find(".chatom-emoji").exists()).toBe(false);
   });
 });
 
@@ -114,6 +175,50 @@ describe("ChatomContent — links + nesting", () => {
     const wrapper = mount(ChatomContent, { props: { doc } });
     expect(wrapper.find("a").exists()).toBe(false);
     expect(wrapper.find("span.chatom-link--unsafe").text()).toBe("click");
+  });
+
+  it("renders the TRIMMED+validated href on the anchor, not the raw value", () => {
+    const doc = paragraphDoc([
+      {
+        type: "link",
+        attrs: { href: "  https://example.com/x  " },
+        content: [{ type: "text", text: "x" }],
+      },
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    expect(wrapper.find("a.chatom-link").attributes("href")).toBe(
+      "https://example.com/x",
+    );
+  });
+
+  it("renders an inert span (no throw, no blanked siblings) for a NON-STRING href", () => {
+    const doc = paragraphDoc([
+      { type: "text", text: "before " },
+      {
+        type: "link",
+        attrs: { href: {} },
+        content: [{ type: "text", text: "click" }],
+      },
+      { type: "text", text: " after" },
+    ] as never);
+    // Must not throw a TypeError on `props.href.trim()`.
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    // Siblings survived — the whole message did not blank.
+    expect(wrapper.text()).toContain("before");
+    expect(wrapper.text()).toContain("after");
+    expect(wrapper.find("a").exists()).toBe(false);
+    expect(wrapper.find("span.chatom-link--unsafe").text()).toBe("click");
+  });
+
+  it("renders an inert span for an ABSENT href without throwing", () => {
+    const doc = paragraphDoc([
+      { type: "text", text: "keep" },
+      { type: "link", attrs: {}, content: [{ type: "text", text: "c" }] },
+    ] as never);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    expect(wrapper.text()).toContain("keep");
+    expect(wrapper.find("a").exists()).toBe(false);
+    expect(wrapper.find("span.chatom-link--unsafe").exists()).toBe(true);
   });
 });
 
@@ -170,6 +275,17 @@ describe("ChatomContent — fallback path", () => {
     expect(ext.attributes("data-ext")).toBe("chatom.poll");
   });
 
+  it("does not leak [object Object] for a non-string extension fallbackText", () => {
+    const doc = paragraphDoc([
+      {
+        type: "extension",
+        attrs: { ext: "chatom.poll", instanceId: "x", version: 1, data: {}, fallbackText: {} },
+      } as never,
+    ]);
+    const wrapper = mount(ChatomContent, { props: { doc } });
+    expect(wrapper.text()).not.toContain("[object Object]");
+  });
+
   it("renders nothing for a null/empty doc", () => {
     const empty = mount(ChatomContent, { props: { doc: null } });
     expect(empty.text()).toBe("");
@@ -177,6 +293,40 @@ describe("ChatomContent — fallback path", () => {
       props: { doc: { schemaVersion: 1, type: "doc", content: [] } },
     });
     expect(noContent.text()).toBe("");
+  });
+
+  it("bounds recursion: a document nested past the cap renders a placeholder, never throws", () => {
+    // Build a pathologically deep tree (500 nested links) — far past the depth
+    // cap (64) and the level that would overflow a naive recursive walk.
+    const DEPTH = 500;
+    let inner: Record<string, unknown> = { type: "text", text: "leaf" };
+    for (let i = 0; i < DEPTH; i++) {
+      inner = {
+        type: "link",
+        attrs: { href: "https://example.com" },
+        content: [inner],
+      };
+    }
+    const doc: ChatomDocument = {
+      schemaVersion: 1,
+      type: "doc",
+      content: [{ type: "paragraph", content: [inner] } as never],
+    };
+
+    // The whole render must not throw a RangeError / blank the body.
+    let wrapper!: ReturnType<typeof mount>;
+    expect(() => {
+      wrapper = mount(ChatomContent, { props: { doc } });
+    }).not.toThrow();
+
+    // The walk descended to the cap, then handed the over-deep `link` node to
+    // the unknownNode fallback WITHOUT recursing into its children — so the
+    // deepest leaf text never rendered (recursion truly stopped).
+    const capped = wrapper.find('.chatom-unknown[data-node-type="link"]');
+    expect(capped.exists()).toBe(true);
+    expect(wrapper.text()).not.toContain("leaf");
+    // The outer paragraph still rendered (siblings/ancestors not blanked).
+    expect(wrapper.find(".chatom-paragraph").exists()).toBe(true);
   });
 });
 
@@ -256,7 +406,7 @@ describe("MessageBody — document vs plaintext back-compat", () => {
       body: "hello world", // derived plaintext, ignored when content is present
       content: paragraphDoc([
         { type: "text", text: "hello " },
-        { type: "text", text: "world", marks: ["bold"] },
+        { type: "text", text: "world", marks: [{ type: "bold" }] },
       ]),
     });
     const wrapper = mount(MessageBody, { props: { message } });

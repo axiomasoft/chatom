@@ -17,6 +17,12 @@
  * have their inline children walked HERE and handed to the component via its
  * default slot — recursion lives in the walker, so node components stay dumb.
  *
+ * Depth is BOUNDED: a `depth` counter is threaded through the walk and a node
+ * past `MAX_DEPTH` (64) is rendered via the `unknownNode`/placeholder fallback
+ * WITHOUT descending into its children, so a pathologically nested document (a
+ * malicious ~500-level tree) degrades to a placeholder instead of overflowing
+ * the stack with a `RangeError` and blanking the whole body. Never throws.
+ *
  * No `v-html`: every leaf renders through an auto-escaping component (TextNode,
  * MentionNode, …), exactly as the old MessageBody did.
  */
@@ -46,6 +52,15 @@ const emit = defineEmits<{
   (event: "mention-click", userId: string): void;
 }>();
 
+/**
+ * Maximum nesting depth the walker descends. A node deeper than this renders via
+ * the placeholder fallback without recursing, so a pathologically nested tree
+ * cannot overflow the JS stack (RangeError → blank body). 64 is far above any
+ * legitimate rich-text nesting yet well under the engine's ~stack limit; the
+ * server's `json_decode` 512 ceiling is above this, so the cap binds first.
+ */
+const MAX_DEPTH = 64;
+
 // The effective registry: consumer `provideNodes` overrides shallow-merged OVER
 // the base defaults, so every base type (and `unknownNode`) is always present
 // while a consumer-provided key wins.
@@ -62,8 +77,10 @@ function childrenOf(node: ChatomNode): ChatomNode[] | undefined {
 }
 
 /** The walked children of a container node, as a slot-renderable VNode list. */
-function renderChildren(node: ChatomNode): VNode[] {
-  return (childrenOf(node) ?? []).map((child, i) => renderNode(child, i));
+function renderChildren(node: ChatomNode, depth: number): VNode[] {
+  return (childrenOf(node) ?? []).map((child, i) =>
+    renderNode(child, keyFor(child, i), depth),
+  );
 }
 
 /** Resolve a node's renderer; an extension prefers its per-slug renderer. */
@@ -78,9 +95,23 @@ function resolve(node: ChatomNode, reg: Readonly<NodeRegistry>): Component {
   return reg[node.type] ?? reg.unknownNode ?? UnknownNode;
 }
 
-/** Render one node to a VNode, shaping props per node type and recursing. */
-function renderNode(node: ChatomNode, key: number): VNode {
+/**
+ * Render one node to a VNode, shaping props per node type and recursing. `depth`
+ * is the node's nesting level; once it exceeds `MAX_DEPTH` the node renders via
+ * the placeholder fallback WITHOUT descending into its children — the recursion
+ * stops, so a pathologically deep tree degrades gracefully instead of throwing.
+ */
+function renderNode(node: ChatomNode, key: number | string, depth: number): VNode {
   const reg = registry.value;
+
+  // Depth guard: past the cap, render the node via the guaranteed fallback and
+  // do NOT recurse into its children. Never throw, never blank.
+  if (depth > MAX_DEPTH) {
+    const fallback = reg.unknownNode ?? UnknownNode;
+    return h(fallback, { key, node });
+  }
+
+  const childDepth = depth + 1;
   const component = resolve(node, reg);
   const onMention = {
     onMentionClick: (id: string) => emit("mention-click", id),
@@ -113,11 +144,15 @@ function renderNode(node: ChatomNode, key: number): VNode {
       return h(
         component,
         { key, href: attrs.href },
-        { default: () => renderChildren(node) },
+        { default: () => renderChildren(node, childDepth) },
       );
     }
     case "paragraph": {
-      return h(component, { key }, { default: () => renderChildren(node) });
+      return h(
+        component,
+        { key },
+        { default: () => renderChildren(node, childDepth) },
+      );
     }
     case "extension": {
       // Per-slug renderer (Slice 5) or the base extension fallback — both take
@@ -130,10 +165,26 @@ function renderNode(node: ChatomNode, key: number): VNode {
       return h(
         component,
         { key, node },
-        { default: () => renderChildren(node) },
+        { default: () => renderChildren(node, childDepth) },
       );
     }
   }
+}
+
+/**
+ * A stable VNode key: an extension node's `attrs.instanceId` is stable across
+ * re-renders, so prefer it where present. Otherwise the array index is fine —
+ * the document is rendered immutably (no reordering/insertion mid-list), so the
+ * index is a stable identity for the lifetime of a given render.
+ */
+function keyFor(node: ChatomNode, index: number): number | string {
+  if (node.type === "extension") {
+    const instanceId = (node as ChatomExtensionNode).attrs?.instanceId;
+    if (typeof instanceId === "string" && instanceId.length > 0) {
+      return instanceId;
+    }
+  }
+  return index;
 }
 
 // A functional wrapper so the template can render the VNode list directly.
@@ -142,7 +193,7 @@ const Tree: FunctionalComponent = () => {
   if (!doc || !Array.isArray(doc.content)) {
     return [];
   }
-  return doc.content.map((node, i) => renderNode(node, i));
+  return doc.content.map((node, i) => renderNode(node, keyFor(node, i), 0));
 };
 </script>
 

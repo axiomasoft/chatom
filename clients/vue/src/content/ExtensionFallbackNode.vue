@@ -18,8 +18,17 @@ const props = defineProps<{
   node: ChatomExtensionNode;
 }>();
 
-const fallbackText = computed(() => props.node.attrs.fallbackText ?? "");
-const ext = computed(() => props.node.attrs.ext);
+// Defensive: the walker hands us `attrs` unchecked, so a missing or non-string
+// `fallbackText` (hostile/legacy data) must not leak `[object Object]` — coerce
+// to "" unless it is actually a string. Same for `ext`.
+const fallbackText = computed(() => {
+  const text = props.node.attrs?.fallbackText;
+  return typeof text === "string" ? text : "";
+});
+const ext = computed(() => {
+  const value = props.node.attrs?.ext;
+  return typeof value === "string" ? value : undefined;
+});
 </script>
 
 <template>

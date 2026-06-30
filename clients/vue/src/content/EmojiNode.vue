@@ -3,8 +3,11 @@
  * `EmojiNode` (Slice 2) — an emoji.
  *
  * Renders the unicode `emoji` when present, otherwise the `:shortcode:` form so
- * an unknown emoji still reads as something (never blank). Text interpolation
- * only — no `v-html`.
+ * an unknown emoji still reads as something (never blank). Attrs are COERCED to
+ * strings (a non-string `emoji`/`shortcode` from hostile data must not leak
+ * `:[object Object]:`). When NEITHER is a usable string the node renders nothing
+ * — no empty `role="img"` chip (an a11y dead-end). Text interpolation only — no
+ * `v-html`.
  */
 import { computed } from "vue";
 
@@ -15,19 +18,33 @@ const props = defineProps<{
   shortcode?: string | undefined;
 }>();
 
-const display = computed(() => {
-  if (props.emoji) {
-    return props.emoji;
+/** The emoji glyph as a non-empty string, else null. */
+const emoji = computed<string | null>(() =>
+  typeof props.emoji === "string" && props.emoji.length > 0 ? props.emoji : null,
+);
+
+/** The shortcode as a non-empty string, else null. */
+const shortcode = computed<string | null>(() =>
+  typeof props.shortcode === "string" && props.shortcode.length > 0
+    ? props.shortcode
+    : null,
+);
+
+const display = computed<string | null>(() => {
+  if (emoji.value) {
+    return emoji.value;
   }
-  if (props.shortcode) {
-    return `:${props.shortcode}:`;
+  if (shortcode.value) {
+    return `:${shortcode.value}:`;
   }
-  return "";
+  return null;
 });
 
-const label = computed(() => props.shortcode ?? props.emoji ?? "emoji");
+const label = computed(() => shortcode.value ?? emoji.value ?? "emoji");
 </script>
 
 <template>
-  <span class="chatom-emoji" role="img" :aria-label="label">{{ display }}</span>
+  <span v-if="display" class="chatom-emoji" role="img" :aria-label="label">{{
+    display
+  }}</span>
 </template>
