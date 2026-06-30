@@ -1,0 +1,57 @@
+{
+  "name": "@chatom/widget",
+  "version": "0.0.0",
+  "description": "Embeddable chatom chat widget as a framework-agnostic Web Component (Custom Element + Shadow DOM). Drop a <script> + <chatom-widget> on any page.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": true,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/chatom-widget.js",
+  "module": "./dist/chatom-widget.mjs",
+  "types": "./dist/element.d.ts",
+  "unpkg": "./dist/chatom-widget.js",
+  "jsdelivr": "./dist/chatom-widget.js",
+  "exports": {
+    ".": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/chatom-widget.mjs",
+      "require": "./dist/chatom-widget.js"
+    },
+    "./chatom-widget.js": "./dist/chatom-widget.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build && vue-tsc --project tsconfig.build.json --emitDeclarationOnly",
+    "demo": "vite --config vite.demo.config.ts",
+    "demo:preview": "vite preview --config vite.demo.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@chatom/client": "*",
+    "@chatom/vue": "*",
+    "vue": "^3.5.0"
+  },
+  "peerDependencies": {
+    "laravel-echo": "^1.16.0 || ^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "laravel-echo": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "happy-dom": "^15.11.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue-tsc": "^2.2.0"
+  }
+}

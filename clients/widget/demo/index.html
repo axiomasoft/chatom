@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@chatom/widget — embeddable Web Component demo</title>
+
+    <!--
+      HOSTILE HOST STYLES — on purpose.
+
+      This block is everything a real third-party site might throw at an embedded
+      widget: a global font override, aggressive resets, a `!important` colour,
+      box-shadow/border resets, and a button restyle. Because <chatom-widget>
+      renders inside a Shadow DOM, NONE of this reaches the chat — the widget
+      keeps its own typography, colours and spacing. Conversely, the widget's
+      styles never leak out onto this page. That two-way isolation is the whole
+      reason for the Web Component channel (plan §5.2).
+    -->
+    <style>
+      * {
+        font-family: "Comic Sans MS", "Times New Roman", serif !important;
+        letter-spacing: 0.04em;
+      }
+      :root {
+        color: hotpink !important;
+        --x: 0;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          #fff7ed,
+          #fff7ed 24px,
+          #ffedd5 24px,
+          #ffedd5 48px
+        );
+        color: #7c2d12;
+        line-height: 2.1;
+      }
+      button {
+        all: unset;
+        cursor: pointer;
+        text-decoration: underline wavy hotpink;
+      }
+      img {
+        border: 6px dashed crimson !important;
+        filter: hue-rotate(120deg);
+      }
+      div {
+        box-shadow: inset 0 0 0 3px rgba(255, 0, 0, 0.15);
+      }
+      .host {
+        max-width: 60ch;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 8rem;
+      }
+      .controls {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin: 1.5rem 0;
+      }
+      .controls button,
+      .controls select {
+        all: revert;
+        padding: 0.5rem 0.9rem;
+        border: 2px solid #7c2d12;
+        border-radius: 6px;
+        background: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="host">
+      <h1>Acme Inc. — totally normal host page</h1>
+      <p>
+        Everything you see here is styled by the page's own (intentionally
+        aggressive) CSS: Comic Sans, hot-pink text, wavy underlines, dashed-red
+        image borders, a striped background. This is the kind of environment an
+        embedded widget has to survive.
+      </p>
+      <p>
+        The chat is the floating bubble in the bottom-right corner. It lives in a
+        Shadow DOM, so the page's styles can't touch it and its styles can't
+        touch the page. Open it, pick a conversation, send a message, hit
+        <kbd>Esc</kbd> to close.
+      </p>
+
+      <div class="controls">
+        <label>
+          Variant:
+          <select id="variant">
+            <option value="popup">popup</option>
+            <option value="drawer">drawer</option>
+          </select>
+        </label>
+        <button id="theme" type="button">Dark theme</button>
+        <button id="simulate" type="button">Simulate incoming</button>
+      </div>
+
+      <p>
+        Resize the window, scroll, change the variant — the widget always anchors
+        to the viewport corner and ignores the page's font, colours and resets.
+      </p>
+    </main>
+
+    <!--
+      The single embed. In production a consumer writes exactly this plus a
+      `base-url="…"` attribute (and a real <script src=".../chatom-widget.js">).
+      Here the demo's main.ts configures it with the in-memory mock instead.
+    -->
+    <div id="widget">
+      <chatom-widget variant="popup" corner="bottom-right"></chatom-widget>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
