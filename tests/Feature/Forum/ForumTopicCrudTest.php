@@ -3,9 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Contracts\UserResolver;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageType;
+use Chatom\Events\Channels\ChannelCreated;
+use Chatom\Events\Channels\ChannelUpdated;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Models\ForumTopic;
 use Chatom\Models\Channels\Channel;
@@ -16,6 +21,8 @@ use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Testing\TestResponse;
 
 /**
  * Slice forum-1 (forum_topic CRUD) end-to-end against the real registered forum
@@ -116,13 +123,44 @@ function chatomMessageUrl(string $channelId): string
 /**
  * Open a topic over HTTP as the given actor and return the response.
  */
-function openTopic(string|int $actorId, string $title, string $body = 'first post'): \Illuminate\Testing\TestResponse
+function openTopic(string|int $actorId, string $title, string $body = 'first post'): TestResponse
 {
     return test()->postJson(
         forumUrl('topics.store'),
         ['title' => $title, 'body' => $body],
         forumHeaders($actorId),
     );
+}
+
+/**
+ * Append a custom pipe to the END of the send pipeline so it runs INSIDE the
+ * MessageService::send transaction — which itself runs INSIDE CreateTopicAction's
+ * outer transaction. A throw here models the first-post send failing mid-open,
+ * so the channel + topic row created earlier in that outer transaction must roll
+ * back whole. Mirrors MessagePipelineAtomicityTest::appendSendPipe.
+ *
+ * @param  class-string<MessagePipe>  $pipe
+ */
+function appendForumSendPipe(string $pipe): void
+{
+    config()->set('chatom.pipeline.send_message', [
+        ...config('chatom.pipeline.send_message'),
+        $pipe,
+    ]);
+}
+
+/**
+ * A pipe that detonates inside the send transaction once the message + outbox
+ * rows exist. Appended last so the failure is strictly post-persist — the worst
+ * case for atomicity, because the channel and topic row already exist in the
+ * surrounding CreateTopicAction transaction when it fires.
+ */
+final class ForumFirstPostBoomPipe implements MessagePipe
+{
+    public function handle(SendMessageData $data, Closure $next): mixed
+    {
+        throw new RuntimeException('first-post send failed mid-open');
+    }
 }
 
 // ===========================================================================
@@ -207,6 +245,47 @@ it('sends the first post THROUGH the send pipeline, staging the outbox row', fun
         ->and($outbox->event_id)->toBe("message.created:{$messageId}")
         ->and($outbox->payload['message_id'])->toBe((string) $messageId)
         ->and($outbox->status)->toBe('pending');
+});
+
+it('rolls back the channel AND the topic row when the first-post send fails mid-open', function (): void {
+    // Force the first-post send to throw AFTER the channel + chatom_forum_topics
+    // row have been created inside CreateTopicAction::open's DB::transaction. The
+    // whole open is one transaction, so the failure must leave NO orphan channel
+    // and NO orphan topic row — atomic all-or-nothing.
+    appendForumSendPipe(ForumFirstPostBoomPipe::class);
+
+    $response = openTopic('owner-1', 'Doomed Topic', 'never lands');
+
+    // The request surfaces the failure as an error (not a 201).
+    expect($response->getStatusCode())->toBeGreaterThanOrEqual(500);
+
+    // Nothing the outer transaction wrote survived: no channel, no topic row, no
+    // message, no staged outbox row.
+    expect(Channel::query()->count())->toBe(0)
+        ->and(ForumTopic::query()->count())->toBe(0)
+        ->and(Message::query()->count())->toBe(0)
+        ->and(OutboxMessage::query()->count())->toBe(0);
+})->note('rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open');
+
+it('carries the title on channel CREATE and emits ChannelCreated once, never ChannelUpdated', function (): void {
+    // The Action sets the title on the create call (no follow-up update), so the
+    // core ChannelService dispatches ChannelCreated exactly once and never
+    // ChannelUpdated. Scope the fake to just these two channel events so the send
+    // pipeline (MessageSending/MessageSent + side-effect pipes) still runs for real.
+    Event::fake([ChannelCreated::class, ChannelUpdated::class]);
+
+    $response = openTopic('owner-1', 'Titled Topic', 'first post')->assertCreated();
+    $channelId = $response->json('data.channel_id');
+
+    // The created channel carries the title with no follow-up update step.
+    expect(Channel::query()->findOrFail($channelId)->title)->toBe('Titled Topic');
+
+    Event::assertDispatchedTimes(ChannelCreated::class, 1);
+    Event::assertDispatched(
+        ChannelCreated::class,
+        fn (ChannelCreated $event): bool => (string) $event->channel->getKey() === (string) $channelId,
+    );
+    Event::assertNotDispatched(ChannelUpdated::class);
 });
 
 it('disambiguates duplicate titles into unique slugs', function (): void {
@@ -354,8 +433,8 @@ it('confirms the default creator role IS granted CreateTopic on forum_topic', fu
     // carries CreateTopic in the typed grant matrix.
     $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
 
-    expect($definition->allows(MemberRole::Member, \Chatom\Enums\ChannelTypes\ChannelAction::CreateTopic))->toBeTrue()
-        ->and($definition->allows(MemberRole::Guest, \Chatom\Enums\ChannelTypes\ChannelAction::CreateTopic))->toBeFalse();
+    expect($definition->allows(MemberRole::Member, ChannelAction::CreateTopic))->toBeTrue()
+        ->and($definition->allows(MemberRole::Guest, ChannelAction::CreateTopic))->toBeFalse();
 });
 
 it('403s a read for a non-member of the topic channel (visibility)', function (): void {
