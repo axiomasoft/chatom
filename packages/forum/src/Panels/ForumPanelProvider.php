@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Panels;
 
+use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
 use Chatom\Forum\Models\Panel\ForumAttachment;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
@@ -31,14 +32,21 @@ use Chatom\Panels\Panel;
  * The id strategy is uuid7 (the global default, matching the channels key type the
  * forum side-tables share). The channel type stays the forum's `forum_topic`.
  *
- * The panel name is read from config('forum.panel') — the SINGLE source — so a
- * host app may rename it before the PanelRegistry is built from config.
+ * The panel name is read from config('forum.panel') — the SINGLE source the provider,
+ * the per-panel models and the side-table migrations all share — so a host app may
+ * rename it to any DEDICATED name before the PanelRegistry is built. It must NOT be
+ * 'default': the forum requires its own panel, and sharing the default messenger panel
+ * is unsupported in v1 (rejected fail-fast below), not a silent UnknownPanelException.
  */
 final class ForumPanelProvider extends ChatPanelProvider
 {
     public function panel(Panel $panel): Panel
     {
         $name = (string) config('forum.panel', 'forum');
+
+        if ($name === 'default') {
+            throw ForumPanelMisconfiguredException::sharesDefaultPanel();
+        }
 
         return $panel
             ->id($name)

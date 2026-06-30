@@ -20,8 +20,11 @@ return [
     | runs on its OWN panel (D12 per-panel opt-in) so its channels/messages/members
     | live in isolated forum_* tables, separate from the default chat messenger.
     | This is the SINGLE source for the panel name — every other forum reference
-    | (the panel provider, the per-panel models, side-table migrations in P2) reads
-    | config('forum.panel'). A host app may override it before the registry builds.
+    | (the panel provider, the per-panel models, the side-table migrations) reads
+    | config('forum.panel'). A host app may RENAME it to any dedicated name before the
+    | registry builds. It must NOT be 'default': the forum requires its own panel, and
+    | sharing the default messenger panel is unsupported in v1 (the provider throws
+    | ForumPanelMisconfiguredException fail-fast rather than silently clobbering it).
     */
     'panel' => 'forum',
 

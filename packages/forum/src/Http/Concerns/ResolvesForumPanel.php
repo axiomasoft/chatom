@@ -14,10 +14,12 @@ use Illuminate\Http\Request;
  * chatom_* tables instead of the isolated forum_* schema.
  *
  * The panel is NOT taken from the request here: the forum is a closed domain bound to
- * its panel by config (the SINGLE source), so a client cannot pass ?panel=… to escape
- * the isolation. A host app re-points the whole forum by overriding config('forum.panel')
- * (the documented escape hatch); when set to 'default' the forum runs on the default
- * panel and still works.
+ * its panel by config (the SINGLE source the provider, the per-panel models and the
+ * side-table migrations all read), so a client cannot pass ?panel=… to escape the
+ * isolation. A host app may RENAME the forum's panel by overriding config('forum.panel')
+ * to any dedicated name before the registry builds; it must NOT be 'default' — the forum
+ * requires its own panel, and sharing the default messenger panel is unsupported in v1
+ * (ForumPanelProvider throws ForumPanelMisconfiguredException fail-fast).
  */
 trait ResolvesForumPanel
 {

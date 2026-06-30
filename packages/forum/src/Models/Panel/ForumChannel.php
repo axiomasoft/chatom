@@ -20,7 +20,15 @@ final class ForumChannel extends Channel
 {
     use HasChatomPanel;
 
-    protected string $chatomPanel = 'forum';
-
     protected string $chatomEntity = 'channels';
+
+    /**
+     * Read the panel name from config('forum.panel') — the single source the provider
+     * and side-table migrations also read — so renaming the forum panel re-points this
+     * concrete model to the right {panel}_* table. 'default' fails fast in the provider.
+     */
+    protected function chatomPanelName(): string
+    {
+        return (string) config('forum.panel', 'forum');
+    }
 }
