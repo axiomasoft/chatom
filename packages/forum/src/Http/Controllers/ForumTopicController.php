@@ -14,7 +14,6 @@ use Chatom\Forum\Http\Resources\ForumPostVote;
 use Chatom\Forum\Http\Resources\ForumTopicResource;
 use Chatom\Forum\Models\ForumTopic;
 use Chatom\Forum\Repositories\ForumCategoryReadRepository;
-use Chatom\Forum\Repositories\ForumPostReadRepository;
 use Chatom\Forum\Repositories\ForumTagReadRepository;
 use Chatom\Forum\Repositories\ForumTopicReadRepository;
 use Chatom\Forum\Repositories\ForumVoteReadRepository;
@@ -58,7 +57,6 @@ final class ForumTopicController extends Controller
         private readonly PanelPolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
         private readonly ViewerProjection $viewerProjection,
-        private readonly ForumPostReadRepository $posts,
         private readonly ForumVoteReadRepository $votes,
     ) {}
 
@@ -206,24 +204,17 @@ final class ForumTopicController extends Controller
     }
 
     /**
-     * Resolve the topic's post page (read). The DEFAULT is flat sequence order via
-     * core's cursor-paginated channel history; ?sort=best switches to the forum vote
-     * ranking (forum_message_vote_stats.wilson DESC) via the forum post repository.
-     * Only `best` overrides the default — any other value keeps the flat order intact.
+     * Resolve the topic's post page (read): flat sequence order via core's
+     * cursor-paginated channel history. Vote-quality ordering (?sort=best/hot/top) is
+     * deferred to the forum RANKING slice: a joined, nullable aggregate (wilson) cannot
+     * be cursor-paged safely across PostgreSQL/MySQL/SQLite (a SELECT alias is not
+     * visible in the cursor WHERE; a nullable order key is unstable), so best-sort needs
+     * a MATERIALIZED, cursor-addressable rank column it does not have yet.
      *
      * @return CursorPaginator<int, Message>
      */
     private function resolvePosts(Request $request, Channel $channel): CursorPaginator
     {
-        if ($request->query('sort') === 'best') {
-            return $this->posts->best(
-                channelId: (string) $channel->getKey(),
-                cursor: $this->cursor($request),
-                limit: $this->paginationLimit($request),
-                panel: $channel->getAttribute('panel'),
-            );
-        }
-
         return $this->chatom->messages()->history(
             channel: $channel,
             cursor: $this->cursor($request),

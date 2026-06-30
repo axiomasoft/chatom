@@ -360,14 +360,14 @@ it('projects each viewers own vote on the read path, correct per distinct viewer
 });
 
 // ===========================================================================
-// AC7 — ?sort=best orders by Wilson desc; default keeps flat sequence order
+// AC7 — post list keeps flat sequence order (vote-quality sort is deferred to the
+// forum ranking slice, which materialises a cursor-addressable rank).
 // ===========================================================================
 
-it('orders posts by Wilson desc under ?sort=best and keeps flat order by default', function (): void {
+it('keeps the post list in flat newest-first order regardless of votes', function (): void {
     [$channelId, $firstMessageId, $slug] = openVotedTopic();
 
     seatVoter($channelId, 'voter-1');
-    seatVoter($channelId, 'voter-2');
 
     // Two more posts, strictly increasing timestamps past the 5s slow-mode floor, so
     // the flat (newest-first) order is fully determined: [post 3, post 2, first post].
@@ -382,28 +382,13 @@ it('orders posts by Wilson desc under ?sort=best and keeps flat order by default
     $thirdId = (string) $third->json('data.id');
     Carbon::setTestNow();
 
-    // Make the OLDEST post (the first post) the best-ranked: 2 up votes, 0 down.
+    // Even though the OLDEST post is the most up-voted, the flat order is by sequence,
+    // not by vote quality (best/hot/top ordering arrives in the ranking slice).
     castVote($firstMessageId, ForumMessageVote::UP, 'voter-1')->assertOk();
-    castVote($firstMessageId, ForumMessageVote::UP, 'voter-2')->assertOk();
 
-    // The middle post gets a single up-vote (positive but weaker Wilson than 2/0).
-    castVote($secondId, ForumMessageVote::UP, 'voter-1')->assertOk();
-
-    // post 3 stays unvoted (no stat row, wilson coalesced to 0 -> sinks last).
-
-    // Default (no sort) is flat newest-first.
     $flat = test()->getJson(voteUrl('topics.show', ['slug' => $slug]), voteHeaders('owner-1'))->assertOk();
     expect(collect($flat->json('posts.data'))->pluck('id')->all())
         ->toBe([$thirdId, $secondId, $firstMessageId]);
-
-    // ?sort=best orders by Wilson desc: first post (2/0) > second (1/0) > third (0/0).
-    $best = test()->getJson(
-        voteUrl('topics.show', ['slug' => $slug]).'?sort=best',
-        voteHeaders('owner-1'),
-    )->assertOk();
-
-    expect(collect($best->json('posts.data'))->pluck('id')->all())
-        ->toBe([$firstMessageId, $secondId, $thirdId]);
 });
 
 // ===========================================================================
