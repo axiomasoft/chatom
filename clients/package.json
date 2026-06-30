@@ -5,7 +5,8 @@
   "description": "Workspace root for the chatom JS/TS client SDK packages.",
   "type": "module",
   "workspaces": [
-    "client"
+    "client",
+    "vue"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

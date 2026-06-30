@@ -1,0 +1,57 @@
+/**
+ * `useChannels` (U3, plan §3.3) — a reactive view of the channel list.
+ *
+ * The store slice (`chat.channels.signal()`) drives the reactive `channels` ref
+ * immediately, so a list already in the store renders on first paint. On mount
+ * we additionally kick off `chat.channels.watch()` to load the first page from
+ * the REST API and track `loading`/`error` around it. The bridge keeps the ref
+ * in sync afterwards — including realtime-driven mutations to existing channels.
+ */
+
+import { onMounted, readonly, ref, type DeepReadonly, type Ref } from "vue";
+import type { Channel } from "@chatom/client";
+import { useChatom } from "./useChatom.js";
+import { useSignal } from "../reactivity.js";
+
+/** What {@link useChannels} returns. */
+export interface UseChannels {
+  /** The reactive, ordered channel list (store-driven, newest-activity first). */
+  channels: Readonly<Ref<readonly Channel[]>>;
+  /** True while the first `channels.watch()` load is in flight. */
+  loading: Readonly<Ref<boolean>>;
+  /** The error thrown by the initial load, if any. */
+  error: Readonly<Ref<unknown>>;
+  /** Re-run the channel-list load (e.g. after an auth/panel change). */
+  reload(): Promise<void>;
+}
+
+export function useChannels(): UseChannels {
+  const chat = useChatom();
+
+  const channels = useSignal(chat.channels.signal());
+  const loading = ref(false);
+  const error = ref<unknown>(null);
+
+  async function reload(): Promise<void> {
+    loading.value = true;
+    error.value = null;
+    try {
+      await chat.channels.watch();
+    } catch (err: unknown) {
+      error.value = err;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  onMounted(() => {
+    void reload();
+  });
+
+  return {
+    channels: readonly(channels) as Readonly<Ref<readonly Channel[]>>,
+    loading: readonly(loading),
+    error: readonly(error) as DeepReadonly<Ref<unknown>>,
+    reload,
+  };
+}

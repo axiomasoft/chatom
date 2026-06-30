@@ -1,0 +1,54 @@
+/**
+ * `@chatom/vue` — the Vue 3 adapter for the chatom UI-SDK (U3, plan §3.3).
+ *
+ * A deliberately THIN layer over `@chatom/client`: it bridges the headless
+ * facade's signal-based store to Vue reactivity (see {@link useSignal}) and
+ * ships provide/inject composables + minimal base components. All chat logic —
+ * the normalized store, realtime, optimistic sends, reconnect — lives in
+ * `@chatom/client` and is not duplicated here.
+ *
+ * Public surface: the reactivity bridge, every composable, the base components,
+ * and the {@link ChatomPlugin}.
+ */
+
+// -- reactivity bridge --------------------------------------------------------
+export { useSignal, useSelector } from "./reactivity.js";
+
+// -- provide/inject key (advanced / custom providers) -------------------------
+export { chatomKey } from "./keys.js";
+
+// -- composables --------------------------------------------------------------
+export {
+  provideChatom,
+  useChatom,
+  useChannels,
+  type UseChannels,
+  useChannel,
+  type UseChannel,
+  useMessages,
+  type UseMessages,
+  useSendMessage,
+  type UseSendMessage,
+  useTyping,
+  type UseTyping,
+  usePresence,
+  type UsePresence,
+  useReactions,
+  type UseReactions,
+  useReadReceipts,
+  type UseReadReceipts,
+} from "./composables/index.js";
+
+// -- components ---------------------------------------------------------------
+export {
+  ChatProvider,
+  ChannelList,
+  ChannelView,
+  MessageList,
+  MessageItem,
+  MessageInput,
+  TypingIndicator,
+} from "./components/index.js";
+
+// -- plugin -------------------------------------------------------------------
+export { ChatomPlugin, type ChatomPluginOptions } from "./plugin.js";
