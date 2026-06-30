@@ -13,6 +13,7 @@ use Chatom\Models\Webhooks\WebhookDelivery;
 use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Pipeline\Pipes\ApplyContentFilters;
+use Chatom\Pipeline\Pipes\AttachExtensions;
 use Chatom\Pipeline\Pipes\AuthorizeSender;
 use Chatom\Pipeline\Pipes\BroadcastMessage;
 use Chatom\Pipeline\Pipes\EnforceRateLimit;
@@ -234,9 +235,11 @@ return [
     | and derives the plaintext `body`. NormalizeContent then enforces the length
     | ceiling on that plaintext. The PersistMessage boundary stores the message;
     | PersistMentions then writes the parsed mention rows synchronously in the same
-    | transaction. The remaining pipes are side-effects on the stored message. A
-    | channel type and a panel may append extra pipes after these core steps
-    | without patching the package.
+    | transaction, and AttachExtensions writes the typed child row for every
+    | stateful (storage:child_table) extension node keyed by its instanceId — both
+    | inside the send transaction. The remaining pipes are side-effects on the
+    | stored message. A channel type and a panel may append extra pipes after these
+    | core steps without patching the package.
     |
     | SECURITY: ValidateContent is a MANDATORY base pipe. A panel pipeline-override
     | that drops it persists UNVALIDATED content (the size/node bounds, the node
@@ -255,6 +258,7 @@ return [
             EnforceRateLimit::class,
             PersistMessage::class,
             PersistMentions::class,
+            AttachExtensions::class,
             BroadcastMessage::class,
             TriggerWebhooks::class,
             NotifyOfflineMembers::class,
@@ -359,6 +363,12 @@ return [
     |   handler:          FQCN implementing Chatom\Contracts\Extensions\
     |                     ExtensionHandler (interactive kinds only; Slice 6).
     |   node_kind:        block | inline.
+    |   model:            FQCN of the typed child Eloquent model AttachExtensions
+    |                     writes the instance row through (REQUIRED for a
+    |                     storage:child_table kind, FORBIDDEN otherwise — its state
+    |                     rides inline in the document node). The kind's own package
+    |                     ships this model + its migration (PanelTablesBuilder::
+    |                     createExtensionTable). Slice 4.
     |
     | Example — register a custom render-only inline badge and an interactive poll:
     |
@@ -374,6 +384,7 @@ return [
     |     'interactive' => true,
     |     'storage' => 'child_table',
     |     'handler' => \Chatom\Poll\PollHandler::class,
+    |     'model' => \Chatom\Poll\Models\PollExtension::class,
     | ],
     */
     'extensions' => [],

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Data\Extensions\ResolvedExtension;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Chatom\Models\Messages\Message;
+use Chatom\Services\Extensions\MessageExtensionResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +16,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Message. A panel may enrich the representation via its presentMessage() hook;
  * those extra attributes are merged under `extra` when the controller supplies
  * them through withPanelExtras(), so the package core stays panel-agnostic.
+ *
+ * The unified extensions[] companion (Part A4) carries one resolved entry per
+ * `extension` node in `content`, the child-row state merged onto each stateful
+ * node's instanceId. A list endpoint pre-resolves the batch (one query per
+ * stateful kind, no N+1) and stashes it via withResolvedExtensions(); a single
+ * resource left unstashed falls back to a per-message resolve through the
+ * container-bound resolver.
  *
  * @mixin Message
  */
@@ -30,6 +39,15 @@ final class MessageResource extends JsonResource
     private array $panelExtras = [];
 
     /**
+     * Pre-resolved extensions[] for this message, supplied by a list endpoint that
+     * batch-loaded the visible page. Null means "not stashed" — toArray then
+     * resolves this single message on demand.
+     *
+     * @var array<int, ResolvedExtension>|null
+     */
+    private ?array $resolvedExtensions = null;
+
+    /**
      * Attach the panel's presentMessage() output to the representation.
      *
      * @param  array<string, mixed>  $extras
@@ -37,6 +55,19 @@ final class MessageResource extends JsonResource
     public function withPanelExtras(array $extras): self
     {
         $this->panelExtras = $extras;
+
+        return $this;
+    }
+
+    /**
+     * Attach the pre-resolved extensions[] for this message (batch path), avoiding
+     * a per-message resolve across a list.
+     *
+     * @param  array<int, ResolvedExtension>  $extensions
+     */
+    public function withResolvedExtensions(array $extensions): self
+    {
+        $this->resolvedExtensions = $extensions;
 
         return $this;
     }
@@ -53,6 +84,7 @@ final class MessageResource extends JsonResource
             'type' => $this->type->value,
             'status' => $this->status->value,
             'content' => $this->content,
+            'extensions' => ExtensionResource::collection($this->resolvedExtensionsFor()),
             'body' => $this->body,
             'silent' => (bool) $this->silent,
             'reply_to_id' => $this->getAttribute('reply_to_id'),
@@ -66,5 +98,28 @@ final class MessageResource extends JsonResource
             'updated_at' => $this->isoAttribute('updated_at'),
             'extra' => $this->panelExtras === [] ? null : $this->panelExtras,
         ];
+    }
+
+    /**
+     * The resolved extensions[] for this message: the batch-stashed entries when a
+     * list endpoint pre-resolved them, else a single-message resolve through the
+     * container-bound resolver (the graceful fallback for a standalone or nested
+     * resource).
+     *
+     * @return array<int, ResolvedExtension>
+     */
+    private function resolvedExtensionsFor(): array
+    {
+        if ($this->resolvedExtensions !== null) {
+            return $this->resolvedExtensions;
+        }
+
+        /** @var Message $message */
+        $message = $this->resource;
+
+        return app(MessageExtensionResolver::class)->resolve(
+            message: $message,
+            panel: null,
+        );
     }
 }

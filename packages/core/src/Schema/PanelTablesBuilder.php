@@ -120,6 +120,87 @@ final class PanelTablesBuilder
         Schema::dropIfExists($panel->table($entity));
     }
 
+    /**
+     * Create a per-kind typed stateful-extension child table for this panel
+     * (Slice 4, Part A3) under the given physical table name. This is the GENERIC
+     * mechanism a stateful extension kind's own package/migration calls —
+     * `chatom.poll` (Slice 7) creates its `chatom_poll_extensions` table by handing
+     * this builder its panel and the table name its panel table map / prefix
+     * resolves. Mirrors createTable(): the builder owns the Schema::create + column
+     * shape so the kind's migration stays a one-liner and the columns never drift.
+     */
+    public function createExtensionTable(Panel $panel, string $tableName): void
+    {
+        Schema::create($tableName, function (Blueprint $table) use ($panel): void {
+            $this->defineExtensionTable(table: $table, panel: $panel);
+        });
+    }
+
+    /**
+     * Drop a stateful-extension child table — the down() counterpart of
+     * createExtensionTable().
+     */
+    public function dropExtensionTable(string $tableName): void
+    {
+        Schema::dropIfExists($tableName);
+    }
+
+    /**
+     * Define the columns of a per-kind typed stateful-extension child table
+     * (Slice 4, Part A3), modeled on the typed mono-FK Attachment / Reaction child
+     * tables: a hard message_id FK + cascade + panel discriminator, NOT a
+     * polymorphic chatom-owned morph. A kind's migration calls
+     * createExtensionTable() (which wraps Schema::create around this); this method
+     * is public so a consumer adding columns inside its own Schema::create can
+     * reuse the canonical base shape.
+     *
+     * Columns:
+     *   - key()                       per-panel id strategy primary key
+     *   - panel                       discriminator (mirrors messages/attachments)
+     *   - instance_id (string, index) matches the document node's `instanceId`;
+     *                                 the join key the read surface merges state on
+     *   - message_id (reference, FK)  cascadeOnDelete — the row dies with its message
+     *   - version (smallint)          the node's schema version at write time
+     *   - data (jsonb)                the instance's mutable/denormalized state
+     *                                 (e.g. poll tallies); an action handler mutates
+     *                                 this in Slice 6 — TODO(slice-6)
+     *   - source_type / source_id     COLD, nullable, optional morph pointer to the
+     *                                 CONSUMER's own model for the Q4 `reference`
+     *                                 policy — NOT a chatom hot table, never FK'd
+     *   - timestamps
+     *   - unique(panel, message_id, instance_id)  one row per node instance, the
+     *                                 idempotency seam AttachExtensions relies on
+     *                                 (re-send / retry safe, like the reaction unique)
+     */
+    public function defineExtensionTable(Blueprint $table, Panel $panel): void
+    {
+        $ids = $this->ids(panel: $panel);
+
+        $ids->key(table: $table);
+        $this->panelDiscriminator(table: $table);
+        $table->string('instance_id')->index();
+        $ids->reference(table: $table, column: 'message_id');
+        $table->smallInteger('version')->default(1);
+        $table->json('data')->nullable();
+
+        // The COLD, optional reference pointer to the consumer's OWN model (Q4
+        // `reference`/`both` policy): nullable, never an FK to a chatom hot table,
+        // re-hydrated by a consumer handler — not chatom core. TODO(slice-6): a
+        // consumer handler reads source_type/source_id for live read-through.
+        $table->string('source_type')->nullable();
+        $table->string('source_id')->nullable();
+
+        $table->timestamps();
+
+        $table->unique(['panel', 'message_id', 'instance_id']);
+        $table->index(['source_type', 'source_id']);
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
     private function defineChannels(Blueprint $table, Panel $panel, IdStrategy $ids): void
     {
         $ids->key(table: $table);

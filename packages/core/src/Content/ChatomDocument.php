@@ -151,4 +151,45 @@ final readonly class ChatomDocument
             }
         }
     }
+
+    /**
+     * Every `extension` node carried by the document, in document order. Each entry
+     * is the node's raw `attrs` array enriched only by an always-present `ext`
+     * (slug) key — exactly what AttachExtensions needs to resolve a definition and
+     * what MessageResource needs to build the resolved extensions[] companion.
+     * Mirrors mentionUserIds(): a single walk over the (already-validated on write,
+     * loss­lessly preserved on read) node tree, descending into every node's
+     * children so a block-OR-inline extension node is found wherever it sits.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function extensionNodes(): array
+    {
+        $nodes = [];
+
+        $this->collectExtensionNodes(nodes: $this->content, into: $nodes);
+
+        return $nodes;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $nodes
+     * @param  array<int, array<string, mixed>>  $into
+     */
+    private function collectExtensionNodes(array $nodes, array &$into): void
+    {
+        foreach ($nodes as $node) {
+            if (($node['type'] ?? null) === 'extension') {
+                /** @var array<string, mixed> $attrs */
+                $attrs = is_array($node['attrs'] ?? null) ? $node['attrs'] : [];
+                $into[] = $attrs;
+            }
+
+            if (is_array($node['content'] ?? null)) {
+                /** @var array<int, array<string, mixed>> $children */
+                $children = $node['content'];
+                $this->collectExtensionNodes(nodes: $children, into: $into);
+            }
+        }
+    }
 }

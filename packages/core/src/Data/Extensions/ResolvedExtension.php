@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Data\Extensions;
+
+/**
+ * One resolved extension instance for the read surface (Part A4): the document
+ * node's identity plus its resolved `data` state. For a render-only node the
+ * `data` is the node's own attrs.data passthrough; for a stateful
+ * (storage:child_table) node it is the kind's child-row `data` MERGED on top of
+ * the node snapshot, keyed by the node's instanceId — the companion the frontend
+ * matches to a `content` node by instanceId.
+ *
+ * Hand-rolled `final readonly` DTO like AttachmentData/LinkCardData — core stays
+ * illuminate/* only, no spatie/laravel-data.
+ */
+final readonly class ResolvedExtension
+{
+    /**
+     * @param  array<string, mixed>  $data  the resolved instance state (node snapshot
+     *                                      with any child-row state merged over it)
+     */
+    public function __construct(
+        public string $type,
+        public int $version,
+        public string $instanceId,
+        public ?string $fallbackText,
+        public array $data,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'type' => $this->type,
+            'version' => $this->version,
+            'instanceId' => $this->instanceId,
+            'fallbackText' => $this->fallbackText,
+            'data' => $this->data,
+        ];
+    }
+}

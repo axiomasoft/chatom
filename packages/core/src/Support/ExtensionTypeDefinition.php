@@ -72,6 +72,11 @@ final readonly class ExtensionTypeDefinition
      * @param  string  $slug  `vendor.kind`, e.g. chatom.image
      * @param  class-string<ExtensionPayload>|null  $payload  payload contract, null for payload-less kinds
      * @param  class-string<ExtensionHandler>|null  $handler  handler contract, null for render-only kinds
+     * @param  class-string|null  $model  the typed child Eloquent model for a
+     *                                    storage:child_table kind (Slice 4) — the row
+     *                                    AttachExtensions writes keyed by instanceId
+     *                                    and the read surface merges state back from;
+     *                                    null (and forbidden) for inline/attachment kinds
      */
     public function __construct(
         public string $slug,
@@ -82,6 +87,7 @@ final readonly class ExtensionTypeDefinition
         public string $referencePolicy = self::POLICY_SNAPSHOT,
         public ?string $handler = null,
         public string $nodeKind = self::NODE_BLOCK,
+        public ?string $model = null,
     ) {
         $this->guard();
     }
@@ -93,6 +99,16 @@ final readonly class ExtensionTypeDefinition
     public function hasPayload(): bool
     {
         return $this->payload !== null;
+    }
+
+    /**
+     * Whether this kind persists its instance state in a per-kind typed child
+     * table (Slice 4), keyed by the node's instanceId. inline/attachment kinds
+     * ride entirely in the document node attrs and write no row.
+     */
+    public function usesChildTable(): bool
+    {
+        return $this->storage === self::STORAGE_CHILD_TABLE;
     }
 
     /**
@@ -117,6 +133,9 @@ final readonly class ExtensionTypeDefinition
         /** @var class-string<ExtensionHandler>|null $handler */
         $handler = self::nullableClassString(value: $config['handler'] ?? null);
 
+        /** @var class-string|null $model */
+        $model = self::nullableClassString(value: $config['model'] ?? null);
+
         return new self(
             slug: $slug,
             version: (int) ($config['version'] ?? 1),
@@ -126,6 +145,7 @@ final readonly class ExtensionTypeDefinition
             referencePolicy: (string) ($config['reference_policy'] ?? self::POLICY_SNAPSHOT),
             handler: $handler,
             nodeKind: (string) ($config['node_kind'] ?? self::NODE_BLOCK),
+            model: $model,
         );
     }
 
@@ -135,6 +155,7 @@ final readonly class ExtensionTypeDefinition
      *
      * @param  class-string<ExtensionPayload>|null  $payload
      * @param  class-string<ExtensionHandler>|null  $handler
+     * @param  class-string|null  $model
      */
     public function with(
         ?string $slug = null,
@@ -145,6 +166,7 @@ final readonly class ExtensionTypeDefinition
         ?string $referencePolicy = null,
         ?string $handler = null,
         ?string $nodeKind = null,
+        ?string $model = null,
     ): self {
         return new self(
             slug: $slug ?? $this->slug,
@@ -155,6 +177,7 @@ final readonly class ExtensionTypeDefinition
             referencePolicy: $referencePolicy ?? $this->referencePolicy,
             handler: $handler ?? $this->handler,
             nodeKind: $nodeKind ?? $this->nodeKind,
+            model: $model ?? $this->model,
         );
     }
 
@@ -177,6 +200,31 @@ final readonly class ExtensionTypeDefinition
         if ($this->interactive && $this->handler === null) {
             throw new InvalidExtensionDefinitionException(
                 "An interactive extension [{$this->slug}] requires a handler class-string.",
+            );
+        }
+
+        $this->guardChildModel();
+    }
+
+    /**
+     * Tie the child-model reference to the storage tier (Slice 4): a
+     * storage:child_table kind MUST name the typed child Eloquent model
+     * AttachExtensions writes its instance row through, while an inline/attachment
+     * kind (whose whole payload rides in the document node) must NOT — a model on
+     * a rowless kind is a misconfiguration that would silently never be used.
+     */
+    private function guardChildModel(): void
+    {
+        if ($this->storage === self::STORAGE_CHILD_TABLE && $this->model === null) {
+            throw new InvalidExtensionDefinitionException(
+                "A storage:child_table extension [{$this->slug}] requires a child model class-string.",
+            );
+        }
+
+        if ($this->storage !== self::STORAGE_CHILD_TABLE && $this->model !== null) {
+            throw new InvalidExtensionDefinitionException(
+                "A storage:{$this->storage} extension [{$this->slug}] must not declare a child model "
+                .'(its state rides inline in the document node).',
             );
         }
     }

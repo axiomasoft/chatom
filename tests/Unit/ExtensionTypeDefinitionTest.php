@@ -81,7 +81,11 @@ it('rejects an out-of-set nodeKind value', function (): void {
 })->throws(InvalidExtensionDefinitionException::class);
 
 it('accepts every legal storage value', function (string $storage): void {
-    expect((new ExtensionTypeDefinition(slug: 'acme.widget', storage: $storage))->storage)->toBe($storage);
+    // A child_table kind requires a child model (Slice 4); inline/attachment must not.
+    $model = $storage === ExtensionTypeDefinition::STORAGE_CHILD_TABLE ? LinkCardData::class : null;
+
+    expect((new ExtensionTypeDefinition(slug: 'acme.widget', storage: $storage, model: $model))->storage)
+        ->toBe($storage);
 })->with([
     ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
     ExtensionTypeDefinition::STORAGE_INLINE,
@@ -143,6 +147,7 @@ it('hydrates every field from a snake_case config array', function (): void {
         'reference_policy' => ExtensionTypeDefinition::POLICY_BOTH,
         'handler' => 'App\\Extensions\\PollHandler',
         'node_kind' => ExtensionTypeDefinition::NODE_INLINE,
+        'model' => 'App\\Extensions\\PollExtension',
     ]);
 
     expect($definition->slug)->toBe('acme.poll')
@@ -152,7 +157,8 @@ it('hydrates every field from a snake_case config array', function (): void {
         ->and($definition->storage)->toBe(ExtensionTypeDefinition::STORAGE_CHILD_TABLE)
         ->and($definition->referencePolicy)->toBe(ExtensionTypeDefinition::POLICY_BOTH)
         ->and($definition->handler)->toBe('App\\Extensions\\PollHandler')
-        ->and($definition->nodeKind)->toBe(ExtensionTypeDefinition::NODE_INLINE);
+        ->and($definition->nodeKind)->toBe(ExtensionTypeDefinition::NODE_INLINE)
+        ->and($definition->model)->toBe('App\\Extensions\\PollExtension');
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
@@ -199,11 +205,13 @@ it('returns an immutable copy with overridden fields', function (): void {
         payload: LinkCardData::class,
         storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
         nodeKind: ExtensionTypeDefinition::NODE_INLINE,
+        model: 'App\\Extensions\\PollExtension',
     );
 
     expect($copy->version)->toBe(5)
         ->and($copy->payload)->toBe(LinkCardData::class)
         ->and($copy->storage)->toBe(ExtensionTypeDefinition::STORAGE_CHILD_TABLE)
+        ->and($copy->model)->toBe('App\\Extensions\\PollExtension')
         ->and($copy->nodeKind)->toBe(ExtensionTypeDefinition::NODE_INLINE)
         // untouched fields carry over from the original
         ->and($copy->slug)->toBe('acme.widget')
@@ -215,10 +223,15 @@ it('returns an immutable copy with overridden fields', function (): void {
 it('does not mutate the source definition on with()', function (): void {
     $original = new ExtensionTypeDefinition(slug: 'acme.widget', version: 1);
 
-    $original->with(version: 99, storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE);
+    $original->with(
+        version: 99,
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+        model: 'App\\Extensions\\PollExtension',
+    );
 
     expect($original->version)->toBe(1)
-        ->and($original->storage)->toBe(ExtensionTypeDefinition::STORAGE_INLINE);
+        ->and($original->storage)->toBe(ExtensionTypeDefinition::STORAGE_INLINE)
+        ->and($original->model)->toBeNull();
 });
 
 it('re-guards on with() so an override into an illegal value still throws', function (): void {

@@ -19,10 +19,12 @@ use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Services\Extensions\MessageExtensionResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\CursorPaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -37,6 +39,7 @@ final class MessageController extends Controller
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
         private readonly PanelPolicyResolver $policies,
+        private readonly MessageExtensionResolver $extensions,
     ) {}
 
     /**
@@ -48,10 +51,24 @@ final class MessageController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
+        /** @var CursorPaginator<int, Message> $history */
         $history = $this->chatom->messages()->history(
             channel: $model,
             cursor: $this->cursor($request),
             limit: $this->paginationLimit($request),
+        );
+
+        // Batch-resolve the page's extensions[] once (one query per stateful kind,
+        // no N+1) and stash each resolved set onto its message resource so the
+        // collection never falls back to a per-message resolve.
+        $resolved = $this->extensions->resolveMany(
+            messages: $history->items(),
+            panel: $this->panel($request),
+        );
+
+        $history->through(
+            fn (Message $message): MessageResource => MessageResource::make($message)
+                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? []),
         );
 
         return MessageResource::collection($history);
@@ -88,6 +105,10 @@ final class MessageController extends Controller
         ));
 
         return MessageResource::make($message)
+            ->withResolvedExtensions($this->extensions->resolve(
+                message: $message,
+                panel: $this->panel($request),
+            ))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -109,7 +130,11 @@ final class MessageController extends Controller
             data: $request->toData(),
         );
 
-        return MessageResource::make($edited);
+        return MessageResource::make($edited)
+            ->withResolvedExtensions($this->extensions->resolve(
+                message: $edited,
+                panel: $this->panel($request),
+            ));
     }
 
     /**
