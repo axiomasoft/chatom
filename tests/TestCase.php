@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\ChatomServiceProvider;
+use Chatom\Poll\PollServiceProvider;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
 use RuntimeException;
@@ -12,6 +13,21 @@ use RuntimeException;
 abstract class TestCase extends Orchestra
 {
     /**
+     * The test app boots EXACTLY like a real consumer that installed both the core
+     * package and the chatom/poll companion: ChatomServiceProvider wires the domain,
+     * PollServiceProvider then PUSHES the chatom.poll definition into chatom.extensions
+     * (before the ExtensionRegistry singleton lazily hydrates from config) and
+     * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
+     * chatom_poll_extensions + chatom_poll_votes alongside core's default-panel schema.
+     *
+     * Adding the companion provider here keeps the harness conventions intact (one
+     * shared TestCase, no parallel base-class hierarchy) and is inert for the core
+     * suites: it only adds the chatom.poll slug to the registry (no core test asserts
+     * an exact registry size) and two extra tables (no core test asserts an exact
+     * table count). Provider order matters — PollServiceProvider must register so its
+     * register() runs before anything resolves ExtensionRegistry; Testbench registers
+     * both before the first boot, so this declared order is the only requirement.
+     *
      * @param  Application  $app
      * @return array<int, class-string>
      */
@@ -19,6 +35,7 @@ abstract class TestCase extends Orchestra
     {
         return [
             ChatomServiceProvider::class,
+            PollServiceProvider::class,
         ];
     }
 
