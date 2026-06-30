@@ -55,7 +55,33 @@ final class ForumTopic extends Model
 
     protected $keyType = 'string';
 
-    protected $guarded = [];
+    /**
+     * Explicit allow-list (security canon). Every attribute is built server-side by
+     * CreateTopicAction / the forum store repository — request data never reaches
+     * this model — but an explicit list keeps that guarantee enforced if a future
+     * caller ever passes an attribute bag through fill().
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'channel_id',
+        'slug',
+        'first_message_id',
+        'accepted_message_id',
+        'accepted_at',
+        'accepted_by_member_id',
+        'forum_mode',
+        'sort_mode',
+        'view_count',
+        'pinned_at',
+        'closed_at',
+        'category_id',
+        'hot_score',
+        'top_score',
+        'needs_rerank',
+        'score_updated_at',
+        'seo_meta',
+    ];
 
     public function getTable(): string
     {

@@ -75,6 +75,7 @@ final readonly class ChannelService
                 attributes: [
                     'type' => $data->type,
                     'name' => $data->name,
+                    'title' => $data->title,
                     'created_by' => $data->createdBy,
                     'settings' => $data->settings === [] ? null : $data->settings,
                     'extra_data' => $data->extraData === [] ? null : $data->extraData,

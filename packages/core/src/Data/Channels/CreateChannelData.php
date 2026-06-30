@@ -20,6 +20,7 @@ final readonly class CreateChannelData
         public string|int $createdBy,
         public ?string $panel = null,
         public ?string $name = null,
+        public ?string $title = null,
         public array $memberIds = [],
         public array $extraData = [],
         public array $settings = [],
