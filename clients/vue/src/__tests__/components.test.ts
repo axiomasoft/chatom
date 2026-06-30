@@ -54,6 +54,65 @@ describe("MessageList", () => {
   });
 });
 
+describe("MessageList (U4a styling)", () => {
+  it("aligns own messages right, groups same-author runs, and inserts a date divider", async () => {
+    // Three messages: two by me back-to-back (same day), one by someone else
+    // on the next day → expect a divider before the third, own-flag on mine,
+    // grouped-flag on the second consecutive own row.
+    const { fetch } = makeFetch([
+      {
+        json: page([
+          // newest-first (the store keeps this order; the list reverses it)
+          serverMessage({
+            id: "m3",
+            sender_id: "99",
+            body: "from them",
+            created_at: "2026-07-01T09:00:00.000Z",
+          }),
+          serverMessage({
+            id: "m2",
+            sender_id: "42",
+            body: "mine two",
+            created_at: "2026-06-30T10:01:00.000Z",
+          }),
+          serverMessage({
+            id: "m1",
+            sender_id: "42",
+            body: "mine one",
+            created_at: "2026-06-30T10:00:00.000Z",
+          }),
+        ]),
+      },
+    ]);
+    const { chat } = makeChat(fetch, { userId: "42" });
+
+    const wrapper = mount(withChat(chat, () => h(MessageList, { channelId: "c" })));
+    await flush();
+    await nextTick();
+
+    const rows = wrapper.findAll(".chatom-message");
+    expect(rows).toHaveLength(3);
+
+    // Display order is oldest-first: m1, m2 (mine), then m3 (theirs).
+    expect(rows[0]!.attributes("data-message-id")).toBe("m1");
+    expect(rows[0]!.classes()).toContain("chatom-message--own");
+    expect(rows[0]!.classes()).not.toContain("chatom-message--grouped");
+
+    // Second of my consecutive messages is grouped.
+    expect(rows[1]!.attributes("data-message-id")).toBe("m2");
+    expect(rows[1]!.classes()).toContain("chatom-message--own");
+    expect(rows[1]!.classes()).toContain("chatom-message--grouped");
+
+    // The other person's message is not own and (new day) not grouped.
+    expect(rows[2]!.attributes("data-message-id")).toBe("m3");
+    expect(rows[2]!.classes()).not.toContain("chatom-message--own");
+    expect(rows[2]!.classes()).not.toContain("chatom-message--grouped");
+
+    // A date divider separates the two days.
+    expect(wrapper.findAll(".chatom-date-divider")).toHaveLength(2);
+  });
+});
+
 describe("MessageInput", () => {
   it("sends optimistically — a pending message appears immediately", async () => {
     const { fetch } = makeFetch([

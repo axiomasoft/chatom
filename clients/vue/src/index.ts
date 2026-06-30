@@ -52,3 +52,12 @@ export {
 
 // -- plugin -------------------------------------------------------------------
 export { ChatomPlugin, type ChatomPluginOptions } from "./plugin.js";
+
+// -- theme (U4a) — optional runtime light/dark; CSS ships as "@chatom/vue/style.css"
+export {
+  useTheme,
+  type ChatomTheme,
+  type UseTheme,
+  type UseThemeOptions,
+  ChatomThemeProvider,
+} from "./theme/index.js";

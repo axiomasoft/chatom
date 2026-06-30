@@ -1,10 +1,15 @@
 <script setup lang="ts">
 /**
- * `MessageList` (U3, plan §3.3) — renders the channel's messages from
- * `useMessages`, keyed by id. The store keeps messages newest-first; we render
- * oldest-at-top (chat convention) by reversing for display only. A `loadMore`
- * trigger pulls the next older page; the list auto-scrolls to the bottom when
- * new messages arrive at the end.
+ * `MessageList` (U3, plan §3.3; styled in U4a, plan §4.4) — renders the channel's
+ * messages from `useMessages`, keyed by id. The store keeps messages
+ * newest-first; we render oldest-at-top (chat convention) by reversing for
+ * display only. A `loadMore` trigger pulls the next older page; the list
+ * auto-scrolls to the bottom when new messages arrive at the end.
+ *
+ * U4a enriches the rendered rows with chat affordances computed here (not in the
+ * store): per-day date dividers, author grouping (consecutive messages from the
+ * same sender), and an `own`/other split derived from the acting user id on the
+ * chat facade. None of this changes the public store/composable contract.
  *
  * Customization: `#message` slot overrides a row (receives `{ message, retry }`);
  * `#load-more` and `#empty` slots cover those affordances. `retry` is re-emitted
@@ -13,6 +18,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import type { StoredMessage } from "@chatom/client";
 import { useMessages } from "../composables/useMessages.js";
+import { useChatom } from "../composables/useChatom.js";
 import MessageItem from "./MessageItem.vue";
 
 const props = defineProps<{
@@ -25,11 +31,88 @@ const emit = defineEmits<{
   (event: "retry", localId: string): void;
 }>();
 
+const chat = useChatom();
 const { messages, loading, hasMore, loadMore } = useMessages(() => props.channelId);
 
-// Store order is newest-first; display oldest-first.
-const ordered = computed<readonly StoredMessage[]>(() =>
-  [...messages.value].reverse(),
+/** A display row: either a message (with derived flags) or a date divider. */
+interface MessageRow {
+  kind: "message";
+  message: StoredMessage;
+  own: boolean;
+  grouped: boolean;
+}
+interface DividerRow {
+  kind: "divider";
+  key: string;
+  label: string;
+}
+type Row = MessageRow | DividerRow;
+
+/** `YYYY-MM-DD` bucket for a message's day (local), or `""` when unknown. */
+function dayKey(iso: string | null): string {
+  if (!iso) {
+    return "";
+  }
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) {
+    return "";
+  }
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+/** A friendly day label (Today / Yesterday / locale date). */
+function dayLabel(iso: string): string {
+  const ms = Date.parse(iso);
+  const d = new Date(ms);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (dayKey(iso) === dayKey(today.toISOString())) {
+    return "Today";
+  }
+  if (dayKey(iso) === dayKey(yesterday.toISOString())) {
+    return "Yesterday";
+  }
+  return d.toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// Store order is newest-first; display oldest-first and weave in dividers +
+// grouping/ownership flags for display.
+const rows = computed<Row[]>(() => {
+  const ordered = [...messages.value].reverse();
+  const me = chat.effectiveUserId;
+  const out: Row[] = [];
+  let prevDay = "";
+  let prevSender: string | null = null;
+
+  for (const message of ordered) {
+    const day = dayKey(message.created_at);
+    if (day !== "" && day !== prevDay) {
+      out.push({
+        kind: "divider",
+        key: `divider-${day}`,
+        label: dayLabel(message.created_at as string),
+      });
+      prevSender = null;
+    }
+    prevDay = day;
+
+    const own = me !== undefined && message.sender_id === me;
+    const grouped = message.sender_id === prevSender;
+    prevSender = message.sender_id;
+
+    out.push({ kind: "message", message, own, grouped });
+  }
+  return out;
+});
+
+const isEmpty = computed(
+  () => messages.value.length === 0 && !loading.value,
 );
 
 const scroller = ref<HTMLElement | null>(null);
@@ -56,18 +139,29 @@ watch(
       </slot>
     </div>
 
-    <slot v-if="ordered.length === 0 && !loading" name="empty">
+    <slot v-if="isEmpty" name="empty">
       <div class="chatom-message-list__empty">No messages yet.</div>
     </slot>
 
-    <slot
-      v-for="message in ordered"
-      :key="message.id"
-      name="message"
-      :message="message"
-      :retry="(localId: string) => emit('retry', localId)"
-    >
-      <MessageItem :message="message" @retry="emit('retry', $event)" />
-    </slot>
+    <template v-for="row in rows" :key="row.kind === 'divider' ? row.key : row.message.id">
+      <div v-if="row.kind === 'divider'" class="chatom-date-divider">
+        {{ row.label }}
+      </div>
+      <slot
+        v-else
+        name="message"
+        :message="row.message"
+        :own="row.own"
+        :grouped="row.grouped"
+        :retry="(localId: string) => emit('retry', localId)"
+      >
+        <MessageItem
+          :message="row.message"
+          :own="row.own"
+          :grouped="row.grouped"
+          @retry="emit('retry', $event)"
+        />
+      </slot>
+    </template>
   </div>
 </template>
