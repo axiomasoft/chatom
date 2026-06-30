@@ -177,6 +177,7 @@ final class PanelTablesBuilder
         $ids->actor(table: $table, column: 'sender_id');
 
         $table->string('type');
+        $table->json('content')->nullable();
         $table->text('body')->nullable();
         $table->string('status');
         $table->boolean('silent')->default(false);

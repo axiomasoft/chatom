@@ -72,6 +72,7 @@ final class MessageController extends Controller
             channelId: (string) $model->getKey(),
             sender: $this->actor($request),
             body: (string) ($request->validated('body') ?? ''),
+            content: $request->contentDocument(),
             type: $this->messageType($request),
             panel: $this->panel($request),
             replyToId: $this->nullableString($request->validated('reply_to_id')),

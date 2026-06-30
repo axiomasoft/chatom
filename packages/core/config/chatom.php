@@ -23,6 +23,7 @@ use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Pipeline\Pipes\PersistMessage;
 use Chatom\Pipeline\Pipes\TriggerWebhooks;
 use Chatom\Pipeline\Pipes\ValidateAttachments;
+use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
@@ -211,14 +212,19 @@ return [
     |--------------------------------------------------------------------------
     | Send pipeline (ADR-004) — the ordered stages of MessageService::send
     |--------------------------------------------------------------------------
-    | Pipes before PersistMessage are synchronous and may reject the send. The
-    | PersistMessage boundary stores the message; PersistMentions then writes the
-    | parsed mention rows synchronously in the same transaction. The remaining
-    | pipes are side-effects on the stored message. A channel type and a panel may
-    | append extra pipes after these core steps without patching the package.
+    | Pipes before PersistMessage are synchronous and may reject the send.
+    | ValidateContent first establishes the canonical `content` document (wrapping
+    | a plain-string body for back-compat), validates it against the node schema
+    | and derives the plaintext `body`. NormalizeContent then enforces the length
+    | ceiling on that plaintext. The PersistMessage boundary stores the message;
+    | PersistMentions then writes the parsed mention rows synchronously in the same
+    | transaction. The remaining pipes are side-effects on the stored message. A
+    | channel type and a panel may append extra pipes after these core steps
+    | without patching the package.
     */
     'pipeline' => [
         'send_message' => [
+            ValidateContent::class,
             NormalizeContent::class,
             ParseMentions::class,
             AuthorizeSender::class,

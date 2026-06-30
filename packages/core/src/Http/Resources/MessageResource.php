@@ -52,6 +52,7 @@ final class MessageResource extends JsonResource
             'sender_id' => (string) $this->getAttribute('sender_id'),
             'type' => $this->type->value,
             'status' => $this->status->value,
+            'content' => $this->content,
             'body' => $this->body,
             'silent' => (bool) $this->silent,
             'reply_to_id' => $this->getAttribute('reply_to_id'),

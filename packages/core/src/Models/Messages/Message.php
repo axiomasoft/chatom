@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * threading / reply pointers.
  *
  * @property MessageType $type
+ * @property array<string, mixed>|null $content
  * @property string|null $body
  * @property MessageStatus $status
  * @property bool $silent
@@ -103,6 +104,7 @@ class Message extends Model
     {
         return [
             'type' => MessageType::class,
+            'content' => 'array',
             'status' => MessageStatus::class,
             'silent' => 'boolean',
             'reply_count' => 'integer',

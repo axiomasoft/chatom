@@ -71,6 +71,7 @@ final readonly class PersistMessage implements MessagePipe
                 'channel_id' => $data->channelId,
                 'sender_id' => $data->sender->getChatomId(),
                 'type' => $data->type,
+                'content' => $data->content?->toArray(),
                 'body' => $data->body,
                 'status' => MessageStatus::Sent,
                 'reply_to_id' => $data->replyToId,

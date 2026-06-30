@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
+use Chatom\Content\ChatomDocument;
 use Chatom\Enums\Messages\MessageType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -12,6 +13,11 @@ use Illuminate\Validation\Rules\Enum;
  * Validates a send-message payload before it reaches MessageController. The
  * channel and the sender are resolved from the route and the request attribute,
  * not the body — the body only carries message content.
+ *
+ * Content is sent one of two ways: a structured `content` document (the
+ * canonical JSON body, validated deeply by the ValidateContent pipe) or a plain
+ * `body` string (back-compat, wrapped into a single-paragraph document). At
+ * least one content channel — content, body or attachments — must be present.
  */
 final class SendMessageRequest extends FormRequest
 {
@@ -26,7 +32,8 @@ final class SendMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required_without:attachments', 'nullable', 'string'],
+            'content' => ['required_without_all:body,attachments', 'nullable', 'array'],
+            'body' => ['required_without_all:content,attachments', 'nullable', 'string'],
             'type' => ['sometimes', new Enum(MessageType::class)],
             'reply_to_id' => ['sometimes', 'nullable', 'string'],
             'parent_id' => ['sometimes', 'nullable', 'string'],
@@ -42,6 +49,24 @@ final class SendMessageRequest extends FormRequest
             'attachments.*.meta' => ['sometimes', 'array'],
             'extra_data' => ['sometimes', 'array'],
         ];
+    }
+
+    /**
+     * The canonical document hydrated from the structured `content` payload, or
+     * null when the caller sent only a plain `body` (the pipeline wraps that into
+     * a single-paragraph document). Deep validation is the ValidateContent pipe's
+     * job — here the envelope is only structurally coerced.
+     */
+    public function contentDocument(): ?ChatomDocument
+    {
+        $content = $this->validated('content');
+
+        if (! is_array($content) || $content === []) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $content */
+        return ChatomDocument::fromArray($content);
     }
 
     /**
