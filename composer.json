@@ -11,7 +11,8 @@
     ],
     "require": {
         "php": "^8.2",
-        "axioma-studio/chatom": "^0.1"
+        "axioma-studio/chatom": "^0.1",
+        "chatom/poll": "*"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -34,7 +35,8 @@
             "url": "packages/*",
             "options": {
                 "versions": {
-                    "axioma-studio/chatom": "0.1.0"
+                    "axioma-studio/chatom": "0.1.0",
+                    "chatom/poll": "0.1.0"
                 }
             }
         }

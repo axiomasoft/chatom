@@ -1,0 +1,43 @@
+{
+    "name": "chatom/poll",
+    "description": "Interactive poll extension for chatom — a server-authoritative vote round-trip with live tallies. The worked dogfood example of the chatom extension framework.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "poll",
+        "extension"
+    ],
+    "homepage": "https://github.com/axioma-studio/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axioma-studio/chatom/issues",
+        "source": "https://github.com/axioma-studio/chatom"
+    },
+    "require": {
+        "php": "^8.2",
+        "axioma-studio/chatom": "*",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Poll\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Poll\\PollServiceProvider"
+            ]
+        }
+    }
+}

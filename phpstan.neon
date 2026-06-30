@@ -4,6 +4,7 @@ includes:
 parameters:
     paths:
         - packages/core/src
+        - packages/poll/src
 
     level: 6
 
