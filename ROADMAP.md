@@ -27,6 +27,14 @@ that remains.
   Component** (Shadow DOM), iframe deferred. The two core gaps the plan flagged
   (live broadcast for mutations; attachments/search/mentions/pins endpoints) are
   now **closed in core** — the UI SDK is unblocked.
+  **Status — tracer bullet shipped** (under `clients/`): `@chatom/client`
+  (framework-agnostic TS — typed REST over all routes, realtime transport,
+  normalized store, optimistic send, reconnect; 62 tests) + `@chatom/vue`
+  (composables + base components; 11 tests). **Remaining (U4+):** widget Shell
+  (Popup / Page / Drawer), design tokens & theming (dark/light, cascade layers),
+  typed component-override registry, full message anatomy (threads, actions,
+  avatars), virtualization, i18n/RTL, Inertia SSR, the `@chatom/widget` Web
+  Component, Playwright e2e; then the React adapter.
 - **chatom-botkit** — bridge adapter that registers botkit bot-agents as
   `Chatable` participants. The core already exposes the backend-agnostic seam
   (`ChatAgent` / `AgentHandler` / agent registry); the bridge depends on both
@@ -54,6 +62,12 @@ that remains.
 - Build the attachment storage path from the resolved panel rather than the raw
   panel string.
 - Add tests for per-panel `storage` / `search` driver overrides.
+- **(UI-driven)** Add `client_message_id` to the `message.created` broadcast
+  payload (and consider `toOthers`) so the SDK's optimistic send reconciles with
+  zero flicker even when the broadcast wins the race against the REST response.
+- **(UI-driven)** Add a `selectMembers(channelId)` granular selector to
+  `@chatom/client`'s store so the Vue `useChannel` / `useReadReceipts` members
+  reactivity is as granular as messages/typing (today they project whole-state).
 
 ## SaaS boundary — ChatomIo (out of core scope)
 
