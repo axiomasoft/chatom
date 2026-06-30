@@ -1,0 +1,64 @@
+# Roadmap
+
+What the chatom **core** ships today — the chat domain, swappable drivers,
+panels, REST API, realtime broadcast and webhooks — is described in the
+[CHANGELOG](CHANGELOG.md). This file tracks what is **not done yet**: the work
+that remains.
+
+> Working notes and the full build plan live in [`planning/`](planning/)
+> (`chatom-build-plan.md`, `ui-sdk-plan.md`, `build-retrospective.md`, `draft/`).
+
+## Documentation — in progress
+
+- Full **bilingual (EN / RU) VitePress documentation** under `docs/`: getting
+  started → installation → configuration → guides (every feature) → REST & events
+  API reference → advanced examples. Aiming for complete coverage of the whole
+  surface.
+
+## Companion packages — not in core
+
+- **UI / View SDK** — embeddable chat widget (launcher → popover → channel) and
+  full-page chat, modelled on GetStream's React SDK. A framework-agnostic TS
+  client (`@chatom/client`) + React / Vue adapters (Flutter later). Full design
+  in [`planning/ui-sdk-plan.md`](planning/ui-sdk-plan.md).
+  Open questions: React-first vs **Vue-first** (FlexCRM is Inertia + Vue3);
+  monorepo directory name (`clients/`); widget delivery (npm vs Web Component).
+- **chatom-botkit** — bridge adapter that registers botkit bot-agents as
+  `Chatable` participants. The core already exposes the backend-agnostic seam
+  (`ChatAgent` / `AgentHandler` / agent registry); the bridge depends on both
+  chatom and botkit (core never depends on botkit).
+- **chatom/filament** — admin / dashboard panel (separate package).
+
+## Core enhancements — later
+
+- **Threads v2** — the columns exist (`parent_id` / `thread_root_id` /
+  `reply_count`); threaded behaviour, aggregation and UX are v2.
+- **Polls** — likely a separate `chatom/polls` package.
+- **Message-edit history** — `edited_at` + event today; a dedicated history table
+  is optional (SaaS).
+- **Opt-in scale levers** — PostgreSQL declarative partitioning of `messages`;
+  broadcast / announcement channels without per-member rows.
+- **Push** — a real FCM / APNs driver (Null today).
+
+## Review follow-ups — small, optional
+
+- Surface the `MessageRejectedException` reason as the machine-readable `error`
+  code (today: `error: message_rejected`, reason in `message`). Affects every
+  rejection response — do it as a deliberate, versioned contract change.
+- Re-scope search hydration by channel id for future external scalar-id drivers
+  (Manticore / Meilisearch).
+- Build the attachment storage path from the resolved panel rather than the raw
+  panel string.
+- Add tests for per-panel `storage` / `search` driver overrides.
+
+## SaaS boundary — ChatomIo (out of core scope)
+
+The core stays self-hostable on PostgreSQL. The hosted SaaS swaps implementations
+without patching core: ScyllaDB message repository, Manticore search, RoadRunner
+WebSocket transport, hosted push gateway, webhook-replay UI, AI moderation /
+summaries, multi-tenant control plane, billing / MAU.
+
+## Release
+
+- Example app (Reverb + Vue).
+- Packagist publish, version tags, contribution / governance docs.
