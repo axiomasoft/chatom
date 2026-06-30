@@ -768,6 +768,30 @@ Dart-порт контракта `@chatom/client`; стартует, когда 
 
 ## 9. Открытые вопросы владельцу
 
+> [!important] Решено владельцем (2026-06-30)
+> - **OQ-UI-1 → Vue-first.** Первый реальный консьюмер — FlexCRM (Inertia + Vue3),
+>   поэтому первый собранный SDK — Vue; архитектура GetStream-React (A1) остаётся
+>   эталоном-чертёжом, но не первым релизом. React — после Vue.
+> - **OQ-UI-2 → `clients/` + npm-scope `@chatom/*`** (fallback `@axioma-studio/*`).
+> - **OQ-UI-3 / OQ-UI-4 → npm-компонент первым** (FlexCRM подключает нативно),
+>   затем **Web Component (Shadow DOM)** для встраивания в чужие приложения;
+>   **iframe отложить** (делать только если появится сценарий чужих доменов).
+>
+> [!tip] Два core-пробела из OQ уже ЗАКРЫТЫ бэкендом (юниты F1–F4, июнь 2026)
+> - **OQ-UI-8 (live-рассинхрон) — РЕШЕНО.** Ядро теперь броадкастит ВСЕ мутации
+>   (`message.updated/deleted`, `reaction.added/removed`, `member.added/removed`,
+>   `message.read`) через `Broadcasting/BroadcastDomainEvents`, после коммита,
+>   panel-aware. UI получает живые апдейты, поллинг не нужен.
+> - **OQ-UI-10 (нет endpoints) — РЕШЕНО.** В ядре теперь есть REST для
+>   **attachments-upload** (`POST channels/{id}/attachments`), **search**
+>   (`GET channels/{id}/search`), **mentions-inbox** (`GET /mentions`) и
+>   **pins** (`POST/DELETE messages/{id}/pin`, `GET channels/{id}/pins`).
+>   Mentions теперь персистятся (пайп `PersistMentions`). v0.5-фичи больше не
+>   гейтятся ядром.
+>
+> Остаются открытыми (нужна проверка стека FlexCRM, не блокируют старт):
+> OQ-UI-5 (дизайн-токены), OQ-UI-6 (стор), OQ-UI-7 (SSR/Inertia), OQ-UI-9 (дашборд).
+
 | # | Вопрос | Почему важно | Дефолт (если не ответят) |
 |:---|:---|:---|:---|
 | **OQ-UI-1** | **React-first или Vue-first?** Роадмап выше делает tracer-bullet на React (v0.1-0.3), Vue в v0.4. Но первый реальный консьюмер — FlexCRM (Vue). | Меняет порядок фаз; возможно Vue-first рациональнее (раньше пользу экосистеме). | React-first для отработки паттернов на «эталоне» A1, затем Vue. **Требует решения.** |

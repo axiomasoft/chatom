@@ -19,10 +19,14 @@ that remains.
 
 - **UI / View SDK** — embeddable chat widget (launcher → popover → channel) and
   full-page chat, modelled on GetStream's React SDK. A framework-agnostic TS
-  client (`@chatom/client`) + React / Vue adapters (Flutter later). Full design
+  client (`@chatom/client`) + framework adapters (Flutter later). Full design
   in [`planning/ui-sdk-plan.md`](planning/ui-sdk-plan.md).
-  Open questions: React-first vs **Vue-first** (FlexCRM is Inertia + Vue3);
-  monorepo directory name (`clients/`); widget delivery (npm vs Web Component).
+  **Decided:** **Vue-first** (FlexCRM is Inertia + Vue3; React stays the
+  reference blueprint and ships after Vue); monorepo group `clients/` with npm
+  scope `@chatom/*`; widget delivery = **npm component first**, then a **Web
+  Component** (Shadow DOM), iframe deferred. The two core gaps the plan flagged
+  (live broadcast for mutations; attachments/search/mentions/pins endpoints) are
+  now **closed in core** — the UI SDK is unblocked.
 - **chatom-botkit** — bridge adapter that registers botkit bot-agents as
   `Chatable` participants. The core already exposes the backend-agnostic seam
   (`ChatAgent` / `AgentHandler` / agent registry); the bridge depends on both
