@@ -8,6 +8,7 @@ use Chatom\Contracts\UserResolver;
 use Chatom\Data\Extensions\ResolvedExtension;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomKey;
 use Chatom\Models\Concerns\HasChatomPanel;
@@ -586,6 +587,55 @@ it('writes the child row to the prefixed panel table and resolves it panel-scope
         Schema::dropIfExists($crmTable);
         (new PanelTablesBuilder)->dropAll($panel);
     }
+});
+
+// ===========================================================================
+// 6b. read-resolver fallback (FIX 3) — a standalone MessageResource resolves
+//     extensions[] panel-scoped from the message's OWN panel, NOT message_id alone
+// ===========================================================================
+
+it('resolves extensions[] panel-scoped from the message when no batch is stashed (FIX 3)', function (): void {
+    $sender = statefulSender();
+    $channel = statefulChannel($sender);
+
+    // A default-panel message carrying a stateful counter node — its child row is
+    // written to the shared default table with panel = 'default'.
+    $message = statefulService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: counterDocument(instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 3], version: 1),
+    ));
+
+    // The message's own child row holds count = 3 under panel 'default'.
+    CounterExtension::query()
+        ->where('instance_id', 'cnt-1')
+        ->update(['data' => ['label' => 'Votes', 'count' => 3]]);
+
+    // A HOSTILE cross-panel row: SAME message_id and instance_id, but a DIFFERENT
+    // panel and a different count. Under a null-panel resolve it would be matched
+    // by message_id alone and clobber the read surface; FIX 3 scopes the fallback
+    // to the message's own panel, so this row must NOT be merged.
+    CounterExtension::query()->create([
+        'panel' => 'other',
+        'message_id' => (string) $message->getKey(),
+        'instance_id' => 'cnt-1',
+        'version' => 1,
+        'data' => ['label' => 'Votes', 'count' => 999],
+    ]);
+
+    // Build the resource WITHOUT withResolvedExtensions() — the standalone/nested
+    // path that falls back to a per-message resolve through the container resolver.
+    // response()->getData(true) fully serializes the nested ExtensionResource
+    // collection to arrays (under the default `data` wrapper), mirroring the API.
+    $payload = MessageResource::make($message->fresh())
+        ->response(Request::create('/'))
+        ->getData(assoc: true)['data'];
+
+    expect($payload['extensions'])->toHaveCount(1)
+        ->and($payload['extensions'][0]['instanceId'])->toBe('cnt-1')
+        // the message's OWN panel row (count 3) — NOT the cross-panel row (count 999)
+        ->and($payload['extensions'][0]['data'])->toBe(['label' => 'Votes', 'count' => 3]);
 });
 
 // ===========================================================================
