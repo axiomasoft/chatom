@@ -1,0 +1,318 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Support\ExtensionTypeDefinition;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Coverage of the chatom:make-extension generator command (Slice 7a). Mirrors
+ * MakePanelCommandTest discipline: each test drives the artisan command in the
+ * Testbench app, asserts the per-flag set of files scaffolded into
+ * app/Chatom/Extensions/<Studly>, reads their CONTENT (never relies on a file
+ * being absent between runs), and the whole app/Chatom tree plus the temp
+ * migration dir are removed in afterEach. Migrations are redirected to a
+ * throwaway temp path (config('chatom.migrations.path')) so the command never
+ * writes into the real package/database/migrations.
+ */
+beforeEach(function (): void {
+    $this->genDir = sys_get_temp_dir().'/chatom_ext_gen_'.uniqid('', true);
+
+    config()->set('chatom.migrations.path', $this->genDir);
+});
+
+afterEach(function (): void {
+    $dir = app_path('Chatom');
+
+    if (File::isDirectory($dir)) {
+        File::deleteDirectory($dir);
+    }
+
+    $files = new Filesystem;
+
+    if ($files->isDirectory($this->genDir)) {
+        $files->deleteDirectory($this->genDir);
+    }
+});
+
+/**
+ * The single generated migration file for a stateful kind, read from the temp
+ * generation dir. Returns null when none was written (render-only).
+ */
+function generatedExtensionMigration(string $dir): ?string
+{
+    $files = (new Filesystem)->glob($dir.'/*.php');
+
+    return $files === [] || $files === false ? null : $files[0];
+}
+
+// 1. Per-flag file generation ------------------------------------------------
+
+it('default (stateful non-interactive): payload + child model + migration, no handler', function (): void {
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    expect($exit)->toBe(0)
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollData.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollExtension.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/Poll.vue')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollHandler.php')))->toBeFalse();
+
+    // A timestamped child-table migration was written into the temp dir.
+    $migration = generatedExtensionMigration($this->genDir);
+
+    expect($migration)->not->toBeNull()
+        ->and(basename((string) $migration))->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_create_chatom_acme_poll_extensions_table\.php$/');
+});
+
+it('--interactive (stateful + interactive): also emits the handler', function (): void {
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true]);
+
+    expect($exit)->toBe(0)
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollData.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollExtension.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/PollHandler.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Poll/Poll.vue')))->toBeTrue()
+        ->and(generatedExtensionMigration($this->genDir))->not->toBeNull();
+});
+
+it('--render-only (inline): ONLY payload + Vue renderer, no model/migration/handler', function (): void {
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.banner', '--render-only' => true]);
+
+    expect($exit)->toBe(0)
+        ->and(File::exists(app_path('Chatom/Extensions/Banner/BannerData.php')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Banner/Banner.vue')))->toBeTrue()
+        ->and(File::exists(app_path('Chatom/Extensions/Banner/BannerExtension.php')))->toBeFalse()
+        ->and(File::exists(app_path('Chatom/Extensions/Banner/BannerHandler.php')))->toBeFalse()
+        ->and(generatedExtensionMigration($this->genDir))->toBeNull();
+});
+
+it('always emits the Vue renderer carrying the required fallbackText', function (): void {
+    // The renderer-or-fallback contract: every shape ships a Vue renderer that
+    // declares a non-blank fallbackText so an unregistered engine never blanks.
+    foreach ([[], ['--interactive' => true], ['--render-only' => true]] as $flags) {
+        Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', ...$flags, '--force' => true]);
+
+        $renderer = File::get(app_path('Chatom/Extensions/Poll/Poll.vue'));
+
+        expect($renderer)->toContain('"acme.poll"')
+            ->toContain('Poll (acme.poll)'); // the fallbackText token
+
+        File::deleteDirectory(app_path('Chatom'));
+    }
+});
+
+// 2. Generated code validity -------------------------------------------------
+
+it('renders a valid payload DTO implementing ExtensionPayload with fromArray/toArray/rules', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    $path = app_path('Chatom/Extensions/Poll/PollData.php');
+    $payload = File::get($path);
+
+    expect($payload)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
+        ->toContain('use Chatom\\Contracts\\Extensions\\ExtensionPayload;')
+        ->toContain('final readonly class PollData implements ExtensionPayload')
+        ->toContain('public static function fromArray(array $data): self')
+        ->toContain('public function toArray(): array')
+        ->toContain('public function rules(): array');
+
+    // php -l proves the generated file parses without a fatal error.
+    exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
+
+    expect($code)->toBe(0, implode("\n", $output));
+});
+
+it('renders a valid handler implementing ExtensionHandler for --interactive', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true]);
+
+    $path = app_path('Chatom/Extensions/Poll/PollHandler.php');
+    $handler = File::get($path);
+
+    expect($handler)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
+        ->toContain('use Chatom\\Contracts\\Extensions\\ExtensionHandler;')
+        ->toContain('final readonly class PollHandler implements ExtensionHandler')
+        ->toContain('public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array');
+
+    exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
+
+    expect($code)->toBe(0, implode("\n", $output));
+});
+
+it('renders a valid child model and migration that parse under php -l', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    $model = app_path('Chatom/Extensions/Poll/PollExtension.php');
+    $migration = generatedExtensionMigration($this->genDir);
+
+    expect(File::get($model))->toContain('final class PollExtension extends Model')
+        ->toContain("public const TABLE = 'chatom_acme_poll_extensions';");
+
+    foreach ([$model, (string) $migration] as $path) {
+        exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
+        expect($code)->toBe(0, "php -l failed for {$path}:\n".implode("\n", $output));
+        $output = [];
+    }
+});
+
+// 3. Migration applies -------------------------------------------------------
+
+it('emits a child-table migration delegating to PanelTablesBuilder with the expected table name', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    $migration = File::get((string) generatedExtensionMigration($this->genDir));
+
+    expect($migration)->toContain('PanelTablesBuilder')
+        ->toContain('createExtensionTable(')
+        ->toContain('dropExtensionTable(')
+        ->toContain('PollExtension::TABLE')
+        ->toContain('use App\\Chatom\\Extensions\\Poll\\PollExtension;');
+});
+
+it('applies the generated child-table schema on SQLite via up()/down()', function (): void {
+    // The generated migration delegates the column shape to
+    // PanelTablesBuilder::createExtensionTable(panel: default, tableName: TABLE).
+    // The app-namespace model class the file references is not autoloadable in
+    // Testbench, so we exercise the SAME builder call the migration makes against
+    // the resolved table name, on a default-panel schema (the FK target messages
+    // table must exist first), then tear it down — proving the schema applies and
+    // reverses cleanly. Mirrors PanelMigrationGeneratorTest's up()/down() proof.
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    $tableName = 'chatom_acme_poll_extensions';
+
+    $panel = (new Panel)->id('default')->channelType('messaging');
+
+    $registry = new PanelRegistry;
+    $registry->register($panel);
+    app()->instance(PanelRegistry::class, $registry);
+
+    (new PanelTablesBuilder)->createAll($panel);
+
+    try {
+        (new PanelTablesBuilder)->createExtensionTable(panel: $panel, tableName: $tableName);
+
+        expect(Schema::hasTable($tableName))->toBeTrue()
+            ->and(Schema::hasColumns($tableName, ['instance_id', 'message_id', 'version', 'data', 'source_type', 'source_id']))->toBeTrue();
+
+        (new PanelTablesBuilder)->dropExtensionTable($tableName);
+
+        expect(Schema::hasTable($tableName))->toBeFalse();
+    } finally {
+        Schema::dropIfExists($tableName);
+        (new PanelTablesBuilder)->dropAll($panel);
+    }
+});
+
+// 4. Printed registration snippet matches flags ------------------------------
+
+it('prints the stateful non-interactive registration snippet (model, child_table, snapshot)', function (): void {
+    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll'])
+        ->expectsOutputToContain("'acme.poll' => [")
+        ->expectsOutputToContain("'version' => 1,")
+        ->expectsOutputToContain('PollData::class,')
+        ->expectsOutputToContain("'interactive' => false,")
+        ->expectsOutputToContain("'storage' => '".ExtensionTypeDefinition::STORAGE_CHILD_TABLE."',")
+        ->expectsOutputToContain("'reference_policy' => '".ExtensionTypeDefinition::POLICY_SNAPSHOT."',")
+        ->expectsOutputToContain('PollExtension::class,')
+        ->expectsOutputToContain("'node_kind' => '".ExtensionTypeDefinition::NODE_BLOCK."',")
+        ->assertExitCode(0);
+});
+
+it('prints the handler line ONLY for --interactive and flips interactive to true', function (): void {
+    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true])
+        ->expectsOutputToContain("'interactive' => true,")
+        ->expectsOutputToContain('PollHandler::class,')
+        ->expectsOutputToContain('PollExtension::class,')
+        ->assertExitCode(0);
+});
+
+it('omits the handler line for the default (non-interactive) snippet', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+    $output = Artisan::output();
+
+    expect($output)->not->toContain('PollHandler::class')
+        ->and($output)->toContain('PollExtension::class');
+});
+
+it('prints storage:inline and no model line for --render-only', function (): void {
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.banner', '--render-only' => true]);
+    $output = Artisan::output();
+
+    expect($output)->toContain("'storage' => '".ExtensionTypeDefinition::STORAGE_INLINE."',")
+        ->and($output)->not->toContain('BannerExtension::class')
+        ->and($output)->not->toContain('BannerHandler::class')
+        ->and($output)->toContain("'interactive' => false,");
+});
+
+it('switches reference_policy to both when --source is given', function (): void {
+    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll', '--source' => 'App\\Models\\Survey'])
+        ->expectsOutputToContain("'reference_policy' => '".ExtensionTypeDefinition::POLICY_BOTH."',")
+        ->assertExitCode(0);
+});
+
+// 5. Rejections + force ------------------------------------------------------
+
+it('rejects --interactive together with --render-only', function (): void {
+    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true, '--render-only' => true])
+        ->expectsOutputToContain('mutually exclusive')
+        ->assertExitCode(1);
+
+    // Nothing was scaffolded.
+    expect(File::isDirectory(app_path('Chatom/Extensions/Poll')))->toBeFalse();
+});
+
+it('rejects an invalid slug that is not vendor.kind lowercase-kebab', function (string $slug): void {
+    $exit = Artisan::call('chatom:make-extension', ['slug' => $slug]);
+
+    expect($exit)->toBe(1)
+        ->and(File::isDirectory(app_path('Chatom/Extensions')))->toBeFalse()
+        ->and(generatedExtensionMigration($this->genDir))->toBeNull();
+})->with([
+    'no dot' => ['acmepoll'],
+    'uppercase' => ['Acme.Poll'],
+    'trailing dot' => ['acme.'],
+    'double dot' => ['acme..poll'],
+    'underscore' => ['acme.poll_vote'],
+]);
+
+it('refuses to overwrite an existing extension without --force', function (): void {
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']))->toBe(0);
+
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    expect($exit)->toBe(1);
+});
+
+it('overwrites an existing extension when --force is passed', function (): void {
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']))->toBe(0);
+
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--force' => true]);
+
+    // A forced re-run leaves the payload intact, not half-written.
+    expect($exit)->toBe(0)
+        ->and(File::get(app_path('Chatom/Extensions/Poll/PollData.php')))
+        ->toContain('final readonly class PollData implements ExtensionPayload');
+});
+
+// 6. No path traversal -------------------------------------------------------
+
+it('rejects a path-traversal slug and writes no file outside the target dir', function (string $slug): void {
+    $exit = Artisan::call('chatom:make-extension', ['slug' => $slug]);
+
+    expect($exit)->toBe(1)
+        // The slug never produced an Extensions tree at all.
+        ->and(File::isDirectory(app_path('Chatom/Extensions')))->toBeFalse()
+        ->and(generatedExtensionMigration($this->genDir))->toBeNull();
+})->with([
+    'parent-dir' => ['../etc.passwd'],
+    'slash in kind' => ['acme.kind/evil'],
+    'backslash' => ['acme.kind\\evil'],
+    'traversal in kind' => ['acme.../../../x'],
+    'absolute-ish' => ['acme./etc/passwd'],
+]);
