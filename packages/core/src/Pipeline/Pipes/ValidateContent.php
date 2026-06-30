@@ -10,6 +10,7 @@ use Chatom\Content\PlainTextRenderer;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Support\ExtensionRegistry;
 use Closure;
 
 /**
@@ -29,8 +30,12 @@ use Closure;
  * send. The plaintext projection (PlainTextRenderer) becomes $data->body, which
  * downstream search/notifications/mention-fallback read.
  *
- * Stateless collaborators (no panel/config state) are constructed directly — the
- * canon for dependency-free helpers — so this pipe needs no container wiring.
+ * The ExtensionRegistry (a container singleton) is injected and handed to the
+ * DocumentValidator so the extension-node allowlist (a doc may only carry
+ * registered extension slugs) and each payload's rules() are enforced here.
+ * The registry is resolved from the container so this pipe always sees the
+ * app-wide, preset-plus-config registry; the validator still works when none is
+ * supplied (a minimal/unit context), degrading to the shape-only check.
  */
 final class ValidateContent implements MessagePipe
 {
@@ -41,8 +46,9 @@ final class ValidateContent implements MessagePipe
     public function __construct(
         ?DocumentValidator $validator = null,
         ?PlainTextRenderer $renderer = null,
+        ?ExtensionRegistry $extensions = null,
     ) {
-        $this->validator = $validator ?? new DocumentValidator;
+        $this->validator = $validator ?? new DocumentValidator(extensions: $extensions);
         $this->renderer = $renderer ?? new PlainTextRenderer;
     }
 

@@ -299,10 +299,10 @@ it('rejects an empty content document with no attachments as empty_message', fun
 });
 
 // ---------------------------------------------------------------------------
-// shape-only extension seam — an arbitrary slug currently persists (slice-3 TODO)
+// extension registry allowlist — the slice-3 seam is now closed
 // ---------------------------------------------------------------------------
 
-it('persists a content doc carrying an arbitrary-slug extension node (shape-only seam)', function (): void {
+it('rejects an extension node whose slug is not registered (registry allowlist)', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 
@@ -321,6 +321,43 @@ it('persists a content doc carrying an arbitrary-slug extension node (shape-only
         ],
     ]);
 
+    expect(fn () => contentService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: $document,
+    )))
+        ->toThrow(
+            MessageRejectedException::class,
+            'Extension [totally.unregistered-slug] is not registered.',
+        );
+
+    expect(Message::query()->count())->toBe(0);
+});
+
+it('persists a content doc carrying a registered built-in extension node', function (): void {
+    $sender = contentSender();
+    $channel = contentChannel($sender);
+
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            [
+                'type' => 'extension',
+                'attrs' => [
+                    'ext' => 'chatom.link-card',
+                    'instanceId' => 'inst-1',
+                    'version' => 1,
+                    'fallbackText' => '[card] chatom.dev',
+                    'data' => [
+                        'url' => 'https://chatom.dev',
+                        'title' => 'Chatom',
+                    ],
+                ],
+            ],
+        ],
+    ]);
+
     $message = contentService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
@@ -332,8 +369,8 @@ it('persists a content doc carrying an arbitrary-slug extension node (shape-only
 
     expect(Message::query()->count())->toBe(1)
         // the extension fallbackText becomes the derived body
-        ->and($fresh->body)->toBe('[custom]')
-        ->and($fresh->content['content'][0]['attrs']['ext'])->toBe('totally.unregistered-slug');
+        ->and($fresh->body)->toBe('[card] chatom.dev')
+        ->and($fresh->content['content'][0]['attrs']['ext'])->toBe('chatom.link-card');
 });
 
 // ---------------------------------------------------------------------------

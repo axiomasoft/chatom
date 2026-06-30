@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Exceptions\Extensions;
+
+use Chatom\Exceptions\ChatomException;
+
+/**
+ * Raised when an ExtensionTypeDefinition is built with a malformed slug or an
+ * out-of-set enum-ish field (storage, referencePolicy, nodeKind). Caught at the
+ * config boundary so a typo in the `extensions` block fails fast at boot rather
+ * than silently producing a definition the validator can never honour.
+ */
+final class InvalidExtensionDefinitionException extends ChatomException {}

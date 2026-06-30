@@ -58,6 +58,19 @@ final class Config
     }
 
     /**
+     * The raw extension-type definitions map (ADR, Part A1), hydrated elsewhere
+     * into an ExtensionRegistry on top of the in-core ExtensionPresets. A slug
+     * matching a preset overrides it wholesale; a new slug adds a custom kind.
+     * Returns an empty map when unset.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function extensions(): array
+    {
+        return config('chatom.extensions', []);
+    }
+
+    /**
      * The configured driver name for a swappable type (broadcast|storage|push|
      * search|presence), resolved by ChatManager.
      */
@@ -157,6 +170,18 @@ final class Config
     public static function messagesMaxContentBytes(): int
     {
         return (int) config('chatom.messages.max_content_bytes', 65536);
+    }
+
+    /**
+     * Hard ceiling on the NESTING depth a `content` document may reach. The
+     * DocumentValidator rejects (content_invalid:max_depth_exceeded) once the walk
+     * descends past this many levels — mirroring the frontend cap (64) so a
+     * deeply-nested-but-small doc can't pass the server yet break the client. 0
+     * disables the bound.
+     */
+    public static function messagesMaxDepth(): int
+    {
+        return (int) config('chatom.messages.max_depth', 64);
     }
 
     /**

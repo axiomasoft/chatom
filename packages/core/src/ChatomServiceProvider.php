@@ -42,6 +42,7 @@ use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Reactions\EloquentReactionRepository;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Support\ExtensionRegistry;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\JsonResponse;
@@ -83,6 +84,17 @@ final class ChatomServiceProvider extends ServiceProvider
             ChannelTypeRegistry::class,
             static fn (): ChannelTypeRegistry => ChannelTypeRegistry::fromConfig(
                 config('chatom.channel_types', []),
+            ),
+        );
+
+        // Extension-type definitions (ADR, Part A1) are hydrated once from the
+        // in-core presets with the config block layered on top; the resolved
+        // registry is read-only and shared per app and doubles as the document
+        // node allowlist consulted by the DocumentValidator.
+        $this->app->singleton(
+            ExtensionRegistry::class,
+            static fn (): ExtensionRegistry => ExtensionRegistry::fromConfig(
+                config('chatom.extensions', []),
             ),
         );
 

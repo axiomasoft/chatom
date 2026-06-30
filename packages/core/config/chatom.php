@@ -183,11 +183,17 @@ return [
     |   size in bytes. ValidateContent rejects (content_invalid:content_too_large)
     |   before traversal, and SendMessageRequest applies a matching `max` rule at
     |   the HTTP edge so oversized bodies are turned away early; 0 disables.
+    | max_depth: hard ceiling on the NESTING depth of the `content` tree. The
+    |   DocumentValidator rejects (content_invalid:max_depth_exceeded) once the
+    |   walk descends past this many levels — mirrors the frontend cap so a
+    |   deeply-nested-but-small doc can't pass the server yet break the client; 0
+    |   disables.
     */
     'messages' => [
         'max_length' => 4000,
         'max_nodes' => 5000,
         'max_content_bytes' => 65536,
+        'max_depth' => 64,
     ],
 
     /*
@@ -327,5 +333,49 @@ return [
     | ],
     */
     'channel_types' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Extension types (ADR, Part A1) — the document node allowlist
+    |--------------------------------------------------------------------------
+    | An extension is a typed custom node inside a message document. The in-core
+    | built-ins (chatom.image, chatom.link-card) live in typed PHP
+    | (Chatom\Support\ExtensionPresets); this block is the OVERRIDE/EXTEND
+    | surface, hydrated on top of the presets into the ExtensionRegistry. A slug
+    | matching a preset replaces it wholesale; a new slug adds a custom kind. The
+    | registry doubles as the write-boundary allowlist: a document may only carry
+    | a registered extension slug (content_invalid:extension_not_registered).
+    |
+    | Config-cache safe: every value is a scalar or an FQCN string — no closures.
+    | Keys (per slug):
+    |   version:          int schema version of the node (default 1).
+    |   payload:          FQCN implementing Chatom\Contracts\Extensions\
+    |                     ExtensionPayload; its rules() validate the node `data`.
+    |                     Omit (null) for a payload-less node.
+    |   interactive:      bool — does the node accept a server action round-trip?
+    |                     An interactive kind REQUIRES a handler.
+    |   storage:          child_table | inline | attachment.
+    |   reference_policy: snapshot | reference | both (how a shared source is kept).
+    |   handler:          FQCN implementing Chatom\Contracts\Extensions\
+    |                     ExtensionHandler (interactive kinds only; Slice 6).
+    |   node_kind:        block | inline.
+    |
+    | Example — register a custom render-only inline badge and an interactive poll:
+    |
+    | 'acme.badge' => [
+    |     'version' => 1,
+    |     'payload' => \Acme\Chatom\BadgeData::class,
+    |     'storage' => 'inline',
+    |     'node_kind' => 'inline',
+    | ],
+    | 'chatom.poll' => [
+    |     'version' => 1,
+    |     'payload' => \Chatom\Poll\PollData::class,
+    |     'interactive' => true,
+    |     'storage' => 'child_table',
+    |     'handler' => \Chatom\Poll\PollHandler::class,
+    | ],
+    */
+    'extensions' => [],
 
 ];

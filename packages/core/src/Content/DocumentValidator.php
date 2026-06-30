@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Content;
 
+use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Exceptions\Extensions\UnknownExtensionException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Support\Config;
+use Chatom\Support\ExtensionRegistry;
+use Chatom\Support\ExtensionTypeDefinition;
+use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 /**
  * The write-boundary gate for a chatom message document (Q6a, security canon).
@@ -23,13 +29,17 @@ use Chatom\Support\Config;
  * validated as an inline node. So a `javascript:` link or an unknown node nested
  * under any inline node is rejected, never persisted verbatim.
  *
- * The walk also counts every visited node and rejects once the configured node
- * ceiling is crossed (DoS guard), folded into this single traversal rather than
- * a separate O(N) pass.
+ * The walk also counts every visited node and tracks nesting depth, rejecting
+ * once the configured node ceiling OR the depth ceiling is crossed (DoS guard +
+ * a client-parity cap), both folded into this single traversal rather than a
+ * separate O(N) pass.
  *
- * Stateless and dependency-free, so the ValidateContent pipe constructs it
- * directly (no container binding needed), the same way ValidateAttachments owns
- * its own rule logic.
+ * Extension nodes are gated against the ExtensionRegistry (the slug allowlist):
+ * a doc may only carry a REGISTERED extension slug, and when the definition
+ * declares a payload contract the node's `data` is hydrated and run through the
+ * payload's rules(). The registry is optional — constructed without one (a
+ * minimal/unit context) the validator degrades to the shape-only check, exactly
+ * as before the registry existed; in the app the singleton is always injected.
  */
 final class DocumentValidator
 {
@@ -63,6 +73,16 @@ final class DocumentValidator
     private int $nodeCount = 0;
 
     /**
+     * The extension-node allowlist + payload-rule source. Optional: a null or
+     * empty registry means "no registry context" and the extension check falls
+     * back to the shape-only seam (instanceId/version/fallbackText present), the
+     * same behaviour as before the registry existed.
+     */
+    public function __construct(
+        private readonly ?ExtensionRegistry $extensions = null,
+    ) {}
+
+    /**
      * Validate the whole document, throwing MessageRejectedException on the first
      * violation. A valid document passes silently. The walk also counts every
      * visited node and rejects past the configured node ceiling (folded into this
@@ -82,7 +102,7 @@ final class DocumentValidator
         }
 
         foreach ($document->content as $node) {
-            $this->validateBlockNode(node: $node);
+            $this->validateBlockNode(node: $node, depth: 1);
         }
     }
 
@@ -113,9 +133,10 @@ final class DocumentValidator
     /**
      * @param  array<string, mixed>  $node
      */
-    private function validateBlockNode(array $node): void
+    private function validateBlockNode(array $node, int $depth): void
     {
         $this->countNode();
+        $this->enforceDepthBound(depth: $depth);
 
         $type = $this->nodeType(node: $node);
 
@@ -131,7 +152,7 @@ final class DocumentValidator
 
         // paragraph — its content array holds inline nodes only.
         foreach ($this->childNodes(node: $node) as $child) {
-            $this->validateInlineNode(node: $child);
+            $this->validateInlineNode(node: $child, depth: $depth + 1);
         }
     }
 
@@ -143,9 +164,10 @@ final class DocumentValidator
      *
      * @param  array<string, mixed>  $node
      */
-    private function validateInlineNode(array $node): void
+    private function validateInlineNode(array $node, int $depth): void
     {
         $this->countNode();
+        $this->enforceDepthBound(depth: $depth);
 
         $type = $this->nodeType(node: $node);
 
@@ -156,7 +178,7 @@ final class DocumentValidator
         match ($type) {
             'text' => $this->validateTextNode(node: $node),
             'mention' => $this->validateMentionNode(node: $node),
-            'link' => $this->validateLinkNode(node: $node),
+            'link' => $this->validateLinkNode(node: $node, depth: $depth),
             'emoji' => $this->validateEmojiNode(node: $node),
             default => $this->validateExtensionNode(node: $node),
         };
@@ -195,6 +217,24 @@ final class DocumentValidator
             $this->reject(
                 detail: 'too_many_nodes',
                 message: "A chatom document may contain at most {$max} nodes.",
+            );
+        }
+    }
+
+    /**
+     * Reject once the walk descends past the configured nesting-depth ceiling.
+     * Called on every node the walk reaches with its 1-based depth, so the bound
+     * is enforced mid-traversal — mirroring the frontend cap so a deeply-nested
+     * but byte-small doc can't pass the server yet break the client. 0 disables.
+     */
+    private function enforceDepthBound(int $depth): void
+    {
+        $max = Config::messagesMaxDepth();
+
+        if ($max > 0 && $depth > $max) {
+            $this->reject(
+                detail: 'max_depth_exceeded',
+                message: "A chatom document may not nest deeper than {$max} levels.",
             );
         }
     }
@@ -253,7 +293,7 @@ final class DocumentValidator
      *
      * @param  array<string, mixed>  $node
      */
-    private function validateLinkNode(array $node): void
+    private function validateLinkNode(array $node, int $depth): void
     {
         $href = $this->attrs(node: $node)['href'] ?? null;
 
@@ -271,7 +311,7 @@ final class DocumentValidator
         }
 
         foreach ($this->childNodes(node: $node) as $child) {
-            $this->validateInlineNode(node: $child);
+            $this->validateInlineNode(node: $child, depth: $depth + 1);
         }
     }
 
@@ -294,18 +334,16 @@ final class DocumentValidator
     }
 
     /**
-     * Validate the SHAPE of an `extension` node only. The slug allowlist (a doc
-     * may only carry registered extension slugs) and the per-payload rules() are
-     * wired by the ExtensionRegistry; here unknown slugs are allowed-but-opaque.
+     * Validate an `extension` node: first its SHAPE (it is an atom — no `content`
+     * array — and carries ext/instanceId/version/fallbackText), then its REGISTRY
+     * standing. When a registry is present the slug MUST be registered
+     * (extension_not_registered otherwise), and when the registered definition
+     * declares a payload contract the node's `data` is hydrated and run through
+     * the payload's rules() (extension_payload_invalid on the first failure).
      *
-     * For now the extension node is treated as an ATOM (FIX 1): its payload lives
-     * entirely in `attrs`, so a `content` array on it is rejected — consistent
-     * with the shape-only seam. TODO(slice-3) below relaxes this once nested
-     * extension children become a registered, validated shape.
-     *
-     * TODO(slice-3): feed the ExtensionRegistry allowlist in here so a doc may
-     * only contain registered extension slugs and each payload runs its rules();
-     * revisit whether a registered extension may carry validated children.
+     * When no registry is present (a minimal/unit context) the node is accepted
+     * as before — shape-only, slug-opaque — so the validator stays usable without
+     * container wiring; in the app the singleton is always injected.
      *
      * @param  array<string, mixed>  $node
      */
@@ -351,6 +389,83 @@ final class DocumentValidator
 
         if (array_key_exists('source', $attrs) && ! is_array($attrs['source'])) {
             $this->reject(detail: 'extension_invalid_source', message: 'An extension node attrs.source must be an object.');
+        }
+
+        $this->validateAgainstRegistry(slug: $ext, attrs: $attrs);
+    }
+
+    /**
+     * Gate an extension node against the registry: reject an unregistered slug,
+     * and when the definition declares a payload contract hydrate and validate the
+     * node's `data`. A null/empty registry means no registry context — accept as
+     * before (shape-only, slug-opaque), preserving the unit/minimal path.
+     *
+     * @param  array<string, mixed>  $attrs
+     */
+    private function validateAgainstRegistry(string $slug, array $attrs): void
+    {
+        if ($this->extensions === null || $this->extensions->isEmpty()) {
+            return;
+        }
+
+        if (! $this->extensions->has($slug)) {
+            $this->reject(
+                detail: "extension_not_registered:{$slug}",
+                message: "Extension [{$slug}] is not registered.",
+            );
+        }
+
+        try {
+            $definition = $this->extensions->get($slug);
+        } catch (UnknownExtensionException $exception) {
+            $this->reject(
+                detail: "extension_not_registered:{$slug}",
+                message: $exception->getMessage(),
+            );
+        }
+
+        if (! $definition->hasPayload()) {
+            return;
+        }
+
+        $this->validatePayload(definition: $definition, slug: $slug, attrs: $attrs);
+    }
+
+    /**
+     * Hydrate the node's `data` through the definition's payload contract and run
+     * its rules() with a Laravel validator. The hydration call itself is guarded
+     * so a payload that throws on malformed input still surfaces a precise
+     * rejection rather than an uncaught error.
+     *
+     * @param  array<string, mixed>  $attrs
+     */
+    private function validatePayload(ExtensionTypeDefinition $definition, string $slug, array $attrs): void
+    {
+        /** @var array<string, mixed> $data */
+        $data = is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
+
+        /** @var class-string<ExtensionPayload> $payloadClass */
+        $payloadClass = $definition->payload;
+
+        try {
+            $payload = $payloadClass::fromArray($data);
+            $rules = $payload->rules();
+        } catch (Throwable $exception) {
+            $this->reject(
+                detail: "extension_payload_invalid:{$slug}:hydration_failed",
+                message: "Extension [{$slug}] payload could not be hydrated: {$exception->getMessage()}.",
+            );
+        }
+
+        $validator = Validator::make($data, $rules);
+
+        if ($validator->fails()) {
+            $detail = (string) array_key_first($validator->errors()->toArray());
+
+            $this->reject(
+                detail: "extension_payload_invalid:{$slug}:{$detail}",
+                message: "Extension [{$slug}] payload is invalid: {$validator->errors()->first()}",
+            );
         }
     }
 
