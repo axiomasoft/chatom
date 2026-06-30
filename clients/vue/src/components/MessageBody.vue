@@ -1,12 +1,18 @@
 <script setup lang="ts">
 /**
- * `MessageBody` (U4b) — renders a message's text with `@mention` highlighting.
+ * `MessageBody` (U4b → Slice 2) — renders a message's body.
  *
- * The body is parsed into text/mention SEGMENTS (see `mentions.ts`) and each
- * segment is rendered with text interpolation, so the body is always HTML-escaped
- * by Vue — there is no `v-html` and therefore no injection surface. A resolved
- * mention becomes a `<button>` chip that emits `mention-click` with the actor id;
- * an unresolved one is a non-interactive chip.
+ * The canonical body is now a structured JSON document (`message.content`). When
+ * present, it is rendered through `<ChatomContent>` — a node→component walker that
+ * dispatches each node `type` to a renderer and falls through to `unknownNode`,
+ * so an unknown/extension node never blanks or crashes. There is no `v-html`
+ * anywhere on this path: every leaf renders via an auto-escaping component.
+ *
+ * BACK-COMPAT: when `content` is null/absent (older data, plain-string sends, or
+ * an optimistic local message that only has `body`), we fall back to the original
+ * plaintext renderer — `body` parsed into text/mention SEGMENTS, each rendered
+ * with text interpolation (still no `v-html`). Both paths emit `mention-click`
+ * with the actor id.
  *
  * A deleted message (`type === "deleted"`) renders a muted placeholder instead of
  * its (now-empty) body. Override the whole renderer via the `MessageBody` key.
@@ -14,20 +20,28 @@
 import { computed } from "vue";
 import type { StoredMessage } from "@chatom/client";
 import { parseMentions, type MentionResolver } from "./mentions.js";
+import ChatomContent from "../content/ChatomContent.vue";
 
 const props = defineProps<{
   /** The message whose body to render. */
   message: StoredMessage;
-  /** Optional handle → actor resolver for mention chips. */
+  /** Optional handle → actor resolver for the plaintext-fallback mention chips. */
   resolveMention?: MentionResolver | undefined;
 }>();
 
 const emit = defineEmits<{
-  /** Fired when a resolved mention chip is clicked, with the actor id. */
+  /** Fired when a mention chip is clicked, with the actor id. */
   (event: "mention-click", userId: string): void;
 }>();
 
 const isDeleted = computed(() => props.message.type === "deleted");
+
+/** Render the document when present; otherwise fall back to plaintext segments. */
+const hasDocument = computed(
+  () =>
+    props.message.content != null &&
+    Array.isArray(props.message.content.content),
+);
 
 const segments = computed(() =>
   parseMentions(props.message.body, props.resolveMention ?? {}),
@@ -38,6 +52,16 @@ const segments = computed(() =>
   <span v-if="isDeleted" class="chatom-message__deleted">
     Message deleted
   </span>
+
+  <!-- Document path — the canonical body, walked by ChatomContent. -->
+  <ChatomContent
+    v-else-if="hasDocument"
+    class="chatom-message__body"
+    :doc="message.content"
+    @mention-click="emit('mention-click', $event)"
+  />
+
+  <!-- Back-compat plaintext path — body parsed into text/mention segments. -->
   <span v-else class="chatom-message__body">
     <template v-for="(segment, i) in segments" :key="i">
       <button

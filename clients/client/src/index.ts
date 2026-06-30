@@ -57,6 +57,18 @@ export type {
   Attachment,
   UnreadState,
   OnlineState,
+  // message content document (plan §0.1)
+  ChatomDocument,
+  ChatomNode,
+  ChatomInlineNode,
+  ChatomParagraphNode,
+  ChatomTextNode,
+  ChatomTextMark,
+  ChatomMentionNode,
+  ChatomLinkNode,
+  ChatomEmojiNode,
+  ChatomExtensionNode,
+  ChatomUnknownNode,
   // request payloads
   CreateChannelInput,
   UpdateChannelInput,

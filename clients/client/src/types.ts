@@ -43,6 +43,127 @@ export type AttachmentType = "image" | "document" | "voice" | "video";
 export type DeleteScope = "self" | "everyone";
 
 // ---------------------------------------------------------------------------
+// Message content document (the canonical JSON body, plan §0.1)
+// ---------------------------------------------------------------------------
+
+/**
+ * The chatom document schema (TipTap/ProseMirror-shaped, chatom-owned). The
+ * server emits this canonical structure as `Message.content`; the derived
+ * plaintext stays on `Message.body` for search/notifications/fallback.
+ *
+ * The schema is **lossless under forward/backward versions**: an engine that
+ * does not know a `type` must still preserve and render it (via `unknownNode`),
+ * never drop or blank it. The TS shapes mirror the locked contract exactly, but
+ * the unions stay OPEN (`ChatomUnknownNode`) so a newer/older server's node is
+ * still representable — `node.type` is the only discriminator the wire promises.
+ */
+
+/** Inline text mark — `bold`, `italic`, or `code` (open for forward-compat). */
+export type ChatomTextMark = "bold" | "italic" | "code" | (string & {});
+
+/** A run of text with optional inline marks. */
+export interface ChatomTextNode {
+  type: "text";
+  text: string;
+  marks?: ChatomTextMark[];
+}
+
+/** A user mention. Display text is `label ?? "@" + userId`. */
+export interface ChatomMentionNode {
+  type: "mention";
+  attrs: {
+    userId: UserId;
+    label?: string;
+  };
+}
+
+/** A hyperlink wrapping inline content. `href` is validated server-side (http/https/mailto). */
+export interface ChatomLinkNode {
+  type: "link";
+  attrs: {
+    href: string;
+  };
+  content: ChatomInlineNode[];
+}
+
+/** An emoji — a unicode `emoji`, else a `:shortcode:` fallback. */
+export interface ChatomEmojiNode {
+  type: "emoji";
+  attrs: {
+    emoji?: string;
+    shortcode?: string;
+  };
+}
+
+/**
+ * An embedded extension node (poll, map, image card, …). Carries everything an
+ * engine needs to render via the extension registry, plus a `fallbackText` an
+ * engine renders when no renderer is registered for `ext` (plan §0.1, §B).
+ */
+export interface ChatomExtensionNode {
+  type: "extension";
+  attrs: {
+    /** Extension slug, `vendor.kind` (e.g. `chatom.poll`). */
+    ext: string;
+    /** Stable per-node id, keys the extension's child-row state. */
+    instanceId: string;
+    /** Schema/render version of the extension payload. */
+    version: number;
+    /** The extension's self-contained payload (snapshot). */
+    data: Record<string, unknown>;
+    /** Plaintext shown when no renderer matches `ext` — never blank/crash. */
+    fallbackText: string;
+    /** Optional live read-through pointer to a consumer-owned object. */
+    source?: Record<string, unknown>;
+  };
+}
+
+/**
+ * An unknown node — a `type` this client version does not model. Preserved
+ * losslessly so an engine can still fall back to `unknownNode` (and a future
+ * version can render it). Any node whose `type` is not a known literal lands
+ * here; container nodes may still carry `content`.
+ */
+export interface ChatomUnknownNode {
+  type: string & {};
+  attrs?: Record<string, unknown>;
+  content?: ChatomNode[];
+  text?: string;
+  marks?: ChatomTextMark[];
+}
+
+/** An inline-level node (lives inside a block's `content`). */
+export type ChatomInlineNode =
+  | ChatomTextNode
+  | ChatomMentionNode
+  | ChatomLinkNode
+  | ChatomEmojiNode
+  | ChatomExtensionNode
+  | ChatomUnknownNode;
+
+/** A block-level node (a direct child of the document). */
+export interface ChatomParagraphNode {
+  type: "paragraph";
+  content: ChatomInlineNode[];
+}
+
+/** Any node in the document tree — block or inline, known or unknown. */
+export type ChatomNode =
+  | ChatomParagraphNode
+  | ChatomInlineNode
+  | ChatomUnknownNode;
+
+/**
+ * The canonical message body document. `schemaVersion` lets engines detect a
+ * newer document shape; `content` is the ordered list of block nodes.
+ */
+export interface ChatomDocument {
+  schemaVersion: number;
+  type: "doc";
+  content: ChatomNode[];
+}
+
+// ---------------------------------------------------------------------------
 // Resource shapes (read transformations returned by the API)
 // ---------------------------------------------------------------------------
 
@@ -94,7 +215,20 @@ export interface Message {
   sender_id: UserId;
   type: MessageType;
   status: MessageStatus;
+  /**
+   * The server-derived plaintext projection of {@link content} — text nodes +
+   * mention display text, `\n\n` between blocks. Used for search, push previews
+   * and as the back-compat fallback when {@link content} is absent. `null` for
+   * a body-less message (e.g. an attachment-only or deleted message).
+   */
   body: string | null;
+  /**
+   * The canonical message body as a structured JSON document (plan §0). Optional
+   * on the wire: older data and plain-string sends have no document — the UI then
+   * falls back to rendering {@link body}. When present, engines render it through
+   * the node→component registry. See {@link ChatomDocument}.
+   */
+  content?: ChatomDocument | null;
   silent: boolean;
   reply_to_id: MessageId | null;
   parent_id: MessageId | null;

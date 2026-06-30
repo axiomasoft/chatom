@@ -470,6 +470,71 @@
   }
 
   /* ====================================================================== *
+   * Content document (Slice 2) — the node→component renderer.               *
+   * ====================================================================== */
+  .chatom-content {
+    white-space: pre-wrap;
+  }
+
+  /* Block paragraphs: tight spacing, no outer margins on the first/last. */
+  .chatom-paragraph {
+    margin: 0;
+  }
+
+  .chatom-paragraph + .chatom-paragraph {
+    margin-block-start: var(--chatom-space-2);
+  }
+
+  /* Inline text marks. */
+  .chatom-text--bold {
+    font-weight: var(--chatom-font-weight-semibold);
+  }
+
+  .chatom-text--italic {
+    font-style: italic;
+  }
+
+  .chatom-text--code {
+    padding: 0.05rem 0.3rem;
+    border-radius: var(--chatom-radius-sm);
+    background: var(--chatom-color-surface-sunken);
+    color: var(--chatom-color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  /* Links. */
+  .chatom-link {
+    color: var(--chatom-color-primary);
+    text-decoration: underline;
+  }
+
+  .chatom-link:hover {
+    color: var(--chatom-color-primary-hover);
+  }
+
+  .chatom-link--unsafe {
+    text-decoration: none;
+    cursor: default;
+  }
+
+  /* Emoji. */
+  .chatom-emoji {
+    font-style: normal;
+  }
+
+  /* Extension fallback + unknown-node placeholder. */
+  .chatom-extension--fallback,
+  .chatom-unknown--extension {
+    color: var(--chatom-color-text-muted);
+  }
+
+  .chatom-unknown--placeholder {
+    color: var(--chatom-color-text-subtle);
+    font-style: italic;
+  }
+
+  /* ====================================================================== *
    * Attachments (in a message)                                              *
    * ====================================================================== */
   .chatom-attachments {

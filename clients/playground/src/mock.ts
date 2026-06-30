@@ -19,6 +19,7 @@ import {
   channelName,
   type Attachment,
   type Channel,
+  type ChatomDocument,
   type FetchLike,
   type Message,
 } from "@chatom/client";
@@ -74,6 +75,7 @@ function emptyMessage(over: Partial<Message> & Pick<Message, "id" | "channel_id"
     type: "regular",
     status: "sent",
     body: "",
+    content: null,
     silent: false,
     reply_to_id: null,
     parent_id: null,
@@ -95,7 +97,73 @@ interface SeedLine {
   minutesAgo: number;
   reactions?: Record<string, number>;
   attachments?: Attachment[];
+  /** Optional canonical JSON document — renders through ChatomContent (Slice 2). */
+  content?: ChatomDocument;
 }
+
+/**
+ * A sample rich document (Slice 2 demo): a paragraph with bold/italic text, a
+ * mention, a link and an emoji; then an UNKNOWN node type (forward-compat
+ * fallback); then an `extension` node that renders its `fallbackText` (no engine
+ * renderer exists for it yet). `body` is the derived plaintext fallback.
+ */
+const RICH_DEMO_DOC: ChatomDocument = {
+  schemaVersion: 1,
+  type: "doc",
+  content: [
+    {
+      type: "paragraph",
+      content: [
+        { type: "text", text: "This message is a " },
+        { type: "text", text: "JSON document", marks: ["bold"] },
+        { type: "text", text: " — " },
+        { type: "text", text: "bold", marks: ["bold"] },
+        { type: "text", text: ", " },
+        { type: "text", text: "italic", marks: ["italic"] },
+        { type: "text", text: " and " },
+        { type: "text", text: "code", marks: ["code"] },
+        { type: "text", text: " all walk one registry. " },
+        { type: "emoji", attrs: { emoji: "🎉" } },
+      ],
+    },
+    {
+      type: "paragraph",
+      content: [
+        { type: "mention", attrs: { userId: "u-anna", label: "@Anna Schmidt" } },
+        { type: "text", text: " see the " },
+        {
+          type: "link",
+          attrs: { href: "https://github.com/chatom" },
+          content: [{ type: "text", text: "renderer docs" }],
+        },
+        { type: "text", text: " — both nest inside paragraphs." },
+      ],
+    },
+    // An unknown node type (a newer/older server). It must render its
+    // fallbackText via unknownNode, never blank the message.
+    {
+      type: "callout",
+      attrs: { fallbackText: "ℹ️ Unknown node type → rendered via the fallback." },
+    } as never,
+    {
+      type: "paragraph",
+      content: [
+        // An extension node — no engine renderer until Slice 5, so it renders
+        // its required fallbackText.
+        {
+          type: "extension",
+          attrs: {
+            ext: "chatom.poll",
+            instanceId: "demo-poll-1",
+            version: 1,
+            data: { name: "Lunch on Friday?", options: ["Pizza", "Sushi"] },
+            fallbackText: "📊 Poll: Lunch on Friday? (Pizza / Sushi)",
+          },
+        },
+      ],
+    },
+  ],
+};
 
 interface ChannelSeed {
   name: string;
@@ -152,6 +220,17 @@ const SEEDS: ChannelSeed[] = [
         minutesAgo: 200,
       },
       { from: "u-anna", body: "Sure, 16px → already in the lg token.", minutesAgo: 30 },
+      {
+        from: "u-anna",
+        // Slice 2 demo: the canonical JSON document renderer in action.
+        body:
+          "This message is a JSON document — bold, italic and code all walk one " +
+          "registry. 🎉 @Anna Schmidt see the renderer docs — both nest inside " +
+          "paragraphs. ℹ️ Unknown node type → rendered via the fallback. " +
+          "📊 Poll: Lunch on Friday? (Pizza / Sushi)",
+        minutesAgo: 14,
+        content: RICH_DEMO_DOC,
+      },
       {
         from: "u-ben",
         body: "Shipping a preview build now, take a look 👀",
@@ -219,6 +298,7 @@ class MockDb {
           created_at: isoMinutesAgo(line.minutesAgo),
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
           ...(line.attachments ? { attachments: line.attachments } : {}),
+          ...(line.content ? { content: line.content } : {}),
         }),
       );
       const last = messages[messages.length - 1];

@@ -74,6 +74,27 @@ export {
   type MentionResolver,
 } from "./components/index.js";
 
+// -- content (Slice 2) — JSON-document renderer + node registry ---------------
+export {
+  // the document walker
+  ChatomContent,
+  // node-renderer registry API (open key-space; mirrors the component registry)
+  provideNodes,
+  useNodes,
+  resolveNode,
+  nodesKey,
+  type NodeRegistry,
+  // base node components + defaults map (override any via provideNodes)
+  BASE_NODES,
+  ParagraphNode,
+  TextNode,
+  MentionNode,
+  LinkNode,
+  EmojiNode,
+  ExtensionFallbackNode,
+  UnknownNode,
+} from "./content/index.js";
+
 // -- widget (U4c) — embeddable launcher + popup/drawer/page shells (plan §5) --
 export {
   ChatomWidget,
