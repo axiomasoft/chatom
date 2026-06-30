@@ -16,6 +16,16 @@ declare(strict_types=1);
 
 return [
     /*
+    | The chatom panel this package owns and registers on chatom.panels. The forum
+    | runs on its OWN panel (D12 per-panel opt-in) so its channels/messages/members
+    | live in isolated forum_* tables, separate from the default chat messenger.
+    | This is the SINGLE source for the panel name — every other forum reference
+    | (the panel provider, the per-panel models, side-table migrations in P2) reads
+    | config('forum.panel'). A host app may override it before the registry builds.
+    */
+    'panel' => 'forum',
+
+    /*
     | The channel type name this package owns and registers on
     | chatom.channel_types. Kept here so other forum code references one constant.
     */

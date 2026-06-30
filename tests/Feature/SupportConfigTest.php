@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Support\Config;
 
@@ -82,8 +83,14 @@ it('lets the byte ceiling be overridden and 0-disabled via config', function ():
     expect(Config::messagesMaxContentBytes())->toBe(0);
 });
 
-it('returns an empty panel list by default', function (): void {
-    expect(Config::panels())->toBe([]);
+it('exposes only the forum companion panel on the panels list', function (): void {
+    // CORE ships chatom.panels empty — the only entry here is the forum panel
+    // provider, pushed by the chatom/forum companion registered in the shared
+    // TestCase (an installed companion legitimately extends this surface, exactly
+    // as it extends chatom.channel_types and chatom/poll extends chatom.extensions).
+    expect(Config::panels())->toBe([
+        ForumPanelProvider::class,
+    ]);
 });
 
 it('returns the default-panel provider FQCN', function (): void {

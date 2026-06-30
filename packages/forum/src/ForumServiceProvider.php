@@ -6,6 +6,7 @@ namespace Chatom\Forum;
 
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Panels\ForumPanelProvider;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -35,6 +36,7 @@ final class ForumServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/forum.php', 'forum');
 
         $this->registerChannelType();
+        $this->registerPanel();
     }
 
     public function boot(): void
@@ -60,6 +62,29 @@ final class ForumServiceProvider extends ServiceProvider
         $types[self::TYPE] = self::definition();
 
         $this->app['config']->set('chatom.channel_types', $types);
+    }
+
+    /**
+     * Push the forum panel provider FQCN onto chatom.panels so the lazily-built
+     * PanelRegistry resolves it from config (D12). Config-cache safe by DESIGN —
+     * a plain FQCN string is appended in register(), BEFORE the registry singleton
+     * is built from config — mirroring how the channel type is registered above.
+     * The forum runs on its OWN panel so its conversational state lives in isolated
+     * forum_* tables, separate from the default chat messenger. Skipped when the
+     * provider is already registered (an explicit host declaration always wins).
+     */
+    private function registerPanel(): void
+    {
+        /** @var array<int, class-string> $panels */
+        $panels = $this->app['config']->get('chatom.panels', []);
+
+        if (in_array(ForumPanelProvider::class, $panels, strict: true)) {
+            return;
+        }
+
+        $panels[] = ForumPanelProvider::class;
+
+        $this->app['config']->set('chatom.panels', $panels);
     }
 
     /**
