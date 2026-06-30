@@ -30,6 +30,7 @@ import {
 import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
 import CounterDemo from "./CounterDemo.vue";
+import PollDemo from "./PollDemo.vue";
 
 type Layout = "embedded" | "widget" | "drawer";
 const layout = ref<Layout>("embedded");
@@ -171,6 +172,10 @@ onMounted(() => {
               :avatar-for="avatarFor"
               :resolve-mention="MENTIONS"
             />
+            <!-- Slice 7c: the interactive poll demo (headline) — @chatom/poll's
+                 PollRenderer over the full vote round-trip, single + multiselect,
+                 plus the render-only chatom.map card. -->
+            <PollDemo :mock="mock" class="pg-counter-demo" />
             <!-- Slice 6b: the stateful counter extension demo (playground-only). -->
             <CounterDemo :mock="mock" class="pg-counter-demo" />
           </div>

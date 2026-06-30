@@ -114,6 +114,31 @@ interface SeedLine {
 const RICH_DEMO_IMAGE: Attachment = demoImage("token-ramp", 265);
 
 /**
+ * The single-select poll config (Slice 7c). Matches the `@chatom/poll` contract:
+ * `{ question, options: [{ id, label }], allowMultiselect }`.
+ */
+export const POLL_SINGLE_CONFIG = {
+  question: "Lunch on Friday?",
+  options: [
+    { id: "pizza", label: "Pizza" },
+    { id: "sushi", label: "Sushi" },
+    { id: "salad", label: "Salad" },
+  ],
+  allowMultiselect: false,
+} as const;
+
+/** The multiselect poll config (Slice 7c). */
+export const POLL_MULTI_CONFIG = {
+  question: "Which days work for the workshop?",
+  options: [
+    { id: "mon", label: "Monday" },
+    { id: "wed", label: "Wednesday" },
+    { id: "fri", label: "Friday" },
+  ],
+  allowMultiselect: true,
+} as const;
+
+/**
  * A sample rich document (Slice 2 + Slice 5 demo): a paragraph with bold/italic
  * text, a mention, a link and an emoji; then an UNKNOWN node type (forward-compat
  * fallback); a `chatom.link-card` extension node (renders richly via the default
@@ -194,16 +219,19 @@ const RICH_DEMO_DOC: ChatomDocument = {
     {
       type: "paragraph",
       content: [
-        // An UNREGISTERED extension slug — no engine renderer, so it falls through
-        // to the base ExtensionFallbackNode and renders its required fallbackText.
+        // A `chatom.poll` extension node (Slice 7c). The playground registers the
+        // @chatom/poll PollRenderer, so this renders as a real poll inline in the
+        // chat history (no resolved aggregate entry → it starts at 0 votes; the
+        // dedicated PollDemo below drives the interactive vote round-trip). An engine
+        // WITHOUT the renderer would still fall through to fallbackText.
         {
           type: "extension",
           attrs: {
             ext: "chatom.poll",
-            instanceId: "demo-poll-1",
+            instanceId: "demo-poll-inline-1",
             version: 1,
-            data: { name: "Lunch on Friday?", options: ["Pizza", "Sushi"] },
-            fallbackText: "📊 Poll: Lunch on Friday? (Pizza / Sushi)",
+            data: { ...POLL_SINGLE_CONFIG },
+            fallbackText: "📊 Poll: Lunch on Friday? (Pizza / Sushi / Salad)",
           },
         },
       ],
@@ -263,6 +291,34 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     fallbackText: "🔢 Counter: 0",
     data: { count: 0, label: "Increment me" },
   },
+  // Two `chatom.poll` resolved companions (Slice 7c) — rendered by @chatom/poll's
+  // PollRenderer. The aggregate `data` carries BOTH the poll config (question/
+  // options/allowMultiselect — the mock's votePoll reads `options` from here) and
+  // the live aggregate (tallies/totalVotes), seeded with a couple of votes so the
+  // bars start non-empty. `vote` actions recompute tallies and echo via
+  // extension.updated; the action response also carries the actor's own `voted`.
+  {
+    type: "chatom.poll",
+    version: 1,
+    instanceId: "demo-poll-single-1",
+    fallbackText: "📊 Lunch on Friday? (Pizza / Sushi / Salad)",
+    data: {
+      ...POLL_SINGLE_CONFIG,
+      tallies: { pizza: 3, sushi: 2, salad: 1 },
+      totalVotes: 6,
+    },
+  },
+  {
+    type: "chatom.poll",
+    version: 1,
+    instanceId: "demo-poll-multi-1",
+    fallbackText: "📊 Which days work? (Mon / Wed / Fri)",
+    data: {
+      ...POLL_MULTI_CONFIG,
+      tallies: { mon: 2, wed: 4, fri: 3 },
+      totalVotes: 9,
+    },
+  },
 ];
 
 interface ChannelSeed {
@@ -291,6 +347,22 @@ function demoImage(label: string, hue: number): Attachment {
 /** A demo file attachment (chip — the url is illustrative). */
 function demoFile(name: string, bytes: number): Attachment {
   return { type: "document", url: `https://files.local/${name}`, size_bytes: bytes, name, meta: null };
+}
+
+/** Extract the option ids from a `chatom.poll` instance's config data. */
+function pollOptionIds(data: Record<string, unknown>): string[] {
+  const options = data.options;
+  if (!Array.isArray(options)) {
+    return [];
+  }
+  const ids: string[] = [];
+  for (const option of options) {
+    const id = (option as { id?: unknown }).id;
+    if (typeof id === "string" && id.length > 0) {
+      ids.push(id);
+    }
+  }
+  return ids;
 }
 
 const SEEDS: ChannelSeed[] = [
@@ -537,6 +609,106 @@ class MockDb {
     return { data: entry.data, version: entry.version, channelId: message.channel_id };
   }
 
+  /**
+   * Per-poll, per-actor vote record (`instanceId` → `actorId` → selected option
+   * ids). The mock's server-authoritative source for recomputing tallies and the
+   * actor's own `voted` projection (the real backend's per-viewer projection is a
+   * documented limitation — here the mock CAN return it because it holds the votes).
+   */
+  private readonly pollVotes = new Map<string, Map<string, string[]>>();
+
+  /**
+   * Cast a vote on a `chatom.poll` instance (the demo's server-authoritative
+   * mutation). `selection` is the actor's FULL new choice (single id wrapped, or
+   * the multiselect set). Records it, recomputes the aggregate `tallies`/`totalVotes`
+   * across all actors, and returns `{ tallies, totalVotes, voted, version, channelId }`
+   * — `voted` is THIS actor's own projected vote (for the REST response). The
+   * `extension.updated` broadcast carries only `{ tallies, totalVotes }`.
+   */
+  votePoll(
+    messageId: string,
+    instanceId: string,
+    actorId: string,
+    selection: string[],
+  ):
+    | {
+        tallies: Record<string, number>;
+        totalVotes: number;
+        voted: string[];
+        version: number;
+        channelId: string;
+      }
+    | undefined {
+    const message = this.findMessage(messageId);
+    if (!message || !Array.isArray(message.extensions)) {
+      return undefined;
+    }
+    const entry = message.extensions.find((e) => e.instanceId === instanceId);
+    if (!entry) {
+      return undefined;
+    }
+
+    // Record this actor's selection (replaces any prior vote — single OR multi).
+    let perActor = this.pollVotes.get(instanceId);
+    if (!perActor) {
+      perActor = new Map<string, string[]>();
+      this.pollVotes.set(instanceId, perActor);
+    }
+    perActor.set(actorId, [...selection]);
+
+    // Recompute the aggregate across every actor. Only known option ids count.
+    const optionIds = pollOptionIds(entry.data);
+    const tallies: Record<string, number> = {};
+    for (const optionId of optionIds) {
+      tallies[optionId] = 0;
+    }
+    let totalVotes = 0;
+    for (const choices of perActor.values()) {
+      for (const optionId of choices) {
+        if (optionId in tallies) {
+          tallies[optionId] = (tallies[optionId] ?? 0) + 1;
+          totalVotes += 1;
+        }
+      }
+    }
+
+    entry.data = { ...entry.data, tallies, totalVotes };
+    entry.version += 1;
+    return {
+      tallies,
+      totalVotes,
+      voted: perActor.get(actorId) ?? [],
+      version: entry.version,
+      channelId: message.channel_id,
+    };
+  }
+
+  /**
+   * Cast a FOREIGN actor's vote for a single option (the "other voter" demo). Picks
+   * a stable synthetic actor per option so repeated clicks toggle that actor's vote
+   * naturally. Returns the recomputed aggregate for the broadcast, or `undefined`.
+   */
+  voteForeign(
+    messageId: string,
+    instanceId: string,
+    optionId: string,
+  ):
+    | { tallies: Record<string, number>; totalVotes: number; version: number; channelId: string }
+    | undefined {
+    const result = this.votePoll(messageId, instanceId, `u-foreign-${optionId}`, [
+      optionId,
+    ]);
+    if (!result) {
+      return undefined;
+    }
+    return {
+      tallies: result.tallies,
+      totalVotes: result.totalVotes,
+      version: result.version,
+      channelId: result.channelId,
+    };
+  }
+
   /** Apply an edit (body + edited_at) and return the updated message. */
   editMessage(messageId: string, body: string): Message | undefined {
     const message = this.findMessage(messageId);
@@ -696,10 +868,12 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
     }
 
     // POST /messages/{message}/extensions/{instance}/actions → interactive
-    // round-trip (Slice 6a). The mock mutates the counter's aggregate state,
+    // round-trip (Slice 6a/7c). The mock mutates the instance's aggregate state,
     // returns `{ data }` (the actor's projected state — source of truth for the
     // optimistic reconcile) AND emits an actor-tagged `extension.updated` echo
     // carrying the same idempotency_key, so the own-echo dedup is exercised.
+    // Dispatches by `action_id`: `vote` → a chatom.poll (Slice 7c), else the
+    // test.counter `increment` (Slice 6a).
     const action = path.match(/^\/messages\/([^/]+)\/extensions\/([^/]+)\/actions$/);
     if (method === "POST" && action) {
       const messageId = decodeURIComponent(action[1]!);
@@ -707,6 +881,44 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const payload = parseBody(init);
       const idempotencyKey =
         typeof payload.idempotency_key === "string" ? payload.idempotency_key : null;
+      const actionId = typeof payload.action_id === "string" ? payload.action_id : "";
+
+      // chatom.poll vote (Slice 7c). `value` is the actor's FULL new choice: a
+      // single option id (single-select) or an id array (multiselect).
+      if (actionId === "vote") {
+        const selection = Array.isArray(payload.value)
+          ? (payload.value as unknown[]).filter((v): v is string => typeof v === "string")
+          : typeof payload.value === "string"
+            ? [payload.value]
+            : [];
+        const next = db.votePoll(messageId, instanceId, ME, selection);
+        if (next === undefined) {
+          return new Response(null, { status: 404 });
+        }
+        // Broadcast carries ONLY the aggregate (NO per-viewer `voted`), exactly
+        // like the real backend's extension.updated.
+        emit(next.channelId, "extension.updated", {
+          message_id: messageId,
+          channel_id: next.channelId,
+          instance_id: instanceId,
+          type: "chatom.poll",
+          version: next.version,
+          data: { tallies: next.tallies, totalVotes: next.totalVotes },
+          actor_id: ME,
+          idempotency_key: idempotencyKey,
+        });
+        // The REST response carries the actor's OWN `voted` (known only here).
+        return jsonResponse({
+          data: {
+            instanceId,
+            tallies: next.tallies,
+            totalVotes: next.totalVotes,
+            voted: next.voted,
+          },
+        });
+      }
+
+      // test.counter increment (Slice 6a).
       const next = db.bumpCounter(messageId, instanceId);
       if (next === undefined) {
         return new Response(null, { status: 404 });
@@ -770,6 +982,18 @@ export interface MockChat {
    * the target for the Slice-6b interactive demo (action endpoint + echo).
    */
   counterTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
+  /**
+   * The channel + message id carrying a `chatom.poll` instance (Slice 7c) — the
+   * target for the interactive poll demo (action endpoint + echo). `instanceId` is
+   * the poll's instance id (e.g. `demo-poll-single-1`).
+   */
+  pollTarget(instanceId: string): { channelId: string; messageId: string; instanceId: string } | undefined;
+  /**
+   * Emit a FOREIGN actor's vote on a poll instance as an `extension.updated`
+   * broadcast (the "other voter" demo) — a different `idempotency_key` so it is NOT
+   * deduped and the aggregate moves live on this client.
+   */
+  voteOtherActor(instanceId: string, optionId: string): void;
 }
 
 const SAMPLE_INCOMING = [
@@ -815,14 +1039,13 @@ export function createMockChat(): MockChat {
     }
   }
 
-  function counterTarget():
-    | { channelId: string; messageId: string; instanceId: string }
-    | undefined {
+  /** Locate the channel + message carrying a given extension `instanceId`. */
+  function findInstanceTarget(
+    instanceId: string,
+  ): { channelId: string; messageId: string; instanceId: string } | undefined {
     for (const row of db.channels) {
       for (const message of row.messages) {
-        const entry = message.extensions?.find(
-          (e) => e.instanceId === "demo-counter-1",
-        );
+        const entry = message.extensions?.find((e) => e.instanceId === instanceId);
         if (entry) {
           return {
             channelId: message.channel_id,
@@ -835,5 +1058,48 @@ export function createMockChat(): MockChat {
     return undefined;
   }
 
-  return { chat, db, simulateIncoming, preloadRosters, counterTarget };
+  function counterTarget():
+    | { channelId: string; messageId: string; instanceId: string }
+    | undefined {
+    return findInstanceTarget("demo-counter-1");
+  }
+
+  function pollTarget(
+    instanceId: string,
+  ): { channelId: string; messageId: string; instanceId: string } | undefined {
+    return findInstanceTarget(instanceId);
+  }
+
+  function voteOtherActor(instanceId: string, optionId: string): void {
+    const target = findInstanceTarget(instanceId);
+    if (!target) {
+      return;
+    }
+    const next = db.voteForeign(target.messageId, instanceId, optionId);
+    if (!next) {
+      return;
+    }
+    // A foreign extension.updated (different idempotency_key) — NOT deduped, so the
+    // aggregate moves live on this client, proving multi-client convergence.
+    chat.channel(target.channelId).applyEvent("extension.updated", {
+      message_id: target.messageId,
+      channel_id: target.channelId,
+      instance_id: instanceId,
+      type: "chatom.poll",
+      version: next.version,
+      data: { tallies: next.tallies, totalVotes: next.totalVotes },
+      actor_id: `u-foreign-${optionId}`,
+      idempotency_key: `foreign-poll-${next.version}`,
+    });
+  }
+
+  return {
+    chat,
+    db,
+    simulateIncoming,
+    preloadRosters,
+    counterTarget,
+    pollTarget,
+    voteOtherActor,
+  };
 }
