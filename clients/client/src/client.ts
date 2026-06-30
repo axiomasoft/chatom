@@ -1,0 +1,613 @@
+/**
+ * `ChatomClient` — the typed, framework-agnostic REST client over the chatom
+ * core API (prefix `api/v1/chatom`). One method per documented endpoint, grouped
+ * by domain. Cursor-aware list reads, named-options objects for multi-parameter
+ * calls, and an optional `panel` selector threaded into every panel-aware query.
+ *
+ * No realtime, store, optimistic updates or reconnect here — that is U2.
+ */
+
+import {
+  ChatomApiError,
+  HttpClient,
+  type AuthHeaders,
+  type FetchLike,
+  type HeaderRecord,
+} from "./http.js";
+import type {
+  AddMemberInput,
+  Attachment,
+  Channel,
+  ChannelId,
+  ChannelMember,
+  CreateChannelInput,
+  CursorPage,
+  DeleteScope,
+  EditMessageInput,
+  MarkReadInput,
+  Mention,
+  Message,
+  MessageId,
+  OnlineState,
+  Pin,
+  Reaction,
+  ReactionInput,
+  SendMessageInput,
+  UnreadState,
+  UpdateChannelInput,
+} from "./types.js";
+
+/** Construction options for {@link ChatomClient}. */
+export interface ChatomClientOptions {
+  /**
+   * Full base URL including the route prefix, e.g.
+   * `https://app.test/api/v1/chatom`. The default core prefix is `api/v1/chatom`.
+   */
+  baseUrl: string;
+  /**
+   * Auth headers — a static record or a (possibly async) factory. The client
+   * stays scheme-agnostic: pass a Bearer token, a custom actor header
+   * (`X-Chatom-Actor`), or both.
+   */
+  auth?: AuthHeaders;
+  /** Extra static headers sent on every request. */
+  headers?: HeaderRecord;
+  /** Injected fetch (tests / SSR / Node < 18). Defaults to the global. */
+  fetch?: FetchLike;
+  /**
+   * Default panel selector, threaded as `?panel=` into every panel-aware
+   * request. Per-call options can override it.
+   */
+  panel?: string;
+}
+
+/** Shared cursor-pagination options for list reads. */
+export interface PageOptions {
+  cursor?: string;
+  limit?: number;
+  /** Override the client's default panel for this call. */
+  panel?: string;
+  signal?: AbortSignal;
+}
+
+/** Options for `channels.list`. */
+export interface ListChannelsOptions extends PageOptions {
+  type?: string;
+  include_archived?: boolean;
+}
+
+/** Options carrying only a panel override (+ abort). */
+export interface PanelOptions {
+  panel?: string;
+  signal?: AbortSignal;
+}
+
+/** Options for `messages.delete`. */
+export interface DeleteMessageOptions {
+  scope?: DeleteScope;
+  signal?: AbortSignal;
+}
+
+/** Options for `search`. */
+export interface SearchOptions {
+  q: string;
+  limit?: number;
+  panel?: string;
+  signal?: AbortSignal;
+}
+
+export class ChatomClient {
+  private readonly http: HttpClient;
+  private readonly defaultPanel: string | undefined;
+
+  readonly channels: ChannelsApi;
+  readonly messages: MessagesApi;
+  readonly reactions: ReactionsApi;
+  readonly pins: PinsApi;
+  readonly mentions: MentionsApi;
+  readonly attachments: AttachmentsApi;
+  readonly reads: ReadsApi;
+  readonly typing: TypingApi;
+  readonly presence: PresenceApi;
+
+  constructor(options: ChatomClientOptions) {
+    this.http = new HttpClient({
+      baseUrl: options.baseUrl,
+      ...(options.auth !== undefined ? { auth: options.auth } : {}),
+      ...(options.headers !== undefined ? { headers: options.headers } : {}),
+      ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
+    });
+    this.defaultPanel = options.panel;
+
+    const ctx: ApiContext = {
+      http: this.http,
+      panel: (override) => override ?? this.defaultPanel,
+    };
+
+    this.channels = new ChannelsApi(ctx);
+    this.messages = new MessagesApi(ctx);
+    this.reactions = new ReactionsApi(ctx);
+    this.pins = new PinsApi(ctx);
+    this.mentions = new MentionsApi(ctx);
+    this.attachments = new AttachmentsApi(ctx);
+    this.reads = new ReadsApi(ctx);
+    this.typing = new TypingApi(ctx);
+    this.presence = new PresenceApi(ctx);
+  }
+
+  /** Run a search (`GET channels/{id}/search`). Flat hits, not paginated. */
+  search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
+    return this.channels.search(channelId, options);
+  }
+}
+
+/** Internal wiring shared with each domain sub-api. */
+interface ApiContext {
+  http: HttpClient;
+  /** Resolve the effective panel (per-call override or client default). */
+  panel(override?: string): string | undefined;
+}
+
+abstract class BaseApi {
+  protected readonly http: HttpClient;
+  protected readonly resolvePanel: (override?: string) => string | undefined;
+
+  constructor(ctx: ApiContext) {
+    this.http = ctx.http;
+    this.resolvePanel = ctx.panel;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Channels (+ members)
+// ---------------------------------------------------------------------------
+
+class ChannelsApi extends BaseApi {
+  /** `GET channels` — cursor-paginated channels the actor belongs to. */
+  list(options: ListChannelsOptions = {}): Promise<CursorPage<Channel>> {
+    return this.http.request<CursorPage<Channel>>("GET", "/channels", {
+      query: {
+        type: options.type,
+        include_archived: options.include_archived,
+        cursor: options.cursor,
+        limit: options.limit,
+        panel: this.resolvePanel(options.panel),
+      },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `GET channels/{id}`. */
+  get(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+    return this.http.request<Channel>("GET", `/channels/${enc(channelId)}`, {
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `POST channels`. The creator is the resolved actor, never the body. */
+  create(
+    input: CreateChannelInput,
+    options: PanelOptions = {},
+  ): Promise<Channel> {
+    return this.http.request<Channel>("POST", "/channels", {
+      body: input,
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `PATCH channels/{id}`. */
+  update(
+    channelId: ChannelId,
+    input: UpdateChannelInput,
+    options: PanelOptions = {},
+  ): Promise<Channel> {
+    return this.http.request<Channel>("PATCH", `/channels/${enc(channelId)}`, {
+      body: input,
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `DELETE channels/{id}` — soft delete (`204`). */
+  async delete(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+    await this.http.request<void>("DELETE", `/channels/${enc(channelId)}`, {
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `POST channels/{id}/archive`. */
+  archive(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+    return this.http.request<Channel>(
+      "POST",
+      `/channels/${enc(channelId)}/archive`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `POST channels/{id}/unarchive`. */
+  unarchive(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+    return this.http.request<Channel>(
+      "POST",
+      `/channels/${enc(channelId)}/unarchive`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `POST channels/{id}/members`. */
+  addMember(
+    channelId: ChannelId,
+    input: AddMemberInput,
+    options: PanelOptions = {},
+  ): Promise<ChannelMember> {
+    return this.http.request<ChannelMember>(
+      "POST",
+      `/channels/${enc(channelId)}/members`,
+      {
+        body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `DELETE channels/{id}/members/{member}` — `member` is the actor id (`204`). */
+  async removeMember(
+    channelId: ChannelId,
+    memberId: string,
+    options: PanelOptions = {},
+  ): Promise<void> {
+    await this.http.request<void>(
+      "DELETE",
+      `/channels/${enc(channelId)}/members/${enc(memberId)}`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `GET channels/{id}/search` — flat message hits (not paginated). */
+  search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
+    return this.http.request<Message[]>(
+      "GET",
+      `/channels/${enc(channelId)}/search`,
+      {
+        query: {
+          q: options.q,
+          limit: options.limit,
+          panel: this.resolvePanel(options.panel),
+        },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+class MessagesApi extends BaseApi {
+  /** `GET channels/{id}/messages` — cursor-paginated history, newest-first. */
+  list(
+    channelId: ChannelId,
+    options: PageOptions = {},
+  ): Promise<CursorPage<Message>> {
+    return this.http.request<CursorPage<Message>>(
+      "GET",
+      `/channels/${enc(channelId)}/messages`,
+      {
+        query: {
+          cursor: options.cursor,
+          limit: options.limit,
+          panel: this.resolvePanel(options.panel),
+        },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `POST channels/{id}/messages`. */
+  send(
+    channelId: ChannelId,
+    input: SendMessageInput,
+    options: PanelOptions = {},
+  ): Promise<Message> {
+    return this.http.request<Message>(
+      "POST",
+      `/channels/${enc(channelId)}/messages`,
+      {
+        body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `PATCH messages/{id}`. */
+  edit(
+    messageId: MessageId,
+    input: EditMessageInput,
+    options: PanelOptions = {},
+  ): Promise<Message> {
+    return this.http.request<Message>("PATCH", `/messages/${enc(messageId)}`, {
+      body: input,
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `DELETE messages/{id}` — soft delete (`204`). `scope` defaults to `self`. */
+  async delete(
+    messageId: MessageId,
+    options: DeleteMessageOptions = {},
+  ): Promise<void> {
+    await this.http.request<void>("DELETE", `/messages/${enc(messageId)}`, {
+      query: { scope: options.scope },
+      ...sig(options.signal),
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reactions
+// ---------------------------------------------------------------------------
+
+class ReactionsApi extends BaseApi {
+  /** `POST messages/{id}/reactions` — idempotent (`201`). */
+  add(
+    messageId: MessageId,
+    input: ReactionInput,
+    options: PanelOptions = {},
+  ): Promise<Reaction> {
+    return this.http.request<Reaction>(
+      "POST",
+      `/messages/${enc(messageId)}/reactions`,
+      {
+        body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `DELETE messages/{id}/reactions` — idempotent (`204`). */
+  async remove(
+    messageId: MessageId,
+    input: ReactionInput,
+    options: PanelOptions = {},
+  ): Promise<void> {
+    await this.http.request<void>(
+      "DELETE",
+      `/messages/${enc(messageId)}/reactions`,
+      {
+        body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pins
+// ---------------------------------------------------------------------------
+
+class PinsApi extends BaseApi {
+  /** `POST messages/{id}/pin` — idempotent (`201`). */
+  pin(messageId: MessageId, options: PanelOptions = {}): Promise<Pin> {
+    return this.http.request<Pin>("POST", `/messages/${enc(messageId)}/pin`, {
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `DELETE messages/{id}/pin` — idempotent (`204`). */
+  async unpin(messageId: MessageId, options: PanelOptions = {}): Promise<void> {
+    await this.http.request<void>("DELETE", `/messages/${enc(messageId)}/pin`, {
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `GET channels/{id}/pins` — cursor-paginated, message eager-loaded. */
+  list(
+    channelId: ChannelId,
+    options: PageOptions = {},
+  ): Promise<CursorPage<Pin>> {
+    return this.http.request<CursorPage<Pin>>(
+      "GET",
+      `/channels/${enc(channelId)}/pins`,
+      {
+        query: {
+          cursor: options.cursor,
+          limit: options.limit,
+          panel: this.resolvePanel(options.panel),
+        },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mentions
+// ---------------------------------------------------------------------------
+
+class MentionsApi extends BaseApi {
+  /** `GET mentions` — the actor's mentions inbox, newest-first, cursor-paged. */
+  inbox(options: PageOptions = {}): Promise<CursorPage<Mention>> {
+    return this.http.request<CursorPage<Mention>>("GET", "/mentions", {
+      query: {
+        cursor: options.cursor,
+        limit: options.limit,
+        panel: this.resolvePanel(options.panel),
+      },
+      ...sig(options.signal),
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Attachments
+// ---------------------------------------------------------------------------
+
+/** Options for `attachments.upload`. */
+export interface UploadAttachmentOptions {
+  panel?: string;
+  signal?: AbortSignal;
+  /** Optional explicit filename for the multipart part. */
+  filename?: string;
+}
+
+class AttachmentsApi extends BaseApi {
+  /**
+   * `POST channels/{id}/attachments` — multipart upload (`201`). Pass a `Blob`
+   * (browser/Node 18+ `File`) and reference the returned shape in `attachments[]`
+   * when sending a message.
+   */
+  upload(
+    channelId: ChannelId,
+    file: Blob,
+    options: UploadAttachmentOptions = {},
+  ): Promise<Attachment> {
+    const form = new FormData();
+    if (options.filename !== undefined) {
+      form.append("file", file, options.filename);
+    } else {
+      form.append("file", file);
+    }
+
+    return this.http.request<Attachment>(
+      "POST",
+      `/channels/${enc(channelId)}/attachments`,
+      {
+        form,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reads (read receipts)
+// ---------------------------------------------------------------------------
+
+class ReadsApi extends BaseApi {
+  /** `POST channels/{id}/read` — advance the read cursor; returns unread state. */
+  mark(
+    channelId: ChannelId,
+    input: MarkReadInput = {},
+    options: PanelOptions = {},
+  ): Promise<UnreadState> {
+    return this.http.request<UnreadState>(
+      "POST",
+      `/channels/${enc(channelId)}/read`,
+      {
+        body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `GET channels/{id}/unread` — the actor's unread count for the channel. */
+  unread(
+    channelId: ChannelId,
+    options: PanelOptions = {},
+  ): Promise<UnreadState> {
+    return this.http.request<UnreadState>(
+      "GET",
+      `/channels/${enc(channelId)}/unread`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Typing (ephemeral)
+// ---------------------------------------------------------------------------
+
+class TypingApi extends BaseApi {
+  /** `POST channels/{id}/typing/start` (`204`). */
+  async start(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+    await this.http.request<void>(
+      "POST",
+      `/channels/${enc(channelId)}/typing/start`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+
+  /** `POST channels/{id}/typing/stop` (`204`). */
+  async stop(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+    await this.http.request<void>(
+      "POST",
+      `/channels/${enc(channelId)}/typing/stop`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Presence (ephemeral)
+// ---------------------------------------------------------------------------
+
+class PresenceApi extends BaseApi {
+  /** `POST presence/heartbeat` — refresh the actor's online TTL (`204`). */
+  async heartbeat(options: PanelOptions = {}): Promise<void> {
+    await this.http.request<void>("POST", "/presence/heartbeat", {
+      query: { panel: this.resolvePanel(options.panel) },
+      ...sig(options.signal),
+    });
+  }
+
+  /** `GET channels/{id}/online` — ids of members currently online. */
+  online(
+    channelId: ChannelId,
+    options: PanelOptions = {},
+  ): Promise<OnlineState> {
+    return this.http.request<OnlineState>(
+      "GET",
+      `/channels/${enc(channelId)}/online`,
+      {
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Percent-encode a path segment (ids are opaque strings). */
+function enc(segment: string): string {
+  return encodeURIComponent(segment);
+}
+
+/** Spread an abort signal into request options only when present. */
+function sig(signal: AbortSignal | undefined): { signal?: AbortSignal } {
+  return signal !== undefined ? { signal } : {};
+}
+
+export { ChatomApiError };

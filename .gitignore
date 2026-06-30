@@ -30,6 +30,13 @@ coverage/
 # connect-канал: скиллы приходят из реестра swissknifeman, в репо их не держим
 .claude/skills/
 
+# --- JS / TS clients (npm workspaces under clients/) ---
+clients/**/node_modules
+clients/**/dist
+clients/node_modules
+clients/**/*.tsbuildinfo
+clients/package-lock.json
+
 # --- OS / editor ---
 .DS_Store
 Thumbs.db
