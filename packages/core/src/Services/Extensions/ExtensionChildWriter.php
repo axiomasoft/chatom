@@ -116,10 +116,16 @@ final readonly class ExtensionChildWriter
     }
 
     /**
-     * Write (or idempotently refresh) the kind's typed child row keyed by the node's
-     * instanceId. The initial `data` is the node's snapshot (attrs.data per the
-     * payload contract); the reference policy decides whether the consumer's source
-     * pointer is stored alongside it.
+     * Write the kind's typed child row keyed by the node's instanceId, distinguishing
+     * CREATE from UPDATE (review FIX 3): a body-only edit that re-carries the same
+     * extension node must NOT reset the row's accumulated state.
+     *
+     *   - CREATE (no row yet, the send / AttachExtensions path): SEED `data` from the
+     *     node snapshot (attrs.data per the payload contract).
+     *   - UPDATE (the row already exists, an edit re-carrying the instance): PRESERVE
+     *     the accumulated `data` (e.g. poll votes / the counter tally) and refresh only
+     *     `version` + the cold `source_*` pointer. Re-seeding `data` from the snapshot
+     *     here would ZERO accumulated state on a lossless body edit.
      *
      * @param  array<string, mixed>  $attrs
      */
@@ -130,23 +136,40 @@ final readonly class ExtensionChildWriter
         string $messageId,
         string $panel,
     ): void {
-        $model = $this->childModel(definition: $definition);
+        $key = [
+            'panel' => $panel,
+            'message_id' => $messageId,
+            'instance_id' => $instanceId,
+        ];
 
+        $existing = $this->childModel(definition: $definition)
+            ->newQuery()
+            ->where($key)
+            ->first();
+
+        if ($existing instanceof Model) {
+            // UPDATE: keep the accumulated `data`, refresh metadata only.
+            /** @var array<string, mixed> $metadata */
+            $metadata = [
+                'version' => $this->version(attrs: $attrs, definition: $definition),
+                ...$this->sourcePointer(attrs: $attrs, definition: $definition),
+            ];
+
+            $existing->forceFill($metadata)->save();
+
+            return;
+        }
+
+        // CREATE: seed `data` from the node snapshot for a genuinely-new instance.
         /** @var array<string, mixed> $values */
         $values = [
+            ...$key,
             'version' => $this->version(attrs: $attrs, definition: $definition),
             'data' => $this->snapshotData(attrs: $attrs, definition: $definition),
             ...$this->sourcePointer(attrs: $attrs, definition: $definition),
         ];
 
-        $model->newQuery()->updateOrCreate(
-            attributes: [
-                'panel' => $panel,
-                'message_id' => $messageId,
-                'instance_id' => $instanceId,
-            ],
-            values: $values,
-        );
+        $this->childModel(definition: $definition)->newQuery()->create($values);
     }
 
     /**

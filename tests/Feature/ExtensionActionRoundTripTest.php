@@ -447,8 +447,16 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
         ->and(CounterExtension::query()->where('instance_id', 'cnt-a')->firstOrFail()->getAttribute('data'))
         ->toBe(['label' => 'A', 'count' => 1]);
 
-    // Edit to: CHANGE cnt-a's snapshot AND ADD a new instance cnt-b. Both rows
-    // present after the edit, cnt-a refreshed.
+    // Edit re-carrying cnt-a (with a DIFFERENT snapshot) AND adding a new instance
+    // cnt-b. Both rows present after the edit; cnt-b is created+seeded, but cnt-a's
+    // accumulated `data` is PRESERVED — a body-only edit must not zero stateful state.
+    //
+    // FIX 3 (review): this assertion was ADJUSTED. It previously expected cnt-a's
+    // `data` to be OVERWRITTEN to the new snapshot ['label' => 'A2', 'count' => 9]
+    // (the old, unsafe updateOrCreate behavior that reset accumulated votes/counters
+    // on every edit). The writer now distinguishes CREATE (seed) from UPDATE (preserve
+    // `data`), so an edit re-carrying cnt-a KEEPS its accumulated ['label' => 'A',
+    // 'count' => 1] regardless of the resent snapshot.
     actionService()->edit($message, new EditMessageData(body: '', content: ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
@@ -470,8 +478,10 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
     ])));
 
     expect(CounterExtension::query()->count())->toBe(2)
+        // cnt-a's accumulated `data` SURVIVES the body-only edit (state preservation).
         ->and(CounterExtension::query()->where('instance_id', 'cnt-a')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'A2', 'count' => 9])
+        ->toBe(['label' => 'A', 'count' => 1])
+        // cnt-b is a genuinely-new instance: created and seeded from its snapshot.
         ->and(CounterExtension::query()->where('instance_id', 'cnt-b')->firstOrFail()->getAttribute('data'))
         ->toBe(['label' => 'B', 'count' => 2]);
 

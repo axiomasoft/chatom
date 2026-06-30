@@ -5,33 +5,52 @@ declare(strict_types=1);
 namespace Chatom\Services\Extensions;
 
 use Chatom\Content\ChatomDocument;
+use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
 use Chatom\Events\Extensions\ExtensionUpdated;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
 use Chatom\Exceptions\Extensions\ExtensionNotInteractiveException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
+use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\NullStore;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * The server-authoritative action round-trip for an INTERACTIVE extension instance
  * (Part A5, Slice 6a) — the ReactionService discipline applied to extension nodes:
- * resolve the instance, hand the transition to the kind's handler inside a
- * transaction, and broadcast the new state ONLY on a real change.
+ * AUTHORIZE FIRST, resolve the instance, hand the transition to the kind's handler
+ * inside a transaction, and broadcast the new state ONLY on a real change.
  *
  * The division of labour is deliberate (the Telegram + Matrix lessons):
- *   - THIS service is transport-adjacent plumbing: it finds the node, resolves the
- *     definition, loads the child row, opens the transaction, and gates the event.
- *   - The HANDLER owns the business: AUTHORIZATION (membership + grant) and the
- *     idempotent state transition on its OWN child row. handle() returns the actor's
- *     projected state so the REST response is the source of truth for the actor's
- *     own view (e.g. their `voted` bit).
+ *   - THIS service is the SAFETY NET: it authorizes the actor against the channel
+ *     (membership + InteractWithExtension grant + not-muted) BEFORE it reveals
+ *     anything about the instance, then finds the node, resolves the definition,
+ *     loads the child row, opens the transaction, and gates the event.
+ *   - The HANDLER owns the business and keeps its OWN authz as defense-in-depth, but
+ *     the service-level gate is the guarantee a forgetful new-kind handler cannot
+ *     leak. handle() returns the actor's projected state so the REST response is the
+ *     source of truth for the actor's own view (e.g. their `voted` bit).
+ *
+ * Authorize-first (review FIX 1, mirrors ReactionService::add): resolving the node
+ * (404), the definition (422) or the child row (404) BEFORE the membership check
+ * would let a NON-MEMBER distinguish whether a message/instanceId exists and whether
+ * it is interactive — an info leak. So a non-member / ungranted / muted actor gets a
+ * UNIFORM 403 (ActionNotAllowedException) regardless of whether the instance exists
+ * or is render-only.
  *
  * Event gating mirrors ReactionService's wasChanged: the handler signals whether the
  * row actually advanced. We treat the child row's wasChanged() as the real-transition
@@ -40,29 +59,26 @@ use Illuminate\Support\Facades\DB;
  * the current projected state so an idempotent re-action is never an error.
  *
  * Idempotency (Part A5 / Cross-cutting infra): a processed
- * (panel, instance_id, user, idempotency_key) tuple is remembered in the cache for a
- * short TTL, so a RETRIED POST does NOT double-apply — it short-circuits to the
- * current aggregate state (the child row's `data`, the same shape the broadcast
- * carries) without re-running the handler and without re-firing ExtensionUpdated. The
- * guard is panel-aware (the panel is part of the key) and needs no migration — the
- * canon-simplest reliable seam, mirroring the RateLimiter idempotency precedence the
- * send path uses.
+ * (panel, instance_id, user, idempotency_key) tuple is claimed ATOMICALLY in the
+ * configured cache store via Cache::add() (review FIX 2 — a check-then-set has() then
+ * put() is a race two concurrent identical POSTs both win). A RETRIED POST does NOT
+ * double-apply — the add() fails, so it short-circuits to the current aggregate state
+ * (the child row's `data`, the same shape the broadcast carries) without re-running
+ * the handler and without re-firing ExtensionUpdated. The guard is panel-aware (the
+ * panel is part of the key) and needs no migration. The store is EXPLICIT
+ * (chatom.idempotency.store) — a shared driver (redis/database/memcached) is REQUIRED
+ * for the cross-request guarantee in multi-worker deployments; an array/null store
+ * voids it and is warned about once.
  */
 final readonly class ExtensionActionService
 {
-    /**
-     * How long a processed idempotency key is remembered. A retry inside this window
-     * short-circuits to the current state; the window matches the optimistic-UI
-     * reconcile horizon (the actor only needs dedup until its own broadcast echo
-     * lands).
-     */
-    private const IDEMPOTENCY_TTL_SECONDS = 600;
-
     public function __construct(
         private ExtensionRegistry $extensions,
         private Dispatcher $events,
         private Container $container,
-        private Cache $cache,
+        private CacheFactory $cache,
+        private ChannelRepository $channels,
+        private SenderAuthorization $authorization,
     ) {}
 
     /**
@@ -72,8 +88,11 @@ final readonly class ExtensionActionService
      *
      * @return array<string, mixed> the actor's projected state after the action
      *
-     * @throws ExtensionInstanceNotFoundException when the node/child row is absent (404)
-     * @throws ExtensionNotInteractiveException when the kind declares no handler (422)
+     * @throws ActionNotAllowedException when the actor may not interact (non-member,
+     *                                   ungranted or muted) — a UNIFORM 403 raised
+     *                                   BEFORE the instance is resolved (no info leak)
+     * @throws ExtensionInstanceNotFoundException when the node/child row is absent (404, members only)
+     * @throws ExtensionNotInteractiveException when the kind declares no handler (422, members only)
      */
     public function act(
         Message $message,
@@ -84,18 +103,24 @@ final readonly class ExtensionActionService
         ?string $idempotencyKey = null,
         ?string $panel = null,
     ): array {
+        $panel = $this->panelOf(message: $message, panel: $panel);
+
+        // SAFETY NET (FIX 1): authorize against the channel BEFORE resolving the
+        // instance, so a non-member / ungranted / muted actor cannot distinguish a
+        // real instance from an unknown or render-only one — they get a uniform 403.
+        $this->authorize(message: $message, actor: $actor, panel: $panel);
+
         $node = $this->node(message: $message, instanceId: $instanceId);
 
         $definition = $this->interactiveDefinition(node: $node);
 
-        $panel = $this->panelOf(message: $message, panel: $panel);
-
         $instance = $this->childRow(definition: $definition, messageId: (string) $message->getKey(), instanceId: $instanceId, panel: $panel);
 
         // A retried POST (same actor + idempotency_key on the same instance) must not
-        // double-apply: short-circuit to the current projected state without re-running
-        // the handler or re-firing the event — the at-most-once-per-window guarantee.
-        if ($this->alreadyProcessed(panel: $panel, instanceId: $instanceId, actor: $actor, idempotencyKey: $idempotencyKey)) {
+        // double-apply: claim the key ATOMICALLY (Cache::add) — if it was already
+        // claimed, short-circuit to the current projected state without re-running the
+        // handler or re-firing the event (the at-most-once-per-window guarantee).
+        if (! $this->claim(panel: $panel, instanceId: $instanceId, actor: $actor, idempotencyKey: $idempotencyKey)) {
             return $this->projectedState(instance: $instance);
         }
 
@@ -106,8 +131,6 @@ final readonly class ExtensionActionService
 
             return [$state, $instance->wasChanged()];
         });
-
-        $this->markProcessed(panel: $panel, instanceId: $instanceId, actor: $actor, idempotencyKey: $idempotencyKey);
 
         if ($changed) {
             $this->events->dispatch(new ExtensionUpdated(
@@ -122,6 +145,38 @@ final readonly class ExtensionActionService
         }
 
         return $state;
+    }
+
+    /**
+     * Enforce the interaction rule via SenderAuthorization::canInteract (membership +
+     * InteractWithExtension grant + not-muted), resolving the message's channel and
+     * type first. A non-member / ungranted / muted actor gets a uniform
+     * ActionNotAllowedException (403) — the service-level safety net that runs BEFORE
+     * any instance lookup, so it never leaks whether the instance exists (FIX 1).
+     */
+    private function authorize(Message $message, Chatable $actor, string $panel): void
+    {
+        $channelId = (string) $message->getAttribute('channel_id');
+
+        $channel = $this->channels->find(id: $channelId, panel: $panel);
+
+        if (! $channel instanceof Channel) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        }
+
+        $member = $this->authorization->memberOf(
+            channelId: $channelId,
+            userId: $actor->getChatomId(),
+            panel: $panel,
+        );
+
+        if (! $member instanceof ChannelMember) {
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+        }
+
+        if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+        }
     }
 
     /**
@@ -200,7 +255,7 @@ final readonly class ExtensionActionService
     /**
      * Resolve the kind's handler from the container so it may declare its own
      * collaborators (e.g. SenderAuthorization for the membership + grant check) via
-     * constructor injection — authorization lives in the handler, not here.
+     * constructor injection — its authz is defense-in-depth behind the service gate.
      */
     private function handler(ExtensionTypeDefinition $definition): ExtensionHandler
     {
@@ -263,45 +318,93 @@ final readonly class ExtensionActionService
     }
 
     /**
-     * Whether this (panel, instance_id, user, idempotency_key) action was already
-     * processed within the TTL window. A null/empty key disables the guard (no
-     * dedup is possible without a key) — the caller's FormRequest requires it on the
-     * HTTP path, so this only relaxes a direct service call.
+     * Atomically claim this (panel, instance_id, user, idempotency_key) action for the
+     * TTL window. Returns true when THIS call won the claim (proceed with the handler);
+     * false when the key was already claimed (a retry/in-flight duplicate → short-
+     * circuit). Cache::add() is the atomic check-then-set the race-prone has()+put()
+     * was not. A null/empty key disables the guard (no dedup is possible without a
+     * key) — the FormRequest requires it on the HTTP path, so this only relaxes a
+     * direct service call.
      */
-    private function alreadyProcessed(string $panel, string $instanceId, Chatable $actor, ?string $idempotencyKey): bool
+    private function claim(string $panel, string $instanceId, Chatable $actor, ?string $idempotencyKey): bool
     {
         if ($idempotencyKey === null || $idempotencyKey === '') {
-            return false;
+            return true;
         }
 
-        return $this->cache->has($this->idempotencyKey(
-            panel: $panel,
-            instanceId: $instanceId,
-            actor: $actor,
-            idempotencyKey: $idempotencyKey,
-        ));
-    }
-
-    /**
-     * Remember this action's idempotency key so a retry inside the window short-
-     * circuits. A null/empty key is a no-op (the guard is disabled for it).
-     */
-    private function markProcessed(string $panel, string $instanceId, Chatable $actor, ?string $idempotencyKey): void
-    {
-        if ($idempotencyKey === null || $idempotencyKey === '') {
-            return;
-        }
-
-        $this->cache->put(
-            key: $this->idempotencyKey(
+        return $this->store()->add(
+            $this->idempotencyKey(
                 panel: $panel,
                 instanceId: $instanceId,
                 actor: $actor,
                 idempotencyKey: $idempotencyKey,
             ),
-            value: true,
-            ttl: self::IDEMPOTENCY_TTL_SECONDS,
+            true,
+            $this->ttl(),
         );
+    }
+
+    /**
+     * The EXPLICIT cache store the idempotency guard resolves (chatom.idempotency.store;
+     * null = the application default). A non-shared driver (array/null) gives no cross-
+     * request guarantee, so warn once per resolved store — in production a shared store
+     * (redis/database/memcached) is required.
+     */
+    private function store(): Cache
+    {
+        /** @var string|null $name */
+        $name = config('chatom.idempotency.store');
+
+        $store = $this->cache->store($name);
+
+        $this->warnIfNonShared(name: $name, store: $store);
+
+        return $store;
+    }
+
+    /**
+     * Warn ONCE per resolved store name when the configured idempotency store is a
+     * per-process driver (array/null): the atomic add only spans the current process,
+     * so the cross-request dedup guarantee is void in any multi-worker deployment.
+     */
+    private function warnIfNonShared(?string $name, Cache $store): void
+    {
+        /** @var array<string, true> $warned */
+        static $warned = [];
+
+        $underlying = $store->getStore();
+
+        if (! $underlying instanceof ArrayStore && ! $underlying instanceof NullStore) {
+            return;
+        }
+
+        $key = $name ?? '__default__';
+
+        if (isset($warned[$key])) {
+            return;
+        }
+
+        $warned[$key] = true;
+
+        $driver = $underlying::class;
+
+        Log::warning(
+            'chatom: the interactive-extension idempotency guard resolved a non-shared cache store '
+            ."[{$key}] ({$driver}). The at-most-once-per-window guarantee is VOID across "
+            .'workers/requests — configure chatom.idempotency.store to a shared driver (redis|database|memcached).',
+        );
+    }
+
+    /**
+     * How long a claimed idempotency key is remembered (chatom.idempotency.ttl,
+     * seconds). A retry inside this window short-circuits to the current state; the
+     * window matches the optimistic-UI reconcile horizon.
+     */
+    private function ttl(): int
+    {
+        $ttl = config('chatom.idempotency.ttl', 600);
+
+        return is_numeric($ttl) ? (int) $ttl : 600;
     }
 
     private function idempotencyKey(string $panel, string $instanceId, Chatable $actor, string $idempotencyKey): string

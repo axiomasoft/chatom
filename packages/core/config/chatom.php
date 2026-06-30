@@ -389,4 +389,30 @@ return [
     */
     'extensions' => [],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Interactive-extension action idempotency (Slice 6a, Part A5)
+    |--------------------------------------------------------------------------
+    | The server-authoritative action round-trip dedups a retried POST on the
+    | (panel, instance_id, user, idempotency_key) tuple so a retry short-circuits
+    | to the current aggregate instead of double-applying a non-idempotent handler.
+    | The guard is an ATOMIC Cache::add() (check-then-set is a race), so two
+    | concurrent identical POSTs cannot both pass.
+    |
+    | store: the cache store the guard resolves (Cache::store(name)). null uses the
+    |   application's DEFAULT store.
+    |   HARD REQUIREMENT: in any multi-worker / multi-request deployment the store
+    |   MUST be a SHARED driver (redis | database | memcached). A per-process driver
+    |   (array | null) gives NO cross-request guarantee — the atomic add only spans
+    |   the current process, so a retry on another worker WILL re-apply the handler.
+    |   The service logs a warning once per resolved non-shared store; treat it as a
+    |   misconfiguration in production.
+    | ttl: seconds a processed key is remembered. A retry inside this window short-
+    |   circuits; the window matches the optimistic-UI reconcile horizon.
+    */
+    'idempotency' => [
+        'store' => env('CHATOM_IDEMPOTENCY_STORE'),
+        'ttl' => env('CHATOM_IDEMPOTENCY_TTL', 600),
+    ],
+
 ];
