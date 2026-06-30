@@ -1,0 +1,247 @@
+import { describe, expect, it } from "vitest";
+
+import { ChatomStore, type StoredMessage } from "../store.js";
+import type { Channel, ChannelMember, Message } from "../types.js";
+
+function msg(over: Partial<Message> & Pick<Message, "id" | "channel_id">): Message {
+  return {
+    sender_id: "1",
+    type: "regular",
+    status: "sent",
+    body: "x",
+    silent: false,
+    reply_to_id: null,
+    parent_id: null,
+    reply_count: 0,
+    reaction_summary: null,
+    client_message_id: null,
+    extra_data: null,
+    edited_at: null,
+    created_at: "2026-06-30T10:00:00.000Z",
+    updated_at: null,
+    extra: null,
+    ...over,
+  };
+}
+
+function member(over: Partial<ChannelMember> & Pick<ChannelMember, "channel_id" | "user_id">): ChannelMember {
+  return {
+    role: "member",
+    unread_count: 0,
+    notifications: true,
+    joined_at: "2026-06-30T09:00:00.000Z",
+    left_at: null,
+    muted_until: null,
+    last_read_at: null,
+    last_read_message_id: null,
+    ...over,
+  };
+}
+
+describe("ChatomStore — messages", () => {
+  it("dedups by id on repeated upsert and keeps a single ordered entry", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", body: "one" }));
+    store.upsertMessage(msg({ id: "a", channel_id: "c", body: "one-edited" }));
+
+    const list = store.messages("c");
+    expect(list).toHaveLength(1);
+    expect(list[0]?.body).toBe("one-edited");
+  });
+
+  it("orders messages newest-first by created_at", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "old", channel_id: "c", created_at: "2026-06-30T10:00:00.000Z" }));
+    store.upsertMessage(msg({ id: "new", channel_id: "c", created_at: "2026-06-30T11:00:00.000Z" }));
+
+    expect(store.messages("c").map((m) => m.id)).toEqual(["new", "old"]);
+  });
+
+  it("merges a page of history without duplicating known ids", () => {
+    const store = new ChatomStore();
+    store.upsertMessages("c", [
+      msg({ id: "m2", channel_id: "c", created_at: "2026-06-30T10:02:00.000Z" }),
+      msg({ id: "m1", channel_id: "c", created_at: "2026-06-30T10:01:00.000Z" }),
+    ]);
+    store.upsertMessages("c", [
+      msg({ id: "m2", channel_id: "c", created_at: "2026-06-30T10:02:00.000Z" }),
+      msg({ id: "m0", channel_id: "c", created_at: "2026-06-30T10:00:00.000Z" }),
+    ]);
+
+    expect(store.messages("c").map((m) => m.id)).toEqual(["m2", "m1", "m0"]);
+  });
+
+  it("applies message.updated edit patch in place", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", body: "before" }));
+    store.applyMessageEdited({
+      id: "a",
+      channel_id: "c",
+      type: "regular",
+      body: "after",
+      edited_at: "2026-06-30T12:00:00.000Z",
+    });
+
+    const m = store.messages("c")[0];
+    expect(m?.body).toBe("after");
+    expect(m?.edited_at).toBe("2026-06-30T12:00:00.000Z");
+  });
+
+  it("removes a message on delete (idempotent)", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c" }));
+    store.removeMessage("c", "a");
+    store.removeMessage("c", "a");
+    expect(store.messages("c")).toHaveLength(0);
+  });
+});
+
+describe("ChatomStore — reactions", () => {
+  it("bumps and drops emoji counts on the reaction_summary", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c" }));
+
+    store.applyReactionAdded("c", "a", "👍");
+    store.applyReactionAdded("c", "a", "👍");
+    expect(store.messages("c")[0]?.reaction_summary).toEqual({ "👍": 2 });
+
+    store.applyReactionRemoved("c", "a", "👍");
+    expect(store.messages("c")[0]?.reaction_summary).toEqual({ "👍": 1 });
+
+    store.applyReactionRemoved("c", "a", "👍");
+    expect(store.messages("c")[0]?.reaction_summary).toBeNull();
+  });
+
+  it("ignores reactions for unknown messages", () => {
+    const store = new ChatomStore();
+    expect(() => store.applyReactionAdded("c", "ghost", "👍")).not.toThrow();
+    expect(store.messages("c")).toHaveLength(0);
+  });
+});
+
+describe("ChatomStore — members & read cursors", () => {
+  it("adds and removes members idempotently", () => {
+    const store = new ChatomStore();
+    store.applyMemberAdded("c", "7", "member");
+    store.applyMemberAdded("c", "7", "member");
+    expect(store.members("c")).toHaveLength(1);
+
+    store.applyMemberRemoved("c", "7");
+    store.applyMemberRemoved("c", "7");
+    expect(store.members("c")).toHaveLength(0);
+  });
+
+  it("advances a member's read cursor on message.read", () => {
+    const store = new ChatomStore();
+    store.upsertMembers("c", [member({ channel_id: "c", user_id: "7", unread_count: 5 })]);
+
+    store.applyMessageRead("c", "7", "m9");
+
+    const m = store.members("c").find((x) => x.user_id === "7");
+    expect(m?.last_read_message_id).toBe("m9");
+    expect(m?.unread_count).toBe(0);
+  });
+});
+
+describe("ChatomStore — typing/presence & channels", () => {
+  it("tracks ephemeral typing set idempotently", () => {
+    const store = new ChatomStore();
+    store.setTyping("c", "7");
+    store.setTyping("c", "7");
+    store.setTyping("c", "9");
+    expect([...store.typing("c")].sort()).toEqual(["7", "9"]);
+
+    store.clearTyping("c", "7");
+    expect(store.typing("c")).toEqual(["9"]);
+  });
+
+  it("upserts channels preserving order and removes channel scope", () => {
+    const store = new ChatomStore();
+    const ch = (id: string): Channel => ({
+      id,
+      type: "group",
+      name: id,
+      frozen: false,
+      member_count: 0,
+      settings: null,
+      extra_data: null,
+      last_message_at: null,
+      archived_at: null,
+      created_at: null,
+      updated_at: null,
+    });
+    store.upsertChannels([ch("a"), ch("b")]);
+    expect(store.channels().map((c) => c.id)).toEqual(["a", "b"]);
+
+    store.upsertMessage(msg({ id: "m", channel_id: "a" }));
+    store.removeChannel("a");
+    expect(store.channels().map((c) => c.id)).toEqual(["b"]);
+    expect(store.messages("a")).toHaveLength(0);
+  });
+});
+
+describe("ChatomStore — selectors", () => {
+  it("only notifies a message selector when that channel changes", () => {
+    const store = new ChatomStore();
+    const sel = store.selectMessages("c");
+    let hits = 0;
+    sel.subscribe(() => {
+      hits += 1;
+    });
+
+    store.upsertMessage(msg({ id: "other", channel_id: "OTHER" }));
+    expect(hits).toBe(0); // unrelated channel — no wake-up
+
+    store.upsertMessage(msg({ id: "a", channel_id: "c" }));
+    expect(hits).toBe(1);
+  });
+});
+
+describe("ChatomStore — optimistic reconcile", () => {
+  it("replaces a pending placeholder with the server twin by client_message_id", () => {
+    const store = new ChatomStore();
+    const placeholder: StoredMessage = {
+      ...msg({ id: "cmid-1", channel_id: "c", created_at: null }),
+      status: "sending",
+      client_message_id: "cmid-1",
+      _local: { status: "pending", clientMessageId: "cmid-1" },
+    };
+    store.insertOptimistic(placeholder);
+    expect(store.messages("c")[0]?._local?.status).toBe("pending");
+
+    store.reconcileMessage("c", msg({ id: "server-1", channel_id: "c", client_message_id: "cmid-1" }));
+
+    const list = store.messages("c");
+    expect(list).toHaveLength(1);
+    expect(list[0]?.id).toBe("server-1");
+    expect(list[0]?._local).toBeUndefined();
+  });
+
+  it("is idempotent when the broadcast and the 201 both reconcile", () => {
+    const store = new ChatomStore();
+    store.insertOptimistic({
+      ...msg({ id: "cmid-2", channel_id: "c", created_at: null }),
+      client_message_id: "cmid-2",
+      _local: { status: "pending", clientMessageId: "cmid-2" },
+    });
+
+    const server = msg({ id: "server-2", channel_id: "c", client_message_id: "cmid-2" });
+    store.reconcileMessage("c", server); // broadcast first
+    store.reconcileMessage("c", server); // 201 second
+
+    const list = store.messages("c");
+    expect(list).toHaveLength(1);
+    expect(list[0]?.id).toBe("server-2");
+  });
+
+  it("marks a placeholder failed and keeps it for retry", () => {
+    const store = new ChatomStore();
+    store.insertOptimistic({
+      ...msg({ id: "cmid-3", channel_id: "c", created_at: null }),
+      client_message_id: "cmid-3",
+      _local: { status: "pending", clientMessageId: "cmid-3" },
+    });
+    store.markMessageFailed("c", "cmid-3");
+    expect(store.messages("c")[0]?._local?.status).toBe("failed");
+  });
+});

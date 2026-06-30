@@ -1,0 +1,741 @@
+/**
+ * The normalized, framework-agnostic store (U2, plan §3.1.2).
+ *
+ * One immutable {@link NormalizedState} value lives behind a {@link Signal}.
+ * Every mutation produces a new top-level object (so identity comparison wakes
+ * subscribers) while structurally sharing the parts that did not change. All
+ * mutations are *idempotent* and keyed by id, so a realtime event that also
+ * arrives via a REST response — or arrives twice — converges to the same state.
+ *
+ * Ordering: messages within a channel are kept newest-first to mirror the core's
+ * cursor history (`GET channels/{id}/messages`, newest-first). Optimistic
+ * (pending) messages are appended to the front so they show immediately.
+ */
+
+import type {
+  Channel,
+  ChannelId,
+  ChannelMember,
+  Message,
+  MessageId,
+  UserId,
+} from "./types.js";
+import {
+  createSignal,
+  derive,
+  type ReadableSignal,
+  type Signal,
+} from "./signal.js";
+
+/** Lifecycle of an outgoing message from the local client's point of view. */
+export type OutgoingStatus = "pending" | "sent" | "failed";
+
+/**
+ * A message as the store holds it: the wire {@link Message} fields plus a local
+ * `_local` envelope describing optimistic state. `_local` is absent for messages
+ * that originated on the server.
+ */
+export interface StoredMessage extends Message {
+  /** Optimistic/local bookkeeping. Absent once the row is purely server-truth. */
+  _local?: {
+    /** Local lifecycle: pending → sent (reconciled) | failed (retryable). */
+    status: OutgoingStatus;
+    /** The `client_message_id` used to dedup against the broadcast/201. */
+    clientMessageId: string;
+  };
+}
+
+/** Per-channel cursor/pagination bookkeeping for history (`loadMore`). */
+export interface ChannelCursor {
+  /** Server cursor for the next older page, or `null` at the end. */
+  nextCursor: string | null;
+  /** Whether more history is known to exist. */
+  hasMore: boolean;
+  /** True once at least one history page has been loaded. */
+  loaded: boolean;
+}
+
+/** The whole normalized client state. Immutable — replaced on every mutation. */
+export interface NormalizedState {
+  /** Channels by id. */
+  channels: Record<ChannelId, Channel>;
+  /** Order of the channel list (most-recent-activity first, consumer-driven). */
+  channelIds: ChannelId[];
+  /** Messages by id, channel-scoped. */
+  messages: Record<ChannelId, Record<MessageId, StoredMessage>>;
+  /** Ordered message ids per channel, newest-first. */
+  messageIds: Record<ChannelId, MessageId[]>;
+  /** Members by channel then user id. */
+  members: Record<ChannelId, Record<UserId, ChannelMember>>;
+  /** Ephemeral typing user ids per channel. */
+  typing: Record<ChannelId, UserId[]>;
+  /** Ephemeral presence (online) user ids per channel. */
+  presence: Record<ChannelId, UserId[]>;
+  /** History cursor state per channel. */
+  cursors: Record<ChannelId, ChannelCursor>;
+}
+
+function emptyState(): NormalizedState {
+  return {
+    channels: {},
+    channelIds: [],
+    messages: {},
+    messageIds: {},
+    members: {},
+    typing: {},
+    presence: {},
+    cursors: {},
+  };
+}
+
+const EMPTY_MESSAGES: readonly StoredMessage[] = Object.freeze([]);
+const EMPTY_IDS: readonly UserId[] = Object.freeze([]);
+const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
+  nextCursor: null,
+  hasMore: false,
+  loaded: false,
+});
+
+/**
+ * The normalized store: a signal of {@link NormalizedState} plus typed,
+ * idempotent mutators and granular selectors. Realtime, optimistic and REST
+ * layers all funnel their changes through these mutators, so dedup/reconcile
+ * logic lives in exactly one place.
+ */
+export class ChatomStore {
+  private readonly signal: Signal<NormalizedState>;
+
+  constructor(initial: NormalizedState = emptyState()) {
+    this.signal = createSignal(initial);
+  }
+
+  // -- read -----------------------------------------------------------------
+
+  /** The underlying signal (for adapters that want the whole state). */
+  get state(): ReadableSignal<NormalizedState> {
+    return this.signal;
+  }
+
+  /** Current snapshot. */
+  snapshot(): NormalizedState {
+    return this.signal.get();
+  }
+
+  /** The ordered channel list. */
+  channels(): Channel[] {
+    const s = this.signal.get();
+    return s.channelIds
+      .map((id) => s.channels[id])
+      .filter((c): c is Channel => c !== undefined);
+  }
+
+  /** A single channel, or `undefined`. */
+  channel(channelId: ChannelId): Channel | undefined {
+    return this.signal.get().channels[channelId];
+  }
+
+  /** Ordered messages for a channel (newest-first), as stored. */
+  messages(channelId: ChannelId): readonly StoredMessage[] {
+    const s = this.signal.get();
+    const ids = s.messageIds[channelId];
+    const byId = s.messages[channelId];
+    if (!ids || !byId) {
+      return EMPTY_MESSAGES;
+    }
+    const out: StoredMessage[] = [];
+    for (const id of ids) {
+      const m = byId[id];
+      if (m) {
+        out.push(m);
+      }
+    }
+    return out;
+  }
+
+  /** Members of a channel. */
+  members(channelId: ChannelId): ChannelMember[] {
+    const byUser = this.signal.get().members[channelId];
+    return byUser ? Object.values(byUser) : [];
+  }
+
+  /** Typing user ids for a channel. */
+  typing(channelId: ChannelId): readonly UserId[] {
+    return this.signal.get().typing[channelId] ?? EMPTY_IDS;
+  }
+
+  /** Online user ids for a channel. */
+  presence(channelId: ChannelId): readonly UserId[] {
+    return this.signal.get().presence[channelId] ?? EMPTY_IDS;
+  }
+
+  /** Cursor/pagination state for a channel. */
+  cursor(channelId: ChannelId): ChannelCursor {
+    return this.signal.get().cursors[channelId] ?? DEFAULT_CURSOR;
+  }
+
+  // -- selectors (granular signals) -----------------------------------------
+
+  /** A derived signal of the ordered channel list. */
+  selectChannels(): ReadableSignal<Channel[]> {
+    return derive(
+      this.signal,
+      (s) =>
+        s.channelIds
+          .map((id) => s.channels[id])
+          .filter((c): c is Channel => c !== undefined),
+      shallowArrayEquals,
+    );
+  }
+
+  /** A derived signal of a channel's messages (newest-first). */
+  selectMessages(channelId: ChannelId): ReadableSignal<readonly StoredMessage[]> {
+    return derive(
+      this.signal,
+      (s) => {
+        const ids = s.messageIds[channelId];
+        const byId = s.messages[channelId];
+        if (!ids || !byId) {
+          return EMPTY_MESSAGES;
+        }
+        const out: StoredMessage[] = [];
+        for (const id of ids) {
+          const m = byId[id];
+          if (m) {
+            out.push(m);
+          }
+        }
+        return out;
+      },
+      shallowArrayEquals,
+    );
+  }
+
+  /** A derived signal of a channel's typing user ids. */
+  selectTyping(channelId: ChannelId): ReadableSignal<readonly UserId[]> {
+    return derive(
+      this.signal,
+      (s) => s.typing[channelId] ?? EMPTY_IDS,
+      shallowArrayEquals,
+    );
+  }
+
+  /** A derived signal of a channel's online user ids. */
+  selectPresence(channelId: ChannelId): ReadableSignal<readonly UserId[]> {
+    return derive(
+      this.signal,
+      (s) => s.presence[channelId] ?? EMPTY_IDS,
+      shallowArrayEquals,
+    );
+  }
+
+  /** A derived signal of a channel's cursor state. */
+  selectCursor(channelId: ChannelId): ReadableSignal<ChannelCursor> {
+    return derive(this.signal, (s) => s.cursors[channelId] ?? DEFAULT_CURSOR);
+  }
+
+  // -- channel mutations -----------------------------------------------------
+
+  /** Insert/replace channels, preserving (and extending) list order. */
+  upsertChannels(channels: Channel[]): void {
+    if (channels.length === 0) {
+      return;
+    }
+    this.signal.update((s) => {
+      const byId = { ...s.channels };
+      const order = [...s.channelIds];
+      for (const channel of channels) {
+        if (byId[channel.id] === undefined) {
+          order.push(channel.id);
+        }
+        byId[channel.id] = channel;
+      }
+      return { ...s, channels: byId, channelIds: order };
+    });
+  }
+
+  /** Insert/replace a single channel. */
+  upsertChannel(channel: Channel): void {
+    this.upsertChannels([channel]);
+  }
+
+  /** Remove a channel and all of its scoped state. */
+  removeChannel(channelId: ChannelId): void {
+    this.signal.update((s) => {
+      if (s.channels[channelId] === undefined) {
+        return s;
+      }
+      const { [channelId]: _drop, ...channels } = s.channels;
+      return {
+        ...s,
+        channels,
+        channelIds: s.channelIds.filter((id) => id !== channelId),
+        messages: omit(s.messages, channelId),
+        messageIds: omit(s.messageIds, channelId),
+        members: omit(s.members, channelId),
+        typing: omit(s.typing, channelId),
+        presence: omit(s.presence, channelId),
+        cursors: omit(s.cursors, channelId),
+      };
+    });
+  }
+
+  // -- message mutations -----------------------------------------------------
+
+  /**
+   * Insert or merge a server message. Idempotent: a second insert of the same id
+   * merges fields (server truth wins) and never duplicates the id. Newest-first
+   * ordering by `created_at` then id; ties keep existing position.
+   */
+  upsertMessage(message: Message): void {
+    this.signal.update((s) => insertMessage(s, toStored(message)));
+  }
+
+  /** Insert/merge a page of server messages (history load). */
+  upsertMessages(channelId: ChannelId, messages: Message[]): void {
+    if (messages.length === 0) {
+      return;
+    }
+    this.signal.update((s) => {
+      let next = s;
+      for (const message of messages) {
+        next = insertMessage(next, toStored(message), channelId);
+      }
+      return next;
+    });
+  }
+
+  /**
+   * Insert a fully local optimistic message (status `pending`). The
+   * `client_message_id` is stored on `_local.clientMessageId` for later
+   * reconcile/dedup.
+   */
+  insertOptimistic(message: StoredMessage): void {
+    this.signal.update((s) => insertMessage(s, message));
+  }
+
+  /**
+   * Reconcile an optimistic message with its server twin. Finds the pending row
+   * by `client_message_id` (the local `_local.clientMessageId` or the server
+   * field), removes the placeholder if its id differs, and inserts the server
+   * message as settled truth. Idempotent — a duplicate broadcast after the 201
+   * is absorbed.
+   */
+  reconcileMessage(channelId: ChannelId, server: Message): void {
+    this.signal.update((s) => {
+      const clientId = server.client_message_id;
+      let next = s;
+
+      if (clientId !== null && clientId !== undefined) {
+        const pendingId = findByClientMessageId(s, channelId, clientId);
+        if (pendingId !== undefined && pendingId !== server.id) {
+          next = removeMessageFrom(next, channelId, pendingId);
+        }
+      }
+
+      return insertMessage(next, toStored(server), channelId);
+    });
+  }
+
+  /** Mark an optimistic message as failed (retryable) by its local id. */
+  markMessageFailed(channelId: ChannelId, messageId: MessageId): void {
+    this.signal.update((s) => {
+      const byId = s.messages[channelId];
+      const existing = byId?.[messageId];
+      if (!existing || existing._local === undefined) {
+        return s;
+      }
+      const updated: StoredMessage = {
+        ...existing,
+        _local: { ...existing._local, status: "failed" },
+      };
+      return {
+        ...s,
+        messages: { ...s.messages, [channelId]: { ...byId, [messageId]: updated } },
+      };
+    });
+  }
+
+  /**
+   * Apply a `message.updated` broadcast: patch body/type/edited_at on an existing
+   * message. A no-op if the message is unknown (history not yet loaded).
+   */
+  applyMessageEdited(patch: {
+    id: MessageId;
+    channel_id: ChannelId;
+    type: Message["type"];
+    body: string | null;
+    edited_at: string | null;
+  }): void {
+    this.signal.update((s) => {
+      const byId = s.messages[patch.channel_id];
+      const existing = byId?.[patch.id];
+      if (!existing) {
+        return s;
+      }
+      const updated: StoredMessage = {
+        ...existing,
+        type: patch.type,
+        body: patch.body,
+        edited_at: patch.edited_at,
+      };
+      return {
+        ...s,
+        messages: {
+          ...s.messages,
+          [patch.channel_id]: { ...byId, [patch.id]: updated },
+        },
+      };
+    });
+  }
+
+  /** Remove a message by id from a channel (idempotent). */
+  removeMessage(channelId: ChannelId, messageId: MessageId): void {
+    this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
+  }
+
+  /** Set/replace a channel's cursor state (after a history load). */
+  setCursor(channelId: ChannelId, cursor: ChannelCursor): void {
+    this.signal.update((s) => ({
+      ...s,
+      cursors: { ...s.cursors, [channelId]: cursor },
+    }));
+  }
+
+  // -- reactions -------------------------------------------------------------
+
+  /**
+   * Apply a `reaction.added` broadcast by bumping the emoji count on the
+   * message's `reaction_summary`. No-op if the message is unknown.
+   */
+  applyReactionAdded(channelId: ChannelId, messageId: MessageId, emoji: string): void {
+    this.adjustReaction(channelId, messageId, emoji, +1);
+  }
+
+  /**
+   * Apply a `reaction.removed` broadcast by decrementing the emoji count (and
+   * dropping the key at zero). No-op if the message is unknown.
+   */
+  applyReactionRemoved(
+    channelId: ChannelId,
+    messageId: MessageId,
+    emoji: string,
+  ): void {
+    this.adjustReaction(channelId, messageId, emoji, -1);
+  }
+
+  private adjustReaction(
+    channelId: ChannelId,
+    messageId: MessageId,
+    emoji: string,
+    delta: number,
+  ): void {
+    this.signal.update((s) => {
+      const byId = s.messages[channelId];
+      const existing = byId?.[messageId];
+      if (!existing) {
+        return s;
+      }
+      const summary = { ...(existing.reaction_summary ?? {}) };
+      const nextCount = (summary[emoji] ?? 0) + delta;
+      if (nextCount > 0) {
+        summary[emoji] = nextCount;
+      } else {
+        delete summary[emoji];
+      }
+      const updated: StoredMessage = {
+        ...existing,
+        reaction_summary: Object.keys(summary).length > 0 ? summary : null,
+      };
+      return {
+        ...s,
+        messages: { ...s.messages, [channelId]: { ...byId, [messageId]: updated } },
+      };
+    });
+  }
+
+  // -- members ---------------------------------------------------------------
+
+  /** Insert/replace members of a channel (idempotent by user id). */
+  upsertMembers(channelId: ChannelId, members: ChannelMember[]): void {
+    if (members.length === 0) {
+      return;
+    }
+    this.signal.update((s) => {
+      const byUser = { ...(s.members[channelId] ?? {}) };
+      for (const member of members) {
+        byUser[member.user_id] = member;
+      }
+      return { ...s, members: { ...s.members, [channelId]: byUser } };
+    });
+  }
+
+  /**
+   * Apply a `member.added` broadcast. The payload is thin (`channel_id`,
+   * `user_id`, `role`); we synthesize a minimal {@link ChannelMember} so the
+   * roster updates live without a refetch.
+   */
+  applyMemberAdded(channelId: ChannelId, userId: UserId, role: ChannelMember["role"]): void {
+    this.signal.update((s) => {
+      const byUser = { ...(s.members[channelId] ?? {}) };
+      const existing = byUser[userId];
+      byUser[userId] = existing
+        ? { ...existing, role, left_at: null }
+        : synthMember(channelId, userId, role);
+      return { ...s, members: { ...s.members, [channelId]: byUser } };
+    });
+  }
+
+  /** Apply a `member.removed` broadcast (idempotent). */
+  applyMemberRemoved(channelId: ChannelId, userId: UserId): void {
+    this.signal.update((s) => {
+      const byUser = s.members[channelId];
+      if (!byUser || byUser[userId] === undefined) {
+        return s;
+      }
+      const { [userId]: _drop, ...rest } = byUser;
+      return { ...s, members: { ...s.members, [channelId]: rest } };
+    });
+  }
+
+  // -- read cursors ----------------------------------------------------------
+
+  /**
+   * Apply a `message.read` broadcast: advance the reader's `last_read_message_id`
+   * (and clear their unread). No-op if the member is unknown.
+   */
+  applyMessageRead(
+    channelId: ChannelId,
+    readerId: UserId,
+    lastReadMessageId: MessageId | null,
+  ): void {
+    this.signal.update((s) => {
+      const byUser = s.members[channelId];
+      const existing = byUser?.[readerId];
+      if (!existing) {
+        return s;
+      }
+      const updated: ChannelMember = {
+        ...existing,
+        last_read_message_id: lastReadMessageId,
+        unread_count: 0,
+      };
+      return {
+        ...s,
+        members: { ...s.members, [channelId]: { ...byUser, [readerId]: updated } },
+      };
+    });
+  }
+
+  // -- ephemeral typing / presence ------------------------------------------
+
+  /** Add a user to a channel's typing set (idempotent). */
+  setTyping(channelId: ChannelId, userId: UserId): void {
+    this.signal.update((s) => {
+      const current = s.typing[channelId] ?? [];
+      if (current.includes(userId)) {
+        return s;
+      }
+      return { ...s, typing: { ...s.typing, [channelId]: [...current, userId] } };
+    });
+  }
+
+  /** Remove a user from a channel's typing set (idempotent). */
+  clearTyping(channelId: ChannelId, userId: UserId): void {
+    this.signal.update((s) => {
+      const current = s.typing[channelId];
+      if (!current || !current.includes(userId)) {
+        return s;
+      }
+      return {
+        ...s,
+        typing: { ...s.typing, [channelId]: current.filter((id) => id !== userId) },
+      };
+    });
+  }
+
+  /** Replace a channel's online presence set. */
+  setPresence(channelId: ChannelId, userIds: UserId[]): void {
+    this.signal.update((s) => ({
+      ...s,
+      presence: { ...s.presence, [channelId]: [...userIds] },
+    }));
+  }
+
+  /** Subscribe to the whole state. */
+  subscribe(listener: (state: NormalizedState) => void): () => void {
+    return this.signal.subscribe(listener);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pure helpers (no `this`) — keep mutators small and the logic testable.
+// ---------------------------------------------------------------------------
+
+function toStored(message: Message): StoredMessage {
+  return message;
+}
+
+function synthMember(
+  channelId: ChannelId,
+  userId: UserId,
+  role: ChannelMember["role"],
+): ChannelMember {
+  return {
+    channel_id: channelId,
+    user_id: userId,
+    role,
+    unread_count: 0,
+    notifications: true,
+    joined_at: new Date().toISOString(),
+    left_at: null,
+    muted_until: null,
+    last_read_at: null,
+    last_read_message_id: null,
+  };
+}
+
+/**
+ * Insert a message into the channel, merging on id and keeping newest-first
+ * order. When `channelIdOverride` is given it wins (history loads carry the
+ * channel out of band); otherwise the message's own `channel_id` is used.
+ */
+function insertMessage(
+  state: NormalizedState,
+  message: StoredMessage,
+  channelIdOverride?: ChannelId,
+): NormalizedState {
+  const channelId = channelIdOverride ?? message.channel_id;
+  const byId = state.messages[channelId] ?? {};
+  const ids = state.messageIds[channelId] ?? [];
+  const existing = byId[message.id];
+
+  // Merge: server fields win. The `_local` envelope comes only from the incoming
+  // row — a server reconcile (no `_local`) flips pending → settled by dropping it,
+  // while a placeholder re-insert keeps its own. Built conditionally so we never
+  // assign `_local: undefined` (exactOptionalPropertyTypes).
+  let merged: StoredMessage;
+  if (existing) {
+    const { _local: _drop, ...base } = { ...existing, ...message };
+    merged =
+      message._local !== undefined ? { ...base, _local: message._local } : base;
+  } else {
+    merged = message;
+  }
+
+  const nextById = { ...byId, [message.id]: merged };
+
+  // Already present → in-place field merge, order untouched (idempotent).
+  if (existing) {
+    return {
+      ...state,
+      messages: { ...state.messages, [channelId]: nextById },
+    };
+  }
+
+  const nextIds = insertOrdered(ids, merged, nextById);
+  return {
+    ...state,
+    messages: { ...state.messages, [channelId]: nextById },
+    messageIds: { ...state.messageIds, [channelId]: nextIds },
+  };
+}
+
+/**
+ * Insert a new id into a newest-first id list at the right position by
+ * (`created_at`, id). Pending messages (no `created_at`) sort to the front.
+ */
+function insertOrdered(
+  ids: MessageId[],
+  message: StoredMessage,
+  byId: Record<MessageId, StoredMessage>,
+): MessageId[] {
+  const result = [...ids];
+  const key = sortKey(message);
+
+  let index = result.length;
+  for (let i = 0; i < result.length; i += 1) {
+    const other = byId[result[i] as MessageId];
+    if (other && compareDesc(key, sortKey(other)) < 0) {
+      index = i;
+      break;
+    }
+  }
+  result.splice(index, 0, message.id);
+  return result;
+}
+
+function sortKey(message: StoredMessage): { ts: number; id: string } {
+  const ts = message.created_at ? Date.parse(message.created_at) : Number.NaN;
+  // Pending (no created_at) → +Infinity so it sorts newest (front).
+  return { ts: Number.isNaN(ts) ? Number.POSITIVE_INFINITY : ts, id: message.id };
+}
+
+/** Compare for newest-first: returns <0 when `a` is newer than `b`. */
+function compareDesc(a: { ts: number; id: string }, b: { ts: number; id: string }): number {
+  if (a.ts !== b.ts) {
+    return b.ts - a.ts;
+  }
+  // Same timestamp → ULID/string desc keeps a stable, monotonic order.
+  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
+}
+
+function removeMessageFrom(
+  state: NormalizedState,
+  channelId: ChannelId,
+  messageId: MessageId,
+): NormalizedState {
+  const byId = state.messages[channelId];
+  if (!byId || byId[messageId] === undefined) {
+    return state;
+  }
+  const { [messageId]: _drop, ...rest } = byId;
+  const ids = (state.messageIds[channelId] ?? []).filter((id) => id !== messageId);
+  return {
+    ...state,
+    messages: { ...state.messages, [channelId]: rest },
+    messageIds: { ...state.messageIds, [channelId]: ids },
+  };
+}
+
+function findByClientMessageId(
+  state: NormalizedState,
+  channelId: ChannelId,
+  clientMessageId: string,
+): MessageId | undefined {
+  const byId = state.messages[channelId];
+  if (!byId) {
+    return undefined;
+  }
+  for (const message of Object.values(byId)) {
+    if (
+      message._local?.clientMessageId === clientMessageId ||
+      message.client_message_id === clientMessageId
+    ) {
+      return message.id;
+    }
+  }
+  return undefined;
+}
+
+function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
+  if (record[key] === undefined) {
+    return record;
+  }
+  const { [key]: _drop, ...rest } = record;
+  return rest;
+}
+
+function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
