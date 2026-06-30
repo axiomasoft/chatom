@@ -1,20 +1,27 @@
 <script setup lang="ts">
 /**
- * Playground app for `@chatom/vue` (U4a + U4b). A two-pane messenger over the
- * in-memory mock: channel rail on the left, the active channel on the right.
+ * Playground app for `@chatom/vue` (U4a + U4b + U4c). It runs the same in-memory
+ * mock under three layouts, switchable from the topbar:
+ *
+ *  - **Embedded** (U4a/U4b) — the two-pane messenger: channel rail + active
+ *    channel side by side.
+ *  - **Widget** (U4c) — a floating `ChatLauncher` over an ordinary host page;
+ *    click it to open the `PopupShell` (channel list → channel → back).
+ *  - **Drawer** (U4c) — the same widget framed by the side `DrawerShell`.
  *
  * U4b shows the full chat anatomy: avatars (image + initials fallback), mention
  * highlighting (`@anna`), seeded attachments (image + file), live reactions with
  * a toggle, the hover action menu (react / edit own / delete / pin), edit-in-place
  * and the deleted-message placeholder, plus an attach-file composer. A toolbar
  * toggle flips a `provideComponents` override (a custom square "brand" avatar) to
- * demonstrate the component-override registry.
+ * demonstrate the component-override registry — it applies in every layout.
  */
 import { computed, onMounted, ref, useTemplateRef, h, defineComponent } from "vue";
 import type { Channel } from "@chatom/client";
 import {
   ChatProvider,
   ChatomComponents,
+  ChatomWidget,
   ChannelList,
   ChannelView,
   useTheme,
@@ -22,6 +29,14 @@ import {
 } from "@chatom/vue";
 import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
+
+type Layout = "embedded" | "widget" | "drawer";
+const layout = ref<Layout>("embedded");
+const LAYOUTS: Array<{ id: Layout; label: string }> = [
+  { id: "embedded", label: "Embedded" },
+  { id: "widget", label: "Widget" },
+  { id: "drawer", label: "Drawer" },
+];
 
 const mock = createMockChat();
 mock.preloadRosters();
@@ -75,9 +90,17 @@ function onSelect(channel: Channel): void {
   void mock.chat.channel(channel.id).markRead();
 }
 
+/** The widget owns its own active-channel state; mirror the read-on-open here. */
+function onWidgetOpenChannel(channel: Channel): void {
+  void mock.chat.channel(channel.id).markRead();
+}
+
 function simulateIncoming(): void {
-  if (activeChannelId.value) {
-    mock.simulateIncoming(activeChannelId.value);
+  // Drop an incoming message into the first channel so the unread badge ticks up
+  // even when no channel is open in the widget.
+  const target = activeChannelId.value ?? mock.db.channelIds()[0];
+  if (target) {
+    mock.simulateIncoming(target);
   }
 }
 
@@ -95,6 +118,22 @@ onMounted(() => {
     <div ref="root" class="chatom pg-shell" :data-chatom-theme="theme">
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
+
+        <!-- Layout switcher (U4c): Embedded ↔ Widget ↔ Drawer. -->
+        <div class="pg-segmented" role="group" aria-label="Layout">
+          <button
+            v-for="opt in LAYOUTS"
+            :key="opt.id"
+            type="button"
+            class="pg-seg"
+            :class="{ 'pg-seg--on': layout === opt.id }"
+            :aria-pressed="layout === opt.id"
+            @click="layout = opt.id"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
         <div class="pg-actions">
           <button type="button" class="pg-btn" @click="overridden = !overridden">
             {{ overridden ? "↺ Default avatars" : "★ Override avatars" }}
@@ -105,9 +144,11 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- ChatomComponents provides the override registry to the whole subtree. -->
+      <!-- ChatomComponents provides the override registry to the whole subtree
+           (the avatar override therefore applies in every layout below). -->
       <ChatomComponents :overrides="overrides">
-        <div class="chatom-app pg-app">
+        <!-- EMBEDDED (U4a/U4b): the two-pane messenger. -->
+        <div v-if="layout === 'embedded'" class="chatom-app pg-app">
           <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
 
           <ChannelView
@@ -121,10 +162,40 @@ onMounted(() => {
 
           <div v-else class="pg-empty">Select a channel to start chatting.</div>
         </div>
+
+        <!-- WIDGET / DRAWER (U4c): an ordinary host page with a floating launcher.
+             The SAME ChatomWidget powers both — only `variant` differs. -->
+        <div v-else class="pg-host">
+          <div class="pg-host-copy">
+            <h1>Your product page</h1>
+            <p>
+              This is just some host-page content. The chat lives entirely in the
+              floating launcher in the corner — click it to open the
+              {{ layout === "drawer" ? "side drawer" : "popup" }}. The summary
+              badge reflects total unread across all channels; “Simulate incoming”
+              bumps it.
+            </p>
+            <p class="pg-host-hint">
+              Open it, pick a conversation, use “Back” to return to the list, press
+              <kbd>Esc</kbd> to close (focus returns to the launcher), and
+              <kbd>Tab</kbd> stays trapped inside the dialog.
+            </p>
+          </div>
+
+          <ChatomWidget
+            :variant="layout === 'drawer' ? 'drawer' : 'popup'"
+            corner="bottom-right"
+            title="Messages"
+            :name-for="nameFor"
+            :avatar-for="avatarFor"
+            :resolve-mention="MENTIONS"
+            @open-channel="onWidgetOpenChannel"
+          />
+        </div>
       </ChatomComponents>
 
-      <footer v-if="activeChannelId" class="pg-toolbar">
-        <SendTestButton :channel-id="activeChannelId" />
+      <footer class="pg-toolbar">
+        <SendTestButton v-if="layout === 'embedded' && activeChannelId" :channel-id="activeChannelId" />
         <button type="button" class="pg-btn" @click="simulateIncoming">
           ⬇ Simulate incoming
         </button>
@@ -179,9 +250,74 @@ body,
   gap: var(--chatom-space-2);
 }
 
+/* Layout switcher — a small segmented control. */
+.pg-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--chatom-color-border);
+  border-radius: var(--chatom-radius-md);
+  background: var(--chatom-color-surface-sunken);
+}
+
+.pg-seg {
+  padding: var(--chatom-space-1) var(--chatom-space-3);
+  border: none;
+  border-radius: var(--chatom-radius-sm);
+  background: transparent;
+  color: var(--chatom-color-text-muted);
+  font: inherit;
+  font-size: var(--chatom-font-size-sm);
+  cursor: pointer;
+}
+
+.pg-seg--on {
+  background: var(--chatom-color-surface);
+  color: var(--chatom-color-text);
+  box-shadow: var(--chatom-shadow-sm);
+}
+
 .pg-app {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* The "host page" backdrop the widget floats over. */
+.pg-host {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--chatom-space-6);
+  background:
+    radial-gradient(60rem 60rem at 80% -10%, var(--chatom-color-surface-hover), transparent),
+    var(--chatom-color-bg);
+}
+
+.pg-host-copy {
+  max-inline-size: 36rem;
+}
+
+.pg-host-copy h1 {
+  margin-block: 0 var(--chatom-space-3);
+  font-size: 1.75rem;
+}
+
+.pg-host-copy p {
+  color: var(--chatom-color-text-muted);
+  line-height: var(--chatom-line-height-normal);
+}
+
+.pg-host-hint {
+  font-size: var(--chatom-font-size-sm);
+}
+
+.pg-host kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--chatom-color-border);
+  border-radius: var(--chatom-radius-sm);
+  background: var(--chatom-color-surface);
+  font-size: 0.85em;
 }
 
 .pg-empty {

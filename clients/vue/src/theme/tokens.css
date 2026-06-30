@@ -100,6 +100,7 @@
 
     /* Motion */
     --chatom-transition-fast: 120ms ease;
+    --chatom-transition-base: 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* ---------------------------------------------------------------------- *
@@ -227,5 +228,18 @@
     --chatom-composer-radius: var(--chatom-radius-xl);
     --chatom-unread-badge-bg: var(--chatom-color-unread);
     --chatom-unread-badge-text: var(--chatom-white);
+
+    /* Embeddable widget (U4c) */
+    --chatom-z-widget: 2147483000;
+    --chatom-launcher-size: 3.5rem;
+    --chatom-launcher-offset: var(--chatom-space-5);
+    --chatom-launcher-bg: var(--chatom-color-primary);
+    --chatom-launcher-bg-hover: var(--chatom-color-primary-hover);
+    --chatom-launcher-fg: var(--chatom-color-on-primary);
+    --chatom-window-width: 23rem;
+    --chatom-window-height: 32rem;
+    --chatom-window-radius: var(--chatom-radius-lg);
+    --chatom-window-gap: 0.875rem;
+    --chatom-drawer-width: 24rem;
   }
 }

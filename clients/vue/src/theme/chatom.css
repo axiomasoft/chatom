@@ -885,3 +885,324 @@
     font-size: var(--chatom-font-size-xs);
   }
 }
+
+/* ========================================================================== *
+ * Embeddable widget (U4c, plan §5) — launcher + popup/drawer/page shells.     *
+ * The window reuses the channel-list / channel-view styles above; only the    *
+ * launcher bubble and the Shell frames are new here. All values are tokens.   *
+ * ========================================================================== */
+@layer chatom.components {
+  /* A visually-hidden but screen-reader-available live region. */
+  .chatom-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- Launcher bubble -------------------------------------------------- */
+  .chatom-launcher {
+    position: fixed;
+    z-index: var(--chatom-z-widget);
+    inline-size: var(--chatom-launcher-size);
+    block-size: var(--chatom-launcher-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--chatom-radius-full);
+    background: var(--chatom-launcher-bg);
+    color: var(--chatom-launcher-fg);
+    box-shadow: var(--chatom-shadow-lg);
+    cursor: pointer;
+    transition:
+      transform var(--chatom-transition-fast),
+      background-color var(--chatom-transition-fast);
+    animation: chatom-launcher-in var(--chatom-transition-base);
+  }
+
+  .chatom-launcher:hover {
+    background: var(--chatom-launcher-bg-hover);
+    transform: scale(1.05);
+  }
+
+  .chatom-launcher:active {
+    transform: scale(0.96);
+  }
+
+  .chatom-launcher:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .chatom-launcher--bottom-right {
+    inset-block-end: var(--chatom-launcher-offset);
+    inset-inline-end: var(--chatom-launcher-offset);
+  }
+
+  .chatom-launcher--bottom-left {
+    inset-block-end: var(--chatom-launcher-offset);
+    inset-inline-start: var(--chatom-launcher-offset);
+  }
+
+  .chatom-launcher--top-right {
+    inset-block-start: var(--chatom-launcher-offset);
+    inset-inline-end: var(--chatom-launcher-offset);
+  }
+
+  .chatom-launcher--top-left {
+    inset-block-start: var(--chatom-launcher-offset);
+    inset-inline-start: var(--chatom-launcher-offset);
+  }
+
+  .chatom-launcher__icon {
+    display: inline-flex;
+  }
+
+  /* The summary unread badge, pinned to the bubble's top-end corner. */
+  .chatom-launcher__badge {
+    position: absolute;
+    inset-block-start: -0.125rem;
+    inset-inline-end: -0.125rem;
+    box-shadow: 0 0 0 2px var(--chatom-color-bg);
+  }
+
+  @keyframes chatom-launcher-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* ---- The shared window (dialog) --------------------------------------- */
+  .chatom-window {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    block-size: 100%;
+    background: var(--chatom-color-bg);
+    color: var(--chatom-color-text);
+    overflow: hidden;
+  }
+
+  .chatom-window:focus {
+    outline: none;
+  }
+
+  .chatom-window__bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--chatom-space-2);
+    padding: var(--chatom-space-3) var(--chatom-space-3);
+    background: var(--chatom-color-surface);
+    border-block-end: 1px solid var(--chatom-color-divider);
+  }
+
+  .chatom-window__title {
+    flex: 1 1 auto;
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--chatom-font-size-lg);
+    font-weight: var(--chatom-font-weight-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chatom-window__nav {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--chatom-radius-md);
+    background: transparent;
+    color: var(--chatom-color-text-muted);
+    cursor: pointer;
+    transition: background-color var(--chatom-transition-fast);
+  }
+
+  .chatom-window__nav:hover {
+    background: var(--chatom-color-surface-hover);
+    color: var(--chatom-color-text);
+  }
+
+  .chatom-window__nav:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Inside the window the list/view fill the body and lose their own framing. */
+  .chatom-window__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
+  .chatom-window__body .chatom-channel-list {
+    inline-size: 100%;
+    flex: 1 1 auto;
+    border-inline-end: none;
+  }
+
+  .chatom-window__body .chatom-channel-view {
+    inline-size: 100%;
+  }
+
+  /* ---- Popup Shell ------------------------------------------------------- */
+  .chatom-shell--popup {
+    position: fixed;
+    z-index: var(--chatom-z-widget);
+    inline-size: var(--chatom-window-width);
+    block-size: min(var(--chatom-window-height), calc(100vh - 6.5rem));
+    border-radius: var(--chatom-window-radius);
+    background: var(--chatom-color-bg);
+    box-shadow: var(--chatom-shadow-lg);
+    border: 1px solid var(--chatom-color-border);
+    overflow: hidden;
+  }
+
+  .chatom-shell--popup .chatom-window {
+    border-radius: inherit;
+  }
+
+  /* Anchor the popup above (or below) the launcher in the matching corner. */
+  .chatom-shell--popup-bottom-right {
+    inset-block-end: calc(var(--chatom-launcher-offset) + var(--chatom-launcher-size) + var(--chatom-window-gap));
+    inset-inline-end: var(--chatom-launcher-offset);
+  }
+
+  .chatom-shell--popup-bottom-left {
+    inset-block-end: calc(var(--chatom-launcher-offset) + var(--chatom-launcher-size) + var(--chatom-window-gap));
+    inset-inline-start: var(--chatom-launcher-offset);
+  }
+
+  .chatom-shell--popup-top-right {
+    inset-block-start: calc(var(--chatom-launcher-offset) + var(--chatom-launcher-size) + var(--chatom-window-gap));
+    inset-inline-end: var(--chatom-launcher-offset);
+  }
+
+  .chatom-shell--popup-top-left {
+    inset-block-start: calc(var(--chatom-launcher-offset) + var(--chatom-launcher-size) + var(--chatom-window-gap));
+    inset-inline-start: var(--chatom-launcher-offset);
+  }
+
+  /* ---- Drawer Shell ------------------------------------------------------ */
+  .chatom-shell--drawer-root {
+    position: fixed;
+    inset: 0;
+    z-index: var(--chatom-z-widget);
+  }
+
+  .chatom-shell__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--chatom-color-backdrop, rgba(2, 6, 23, 0.45));
+  }
+
+  .chatom-shell--drawer {
+    position: absolute;
+    inset-block: 0;
+    inline-size: min(var(--chatom-drawer-width), 100vw);
+    background: var(--chatom-color-bg);
+    box-shadow: var(--chatom-shadow-lg);
+  }
+
+  .chatom-shell--drawer-right {
+    inset-inline-end: 0;
+  }
+
+  .chatom-shell--drawer-left {
+    inset-inline-start: 0;
+  }
+
+  /* ---- Page Shell -------------------------------------------------------- */
+  .chatom-shell--page {
+    inline-size: 100%;
+    block-size: 100%;
+    min-height: 0;
+  }
+
+  /* ---- Shell transitions ------------------------------------------------- */
+  .chatom-popup-enter-active,
+  .chatom-popup-leave-active {
+    transition:
+      opacity var(--chatom-transition-base),
+      transform var(--chatom-transition-base);
+    transform-origin: bottom right;
+  }
+
+  .chatom-popup-enter-from,
+  .chatom-popup-leave-to {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+
+  .chatom-drawer-enter-active,
+  .chatom-drawer-leave-active {
+    transition: opacity var(--chatom-transition-base);
+  }
+
+  .chatom-drawer-enter-active .chatom-shell--drawer,
+  .chatom-drawer-leave-active .chatom-shell--drawer {
+    transition: transform var(--chatom-transition-base);
+  }
+
+  .chatom-drawer-enter-from,
+  .chatom-drawer-leave-to {
+    opacity: 0;
+  }
+
+  .chatom-drawer-enter-from .chatom-shell--drawer-right,
+  .chatom-drawer-leave-to .chatom-shell--drawer-right {
+    transform: translateX(100%);
+  }
+
+  .chatom-drawer-enter-from .chatom-shell--drawer-left,
+  .chatom-drawer-leave-to .chatom-shell--drawer-left {
+    transform: translateX(-100%);
+  }
+
+  /* ---- Responsive: popup goes (near) full-screen on small viewports ------ */
+  @media (max-width: 30rem) {
+    .chatom-shell--popup {
+      inset: 0 !important;
+      inline-size: 100vw;
+      block-size: 100dvh;
+      border: none;
+      border-radius: 0;
+    }
+
+    .chatom-shell--drawer {
+      inline-size: 100vw;
+    }
+  }
+
+  /* Honour reduced-motion: drop the entrance/slide animations. */
+  @media (prefers-reduced-motion: reduce) {
+    .chatom-launcher,
+    .chatom-popup-enter-active,
+    .chatom-popup-leave-active,
+    .chatom-drawer-enter-active,
+    .chatom-drawer-leave-active,
+    .chatom-drawer-enter-active .chatom-shell--drawer,
+    .chatom-drawer-leave-active .chatom-shell--drawer {
+      animation: none;
+      transition: none;
+    }
+  }
+}

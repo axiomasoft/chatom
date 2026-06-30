@@ -73,6 +73,18 @@ export {
   type MentionResolver,
 } from "./components/index.js";
 
+// -- widget (U4c) — embeddable launcher + popup/drawer/page shells (plan §5) --
+export {
+  ChatomWidget,
+  ChatLauncher,
+  ChatWindow,
+  PopupShell,
+  DrawerShell,
+  PageShell,
+  useFocusTrap,
+  useTotalUnread,
+} from "./widget/index.js";
+
 // -- plugin -------------------------------------------------------------------
 export { ChatomPlugin, type ChatomPluginOptions } from "./plugin.js";
 
