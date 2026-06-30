@@ -22,6 +22,7 @@ import {
   type ChatomDocument,
   type FetchLike,
   type Message,
+  type MessageExtension,
 } from "@chatom/client";
 import type { MentionResolver } from "@chatom/vue";
 
@@ -99,13 +100,26 @@ interface SeedLine {
   attachments?: Attachment[];
   /** Optional canonical JSON document — renders through ChatomContent (Slice 2). */
   content?: ChatomDocument;
+  /** Optional resolved extensions[] companion (Slice 4/5) — keyed by instanceId. */
+  extensions?: MessageExtension[];
 }
 
 /**
- * A sample rich document (Slice 2 demo): a paragraph with bold/italic text, a
- * mention, a link and an emoji; then an UNKNOWN node type (forward-compat
- * fallback); then an `extension` node that renders its `fallbackText` (no engine
- * renderer exists for it yet). `body` is the derived plaintext fallback.
+ * A demo image for the `chatom.image` extension node (Slice 5). The same value is
+ * also placed on the message's `attachments[]` so the node's `attachmentIndex`
+ * resolves it — proving the render-only image reuses `attachments[]` (zero new
+ * storage). The poll fallback message keeps no attachments, so this lives at
+ * index 0 of the rich-demo message's attachments.
+ */
+const RICH_DEMO_IMAGE: Attachment = demoImage("token-ramp", 265);
+
+/**
+ * A sample rich document (Slice 2 + Slice 5 demo): a paragraph with bold/italic
+ * text, a mention, a link and an emoji; then an UNKNOWN node type (forward-compat
+ * fallback); a `chatom.link-card` extension node (renders richly via the default
+ * renderer); a `chatom.image` extension node (renders from `attachments[0]`); and
+ * an UNREGISTERED extension slug (`chatom.poll`) that still falls through to its
+ * `fallbackText`. `body` is the derived plaintext fallback.
  */
 const RICH_DEMO_DOC: ChatomDocument = {
   schemaVersion: 1,
@@ -145,11 +159,43 @@ const RICH_DEMO_DOC: ChatomDocument = {
       type: "callout",
       attrs: { fallbackText: "ℹ️ Unknown node type → rendered via the fallback." },
     } as never,
+    // A render-only link-card extension (Slice 5) — renders richly via the
+    // default LinkCardRenderer (no consumer registration needed). The node
+    // snapshot carries the whole payload; the resolved extensions[] entry below
+    // overrides it (here with the same data).
+    {
+      type: "extension",
+      attrs: {
+        ext: "chatom.link-card",
+        instanceId: "demo-card-1",
+        version: 1,
+        data: {
+          url: "https://chatom.dev/docs/extensions",
+          title: "chatom extensions — one registry, many engines",
+          description:
+            "Custom nodes inside the message document render through a per-slug renderer registry, falling back to fallbackText.",
+          imageUrl: "https://i.pravatar.cc/300?img=5",
+        },
+        fallbackText: "🔗 chatom extensions — one registry, many engines",
+      },
+    },
+    // A render-only image extension (Slice 5) — references attachments[0] via
+    // attachmentIndex, reusing the existing attachment binary (zero new storage).
+    {
+      type: "extension",
+      attrs: {
+        ext: "chatom.image",
+        instanceId: "demo-image-1",
+        version: 1,
+        data: { attachmentIndex: 0, alt: "Token ramp preview" },
+        fallbackText: "🖼 Token ramp preview",
+      },
+    },
     {
       type: "paragraph",
       content: [
-        // An extension node — no engine renderer until Slice 5, so it renders
-        // its required fallbackText.
+        // An UNREGISTERED extension slug — no engine renderer, so it falls through
+        // to the base ExtensionFallbackNode and renders its required fallbackText.
         {
           type: "extension",
           attrs: {
@@ -164,6 +210,37 @@ const RICH_DEMO_DOC: ChatomDocument = {
     },
   ],
 };
+
+/**
+ * The resolved `extensions[]` companion for the rich-demo message (Slice 4 shape).
+ * Each entry is keyed by the document node's `instanceId`; the resolved `data`
+ * OVERRIDES the node snapshot. Render-only kinds simply pass their snapshot
+ * through (here the same payload), proving the merge path end-to-end. The
+ * unregistered `chatom.poll` node has no resolved entry — it falls back to
+ * fallbackText regardless.
+ */
+const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
+  {
+    type: "chatom.link-card",
+    version: 1,
+    instanceId: "demo-card-1",
+    fallbackText: "🔗 chatom extensions — one registry, many engines",
+    data: {
+      url: "https://chatom.dev/docs/extensions",
+      title: "chatom extensions — one registry, many engines",
+      description:
+        "Custom nodes inside the message document render through a per-slug renderer registry, falling back to fallbackText.",
+      imageUrl: "https://i.pravatar.cc/300?img=5",
+    },
+  },
+  {
+    type: "chatom.image",
+    version: 1,
+    instanceId: "demo-image-1",
+    fallbackText: "🖼 Token ramp preview",
+    data: { attachmentIndex: 0, alt: "Token ramp preview" },
+  },
+];
 
 interface ChannelSeed {
   name: string;
@@ -222,14 +299,19 @@ const SEEDS: ChannelSeed[] = [
       { from: "u-anna", body: "Sure, 16px → already in the lg token.", minutesAgo: 30 },
       {
         from: "u-anna",
-        // Slice 2 demo: the canonical JSON document renderer in action.
+        // Slice 2 + Slice 5 demo: the canonical JSON document renderer with
+        // render-only extension nodes (link-card + image) and an unregistered
+        // slug that still falls back. attachments[0] backs the chatom.image node.
         body:
           "This message is a JSON document — bold, italic and code all walk one " +
           "registry. 🎉 @Anna Schmidt see the renderer docs — both nest inside " +
           "paragraphs. ℹ️ Unknown node type → rendered via the fallback. " +
+          "🔗 chatom extensions — one registry, many engines 🖼 Token ramp preview " +
           "📊 Poll: Lunch on Friday? (Pizza / Sushi)",
         minutesAgo: 14,
         content: RICH_DEMO_DOC,
+        extensions: RICH_DEMO_EXTENSIONS,
+        attachments: [RICH_DEMO_IMAGE],
       },
       {
         from: "u-ben",
@@ -299,6 +381,7 @@ class MockDb {
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
           ...(line.attachments ? { attachments: line.attachments } : {}),
           ...(line.content ? { content: line.content } : {}),
+          ...(line.extensions ? { extensions: line.extensions } : {}),
         }),
       );
       const last = messages[messages.length - 1];

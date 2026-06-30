@@ -219,6 +219,34 @@ export interface Attachment {
   meta: Record<string, unknown> | null;
 }
 
+/**
+ * Mirror of `ExtensionResource` / `Chatom\Data\Extensions\ResolvedExtension`
+ * (Slice 4) — one resolved extension instance carried alongside the message.
+ *
+ * The server emits a `extensions[]` companion on each message: for every
+ * `extension` node in {@link ChatomDocument} content, the kind's resolved
+ * instance state keyed by {@link instanceId}. The frontend matches each entry to
+ * its `content` extension node by `instanceId` and renders the kind's per-engine
+ * component; `data` is the RESOLVED instance state — for a stateful kind the
+ * child-row state MERGED onto the node snapshot, for a render-only kind the
+ * node's own `attrs.data` passthrough. When no entry matches a node, the engine
+ * renders from the node's `attrs.data` snapshot directly.
+ *
+ * Field names and nullability are EXACT — do not drift from the wire.
+ */
+export interface MessageExtension {
+  /** Extension slug, `vendor.kind` (e.g. `chatom.link-card`) — matches `node.attrs.ext`. */
+  type: string;
+  /** Schema/render version of the extension payload. */
+  version: number;
+  /** Stable per-node id — matches the `content` node's `attrs.instanceId`. */
+  instanceId: string;
+  /** Plaintext shown when no renderer matches; `null` when the node carries none. */
+  fallbackText: string | null;
+  /** The resolved instance state (node snapshot with any child-row state merged over). */
+  data: Record<string, unknown>;
+}
+
 /** Mirror of `MessageResource`. */
 export interface Message {
   id: MessageId;
@@ -258,6 +286,16 @@ export interface Message {
    * as "no attachments". Each item mirrors {@link Attachment}.
    */
   attachments?: Attachment[] | null;
+  /**
+   * Resolved extension instances carried by the message (Slice 4) — one entry
+   * per `extension` node in {@link content}, keyed by `instanceId`. The read
+   * `MessageResource` emits this companion via `ExtensionResource`; the UI matches
+   * each entry to its content node by `instanceId` and renders the kind's
+   * component, the resolved `data` overriding the node's `attrs.data` snapshot.
+   * `undefined`/`null` means "no resolved extensions" — render-only nodes then
+   * draw from their own snapshot. Each item mirrors {@link MessageExtension}.
+   */
+  extensions?: MessageExtension[] | null;
   /** `null` unless the active panel enriches via presentMessage(). */
   extra: Record<string, unknown> | null;
 }

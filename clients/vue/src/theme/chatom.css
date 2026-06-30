@@ -535,6 +535,85 @@
   }
 
   /* ====================================================================== *
+   * Extension renderers (Slice 5) — render-only built-ins                   *
+   * ====================================================================== */
+
+  /* Link card (chatom.link-card). */
+  .chatom-link-card {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 20rem;
+    margin-block-start: var(--chatom-space-1);
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-md);
+    background: var(--chatom-color-surface);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  a.chatom-link-card:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-link-card--unsafe {
+    cursor: default;
+  }
+
+  .chatom-link-card__image {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 10rem;
+    object-fit: cover;
+    background: var(--chatom-color-surface-active);
+  }
+
+  .chatom-link-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chatom-space-1);
+    padding: var(--chatom-space-2) var(--chatom-space-3);
+    min-inline-size: 0;
+  }
+
+  .chatom-link-card__title {
+    font-weight: var(--chatom-font-weight-semibold);
+    color: var(--chatom-color-text);
+  }
+
+  .chatom-link-card__description {
+    font-size: var(--chatom-font-size-sm);
+    color: var(--chatom-color-text-muted);
+  }
+
+  .chatom-link-card__url {
+    font-size: var(--chatom-font-size-xs);
+    color: var(--chatom-color-text-subtle);
+  }
+
+  /* Image (chatom.image). */
+  .chatom-image {
+    display: inline-flex;
+    margin-block-start: var(--chatom-space-1);
+    border-radius: var(--chatom-radius-md);
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .chatom-image__img {
+    display: block;
+    max-inline-size: 12rem;
+    max-block-size: 12rem;
+    object-fit: cover;
+    background: var(--chatom-color-surface-active);
+  }
+
+  .chatom-image--missing {
+    color: var(--chatom-color-text-muted);
+    font-style: italic;
+  }
+
+  /* ====================================================================== *
    * Attachments (in a message)                                              *
    * ====================================================================== */
   .chatom-attachments {

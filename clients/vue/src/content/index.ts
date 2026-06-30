@@ -26,3 +26,22 @@ export {
   ExtensionFallbackNode,
   UnknownNode,
 } from "./defaults.js";
+
+// Extension-renderer registry (Slice 5) — open key-space keyed by extension slug,
+// same mechanics as the node registry; resolved-state lookup by instanceId.
+export {
+  provideExtensions,
+  useExtensions,
+  useExtensionState,
+  resolveExtensionData,
+  extensionsKey,
+  extensionStateKey,
+  type ExtensionRegistry,
+} from "./extensions.js";
+
+// Default extension renderers + the default map (override any via provideExtensions).
+export {
+  DEFAULT_EXTENSIONS,
+  LinkCardRenderer,
+  ImageRenderer,
+} from "./extensionDefaults.js";

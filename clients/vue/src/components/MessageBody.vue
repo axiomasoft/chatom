@@ -53,11 +53,15 @@ const segments = computed(() =>
     Message deleted
   </span>
 
-  <!-- Document path — the canonical body, walked by ChatomContent. -->
+  <!-- Document path — the canonical body, walked by ChatomContent. The resolved
+       extensions[] companion + attachments[] flow in so an extension node renders
+       its resolved state (overriding the node snapshot) and can read attachments. -->
   <ChatomContent
     v-else-if="hasDocument"
     class="chatom-message__body"
     :doc="message.content"
+    :extensions="message.extensions"
+    :attachments="message.attachments"
     @mention-click="emit('mention-click', $event)"
   />
 

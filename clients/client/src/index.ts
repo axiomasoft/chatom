@@ -55,6 +55,7 @@ export type {
   Pin,
   Mention,
   Attachment,
+  MessageExtension,
   UnreadState,
   OnlineState,
   // message content document (plan §0.1)

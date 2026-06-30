@@ -93,6 +93,18 @@ export {
   EmojiNode,
   ExtensionFallbackNode,
   UnknownNode,
+  // -- extensions (Slice 5) — per-slug renderer registry + resolved state ------
+  provideExtensions,
+  useExtensions,
+  useExtensionState,
+  resolveExtensionData,
+  extensionsKey,
+  extensionStateKey,
+  type ExtensionRegistry,
+  // default extension renderers + the default map (override via provideExtensions)
+  DEFAULT_EXTENSIONS,
+  LinkCardRenderer,
+  ImageRenderer,
 } from "./content/index.js";
 
 // -- widget (U4c) — embeddable launcher + popup/drawer/page shells (plan §5) --
