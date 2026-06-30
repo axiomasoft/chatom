@@ -1,10 +1,15 @@
 <script setup lang="ts">
 /**
- * Playground-only stateful-extension demo (Slice 6b). Renders the `test.counter`
- * extension node through `ChatomContent`, registering a playground-only
- * `CounterRenderer` via `provideExtensions({ 'test.counter': CounterRenderer })`
- * (NOT shipped in @chatom/vue), and provides the message context the renderer
- * injects.
+ * Playground-only stateful-extension demo (Slice 6b → 7b). Renders the
+ * `test.counter` extension node through `ChatomContent`, registering a
+ * playground-only `CounterRenderer` via
+ * `provideExtensions({ 'test.counter': CounterRenderer })` (NOT shipped in
+ * @chatom/vue).
+ *
+ * Slice 7b — the message context `(channelId, messageId)` is now THREADED by
+ * `ChatomContent` itself via the `:channel-id`/`:message-id` props (and the matching
+ * `injectMessageContext()` seam), so the renderer dispatches its action with no
+ * host shim. The previous playground-only `counterContext` provide/inject is gone.
  *
  * Proves the interactive round-trip VISUALLY: clicking "+1" flips the count
  * optimistically, POSTs to the action endpoint (the mock returns the actor's
@@ -14,11 +19,10 @@
  * button emits a foreign `extension.updated` (different key) that DOES apply,
  * showing the live aggregate moving.
  */
-import { computed, onMounted, provide, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import type { ChatomDocument } from "@chatom/client";
 import { ChatomContent, provideExtensions, useChatom, useMessages } from "@chatom/vue";
 import CounterRenderer from "./CounterRenderer.vue";
-import { counterContextKey } from "./counterContext.js";
 import type { MockChat } from "./mock.js";
 
 const props = defineProps<{ mock: MockChat }>();
@@ -28,11 +32,8 @@ const channelId = ref(target?.channelId ?? "");
 const messageId = ref(target?.messageId ?? "");
 const instanceId = target?.instanceId ?? "demo-counter-1";
 
-// Provide the message context the CounterRenderer injects (the walker stays
-// kind-agnostic and does not thread it).
-provide(counterContextKey, { channelId: channelId.value, messageId: messageId.value });
-
-// Register the playground-only renderer for the test.counter slug.
+// Register the playground-only renderer for the test.counter slug. The message
+// context the renderer needs is threaded by ChatomContent (see template below).
 provideExtensions({ "test.counter": CounterRenderer });
 
 const chat = useChatom();
@@ -107,7 +108,12 @@ function simulateOtherActor(): void {
       deduped). “Other actor” emits a foreign <code>extension.updated</code> that
       applies live.
     </p>
-    <ChatomContent :doc="doc" :extensions="extensions" />
+    <ChatomContent
+      :doc="doc"
+      :extensions="extensions"
+      :channel-id="channelId"
+      :message-id="messageId"
+    />
     <button
       type="button"
       class="counter-demo__other"

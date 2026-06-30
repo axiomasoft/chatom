@@ -34,9 +34,13 @@ export {
   useExtensions,
   useExtensionState,
   resolveExtensionData,
+  provideMessageContext,
+  injectMessageContext,
   extensionsKey,
   extensionStateKey,
+  messageContextKey,
   type ExtensionRegistry,
+  type MessageContext,
 } from "./extensions.js";
 
 // Default extension renderers + the default map (override any via provideExtensions).

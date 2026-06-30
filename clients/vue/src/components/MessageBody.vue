@@ -62,6 +62,8 @@ const segments = computed(() =>
     :doc="message.content"
     :extensions="message.extensions"
     :attachments="message.attachments"
+    :channel-id="message.channel_id"
+    :message-id="message.id"
     @mention-click="emit('mention-click', $event)"
   />
 

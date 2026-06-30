@@ -52,8 +52,10 @@ import { useNodes, type NodeRegistry } from "./registry.js";
 import { BASE_NODES, UnknownNode } from "./defaults.js";
 import {
   provideExtensionState,
+  provideMessageContext,
   resolveExtensionData,
   useExtensions,
+  type MessageContext,
 } from "./extensions.js";
 import { DEFAULT_EXTENSIONS } from "./extensionDefaults.js";
 
@@ -72,6 +74,18 @@ const props = defineProps<{
    * an attachment (e.g. `chatom.image` via `attachmentIndex`).
    */
   attachments?: readonly Attachment[] | null | undefined;
+  /**
+   * The id of the channel this document's message belongs to (Slice 7b). Threaded
+   * to EXTENSION renderers (as a prop AND via `injectMessageContext`) so a stateful
+   * renderer can build its `useExtensionAction(channelId, messageId, instanceId)`
+   * action target without a host shim. Absent for a standalone/preview document.
+   */
+  channelId?: string | null | undefined;
+  /**
+   * The id of the message this document belongs to (Slice 7b). Threaded alongside
+   * `channelId` — see its docs.
+   */
+  messageId?: string | null | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -110,6 +124,17 @@ const extensionState = computed<readonly MessageExtension[]>(
   () => props.extensions ?? [],
 );
 provideExtensionState(extensionState);
+
+// The owning message's `(channelId, messageId)` (Slice 7b) — provided for the
+// subtree so a stateful extension renderer (or `useExtensionAction`) can resolve
+// its action target via `injectMessageContext()` without prop-drilling through the
+// recursion. Extension renderers ALSO receive the ids as props (see below); both
+// paths read the same source. Reactive so swapping the host message stays live.
+const messageContext = computed<MessageContext>(() => ({
+  channelId: props.channelId ?? "",
+  messageId: props.messageId ?? "",
+}));
+provideMessageContext(messageContext);
 
 const attachments = computed<readonly Attachment[]>(
   () => props.attachments ?? [],
@@ -205,6 +230,14 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       // (resolved `extensions[]` data merged OVER the node snapshot by
       // `instanceId`) and the message `attachments[]` (for attachment-backed
       // kinds). `mention-click` is forwarded for renderers that emit it.
+      //
+      // Slice 7b: a STATEFUL renderer also gets the message context as props —
+      // `channelId`/`messageId` (from this document's host message) alongside the
+      // node's `instanceId`. With those three it can build its
+      // `useExtensionAction(channelId, messageId, instanceId)` target with no host
+      // shim. The same ids are available via `injectMessageContext()`; we pass
+      // props ONLY to extension renderers (not base nodes) to keep their props
+      // clean. The base ExtensionFallbackNode simply ignores the extra props.
       const attrs = (node as ChatomExtensionNode).attrs;
       const state = resolveExtensionData(
         attrs?.instanceId,
@@ -216,6 +249,9 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
         node,
         state,
         attachments: attachments.value,
+        channelId: messageContext.value.channelId,
+        messageId: messageContext.value.messageId,
+        instanceId: attrs?.instanceId,
         ...onMention,
       });
     }

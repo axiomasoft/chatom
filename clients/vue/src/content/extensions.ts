@@ -37,7 +37,7 @@ import {
   type ComputedRef,
   type InjectionKey,
 } from "vue";
-import type { MessageExtension } from "@chatom/client";
+import type { ChannelId, MessageExtension, MessageId } from "@chatom/client";
 
 /**
  * The extension-slug → component map. Keys are extension slugs (`vendor.kind`,
@@ -63,8 +63,38 @@ const extensionStateKey: InjectionKey<
   ComputedRef<readonly MessageExtension[]>
 > = Symbol("chatom:extension-state");
 
+/**
+ * The message a document is being rendered for (Slice 7b). A STATEFUL extension
+ * renderer needs `(channelId, messageId, instanceId)` to dispatch an action via
+ * `useExtensionAction`; `instanceId` lives on the node, so this seam threads the
+ * other two from the host message down to the renderer. Both are optional because
+ * a standalone document (no owning message — e.g. a preview) may render without a
+ * channel/message; a stateful renderer then has no action target (empty ids).
+ */
+export interface MessageContext {
+  /** The channel the rendered message belongs to (`""` when unbound). */
+  channelId: ChannelId;
+  /** The message the rendered document belongs to (`""` when unbound). */
+  messageId: MessageId;
+}
+
+/**
+ * Injection key carrying the current {@link MessageContext} down the tree. Reactive
+ * so the ids stay live if the host swaps them. `<ChatomContent>` provides this from
+ * its `channelId`/`messageId` props.
+ */
+const messageContextKey: InjectionKey<ComputedRef<MessageContext>> = Symbol(
+  "chatom:message-context",
+);
+
 /** The empty default registry — frozen and shared so `inject` is allocation-free. */
 const EMPTY: Readonly<ExtensionRegistry> = Object.freeze({});
+
+/** The empty default message context — frozen and shared so `inject` is cheap. */
+const EMPTY_CONTEXT: MessageContext = Object.freeze({
+  channelId: "",
+  messageId: "",
+});
 
 /** The empty default extension-state list — frozen and shared. */
 const EMPTY_STATE: readonly MessageExtension[] = Object.freeze([]);
@@ -150,4 +180,35 @@ export function resolveExtensionData(
   return { ...snap, ...match.data };
 }
 
-export { extensionsKey, extensionStateKey };
+/**
+ * Provide the current message's `(channelId, messageId)` to the subtree (Slice 7b),
+ * so an extension renderer (or `useExtensionAction`) can obtain its action target
+ * without the host wiring it manually. Called by `<ChatomContent>` from its
+ * `channelId`/`messageId` props. Internal seam — consumers pass the props.
+ */
+export function provideMessageContext(
+  context: ComputedRef<MessageContext>,
+): void {
+  provide(messageContextKey, context);
+}
+
+/**
+ * Read the current message context `(channelId, messageId)` for the subtree.
+ * Returns a stable EMPTY context (`""`/`""`) when no `<ChatomContent>` is in scope
+ * or the host did not pass ids — a stateful renderer then has no action target.
+ * Reactive — re-resolves when the host swaps the ids.
+ *
+ * @example
+ *   const ctx = injectMessageContext();
+ *   const { act } = useExtensionAction(
+ *     () => ctx.value.channelId,
+ *     () => ctx.value.messageId,
+ *     instanceId,
+ *   );
+ */
+export function injectMessageContext(): ComputedRef<MessageContext> {
+  const injected = inject(messageContextKey, undefined);
+  return injected ?? computed(() => EMPTY_CONTEXT);
+}
+
+export { extensionsKey, extensionStateKey, messageContextKey };

@@ -101,9 +101,13 @@ export {
   useExtensions,
   useExtensionState,
   resolveExtensionData,
+  provideMessageContext,
+  injectMessageContext,
   extensionsKey,
   extensionStateKey,
+  messageContextKey,
   type ExtensionRegistry,
+  type MessageContext,
   // default extension renderers + the default map (override via provideExtensions)
   DEFAULT_EXTENSIONS,
   LinkCardRenderer,

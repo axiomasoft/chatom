@@ -11,15 +11,24 @@
  * Pairs with Slice-5's `useExtensionState(instanceId)`: a stateful renderer reads
  * the resolved `data` from `useExtensionState` and drives changes through `act`.
  *
+ * Slice 7b — two call forms:
+ *  - EXPLICIT (back-compat): pass `(channelId, messageId, instanceId)` when the
+ *    host wires the ids itself.
+ *  - THREADED: pass only `(instanceId)` inside an extension renderer rendered by
+ *    `<ChatomContent :channel-id :message-id>` — the channel/message ids come from
+ *    `injectMessageContext()`, so the renderer needs no host shim.
+ *
  * @example
- *   const state = useExtensionState("poll-1");
+ *   // explicit
  *   const { act, pending } = useExtensionAction(channelId, messageId, "poll-1");
- *   // vote: optimistic flip → POST → reconcile
+ *   // threaded (inside an extension renderer under ChatomContent)
+ *   const { act } = useExtensionAction("poll-1");
  *   await act("vote", { optionId: "a" }, (cur) => ({ ...cur, voted: "a" }));
  */
 
 import { readonly, ref, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, MessageId } from "@chatom/client";
+import { injectMessageContext } from "../content/extensions.js";
 import { useChatom } from "./useChatom.js";
 
 /** An optimistic reducer: current resolved `data` → the next `data` to show. */
@@ -46,14 +55,45 @@ export interface UseExtensionAction {
   ): Promise<Record<string, unknown>>;
 }
 
+/**
+ * Threaded form — inside an extension renderer under
+ * `<ChatomContent :channel-id :message-id>`, the channel/message ids come from
+ * `injectMessageContext()`; only the `instanceId` is needed.
+ */
+export function useExtensionAction(
+  instanceId: MaybeRefOrGetter<string>,
+): UseExtensionAction;
+/**
+ * Explicit form (back-compat) — the host supplies all three ids.
+ */
 export function useExtensionAction(
   channelId: MaybeRefOrGetter<ChannelId>,
   messageId: MaybeRefOrGetter<MessageId>,
   instanceId: MaybeRefOrGetter<string>,
+): UseExtensionAction;
+export function useExtensionAction(
+  channelIdOrInstanceId: MaybeRefOrGetter<string>,
+  messageId?: MaybeRefOrGetter<MessageId>,
+  instanceId?: MaybeRefOrGetter<string>,
 ): UseExtensionAction {
   const chat = useChatom();
   const pending = ref(false);
   const error = ref<unknown>(null);
+
+  // One-arg threaded form vs three-arg explicit form. In the threaded form the
+  // channel/message ids come from the injected message context (the ids
+  // `<ChatomContent>` provided), so a renderer needs no host shim.
+  const threaded = messageId === undefined || instanceId === undefined;
+  const context = threaded ? injectMessageContext() : undefined;
+  const resolvedChannelId: MaybeRefOrGetter<ChannelId> = threaded
+    ? () => context!.value.channelId
+    : channelIdOrInstanceId;
+  const resolvedMessageId: MaybeRefOrGetter<MessageId> = threaded
+    ? () => context!.value.messageId
+    : messageId;
+  const resolvedInstanceId: MaybeRefOrGetter<string> = threaded
+    ? channelIdOrInstanceId
+    : instanceId;
 
   async function act(
     actionId: string,
@@ -64,8 +104,8 @@ export function useExtensionAction(
     error.value = null;
     try {
       const dispatch = chat
-        .channel(toValue(channelId))
-        .extensionAction(toValue(messageId), toValue(instanceId), {
+        .channel(toValue(resolvedChannelId))
+        .extensionAction(toValue(resolvedMessageId), toValue(resolvedInstanceId), {
           actionId,
           ...(value !== undefined ? { value } : {}),
           ...(optimistic !== undefined ? { optimistic } : {}),

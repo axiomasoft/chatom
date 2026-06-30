@@ -9,26 +9,35 @@
  * optimistic flip → POST → reconcile, with the actor's own `extension.updated`
  * echo deduped by idempotency key.
  *
+ * Slice 7b — message context is now THREADED by the `ChatomContent` walker: this
+ * renderer receives `channelId`/`messageId`/`instanceId` as props (and they are
+ * equally available via `injectMessageContext()`), so it dispatches the action
+ * through the one-arg `useExtensionAction(instanceId)` form with NO host shim. The
+ * old playground-only `counterContext` provide/inject is gone.
+ *
  * Registered with `provideExtensions({ 'test.counter': CounterRenderer })` in the
  * playground only.
  */
-import { computed, inject } from "vue";
+import { computed } from "vue";
 import type { ChatomExtensionNode } from "@chatom/client";
 import { useExtensionState, useExtensionAction } from "@chatom/vue";
-import { counterContextKey } from "./counterContext.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` snapshot, `fallbackText`). */
   node: ChatomExtensionNode;
   /** The RESOLVED instance data the walker passes (resolved state over snapshot). */
   state?: Record<string, unknown> | undefined;
+  /** The action target's channel id — threaded by ChatomContent (Slice 7b). */
+  channelId?: string | undefined;
+  /** The action target's message id — threaded by ChatomContent (Slice 7b). */
+  messageId?: string | undefined;
+  /** This instance's id — threaded by ChatomContent; mirrors `node.attrs.instanceId`. */
+  instanceId?: string | undefined;
 }>();
 
-const instanceId = computed(() => props.node.attrs?.instanceId ?? "");
-
-// The walker does not thread message context to extension renderers (it stays
-// kind-agnostic), so the playground host provides channel/message ids via inject.
-const context = inject(counterContextKey, { channelId: "", messageId: "" });
+const instanceId = computed(
+  () => props.instanceId ?? props.node.attrs?.instanceId ?? "",
+);
 
 // Resolved state (reactive) — falls back to the node snapshot when no entry.
 const resolved = useExtensionState(instanceId.value);
@@ -46,11 +55,9 @@ const label = computed<string>(() => {
   return typeof name === "string" ? name : "Counter";
 });
 
-const { act, pending, error } = useExtensionAction(
-  () => context.channelId,
-  () => context.messageId,
-  instanceId.value,
-);
+// Threaded form: the channel/message ids come from the injected message context
+// (the same ids passed as props), so the renderer needs no host shim.
+const { act, pending, error } = useExtensionAction(instanceId.value);
 
 async function increment(): Promise<void> {
   try {
