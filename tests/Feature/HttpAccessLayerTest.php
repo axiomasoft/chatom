@@ -730,8 +730,8 @@ it('does not leak internal columns in the ChannelResource', function (): void {
     )->json('data');
 
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'id', 'type', 'name', 'frozen', 'member_count', 'settings',
-        'extra_data', 'last_message_at', 'archived_at', 'created_at', 'updated_at',
+        'id', 'type', 'name', 'title', 'frozen', 'member_count', 'settings',
+        'extra_data', 'last_message_at', 'archived_at', 'locked_at', 'created_at', 'updated_at',
     ]);
 
     // Internal columns never surface.

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\ForumServiceProvider;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Support\Config;
 
@@ -13,11 +14,16 @@ use Chatom\Support\Config;
 | accessors stay the single owner of every config key name.
 */
 
-it('returns an empty channel-types override map by default', function (): void {
+it('exposes only the forum companion type on the channel-types override map', function (): void {
     // The built-in messaging/team/support presets are the typed source of truth
-    // in Chatom\Support\ChannelTypePresets; this raw config map is the (empty by
-    // default) override/extend surface, resolved into ChannelTypeRegistry.
-    expect(Config::channelTypes())->toBe([]);
+    // in Chatom\Support\ChannelTypePresets; this raw config map is the override/
+    // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
+    // the only entry here is forum_topic, pushed by the chatom/forum companion
+    // registered in the shared TestCase (an installed companion legitimately
+    // extends this surface, exactly as chatom/poll extends chatom.extensions).
+    expect(Config::channelTypes())->toBe([
+        ForumServiceProvider::TYPE => ForumServiceProvider::definition(),
+    ]);
 });
 
 it('reads the configured presence driver name', function (): void {

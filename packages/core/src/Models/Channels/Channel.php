@@ -22,11 +22,13 @@ use Illuminate\Support\Carbon;
  *
  * @property string $type
  * @property string|null $name
+ * @property string|null $title
  * @property array<string, mixed>|null $settings
  * @property bool $frozen
  * @property Carbon|null $last_message_at
  * @property int $member_count
  * @property Carbon|null $archived_at
+ * @property Carbon|null $locked_at
  * @property Carbon|null $deleted_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
@@ -94,6 +96,7 @@ class Channel extends Model
             'last_message_at' => 'datetime',
             'member_count' => 'integer',
             'archived_at' => 'datetime',
+            'locked_at' => 'datetime',
         ];
     }
 }

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Support\Config;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| chatom/forum HTTP access layer
+|--------------------------------------------------------------------------
+| The forum REST surface, mounted UNDER the same prefix and base middleware as
+| core's chatom routes (chatom.route.prefix + chatom.route.middleware + the
+| 'chatom.user' resolver) so a forum endpoint is indistinguishable from a core
+| one to the client and shares the acting-Chatable resolution.
+|
+| This scaffold slice registers the group only; topic/moderation endpoints
+| (lock a topic, hide/restore a message) are added by later forum slices as
+| thin controllers delegating to Actions. The group is intentionally empty for
+| now — adding it here keeps later slices a one-line route append.
+*/
+
+Route::prefix(Config::routePrefix())
+    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+    ->name('chatom.forum.')
+    ->group(function (): void {
+        // Forum endpoints land here in subsequent slices.
+    });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\ChatomServiceProvider;
+use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -28,6 +29,13 @@ abstract class TestCase extends Orchestra
      * register() runs before anything resolves ExtensionRegistry; Testbench registers
      * both before the first boot, so this declared order is the only requirement.
      *
+     * ForumServiceProvider joins on the same terms on the channel-type axis: its
+     * register() PUSHES the forum_topic definition onto chatom.channel_types before
+     * the ChannelTypeRegistry singleton lazily hydrates from config, and boot()
+     * loadMigrationsFrom()/loadRoutesFrom() its (currently empty) schema and route
+     * group. It is inert for the core suites: it only adds the forum_topic type (no
+     * core test asserts an exact channel-type count) and no tables yet.
+     *
      * @param  Application  $app
      * @return array<int, class-string>
      */
@@ -36,6 +44,7 @@ abstract class TestCase extends Orchestra
         return [
             ChatomServiceProvider::class,
             PollServiceProvider::class,
+            ForumServiceProvider::class,
         ];
     }
 
