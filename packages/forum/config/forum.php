@@ -20,4 +20,21 @@ return [
     | chatom.channel_types. Kept here so other forum code references one constant.
     */
     'channel_type' => 'forum_topic',
+
+    /*
+    | The MemberRole the topic author is seated with on the channel they create.
+    | The CreateTopic grant is evaluated against THIS role in the forum_topic
+    | grant matrix, so the create gate is driven entirely by the typed grants
+    | (no ad-hoc role check): an author whose seat-role lacks CreateTopic is 403.
+    | Default `member` — a regular member may open topics, a guest may not.
+    */
+    'creator_role' => 'member',
+
+    /*
+    | Default flat-mode for new topics and the allowed set. flat is a single
+    | sequential post list; flat_with_reply_refs keeps the flat order but lets a
+    | post carry a soft reply pointer (rendered as a quote, not a thread).
+    */
+    'forum_mode' => 'flat',
+    'forum_modes' => ['flat', 'flat_with_reply_refs'],
 ];

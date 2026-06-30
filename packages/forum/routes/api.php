@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\Http\Controllers\ForumTopicController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 
@@ -24,5 +25,9 @@ Route::prefix(Config::routePrefix())
     ->middleware([...Config::routeMiddleware(), 'chatom.user'])
     ->name('chatom.forum.')
     ->group(function (): void {
-        // Forum endpoints land here in subsequent slices.
+        Route::post('forum/topics', [ForumTopicController::class, 'store'])
+            ->name('topics.store');
+
+        Route::get('forum/topics/{slug}', [ForumTopicController::class, 'show'])
+            ->name('topics.show');
     });

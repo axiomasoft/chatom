@@ -106,6 +106,9 @@ final class ForumServiceProvider extends ServiceProvider
                 ChannelAction::MuteMembers,
                 ChannelAction::AddReaction,
                 ChannelAction::InteractWithExtension,
+                ChannelAction::CreateTopic,
+                ChannelAction::AcceptAnswer,
+                ChannelAction::ManageTags,
             ]),
             MemberRole::Member->value => self::values([
                 ChannelAction::SendMessage,
@@ -113,6 +116,8 @@ final class ForumServiceProvider extends ServiceProvider
                 ChannelAction::DeleteOwnMessage,
                 ChannelAction::AddReaction,
                 ChannelAction::InteractWithExtension,
+                ChannelAction::CreateTopic,
+                ChannelAction::AcceptAnswer,
             ]),
             MemberRole::Guest->value => self::values([
                 ChannelAction::AddReaction,

@@ -5,6 +5,7 @@ parameters:
     paths:
         - packages/core/src
         - packages/poll/src
+        - packages/forum/src
 
     level: 6
 
