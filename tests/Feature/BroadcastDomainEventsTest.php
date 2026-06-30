@@ -421,15 +421,19 @@ it('emits exactly one message.created on send and the subscriber never doubles i
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'hello world',
+        clientMessageId: 'optimistic-1',
     ));
 
     // BroadcastMessage owns message.created; the F4 subscriber handles only the
     // mutations and must not re-broadcast a created message.
     $created = bdeCallsFor($spy, 'message.created');
 
+    // The payload carries client_message_id so the UI-SDK can dedupe the optimistic
+    // message against the echoed broadcast without flicker (echo is safe).
     expect($created)->toHaveCount(1)
         ->and($created[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($created[0]['payload']['body'])->toBe('hello world');
+        ->and($created[0]['payload']['body'])->toBe('hello world')
+        ->and($created[0]['payload']['client_message_id'])->toBe('optimistic-1');
 
     // No mutation events were triggered by a plain send.
     expect(bdeCallsFor($spy, 'message.updated'))->toBe([])

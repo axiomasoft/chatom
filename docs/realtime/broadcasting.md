@@ -141,9 +141,12 @@ It resolves the driver from the message's panel override (falling back to the co
   "channel_id": "0191e7aa-...",
   "sender_id": "42",
   "type": "regular",
-  "body": "hello"
+  "body": "hello",
+  "client_message_id": "optimistic-1"
 }
 ```
+
+`client_message_id` echoes the sender's idempotency key (or `null` when none was supplied). Echo is safe: the client dedupes the optimistic message against the broadcast by `client_message_id`, so reconciliation does not depend on the REST `201` and there is no flicker.
 
 ::: tip Silent messages
 A message sent with `silent: true` on `SendMessageData` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
@@ -217,7 +220,7 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 
 | Event | Producer | Driver call | Payload keys |
 | --- | --- | --- | --- |
-| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body` |
+| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`) |
 | `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`) |
 | `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`) |
 | `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |

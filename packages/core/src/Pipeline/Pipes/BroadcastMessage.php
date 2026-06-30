@@ -55,6 +55,7 @@ final readonly class BroadcastMessage implements MessagePipe
                 'sender_id' => (string) $data->sender->getChatomId(),
                 'type' => $message->type->value,
                 'body' => $message->body,
+                'client_message_id' => $message->client_message_id,
             ],
         );
     }

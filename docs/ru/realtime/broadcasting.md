@@ -141,9 +141,12 @@ public function handle(SendMessageData $data, Closure $next): mixed
   "channel_id": "0191e7aa-...",
   "sender_id": "42",
   "type": "regular",
-  "body": "hello"
+  "body": "hello",
+  "client_message_id": "optimistic-1"
 }
 ```
+
+`client_message_id` повторяет idempotency-ключ отправителя (или `null`, если он не передавался). Эхо безопасно: клиент дедуплицирует оптимистичное сообщение с broadcast по `client_message_id`, поэтому сверка не зависит от REST `201` и мерцания нет.
 
 ::: tip Silent-сообщения
 Сообщение, отправленное с `silent: true` в `SendMessageData`, сохраняется, но **никогда не рассылается** — полезно для системного учёта, который не должен «подсвечивать» клиентов.
@@ -217,7 +220,7 @@ public function handleMessagesRead(MessagesRead $event): void
 
 | Событие | Производитель | Вызов драйвера | Ключи payload |
 | --- | --- | --- | --- |
-| `message.created` | пайп `BroadcastMessage` | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body` |
+| `message.created` | пайп `BroadcastMessage` | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency-ключ или `null`) |
 | `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 или `null`) |
 | `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`) |
 | `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |
