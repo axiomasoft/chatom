@@ -11,6 +11,7 @@ use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Forum\Actions\Votes\CastVoteAction;
 use Chatom\Forum\Data\Votes\CastVoteCommand;
+use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Votes\CastVoteRequest;
 use Chatom\Forum\Services\Votes\ForumVoteAuthorization;
 use Chatom\Http\Controllers\Controller;
@@ -29,6 +30,8 @@ use Illuminate\Http\JsonResponse;
  */
 final class ForumVoteController extends Controller
 {
+    use ResolvesForumPanel;
+
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,

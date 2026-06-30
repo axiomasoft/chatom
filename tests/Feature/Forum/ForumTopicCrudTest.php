@@ -12,10 +12,12 @@ use Chatom\Enums\Messages\MessageType;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Channels\ChannelUpdated;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Forum\Models\Panel\ForumChannel;
+use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
+use Chatom\Models\Channels\Channel as DefaultChannel;
+use Chatom\Models\Messages\Message as DefaultMessage;
 use Chatom\Models\Webhooks\OutboxMessage;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -113,11 +115,26 @@ function forumUrl(string $name, array $parameters = []): string
 }
 
 /**
- * The core messages.store URL for posting a reply into the topic's channel.
+ * The core messages.store URL for posting a reply into the topic's channel. The
+ * topic's channel lives on the forum panel, so a reply must target that panel too;
+ * the panel selector rides on the request body (panel=forum) in the caller.
  */
 function chatomMessageUrl(string $channelId): string
 {
     return route('chatom.messages.store', ['channel' => $channelId]);
+}
+
+/**
+ * Post a reply into the topic's channel on the FORUM panel (the channel + posts live
+ * in forum_channels / forum_messages, never the default tables).
+ */
+function postForumReply(string $channelId, string $body, string|int $actorId): TestResponse
+{
+    return test()->postJson(
+        chatomMessageUrl($channelId),
+        ['body' => $body, 'panel' => 'forum'],
+        forumHeaders($actorId),
+    );
 }
 
 /**
@@ -197,10 +214,12 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
     $channelId = $response->json('data.channel_id');
     $messageId = $response->json('data.first_message_id');
 
-    // The channel exists, is a forum_topic and carries the title.
-    $channel = Channel::query()->findOrFail($channelId);
+    // The channel exists in the FORUM panel tables (forum_channels), is a forum_topic
+    // and carries the title — NOT in the default chatom_channels.
+    $channel = ForumChannel::query()->findOrFail($channelId);
     expect($channel->type)->toBe('forum_topic')
-        ->and($channel->title)->toBe('Atomic Topic');
+        ->and($channel->title)->toBe('Atomic Topic')
+        ->and($channel->getAttribute('panel'))->toBe('forum');
 
     // The sidecar topic row exists, shares the channel key and points at the post.
     $topic = ForumTopic::query()->findOrFail($channelId);
@@ -208,14 +227,18 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
         ->and($topic->slug)->toBe('atomic-topic')
         ->and((string) $topic->first_message_id)->toBe((string) $messageId);
 
-    // The first post exists in the channel, sent by the author.
-    $message = Message::query()->findOrFail($messageId);
+    // The first post exists in the FORUM panel messages (forum_messages), sent by the
+    // author — and NOT in the default chatom_messages.
+    $message = ForumMessage::query()->findOrFail($messageId);
     expect((string) $message->channel_id)->toBe((string) $channelId)
         ->and((string) $message->sender_id)->toBe('owner-1')
         ->and($message->type)->toBe(MessageType::Regular)
         ->and($message->body)->toBe('Hello forum');
 
-    expect(Message::query()->count())->toBe(1);
+    // Isolation: the rows live in the forum panel, NOT the default chatom_* tables.
+    expect(ForumMessage::query()->count())->toBe(1)
+        ->and(DefaultMessage::query()->count())->toBe(0)
+        ->and(DefaultChannel::query()->count())->toBe(0);
 });
 
 it('seats the topic author as Owner on the new channel', function (): void {
@@ -224,7 +247,7 @@ it('seats the topic author as Owner on the new channel', function (): void {
     $channelId = $response->json('data.channel_id');
 
     expect(
-        ChannelMember::query()
+        ForumMember::query()
             ->where('channel_id', $channelId)
             ->where('user_id', 'owner-1')
             ->value('channel_role'),
@@ -259,11 +282,11 @@ it('rolls back the channel AND the topic row when the first-post send fails mid-
     // The request surfaces the failure as an error (not a 201).
     expect($response->getStatusCode())->toBeGreaterThanOrEqual(500);
 
-    // Nothing the outer transaction wrote survived: no channel, no topic row, no
-    // message, no staged outbox row.
-    expect(Channel::query()->count())->toBe(0)
+    // Nothing the outer transaction wrote survived: no forum channel, no topic row,
+    // no forum message, no staged outbox row.
+    expect(ForumChannel::query()->count())->toBe(0)
         ->and(ForumTopic::query()->count())->toBe(0)
-        ->and(Message::query()->count())->toBe(0)
+        ->and(ForumMessage::query()->count())->toBe(0)
         ->and(OutboxMessage::query()->count())->toBe(0);
 })->note('rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open');
 
@@ -278,7 +301,7 @@ it('carries the title on channel CREATE and emits ChannelCreated once, never Cha
     $channelId = $response->json('data.channel_id');
 
     // The created channel carries the title with no follow-up update step.
-    expect(Channel::query()->findOrFail($channelId)->title)->toBe('Titled Topic');
+    expect(ForumChannel::query()->findOrFail($channelId)->title)->toBe('Titled Topic');
 
     Event::assertDispatchedTimes(ChannelCreated::class, 1);
     Event::assertDispatched(
@@ -336,11 +359,7 @@ it('paginates the post list by cursor with no overlap and no gap (regression)', 
     foreach (range(2, 5) as $i) {
         Carbon::setTestNow(now()->addSeconds(10));
 
-        $this->postJson(
-            chatomMessageUrl($channelId),
-            ['body' => "post {$i}"],
-            forumHeaders('owner-1'),
-        )->assertCreated();
+        postForumReply($channelId, "post {$i}", 'owner-1')->assertCreated();
     }
     Carbon::setTestNow();
 
@@ -399,8 +418,7 @@ it('returns posts in stable newest-first sequence order on one page', function (
         // Past the 5s slow-mode floor and strictly increasing.
         Carbon::setTestNow(now()->addSeconds(10));
 
-        $this->postJson(chatomMessageUrl($channelId), ['body' => $body], forumHeaders('owner-1'))
-            ->assertCreated();
+        postForumReply($channelId, $body, 'owner-1')->assertCreated();
     }
     Carbon::setTestNow();
 
@@ -424,8 +442,8 @@ it('403s a POST when the creator role lacks the CreateTopic grant', function ():
         ->assertStatus(403);
 
     expect(ForumTopic::query()->count())->toBe(0)
-        ->and(Channel::query()->count())->toBe(0)
-        ->and(Message::query()->count())->toBe(0);
+        ->and(ForumChannel::query()->count())->toBe(0)
+        ->and(ForumMessage::query()->count())->toBe(0);
 });
 
 it('confirms the default creator role IS granted CreateTopic on forum_topic', function (): void {

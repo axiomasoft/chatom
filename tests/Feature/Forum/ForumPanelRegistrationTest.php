@@ -108,12 +108,14 @@ it('carries the canonical panel schema on the forum tables', function (): void {
             'reaction_summary',
         ]))->toBeTrue();
 
-    // title/locked_at are an ADDITIVE migration on the default-panel channels
-    // table only (resolved via the Channel model) — they are NOT part of the
-    // canonical PanelTablesBuilder schema, so the forum panel table omits them.
-    // P2 re-points the forum side-tables; this slice stays on the base shape.
-    expect(Schema::hasColumn('forum_channels', 'title'))->toBeFalse()
-        ->and(Schema::hasColumn('forum_channels', 'locked_at'))->toBeFalse();
+    // title/locked_at are an ADDITIVE migration on top of the canonical
+    // PanelTablesBuilder channels schema. The default panel gains them via core's
+    // add_title_and_locked_at_to_chatom_channels; the forum panel gains them on its
+    // own forum_channels via the P2 add_title_and_locked_at_to_forum_channels
+    // migration (folding them into the builder would double-add on the default panel).
+    // A forum topic always carries a title, so they MUST be present here.
+    expect(Schema::hasColumn('forum_channels', 'title'))->toBeTrue()
+        ->and(Schema::hasColumn('forum_channels', 'locked_at'))->toBeTrue();
 });
 
 it('does NOT create a forum_pins table — pins are not a forum facet', function (): void {

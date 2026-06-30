@@ -9,7 +9,6 @@ use Chatom\Forum\Models\Votes\ForumMessageVote;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\Config;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -70,10 +69,12 @@ final class ForumVoteTables
         $table->primary(['message_id', 'member_id']);
         $table->index(['member_id', 'message_id']);
 
+        // FK to the FORUM panel's messages table (forum_messages), resolved from the
+        // panel — never the default-panel Config::table('messages') (chatom_messages).
         if (Schema::getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on(Config::table('messages'))
+                ->on($panel->table('messages'))
                 ->cascadeOnDelete();
         }
     }
@@ -107,10 +108,12 @@ final class ForumVoteTables
         $table->primary('message_id');
         $table->index('wilson');
 
+        // FK to the FORUM panel's messages table (forum_messages), resolved from the
+        // panel — never the default-panel Config::table('messages') (chatom_messages).
         if (Schema::getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on(Config::table('messages'))
+                ->on($panel->table('messages'))
                 ->cascadeOnDelete();
         }
     }

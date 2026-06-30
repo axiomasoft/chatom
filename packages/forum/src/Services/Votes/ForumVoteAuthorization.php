@@ -43,6 +43,7 @@ final readonly class ForumVoteAuthorization
         $member = $this->sender->memberOf(
             channelId: (string) $channel->getKey(),
             userId: $actor->getChatomId(),
+            panel: $this->panelOf($channel),
         );
 
         if ($member === null) {
@@ -53,5 +54,17 @@ final readonly class ForumVoteAuthorization
             member: $member,
             channelType: (string) $channel->getAttribute('type'),
         );
+    }
+
+    /**
+     * The panel the channel lives on, read from its discriminator column, so the
+     * membership lookup hits the RIGHT per-panel roster (forum_members on the forum
+     * panel) rather than the default chatom_channel_members. Null = the default panel.
+     */
+    private function panelOf(Channel $channel): ?string
+    {
+        $panel = $channel->getAttribute('panel');
+
+        return is_string($panel) ? $panel : null;
     }
 }

@@ -9,6 +9,7 @@ use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Forum\Actions\Topics\CreateTopicAction;
 use Chatom\Forum\Data\Topics\CreateTopicCommand;
+use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Topics\CreateTopicRequest;
 use Chatom\Forum\Http\Resources\Topics\ForumTopicResource;
 use Chatom\Forum\Http\Resources\Votes\ForumPostVote;
@@ -40,6 +41,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  */
 final class ForumTopicController extends Controller
 {
+    use ResolvesForumPanel;
+
     /**
      * Sentinel id used when a filter slug resolves to no category/tag: it cannot
      * equal any real key, so the list returns an empty page rather than ignoring the

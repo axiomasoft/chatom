@@ -17,9 +17,17 @@ parameters:
     reportUnmatchedIgnoredErrors: true
 
     ignoreErrors:
-        # HasChatomPanel is a consumer-facing concern (D13): only the SCAFFOLDED
-        # per-panel models (app/Chatom/Models/*) and the test suite use it, both
-        # outside this src-only analysis scope. It is exercised green by Pest.
+        # HasChatomPanel is a consumer-facing concern (D13): the SCAFFOLDED per-panel
+        # models (app/Chatom/Models/*) and the test suite use it, plus the concrete
+        # per-panel models inside packages/*/src (e.g. ForumChannel). It is exercised
+        # green by Pest.
+
+        # The property_exists() guards in HasChatomPanel keep the concern inert for a
+        # scaffolded model that declares NEITHER $chatomPanel nor $chatomEntity. When
+        # the trait is analysed in the context of a CONCRETE per-panel model (e.g.
+        # ForumChannel/ForumMessage) that declares the typed property, PHPStan narrows
+        # the guard to always-true — a context-specific narrowing, not dead code: the
+        # guard is still required for the no-property case. Suppressed for this file.
         -
-            identifier: trait.unused
+            identifier: function.alreadyNarrowedType
             path: packages/core/src/Models/Concerns/HasChatomPanel.php

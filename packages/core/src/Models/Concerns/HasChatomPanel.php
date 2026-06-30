@@ -45,6 +45,39 @@ use Illuminate\Database\Eloquent\Model;
 trait HasChatomPanel
 {
     /**
+     * The base entity keys whose per-panel tables carry the `panel` discriminator
+     * column (PanelTablesBuilder adds it to channels + messages only, NOT members/
+     * reactions/etc.). Only these models self-stamp the discriminator.
+     */
+    private const PANEL_DISCRIMINATOR_ENTITIES = ['channels', 'messages'];
+
+    /**
+     * Stamp the panel discriminator on a per-panel row at construction (Eloquent calls
+     * initialize{Trait} for each booted trait). The channels and messages tables carry
+     * a `panel` column defaulting to 'default'; a per-panel concrete model of those
+     * entities must instead self-identify with its declared panel so the panel-aware
+     * read paths (membership, ChannelPolicy::panelOf, history) resolve the row against
+     * the RIGHT per-panel tables. Without this a forum_channels row would persist
+     * panel='default' and the view policy would look its membership up in the default
+     * member table (a false 403). Inert when no panel is declared, and only for the
+     * entities whose table actually has the column.
+     */
+    public function initializeHasChatomPanel(): void
+    {
+        $panel = $this->chatomPanelName();
+
+        if ($panel === '') {
+            return;
+        }
+
+        if (! in_array($this->chatomEntityKey(), self::PANEL_DISCRIMINATOR_ENTITIES, strict: true)) {
+            return;
+        }
+
+        $this->setAttribute('panel', $panel);
+    }
+
+    /**
      * Resolve the physical table from the panel's table map (D3) instead of the
      * shared default-panel config. Falls back to the parent resolution when no
      * panel is declared.

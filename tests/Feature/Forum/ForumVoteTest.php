@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Forum\Services\Votes\WilsonScore;
-use Chatom\Models\Members\ChannelMember;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -128,7 +128,9 @@ function openVotedTopic(string|int $authorId = 'owner-1', string $title = 'Vote 
  */
 function seatVoter(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
 {
-    ChannelMember::query()->create([
+    // Seat in the FORUM panel roster (forum_members) — the topic channel lives on the
+    // forum panel, so the vote gate (membership + InteractWithExtension) reads here.
+    ForumMember::query()->create([
         'channel_id' => $channelId,
         'user_id' => $actorId,
         'channel_role' => $role,
@@ -371,14 +373,16 @@ it('keeps the post list in flat newest-first order regardless of votes', functio
 
     // Two more posts, strictly increasing timestamps past the 5s slow-mode floor, so
     // the flat (newest-first) order is fully determined: [post 3, post 2, first post].
+    // Posts go into the topic's channel on the FORUM panel (panel=forum on the body),
+    // so the replies land in forum_messages, never the default chatom_messages.
     $messageUrl = route('chatom.messages.store', ['channel' => $channelId]);
 
     Carbon::setTestNow(now()->addSeconds(10));
-    $second = test()->postJson($messageUrl, ['body' => 'post 2'], voteHeaders('owner-1'))->assertCreated();
+    $second = test()->postJson($messageUrl, ['body' => 'post 2', 'panel' => 'forum'], voteHeaders('owner-1'))->assertCreated();
     $secondId = (string) $second->json('data.id');
 
     Carbon::setTestNow(now()->addSeconds(10));
-    $third = test()->postJson($messageUrl, ['body' => 'post 3'], voteHeaders('owner-1'))->assertCreated();
+    $third = test()->postJson($messageUrl, ['body' => 'post 3', 'panel' => 'forum'], voteHeaders('owner-1'))->assertCreated();
     $thirdId = (string) $third->json('data.id');
     Carbon::setTestNow();
 

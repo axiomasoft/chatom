@@ -126,6 +126,13 @@ final readonly class ExtensionActionService
 
         $handler = $this->handler(definition: $definition);
 
+        // Bind the PANEL-CORRECT message (resolved above through the panel-aware
+        // repository) onto the instance as its `message` relation, so a handler that
+        // reads the frozen node config from the message (e.g. PollHandler::config)
+        // never re-resolves it through the child row's panel-blind belongsTo — which
+        // would miss a per-panel message (forum_messages) and read empty config.
+        $instance->setRelation('message', $message);
+
         [$state, $changed] = DB::transaction(function () use ($handler, $actionId, $value, $instance, $actor): array {
             $state = $handler->handle(actionId: $actionId, value: $value, instance: $instance, actor: $actor);
 

@@ -8,6 +8,8 @@ use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\UserResolver;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Models\Panel\ForumChannel;
+use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
@@ -143,11 +145,13 @@ function vpPollMessage(
         ['id' => 'A', 'label' => 'Apple'],
         ['id' => 'B', 'label' => 'Banana'],
     ],
+    ?string $panel = null,
 ): Message {
     return vpService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
+        panel: $panel,
         content: ChatomDocument::fromArray([
             'type' => 'doc',
             'content' => [[
@@ -174,11 +178,17 @@ function vpPollMessage(
  *
  * @param  string|array<int, string>  $value
  */
-function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key): TestResponse
+function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $panel = null): TestResponse
 {
+    $payload = ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $key];
+
+    if ($panel !== null) {
+        $payload['panel'] = $panel;
+    }
+
     return test()->postJson(
         route('chatom.extensions.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
-        ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $key],
+        $payload,
         ['X-Chatom-Actor' => $actor],
     );
 }
@@ -534,13 +544,15 @@ it('nests the acting viewer poll voted/option_ids on GET forum topic posts (OQ#4
 
     $slug = $created->json('data.slug');
     $channelId = $created->json('data.channel_id');
-    $channel = Channel::query()->findOrFail($channelId);
+    // The topic channel lives on the FORUM panel (forum_channels), so resolve and post
+    // on the forum panel — the poll message and its vote stay in the isolated schema.
+    $channel = ForumChannel::query()->findOrFail($channelId);
 
     // Past the forum_topic 5s slow-mode floor so the poll post is not rate-limited.
     Carbon::setTestNow(now()->addSeconds(10));
 
-    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'forum-poll');
-    vpVote($pollMessage, 'forum-poll', 'B', 'owner-1', key: 'fk')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'forum-poll', panel: 'forum');
+    vpVote($pollMessage, 'forum-poll', 'B', 'owner-1', key: 'fk', panel: 'forum')->assertOk();
 
     $response = test()->getJson(
         route('chatom.forum.topics.show', ['slug' => $slug]),
@@ -566,13 +578,15 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
     )->assertCreated();
 
     $slug = $created->json('data.slug');
-    $channel = Channel::query()->findOrFail($created->json('data.channel_id'));
+    // The topic channel lives on the FORUM panel (forum_channels).
+    $channel = ForumChannel::query()->findOrFail($created->json('data.channel_id'));
 
     // Past the forum_topic 5s slow-mode floor so the poll post is not rate-limited.
     Carbon::setTestNow(now()->addSeconds(10));
 
-    // Seat a second reader on the topic channel so they may view it.
-    ChannelMember::query()->create([
+    // Seat a second reader on the topic channel's FORUM panel roster (forum_members)
+    // so they may view it — membership reads against the channel's panel.
+    ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
         'user_id' => 'reader-2',
         'channel_role' => MemberRole::Member,
@@ -580,8 +594,8 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
         'notifications' => true,
     ]);
 
-    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'shared-poll');
-    vpVote($pollMessage, 'shared-poll', 'A', 'owner-1', key: 'o')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'shared-poll', panel: 'forum');
+    vpVote($pollMessage, 'shared-poll', 'A', 'owner-1', key: 'o', panel: 'forum')->assertOk();
 
     // reader-2 has NOT voted: their forum read carries no poll viewer_state.
     $response = test()->getJson(

@@ -14,7 +14,6 @@ use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\Config;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -79,9 +78,12 @@ final class ForumTables
 
         $table->primary('channel_id');
 
+        // FK to the FORUM panel's channels table (forum_channels), resolved from the
+        // panel — never the default-panel Config::table('channels') (chatom_channels).
+        // The shared key type matches because the panel's IdStrategy drives both.
         $table->foreign('channel_id')
             ->references('id')
-            ->on(Config::table('channels'))
+            ->on($panel->table('channels'))
             ->cascadeOnDelete();
     }
 

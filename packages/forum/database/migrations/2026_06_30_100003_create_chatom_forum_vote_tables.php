@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Forum\Schema\ForumVoteTables;
 use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**
@@ -28,6 +29,6 @@ return new class extends Migration
 
     private function panel(): Panel
     {
-        return (new Panel)->id('default');
+        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
     }
 };
