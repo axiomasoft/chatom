@@ -37,6 +37,11 @@ clients/node_modules
 clients/**/*.tsbuildinfo
 clients/package-lock.json
 
+# --- Playwright MCP verification artifacts (not source) ---
+.playwright-mcp/
+/u4a-playground-*.png
+/page-*.png
+
 # --- OS / editor ---
 .DS_Store
 Thumbs.db
