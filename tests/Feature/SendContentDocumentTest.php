@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Exceptions\Messages\MessageRejectedException;
@@ -13,6 +14,7 @@ use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;
 use Chatom\Models\Messages\Message;
 use Chatom\Services\Messages\MessageService;
+use Chatom\Support\Config;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -35,6 +37,26 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
+
+    // A header-driven UserResolver (mirrors HttpAccessLayerTest) so the HTTP-edge
+    // cases below can act as a member via X-Chatom-Actor.
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : contentSender($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return contentSender($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
 });
 
 /**
@@ -345,4 +367,162 @@ it('emits the content document in the MessageResource payload', function (): voi
             'content' => $document->content,
         ])
         ->and($payload['body'])->toBe('render me');
+});
+
+// ---------------------------------------------------------------------------
+// FIX 1 — total recursive validation rejects a forbidden node nested INSIDE an
+// inline node's content[], and rolls back the whole send (pipe level), while the
+// HTTP edge flattens the same rejection to the known message_rejected contract.
+// ---------------------------------------------------------------------------
+
+it('rolls back the send when an unknown node is nested under a link', function (): void {
+    $sender = contentSender();
+    $channel = contentChannel($sender);
+
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                [
+                    'type' => 'link',
+                    'attrs' => ['href' => 'https://example.test'],
+                    'content' => [
+                        ['type' => 'evilNode'],
+                        ['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']],
+                    ],
+                ],
+            ]],
+        ],
+    ]);
+
+    try {
+        contentService()->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: '',
+            content: $document,
+        ));
+        $this->fail('Expected MessageRejectedException for an unknown node nested under a link.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:inline_node_not_allowed:evilNode')
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+it('rolls back the send when a content array sits on a leaf inline node', function (): void {
+    $sender = contentSender();
+    $channel = contentChannel($sender);
+
+    // A text node carrying a content[] is a smuggling vector for a nested
+    // forbidden node — rejected at the domain layer with the precise reason.
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => 'hi', 'content' => [['type' => 'evilNode']]],
+            ]],
+        ],
+    ]);
+
+    try {
+        contentService()->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: '',
+            content: $document,
+        ));
+        $this->fail('Expected MessageRejectedException for a content array on a text node.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:content_not_allowed:text')
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+it('flattens a nested-child rejection to message_rejected at the HTTP edge', function (): void {
+    $sender = contentSender('member-1');
+    $channel = contentChannel($sender);
+
+    // The deep, nested rejection reaches the pipe (NOT the request size rule), so
+    // the HTTP surface maps it to the known class-basename contract: 422
+    // message_rejected — the precise content_invalid:* detail stays in the domain
+    // reason(), not the machine code.
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        ['content' => [
+            'type' => 'doc',
+            'content' => [
+                ['type' => 'paragraph', 'content' => [
+                    [
+                        'type' => 'link',
+                        'attrs' => ['href' => 'https://example.test'],
+                        'content' => [
+                            ['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']],
+                        ],
+                    ],
+                ]],
+            ],
+        ]],
+        ['X-Chatom-Actor' => 'member-1'],
+    )->assertStatus(422)
+        ->assertJson(['error' => 'message_rejected']);
+
+    expect(Message::query()->count())->toBe(0);
+});
+
+// ---------------------------------------------------------------------------
+// FIX 2 — HTTP-edge size rejection: SendMessageRequest's contentSizeRule turns
+// away an oversized content payload with a 422 from REQUEST validation (distinct
+// from the pipe-level content_too_large rejection), before it reaches the pipe.
+// ---------------------------------------------------------------------------
+
+it('422s an oversized content payload at the HTTP edge (request validation)', function (): void {
+    $sender = contentSender('member-1');
+    $channel = contentChannel($sender);
+
+    // A small HTTP-edge byte bound the single big text node blows past, so the
+    // FormRequest's contentSizeRule closure fails BEFORE the controller/pipe runs:
+    // a request-validation 422 with a `content` validation error (not the
+    // message_rejected mapping the pipe would produce).
+    config()->set('chatom.messages.max_content_bytes', 256);
+
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        ['content' => [
+            'type' => 'doc',
+            'content' => [
+                ['type' => 'paragraph', 'content' => [
+                    ['type' => 'text', 'text' => str_repeat('a', 1024)],
+                ]],
+            ],
+        ]],
+        ['X-Chatom-Actor' => 'member-1'],
+    )->assertStatus(422)
+        ->assertJsonValidationErrors(['content']);
+
+    expect(Message::query()->count())->toBe(0);
+});
+
+it('lets a content payload under the HTTP-edge size bound through (201)', function (): void {
+    $sender = contentSender('member-1');
+    $channel = contentChannel($sender);
+
+    // The same bound that rejects the oversized payload above lets a small one
+    // through — proving the rule is the size gate, not a blanket reject.
+    config()->set('chatom.messages.max_content_bytes', 4096);
+
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        ['content' => [
+            'type' => 'doc',
+            'content' => [
+                ['type' => 'paragraph', 'content' => [
+                    ['type' => 'text', 'text' => 'small enough'],
+                ]],
+            ],
+        ]],
+        ['X-Chatom-Actor' => 'member-1'],
+    )->assertCreated();
+
+    expect(Message::query()->count())->toBe(1)
+        ->and(Config::messagesMaxContentBytes())->toBe(4096);
 });

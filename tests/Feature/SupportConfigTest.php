@@ -52,6 +52,30 @@ it('returns an empty pipeline for an unconfigured action', function (): void {
     expect(Config::pipeline('send'))->toBe([]);
 });
 
+it('reads the default content document node ceiling', function (): void {
+    expect(Config::messagesMaxNodes())->toBe(5000);
+});
+
+it('reads the default content document byte ceiling', function (): void {
+    expect(Config::messagesMaxContentBytes())->toBe(65536);
+});
+
+it('lets the node ceiling be overridden and 0-disabled via config', function (): void {
+    config()->set('chatom.messages.max_nodes', 42);
+    expect(Config::messagesMaxNodes())->toBe(42);
+
+    config()->set('chatom.messages.max_nodes', 0);
+    expect(Config::messagesMaxNodes())->toBe(0);
+});
+
+it('lets the byte ceiling be overridden and 0-disabled via config', function (): void {
+    config()->set('chatom.messages.max_content_bytes', 4096);
+    expect(Config::messagesMaxContentBytes())->toBe(4096);
+
+    config()->set('chatom.messages.max_content_bytes', 0);
+    expect(Config::messagesMaxContentBytes())->toBe(0);
+});
+
 it('returns an empty panel list by default', function (): void {
     expect(Config::panels())->toBe([]);
 });

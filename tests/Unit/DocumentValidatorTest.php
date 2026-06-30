@@ -332,3 +332,198 @@ it('rejects a node whose content is not a list', function (): void {
         expect($e->reason())->toBe('content_invalid:node_invalid_content');
     }
 });
+
+// ===========================================================================
+// FIX 1 — TOTAL recursive validation: no node carries unvalidated children
+// ===========================================================================
+
+it('rejects an unknown node nested inside a link content array', function (): void {
+    // The link is the one inline node that may hold children, so every child is
+    // recursed into and validated as an inline node — an unknown nested node is
+    // rejected, not persisted verbatim. The unknown `evilNode` is reached first.
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => [
+                [
+                    'type' => 'link',
+                    'attrs' => ['href' => 'https://example.test'],
+                    'content' => [
+                        ['type' => 'evilNode'],
+                        ['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']],
+                    ],
+                ],
+            ]],
+        ]));
+
+        throw new RuntimeException('Expected a rejection for an unknown node nested under a link.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:inline_node_not_allowed:evilNode');
+    }
+});
+
+it('rejects a javascript: link nested inside a link content array', function (): void {
+    // With the unknown node removed, the recursion still reaches the nested
+    // javascript: link and rejects it on its protocol — the nested child is NOT
+    // persisted verbatim.
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => [
+                [
+                    'type' => 'link',
+                    'attrs' => ['href' => 'https://example.test'],
+                    'content' => [
+                        ['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']],
+                    ],
+                ],
+            ]],
+        ]));
+
+        throw new RuntimeException('Expected a rejection for a nested javascript: link.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript');
+    }
+});
+
+it('accepts a valid link carrying a text child (does not over-reject)', function (): void {
+    // A link MAY hold inline children: a plain text child passes, proving the
+    // total-validation fix does not over-reject the one legitimate nesting.
+    documentValidator()->validate(validatorDocOf([
+        ['type' => 'paragraph', 'content' => [
+            [
+                'type' => 'link',
+                'attrs' => ['href' => 'https://example.test'],
+                'content' => [
+                    ['type' => 'text', 'text' => 'click me'],
+                ],
+            ],
+        ]],
+    ]));
+})->throwsNoExceptions();
+
+it('rejects a content array on a leaf/atom inline node', function (string $type, array $attrs): void {
+    // text/mention/emoji/extension are leaf/atom inline nodes — a `content` array
+    // there is a smuggling vector for a forbidden nested node, so its mere
+    // presence is rejected with content_not_allowed:<type>, keeping validation
+    // total (no node carries unvalidated children).
+    $node = array_merge(['type' => $type, 'content' => [['type' => 'evilNode']]], $attrs);
+
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => [$node]],
+        ]));
+
+        throw new RuntimeException("Expected a rejection for a content array on a [{$type}] node.");
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe("content_invalid:content_not_allowed:{$type}");
+    }
+})->with([
+    'text' => ['text', ['text' => 'hi']],
+    'mention' => ['mention', ['attrs' => ['userId' => 'alice']]],
+    'emoji' => ['emoji', ['attrs' => ['emoji' => '😀']]],
+    'extension' => ['extension', ['attrs' => [
+        'ext' => 'chatom.image',
+        'instanceId' => 'i',
+        'version' => 1,
+        'fallbackText' => '[img]',
+    ]]],
+]);
+
+// ===========================================================================
+// FIX 2 — document bounds: node count + serialized byte ceiling (DoS guard)
+// ===========================================================================
+
+it('rejects a document exceeding the configured node ceiling', function (): void {
+    // Many small inline nodes cross max_nodes while the byte bound is set
+    // effectively non-limiting, so the rejection is on node count, not size.
+    config()->set('chatom.messages.max_nodes', 10);
+    config()->set('chatom.messages.max_content_bytes', 0);
+
+    $inline = [];
+
+    for ($i = 0; $i < 50; $i++) {
+        $inline[] = ['type' => 'text', 'text' => 'x'];
+    }
+
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => $inline],
+        ]));
+
+        throw new RuntimeException('Expected a rejection for too many nodes.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:too_many_nodes');
+    }
+});
+
+it('rejects a document whose serialized size exceeds the byte ceiling', function (): void {
+    // A small node ceiling that is NOT crossed (so a node-count rejection cannot
+    // mask the size one), and a tiny byte bound the single big text node blows
+    // past — proving the byte bound is what fires.
+    config()->set('chatom.messages.max_nodes', 1000);
+    config()->set('chatom.messages.max_content_bytes', 256);
+
+    try {
+        documentValidator()->validate(validatorDocOf([
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => str_repeat('a', 1024)],
+            ]],
+        ]));
+
+        throw new RuntimeException('Expected a rejection for an oversized document.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:content_too_large');
+    }
+});
+
+it('rejects an oversized document on SIZE before walking node types', function (): void {
+    // The byte bound is enforced BEFORE the deep walk: a document that is BOTH
+    // oversized AND carries a forbidden block node is rejected on size, proving
+    // the cheap guard short-circuits ahead of the traversal (a maliciously huge
+    // body never pays the walk cost).
+    config()->set('chatom.messages.max_nodes', 1000);
+    config()->set('chatom.messages.max_content_bytes', 256);
+
+    try {
+        documentValidator()->validate(validatorDocOf([
+            // a forbidden block node — would reject as block_node_not_allowed:heading
+            // IF the walk ran; instead the size guard fires first.
+            ['type' => 'heading', 'content' => [
+                ['type' => 'text', 'text' => str_repeat('a', 1024)],
+            ]],
+        ]));
+
+        throw new RuntimeException('Expected a size rejection ahead of the node-type walk.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid:content_too_large');
+    }
+});
+
+it('accepts a large node count when the node bound is disabled with 0', function (): void {
+    // 0 disables the node ceiling; the byte bound is also disabled so the only
+    // thing under test is that the node counter does not reject.
+    config()->set('chatom.messages.max_nodes', 0);
+    config()->set('chatom.messages.max_content_bytes', 0);
+
+    $inline = [];
+
+    for ($i = 0; $i < 200; $i++) {
+        $inline[] = ['type' => 'text', 'text' => 'x'];
+    }
+
+    documentValidator()->validate(validatorDocOf([
+        ['type' => 'paragraph', 'content' => $inline],
+    ]));
+})->throwsNoExceptions();
+
+it('accepts an oversized document when the byte bound is disabled with 0', function (): void {
+    // 0 disables the byte ceiling; a document far larger than the default 65536
+    // passes the size guard (node bound also disabled to isolate the byte path).
+    config()->set('chatom.messages.max_nodes', 0);
+    config()->set('chatom.messages.max_content_bytes', 0);
+
+    documentValidator()->validate(validatorDocOf([
+        ['type' => 'paragraph', 'content' => [
+            ['type' => 'text', 'text' => str_repeat('a', 200000)],
+        ]],
+    ]));
+})->throwsNoExceptions();
