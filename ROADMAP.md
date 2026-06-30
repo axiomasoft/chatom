@@ -68,6 +68,10 @@ that remains.
 - **(UI-driven)** Add a `selectMembers(channelId)` granular selector to
   `@chatom/client`'s store so the Vue `useChannel` / `useReadReceipts` members
   reactivity is as granular as messages/typing (today they project whole-state).
+- **(UI DX)** The `clients/playground` demo consumes `@chatom/vue` via its built
+  `dist`, so the Playwright e2e needs a `client`+`vue` build first. Either alias
+  `@chatom/{client,vue}` to their `src` in the playground Vite config (HMR on
+  source, self-contained e2e) or add a workspace-level `pretest`/`e2e` build step.
 
 ## SaaS boundary — ChatomIo (out of core scope)
 

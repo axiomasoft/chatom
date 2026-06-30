@@ -46,7 +46,7 @@ clients/**/.playwright/
 
 # --- Playwright MCP verification artifacts (not source) ---
 .playwright-mcp/
-/u4a-playground-*.png
+/u4*.png
 /page-*.png
 
 # --- OS / editor ---
