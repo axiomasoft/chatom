@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Repositories;
+
+use Chatom\Forum\Models\ForumTag;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Read side of the forum tags. Simple list, slug and id-set lookups for the taxonomy
+ * read path and for resolving the tags applied to a topic. Opens no transactions and
+ * performs no mutations.
+ */
+final readonly class ForumTagReadRepository
+{
+    /**
+     * The full tag list, ordered by title — the small, read-mostly taxonomy behind
+     * GET /forum/tags (simple list per existing convention).
+     *
+     * @return Collection<int, ForumTag>
+     */
+    public function all(): Collection
+    {
+        return ForumTag::query()->orderBy('title')->get();
+    }
+
+    /**
+     * The tag for a public slug, or null when absent — the canonical key used to
+     * resolve ?tag= on the topic list.
+     */
+    public function findBySlug(string $slug): ?ForumTag
+    {
+        return ForumTag::query()->withSlug($slug)->first();
+    }
+
+    /**
+     * Resolve a set of tags by their public slugs in one query — the requested tags
+     * for a topic, fetched together so the restricted-tag gate and the
+     * required/min/max/exclusive rule check run without an N+1. Unknown slugs simply
+     * do not appear in the result, which the caller treats as a 422 (a requested tag
+     * does not exist).
+     *
+     * @param  array<int, string>  $slugs
+     * @return Collection<int, ForumTag>
+     */
+    public function findBySlugs(array $slugs): Collection
+    {
+        if ($slugs === []) {
+            return new Collection;
+        }
+
+        return ForumTag::query()->whereIn('slug', $slugs)->get();
+    }
+}

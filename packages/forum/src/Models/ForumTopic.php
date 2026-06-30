@@ -10,6 +10,7 @@ use Chatom\Support\Config;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -111,6 +112,62 @@ final class ForumTopic extends Model
     public function scopeWithSlug(Builder $query, string $slug): Builder
     {
         return $query->where('slug', $slug);
+    }
+
+    /**
+     * The category this topic is placed in — the security/visibility boundary of
+     * the taxonomy. Nullable: an uncategorised topic lives at the root.
+     *
+     * @return BelongsTo<ForumCategory, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(related: ForumCategory::class, foreignKey: 'category_id', ownerKey: 'id');
+    }
+
+    /**
+     * The applied tags of this topic, via the topic-tags pivot keyed by channel_id.
+     * Tags are facets only — they NEVER change the topic's visibility.
+     *
+     * @return BelongsToMany<ForumTag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            related: ForumTag::class,
+            table: ForumTopicTag::TABLE,
+            foreignPivotKey: 'channel_id',
+            relatedPivotKey: 'tag_id',
+            parentKey: 'channel_id',
+            relatedKey: 'id',
+        );
+    }
+
+    /**
+     * Restrict the list to topics placed in the category with the given id — the
+     * category filter behind GET /forum/topics?category=.
+     *
+     * @param  Builder<ForumTopic>  $query
+     * @return Builder<ForumTopic>
+     */
+    public function scopeInCategory(Builder $query, string $categoryId): Builder
+    {
+        return $query->where('category_id', $categoryId);
+    }
+
+    /**
+     * Restrict the list to topics carrying the tag with the given id — the tag
+     * filter behind GET /forum/topics?tag=. A tag filters which topics appear; it
+     * NEVER widens or narrows VISIBILITY (that is the category ACL's job).
+     *
+     * @param  Builder<ForumTopic>  $query
+     * @return Builder<ForumTopic>
+     */
+    public function scopeWithTag(Builder $query, string $tagId): Builder
+    {
+        return $query->whereHas('tags', function (Builder $tags) use ($tagId): void {
+            $tags->whereKey($tagId);
+        });
     }
 
     /**

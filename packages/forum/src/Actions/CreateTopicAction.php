@@ -8,12 +8,23 @@ use Chatom\Chatom;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Forum\Data\CreateTopicCommand;
+use Chatom\Forum\Models\ForumCategory;
+use Chatom\Forum\Models\ForumTag;
 use Chatom\Forum\Models\ForumTopic;
+use Chatom\Forum\Repositories\ForumCategoryReadRepository;
+use Chatom\Forum\Repositories\ForumTagReadRepository;
 use Chatom\Forum\Repositories\ForumTopicReadRepository;
 use Chatom\Forum\Repositories\ForumTopicStoreRepository;
+use Chatom\Forum\Repositories\ForumTopicTagStoreRepository;
+use Chatom\Forum\Services\ForumTagRuleValidator;
+use Chatom\Forum\Services\ForumTopicAuthorization;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Opens a forum topic atomically: in ONE transaction it creates a forum_topic
@@ -42,16 +53,31 @@ final readonly class CreateTopicAction
         private Chatom $chatom,
         private ForumTopicReadRepository $topics,
         private ForumTopicStoreRepository $store,
+        private ForumCategoryReadRepository $categories,
+        private ForumTagReadRepository $tags,
+        private ForumTopicTagStoreRepository $topicTags,
+        private ForumTagRuleValidator $ruleValidator,
+        private ForumTopicAuthorization $authorization,
     ) {}
 
     public function execute(CreateTopicCommand $command): ForumTopic
     {
+        // Resolve taxonomy and enforce ALL taxonomy rules BEFORE opening the
+        // transaction: the placement category (the security boundary), the requested
+        // tags, the restricted-tag grant (ManageTags) and the category↔tag-group
+        // rules. A taxonomy violation must never create a half-open topic.
+        $category = $this->resolveCategory($command->categorySlug);
+        $tags = $this->resolveTags($command->tagSlugs);
+
+        $this->guardRestrictedTags($tags);
+        $this->ruleValidator->validate(category: $category, appliedTags: $tags);
+
         $base = $this->slugBase($command->title);
         $attempt = 1;
 
         while (true) {
             try {
-                return $this->open($command, $this->availableSlug($base));
+                return $this->open($command, $this->availableSlug($base), $category, $tags);
             } catch (UniqueConstraintViolationException $exception) {
                 // A concurrent topic claimed this slug between the availability probe
                 // and our INSERT. The whole transaction rolled back (no orphan
@@ -68,11 +94,14 @@ final readonly class CreateTopicAction
 
     /**
      * One atomic attempt: create the channel (title included), insert the sidecar
-     * row with $slug, send the first post through the pipeline, stamp the pointer.
+     * row with $slug and the resolved category, apply the validated tag set, send the
+     * first post through the pipeline, stamp the pointer.
+     *
+     * @param  Collection<int, ForumTag>  $tags
      */
-    private function open(CreateTopicCommand $command, string $slug): ForumTopic
+    private function open(CreateTopicCommand $command, string $slug, ?ForumCategory $category, Collection $tags): ForumTopic
     {
-        return DB::transaction(function () use ($command, $slug): ForumTopic {
+        return DB::transaction(function () use ($command, $slug, $category, $tags): ForumTopic {
             $channel = $this->chatom->channels()->create(new CreateChannelData(
                 type: 'forum_topic',
                 createdBy: $command->author->getChatomId(),
@@ -85,7 +114,13 @@ final readonly class CreateTopicAction
                 'channel_id' => (string) $channel->getKey(),
                 'slug' => $slug,
                 'forum_mode' => $command->forumMode,
+                'category_id' => $category !== null ? (string) $category->id : null,
             ]);
+
+            $this->topicTags->sync(
+                channelId: (string) $channel->getKey(),
+                tagIds: $tags->map(static fn (ForumTag $tag): string => (string) $tag->id)->all(),
+            );
 
             $message = $this->chatom->messages()->send(new SendMessageData(
                 channelId: (string) $channel->getKey(),
@@ -100,6 +135,80 @@ final readonly class CreateTopicAction
                 attributes: ['first_message_id' => (string) $message->getKey()],
             );
         });
+    }
+
+    /**
+     * Resolve the placement category by slug, or null when the topic is opened at the
+     * root. An unknown slug is a 422 — the client referenced a category that does not
+     * exist.
+     *
+     * @throws ValidationException
+     */
+    private function resolveCategory(?string $slug): ?ForumCategory
+    {
+        if ($slug === null || $slug === '') {
+            return null;
+        }
+
+        $category = $this->categories->findBySlug($slug);
+
+        if ($category === null) {
+            throw ValidationException::withMessages(['category' => "Unknown forum category [{$slug}]."]);
+        }
+
+        return $category;
+    }
+
+    /**
+     * Resolve the requested tags by slug in one query. An unknown slug is a 422 —
+     * every requested tag must resolve to a real tag before it can be applied or
+     * rule-checked.
+     *
+     * @param  array<int, string>  $slugs
+     * @return Collection<int, ForumTag>
+     *
+     * @throws ValidationException
+     */
+    private function resolveTags(array $slugs): Collection
+    {
+        $slugs = array_values(array_unique(array_filter($slugs, static fn (string $slug): bool => $slug !== '')));
+
+        if ($slugs === []) {
+            return new Collection;
+        }
+
+        $tags = $this->tags->findBySlugs($slugs);
+
+        if ($tags->count() !== count($slugs)) {
+            throw ValidationException::withMessages(['tags' => 'One or more requested tags do not exist.']);
+        }
+
+        return $tags;
+    }
+
+    /**
+     * Enforce the restricted-tag gate: applying ANY is_restricted tag requires the
+     * forum_topic ManageTags grant for the author's seat role. Lacking it is a 403
+     * (HttpException 403), not a 422 — it is an authorization failure, not a bad
+     * payload. Unrestricted tags never consult the grant. Restricted tags NEVER
+     * change visibility; this gates only who may APPLY them.
+     *
+     * @param  Collection<int, ForumTag>  $tags
+     */
+    private function guardRestrictedTags(Collection $tags): void
+    {
+        $hasRestricted = $tags->contains(static fn (ForumTag $tag): bool => $tag->is_restricted);
+
+        if (! $hasRestricted) {
+            return;
+        }
+
+        if (! $this->authorization->canManageTagsAsCreator()) {
+            throw new HttpException(
+                statusCode: HttpResponse::HTTP_FORBIDDEN,
+                message: 'Applying a restricted tag requires the manage-tags grant.',
+            );
+        }
     }
 
     private function slugBase(string $title): string

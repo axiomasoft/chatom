@@ -36,7 +36,42 @@ final class CreateTopicRequest extends FormRequest
             'content' => ['required_without:body', 'nullable', 'array'],
             'body' => ['required_without:content', 'nullable', 'string'],
             'forum_mode' => ['sometimes', 'nullable', 'string', Rule::in($this->allowedModes())],
+            'category' => ['sometimes', 'nullable', 'string'],
+            'tags' => ['sometimes', 'array'],
+            'tags.*' => ['string'],
         ];
+    }
+
+    /**
+     * The placement category slug, or null when the topic is opened at the root. The
+     * category is the SECURITY/visibility boundary; existence and the category↔tag
+     * rules are enforced in the Action, not here.
+     */
+    public function categorySlug(): ?string
+    {
+        $category = $this->validated('category');
+
+        return is_string($category) && $category !== '' ? $category : null;
+    }
+
+    /**
+     * The requested tag slugs to apply. Existence, the restricted-tag grant and the
+     * category rules are enforced in the Action. Tags never change visibility.
+     *
+     * @return array<int, string>
+     */
+    public function tagSlugs(): array
+    {
+        $tags = $this->validated('tags');
+
+        if (! is_array($tags)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_map(static fn (mixed $tag): string => is_string($tag) ? $tag : '', $tags),
+            static fn (string $tag): bool => $tag !== '',
+        ));
     }
 
     public function title(): string

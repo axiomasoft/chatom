@@ -45,6 +45,22 @@ final readonly class ForumTopicAuthorization
     }
 
     /**
+     * Whether the configured creator role is granted ManageTags in the forum_topic
+     * type. A topic has no channel yet at creation time, so applying a RESTRICTED
+     * tag while opening a topic is gated by THIS grant (the same matrix every forum
+     * action uses). Lacking it while a restricted tag is requested is a 403 — never
+     * a silent drop, never a visibility change. Unrestricted tags do not consult this
+     * gate at all.
+     */
+    public function canManageTagsAsCreator(): bool
+    {
+        return $this->types->get(self::TYPE)->allows(
+            role: $this->creatorRole(),
+            action: ChannelAction::ManageTags,
+        );
+    }
+
+    /**
      * The MemberRole a topic author is seated with (config-driven, defaults to
      * Member). Falls back to Member when the config value is not a known role.
      */

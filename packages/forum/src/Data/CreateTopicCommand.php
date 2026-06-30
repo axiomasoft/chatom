@@ -20,6 +20,9 @@ use Chatom\Contracts\Chatable;
  */
 final readonly class CreateTopicCommand
 {
+    /**
+     * @param  array<int, string>  $tagSlugs  the public slugs of the tags to apply
+     */
     public function __construct(
         public string $title,
         public Chatable $author,
@@ -27,5 +30,7 @@ final readonly class CreateTopicCommand
         public ?ChatomDocument $content = null,
         public string $forumMode = 'flat',
         public ?string $panel = null,
+        public ?string $categorySlug = null,
+        public array $tagSlugs = [],
     ) {}
 }

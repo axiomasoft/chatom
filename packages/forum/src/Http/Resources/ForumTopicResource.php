@@ -44,6 +44,10 @@ final class ForumTopicResource extends JsonResource
             'needs_rerank' => (bool) $this->needs_rerank,
             'score_updated_at' => $this->score_updated_at?->toIso8601String(),
             'seo_meta' => $this->seo_meta,
+            // Applied facet tags, only when the relation was eager-loaded (the topic
+            // list does). Tags are facets — their presence here NEVER implies the
+            // topic's visibility depends on them.
+            'tags' => ForumTagResource::collection($this->whenLoaded('tags')),
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),
         ];

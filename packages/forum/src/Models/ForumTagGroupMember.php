@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Membership pivot binding a tag to a tag-group, with composite PK
+ * (tag_group_id, tag_id). A plain pivot row — no surrogate key, no timestamps.
+ *
+ * @property string $tag_group_id
+ * @property string $tag_id
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+final class ForumTagGroupMember extends Model
+{
+    public const TABLE = 'chatom_forum_tag_group_members';
+
+    public $incrementing = false;
+
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    public function getTable(): string
+    {
+        return self::TABLE;
+    }
+}

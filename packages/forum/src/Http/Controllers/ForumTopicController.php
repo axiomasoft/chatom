@@ -12,6 +12,8 @@ use Chatom\Forum\Data\CreateTopicCommand;
 use Chatom\Forum\Http\Requests\CreateTopicRequest;
 use Chatom\Forum\Http\Resources\ForumTopicResource;
 use Chatom\Forum\Models\ForumTopic;
+use Chatom\Forum\Repositories\ForumCategoryReadRepository;
+use Chatom\Forum\Repositories\ForumTagReadRepository;
 use Chatom\Forum\Repositories\ForumTopicReadRepository;
 use Chatom\Forum\Services\ForumTopicAuthorization;
 use Chatom\Http\Controllers\Controller;
@@ -35,14 +37,42 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  */
 final class ForumTopicController extends Controller
 {
+    /**
+     * Sentinel id used when a filter slug resolves to no category/tag: it cannot
+     * equal any real key, so the list returns an empty page rather than ignoring the
+     * filter (an unknown ?category=/?tag= must NOT silently widen the result).
+     */
+    private const NO_MATCH = '__chatom_forum_no_match__';
+
     public function __construct(
         private readonly Chatom $chatom,
         private readonly CreateTopicAction $createTopic,
         private readonly ForumTopicReadRepository $topics,
+        private readonly ForumCategoryReadRepository $categories,
+        private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
         private readonly PanelPolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
     ) {}
+
+    /**
+     * The filtered topic list (read), in latest order (newest first; hot/top arrives
+     * in a later slice). Optional ?category=<slug>&tag=<slug> narrow WHICH topics
+     * appear — never their VISIBILITY: category-first security keeps visibility on the
+     * category ACL, and a tag never gates who may SEE a topic. An unknown filter slug
+     * yields an empty page (no match), not a 404.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $topics = $this->topics->list(
+            categoryId: $this->categoryIdFromQuery($request),
+            tagId: $this->tagIdFromQuery($request),
+            cursor: $this->cursor($request),
+            limit: $this->paginationLimit($request),
+        );
+
+        return ForumTopicResource::collection($topics)->response();
+    }
 
     /**
      * Open a topic (write). The forum_topic CreateTopic grant for the configured
@@ -64,6 +94,8 @@ final class ForumTopicController extends Controller
             content: $request->contentDocument(),
             forumMode: $request->forumMode(),
             panel: $this->panel($request),
+            categorySlug: $request->categorySlug(),
+            tagSlugs: $request->tagSlugs(),
         ));
 
         return ForumTopicResource::make($topic)
@@ -145,5 +177,40 @@ final class ForumTopicController extends Controller
         }
 
         return $channel;
+    }
+
+    /**
+     * Resolve the ?category=<slug> filter to a category id, or null when absent. An
+     * unknown slug resolves to a sentinel that matches nothing (empty page), keeping
+     * the list a filter — not a 404.
+     */
+    private function categoryIdFromQuery(Request $request): ?string
+    {
+        $slug = $request->query('category');
+
+        if (! is_string($slug) || $slug === '') {
+            return null;
+        }
+
+        $category = $this->categories->findBySlug($slug);
+
+        return $category !== null ? (string) $category->id : self::NO_MATCH;
+    }
+
+    /**
+     * Resolve the ?tag=<slug> filter to a tag id, or null when absent. An unknown
+     * slug resolves to a sentinel that matches nothing (empty page).
+     */
+    private function tagIdFromQuery(Request $request): ?string
+    {
+        $slug = $request->query('tag');
+
+        if (! is_string($slug) || $slug === '') {
+            return null;
+        }
+
+        $tag = $this->tags->findBySlug($slug);
+
+        return $tag !== null ? (string) $tag->id : self::NO_MATCH;
     }
 }
