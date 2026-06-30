@@ -62,30 +62,51 @@ final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProj
     /**
      * The READ-path generalization of the vote-response projection (plan OQ#4): the
      * viewer's own ballots for EVERY poll instance on the page, in ONE batched query
-     * keyed by the document-node instance_id — no per-instance N+1.
+     * keyed by (message_id, instance_id) — no per-instance N+1.
      *
      * The ballots in chatom_poll_votes are keyed by the INSTANCE ROW pk
-     * (poll_instance_id -> chatom_poll_extensions.id), while the page hands us the
-     * document-node instance_id; a single join over chatom_poll_extensions maps the
-     * page's node ids to their rows and pulls every option_id the viewer cast across
-     * all of them at once (WHERE pe.instance_id = ANY(:ids) AND pv.user_id = :viewer).
+     * (poll_instance_id -> chatom_poll_extensions.id); each instance row is itself
+     * keyed by (message_id, instance_id) because a document-node instance_id is
+     * unique only WITHIN a message. So we match BOTH dimensions: keying by
+     * instance_id alone would collapse two messages that reuse the same node id and
+     * fabricate one's vote onto the other. A single join over chatom_poll_extensions
+     * pulls every option_id the viewer cast across the page's instances at once
+     * (whereIn message_id × whereIn instance_id, filtered to the exact requested
+     * pairs, AND pv.user_id = :viewer).
      *
      * The result is the per-viewer overlay only — { voted, option_ids } — leaving the
      * shared aggregate (tallies/totalVotes) to the resolved-extension data. An
      * instance the viewer never voted on is omitted (absence = not voted), so the
      * map stays sparse.
      *
-     * @param  array<int, string>  $instanceIds
-     * @return array<string, array<string, mixed>>
+     * @param  array<int, array{messageId: string, instanceId: string}>  $instances
+     * @return array<string, array<string, array<string, mixed>>> messageId => instanceId => { voted, option_ids }
      */
-    public function projectForViewer(string $viewerId, array $instanceIds): array
+    public function projectForViewer(string $viewerId, array $instances): array
     {
-        $instanceIds = array_values(array_unique(array_filter(
-            $instanceIds,
-            static fn (string $id): bool => $id !== '',
-        )));
+        if ($viewerId === '') {
+            return [];
+        }
 
-        if ($instanceIds === [] || $viewerId === '') {
+        // The requested (message_id, instance_id) pairs — the child-row key.
+        $wanted = [];
+        $messageIds = [];
+        $instanceIds = [];
+
+        foreach ($instances as $instance) {
+            $messageId = (string) $instance['messageId'];
+            $instanceId = (string) $instance['instanceId'];
+
+            if ($messageId === '' || $instanceId === '') {
+                continue;
+            }
+
+            $wanted["{$messageId}\0{$instanceId}"] = true;
+            $messageIds[$messageId] = true;
+            $instanceIds[$instanceId] = true;
+        }
+
+        if ($wanted === []) {
             return [];
         }
 
@@ -94,32 +115,44 @@ final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProj
 
         // The base query builder (not the model builder) carries no per-model column
         // typing, so a joined SELECT over qualified columns stays type-clean while
-        // mapping the page's document-node instance_id to its ballot rows in ONE go.
+        // mapping the page's (message_id, instance_id) nodes to their ballot rows in
+        // ONE go. whereIn × whereIn is a SUPERSET of the requested pairs; we keep only
+        // the real pairs below so a shared instance_id across messages can't leak.
         $rows = PollVote::query()->getQuery()
             ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
-            ->whereIn("{$instancesTable}.instance_id", $instanceIds)
+            ->whereIn("{$instancesTable}.message_id", array_keys($messageIds))
+            ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
             ->where("{$votesTable}.user_id", $viewerId)
             ->orderBy("{$votesTable}.created_at")
             ->get([
+                "{$instancesTable}.message_id as message_id",
                 "{$instancesTable}.instance_id as node_instance_id",
                 "{$votesTable}.option_id as option_id",
             ]);
 
-        /** @var array<string, array<int, string>> $optionIds */
+        /** @var array<string, array<string, array<int, string>>> $optionIds */
         $optionIds = [];
 
         foreach ($rows as $row) {
+            $messageId = (string) $row->message_id;
             $instanceId = (string) $row->node_instance_id;
-            $optionIds[$instanceId][] = (string) $row->option_id;
+
+            if (! isset($wanted["{$messageId}\0{$instanceId}"])) {
+                continue;
+            }
+
+            $optionIds[$messageId][$instanceId][] = (string) $row->option_id;
         }
 
         $projection = [];
 
-        foreach ($optionIds as $instanceId => $chosen) {
-            $projection[$instanceId] = [
-                'voted' => true,
-                'option_ids' => array_values($chosen),
-            ];
+        foreach ($optionIds as $messageId => $byInstance) {
+            foreach ($byInstance as $instanceId => $chosen) {
+                $projection[$messageId][$instanceId] = [
+                    'voted' => true,
+                    'option_ids' => array_values($chosen),
+                ];
+            }
         }
 
         return $projection;

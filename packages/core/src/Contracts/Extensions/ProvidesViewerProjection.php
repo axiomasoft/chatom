@@ -15,10 +15,15 @@ namespace Chatom\Contracts\Extensions;
  * on handlers that implement it, so no kind is forced to grow a no-op method.
  *
  * The single rule that keeps the read path O(k) instead of O(n·k): the method is
- * handed the WHOLE page's instance ids at once and MUST answer in ONE batched query
- * (WHERE instance_id = ANY(:ids) AND viewer = :viewer) — never an per-instance loop.
- * The hook groups the page's nodes by kind and calls each present handler exactly
- * once.
+ * handed the WHOLE page's instances at once and MUST answer in ONE batched query
+ * (WHERE (message_id, instance_id) ∈ pairs AND viewer = :viewer) — never a
+ * per-instance loop. The hook groups the page's nodes by kind and calls each present
+ * handler exactly once.
+ *
+ * State is keyed by BOTH (messageId, instanceId), never instanceId alone: a
+ * document-node instance_id is unique only WITHIN a message (the stateful child-row
+ * key is (message_id, instance_id)), so two messages on a page that reuse the same
+ * node id would otherwise have one's viewer state fabricated onto the other.
  *
  * The result is read-time only: it augments the Resource's `viewer_state` block and
  * is NEVER written back to canonical storage, so the shared record stays cacheable
@@ -28,11 +33,12 @@ interface ProvidesViewerProjection
 {
     /**
      * Project this kind's viewer-scoped state for $viewerId across ALL the page's
-     * $instanceIds in a single batched query, keyed by instanceId. An instance with
-     * no viewer state (the viewer has not interacted) MAY be omitted from the map.
+     * (messageId, instanceId) instances in a single batched query, keyed by message
+     * id then instance id. An instance with no viewer state (the viewer has not
+     * interacted) MAY be omitted from the map.
      *
-     * @param  array<int, string>  $instanceIds  the document-node instance ids on the page
-     * @return array<string, array<string, mixed>> instanceId => viewer projection
+     * @param  array<int, array{messageId: string, instanceId: string}>  $instances  the page's nodes of this kind
+     * @return array<string, array<string, array<string, mixed>>> messageId => instanceId => viewer projection
      */
-    public function projectForViewer(string $viewerId, array $instanceIds): array;
+    public function projectForViewer(string $viewerId, array $instances): array;
 }

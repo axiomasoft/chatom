@@ -72,20 +72,21 @@ final readonly class ViewerProjection
 
     /**
      * Group the page's extension nodes by kind, then call each present handler's
-     * projectForViewer() ONCE with all the page's instance ids of that kind. The
-     * returned map is instanceId => projection per kind slug, plus the node->message
-     * map so the merge can attach a poll projection under its message's viewer_state.
+     * projectForViewer() ONCE with all the page's (messageId, instanceId) pairs of
+     * that kind. The returned map is messageId => instanceId => projection per kind
+     * slug, plus the node->message map so the merge can attach a poll projection
+     * under its message's viewer_state.
      *
      * @param  array<string, Message>  $messages
-     * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}
+     * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}
      */
     private function projectExtensions(array $messages, string $viewerId): array
     {
-        [$nodesByMessage, $instanceIdsByKind] = $this->collectExtensionNodes(messages: $messages);
+        [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages);
 
         $projections = [];
 
-        foreach ($instanceIdsByKind as $slug => $instanceIds) {
+        foreach ($pairsByKind as $slug => $pairs) {
             $handler = $this->viewerHandler(slug: $slug);
 
             if ($handler === null) {
@@ -94,7 +95,7 @@ final readonly class ViewerProjection
 
             $projections[$slug] = $handler->projectForViewer(
                 viewerId: $viewerId,
-                instanceIds: array_values(array_unique($instanceIds)),
+                instances: $pairs,
             );
         }
 
@@ -103,16 +104,17 @@ final readonly class ViewerProjection
 
     /**
      * Walk every message document once, collecting its extension nodes (slug +
-     * instanceId) grouped by message AND the instance ids grouped by kind slug (the
-     * batch input for each handler). One pass, no per-node query.
+     * instanceId) grouped by message AND the (messageId, instanceId) pairs grouped by
+     * kind slug (the batch input for each handler — keyed by both dimensions because a
+     * node instance_id is unique only within its message). One pass, no per-node query.
      *
      * @param  array<string, Message>  $messages
-     * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, string>>}
+     * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, array{messageId: string, instanceId: string}>>}
      */
     private function collectExtensionNodes(array $messages): array
     {
         $nodesByMessage = [];
-        $instanceIdsByKind = [];
+        $pairsByKind = [];
 
         foreach ($messages as $messageId => $message) {
             $document = $this->document(message: $message);
@@ -130,11 +132,11 @@ final readonly class ViewerProjection
                 }
 
                 $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
-                $instanceIdsByKind[$slug][] = $instanceId;
+                $pairsByKind[$slug][] = ['messageId' => (string) $messageId, 'instanceId' => $instanceId];
             }
         }
 
-        return [$nodesByMessage, $instanceIdsByKind];
+        return [$nodesByMessage, $pairsByKind];
     }
 
     /**
@@ -143,7 +145,7 @@ final readonly class ViewerProjection
      *
      * @param  array<string, Message>  $messages
      * @param  array<string, array<int, string>>  $ownReactions
-     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}  $extensionState
+     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
      * @return array<string, array<string, mixed>>
      */
     private function merge(array $messages, array $ownReactions, array $extensionState): array
@@ -179,9 +181,11 @@ final readonly class ViewerProjection
     /**
      * The per-extension viewer state for one message, grouped by kind GROUP (the
      * slug's local kind, e.g. `chatom.poll` => "poll") and keyed by instanceId — the
-     * `viewer_state.poll.<instanceId>` shape the frontend overlay matches by id.
+     * `viewer_state.poll.<instanceId>` shape the frontend overlay matches by id. The
+     * projection is looked up by (messageId, instanceId) so a node id reused across
+     * messages never crosses over.
      *
-     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}  $extensionState
+     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
      * @return array<string, array<string, array<string, mixed>>> group => instanceId => projection
      */
     private function extensionStateFor(string $messageId, array $extensionState): array
@@ -192,7 +196,7 @@ final readonly class ViewerProjection
             $slug = $node['slug'];
             $instanceId = $node['instanceId'];
 
-            $projection = $extensionState['projections'][$slug][$instanceId] ?? null;
+            $projection = $extensionState['projections'][$slug][$messageId][$instanceId] ?? null;
 
             if (! is_array($projection) || $projection === []) {
                 continue;

@@ -222,10 +222,12 @@ it('projects poll viewer-state for many instances in ONE batched query (no per-i
     $sender = vpActor('member-1');
     $channel = vpChannel(['member-1']);
 
-    // Three distinct poll instances, the viewer votes on each.
+    // Three distinct poll instances (each on its own message), the viewer votes on each.
+    $pairs = [];
     foreach (['p-1', 'p-2', 'p-3'] as $i => $instanceId) {
         $message = vpPollMessage($channel, $sender, instanceId: $instanceId);
         vpVote($message, $instanceId, 'A', 'member-1', key: "k-{$i}")->assertOk();
+        $pairs[] = ['messageId' => (string) $message->getKey(), 'instanceId' => $instanceId];
     }
 
     $handler = app(PollHandler::class);
@@ -235,12 +237,13 @@ it('projects poll viewer-state for many instances in ONE batched query (no per-i
         $queries++;
     });
 
-    $projection = $handler->projectForViewer('member-1', ['p-1', 'p-2', 'p-3']);
+    $projection = $handler->projectForViewer('member-1', $pairs);
 
-    // O(1) in the number of instances: one batched join, not one query per poll.
+    // O(1) in the number of instances: one batched join, not one query per poll. The
+    // map is keyed by message id then instance id (a node id is unique only per message).
     expect($queries)->toBe(1)
-        ->and($projection)->toHaveKeys(['p-1', 'p-2', 'p-3'])
-        ->and($projection['p-1'])->toBe(['voted' => true, 'option_ids' => ['A']]);
+        ->and($projection)->toHaveKeys([$pairs[0]['messageId'], $pairs[1]['messageId'], $pairs[2]['messageId']])
+        ->and($projection[$pairs[0]['messageId']]['p-1'])->toBe(['voted' => true, 'option_ids' => ['A']]);
 });
 
 it('omits an instance the viewer never voted on from the projection (sparse map)', function (): void {
@@ -248,14 +251,39 @@ it('omits an instance the viewer never voted on from the projection (sparse map)
     $channel = vpChannel(['member-1']);
 
     $voted = vpPollMessage($channel, $sender, instanceId: 'voted-poll');
-    vpPollMessage($channel, $sender, instanceId: 'untouched-poll');
+    $untouched = vpPollMessage($channel, $sender, instanceId: 'untouched-poll');
 
     vpVote($voted, 'voted-poll', 'A', 'member-1', key: 'k1')->assertOk();
 
-    $projection = app(PollHandler::class)->projectForViewer('member-1', ['voted-poll', 'untouched-poll']);
+    $projection = app(PollHandler::class)->projectForViewer('member-1', [
+        ['messageId' => (string) $voted->getKey(), 'instanceId' => 'voted-poll'],
+        ['messageId' => (string) $untouched->getKey(), 'instanceId' => 'untouched-poll'],
+    ]);
 
-    expect($projection)->toHaveKey('voted-poll')
-        ->and($projection)->not->toHaveKey('untouched-poll');
+    expect($projection)->toHaveKey((string) $voted->getKey())
+        ->and($projection)->not->toHaveKey((string) $untouched->getKey());
+});
+
+it('keys projection by (message, instance) so a shared instance_id never crosses messages (regression)', function (): void {
+    $sender = vpActor('member-1');
+    $channel = vpChannel(['member-1']);
+
+    // Two messages REUSING the same document-node instance_id — it is unique only
+    // within a message (the child-row key is (message_id, instance_id)).
+    $first = vpPollMessage($channel, $sender, instanceId: 'dup');
+    $second = vpPollMessage($channel, $sender, instanceId: 'dup');
+
+    // The viewer votes ONLY on the first message's poll.
+    vpVote($first, 'dup', 'A', 'member-1', key: 'k1')->assertOk();
+
+    $projection = app(PollHandler::class)->projectForViewer('member-1', [
+        ['messageId' => (string) $first->getKey(), 'instanceId' => 'dup'],
+        ['messageId' => (string) $second->getKey(), 'instanceId' => 'dup'],
+    ]);
+
+    // The vote belongs to the first message only; the second must NOT inherit it.
+    expect($projection[(string) $first->getKey()]['dup'])->toBe(['voted' => true, 'option_ids' => ['A']])
+        ->and($projection)->not->toHaveKey((string) $second->getKey());
 });
 
 it('returns an empty projection for a blank viewer or an empty id set', function (): void {
