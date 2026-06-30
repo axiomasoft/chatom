@@ -1,20 +1,35 @@
 <script setup lang="ts">
 /**
- * `MessageItem` (U3, plan §3.3; styled in U4a, plan §4.4) — one message row.
+ * `MessageItem` (U3 styled in U4a; full anatomy in U4b) — one message row.
  *
- * Renders an avatar gutter, author label, bubble (body + meta), an optimistic
- * `pending`/`failed` indicator and a compact reaction summary. The row aligns
- * right for the acting user's own messages (`own`) and left otherwise, and
- * collapses the avatar + author when `grouped` (the previous row had the same
- * author) so consecutive messages read as a cluster.
+ * Composes the full message anatomy:
+ *   - `Avatar` gutter (url → image, else initials + colour-by-id);
+ *   - author label + bubble with mention-highlighted `MessageBody`;
+ *   - `MessageAttachments` (image thumbs / file chips);
+ *   - `MessageReactions` summary strip (toggle to add/remove your own);
+ *   - meta: time, edited marker, pending/failed indicator;
+ *   - a hover `MessageActions` menu (react/edit/delete/pin/reply);
+ *   - edit-in-place (textarea + save/cancel → `messages.edit`);
+ *   - a "Message deleted" placeholder for `type === "deleted"`.
  *
- * Styling lives in `@chatom/vue/style.css` over the `chatom-*` hooks; markup is
- * still override-friendly — every region is a named slot (`#avatar`, `#author`,
- * `#body`, `#meta`). The `failed` state emits `retry` with the local id so the
- * parent can wire it to `useSendMessage().retry`.
+ * Each composed sub-component is resolved from the override registry
+ * (`Avatar`, `MessageBody`, `MessageActions`, …), so a consumer can swap any of
+ * them globally without forking this row. The named slots from U4a
+ * (`#avatar`/`#author`/`#body`/`#meta`) still work and win over the registry.
+ *
+ * `own` aligns the row right; `grouped` collapses the avatar/author for a run of
+ * same-author messages. `failed` rows emit `retry` with the local id.
  */
-import { computed } from "vue";
+import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { StoredMessage } from "@chatom/client";
+import { useMessageActions } from "../composables/useMessageActions.js";
+import type { MentionResolver } from "./mentions.js";
+import { resolveComponent, useComponents } from "./registry.js";
+import DefaultAvatar from "./Avatar.vue";
+import DefaultMessageBody from "./MessageBody.vue";
+import DefaultMessageAttachments from "./MessageAttachments.vue";
+import DefaultMessageReactions from "./MessageReactions.vue";
+import DefaultMessageActions from "./MessageActions.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -26,26 +41,50 @@ const props = withDefaults(
     grouped?: boolean;
     /** Display name for the author; falls back to the sender id. */
     authorName?: string;
+    /** Avatar image url for the author, if known. */
+    authorAvatar?: string | null;
+    /** Optional handle → actor resolver for `@mention` chips in the body. */
+    resolveMention?: MentionResolver | undefined;
+    /** Show the reply/quote action in the hover menu. */
+    allowReply?: boolean;
   }>(),
-  { own: false, grouped: false },
+  { own: false, grouped: false, allowReply: false },
 );
 
 const emit = defineEmits<{
   /** Fired with the local id when a failed message's retry is invoked. */
   (event: "retry", localId: string): void;
+  /** Fired when a resolved mention chip is clicked, with the actor id. */
+  (event: "mention-click", userId: string): void;
+  /** Fired when the user asks to reply to / quote this message. */
+  (event: "reply", message: StoredMessage): void;
+  /** Fired when an action (delete/pin/react) is rejected by the server. */
+  (event: "action-error", error: unknown): void;
 }>();
 
-const status = computed(() => props.message._local?.status);
-const reactions = computed(() =>
-  Object.entries(props.message.reaction_summary ?? {}),
+// -- registry-resolved sub-components ----------------------------------------
+const registry = useComponents();
+const AvatarComponent = computed<Component>(() =>
+  resolveComponent(registry, "Avatar", DefaultAvatar),
+);
+const BodyComponent = computed<Component>(() =>
+  resolveComponent(registry, "MessageBody", DefaultMessageBody),
+);
+const AttachmentsComponent = computed<Component>(() =>
+  resolveComponent(registry, "MessageAttachments", DefaultMessageAttachments),
+);
+const ReactionsComponent = computed<Component>(() =>
+  resolveComponent(registry, "MessageReactions", DefaultMessageReactions),
+);
+const ActionsComponent = computed<Component>(() =>
+  resolveComponent(registry, "MessageActions", DefaultMessageActions),
 );
 
-const displayName = computed(
-  () => props.authorName ?? props.message.sender_id,
-);
-const initial = computed(() =>
-  (displayName.value ?? "?").trim().charAt(0) || "?",
-);
+// -- derived display state ----------------------------------------------------
+const status = computed(() => props.message._local?.status);
+const isDeleted = computed(() => props.message.type === "deleted");
+
+const displayName = computed(() => props.authorName ?? props.message.sender_id);
 
 /** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */
 const time = computed(() => {
@@ -62,6 +101,67 @@ const time = computed(() => {
     minute: "2-digit",
   });
 });
+
+// -- edit-in-place ------------------------------------------------------------
+const { edit } = useMessageActions(
+  () => props.message.channel_id,
+  () => props.message.id,
+  () => props.message.sender_id,
+);
+
+const editing = ref(false);
+const draft = ref("");
+const saving = ref(false);
+const editError = ref(false);
+const editBox = ref<HTMLTextAreaElement | null>(null);
+
+async function beginEdit(): Promise<void> {
+  draft.value = props.message.body ?? "";
+  editing.value = true;
+  editError.value = false;
+  await nextTick();
+  editBox.value?.focus();
+}
+
+function cancelEdit(): void {
+  editing.value = false;
+}
+
+async function saveEdit(): Promise<void> {
+  const next = draft.value.trim();
+  if (next.length === 0 || saving.value) {
+    return;
+  }
+  saving.value = true;
+  editError.value = false;
+  try {
+    await edit(next);
+    editing.value = false;
+  } catch (error) {
+    editError.value = true;
+    emit("action-error", error);
+  } finally {
+    saving.value = false;
+  }
+}
+
+function onEditKeydown(event: KeyboardEvent): void {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    void saveEdit();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    cancelEdit();
+  }
+}
+
+// Leaving edit mode if the message switches identity underneath us.
+watch(
+  () => props.message.id,
+  () => {
+    editing.value = false;
+  },
+);
 </script>
 
 <template>
@@ -72,26 +172,91 @@ const time = computed(() => {
       'chatom-message--grouped': grouped,
       'chatom-message--pending': status === 'pending',
       'chatom-message--failed': status === 'failed',
+      'chatom-message--deleted': isDeleted,
     }"
     :data-message-id="message.id"
   >
     <div class="chatom-message__avatar-slot">
       <slot v-if="!grouped" name="avatar" :message="message" :name="displayName">
-        <span class="chatom-avatar chatom-avatar--sm" aria-hidden="true">
-          {{ initial }}
-        </span>
+        <component
+          :is="AvatarComponent"
+          :id="message.sender_id"
+          :name="displayName"
+          :src="authorAvatar ?? null"
+          size="sm"
+        />
       </slot>
     </div>
 
     <div class="chatom-message__content">
-      <slot v-if="!grouped && !own" name="author" :message="message" :name="displayName">
+      <slot
+        v-if="!grouped && !own"
+        name="author"
+        :message="message"
+        :name="displayName"
+      >
         <span class="chatom-message__author">{{ displayName }}</span>
       </slot>
 
       <div class="chatom-message__bubble">
-        <slot name="body" :message="message">
-          <span class="chatom-message__body">{{ message.body }}</span>
-        </slot>
+        <!-- Edit-in-place mode replaces the body with a textarea. -->
+        <form
+          v-if="editing"
+          class="chatom-message__edit"
+          @submit.prevent="saveEdit"
+        >
+          <textarea
+            ref="editBox"
+            v-model="draft"
+            class="chatom-message__edit-box"
+            rows="1"
+            @keydown="onEditKeydown"
+          />
+          <div class="chatom-message__edit-actions">
+            <button
+              type="submit"
+              class="chatom-message__edit-save"
+              :disabled="saving || draft.trim().length === 0"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              class="chatom-message__edit-cancel"
+              @click="cancelEdit"
+            >
+              Cancel
+            </button>
+          </div>
+          <span v-if="editError" class="chatom-message__edit-error">
+            Edit failed.
+          </span>
+        </form>
+
+        <template v-else>
+          <slot name="body" :message="message">
+            <component
+              :is="BodyComponent"
+              :message="message"
+              :resolve-mention="resolveMention"
+              @mention-click="emit('mention-click', $event)"
+            />
+          </slot>
+
+          <component :is="AttachmentsComponent" :message="message" />
+        </template>
+
+        <!-- Hover action menu — not shown on deleted rows or while editing. -->
+        <div v-if="!isDeleted && !editing" class="chatom-message__actions">
+          <component
+            :is="ActionsComponent"
+            :message="message"
+            :allow-reply="allowReply"
+            @edit="beginEdit"
+            @reply="emit('reply', message)"
+            @error="emit('action-error', $event)"
+          />
+        </div>
       </div>
 
       <slot name="meta" :message="message" :time="time">
@@ -103,7 +268,9 @@ const time = computed(() => {
           >
             {{ time }}
           </time>
-          <span v-if="message.edited_at" class="chatom-message__edited">edited</span>
+          <span v-if="message.edited_at && !isDeleted" class="chatom-message__edited">
+            edited
+          </span>
           <span
             v-if="status === 'pending'"
             class="chatom-message__indicator"
@@ -120,15 +287,11 @@ const time = computed(() => {
         </div>
       </slot>
 
-      <ul v-if="reactions.length > 0" class="chatom-message__reactions">
-        <li
-          v-for="[emoji, count] in reactions"
-          :key="emoji"
-          class="chatom-message__reaction"
-        >
-          {{ emoji }} {{ count }}
-        </li>
-      </ul>
+      <component
+        v-if="!isDeleted"
+        :is="ReactionsComponent"
+        :message="message"
+      />
     </div>
   </div>
 </template>

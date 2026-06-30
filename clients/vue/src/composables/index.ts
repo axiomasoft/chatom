@@ -9,3 +9,9 @@ export { useTyping, type UseTyping } from "./useTyping.js";
 export { usePresence, type UsePresence } from "./usePresence.js";
 export { useReactions, type UseReactions } from "./useReactions.js";
 export { useReadReceipts, type UseReadReceipts } from "./useReadReceipts.js";
+export { useMessageActions, type UseMessageActions } from "./useMessageActions.js";
+export {
+  useAttachments,
+  type UseAttachments,
+  type StagedAttachment,
+} from "./useAttachments.js";

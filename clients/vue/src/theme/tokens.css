@@ -148,6 +148,20 @@
     /* Avatar */
     --chatom-avatar-bg: var(--chatom-brand-500);
     --chatom-avatar-text: var(--chatom-white);
+
+    /* Mentions */
+    --chatom-mention-bg: color-mix(in srgb, var(--chatom-brand-500) 16%, transparent);
+    --chatom-mention-text: var(--chatom-brand-700);
+
+    /* Reaction chips */
+    --chatom-reaction-bg: var(--chatom-slate-150);
+    --chatom-reaction-text: var(--chatom-slate-900);
+    --chatom-reaction-mine-bg: color-mix(in srgb, var(--chatom-brand-500) 18%, transparent);
+    --chatom-reaction-mine-border: var(--chatom-brand-500);
+
+    /* Action menu + popovers */
+    --chatom-surface-popover: var(--chatom-white);
+    --chatom-shadow-popover: var(--chatom-shadow-lg);
   }
 
   /* ---------------------------------------------------------------------- *
@@ -188,6 +202,17 @@
 
     --chatom-avatar-bg: var(--chatom-brand-600);
     --chatom-avatar-text: var(--chatom-white);
+
+    --chatom-mention-bg: color-mix(in srgb, var(--chatom-brand-400) 22%, transparent);
+    --chatom-mention-text: var(--chatom-brand-400);
+
+    --chatom-reaction-bg: var(--chatom-slate-700);
+    --chatom-reaction-text: var(--chatom-slate-100);
+    --chatom-reaction-mine-bg: color-mix(in srgb, var(--chatom-brand-400) 26%, transparent);
+    --chatom-reaction-mine-border: var(--chatom-brand-400);
+
+    --chatom-surface-popover: var(--chatom-slate-800);
+    --chatom-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
   /* ---------------------------------------------------------------------- *

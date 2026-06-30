@@ -183,6 +183,18 @@
     font-size: var(--chatom-font-size-xs);
   }
 
+  /* Real image avatar — same footprint as the initials chip. */
+  .chatom-avatar--image {
+    object-fit: cover;
+    background: var(--chatom-color-surface-active);
+  }
+
+  /* Initials chip tinted by a deterministic per-id hue (set inline). */
+  .chatom-avatar--tinted {
+    background: hsl(var(--chatom-avatar-hue, 220) 55% 45%);
+    color: var(--chatom-white);
+  }
+
   /* ====================================================================== *
    * Channel view (header + message list + typing + composer)               *
    * ====================================================================== */
@@ -387,12 +399,310 @@
   }
 
   .chatom-message__reaction {
+    display: inline-flex;
+  }
+
+  /* A reaction summary chip — a toggle of the acting user's own reaction. */
+  .chatom-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 1px var(--chatom-space-2);
+    border: 1px solid transparent;
     border-radius: var(--chatom-radius-full);
-    background: var(--chatom-color-surface-active);
-    color: var(--chatom-color-text);
+    background: var(--chatom-reaction-bg);
+    color: var(--chatom-reaction-text);
+    font: inherit;
     font-size: var(--chatom-font-size-xs);
     line-height: 1.4;
+    cursor: pointer;
+    transition: background-color var(--chatom-transition-fast);
+  }
+
+  .chatom-reaction:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-reaction--mine {
+    background: var(--chatom-reaction-mine-bg);
+    border-color: var(--chatom-reaction-mine-border);
+  }
+
+  .chatom-reaction__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ====================================================================== *
+   * Mentions                                                                *
+   * ====================================================================== */
+  .chatom-mention {
+    border-radius: var(--chatom-radius-sm);
+    padding-inline: 2px;
+    background: var(--chatom-mention-bg);
+    color: var(--chatom-mention-text);
+    font-weight: var(--chatom-font-weight-medium);
+  }
+
+  .chatom-mention--link {
+    border: none;
+    font: inherit;
+    font-weight: var(--chatom-font-weight-medium);
+    cursor: pointer;
+  }
+
+  .chatom-mention--link:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  /* ====================================================================== *
+   * Deleted message placeholder                                             *
+   * ====================================================================== */
+  .chatom-message__deleted {
+    color: var(--chatom-color-text-subtle);
+    font-style: italic;
+  }
+
+  .chatom-message--deleted .chatom-message__bubble {
+    background: transparent;
+    box-shadow: none;
+    padding-inline: var(--chatom-space-2);
+  }
+
+  /* ====================================================================== *
+   * Attachments (in a message)                                              *
+   * ====================================================================== */
+  .chatom-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--chatom-space-2);
+    margin-block-start: var(--chatom-space-1);
+  }
+
+  .chatom-attachment {
+    display: inline-flex;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .chatom-attachment--image {
+    border-radius: var(--chatom-radius-md);
+    overflow: hidden;
+  }
+
+  .chatom-attachment__thumb {
+    display: block;
+    max-inline-size: 12rem;
+    max-block-size: 12rem;
+    object-fit: cover;
+    background: var(--chatom-color-surface-active);
+  }
+
+  .chatom-attachment--file {
+    align-items: center;
+    gap: var(--chatom-space-2);
+    padding: var(--chatom-space-2) var(--chatom-space-3);
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-md);
+    background: var(--chatom-color-surface);
+  }
+
+  .chatom-attachment--file:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-attachment__icon {
+    font-size: 1.25rem;
+  }
+
+  .chatom-attachment__meta {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .chatom-attachment__name {
+    font-size: var(--chatom-font-size-sm);
+    font-weight: var(--chatom-font-weight-medium);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 12rem;
+  }
+
+  .chatom-attachment__size {
+    font-size: var(--chatom-font-size-xs);
+    color: var(--chatom-color-text-muted);
+  }
+
+  /* ====================================================================== *
+   * Message hover-actions menu                                              *
+   * ====================================================================== */
+  .chatom-message__actions {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--chatom-space-3));
+    inset-inline-end: var(--chatom-space-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--chatom-transition-fast);
+  }
+
+  .chatom-message--own .chatom-message__actions {
+    inset-inline-end: auto;
+    inset-inline-start: var(--chatom-space-2);
+  }
+
+  /* Reveal on hover or when something inside has keyboard focus (a11y). */
+  .chatom-message__bubble:hover .chatom-message__actions,
+  .chatom-message__actions:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .chatom-message-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--chatom-radius-full);
+    background: var(--chatom-surface-popover);
+    box-shadow: var(--chatom-shadow-popover);
+  }
+
+  .chatom-message-actions__react {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .chatom-message-actions__btn {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--chatom-radius-full);
+    background: transparent;
+    color: var(--chatom-color-text-muted);
+    font-size: var(--chatom-font-size-sm);
+    cursor: pointer;
+    transition: background-color var(--chatom-transition-fast);
+  }
+
+  .chatom-message-actions__btn:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-message-actions__btn:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .chatom-message-actions__btn--danger:hover {
+    color: var(--chatom-color-danger);
+  }
+
+  .chatom-message-actions__picker {
+    position: absolute;
+    inset-block-end: calc(100% + 4px);
+    inset-inline-start: 0;
+    z-index: 10;
+  }
+
+  .chatom-reaction-picker {
+    display: flex;
+    gap: 2px;
+    padding: var(--chatom-space-1);
+    border-radius: var(--chatom-radius-lg);
+    background: var(--chatom-surface-popover);
+    box-shadow: var(--chatom-shadow-popover);
+  }
+
+  .chatom-reaction-picker__emoji {
+    inline-size: 2rem;
+    block-size: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--chatom-radius-md);
+    background: transparent;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color var(--chatom-transition-fast);
+  }
+
+  .chatom-reaction-picker__emoji:hover {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-reaction-picker__emoji:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  /* ====================================================================== *
+   * Edit-in-place                                                           *
+   * ====================================================================== */
+  .chatom-message__edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chatom-space-1);
+    min-inline-size: 12rem;
+  }
+
+  .chatom-message__edit-box {
+    inline-size: 100%;
+    resize: none;
+    min-block-size: 2.5rem;
+    padding: var(--chatom-space-1) var(--chatom-space-2);
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-sm);
+    background: var(--chatom-color-surface-sunken);
+    color: var(--chatom-color-text);
+    font: inherit;
+    font-size: var(--chatom-font-size-md);
+  }
+
+  .chatom-message__edit-box:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .chatom-message__edit-actions {
+    display: flex;
+    gap: var(--chatom-space-2);
+  }
+
+  .chatom-message__edit-save,
+  .chatom-message__edit-cancel {
+    padding: 2px var(--chatom-space-3);
+    border-radius: var(--chatom-radius-full);
+    border: 1px solid var(--chatom-color-border);
+    font: inherit;
+    font-size: var(--chatom-font-size-xs);
+    cursor: pointer;
+  }
+
+  .chatom-message__edit-save {
+    background: var(--chatom-color-primary);
+    color: var(--chatom-color-on-primary);
+    border-color: transparent;
+  }
+
+  .chatom-message__edit-save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .chatom-message__edit-cancel {
+    background: var(--chatom-color-surface);
+    color: var(--chatom-color-text-muted);
+  }
+
+  .chatom-message__edit-error {
+    color: var(--chatom-color-danger);
+    font-size: var(--chatom-font-size-xs);
   }
 
   /* ====================================================================== *
@@ -413,11 +723,108 @@
   .chatom-message-input {
     flex: 0 0 auto;
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
     gap: var(--chatom-space-2);
     padding: var(--chatom-space-3) var(--chatom-space-4);
     background: var(--chatom-color-surface);
     border-block-start: 1px solid var(--chatom-color-divider);
+  }
+
+  .chatom-message-input__row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--chatom-space-2);
+  }
+
+  /* Staged-attachment preview strip above the composer row. */
+  .chatom-message-input__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--chatom-space-2);
+  }
+
+  .chatom-attachment-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--chatom-space-2);
+    padding: var(--chatom-space-1) var(--chatom-space-2);
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-md);
+    background: var(--chatom-color-surface-sunken);
+    font-size: var(--chatom-font-size-xs);
+  }
+
+  .chatom-attachment-preview__thumb {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--chatom-radius-sm);
+    object-fit: cover;
+  }
+
+  .chatom-attachment-preview__icon {
+    font-size: 1.25rem;
+  }
+
+  .chatom-attachment-preview__name {
+    max-inline-size: 8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chatom-attachment-preview__remove {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--chatom-radius-full);
+    background: transparent;
+    color: var(--chatom-color-text-muted);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .chatom-attachment-preview__remove:hover {
+    background: var(--chatom-color-surface-hover);
+    color: var(--chatom-color-danger);
+  }
+
+  .chatom-message-input__attach {
+    flex: 0 0 auto;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--chatom-color-border);
+    border-radius: var(--chatom-radius-full);
+    background: var(--chatom-color-surface);
+    color: var(--chatom-color-text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color var(--chatom-transition-fast);
+  }
+
+  .chatom-message-input__attach:hover:not(:disabled) {
+    background: var(--chatom-color-surface-hover);
+  }
+
+  .chatom-message-input__attach:focus-visible {
+    outline: 2px solid var(--chatom-color-focus-ring);
+    outline-offset: 1px;
+  }
+
+  .chatom-message-input__attach:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .chatom-message-input__status {
+    color: var(--chatom-color-text-muted);
+    font-size: var(--chatom-font-size-xs);
   }
 
   .chatom-message-input__textarea {

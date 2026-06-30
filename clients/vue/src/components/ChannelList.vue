@@ -13,11 +13,13 @@
  *  - `#item` slot overrides a single row (receives `{ channel, select, unread }`).
  *  - `#loading` / `#empty` slots cover those states.
  */
-import { computed } from "vue";
+import { computed, type Component } from "vue";
 import type { Channel } from "@chatom/client";
 import { useChannels } from "../composables/useChannels.js";
 import { useChatom } from "../composables/useChatom.js";
 import { useSelector } from "../reactivity.js";
+import { resolveComponent, useComponents } from "./registry.js";
+import DefaultAvatar from "./Avatar.vue";
 
 defineProps<{
   /** Id of the currently-active channel, to mark the selected row. */
@@ -35,6 +37,16 @@ const { channels, loading, error } = useChannels();
 const chat = useChatom();
 const allMembers = useSelector(chat.store.state, (s) => s.members);
 
+// A consumer can swap the whole row via the `ChannelPreview` registry key, or
+// the avatar alone via `Avatar`.
+const registry = useComponents();
+const PreviewComponent = computed<Component | null>(
+  () => registry.ChannelPreview ?? null,
+);
+const AvatarComponent = computed<Component>(() =>
+  resolveComponent(registry, "Avatar", DefaultAvatar),
+);
+
 function unreadFor(channelId: string): number {
   const me = chat.effectiveUserId;
   if (me === undefined) {
@@ -45,10 +57,6 @@ function unreadFor(channelId: string): number {
 
 function nameOf(channel: Channel): string {
   return channel.name ?? channel.id;
-}
-
-function initialOf(channel: Channel): string {
-  return nameOf(channel).trim().charAt(0) || "?";
 }
 
 /** `HH:MM` from the channel's last-activity timestamp; empty when absent. */
@@ -101,14 +109,25 @@ const isEmpty = computed(() => channels.value.length === 0);
           :select="() => select(channel)"
           :unread="unreadFor(channel.id)"
         >
+          <component
+            :is="PreviewComponent"
+            v-if="PreviewComponent"
+            :channel="channel"
+            :unread="unreadFor(channel.id)"
+            :active="channel.id === activeChannelId"
+            @select="select(channel)"
+          />
           <button
+            v-else
             type="button"
             class="chatom-channel-list__button"
             @click="select(channel)"
           >
-            <span class="chatom-avatar" aria-hidden="true">
-              {{ initialOf(channel) }}
-            </span>
+            <component
+              :is="AvatarComponent"
+              :id="channel.id"
+              :name="nameOf(channel)"
+            />
             <span class="chatom-channel-list__main">
               <span class="chatom-channel-list__top">
                 <span class="chatom-channel-list__name">{{ nameOf(channel) }}</span>

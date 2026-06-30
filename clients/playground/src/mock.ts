@@ -17,10 +17,12 @@ import {
   ChatomClient,
   FakeTransport,
   channelName,
+  type Attachment,
   type Channel,
   type FetchLike,
   type Message,
 } from "@chatom/client";
+import type { MentionResolver } from "@chatom/vue";
 
 /** The acting user. Their messages render on the right. */
 export const ME = "u-me";
@@ -28,18 +30,32 @@ export const ME = "u-me";
 interface Peer {
   id: string;
   name: string;
+  handle: string;
 }
 
 const PEERS: Peer[] = [
-  { id: "u-anna", name: "Anna Schmidt" },
-  { id: "u-ben", name: "Ben Carter" },
-  { id: "u-chloe", name: "Chloé Martin" },
-  { id: "u-dmitry", name: "Dmitry V." },
+  { id: "u-anna", name: "Anna Schmidt", handle: "anna" },
+  { id: "u-ben", name: "Ben Carter", handle: "ben" },
+  { id: "u-chloe", name: "Chloé Martin", handle: "chloe" },
+  { id: "u-dmitry", name: "Dmitry V.", handle: "dmitry" },
 ];
 
 export const DISPLAY_NAMES: Record<string, string> = {
   [ME]: "You",
   ...Object.fromEntries(PEERS.map((p) => [p.id, p.name])),
+};
+
+/** Deterministic avatar urls keyed by id (DiceBear-style placeholders). */
+export const AVATARS: Record<string, string> = {
+  "u-anna": "https://i.pravatar.cc/96?img=47",
+  "u-ben": "https://i.pravatar.cc/96?img=12",
+  // chloe + dmitry intentionally have NO avatar → exercise the initials fallback.
+};
+
+/** `@handle` → actor resolver for mention chips in the playground. */
+export const MENTIONS: MentionResolver = {
+  idFor: (handle) => PEERS.find((p) => p.handle === handle)?.id,
+  nameFor: (handle) => PEERS.find((p) => p.handle === handle)?.name ?? handle,
 };
 
 /** Monotonic-ish id helper (ULID-ish ordering is fine for the demo). */
@@ -73,11 +89,40 @@ function emptyMessage(over: Partial<Message> & Pick<Message, "id" | "channel_id"
   };
 }
 
+interface SeedLine {
+  from: string;
+  body: string;
+  minutesAgo: number;
+  reactions?: Record<string, number>;
+  attachments?: Attachment[];
+}
+
 interface ChannelSeed {
   name: string;
   members: string[];
   unread: number;
-  lines: Array<{ from: string; body: string; minutesAgo: number; reactions?: Record<string, number> }>;
+  lines: SeedLine[];
+}
+
+/** A demo image attachment (a small inline SVG data-url so it always renders). */
+function demoImage(label: string, hue: number): Attachment {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160">` +
+    `<rect width="240" height="160" fill="hsl(${hue} 70% 55%)"/>` +
+    `<text x="50%" y="50%" fill="white" font-family="sans-serif" font-size="18" ` +
+    `text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
+  return {
+    type: "image",
+    url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
+    size_bytes: svg.length,
+    name: `${label}.svg`,
+    meta: { width: 240, height: 160 },
+  };
+}
+
+/** A demo file attachment (chip — the url is illustrative). */
+function demoFile(name: string, bytes: number): Attachment {
+  return { type: "document", url: `https://files.local/${name}`, size_bytes: bytes, name, meta: null };
 }
 
 const SEEDS: ChannelSeed[] = [
@@ -86,13 +131,33 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna", "u-ben", "u-chloe"],
     unread: 2,
     lines: [
-      { from: "u-anna", body: "Morning! Pushed the new token palette to the branch.", minutesAgo: 240 },
-      { from: "u-ben", body: "Nice — the dark theme finally looks right 🌙", minutesAgo: 232, reactions: { "👍": 2 } },
-      { from: ME, body: "Agreed, the slate ramp reads much cleaner now.", minutesAgo: 228 },
+      { from: "u-anna", body: "Morning @me! Pushed the new token palette to the branch.", minutesAgo: 240 },
+      {
+        from: "u-ben",
+        body: "Nice — the dark theme finally looks right 🌙",
+        minutesAgo: 232,
+        reactions: { "👍": 2, "🔥": 1 },
+      },
+      {
+        from: "u-anna",
+        body: "Here's the bubble comparison, before/after:",
+        minutesAgo: 230,
+        attachments: [demoImage("before", 12), demoImage("after", 265)],
+      },
+      { from: ME, body: "Agreed @anna, the slate ramp reads much cleaner now.", minutesAgo: 228 },
       { from: ME, body: "I'll wire the runtime toggle into the header.", minutesAgo: 227 },
-      { from: "u-chloe", body: "Can we bump the bubble radius a touch? Feels boxy on mobile.", minutesAgo: 200 },
+      {
+        from: "u-chloe",
+        body: "Can we bump the bubble radius a touch? Feels boxy on mobile. cc @ben",
+        minutesAgo: 200,
+      },
       { from: "u-anna", body: "Sure, 16px → already in the lg token.", minutesAgo: 30 },
-      { from: "u-ben", body: "Shipping a preview build now, take a look 👀", minutesAgo: 6 },
+      {
+        from: "u-ben",
+        body: "Shipping a preview build now, take a look 👀",
+        minutesAgo: 6,
+        attachments: [demoFile("preview-build-v0.4.zip", 4_718_592)],
+      },
     ],
   },
   {
@@ -153,6 +218,7 @@ class MockDb {
           body: line.body,
           created_at: isoMinutesAgo(line.minutesAgo),
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
+          ...(line.attachments ? { attachments: line.attachments } : {}),
         }),
       );
       const last = messages[messages.length - 1];
@@ -226,7 +292,12 @@ class MockDb {
   }
 
   /** Append my own server-acked message (called by the send handler). */
-  appendOwn(channelId: string, body: string, clientMessageId: string | null): Message {
+  appendOwn(
+    channelId: string,
+    body: string,
+    clientMessageId: string | null,
+    attachments: Attachment[] = [],
+  ): Message {
     const row = this.row(channelId);
     if (!row) {
       throw new Error(`unknown channel ${channelId}`);
@@ -238,9 +309,45 @@ class MockDb {
       body,
       client_message_id: clientMessageId,
       created_at: new Date().toISOString(),
+      ...(attachments.length > 0 ? { attachments } : {}),
     });
     row.messages.push(message);
     row.channel.last_message_at = message.created_at;
+    return message;
+  }
+
+  /** Find a message by id across channels. */
+  findMessage(messageId: string): Message | undefined {
+    for (const row of this.channels) {
+      const found = row.messages.find((m) => m.id === messageId);
+      if (found) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+
+  /** Apply an edit (body + edited_at) and return the updated message. */
+  editMessage(messageId: string, body: string): Message | undefined {
+    const message = this.findMessage(messageId);
+    if (!message) {
+      return undefined;
+    }
+    message.body = body;
+    message.edited_at = new Date().toISOString();
+    return message;
+  }
+
+  /** Soft-delete a message (type → deleted, body cleared). */
+  deleteMessage(messageId: string): Message | undefined {
+    const message = this.findMessage(messageId);
+    if (!message) {
+      return undefined;
+    }
+    message.type = "deleted";
+    message.body = null;
+    message.attachments = null;
+    message.reaction_summary = null;
     return message;
   }
 }
@@ -260,12 +367,17 @@ function cursorPage<T>(data: T[]): unknown {
   };
 }
 
+/** Emit a domain event onto a message's channel (drives the live store update). */
+type Emit = (channelId: string, event: string, payload: unknown) => void;
+
 /**
- * Build an injectable fetch over the db. Routes the handful of endpoints the
- * playground exercises; everything else returns an empty 204 so the demo never
- * crashes on an unhandled call.
+ * Build an injectable fetch over the db. Routes the endpoints the playground
+ * exercises (channels, messages, edit/delete, reactions, pins, attachments,
+ * read); everything else returns an empty 204 so the demo never crashes on an
+ * unhandled call. Mutations also `emit` the matching broadcast so the store
+ * updates live exactly as a real backend's `BroadcastDomainEvents` would.
  */
-function makeFetch(db: MockDb): FetchLike {
+function makeFetch(db: MockDb, emit: Emit): FetchLike {
   return async (rawUrl, init) => {
     const method = (init?.method ?? "GET").toUpperCase();
     const url = new URL(rawUrl);
@@ -286,14 +398,98 @@ function makeFetch(db: MockDb): FetchLike {
     }
 
     // POST /channels/{id}/messages → echo a server message (reconciled by cmid)
-    const msgSend = path.match(/^\/channels\/([^/]+)\/messages$/);
-    if (method === "POST" && msgSend) {
-      const channelId = decodeURIComponent(msgSend[1]!);
+    if (method === "POST" && msgList) {
+      const channelId = decodeURIComponent(msgList[1]!);
       const payload = parseBody(init);
       const body = typeof payload.body === "string" ? payload.body : "";
       const cmid = typeof payload.client_message_id === "string" ? payload.client_message_id : null;
-      const message = db.appendOwn(channelId, body, cmid);
+      const attachments = Array.isArray(payload.attachments)
+        ? (payload.attachments as Attachment[])
+        : [];
+      const message = db.appendOwn(channelId, body, cmid, attachments);
       return jsonResponse(message, 201);
+    }
+
+    // POST /channels/{id}/attachments → fake an uploaded binary
+    const attach = path.match(/^\/channels\/([^/]+)\/attachments$/);
+    if (method === "POST" && attach) {
+      // A multipart form; we cannot read the Blob name reliably here, so return
+      // a representative uploaded image so the composer preview + send work.
+      const uploaded: Attachment = {
+        type: "image",
+        url: demoImage("uploaded", 200).url,
+        size_bytes: 8_192,
+        name: "uploaded.png",
+        meta: { width: 240, height: 160 },
+      };
+      return jsonResponse(uploaded, 201);
+    }
+
+    // PATCH /messages/{id} → edit
+    const editMatch = path.match(/^\/messages\/([^/]+)$/);
+    if (method === "PATCH" && editMatch) {
+      const messageId = decodeURIComponent(editMatch[1]!);
+      const payload = parseBody(init);
+      const body = typeof payload.body === "string" ? payload.body : "";
+      const message = db.editMessage(messageId, body);
+      if (message) {
+        emit(message.channel_id, "message.updated", {
+          id: message.id,
+          channel_id: message.channel_id,
+          type: message.type,
+          body: message.body,
+          edited_at: message.edited_at,
+        });
+        return jsonResponse(message);
+      }
+      return new Response(null, { status: 404 });
+    }
+
+    // DELETE /messages/{id} → soft delete (tombstone). The demo broadcasts a
+    // `message.updated` with `type: "deleted"` so the row stays visible and
+    // renders the "Message deleted" placeholder (rather than vanishing, which is
+    // what a hard `message.deleted` removal would do).
+    if (method === "DELETE" && editMatch) {
+      const messageId = decodeURIComponent(editMatch[1]!);
+      const message = db.deleteMessage(messageId);
+      if (message) {
+        emit(message.channel_id, "message.updated", {
+          id: message.id,
+          channel_id: message.channel_id,
+          type: "deleted",
+          body: null,
+          edited_at: message.edited_at,
+        });
+      }
+      return new Response(null, { status: 204 });
+    }
+
+    // POST / DELETE /messages/{id}/reactions
+    const react = path.match(/^\/messages\/([^/]+)\/reactions$/);
+    if (react) {
+      const messageId = decodeURIComponent(react[1]!);
+      const payload = parseBody(init);
+      const emoji = typeof payload.emoji === "string" ? payload.emoji : "👍";
+      const message = db.findMessage(messageId);
+      if (message) {
+        const event = method === "POST" ? "reaction.added" : "reaction.removed";
+        emit(message.channel_id, event, {
+          message_id: message.id,
+          channel_id: message.channel_id,
+          user_id: ME,
+          emoji,
+        });
+      }
+      return method === "POST"
+        ? jsonResponse({ id: id("r"), message_id: messageId, user_id: ME, emoji, created_at: null }, 201)
+        : new Response(null, { status: 204 });
+    }
+
+    // POST / DELETE /messages/{id}/pin → acknowledged, no store change in the demo
+    if (path.match(/^\/messages\/([^/]+)\/pin$/)) {
+      return method === "POST"
+        ? jsonResponse({ id: id("pin") }, 201)
+        : new Response(null, { status: 204 });
     }
 
     // POST /channels/{id}/read → clear unread
@@ -332,7 +528,7 @@ export interface MockChat {
 
 const SAMPLE_INCOMING = [
   "Just pushed a fix, can you pull?",
-  "What do you think about the new spacing?",
+  "What do you think about the new spacing? cc @me",
   "Heads up — standup moved to 11.",
   "Looks great on my end 🎉",
   "Did the CI go green?",
@@ -342,11 +538,13 @@ const SAMPLE_INCOMING = [
 /** Construct the whole mock: client on the fake fetch + a connected transport. */
 export function createMockChat(): MockChat {
   const db = new MockDb();
+  const transport = new FakeTransport();
+  const emit: Emit = (channelId, event, payload) =>
+    transport.emit(channelName(channelId), event, payload);
   const client = new ChatomClient({
     baseUrl: "https://playground.local/api/v1/chatom",
-    fetch: makeFetch(db),
+    fetch: makeFetch(db, emit),
   });
-  const transport = new FakeTransport();
   const chat = new ChatomChat({ client, transport, userId: ME, generateId: () => id("cmid") });
   chat.connect();
 

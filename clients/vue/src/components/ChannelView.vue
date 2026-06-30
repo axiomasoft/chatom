@@ -14,26 +14,47 @@
  * (`#message`), or the whole input without forking the container. Each slot
  * falls back to the default base component.
  */
-import { computed } from "vue";
+import { computed, type Component } from "vue";
 import type { StoredMessage } from "@chatom/client";
+import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../composables/useChannel.js";
 import { useSendMessage } from "../composables/useSendMessage.js";
 import { useTyping } from "../composables/useTyping.js";
+import { resolveComponent, useComponents } from "./registry.js";
 import MessageList from "./MessageList.vue";
-import MessageInput from "./MessageInput.vue";
-import TypingIndicator from "./TypingIndicator.vue";
+import DefaultMessageInput from "./MessageInput.vue";
+import DefaultTypingIndicator from "./TypingIndicator.vue";
+import DefaultAvatar from "./Avatar.vue";
 
 const props = defineProps<{
   /** The channel to render. */
   channelId: string;
+  /** Map an author id → display name for message rows. */
+  nameFor?: ((userId: string) => string | undefined) | undefined;
+  /** Map an author id → avatar url for message rows. */
+  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  /** Handle → actor resolver for `@mention` chips in message bodies. */
+  resolveMention?: MentionResolver | undefined;
 }>();
 
 const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
 const { start: startTyping } = useTyping(() => props.channelId);
 
+// Registry-resolved sub-components (plan §4.1): a consumer can swap the composer,
+// the typing indicator or the avatar globally without touching this container.
+const registry = useComponents();
+const InputComponent = computed<Component>(() =>
+  resolveComponent(registry, "MessageInput", DefaultMessageInput),
+);
+const TypingComponent = computed<Component>(() =>
+  resolveComponent(registry, "TypingIndicator", DefaultTypingIndicator),
+);
+const AvatarComponent = computed<Component>(() =>
+  resolveComponent(registry, "Avatar", DefaultAvatar),
+);
+
 const title = computed(() => channel.value?.name ?? props.channelId);
-const initial = computed(() => (title.value ?? "?").trim().charAt(0) || "?");
 const memberCount = computed(
   () => channel.value?.member_count ?? members.value.length,
 );
@@ -51,7 +72,7 @@ function onTyping(): void {
   <div class="chatom-channel-view">
     <slot name="header" :channel="channel" :title="title">
       <header class="chatom-channel-view__header">
-        <span class="chatom-avatar" aria-hidden="true">{{ initial }}</span>
+        <component :is="AvatarComponent" :id="channelId" :name="title" />
         <span class="chatom-channel-view__header-text">
           <span class="chatom-channel-view__title">{{ title }}</span>
           <span v-if="memberCount" class="chatom-channel-view__subtitle">
@@ -61,7 +82,13 @@ function onTyping(): void {
       </header>
     </slot>
 
-    <MessageList :channel-id="channelId" @retry="onRetry">
+    <MessageList
+      :channel-id="channelId"
+      :name-for="nameFor"
+      :avatar-for="avatarFor"
+      :resolve-mention="resolveMention"
+      @retry="onRetry"
+    >
       <template
         v-if="$slots.message"
         #message="slotProps: {
@@ -76,11 +103,11 @@ function onTyping(): void {
     </MessageList>
 
     <slot name="typing" :channel-id="channelId">
-      <TypingIndicator :channel-id="channelId" />
+      <component :is="TypingComponent" :channel-id="channelId" />
     </slot>
 
     <slot name="input" :channel-id="channelId" :on-typing="onTyping">
-      <MessageInput :channel-id="channelId" @typing="onTyping" />
+      <component :is="InputComponent" :channel-id="channelId" @typing="onTyping" />
     </slot>
   </div>
 </template>

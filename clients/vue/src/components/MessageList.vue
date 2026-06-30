@@ -15,21 +15,37 @@
  * `#load-more` and `#empty` slots cover those affordances. `retry` is re-emitted
  * so a parent can wire it to `useSendMessage().retry`.
  */
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch, type Component } from "vue";
 import type { StoredMessage } from "@chatom/client";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
-import MessageItem from "./MessageItem.vue";
+import type { MentionResolver } from "./mentions.js";
+import { resolveComponent, useComponents } from "./registry.js";
+import DefaultMessageItem from "./MessageItem.vue";
 
 const props = defineProps<{
   /** The channel whose history to render. */
   channelId: string;
+  /** Map an author id → display name for the default message row. */
+  nameFor?: ((userId: string) => string | undefined) | undefined;
+  /** Map an author id → avatar url for the default message row. */
+  avatarFor?: ((userId: string) => string | null | undefined) | undefined;
+  /** Handle → actor resolver passed to the message body for `@mention` chips. */
+  resolveMention?: MentionResolver | undefined;
 }>();
 
 const emit = defineEmits<{
   /** Re-emitted from a message row when its failed-retry is invoked. */
   (event: "retry", localId: string): void;
+  /** Re-emitted from a row when a mention chip is clicked. */
+  (event: "mention-click", userId: string): void;
 }>();
+
+// The message row is a registry override point (`Message`).
+const registry = useComponents();
+const MessageComponent = computed<Component>(() =>
+  resolveComponent(registry, "Message", DefaultMessageItem),
+);
 
 const chat = useChatom();
 const { messages, loading, hasMore, loadMore } = useMessages(() => props.channelId);
@@ -155,11 +171,16 @@ watch(
         :grouped="row.grouped"
         :retry="(localId: string) => emit('retry', localId)"
       >
-        <MessageItem
+        <component
+          :is="MessageComponent"
           :message="row.message"
           :own="row.own"
           :grouped="row.grouped"
+          :author-name="nameFor?.(row.message.sender_id)"
+          :author-avatar="avatarFor?.(row.message.sender_id) ?? null"
+          :resolve-mention="resolveMention"
           @retry="emit('retry', $event)"
+          @mention-click="emit('mention-click', $event)"
         />
       </slot>
     </template>

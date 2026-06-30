@@ -106,6 +106,13 @@ export interface Message {
   edited_at: string | null;
   created_at: string | null;
   updated_at: string | null;
+  /**
+   * Attachments carried by the message. Optional on the wire — the core's read
+   * `MessageResource` does not yet emit it (see plan §6.2); when it does, or when
+   * a panel enriches `extra`, the value flows here. UI treats `undefined`/`null`
+   * as "no attachments". Each item mirrors {@link Attachment}.
+   */
+  attachments?: Attachment[] | null;
   /** `null` unless the active panel enriches via presentMessage(). */
   extra: Record<string, unknown> | null;
 }

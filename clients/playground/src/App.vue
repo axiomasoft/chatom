@@ -1,20 +1,26 @@
 <script setup lang="ts">
 /**
- * Playground app for `@chatom/vue` (U4a). A two-pane messenger over the in-memory
- * mock: channel rail on the left, the active channel on the right, and a toolbar
- * to flip light/dark, send a test message (optimistic), and simulate an incoming
- * peer message (live realtime via the FakeTransport).
+ * Playground app for `@chatom/vue` (U4a + U4b). A two-pane messenger over the
+ * in-memory mock: channel rail on the left, the active channel on the right.
+ *
+ * U4b shows the full chat anatomy: avatars (image + initials fallback), mention
+ * highlighting (`@anna`), seeded attachments (image + file), live reactions with
+ * a toggle, the hover action menu (react / edit own / delete / pin), edit-in-place
+ * and the deleted-message placeholder, plus an attach-file composer. A toolbar
+ * toggle flips a `provideComponents` override (a custom square "brand" avatar) to
+ * demonstrate the component-override registry.
  */
-import { onMounted, ref, useTemplateRef } from "vue";
-import type { Channel, StoredMessage } from "@chatom/client";
+import { computed, onMounted, ref, useTemplateRef, h, defineComponent } from "vue";
+import type { Channel } from "@chatom/client";
 import {
   ChatProvider,
+  ChatomComponents,
   ChannelList,
   ChannelView,
-  MessageItem,
   useTheme,
+  type ComponentOverrides,
 } from "@chatom/vue";
-import { createMockChat, DISPLAY_NAMES } from "./mock.js";
+import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
 
 const mock = createMockChat();
@@ -27,14 +33,46 @@ const activeChannelId = ref<string | null>(null);
 const root = useTemplateRef<HTMLElement>("root");
 const { theme, toggle } = useTheme({ target: root });
 
+// Author id → display name / avatar url for message rows + the channel header.
+function nameFor(userId: string): string {
+  return DISPLAY_NAMES[userId] ?? userId;
+}
+function avatarFor(userId: string): string | null {
+  return AVATARS[userId] ?? null;
+}
+
+// -- component-override demo: a custom square "brand" avatar -------------------
+const BrandAvatar = defineComponent({
+  name: "BrandAvatar",
+  props: {
+    id: { type: String, default: "" },
+    name: { type: String, default: "" },
+    src: { type: String, default: null },
+    size: { type: String, default: "md" },
+  },
+  setup(props) {
+    return () =>
+      h(
+        "span",
+        {
+          class: "brand-avatar",
+          "data-size": props.size,
+          title: props.name,
+        },
+        (props.name || props.id).trim().charAt(0).toUpperCase() || "?",
+      );
+  },
+});
+
+const overridden = ref(false);
+const overrides = computed<ComponentOverrides>(() =>
+  overridden.value ? { Avatar: BrandAvatar } : {},
+);
+
 function onSelect(channel: Channel): void {
   activeChannelId.value = channel.id;
   // Opening a channel clears its unread (mock POST /read → zeroed roster).
   void mock.chat.channel(channel.id).markRead();
-}
-
-function authorName(message: StoredMessage): string {
-  return DISPLAY_NAMES[message.sender_id] ?? message.sender_id;
 }
 
 function simulateIncoming(): void {
@@ -58,35 +96,39 @@ onMounted(() => {
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
         <div class="pg-actions">
+          <button type="button" class="pg-btn" @click="overridden = !overridden">
+            {{ overridden ? "↺ Default avatars" : "★ Override avatars" }}
+          </button>
           <button type="button" class="pg-btn" @click="toggle">
             {{ theme === "dark" ? "☀ Light" : "🌙 Dark" }}
           </button>
         </div>
       </header>
 
-      <div class="chatom-app pg-app">
-        <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
+      <!-- ChatomComponents provides the override registry to the whole subtree. -->
+      <ChatomComponents :overrides="overrides">
+        <div class="chatom-app pg-app">
+          <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
 
-        <ChannelView v-if="activeChannelId" :key="activeChannelId" :channel-id="activeChannelId">
-          <template #message="{ message, own, grouped, retry }">
-            <MessageItem
-              :message="message"
-              :own="own"
-              :grouped="grouped"
-              :author-name="authorName(message)"
-              @retry="retry"
-            />
-          </template>
-        </ChannelView>
+          <ChannelView
+            v-if="activeChannelId"
+            :key="activeChannelId"
+            :channel-id="activeChannelId"
+            :name-for="nameFor"
+            :avatar-for="avatarFor"
+            :resolve-mention="MENTIONS"
+          />
 
-        <div v-else class="pg-empty">Select a channel to start chatting.</div>
-      </div>
+          <div v-else class="pg-empty">Select a channel to start chatting.</div>
+        </div>
+      </ChatomComponents>
 
       <footer v-if="activeChannelId" class="pg-toolbar">
         <SendTestButton :channel-id="activeChannelId" />
         <button type="button" class="pg-btn" @click="simulateIncoming">
           ⬇ Simulate incoming
         </button>
+        <span class="pg-hint">Hover a message for actions · click a reaction to toggle</span>
       </footer>
     </div>
   </ChatProvider>
@@ -133,6 +175,8 @@ body,
 
 .pg-actions {
   margin-left: auto;
+  display: flex;
+  gap: var(--chatom-space-2);
 }
 
 .pg-app {
@@ -148,6 +192,12 @@ body,
   color: var(--chatom-color-text-muted);
 }
 
+.pg-hint {
+  margin-left: auto;
+  color: var(--chatom-color-text-subtle);
+  font-size: var(--chatom-font-size-xs);
+}
+
 .pg-btn {
   padding: var(--chatom-space-2) var(--chatom-space-3);
   border: 1px solid var(--chatom-color-border);
@@ -161,5 +211,25 @@ body,
 
 .pg-btn:hover {
   background: var(--chatom-color-surface-hover);
+}
+
+/* The custom "brand" avatar the override demo swaps in — a square chip. */
+.brand-avatar {
+  flex: 0 0 auto;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--chatom-radius-sm);
+  background: var(--chatom-color-primary);
+  color: var(--chatom-color-on-primary);
+  font-weight: var(--chatom-font-weight-semibold);
+}
+
+.brand-avatar[data-size="sm"] {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font-size: var(--chatom-font-size-xs);
 }
 </style>

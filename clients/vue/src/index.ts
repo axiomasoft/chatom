@@ -37,6 +37,11 @@ export {
   type UseReactions,
   useReadReceipts,
   type UseReadReceipts,
+  useMessageActions,
+  type UseMessageActions,
+  useAttachments,
+  type UseAttachments,
+  type StagedAttachment,
 } from "./composables/index.js";
 
 // -- components ---------------------------------------------------------------
@@ -48,6 +53,24 @@ export {
   MessageItem,
   MessageInput,
   TypingIndicator,
+  // U4b — full message anatomy
+  Avatar,
+  MessageBody,
+  MessageAttachments,
+  MessageReactions,
+  MessageActions,
+  ReactionPicker,
+  // U4b — component-override registry (plan §4.1)
+  ChatomComponents,
+  provideComponents,
+  useComponents,
+  resolveComponent,
+  type ComponentOverrides,
+  type ComponentKey,
+  // U4b — mention parsing
+  parseMentions,
+  type BodySegment,
+  type MentionResolver,
 } from "./components/index.js";
 
 // -- plugin -------------------------------------------------------------------
