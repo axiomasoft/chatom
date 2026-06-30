@@ -1,0 +1,733 @@
+---
+title: REST API reference
+description: The complete HTTP surface over the chatom chat domain — auth, every endpoint, request/response shapes, the error contract and cursor pagination.
+outline: [2, 3]
+---
+
+# REST API reference
+
+chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Chatable](/concepts/members-and-grants) and `401`s when it cannot.
+
+This page documents all 28 routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/realtime/broadcasting) sections.
+
+## Base URL & route names
+
+All routes are registered under a configurable prefix and a shared `chatom.` name prefix.
+
+| Setting | Config key | Default |
+| --- | --- | --- |
+| URL prefix | `chatom.route.prefix` (`CHATOM_ROUTE_PREFIX`) | `api/v1/chatom` |
+| Base middleware | `chatom.route.middleware` | `['api']` |
+| Auth middleware | appended automatically | `chatom.user` |
+| Route-name prefix | fixed | `chatom.` |
+
+So `POST channels` resolves to `POST /api/v1/chatom/channels`, route name `chatom.channels.store`. Build URLs with `route('chatom.channels.store')` rather than hardcoding the prefix.
+
+::: tip Content type
+Write endpoints accept JSON bodies (`Content-Type: application/json`); the attachment-upload endpoint accepts `multipart/form-data`. Send `Accept: application/json` so that validation and domain errors render as JSON (see [the error contract](#error-contract)).
+:::
+
+## Authentication
+
+chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomUser`](https://github.com/axioma-studio/chatom)) resolves the acting `Chatable` for every protected route, stashes it in the `chatom_user` request attribute and hands it to the controllers. If no actor can be resolved, the request is rejected with `401`.
+
+### How the actor is resolved
+
+Resolution goes through a `UserResolver`:
+
+```php
+namespace Chatom\Contracts;
+
+use Illuminate\Http\Request;
+
+interface UserResolver
+{
+    public function resolveFromRequest(Request $request): ?Chatable;
+
+    public function resolveById(string|int $id): ?Chatable;
+}
+```
+
+- **Default — `AuthUserResolver`.** When `chatom.user.resolver` (`CHATOM_USER_RESOLVER`) is `null`, the acting `Chatable` is simply the guard's authenticated user, but only when that user implements [`Chatable`](/concepts/members-and-grants). A by-id lookup (`resolveById`) goes through the configured `chatom.user.model` (`CHATOM_USER_MODEL`); if no model is configured, by-id resolution returns `null`.
+- **Custom resolver.** A headless consumer (token auth, a gateway, a service identity, a bot) binds its own `UserResolver` class name in `chatom.user.resolver`. It can read the actor from anything on the request — a bearer token, a session, or a header such as `X-Chatom-Actor`.
+
+::: warning `X-Chatom-Actor` is not built in
+There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `UserResolver` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Chatable`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.
+:::
+
+```php
+// config/chatom.php — point chatom at your resolver
+'user' => [
+    'resolver' => \App\Chat\HeaderActorResolver::class, // CHATOM_USER_RESOLVER
+    'model'    => \App\Models\User::class,              // CHATOM_USER_MODEL
+],
+```
+
+```php
+// A minimal header-based resolver
+final class HeaderActorResolver implements \Chatom\Contracts\UserResolver
+{
+    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Contracts\Chatable
+    {
+        $id = $request->header('X-Chatom-Actor');
+
+        return $id ? \App\Models\User::find($id) : null;
+    }
+
+    public function resolveById(string|int $id): ?\Chatom\Contracts\Chatable
+    {
+        return \App\Models\User::find($id);
+    }
+}
+```
+
+### The 401 response
+
+When the resolver returns anything that is not a `Chatable`, the middleware short-circuits before the controller runs:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+```
+
+```json
+{
+  "error": "unauthenticated",
+  "message": "No chatom actor could be resolved for this request."
+}
+```
+
+### Authorization (grants)
+
+Once authenticated, each endpoint applies its own authorization, expressed through the panel's channel/message policies (`PanelPolicyResolver`) and, for writes that pass through services, the channel-type grant matrix:
+
+- **`view` (membership).** Most channel-scoped reads and ephemeral writes only require the actor to be able to *view* the channel — i.e. to be a member. A non-member gets `403 not_a_member`.
+- **Action grants.** Mutations check a specific grant (update/delete channel, add/remove member, edit/delete message, pin, react). A member lacking the grant gets `403 action_not_allowed` (or `403 reaction_not_allowed` for reactions). The grant matrix is defined per [channel type](/concepts/channels-and-messages); a [panel](/concepts/panels) may override policies.
+
+The per-endpoint **Auth** column below names the check the access layer performs.
+
+## Channels
+
+### List channels
+
+Cursor-paginated channels the actor belongs to.
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels` |
+| **Route name** | `chatom.channels.index` |
+| **Auth** | authenticated actor (results scoped to the actor's memberships) |
+
+**Query parameters**
+
+| Param | Type | Notes |
+| --- | --- | --- |
+| `type` | string | Filter by channel type. |
+| `panel` | string | Panel selector (default panel when omitted). |
+| `include_archived` | bool | Include archived channels (default `false`). |
+| `cursor` | string | Cursor pagination — see [Pagination](#cursor-pagination). |
+| `limit` | int | Page size, capped at `chatom.pagination.max_limit` (100); default `chatom.pagination.default_limit` (50). |
+
+**Response** `200` — a cursor-paginated collection of [Channel resources](#channel-resource).
+
+### Create channel
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels` |
+| **Route name** | `chatom.channels.store` |
+| **Auth** | authenticated actor (becomes the channel `Owner`) |
+
+**Body** (`CreateChannelRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `type` | `required, string` | Key into the channel-type registry. Unknown type → `422 invalid_channel_type`. |
+| `name` | `sometimes, nullable, string, max:255` | |
+| `panel` | `sometimes, nullable, string` | |
+| `member_ids` | `sometimes, array` of `string` | Initial members besides the creator. |
+| `settings` | `sometimes, array` | Overrides on the channel-type definition. |
+| `extra_data` | `sometimes, array` | JSONB escape hatch. |
+
+The creator is the **resolved actor**, never a body field — it cannot be spoofed.
+
+**Response** `201` — a [Channel resource](#channel-resource).
+
+```bash
+curl -X POST https://app.test/api/v1/chatom/channels \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -H 'X-Chatom-Actor: 42' \
+  -d '{"type":"group","name":"Launch","member_ids":["7","9"]}'
+```
+
+### Show channel
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}` |
+| **Route name** | `chatom.channels.show` |
+| **Auth** | `view` (membership) — non-member → `403 not_a_member` |
+
+**Response** `200` — a [Channel resource](#channel-resource). Unknown id → `404 channel_not_found`.
+
+### Update channel
+
+| | |
+| --- | --- |
+| **Method / path** | `PATCH channels/{channel}` |
+| **Route name** | `chatom.channels.update` |
+| **Auth** | `update` grant → `403 action_not_allowed` on denial |
+
+**Body** (`UpdateChannelRequest`) — only presentation attributes are mutable; `type`/`id`/ownership are not editable here.
+
+| Field | Rules |
+| --- | --- |
+| `name` | `sometimes, nullable, string, max:255` |
+| `settings` | `sometimes, array` |
+| `extra_data` | `sometimes, array` |
+
+**Response** `200` — the updated [Channel resource](#channel-resource).
+
+### Delete channel
+
+| | |
+| --- | --- |
+| **Method / path** | `DELETE channels/{channel}` |
+| **Route name** | `chatom.channels.destroy` |
+| **Auth** | `delete` grant → `403 action_not_allowed` on denial |
+
+Soft-deletes the channel. **Response** `204 No Content`.
+
+### Archive / unarchive channel
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/archive` · `POST channels/{channel}/unarchive` |
+| **Route name** | `chatom.channels.archive` · `chatom.channels.unarchive` |
+| **Auth** | `delete` grant → `403 action_not_allowed` on denial |
+
+**Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
+
+## Members
+
+### Add member
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/members` |
+| **Route name** | `chatom.channels.members.store` |
+| **Auth** | `addMember` grant → `403 action_not_allowed` on denial |
+
+**Body** (`AddMemberRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `user_id` | `required, string` | The target actor id (identified purely by id). |
+| `role` | `sometimes`, `MemberRole` enum | `owner` · `moderator` · `member` · `guest`. Defaults to `member`. |
+
+**Response** `201` — a [Member resource](#member-resource).
+
+### Remove member
+
+| | |
+| --- | --- |
+| **Method / path** | `DELETE channels/{channel}/members/{member}` |
+| **Route name** | `chatom.channels.members.destroy` |
+| **Auth** | `removeMember` grant → `403 action_not_allowed` on denial |
+
+`{member}` is the target actor id. **Response** `204 No Content`.
+
+## Messages
+
+### List messages (history)
+
+Cursor-paginated channel history, newest-first.
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/messages` |
+| **Route name** | `chatom.messages.index` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Query parameters** — `cursor`, `limit` (see [Pagination](#cursor-pagination)).
+
+**Response** `200` — a cursor-paginated collection of [Message resources](#message-resource).
+
+### Send message
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/messages` |
+| **Route name** | `chatom.messages.store` |
+| **Auth** | `view` (membership) at the access layer; send-grant, rate-limit, content and attachment checks run inside the [send pipeline](/concepts/channels-and-messages) |
+
+**Body** (`SendMessageRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `body` | `required_without:attachments, nullable, string` | Either a body or at least one attachment is required. |
+| `type` | `sometimes`, `MessageType` enum | `regular` · `system` · `ephemeral` · `error` · `deleted`. Defaults to `regular`. |
+| `reply_to_id` | `sometimes, nullable, string` | |
+| `parent_id` | `sometimes, nullable, string` | Thread root. |
+| `client_message_id` | `sometimes, nullable, string` | Idempotency / echo correlation. |
+| `silent` | `sometimes, boolean` | Suppresses notifications / unread bump. |
+| `mentions` | `sometimes, array` of `string` | Mentioned actor ids (the pipeline also parses mentions from the body). |
+| `attachments` | `sometimes, array` | Each item references an already-uploaded binary (see [Attachments](#attachments)). |
+| `attachments.*.type` | `required, string` | `AttachmentType`: `image` · `document` · `voice` · `video`. |
+| `attachments.*.url` | `required, string` | The url returned by the upload endpoint. |
+| `attachments.*.size_bytes` | `required, integer, min:0` | |
+| `attachments.*.name` | `sometimes, nullable, string` | |
+| `attachments.*.meta` | `sometimes, array` | width/height/duration/etc. |
+| `extra_data` | `sometimes, array` | |
+
+The channel and sender come from the route and the resolved actor, never the body.
+
+**Response** `201` — a [Message resource](#message-resource).
+
+Pipeline-driven failures map to status codes: a vetoed/filtered message → `422 message_rejected`, slow-mode → `429 rate_limit_exceeded` (with `Retry-After`), a disallowed/oversized attachment → `422 attachments_disabled` / `413 attachment_too_large`. See the [exception table](#exception-status-table).
+
+```bash
+curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -H 'X-Chatom-Actor: 42' \
+  -d '{"body":"Hi @sam","mentions":["7"],"client_message_id":"c-1001"}'
+```
+
+### Edit message
+
+| | |
+| --- | --- |
+| **Method / path** | `PATCH messages/{message}` |
+| **Route name** | `chatom.messages.update` |
+| **Auth** | `update` (own message + edit grant) → `403 action_not_allowed` on denial |
+
+**Body** (`EditMessageRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `body` | `required, string` | |
+| `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
+
+**Response** `200` — the [Message resource](#message-resource), with `edited_at` stamped. Unknown id → `404 message_not_found`.
+
+### Delete message
+
+| | |
+| --- | --- |
+| **Method / path** | `DELETE messages/{message}` |
+| **Route name** | `chatom.messages.destroy` |
+| **Auth** | `delete` (own vs any-message grant) → `403 action_not_allowed` on denial |
+
+**Query / body**
+
+| Param | Type | Notes |
+| --- | --- | --- |
+| `scope` | `DeleteScope` | `self` (hide only for the actor) or `everyone` (remove for all members). Defaults to `self`. |
+
+Soft-deletes the message. **Response** `204 No Content`.
+
+## Reactions
+
+### Add reaction
+
+| | |
+| --- | --- |
+| **Method / path** | `POST messages/{message}/reactions` |
+| **Route name** | `chatom.reactions.store` |
+| **Auth** | enforced by the service (membership + flag + grant) → `403 reaction_not_allowed` on denial |
+
+**Body** (`AddReactionRequest`)
+
+| Field | Rules |
+| --- | --- |
+| `emoji` | `required, string, max:64` |
+
+Idempotent: re-adding the same emoji returns the existing reaction without firing a duplicate event.
+
+**Response** `201` — a [Reaction resource](#reaction-resource). Unknown message → `404 message_not_found`.
+
+### Remove reaction
+
+| | |
+| --- | --- |
+| **Method / path** | `DELETE messages/{message}/reactions` |
+| **Route name** | `chatom.reactions.destroy` |
+| **Auth** | enforced by the service |
+
+**Body** — same `emoji` field as add. Idempotent. **Response** `204 No Content`.
+
+## Pins
+
+### Pin message
+
+| | |
+| --- | --- |
+| **Method / path** | `POST messages/{message}/pin` |
+| **Route name** | `chatom.pins.store` |
+| **Auth** | enforced by the service (membership + `PinMessage` grant) → `403 action_not_allowed` for a member without the grant |
+
+Idempotent. **Response** `201` — a [Pin resource](#pin-resource). Unknown message → `404 message_not_found`.
+
+### Unpin message
+
+| | |
+| --- | --- |
+| **Method / path** | `DELETE messages/{message}/pin` |
+| **Route name** | `chatom.pins.destroy` |
+| **Auth** | enforced by the service |
+
+Idempotent. **Response** `204 No Content`.
+
+### List pins
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/pins` |
+| **Route name** | `chatom.channels.pins` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Query parameters** — `cursor`, `limit`.
+
+**Response** `200` — a cursor-paginated collection of [Pin resources](#pin-resource), each with the pinned `message` eager-loaded.
+
+## Mentions
+
+### Mentions inbox
+
+The acting actor's own mentions across channels, newest-first.
+
+| | |
+| --- | --- |
+| **Method / path** | `GET mentions` |
+| **Route name** | `chatom.mentions.index` |
+| **Auth** | authenticated actor (the inbox is scoped to the actor — no extra grant) |
+
+**Query parameters** — `panel`, `cursor`, `limit`.
+
+**Response** `200` — a cursor-paginated collection of [Mention resources](#mention-resource), each with the mentioning `message` eager-loaded.
+
+## Attachments
+
+### Upload attachment
+
+Upload a binary, then reference the returned metadata inside `attachments[]` when [sending a message](#send-message).
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/attachments` |
+| **Route name** | `chatom.channels.attachments` |
+| **Auth** | `view` (membership) → `403 not_a_member`; the panel's `attachments` feature must be on |
+
+**Body** — `multipart/form-data` (`UploadAttachmentRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `file` | `required, file` | A `max:` kilobyte rule is derived from `chatom.attachments.max_size.default` (a cheap ceiling). |
+
+The authoritative, panel-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachment_too_large`; when the panel has attachments turned off → `422 attachments_disabled`.
+
+**Response** `201` — an [Attachment resource](#attachment-resource). Echo its shape into `attachments[]` to attach it to a message.
+
+```bash
+curl -X POST https://app.test/api/v1/chatom/channels/01J.../attachments \
+  -H 'Accept: application/json' -H 'X-Chatom-Actor: 42' \
+  -F 'file=@/path/to/photo.jpg'
+```
+
+## Search
+
+### Search messages in a channel
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/search` |
+| **Route name** | `chatom.channels.search` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Query parameters**
+
+| Param | Type | Notes |
+| --- | --- | --- |
+| `q` | string | The search term. Absent/empty yields an empty result set. |
+| `limit` | int | Capped at `chatom.pagination.max_limit`. |
+
+Runs the configured [search driver](/reference/drivers). **Response** `200` — a collection of [Message resources](#message-resource) (hits, not cursor-paginated).
+
+## Reads (read receipts)
+
+chatom uses a per-member read **cursor** (not per-message receipts).
+
+### Mark read
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/read` |
+| **Route name** | `chatom.reads.store` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Body** (`MarkReadRequest`)
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `up_to` | `sometimes, nullable, string` | Advance the cursor to this message id. Absent → the channel's latest message. |
+
+**Response** `200` — a plain JSON object:
+
+```json
+{ "channel_id": "01J...", "unread_count": 0 }
+```
+
+### Unread count
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/unread` |
+| **Route name** | `chatom.reads.unread` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Response** `200`:
+
+```json
+{ "channel_id": "01J...", "unread_count": 12 }
+```
+
+## Typing (ephemeral)
+
+Typing state is ephemeral (a TTL key in the presence store) and broadcast over the configured driver; nothing is persisted.
+
+### Start / stop typing
+
+| | |
+| --- | --- |
+| **Method / path** | `POST channels/{channel}/typing/start` · `POST channels/{channel}/typing/stop` |
+| **Route name** | `chatom.typing.start` · `chatom.typing.stop` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Response** `204 No Content`.
+
+## Presence (ephemeral)
+
+### Heartbeat
+
+Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbeat_ttl` seconds, default 30).
+
+| | |
+| --- | --- |
+| **Method / path** | `POST presence/heartbeat` |
+| **Route name** | `chatom.presence.heartbeat` |
+| **Auth** | authenticated actor |
+
+**Response** `204 No Content`.
+
+### Online in channel
+
+| | |
+| --- | --- |
+| **Method / path** | `GET channels/{channel}/online` |
+| **Route name** | `chatom.presence.online` |
+| **Auth** | `view` (membership) → `403 not_a_member` |
+
+**Response** `200` — the ids of members currently online:
+
+```json
+{ "channel_id": "01J...", "online": ["42", "7"] }
+```
+
+## Resource shapes
+
+Every resource is a read-only transformation of an already-loaded model. Timestamps are ISO-8601 strings (or `null`).
+
+### Channel resource
+
+```json
+{
+  "id": "01J...",
+  "type": "group",
+  "name": "Launch",
+  "frozen": false,
+  "member_count": 3,
+  "settings": { },
+  "extra_data": { },
+  "last_message_at": "2026-06-30T10:11:12+00:00",
+  "archived_at": null,
+  "created_at": "2026-06-01T09:00:00+00:00",
+  "updated_at": "2026-06-30T10:11:12+00:00"
+}
+```
+
+### Member resource
+
+```json
+{
+  "channel_id": "01J...",
+  "user_id": "7",
+  "role": "member",
+  "unread_count": 0,
+  "notifications": true,
+  "joined_at": "2026-06-01T09:00:00+00:00",
+  "left_at": null,
+  "muted_until": null,
+  "last_read_at": "2026-06-30T10:00:00+00:00",
+  "last_read_message_id": "01J..."
+}
+```
+
+### Message resource
+
+```json
+{
+  "id": "01J...",
+  "channel_id": "01J...",
+  "sender_id": "42",
+  "type": "regular",
+  "status": "sent",
+  "body": "Hi @sam",
+  "silent": false,
+  "reply_to_id": null,
+  "parent_id": null,
+  "reply_count": 0,
+  "reaction_summary": { "👍": 2 },
+  "client_message_id": "c-1001",
+  "extra_data": { },
+  "edited_at": null,
+  "created_at": "2026-06-30T10:11:12+00:00",
+  "updated_at": "2026-06-30T10:11:12+00:00",
+  "extra": null
+}
+```
+
+`extra` is `null` unless the active [panel](/concepts/panels) enriches the representation via its `presentMessage()` hook.
+
+### Reaction resource
+
+```json
+{ "id": "01J...", "message_id": "01J...", "user_id": "42", "emoji": "👍", "created_at": "2026-06-30T10:12:00+00:00" }
+```
+
+### Pin resource
+
+```json
+{
+  "id": "01J...",
+  "channel_id": "01J...",
+  "message_id": "01J...",
+  "message": { },
+  "pinned_by": "42",
+  "pinned_at": "2026-06-30T10:13:00+00:00"
+}
+```
+
+`message` is present only when eager-loaded (list reads); a bare pin write omits it.
+
+### Mention resource
+
+```json
+{
+  "id": "01J...",
+  "message_id": "01J...",
+  "message": { },
+  "created_at": "2026-06-30T10:11:12+00:00"
+}
+```
+
+### Attachment resource
+
+```json
+{
+  "type": "image",
+  "url": "https://cdn.example/abc.jpg",
+  "size_bytes": 84211,
+  "name": "photo.jpg",
+  "meta": { "width": 1280, "height": 720 }
+}
+```
+
+## Error contract
+
+Every domain error is rendered as JSON with a stable, machine-readable `error` code and a human `message`. The shape is uniform across the surface:
+
+```json
+{ "error": "channel_not_found", "message": "Unknown chatom channel [01J...]." }
+```
+
+::: tip JSON rendering
+The domain-error renderer activates when the request `expectsJson()` (send `Accept: application/json`) or the path matches `api/*`. Otherwise the framework's default handler runs. Validation failures from `FormRequest` rules follow Laravel's standard `422` `{message, errors}` shape.
+:::
+
+### Exception → status table {#exception-status-table}
+
+The exceptions stay status-agnostic; the mapping lives in the service provider. The `error` code is the snake_case of the exception base name.
+
+| Exception | Status | `error` code | When |
+| --- | --- | --- | --- |
+| `ChannelNotFoundException` | `404` | `channel_not_found` | Unknown / inaccessible channel id. |
+| `MessageNotFoundException` | `404` | `message_not_found` | Unknown message id. |
+| `NotAMemberException` | `403` | `not_a_member` | Membership / `view` denial. |
+| `ActionNotAllowedException` | `403` | `action_not_allowed` | Member lacks the action grant. |
+| `ReactionNotAllowedException` | `403` | `reaction_not_allowed` | Reaction not permitted. |
+| `RateLimitExceededException` | `429` | `rate_limit_exceeded` | Slow-mode / rate cap. Adds a `Retry-After` header (seconds). |
+| `AttachmentTooLargeException` | `413` | `attachment_too_large` | File exceeds the per-type size limit. |
+| `MessageRejectedException` | `422` | `message_rejected` | Vetoed or content-filtered in the send pipeline. |
+| `AttachmentsDisabledException` | `422` | `attachments_disabled` | Panel has attachments turned off. |
+| `InvalidChannelTypeException` | `422` | `invalid_channel_type` | Unknown channel type on create. |
+| `DirectChannelsUnsupportedException` | `422` | `direct_channels_unsupported` | Direct channels not supported here. |
+| any other `ChatomException` | `400` | snake_case of the class name | Fallback for unmapped domain errors. |
+
+Plus the auth short-circuit (not a `ChatomException`, emitted by the middleware):
+
+| Condition | Status | `error` code |
+| --- | --- | --- |
+| No actor resolved | `401` | `unauthenticated` |
+
+A `429` carries `Retry-After`:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 30
+Content-Type: application/json
+
+{ "error": "rate_limit_exceeded", "message": "Rate limit exceeded, retry after 30s." }
+```
+
+## Cursor pagination {#cursor-pagination}
+
+List endpoints (`channels.index`, `messages.index`, `channels.pins`, `mentions.index`) use Laravel **cursor** pagination — opaque, stable under inserts, and efficient at scale (no `OFFSET`). They accept the same two parameters:
+
+| Param | Type | Notes |
+| --- | --- | --- |
+| `cursor` | string | The opaque cursor from a previous page's `meta.next_cursor`. Omit for the first page. |
+| `limit` | int | Page size. Capped at `chatom.pagination.max_limit` (default 100); defaults to `chatom.pagination.default_limit` (50). |
+
+The response is a standard Laravel cursor-paginated resource collection — `data`, `links` and `meta`:
+
+```json
+{
+  "data": [ { } ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": "https://app.test/api/v1/chatom/channels?cursor=...",
+    "next": "https://app.test/api/v1/chatom/channels?cursor=eyJ..."
+  },
+  "meta": {
+    "path": "https://app.test/api/v1/chatom/channels",
+    "per_page": 50,
+    "next_cursor": "eyJ...",
+    "prev_cursor": null
+  }
+}
+```
+
+To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor` marks the last page. History (`messages.index`) and pins/mentions are ordered newest-first.
+
+::: tip Non-paginated lists
+`channels.search` returns a flat collection of message hits (driver-limited by `limit`), and `presence.online` / `reads.unread` return plain JSON objects — none of these use cursor pagination.
+:::
+
+## See also
+
+- [Channels & messages](/concepts/channels-and-messages) — the domain model and the send pipeline behind these endpoints.
+- [Members, roles & grants](/concepts/members-and-grants) — `Chatable`, roles and the grant matrix the **Auth** columns reference.
+- [Panels](/concepts/panels) — per-panel tables, features, policies and drivers selected via the `panel` parameter.
+- [Drivers reference](/reference/drivers) — the search, storage and presence drivers behind search/attachments/presence.
+- [Events & console commands](/reference/events-and-commands) — the domain events these mutations emit.
