@@ -70,6 +70,28 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(store.messages("c")[0]?.reaction_summary).toBeNull();
   });
 
+  it("extension.updated updates the message's extensions[] by instanceId", () => {
+    const { store, transport } = setup();
+    transport.emit(channelName("c"), "message.created", {
+      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
+    });
+    transport.emit(channelName("c"), "extension.updated", {
+      message_id: "m1",
+      channel_id: "c",
+      instance_id: "ext-1",
+      type: "test.counter",
+      version: 2,
+      data: { count: 4 },
+      actor_id: "u-anna",
+      idempotency_key: "idmp-anna",
+    });
+    const ext = store
+      .messages("c")[0]
+      ?.extensions?.find((e) => e.instanceId === "ext-1");
+    expect(ext?.data).toEqual({ count: 4 });
+    expect(ext?.version).toBe(2);
+  });
+
   it("member.added / member.removed update the roster", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "member.added", {

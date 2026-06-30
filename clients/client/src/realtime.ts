@@ -11,6 +11,7 @@
  *   message.deleted  → removeMessage
  *   reaction.added   → applyReactionAdded
  *   reaction.removed → applyReactionRemoved
+ *   extension.updated→ applyExtensionUpdated (skip own actor-tagged echo)
  *   member.added     → applyMemberAdded
  *   member.removed   → applyMemberRemoved
  *   message.read     → applyMessageRead
@@ -63,6 +64,23 @@ interface ReactionPayload {
   channel_id: string;
   emoji: string;
   user_id: string;
+}
+
+/**
+ * Wire shape of `extension.updated` (Slice 6a). `data` is the AGGREGATE instance
+ * state (not a per-viewer bool). It is ACTOR-TAGGED (`actor_id`) and carries the
+ * action's `idempotency_key` so the optimistic actor can skip its OWN echo while
+ * applying every OTHER actor's update.
+ */
+interface ExtensionUpdatedPayload {
+  message_id: string;
+  channel_id: string;
+  instance_id: string;
+  type: string;
+  version: number;
+  data: Record<string, unknown>;
+  actor_id?: string | null;
+  idempotency_key?: string | null;
 }
 
 /** Wire shape of `member.added`. */
@@ -136,6 +154,9 @@ export function applyEvent(
       return;
     case "reaction.removed":
       onReaction(store, payload, "remove");
+      return;
+    case "extension.updated":
+      onExtensionUpdated(store, payload);
       return;
     case "member.added":
       onMemberAdded(store, payload);
@@ -233,6 +254,41 @@ function onReaction(
   } else {
     store.applyReactionRemoved(p.channel_id, p.message_id, p.emoji);
   }
+}
+
+function onExtensionUpdated(
+  store: ChatomStore,
+  payload: Record<string, unknown>,
+): void {
+  if (
+    !isString(payload.message_id) ||
+    !isString(payload.channel_id) ||
+    !isString(payload.instance_id) ||
+    !isRecord(payload.data)
+  ) {
+    return;
+  }
+  const p = payload as unknown as ExtensionUpdatedPayload;
+
+  // Own-echo dedup: the optimistic actor already reflects this action (optimistic
+  // apply + REST projected-state reconcile), so skip its OWN actor-tagged echo —
+  // identified by the action's idempotency_key. Every OTHER actor's update (a
+  // different key, or no key) is applied so the aggregate stays live.
+  if (
+    typeof p.idempotency_key === "string" &&
+    store.isOwnExtensionAction(p.idempotency_key)
+  ) {
+    return;
+  }
+
+  store.applyExtensionUpdated({
+    channelId: p.channel_id,
+    messageId: p.message_id,
+    instanceId: p.instance_id,
+    version: typeof p.version === "number" ? p.version : 0,
+    data: p.data,
+    ...(isString(p.type) ? { type: p.type } : {}),
+  });
 }
 
 function onMemberAdded(store: ChatomStore, payload: Record<string, unknown>): void {

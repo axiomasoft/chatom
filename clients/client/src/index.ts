@@ -79,6 +79,8 @@ export type {
   EditMessageInput,
   ReactionInput,
   MarkReadInput,
+  ExtensionActionInput,
+  ExtensionActionResult,
   // pagination
   CursorPage,
   CursorPageLinks,
@@ -149,6 +151,14 @@ export {
   type BackoffOptions,
   type ClientMessageIdFactory,
 } from "./optimistic.js";
+
+export {
+  dispatchExtensionAction,
+  defaultIdempotencyKey,
+  type ExtensionActionDispatch,
+  type ExtensionActionOptions,
+  type IdempotencyKeyFactory,
+} from "./extensionActions.js";
 
 export {
   ChatomChat,

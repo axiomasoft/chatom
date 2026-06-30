@@ -208,6 +208,20 @@ const RICH_DEMO_DOC: ChatomDocument = {
         },
       ],
     },
+    // A STATEFUL interactive extension (Slice 6b demo): the playground registers a
+    // `test.counter` renderer (NOT shipped in @chatom/vue) that dispatches an
+    // "increment" action via useExtensionAction — optimistic flip → POST →
+    // reconcile, with the actor's own extension.updated echo deduped.
+    {
+      type: "extension",
+      attrs: {
+        ext: "test.counter",
+        instanceId: "demo-counter-1",
+        version: 1,
+        data: { count: 0, label: "Increment me" },
+        fallbackText: "🔢 Counter: 0",
+      },
+    },
   ],
 };
 
@@ -240,6 +254,15 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     fallbackText: "🖼 Token ramp preview",
     data: { attachmentIndex: 0, alt: "Token ramp preview" },
   },
+  // The stateful counter's resolved companion (Slice 6b) — its aggregate `count`
+  // is mutated server-side by the action endpoint and echoed via extension.updated.
+  {
+    type: "test.counter",
+    version: 1,
+    instanceId: "demo-counter-1",
+    fallbackText: "🔢 Counter: 0",
+    data: { count: 0, label: "Increment me" },
+  },
 ];
 
 interface ChannelSeed {
@@ -249,18 +272,18 @@ interface ChannelSeed {
   lines: SeedLine[];
 }
 
-/** A demo image attachment (a small inline SVG data-url so it always renders). */
+/**
+ * A demo image attachment. Uses an https placeholder url (picsum) keyed by the
+ * label so it always renders through the attachment/img `SAFE_PROTOCOL` guard —
+ * a `data:` url would (correctly) be treated as unsafe and render inert.
+ */
 function demoImage(label: string, hue: number): Attachment {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160">` +
-    `<rect width="240" height="160" fill="hsl(${hue} 70% 55%)"/>` +
-    `<text x="50%" y="50%" fill="white" font-family="sans-serif" font-size="18" ` +
-    `text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
+  const seed = encodeURIComponent(label);
   return {
     type: "image",
-    url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
-    size_bytes: svg.length,
-    name: `${label}.svg`,
+    url: `https://picsum.photos/seed/${seed}/240/160`,
+    size_bytes: 12_000 + hue,
+    name: `${label}.jpg`,
     meta: { width: 240, height: 160 },
   };
 }
@@ -490,6 +513,30 @@ class MockDb {
     return undefined;
   }
 
+  /**
+   * Bump a `test.counter` extension instance's aggregate state (the demo's
+   * server-authoritative mutation). Returns the new `{ data, version, channelId }`
+   * — the projected state the action endpoint echoes — or `undefined` if the
+   * message/instance is unknown.
+   */
+  bumpCounter(
+    messageId: string,
+    instanceId: string,
+  ): { data: Record<string, unknown>; version: number; channelId: string } | undefined {
+    const message = this.findMessage(messageId);
+    if (!message || !Array.isArray(message.extensions)) {
+      return undefined;
+    }
+    const entry = message.extensions.find((e) => e.instanceId === instanceId);
+    if (!entry) {
+      return undefined;
+    }
+    const current = typeof entry.data.count === "number" ? entry.data.count : 0;
+    entry.data = { ...entry.data, count: current + 1 };
+    entry.version += 1;
+    return { data: entry.data, version: entry.version, channelId: message.channel_id };
+  }
+
   /** Apply an edit (body + edited_at) and return the updated message. */
   editMessage(messageId: string, body: string): Message | undefined {
     const message = this.findMessage(messageId);
@@ -648,6 +695,37 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         : new Response(null, { status: 204 });
     }
 
+    // POST /messages/{message}/extensions/{instance}/actions → interactive
+    // round-trip (Slice 6a). The mock mutates the counter's aggregate state,
+    // returns `{ data }` (the actor's projected state — source of truth for the
+    // optimistic reconcile) AND emits an actor-tagged `extension.updated` echo
+    // carrying the same idempotency_key, so the own-echo dedup is exercised.
+    const action = path.match(/^\/messages\/([^/]+)\/extensions\/([^/]+)\/actions$/);
+    if (method === "POST" && action) {
+      const messageId = decodeURIComponent(action[1]!);
+      const instanceId = decodeURIComponent(action[2]!);
+      const payload = parseBody(init);
+      const idempotencyKey =
+        typeof payload.idempotency_key === "string" ? payload.idempotency_key : null;
+      const next = db.bumpCounter(messageId, instanceId);
+      if (next === undefined) {
+        return new Response(null, { status: 404 });
+      }
+      // Actor-tagged echo for everyone (the actor's own copy is deduped client-side
+      // by idempotency_key). Mirrors the real `extension.updated` broadcast.
+      emit(next.channelId, "extension.updated", {
+        message_id: messageId,
+        channel_id: next.channelId,
+        instance_id: instanceId,
+        type: "test.counter",
+        version: next.version,
+        data: next.data,
+        actor_id: ME,
+        idempotency_key: idempotencyKey,
+      });
+      return jsonResponse({ data: next.data });
+    }
+
     // POST / DELETE /messages/{id}/pin → acknowledged, no store change in the demo
     if (path.match(/^\/messages\/([^/]+)\/pin$/)) {
       return method === "POST"
@@ -687,6 +765,11 @@ export interface MockChat {
   simulateIncoming(channelId: string): void;
   /** Seed the store roster so unread badges render before a channel is opened. */
   preloadRosters(): void;
+  /**
+   * The channel + message id carrying the `demo-counter-1` stateful extension —
+   * the target for the Slice-6b interactive demo (action endpoint + echo).
+   */
+  counterTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
 }
 
 const SAMPLE_INCOMING = [
@@ -732,5 +815,25 @@ export function createMockChat(): MockChat {
     }
   }
 
-  return { chat, db, simulateIncoming, preloadRosters };
+  function counterTarget():
+    | { channelId: string; messageId: string; instanceId: string }
+    | undefined {
+    for (const row of db.channels) {
+      for (const message of row.messages) {
+        const entry = message.extensions?.find(
+          (e) => e.instanceId === "demo-counter-1",
+        );
+        if (entry) {
+          return {
+            channelId: message.channel_id,
+            messageId: message.id,
+            instanceId: entry.instanceId,
+          };
+        }
+      }
+    }
+    return undefined;
+  }
+
+  return { chat, db, simulateIncoming, preloadRosters, counterTarget };
 }

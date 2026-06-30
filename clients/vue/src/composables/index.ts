@@ -15,3 +15,8 @@ export {
   type UseAttachments,
   type StagedAttachment,
 } from "./useAttachments.js";
+export {
+  useExtensionAction,
+  type UseExtensionAction,
+  type ExtensionOptimistic,
+} from "./useExtensionAction.js";

@@ -24,6 +24,8 @@ import type {
   CursorPage,
   DeleteScope,
   EditMessageInput,
+  ExtensionActionInput,
+  ExtensionActionResult,
   MarkReadInput,
   Mention,
   Message,
@@ -103,6 +105,7 @@ export class ChatomClient {
   readonly channels: ChannelsApi;
   readonly messages: MessagesApi;
   readonly reactions: ReactionsApi;
+  readonly extensions: ExtensionsApi;
   readonly pins: PinsApi;
   readonly mentions: MentionsApi;
   readonly attachments: AttachmentsApi;
@@ -127,6 +130,7 @@ export class ChatomClient {
     this.channels = new ChannelsApi(ctx);
     this.messages = new MessagesApi(ctx);
     this.reactions = new ReactionsApi(ctx);
+    this.extensions = new ExtensionsApi(ctx);
     this.pins = new PinsApi(ctx);
     this.mentions = new MentionsApi(ctx);
     this.attachments = new AttachmentsApi(ctx);
@@ -391,6 +395,41 @@ class ReactionsApi extends BaseApi {
       `/messages/${enc(messageId)}/reactions`,
       {
         body: input,
+        query: { panel: this.resolvePanel(options.panel) },
+        ...sig(options.signal),
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Extensions (interactive action round-trip — Slice 6a)
+// ---------------------------------------------------------------------------
+
+class ExtensionsApi extends BaseApi {
+  /**
+   * `POST messages/{message}/extensions/{instance}/actions` — dispatch a
+   * user-initiated action to a stateful extension instance. The server authorizes
+   * + mutates its child row idempotently (keyed by `idempotency_key`) and returns
+   * `{ data }`: the ACTOR's projected instance state (source of truth for the
+   * optimistic reconcile). The wire body is snake_case (`action_id`,
+   * `idempotency_key`); the typed input is camelCase.
+   */
+  action(
+    messageId: MessageId,
+    instanceId: string,
+    input: ExtensionActionInput,
+    options: PanelOptions = {},
+  ): Promise<ExtensionActionResult> {
+    return this.http.request<ExtensionActionResult>(
+      "POST",
+      `/messages/${enc(messageId)}/extensions/${enc(instanceId)}/actions`,
+      {
+        body: {
+          action_id: input.actionId,
+          value: input.value,
+          idempotency_key: input.idempotencyKey,
+        },
         query: { panel: this.resolvePanel(options.panel) },
         ...sig(options.signal),
       },

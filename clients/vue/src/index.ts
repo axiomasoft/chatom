@@ -42,6 +42,9 @@ export {
   useAttachments,
   type UseAttachments,
   type StagedAttachment,
+  useExtensionAction,
+  type UseExtensionAction,
+  type ExtensionOptimistic,
 } from "./composables/index.js";
 
 // -- components ---------------------------------------------------------------

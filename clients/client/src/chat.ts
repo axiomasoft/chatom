@@ -50,6 +50,11 @@ import {
   type ClientMessageIdFactory,
   type OptimisticSend,
 } from "./optimistic.js";
+import {
+  dispatchExtensionAction,
+  type ExtensionActionDispatch,
+  type ExtensionActionOptions,
+} from "./extensionActions.js";
 import type { ReadableSignal } from "./signal.js";
 
 /** Construction options for {@link ChatomChat}. */
@@ -391,6 +396,33 @@ export class ChannelHandle {
       messageId,
       { emoji },
       this.panelOpts(),
+    );
+  }
+
+  /**
+   * Dispatch an interactive extension action (Slice 6b). Applies optimistically
+   * to the message's resolved `extensions[]` entry, POSTs to the action endpoint,
+   * reconciles from the actor's projected state, and reverts on failure. The
+   * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns
+   * a handle whose `result` settles with the projected `data`.
+   */
+  extensionAction(
+    messageId: MessageId,
+    instanceId: string,
+    options: ExtensionActionOptions,
+  ): ExtensionActionDispatch {
+    return dispatchExtensionAction(
+      this.chat.client,
+      this.chat.store,
+      this.id,
+      messageId,
+      instanceId,
+      {
+        ...options,
+        ...(this.chat.effectivePanel !== undefined && options.panel === undefined
+          ? { panel: this.chat.effectivePanel }
+          : {}),
+      },
     );
   }
 

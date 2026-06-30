@@ -91,8 +91,14 @@ export function sendOptimistic(
     .then((server) => {
       // 201 → settle. reconcileMessage drops the placeholder (its id == localId,
       // server.id differs) and inserts the server row; if the broadcast already
-      // reconciled, this merges idempotently on the server id.
-      store.reconcileMessage(channelId, markSettled(server, clientMessageId));
+      // reconciled, this merges idempotently on the server id. A 2xx with an
+      // empty/non-JSON body yields `undefined` here (e.g. a stubbed transport):
+      // the optimistic row stays pending and is reconciled by the
+      // `message.created` broadcast's `client_message_id` — never a crash.
+      const settled = markSettled(server, clientMessageId);
+      if (settled !== undefined) {
+        store.reconcileMessage(channelId, settled);
+      }
       return server;
     })
     .catch((error: unknown) => {
@@ -139,7 +145,10 @@ export function retryOptimistic(
   const result = client.messages
     .send(channelId, body, sendOptions)
     .then((server) => {
-      store.reconcileMessage(channelId, markSettled(server, clientMessageId));
+      const settled = markSettled(server, clientMessageId);
+      if (settled !== undefined) {
+        store.reconcileMessage(channelId, settled);
+      }
       return server;
     })
     .catch((error: unknown) => {
@@ -292,8 +301,20 @@ function buildPlaceholder(args: {
   };
 }
 
-/** Tag the server message with its client id so reconcile can find the pending row. */
-function markSettled(server: Message, clientMessageId: string): Message {
+/**
+ * Tag the server message with its client id so reconcile can find the pending
+ * row. Guards a `null`/`undefined` server (a 2xx with an empty/non-JSON body):
+ * returns `undefined` so the caller skips the reconcile and lets the
+ * `message.created` broadcast (which now carries `client_message_id`) settle the
+ * placeholder by client id — never reading `client_message_id` off `undefined`.
+ */
+function markSettled(
+  server: Message | undefined,
+  clientMessageId: string,
+): Message | undefined {
+  if (server === undefined || server === null) {
+    return undefined;
+  }
   if (server.client_message_id) {
     return server;
   }

@@ -283,6 +283,7 @@ const CHANNEL_EVENTS = [
   "message.deleted",
   "reaction.added",
   "reaction.removed",
+  "extension.updated",
   "member.added",
   "member.removed",
   "message.read",

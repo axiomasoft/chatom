@@ -17,6 +17,7 @@ import type {
   ChannelId,
   ChannelMember,
   Message,
+  MessageExtension,
   MessageId,
   UserId,
 } from "./types.js";
@@ -96,6 +97,9 @@ const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
   loaded: false,
 });
 
+/** Max remembered own-action idempotency keys before the oldest is evicted. */
+const OWN_ECHO_CAP = 256;
+
 /**
  * The normalized store: a signal of {@link NormalizedState} plus typed,
  * idempotent mutators and granular selectors. Realtime, optimistic and REST
@@ -104,6 +108,16 @@ const DEFAULT_CURSOR: ChannelCursor = Object.freeze({
  */
 export class ChatomStore {
   private readonly signal: Signal<NormalizedState>;
+
+  /**
+   * `idempotency_key`s of extension actions THIS client initiated optimistically.
+   * The realtime bridge consults it to skip the actor's OWN actor-tagged
+   * `extension.updated` echo (its local state already reflects the action via the
+   * optimistic apply + the REST projected-state reconcile); every OTHER actor's
+   * update is applied normally. A bounded ring keeps it from growing unbounded.
+   */
+  private readonly ownActionEchoes = new Set<string>();
+  private readonly ownActionEchoOrder: string[] = [];
 
   constructor(initial: NormalizedState = emptyState()) {
     this.signal = createSignal(initial);
@@ -451,6 +465,109 @@ export class ChatomStore {
         messages: { ...s.messages, [channelId]: { ...byId, [messageId]: updated } },
       };
     });
+  }
+
+  // -- extensions ------------------------------------------------------------
+
+  /**
+   * Apply an `extension.updated` broadcast (or reconcile a REST action's
+   * projected state) onto a message's resolved `extensions[]` companion. Locates
+   * the message by `messageId` within `channelId`, then the `extensions[]` entry
+   * by `instanceId`: replaces its `data` and bumps `version` (creating the entry
+   * if absent, so a stateful extension whose first state lands via the broadcast
+   * still shows). No-op if the message is unknown (history not yet loaded).
+   *
+   * Idempotent and structurally-shared — mirrors {@link applyReactionAdded}: the
+   * same payload applied twice converges to the same state, and unchanged parts
+   * keep their identity. `data` here is the AGGREGATE state the server computed,
+   * NOT a per-viewer projection.
+   */
+  applyExtensionUpdated(patch: {
+    channelId: ChannelId;
+    messageId: MessageId;
+    instanceId: string;
+    version: number;
+    data: Record<string, unknown>;
+    /** The extension slug, used only when CREATING a missing entry. */
+    type?: string;
+    /** Plaintext fallback, used only when CREATING a missing entry. */
+    fallbackText?: string | null;
+  }): void {
+    this.signal.update((s) => {
+      const byId = s.messages[patch.channelId];
+      const existing = byId?.[patch.messageId];
+      if (!existing) {
+        return s;
+      }
+
+      const current = existing.extensions ?? [];
+      const index = current.findIndex(
+        (entry) => entry.instanceId === patch.instanceId,
+      );
+
+      let nextExtensions: MessageExtension[];
+      if (index === -1) {
+        // Unknown instance → append a fresh entry (first state via broadcast).
+        const created: MessageExtension = {
+          type: patch.type ?? "",
+          version: patch.version,
+          instanceId: patch.instanceId,
+          fallbackText: patch.fallbackText ?? null,
+          data: patch.data,
+        };
+        nextExtensions = [...current, created];
+      } else {
+        const prev = current[index] as MessageExtension;
+        const updated: MessageExtension = {
+          ...prev,
+          version: patch.version,
+          data: patch.data,
+        };
+        nextExtensions = [...current];
+        nextExtensions[index] = updated;
+      }
+
+      const updatedMessage: StoredMessage = {
+        ...existing,
+        extensions: nextExtensions,
+      };
+      return {
+        ...s,
+        messages: {
+          ...s.messages,
+          [patch.channelId]: { ...byId, [patch.messageId]: updatedMessage },
+        },
+      };
+    });
+  }
+
+  /**
+   * Record an extension action's `idempotencyKey` as locally-initiated, so the
+   * realtime bridge can skip the actor's OWN actor-tagged `extension.updated`
+   * echo. Bounded — the oldest keys are evicted past a cap so the set never grows
+   * without limit on a long-lived session.
+   */
+  markOwnExtensionAction(idempotencyKey: string): void {
+    if (this.ownActionEchoes.has(idempotencyKey)) {
+      return;
+    }
+    this.ownActionEchoes.add(idempotencyKey);
+    this.ownActionEchoOrder.push(idempotencyKey);
+    if (this.ownActionEchoOrder.length > OWN_ECHO_CAP) {
+      const evicted = this.ownActionEchoOrder.shift();
+      if (evicted !== undefined) {
+        this.ownActionEchoes.delete(evicted);
+      }
+    }
+  }
+
+  /**
+   * True when `idempotencyKey` is the echo of an action THIS client initiated —
+   * the realtime bridge uses it to skip the actor's own `extension.updated`
+   * broadcast (its state already reflects the action via the REST reconcile).
+   */
+  isOwnExtensionAction(idempotencyKey: string): boolean {
+    return this.ownActionEchoes.has(idempotencyKey);
   }
 
   // -- members ---------------------------------------------------------------

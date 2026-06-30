@@ -122,6 +122,29 @@ describe("MessageAttachments", () => {
     });
     expect(wrapper.find(".chatom-attachments").exists()).toBe(false);
   });
+
+  it("renders INERT (no anchor/img) for an UNSAFE attachment url", () => {
+    const message = serverMessage({
+      id: "m1",
+      attachments: [
+        // A hostile javascript: url and a data: image — both must be guarded.
+        { type: "document", url: "javascript:alert(1)", size_bytes: 10, name: "evil", meta: null },
+        { type: "image", url: "data:text/html,<script>x</script>", size_bytes: 10, name: "x", meta: null },
+      ],
+    });
+    let wrapper!: ReturnType<typeof mount>;
+    expect(() => {
+      wrapper = mount(MessageAttachments, { props: { message } });
+    }).not.toThrow();
+
+    // No live anchor, no img — the unsafe urls are never bound.
+    expect(wrapper.find("a").exists()).toBe(false);
+    expect(wrapper.find("img").exists()).toBe(false);
+    // But the chips are not blank — the filenames still show (inert).
+    expect(wrapper.findAll(".chatom-attachment--unsafe")).toHaveLength(2);
+    expect(wrapper.text()).toContain("evil");
+    expect(wrapper.text()).toContain("x");
+  });
 });
 
 // ---------------------------------------------------------------------------

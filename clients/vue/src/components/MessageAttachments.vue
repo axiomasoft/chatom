@@ -8,6 +8,12 @@
  *
  * Renders nothing when the message has no attachments. Override the whole block
  * via the `MessageAttachments` registry key.
+ *
+ * The attachment `url` is GUARDED with the same `SAFE_PROTOCOL` allowlist as
+ * `LinkNode.vue` / `ImageRenderer.vue` (http/https — `data:`/`javascript:` are
+ * never bound to a live `href`/`src`): an unsafe url degrades to an INERT chip
+ * (no anchor, no img load), so a hostile attachment url can't yield a live
+ * `javascript:`/`data:` href. Never `v-html`.
  */
 import { computed } from "vue";
 import type { Attachment, StoredMessage } from "@chatom/client";
@@ -18,6 +24,18 @@ const props = defineProps<{
 }>();
 
 const attachments = computed<Attachment[]>(() => props.message.attachments ?? []);
+
+/**
+ * Allowlisted protocols for an attachment url. Attachments are downloadable/viewable
+ * binaries, so http/https only (no `mailto:`, never `data:`/`javascript:`).
+ */
+const SAFE_PROTOCOL = /^https?:/i;
+
+/** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
+function safeUrl(value: unknown): string | null {
+  const raw = typeof value === "string" ? value.trim() : "";
+  return SAFE_PROTOCOL.test(raw) ? raw : null;
+}
 
 /** A type → emoji icon for the non-image file chip. */
 function icon(type: Attachment["type"]): string {
@@ -54,24 +72,26 @@ function label(attachment: Attachment): string {
 <template>
   <div v-if="attachments.length > 0" class="chatom-attachments">
     <template v-for="(attachment, i) in attachments" :key="i">
+      <!-- image with a SAFE url → a lazy thumbnail linking to the full url. -->
       <a
-        v-if="attachment.type === 'image'"
+        v-if="attachment.type === 'image' && safeUrl(attachment.url)"
         class="chatom-attachment chatom-attachment--image"
-        :href="attachment.url"
+        :href="safeUrl(attachment.url)!"
         target="_blank"
         rel="noopener noreferrer"
       >
         <img
           class="chatom-attachment__thumb"
-          :src="attachment.url"
+          :src="safeUrl(attachment.url)!"
           :alt="label(attachment)"
           loading="lazy"
         />
       </a>
+      <!-- non-image with a SAFE url → a file chip linking to the url. -->
       <a
-        v-else
+        v-else-if="safeUrl(attachment.url)"
         class="chatom-attachment chatom-attachment--file"
-        :href="attachment.url"
+        :href="safeUrl(attachment.url)!"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -83,6 +103,24 @@ function label(attachment: Attachment): string {
           <span class="chatom-attachment__size">{{ size(attachment.size_bytes) }}</span>
         </span>
       </a>
+      <!-- unsafe/absent url → an INERT chip (no anchor, no img load). -->
+      <span
+        v-else
+        class="chatom-attachment chatom-attachment--unsafe"
+        :class="
+          attachment.type === 'image'
+            ? 'chatom-attachment--image'
+            : 'chatom-attachment--file'
+        "
+      >
+        <span class="chatom-attachment__icon" aria-hidden="true">
+          {{ icon(attachment.type) }}
+        </span>
+        <span class="chatom-attachment__meta">
+          <span class="chatom-attachment__name">{{ label(attachment) }}</span>
+          <span class="chatom-attachment__size">{{ size(attachment.size_bytes) }}</span>
+        </span>
+      </span>
     </template>
   </div>
 </template>

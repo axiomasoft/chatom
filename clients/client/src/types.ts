@@ -405,6 +405,33 @@ export interface MarkReadInput {
   up_to?: string | null;
 }
 
+/**
+ * Body of `POST messages/{message}/extensions/{instance}/actions` (Slice 6a) —
+ * a user-initiated interactive action on a stateful extension instance, routed
+ * server-side by the kind's stable `slug`+`actionId` (never positional). The
+ * `idempotencyKey` collapses a retried/duplicated attempt to one transition and
+ * lets the optimistic actor skip its OWN actor-tagged `extension.updated` echo.
+ */
+export interface ExtensionActionInput {
+  /** The action the kind's handler routes on (e.g. `vote`, `increment`). */
+  actionId: string;
+  /** The action's value (kind-specific: an option id, a delta, a flag, …). */
+  value?: unknown;
+  /** Stable per-attempt id; the core dedups on it and echoes it back. */
+  idempotencyKey: string;
+}
+
+/**
+ * Response of the extension-action endpoint: `{ data }` carrying the ACTOR's own
+ * projected instance state — the source of truth the optimistic flow reconciles
+ * against. (The realtime `extension.updated` broadcast carries the AGGREGATE
+ * state for everyone else.)
+ */
+export interface ExtensionActionResult {
+  /** The actor's projected instance state after the action. */
+  data: Record<string, unknown>;
+}
+
 // ---------------------------------------------------------------------------
 // Cursor pagination
 // ---------------------------------------------------------------------------

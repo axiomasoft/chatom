@@ -1,0 +1,273 @@
+/**
+ * Slice 6b (client) tests — extension interactivity round-trip:
+ *   - `applyExtensionUpdated` updates `extensions[]` by instanceId, creates a
+ *     missing entry, and is idempotent;
+ *   - `extensions.action` POSTs the snake_case body to the action endpoint and
+ *     returns the `{ data }` projected state;
+ *   - `dispatchExtensionAction` applies optimistically then reconciles from the
+ *     REST projected state;
+ *   - the actor's OWN actor-tagged `extension.updated` echo (same
+ *     idempotency_key) is NOT double-applied, while ANOTHER actor's update IS;
+ *   - a failed action REVERTS the optimistic state.
+ */
+import { describe, expect, it } from "vitest";
+
+import { ChatomClient } from "../client.js";
+import { ChatomStore } from "../store.js";
+import { dispatchExtensionAction } from "../extensionActions.js";
+import { applyEvent } from "../realtime.js";
+import { makeFetch } from "./helpers.js";
+import type { Message, MessageExtension } from "../types.js";
+
+const BASE = "https://app.test/api/v1/chatom";
+
+function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
+  return {
+    channel_id: "c",
+    sender_id: "42",
+    type: "regular",
+    status: "sent",
+    body: "hi",
+    silent: false,
+    reply_to_id: null,
+    parent_id: null,
+    reply_count: 0,
+    reaction_summary: null,
+    client_message_id: null,
+    extra_data: null,
+    edited_at: null,
+    created_at: "2026-06-30T10:00:00.000Z",
+    updated_at: null,
+    extra: null,
+    ...over,
+  };
+}
+
+function counterExtension(votes: number): MessageExtension {
+  return {
+    type: "test.counter",
+    version: 1,
+    instanceId: "ext-1",
+    fallbackText: "🔢 counter",
+    data: { count: votes },
+  };
+}
+
+/** Seed a store with a single message carrying one extension instance. */
+function seed(extensions: MessageExtension[] = [counterExtension(0)]): ChatomStore {
+  const store = new ChatomStore();
+  store.upsertMessage(serverMessage({ id: "m-1", extensions }));
+  return store;
+}
+
+function extOf(store: ChatomStore, instanceId: string): MessageExtension | undefined {
+  return store
+    .messages("c")
+    .find((m) => m.id === "m-1")
+    ?.extensions?.find((e) => e.instanceId === instanceId);
+}
+
+describe("ChatomStore.applyExtensionUpdated", () => {
+  it("replaces data and bumps version on the matching instanceId", () => {
+    const store = seed();
+    store.applyExtensionUpdated({
+      channelId: "c",
+      messageId: "m-1",
+      instanceId: "ext-1",
+      version: 2,
+      data: { count: 5 },
+    });
+    const e = extOf(store, "ext-1");
+    expect(e?.version).toBe(2);
+    expect(e?.data).toEqual({ count: 5 });
+    // The slug/fallback of the existing entry are preserved on update.
+    expect(e?.type).toBe("test.counter");
+    expect(e?.fallbackText).toBe("🔢 counter");
+  });
+
+  it("creates the entry when the instanceId is absent (first state via broadcast)", () => {
+    const store = seed([]);
+    store.applyExtensionUpdated({
+      channelId: "c",
+      messageId: "m-1",
+      instanceId: "ext-new",
+      version: 1,
+      data: { count: 1 },
+      type: "test.counter",
+      fallbackText: "🔢",
+    });
+    const e = extOf(store, "ext-new");
+    expect(e).toBeDefined();
+    expect(e?.data).toEqual({ count: 1 });
+    expect(e?.type).toBe("test.counter");
+  });
+
+  it("is idempotent — the same patch applied twice converges", () => {
+    const store = seed();
+    const patch = {
+      channelId: "c",
+      messageId: "m-1",
+      instanceId: "ext-1",
+      version: 3,
+      data: { count: 9 },
+    } as const;
+    store.applyExtensionUpdated(patch);
+    const first = store.snapshot();
+    store.applyExtensionUpdated(patch);
+    const second = store.snapshot();
+    // Same resolved data, and only one entry (no duplicate append).
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
+    expect(
+      store.messages("c").find((m) => m.id === "m-1")?.extensions,
+    ).toHaveLength(1);
+    // Structural share: data is equal both times.
+    expect(first.messages.c?.["m-1"]?.extensions).toEqual(
+      second.messages.c?.["m-1"]?.extensions,
+    );
+  });
+
+  it("is a no-op when the message is unknown", () => {
+    const store = seed();
+    const before = store.snapshot();
+    store.applyExtensionUpdated({
+      channelId: "c",
+      messageId: "missing",
+      instanceId: "ext-1",
+      version: 2,
+      data: { count: 5 },
+    });
+    expect(store.snapshot()).toBe(before);
+  });
+});
+
+describe("client.extensions.action", () => {
+  it("POSTs the snake_case body to the action endpoint and returns { data }", async () => {
+    const fake = makeFetch([{ status: 200, json: { data: { count: 7 } } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+
+    const res = await client.extensions.action("m-1", "ext-1", {
+      actionId: "increment",
+      value: 1,
+      idempotencyKey: "idmp-x",
+    });
+
+    expect(res).toEqual({ data: { count: 7 } });
+    const call = fake.last();
+    expect(call.method).toBe("POST");
+    expect(call.url).toContain("/messages/m-1/extensions/ext-1/actions");
+    expect(call.body).toEqual({
+      action_id: "increment",
+      value: 1,
+      idempotency_key: "idmp-x",
+    });
+  });
+});
+
+describe("dispatchExtensionAction — optimistic + reconcile", () => {
+  it("applies optimistically, then reconciles from the projected state", async () => {
+    const fake = makeFetch([{ status: 200, json: { data: { count: 10 } } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed([counterExtension(3)]);
+
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
+      actionId: "increment",
+      value: 1,
+      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+      idempotencyKey: "idmp-1",
+      generateId: () => "idmp-1",
+    });
+
+    // Optimistic value is visible immediately (3 → 4).
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
+
+    const data = await dispatch.result;
+    // Reconciled from the server's projected state (10).
+    expect(data).toEqual({ count: 10 });
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 10 });
+  });
+
+  it("does NOT double-apply the actor's OWN echo (same idempotency_key)", async () => {
+    const fake = makeFetch([{ status: 200, json: { data: { count: 4 } } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed([counterExtension(3)]);
+
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
+      actionId: "increment",
+      value: 1,
+      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+      idempotencyKey: "idmp-1",
+      generateId: () => "idmp-1",
+    });
+    await dispatch.result;
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
+
+    // The actor's OWN actor-tagged echo arrives. It must be SKIPPED (the local
+    // state already reflects the REST projected state), not re-applied — even
+    // though its aggregate `data` (count 4) would otherwise overwrite cleanly.
+    applyEvent(store, "c", "extension.updated", {
+      message_id: "m-1",
+      channel_id: "c",
+      instance_id: "ext-1",
+      type: "test.counter",
+      version: 9,
+      data: { count: 999 }, // a value the own-echo must NOT apply
+      actor_id: "42",
+      idempotency_key: "idmp-1",
+    });
+    // Still the reconciled value — the own echo was deduped.
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
+  });
+
+  it("DOES apply another actor's update (different idempotency_key)", async () => {
+    const fake = makeFetch([{ status: 200, json: { data: { count: 4 } } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed([counterExtension(3)]);
+
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
+      actionId: "increment",
+      value: 1,
+      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+      idempotencyKey: "idmp-mine",
+      generateId: () => "idmp-mine",
+    });
+    await dispatch.result;
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
+
+    // ANOTHER actor's update — different key → applied, aggregate moves to 5.
+    applyEvent(store, "c", "extension.updated", {
+      message_id: "m-1",
+      channel_id: "c",
+      instance_id: "ext-1",
+      type: "test.counter",
+      version: 10,
+      data: { count: 5 },
+      actor_id: "u-anna",
+      idempotency_key: "idmp-anna",
+    });
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
+  });
+
+  it("REVERTS the optimistic state on a failed action", async () => {
+    const fake = makeFetch([
+      { status: 403, json: { error: "action_not_allowed", message: "nope" } },
+    ]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed([counterExtension(3)]);
+
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
+      actionId: "increment",
+      value: 1,
+      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+      idempotencyKey: "idmp-bad",
+      generateId: () => "idmp-bad",
+    });
+    // Optimistic bump shown.
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
+
+    await expect(dispatch.result).rejects.toThrow();
+    // Reverted to the pre-action data + version.
+    const e = extOf(store, "ext-1");
+    expect(e?.data).toEqual({ count: 3 });
+    expect(e?.version).toBe(1);
+  });
+});

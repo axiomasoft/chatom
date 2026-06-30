@@ -29,6 +29,7 @@ import {
 } from "@chatom/vue";
 import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
+import CounterDemo from "./CounterDemo.vue";
 
 type Layout = "embedded" | "widget" | "drawer";
 const layout = ref<Layout>("embedded");
@@ -163,14 +164,16 @@ onMounted(() => {
         <div v-if="layout === 'embedded'" class="chatom-app pg-app" data-testid="pg-embedded">
           <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
 
-          <ChannelView
-            v-if="activeChannelId"
-            :key="activeChannelId"
-            :channel-id="activeChannelId"
-            :name-for="nameFor"
-            :avatar-for="avatarFor"
-            :resolve-mention="MENTIONS"
-          />
+          <div v-if="activeChannelId" :key="activeChannelId" class="pg-main">
+            <ChannelView
+              :channel-id="activeChannelId"
+              :name-for="nameFor"
+              :avatar-for="avatarFor"
+              :resolve-mention="MENTIONS"
+            />
+            <!-- Slice 6b: the stateful counter extension demo (playground-only). -->
+            <CounterDemo :mock="mock" class="pg-counter-demo" />
+          </div>
 
           <div v-else class="pg-empty">Select a channel to start chatting.</div>
         </div>
@@ -297,6 +300,19 @@ body,
 .pg-app {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* The active channel + the Slice-6b counter demo, stacked in the main pane. */
+.pg-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.pg-counter-demo {
+  flex: 0 0 auto;
+  margin: var(--chatom-space-3);
 }
 
 /* The "host page" backdrop the widget floats over. */
