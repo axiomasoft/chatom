@@ -240,7 +240,10 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
         ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('reactor');
+        ->and($calls[0]['payload']['user_id'])->toBe('reactor')
+        // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
+        // mutation payload now, additive — user_id is kept for existing consumers.
+        ->and($calls[0]['payload']['actor_id'])->toBe('reactor');
 });
 
 // ===========================================================================
@@ -263,7 +266,9 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id',
         ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('reactor');
+        ->and($calls[0]['payload']['user_id'])->toBe('reactor')
+        // Retrofit (Slice 6a cross-cutting infra): actor-tag, additive — see above.
+        ->and($calls[0]['payload']['actor_id'])->toBe('reactor');
 });
 
 // ===========================================================================
@@ -433,7 +438,12 @@ it('emits exactly one message.created on send and the subscriber never doubles i
     expect($created)->toHaveCount(1)
         ->and($created[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($created[0]['payload']['body'])->toBe('hello world')
-        ->and($created[0]['payload']['client_message_id'])->toBe('optimistic-1');
+        ->and($created[0]['payload']['client_message_id'])->toBe('optimistic-1')
+        // Retrofit (Slice 6a cross-cutting infra): message.created carries the
+        // sender as the actor-tag alongside the existing client_message_id, so the
+        // optimistic reconcile keys on (actor_id, client_message_id) — one model
+        // across send/reaction/extension. Additive; client_message_id is kept above.
+        ->and($created[0]['payload']['actor_id'])->toBe((string) $sender->getChatomId());
 
     // No mutation events were triggered by a plain send.
     expect(bdeCallsFor($spy, 'message.updated'))->toBe([])

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ExtensionPayload;
 use Chatom\Data\Extensions\LinkCardData;
 use Chatom\Exceptions\Extensions\InvalidExtensionDefinitionException;
 use Chatom\Support\ExtensionTypeDefinition;
@@ -49,6 +50,15 @@ final class FakePollHandler implements ExtensionHandler
 final class FakePollExtension extends Model
 {
     protected $guarded = [];
+}
+
+/**
+ * A class that exists but implements NEITHER ExtensionPayload, ExtensionHandler nor
+ * Model — the wrong-contract case the #4 guard must reject (is_a fails).
+ */
+final class NotAnExtensionContract
+{
+    public string $marker = 'wrong-type';
 }
 
 it('applies the documented constructor defaults', function (): void {
@@ -313,3 +323,85 @@ it('does not mutate the source definition on with()', function (): void {
 it('re-guards on with() so an override into an illegal value still throws', function (): void {
     (new ExtensionTypeDefinition(slug: 'acme.widget'))->with(storage: 'database');
 })->throws(InvalidExtensionDefinitionException::class);
+
+// ===========================================================================
+// guard() — class-string CONTRACT check (review finding #4, Slice 6a): a declared
+// payload/handler/model must EXIST and is-a its contract, or the definition is a
+// boot-time misconfiguration (fail fast at construction, not deep in the path).
+// ===========================================================================
+
+it('rejects a payload class-string that does not exist', function (): void {
+    new ExtensionTypeDefinition(slug: 'acme.poll', payload: 'App\\Extensions\\GhostPayload');
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'The payload class [App\\Extensions\\GhostPayload] declared by extension [acme.poll] does not exist.',
+);
+
+it('rejects a handler class-string that does not exist', function (): void {
+    new ExtensionTypeDefinition(slug: 'acme.poll', interactive: true, handler: 'App\\Extensions\\GhostHandler');
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'The handler class [App\\Extensions\\GhostHandler] declared by extension [acme.poll] does not exist.',
+);
+
+it('rejects a model class-string that does not exist', function (): void {
+    new ExtensionTypeDefinition(
+        slug: 'acme.poll',
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+        model: 'App\\Extensions\\GhostExtension',
+    );
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'The model class [App\\Extensions\\GhostExtension] declared by extension [acme.poll] does not exist.',
+);
+
+it('rejects a payload class that exists but is not an ExtensionPayload', function (): void {
+    new ExtensionTypeDefinition(slug: 'acme.poll', payload: NotAnExtensionContract::class);
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'must implement '.ExtensionPayload::class,
+);
+
+it('rejects a handler class that exists but is not an ExtensionHandler', function (): void {
+    new ExtensionTypeDefinition(slug: 'acme.poll', interactive: true, handler: NotAnExtensionContract::class);
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'must implement '.ExtensionHandler::class,
+);
+
+it('rejects a model class that exists but is not an Eloquent Model', function (): void {
+    new ExtensionTypeDefinition(
+        slug: 'acme.poll',
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+        model: NotAnExtensionContract::class,
+    );
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'must implement '.Model::class,
+);
+
+it('rejects a wrong-contract class hydrated through fromArray (the registration path)', function (): void {
+    ExtensionTypeDefinition::fromArray([
+        'slug' => 'acme.poll',
+        'interactive' => true,
+        'handler' => NotAnExtensionContract::class,
+    ]);
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'must implement '.ExtensionHandler::class,
+);
+
+it('accepts contract-satisfying class-strings for payload, handler and model', function (): void {
+    $definition = new ExtensionTypeDefinition(
+        slug: 'acme.poll',
+        payload: LinkCardData::class,
+        interactive: true,
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+        handler: FakePollHandler::class,
+        model: FakePollExtension::class,
+    );
+
+    expect($definition->payload)->toBe(LinkCardData::class)
+        ->and($definition->handler)->toBe(FakePollHandler::class)
+        ->and($definition->model)->toBe(FakePollExtension::class);
+});
