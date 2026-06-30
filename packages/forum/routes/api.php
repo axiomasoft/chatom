@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Forum\Http\Controllers\ForumTaxonomyController;
 use Chatom\Forum\Http\Controllers\ForumTopicController;
+use Chatom\Forum\Http\Controllers\ForumVoteController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 
@@ -40,4 +41,7 @@ Route::prefix(Config::routePrefix())
 
         Route::get('forum/topics/{slug}', [ForumTopicController::class, 'show'])
             ->name('topics.show');
+
+        Route::post('forum/messages/{id}/vote', [ForumVoteController::class, 'store'])
+            ->name('messages.vote');
     });

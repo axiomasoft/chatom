@@ -10,11 +10,15 @@ use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Forum\Actions\CreateTopicAction;
 use Chatom\Forum\Data\CreateTopicCommand;
 use Chatom\Forum\Http\Requests\CreateTopicRequest;
+use Chatom\Forum\Http\Resources\ForumPostVote;
 use Chatom\Forum\Http\Resources\ForumTopicResource;
+use Chatom\Forum\Models\ForumMessageVoteStat;
 use Chatom\Forum\Models\ForumTopic;
 use Chatom\Forum\Repositories\ForumCategoryReadRepository;
+use Chatom\Forum\Repositories\ForumPostReadRepository;
 use Chatom\Forum\Repositories\ForumTagReadRepository;
 use Chatom\Forum\Repositories\ForumTopicReadRepository;
+use Chatom\Forum\Repositories\ForumVoteReadRepository;
 use Chatom\Forum\Services\ForumTopicAuthorization;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\MessageResource;
@@ -55,6 +59,8 @@ final class ForumTopicController extends Controller
         private readonly PanelPolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
         private readonly ViewerProjection $viewerProjection,
+        private readonly ForumPostReadRepository $posts,
+        private readonly ForumVoteReadRepository $votes,
     ) {}
 
     /**
@@ -119,12 +125,7 @@ final class ForumTopicController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
 
-        /** @var CursorPaginator<int, Message> $posts */
-        $posts = $this->chatom->messages()->history(
-            channel: $channel,
-            cursor: $this->cursor($request),
-            limit: $this->paginationLimit($request),
-        );
+        $posts = $this->resolvePosts($request, $channel);
 
         $panel = $this->panel($request);
 
@@ -145,10 +146,36 @@ final class ForumTopicController extends Controller
             panel: $panel,
         );
 
+        // Forum votes are NOT a core extension, so they do NOT flow through
+        // ViewerProjection. Add the forum vote alongside it, BATCHED: one query for the
+        // viewer's own votes across the page and one for the shared aggregates (no
+        // N+1). The per-viewer myVote is merged under viewer_state.vote (correct per
+        // distinct viewer); the shared score/up/down rides on the post resource.
+        $messageIds = array_map(
+            static fn (Message $message): string => (string) $message->getKey(),
+            $posts->items(),
+        );
+
+        $ownVotes = $this->votes->ownVotesForViewer(
+            messageIds: $messageIds,
+            memberId: (string) $actor->getChatomId(),
+        );
+
+        $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);
+
         $posts->through(
             fn (Message $message): MessageResource => MessageResource::make($message)
                 ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
-                ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
+                ->withViewerState($this->mergeVoteState(
+                    state: $viewerState[(string) $message->getKey()] ?? [],
+                    messageId: (string) $message->getKey(),
+                    ownVotes: $ownVotes,
+                    voteStats: $voteStats,
+                ))
+                ->withPanelExtras(ForumPostVote::extra(
+                    messageId: (string) $message->getKey(),
+                    voteStats: $voteStats,
+                )),
         );
 
         // Nest the FULL paginated posts envelope (data + cursor meta/links) under
@@ -178,6 +205,58 @@ final class ForumTopicController extends Controller
         }
 
         return $topic;
+    }
+
+    /**
+     * Resolve the topic's post page (read). The DEFAULT is flat sequence order via
+     * core's cursor-paginated channel history; ?sort=best switches to the forum vote
+     * ranking (forum_message_vote_stats.wilson DESC) via the forum post repository.
+     * Only `best` overrides the default — any other value keeps the flat order intact.
+     *
+     * @return CursorPaginator<int, Message>
+     */
+    private function resolvePosts(Request $request, Channel $channel): CursorPaginator
+    {
+        if ($request->query('sort') === 'best') {
+            return $this->posts->best(
+                channelId: (string) $channel->getKey(),
+                cursor: $this->cursor($request),
+                limit: $this->paginationLimit($request),
+                panel: $channel->getAttribute('panel'),
+            );
+        }
+
+        return $this->chatom->messages()->history(
+            channel: $channel,
+            cursor: $this->cursor($request),
+            limit: $this->paginationLimit($request),
+        );
+    }
+
+    /**
+     * Merge the forum vote into the message's viewer_state alongside the core
+     * own_reactions + extension state: viewer_state.vote = { myVote, score, up_count,
+     * down_count }, the per-viewer optimistic-UI truth (myVote is viewer-scoped, the
+     * aggregate is shared). A post the viewer never voted on still gets the block (with
+     * myVote=0) when it carries any votes, so the client always has the shared score.
+     *
+     * @param  array<string, mixed>  $state
+     * @param  array<string, int>  $ownVotes
+     * @param  array<string, ForumMessageVoteStat>  $voteStats
+     * @return array<string, mixed>
+     */
+    private function mergeVoteState(array $state, string $messageId, array $ownVotes, array $voteStats): array
+    {
+        $stat = $voteStats[$messageId] ?? null;
+
+        $state['vote'] = [
+            'myVote' => $ownVotes[$messageId] ?? 0,
+            'score' => $stat !== null ? (int) $stat->score : 0,
+            'up_count' => $stat !== null ? (int) $stat->up_count : 0,
+            'down_count' => $stat !== null ? (int) $stat->down_count : 0,
+        ];
+
+        return $state;
     }
 
     /**
