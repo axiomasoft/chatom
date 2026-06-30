@@ -12,7 +12,6 @@ use Chatom\Forum\Data\CreateTopicCommand;
 use Chatom\Forum\Http\Requests\CreateTopicRequest;
 use Chatom\Forum\Http\Resources\ForumPostVote;
 use Chatom\Forum\Http\Resources\ForumTopicResource;
-use Chatom\Forum\Models\ForumMessageVoteStat;
 use Chatom\Forum\Models\ForumTopic;
 use Chatom\Forum\Repositories\ForumCategoryReadRepository;
 use Chatom\Forum\Repositories\ForumPostReadRepository;
@@ -170,7 +169,6 @@ final class ForumTopicController extends Controller
                     state: $viewerState[(string) $message->getKey()] ?? [],
                     messageId: (string) $message->getKey(),
                     ownVotes: $ownVotes,
-                    voteStats: $voteStats,
                 ))
                 ->withPanelExtras(ForumPostVote::extra(
                     messageId: (string) $message->getKey(),
@@ -234,27 +232,25 @@ final class ForumTopicController extends Controller
     }
 
     /**
-     * Merge the forum vote into the message's viewer_state alongside the core
-     * own_reactions + extension state: viewer_state.vote = { myVote, score, up_count,
-     * down_count }, the per-viewer optimistic-UI truth (myVote is viewer-scoped, the
-     * aggregate is shared). A post the viewer never voted on still gets the block (with
-     * myVote=0) when it carries any votes, so the client always has the shared score.
+     * Merge the VIEWER-SPECIFIC forum vote into the message's viewer_state alongside
+     * the core own_reactions + extension state: viewer_state.vote = { myVote } — the
+     * per-viewer optimistic-UI truth. Attached ONLY when the viewer has actually voted,
+     * so a non-voter contributes no vote state and viewer_state stays sparse/null (the
+     * projection contract — a viewer with no state gets a null viewer_state). The
+     * SHARED score/up/down rides on the post resource (ForumPostVote::extra), NEVER
+     * here, so a cached shared resource never carries one viewer's ballot.
      *
      * @param  array<string, mixed>  $state
      * @param  array<string, int>  $ownVotes
-     * @param  array<string, ForumMessageVoteStat>  $voteStats
      * @return array<string, mixed>
      */
-    private function mergeVoteState(array $state, string $messageId, array $ownVotes, array $voteStats): array
+    private function mergeVoteState(array $state, string $messageId, array $ownVotes): array
     {
-        $stat = $voteStats[$messageId] ?? null;
+        $myVote = $ownVotes[$messageId] ?? 0;
 
-        $state['vote'] = [
-            'myVote' => $ownVotes[$messageId] ?? 0,
-            'score' => $stat !== null ? (int) $stat->score : 0,
-            'up_count' => $stat !== null ? (int) $stat->up_count : 0,
-            'down_count' => $stat !== null ? (int) $stat->down_count : 0,
-        ];
+        if ($myVote !== 0) {
+            $state['vote'] = ['myVote' => $myVote];
+        }
 
         return $state;
     }

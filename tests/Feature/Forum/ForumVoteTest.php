@@ -339,16 +339,19 @@ it('projects each viewers own vote on the read path, correct per distinct viewer
     $b = $pageFor('viewer-b');
     $c = $pageFor('viewer-c');
 
-    // Viewer A sees A's own up-vote; B sees B's down-vote; the non-voter sees 0.
+    // Viewer A sees A's own up-vote; B sees B's down-vote; the non-voter has NO vote
+    // state — viewer_state stays sparse/null (the projection contract: only the
+    // viewer-specific myVote lives in viewer_state, and only when the viewer voted).
     expect($a->json('posts.data.0.viewer_state.vote.myVote'))->toBe(1)
         ->and($b->json('posts.data.0.viewer_state.vote.myVote'))->toBe(-1)
-        ->and($c->json('posts.data.0.viewer_state.vote.myVote'))->toBe(0);
+        ->and($c->json('posts.data.0.viewer_state'))->toBeNull();
 
-    // ...while the SHARED aggregate is identical for every viewer.
+    // ...while the SHARED aggregate rides on the post resource (extra.vote, NOT
+    // viewer_state) and is identical for every viewer.
     foreach ([$a, $b, $c] as $page) {
-        expect($page->json('posts.data.0.viewer_state.vote.up_count'))->toBe(1)
-            ->and($page->json('posts.data.0.viewer_state.vote.down_count'))->toBe(1)
-            ->and($page->json('posts.data.0.viewer_state.vote.score'))->toBe(0);
+        expect($page->json('posts.data.0.extra.vote.up_count'))->toBe(1)
+            ->and($page->json('posts.data.0.extra.vote.down_count'))->toBe(1)
+            ->and($page->json('posts.data.0.extra.vote.score'))->toBe(0);
     }
 
     // Two different actors get DIFFERENT viewer_state.vote on the same page.
