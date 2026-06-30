@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Services\Votes;
+
+use Chatom\Contracts\Chatable;
+use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Models\Channels\Channel;
+use Chatom\Services\ChannelTypes\SenderAuthorization;
+
+/**
+ * Read-only evaluator for the forum vote gate. Voting on a post requires channel
+ * MEMBERSHIP plus the appropriate grant on the topic's channel type — reusing core's
+ * SenderAuthorization so the membership + grant + mute rules are not duplicated. A
+ * non-member has no ChannelMember and is therefore denied (the controller turns that
+ * into a 403 ActionNotAllowedException).
+ *
+ * The grant axis reused is ChannelAction::InteractWithExtension: a vote is an
+ * interaction on a post, the same capability a poll vote / button press needs, so a
+ * deployment that disables interaction for a role disables voting too — no new
+ * vote-specific grant to keep in sync.
+ *
+ * Self-vote is ALLOWED by default: the OP may up- or down-vote their own post. This
+ * is a deliberate v1 choice (Reddit/Discourse self-vote semantics differ; the lean
+ * v1 keeps the rule simple — one gate, no author special-case). A later slice may add
+ * a config toggle. No persistence, no Request — a pure evaluator (canon: *Service
+ * read-only).
+ */
+final readonly class ForumVoteAuthorization
+{
+    public function __construct(
+        private SenderAuthorization $sender,
+    ) {}
+
+    /**
+     * Whether $actor may vote on a post in $channel: they must be an active member
+     * and their seat role must be granted InteractWithExtension (and not be muted).
+     * Self-vote is permitted — the author is not special-cased.
+     */
+    public function canVote(Channel $channel, Chatable $actor): bool
+    {
+        $member = $this->sender->memberOf(
+            channelId: (string) $channel->getKey(),
+            userId: $actor->getChatomId(),
+        );
+
+        if ($member === null) {
+            return false;
+        }
+
+        return $this->sender->canInteract(
+            member: $member,
+            channelType: (string) $channel->getAttribute('type'),
+        );
+    }
+}

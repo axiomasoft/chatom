@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Forum\Schema;
 
 use Chatom\Contracts\IdStrategy;
-use Chatom\Forum\Models\ForumMessageVote;
-use Chatom\Forum\Models\ForumMessageVoteStat;
+use Chatom\Forum\Models\Votes\ForumMessageVote;
+use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Support\Config;

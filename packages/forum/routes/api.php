@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Http\Controllers\ForumTaxonomyController;
-use Chatom\Forum\Http\Controllers\ForumTopicController;
-use Chatom\Forum\Http\Controllers\ForumVoteController;
+use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
+use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
+use Chatom\Forum\Http\Controllers\Votes\ForumVoteController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 

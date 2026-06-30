@@ -12,7 +12,7 @@ use Chatom\Enums\Messages\MessageType;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Channels\ChannelUpdated;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Forum\Models\ForumTopic;
+use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;

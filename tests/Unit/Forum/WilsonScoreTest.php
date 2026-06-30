@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Services\WilsonScore;
+use Chatom\Forum\Services\Votes\WilsonScore;
 
 /**
  * Slice forum-3 (votes) — pins the Wilson 80% lower-bound evaluator (the comment-best
