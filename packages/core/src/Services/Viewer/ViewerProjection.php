@@ -1,0 +1,270 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Services\Viewer;
+
+use Chatom\Content\ChatomDocument;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Extensions\ProvidesViewerProjection;
+use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Models\Messages\Message;
+use Chatom\Support\ExtensionRegistry;
+use Illuminate\Contracts\Container\Container;
+
+/**
+ * The per-viewer projection READ-path hook (Part A, plan OQ#4). Given a page of
+ * messages and the acting viewer, it builds the viewer-scoped `viewer_state` block
+ * the MessageResource nests — the bits a SHARED aggregate cannot carry: the
+ * viewer's own reactions and, per stateful extension kind, the viewer's own
+ * interaction state (a poll's `voted`/`option_ids`).
+ *
+ * It is a read-only Service-layer evaluator: it persists NOTHING and accepts no
+ * Request — the two-layer model from the projection dossier (shared canonical
+ * record + thin per-viewer overlay computed at READ time, never fanned out to a
+ * per-recipient row). The merged page is NEVER cached globally, so one viewer's
+ * state never leaks into another's response.
+ *
+ * The one rule that keeps the read path O(k) instead of O(n·k): every concern is a
+ * SINGLE batched query over the WHOLE page's id set, not a per-item lazy load. The
+ * own_reactions overlay is one query (whereIn message_id, user_id), and each
+ * present extension handler's projectForViewer() is called ONCE with all the page's
+ * instance ids of its kind. A 50-message page costs one reaction query plus one
+ * query per distinct stateful kind on the page — never one per message or per node.
+ */
+final readonly class ViewerProjection
+{
+    public function __construct(
+        private ReactionRepository $reactions,
+        private ExtensionRegistry $extensions,
+        private Container $container,
+    ) {}
+
+    /**
+     * Build the per-message `viewer_state` overlay for the whole page, keyed by
+     * message id. A message with no viewer state is omitted (the map stays sparse);
+     * the controller stashes `$map[$messageId] ?? []` onto each resource.
+     *
+     * @param  iterable<int, Message>  $messages
+     * @return array<string, array<string, mixed>> message id => viewer_state
+     */
+    public function forPage(iterable $messages, Chatable $viewer, ?string $panel = null): array
+    {
+        $messages = $this->index(messages: $messages);
+
+        if ($messages === []) {
+            return [];
+        }
+
+        $viewerId = (string) $viewer->getChatomId();
+        $messageIds = array_keys($messages);
+
+        $ownReactions = $this->reactions->ownReactionsForViewer(
+            messageIds: $messageIds,
+            userId: $viewerId,
+            panel: $panel,
+        );
+
+        $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId);
+
+        return $this->merge(messages: $messages, ownReactions: $ownReactions, extensionState: $extensionState);
+    }
+
+    /**
+     * Group the page's extension nodes by kind, then call each present handler's
+     * projectForViewer() ONCE with all the page's instance ids of that kind. The
+     * returned map is instanceId => projection per kind slug, plus the node->message
+     * map so the merge can attach a poll projection under its message's viewer_state.
+     *
+     * @param  array<string, Message>  $messages
+     * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}
+     */
+    private function projectExtensions(array $messages, string $viewerId): array
+    {
+        [$nodesByMessage, $instanceIdsByKind] = $this->collectExtensionNodes(messages: $messages);
+
+        $projections = [];
+
+        foreach ($instanceIdsByKind as $slug => $instanceIds) {
+            $handler = $this->viewerHandler(slug: $slug);
+
+            if ($handler === null) {
+                continue;
+            }
+
+            $projections[$slug] = $handler->projectForViewer(
+                viewerId: $viewerId,
+                instanceIds: array_values(array_unique($instanceIds)),
+            );
+        }
+
+        return ['nodes' => $nodesByMessage, 'projections' => $projections];
+    }
+
+    /**
+     * Walk every message document once, collecting its extension nodes (slug +
+     * instanceId) grouped by message AND the instance ids grouped by kind slug (the
+     * batch input for each handler). One pass, no per-node query.
+     *
+     * @param  array<string, Message>  $messages
+     * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, string>>}
+     */
+    private function collectExtensionNodes(array $messages): array
+    {
+        $nodesByMessage = [];
+        $instanceIdsByKind = [];
+
+        foreach ($messages as $messageId => $message) {
+            $document = $this->document(message: $message);
+
+            if ($document === null) {
+                continue;
+            }
+
+            foreach ($document->extensionNodes() as $attrs) {
+                $slug = $attrs['ext'] ?? null;
+                $instanceId = $attrs['instanceId'] ?? null;
+
+                if (! is_string($slug) || $slug === '' || ! is_string($instanceId) || $instanceId === '') {
+                    continue;
+                }
+
+                $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
+                $instanceIdsByKind[$slug][] = $instanceId;
+            }
+        }
+
+        return [$nodesByMessage, $instanceIdsByKind];
+    }
+
+    /**
+     * Merge the own_reactions overlay and the per-extension projections into one
+     * `viewer_state` block per message, dropping messages with no viewer state.
+     *
+     * @param  array<string, Message>  $messages
+     * @param  array<string, array<int, string>>  $ownReactions
+     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}  $extensionState
+     * @return array<string, array<string, mixed>>
+     */
+    private function merge(array $messages, array $ownReactions, array $extensionState): array
+    {
+        $viewerState = [];
+
+        foreach (array_keys($messages) as $messageId) {
+            $state = [];
+
+            $reactions = $ownReactions[$messageId] ?? [];
+
+            if ($reactions !== []) {
+                $state['own_reactions'] = array_values($reactions);
+            }
+
+            $extensions = $this->extensionStateFor(
+                messageId: $messageId,
+                extensionState: $extensionState,
+            );
+
+            foreach ($extensions as $group => $byInstance) {
+                $state[$group] = $byInstance;
+            }
+
+            if ($state !== []) {
+                $viewerState[$messageId] = $state;
+            }
+        }
+
+        return $viewerState;
+    }
+
+    /**
+     * The per-extension viewer state for one message, grouped by kind GROUP (the
+     * slug's local kind, e.g. `chatom.poll` => "poll") and keyed by instanceId — the
+     * `viewer_state.poll.<instanceId>` shape the frontend overlay matches by id.
+     *
+     * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, mixed>>>}  $extensionState
+     * @return array<string, array<string, array<string, mixed>>> group => instanceId => projection
+     */
+    private function extensionStateFor(string $messageId, array $extensionState): array
+    {
+        $grouped = [];
+
+        foreach ($extensionState['nodes'][$messageId] ?? [] as $node) {
+            $slug = $node['slug'];
+            $instanceId = $node['instanceId'];
+
+            $projection = $extensionState['projections'][$slug][$instanceId] ?? null;
+
+            if (! is_array($projection) || $projection === []) {
+                continue;
+            }
+
+            $grouped[$this->group(slug: $slug)][$instanceId] = $projection;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * Resolve a kind's handler from the container IFF it is a registered, interactive
+     * kind whose handler opts into the per-viewer projection contract; otherwise null
+     * (render-only or projection-less kinds contribute nothing). Interface
+     * segregation: the hook never forces projectForViewer() onto a handler.
+     */
+    private function viewerHandler(string $slug): ?ProvidesViewerProjection
+    {
+        if (! $this->extensions->has($slug)) {
+            return null;
+        }
+
+        $definition = $this->extensions->get($slug);
+
+        if ($definition->handler === null) {
+            return null;
+        }
+
+        if (! is_a($definition->handler, ProvidesViewerProjection::class, allow_string: true)) {
+            return null;
+        }
+
+        $handler = $this->container->make($definition->handler);
+
+        return $handler instanceof ProvidesViewerProjection ? $handler : null;
+    }
+
+    /**
+     * The local kind group of a `vendor.kind` slug — the `viewer_state` block name
+     * (chatom.poll => "poll").
+     */
+    private function group(string $slug): string
+    {
+        $position = strrpos($slug, '.');
+
+        return $position === false ? $slug : substr($slug, $position + 1);
+    }
+
+    /**
+     * @param  iterable<int, Message>  $messages
+     * @return array<string, Message>
+     */
+    private function index(iterable $messages): array
+    {
+        $indexed = [];
+
+        foreach ($messages as $message) {
+            $indexed[(string) $message->getKey()] = $message;
+        }
+
+        return $indexed;
+    }
+
+    private function document(Message $message): ?ChatomDocument
+    {
+        $content = $message->getAttribute('content');
+
+        if (! is_array($content)) {
+            return null;
+        }
+
+        return ChatomDocument::fromArray($content);
+    }
+}

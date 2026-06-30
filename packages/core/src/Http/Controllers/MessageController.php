@@ -20,6 +20,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\MessageExtensionResolver;
+use Chatom\Services\Viewer\ViewerProjection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -40,6 +41,7 @@ final class MessageController extends Controller
         private readonly MessageRepository $messages,
         private readonly PanelPolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
+        private readonly ViewerProjection $viewerProjection,
     ) {}
 
     /**
@@ -49,7 +51,9 @@ final class MessageController extends Controller
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         /** @var CursorPaginator<int, Message> $history */
         $history = $this->chatom->messages()->history(
@@ -58,17 +62,29 @@ final class MessageController extends Controller
             limit: $this->paginationLimit($request),
         );
 
+        $panel = $this->panel($request);
+
         // Batch-resolve the page's extensions[] once (one query per stateful kind,
         // no N+1) and stash each resolved set onto its message resource so the
         // collection never falls back to a per-message resolve.
         $resolved = $this->extensions->resolveMany(
             messages: $history->items(),
-            panel: $this->panel($request),
+            panel: $panel,
+        );
+
+        // Batch-compute the acting viewer's per-viewer projection (own_reactions +
+        // per-extension viewer state) for the whole page alongside the shared
+        // extensions — one query per concern, viewer-scoped, never stored (OQ#4).
+        $viewerState = $this->viewerProjection->forPage(
+            messages: $history->items(),
+            viewer: $actor,
+            panel: $panel,
         );
 
         $history->through(
             fn (Message $message): MessageResource => MessageResource::make($message)
-                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? []),
+                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
+                ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
         );
 
         return MessageResource::collection($history);

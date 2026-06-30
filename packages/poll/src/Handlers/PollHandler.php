@@ -7,7 +7,9 @@ namespace Chatom\Poll\Handlers;
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Poll\Data\PollData;
+use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
@@ -41,7 +43,7 @@ use Illuminate\Validation\ValidationException;
  * The return is the actor's PROJECTED state { tallies, totalVotes, voted } — the
  * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
  */
-final readonly class PollHandler implements ExtensionHandler
+final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProjection
 {
     public const ACTION_VOTE = 'vote';
 
@@ -55,6 +57,72 @@ final readonly class PollHandler implements ExtensionHandler
         }
 
         return $this->projection(instance: $instance, actor: $actor);
+    }
+
+    /**
+     * The READ-path generalization of the vote-response projection (plan OQ#4): the
+     * viewer's own ballots for EVERY poll instance on the page, in ONE batched query
+     * keyed by the document-node instance_id — no per-instance N+1.
+     *
+     * The ballots in chatom_poll_votes are keyed by the INSTANCE ROW pk
+     * (poll_instance_id -> chatom_poll_extensions.id), while the page hands us the
+     * document-node instance_id; a single join over chatom_poll_extensions maps the
+     * page's node ids to their rows and pulls every option_id the viewer cast across
+     * all of them at once (WHERE pe.instance_id = ANY(:ids) AND pv.user_id = :viewer).
+     *
+     * The result is the per-viewer overlay only — { voted, option_ids } — leaving the
+     * shared aggregate (tallies/totalVotes) to the resolved-extension data. An
+     * instance the viewer never voted on is omitted (absence = not voted), so the
+     * map stays sparse.
+     *
+     * @param  array<int, string>  $instanceIds
+     * @return array<string, array<string, mixed>>
+     */
+    public function projectForViewer(string $viewerId, array $instanceIds): array
+    {
+        $instanceIds = array_values(array_unique(array_filter(
+            $instanceIds,
+            static fn (string $id): bool => $id !== '',
+        )));
+
+        if ($instanceIds === [] || $viewerId === '') {
+            return [];
+        }
+
+        $votesTable = PollVote::TABLE;
+        $instancesTable = PollExtension::TABLE;
+
+        // The base query builder (not the model builder) carries no per-model column
+        // typing, so a joined SELECT over qualified columns stays type-clean while
+        // mapping the page's document-node instance_id to its ballot rows in ONE go.
+        $rows = PollVote::query()->getQuery()
+            ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
+            ->whereIn("{$instancesTable}.instance_id", $instanceIds)
+            ->where("{$votesTable}.user_id", $viewerId)
+            ->orderBy("{$votesTable}.created_at")
+            ->get([
+                "{$instancesTable}.instance_id as node_instance_id",
+                "{$votesTable}.option_id as option_id",
+            ]);
+
+        /** @var array<string, array<int, string>> $optionIds */
+        $optionIds = [];
+
+        foreach ($rows as $row) {
+            $instanceId = (string) $row->node_instance_id;
+            $optionIds[$instanceId][] = (string) $row->option_id;
+        }
+
+        $projection = [];
+
+        foreach ($optionIds as $instanceId => $chosen) {
+            $projection[$instanceId] = [
+                'voted' => true,
+                'option_ids' => array_values($chosen),
+            ];
+        }
+
+        return $projection;
     }
 
     /**

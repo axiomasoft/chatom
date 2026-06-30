@@ -63,6 +63,32 @@ final readonly class EloquentReactionRepository implements ReactionRepository
             ->all();
     }
 
+    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $panel = null): array
+    {
+        $messageIds = array_values(array_unique(array_filter(
+            array_map(static fn (string $id): string => $id, $messageIds),
+            static fn (string $id): bool => $id !== '',
+        )));
+
+        if ($messageIds === []) {
+            return [];
+        }
+
+        $own = [];
+
+        $rows = $this->query(panel: $panel)->newQuery()
+            ->whereIn('message_id', $messageIds)
+            ->where('user_id', $userId)
+            ->get(['message_id', 'emoji']);
+
+        foreach ($rows as $row) {
+            /** @var Reaction $row */
+            $own[(string) $row->getAttribute('message_id')][] = (string) $row->getAttribute('emoji');
+        }
+
+        return $own;
+    }
+
     /**
      * A fresh model instance of the panel's bound reaction class. Resolving the
      * class through the panel registry (not a hardcoded ::class) is what makes

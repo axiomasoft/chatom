@@ -48,6 +48,30 @@ final class MessageResource extends JsonResource
     private ?array $resolvedExtensions = null;
 
     /**
+     * The acting viewer's per-viewer projection for this message (Part A, OQ#4),
+     * supplied by a list endpoint that batch-computed the page through
+     * ViewerProjection: own_reactions plus per-extension viewer state (a poll's
+     * voted/option_ids). READ-time only, viewer-scoped, never canonical storage.
+     * Empty/null means "no viewer state" — the block is omitted from the payload.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $viewerState = null;
+
+    /**
+     * Attach the acting viewer's projected `viewer_state` for this message (batch
+     * path), the per-viewer overlay merged in by ViewerProjection.
+     *
+     * @param  array<string, mixed>  $viewerState
+     */
+    public function withViewerState(array $viewerState): self
+    {
+        $this->viewerState = $viewerState;
+
+        return $this;
+    }
+
+    /**
      * Attach the panel's presentMessage() output to the representation.
      *
      * @param  array<string, mixed>  $extras
@@ -96,6 +120,7 @@ final class MessageResource extends JsonResource
             'edited_at' => $this->edited_at?->toIso8601String(),
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),
+            'viewer_state' => $this->viewerState === null || $this->viewerState === [] ? null : $this->viewerState,
             'extra' => $this->panelExtras === [] ? null : $this->panelExtras,
         ];
     }

@@ -22,6 +22,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\MessageExtensionResolver;
+use Chatom\Services\Viewer\ViewerProjection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
@@ -53,6 +54,7 @@ final class ForumTopicController extends Controller
         private readonly ForumTopicAuthorization $authorization,
         private readonly PanelPolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
+        private readonly ViewerProjection $viewerProjection,
     ) {}
 
     /**
@@ -113,7 +115,9 @@ final class ForumTopicController extends Controller
         $topic = $this->resolveTopic($slug);
         $channel = $this->resolveChannel($request, (string) $topic->channel_id);
 
-        $this->authorizeOrFail($this->policies->forChannel($channel)->view($this->actor($request), $channel));
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
 
         /** @var CursorPaginator<int, Message> $posts */
         $posts = $this->chatom->messages()->history(
@@ -122,17 +126,29 @@ final class ForumTopicController extends Controller
             limit: $this->paginationLimit($request),
         );
 
+        $panel = $this->panel($request);
+
         // Batch-resolve the page's extensions[] once (one query per stateful kind,
         // no N+1), mirroring MessageController::index, then stash each resolved set
         // onto its message resource so the collection never per-message resolves.
         $resolved = $this->extensions->resolveMany(
             messages: $posts->items(),
-            panel: $this->panel($request),
+            panel: $panel,
+        );
+
+        // Batch-compute the acting viewer's per-viewer projection for the page
+        // (own_reactions + per-extension viewer state) alongside the shared
+        // extensions, keyed by the acting actor — viewer-scoped, never stored (OQ#4).
+        $viewerState = $this->viewerProjection->forPage(
+            messages: $posts->items(),
+            viewer: $actor,
+            panel: $panel,
         );
 
         $posts->through(
             fn (Message $message): MessageResource => MessageResource::make($message)
-                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? []),
+                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
+                ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
         );
 
         // Nest the FULL paginated posts envelope (data + cursor meta/links) under
