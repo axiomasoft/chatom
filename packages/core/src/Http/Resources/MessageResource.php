@@ -104,7 +104,10 @@ final class MessageResource extends JsonResource
      * The resolved extensions[] for this message: the batch-stashed entries when a
      * list endpoint pre-resolved them, else a single-message resolve through the
      * container-bound resolver (the graceful fallback for a standalone or nested
-     * resource).
+     * resource). The fallback derives the panel from the message itself so the
+     * resolve is ALWAYS panel-scoped (FIX 3) — under a non-canonical shared-model
+     * layout a null panel would let the resolver match a cross-panel child row by
+     * message_id alone.
      *
      * @return array<int, ResolvedExtension>
      */
@@ -117,9 +120,12 @@ final class MessageResource extends JsonResource
         /** @var Message $message */
         $message = $this->resource;
 
+        /** @var string|null $panel */
+        $panel = $message->getAttribute('panel');
+
         return app(MessageExtensionResolver::class)->resolve(
             message: $message,
-            panel: null,
+            panel: $panel,
         );
     }
 }

@@ -66,11 +66,39 @@ final class DocumentValidator
     private const ALLOWED_LINK_PROTOCOLS = ['http', 'https', 'mailto'];
 
     /**
+     * Upper bound for an extension node's `instanceId`, kept well under the
+     * instance_id VARCHAR(255) column so an over-long id is turned away at the
+     * write boundary (invisible on SQLite, a hard error on MySQL/Postgres) rather
+     * than truncated, and the updateOrCreate(panel, message_id, instance_id) key
+     * surface stays tight (FIX 2).
+     */
+    private const MAX_INSTANCE_ID_LENGTH = 128;
+
+    /**
+     * Charset an extension node's `instanceId` may use — an opaque slug-like token
+     * (alphanumerics plus dot, underscore, hyphen). Anything else is rejected, so
+     * the id is safe as a composite-key segment and a stable resolver lookup (FIX 2).
+     */
+    private const INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/';
+
+    /**
      * Running count of nodes visited in the current validation walk, checked
      * against the configured ceiling on each visit (DoS guard, FIX 2). Reset at
      * the start of every validate() call so the validator stays reusable.
      */
     private int $nodeCount = 0;
+
+    /**
+     * The `instanceId` of every extension node seen so far in the current walk,
+     * used as a set to reject a document carrying two extension nodes that share
+     * one instanceId (FIX 1). A collision would silently collapse on write
+     * (AttachExtensions' updateOrCreate is last-write-win on
+     * (panel, message_id, instance_id)) and desync the resolved read surface, so
+     * it is turned away at the write boundary. Reset per validate() call.
+     *
+     * @var array<string, true>
+     */
+    private array $seenInstanceIds = [];
 
     /**
      * The extension-node allowlist + payload-rule source. Optional: a null or
@@ -91,6 +119,7 @@ final class DocumentValidator
     public function validate(ChatomDocument $document): void
     {
         $this->nodeCount = 0;
+        $this->seenInstanceIds = [];
 
         $this->enforceByteBound(document: $document);
 
@@ -368,6 +397,15 @@ final class DocumentValidator
             );
         }
 
+        if (strlen($instanceId) > self::MAX_INSTANCE_ID_LENGTH || preg_match(self::INSTANCE_ID_PATTERN, $instanceId) !== 1) {
+            $this->reject(
+                detail: 'extension_invalid_instance_id',
+                message: 'An extension node attrs.instanceId must be at most 128 chars of [A-Za-z0-9._-].',
+            );
+        }
+
+        $this->rejectDuplicateInstanceId(instanceId: $instanceId);
+
         $version = $attrs['version'] ?? null;
 
         if (! is_int($version)) {
@@ -392,6 +430,29 @@ final class DocumentValidator
         }
 
         $this->validateAgainstRegistry(slug: $ext, attrs: $attrs);
+    }
+
+    /**
+     * Reject a document carrying two extension nodes that share one instanceId
+     * (FIX 1). The set is built incrementally as the existing walk reaches each
+     * extension node — at any depth, nested under a link or paragraph, since this
+     * runs from validateExtensionNode which both the block and inline paths call —
+     * so no separate full pass is needed. A collision would silently collapse on
+     * write (AttachExtensions' updateOrCreate is last-write-win on
+     * (panel, message_id, instance_id)) and emit two ResolvedExtension entries
+     * carrying the same merged state on read — a real desync — so it is turned
+     * away here at the write boundary, before persist.
+     */
+    private function rejectDuplicateInstanceId(string $instanceId): void
+    {
+        if (isset($this->seenInstanceIds[$instanceId])) {
+            $this->reject(
+                detail: 'extension_duplicate_instance_id',
+                message: "Two extension nodes share instanceId [{$instanceId}] in one document.",
+            );
+        }
+
+        $this->seenInstanceIds[$instanceId] = true;
     }
 
     /**
