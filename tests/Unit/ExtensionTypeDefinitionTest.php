@@ -134,6 +134,51 @@ it('allows a non-interactive definition with no handler', function (): void {
 });
 
 // ===========================================================================
+// guard() — child-model invariant tied to the storage tier (Slice 4)
+// ===========================================================================
+
+it('throws when a child_table definition omits its child model', function (): void {
+    new ExtensionTypeDefinition(
+        slug: 'acme.poll',
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+    );
+})->throws(
+    InvalidExtensionDefinitionException::class,
+    'A storage:child_table extension [acme.poll] requires a child model class-string.',
+);
+
+it('allows a child_table definition that supplies a child model', function (): void {
+    $definition = new ExtensionTypeDefinition(
+        slug: 'acme.poll',
+        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
+        model: 'App\\Extensions\\PollExtension',
+    );
+
+    expect($definition->usesChildTable())->toBeTrue()
+        ->and($definition->model)->toBe('App\\Extensions\\PollExtension');
+});
+
+it('throws when a rowless definition declares a child model', function (string $storage): void {
+    new ExtensionTypeDefinition(
+        slug: 'acme.widget',
+        storage: $storage,
+        model: 'App\\Extensions\\WidgetExtension',
+    );
+})->with([
+    'inline' => [ExtensionTypeDefinition::STORAGE_INLINE],
+    'attachment' => [ExtensionTypeDefinition::STORAGE_ATTACHMENT],
+])->throws(
+    InvalidExtensionDefinitionException::class,
+);
+
+it('reports usesChildTable() false for an inline/attachment kind', function (string $storage): void {
+    expect((new ExtensionTypeDefinition(slug: 'acme.widget', storage: $storage))->usesChildTable())->toBeFalse();
+})->with([
+    'inline' => [ExtensionTypeDefinition::STORAGE_INLINE],
+    'attachment' => [ExtensionTypeDefinition::STORAGE_ATTACHMENT],
+]);
+
+// ===========================================================================
 // fromArray() — config-cache-safe hydration round-trip
 // ===========================================================================
 
