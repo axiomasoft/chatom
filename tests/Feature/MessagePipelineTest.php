@@ -158,8 +158,9 @@ it('persists a Sent message and fires MessageSent on the happy path', function (
         ->and($message->status)->toBe(MessageStatus::Sent)
         ->and((string) $message->channel_id)->toBe((string) $channel->getKey())
         ->and((string) $message->sender_id)->toBe((string) $sender->getChatomId())
-        // NormalizeContent trims and collapses runs of spaces.
-        ->and($message->body)->toBe('hello world');
+        // The derived plaintext is verbatim (only trimmed) — inner runs of
+        // whitespace are PRESERVED, no longer collapsed.
+        ->and($message->body)->toBe('hello   world');
 
     expect(Message::query()->count())->toBe(1);
 

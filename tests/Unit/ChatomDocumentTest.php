@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Content\ChatomDocument;
+use Chatom\Exceptions\Messages\MessageRejectedException;
+
+/**
+ * Unit-level proof of the canonical message document VO (slice 1, Q5/Q6a).
+ * ChatomDocument is the lossless wrapper over the already-decoded node tree:
+ *   - fromArray round-trips a doc and PRESERVES unknown node types verbatim
+ *     (the TipTap/Slack anti-pattern of silently dropping is rejected);
+ *   - fromPlainText wraps a string into a single-paragraph doc (back-compat);
+ *   - mentionUserIds extracts the userId of every mention node, in order, deduped;
+ *   - isEmpty reports a content-less document.
+ * Pure logic, no DB — a Unit test, matching DataTest's style.
+ */
+
+// ---------------------------------------------------------------------------
+// fromArray — envelope + lossless round-trip
+// ---------------------------------------------------------------------------
+
+it('hydrates a doc envelope and defaults the schema version', function (): void {
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hi']]],
+        ],
+    ]);
+
+    expect($document->schemaVersion)->toBe(ChatomDocument::SCHEMA_VERSION)
+        ->and($document->content)->toHaveCount(1)
+        ->and($document->content[0]['type'])->toBe('paragraph');
+});
+
+it('keeps an explicit schemaVersion from the envelope', function (): void {
+    $document = ChatomDocument::fromArray([
+        'schemaVersion' => 1,
+        'type' => 'doc',
+        'content' => [],
+    ]);
+
+    expect($document->schemaVersion)->toBe(1);
+});
+
+it('round-trips a document through toArray losslessly', function (): void {
+    $tree = [
+        'type' => 'doc',
+        'content' => [
+            [
+                'type' => 'paragraph',
+                'content' => [
+                    ['type' => 'text', 'text' => 'bold ', 'marks' => [['type' => 'bold']]],
+                    ['type' => 'mention', 'attrs' => ['userId' => 'alice', 'label' => '@Alice']],
+                ],
+            ],
+        ],
+    ];
+
+    $document = ChatomDocument::fromArray($tree);
+
+    expect($document->toArray())->toBe([
+        'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+        'type' => 'doc',
+        'content' => $tree['content'],
+    ]);
+});
+
+it('PRESERVES unknown node types losslessly (never drops them)', function (): void {
+    $tree = [
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'before']]],
+            // A node type the schema does not know — kept verbatim by the VO.
+            ['type' => 'mysteryWidget', 'attrs' => ['x' => 1], 'content' => [['type' => 'text', 'text' => 'inner']]],
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'after']]],
+        ],
+    ];
+
+    $document = ChatomDocument::fromArray($tree);
+
+    expect($document->content)->toBe($tree['content'])
+        ->and($document->content[1]['type'])->toBe('mysteryWidget')
+        ->and($document->content[1]['attrs'])->toBe(['x' => 1])
+        // the unknown node survives a full round-trip
+        ->and($document->toArray()['content'][1])->toBe($tree['content'][1]);
+});
+
+it('re-indexes the content list with array_values (string keys dropped to ints)', function (): void {
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            'a' => ['type' => 'paragraph', 'content' => []],
+            'b' => ['type' => 'paragraph', 'content' => []],
+        ],
+    ]);
+
+    expect(array_keys($document->content))->toBe([0, 1]);
+});
+
+it('treats a missing or non-list content as an empty doc', function (): void {
+    expect(ChatomDocument::fromArray(['type' => 'doc'])->content)->toBe([])
+        ->and(ChatomDocument::fromArray(['type' => 'doc', 'content' => 'nope'])->content)->toBe([]);
+});
+
+it('rejects an envelope whose top-level type is not "doc"', function (): void {
+    expect(fn (): ChatomDocument => ChatomDocument::fromArray(['type' => 'paragraph', 'content' => []]))
+        ->toThrow(MessageRejectedException::class);
+});
+
+it('rejects a missing top-level type with a content_invalid reason', function (): void {
+    try {
+        ChatomDocument::fromArray(['content' => []]);
+
+        throw new RuntimeException('Expected fromArray to reject a typeless envelope.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('content_invalid');
+    }
+});
+
+// ---------------------------------------------------------------------------
+// fromPlainText — single-paragraph wrap (back-compat)
+// ---------------------------------------------------------------------------
+
+it('wraps a plain string into a single-paragraph document', function (): void {
+    $document = ChatomDocument::fromPlainText('hello world');
+
+    expect($document->schemaVersion)->toBe(ChatomDocument::SCHEMA_VERSION)
+        ->and($document->content)->toBe([
+            [
+                'type' => 'paragraph',
+                'content' => [
+                    ['type' => 'text', 'text' => 'hello world'],
+                ],
+            ],
+        ]);
+});
+
+it('trims the wrapped text but does not collapse inner whitespace', function (): void {
+    $document = ChatomDocument::fromPlainText('   hello   world   ');
+
+    expect($document->content[0]['content'][0]['text'])->toBe('hello   world');
+});
+
+it('wraps an empty/blank string into an empty doc', function (): void {
+    expect(ChatomDocument::fromPlainText('')->content)->toBe([])
+        ->and(ChatomDocument::fromPlainText('   ')->content)->toBe([]);
+});
+
+// ---------------------------------------------------------------------------
+// isEmpty
+// ---------------------------------------------------------------------------
+
+it('reports an empty document as empty and a content-bearing one as non-empty', function (): void {
+    expect(ChatomDocument::fromArray(['type' => 'doc', 'content' => []])->isEmpty())->toBeTrue()
+        ->and(ChatomDocument::fromPlainText('')->isEmpty())->toBeTrue()
+        ->and(ChatomDocument::fromPlainText('hi')->isEmpty())->toBeFalse();
+});
+
+// ---------------------------------------------------------------------------
+// mentionUserIds — extracted from mention nodes, in order, deduped
+// ---------------------------------------------------------------------------
+
+it('extracts the userId of every mention node in document order, deduped', function (): void {
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            [
+                'type' => 'paragraph',
+                'content' => [
+                    ['type' => 'text', 'text' => 'hey '],
+                    ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                    ['type' => 'text', 'text' => ' and '],
+                    ['type' => 'mention', 'attrs' => ['userId' => 'bob']],
+                ],
+            ],
+            [
+                'type' => 'paragraph',
+                'content' => [
+                    // duplicate alice — deduped, original order kept
+                    ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                ],
+            ],
+        ],
+    ]);
+
+    expect($document->mentionUserIds())->toBe(['alice', 'bob']);
+});
+
+it('coerces an integer mention userId to a string', function (): void {
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'mention', 'attrs' => ['userId' => 42]],
+            ]],
+        ],
+    ]);
+
+    expect($document->mentionUserIds())->toBe(['42']);
+});
+
+it('returns no mention ids for a document with no mention nodes', function (): void {
+    expect(ChatomDocument::fromPlainText('just text @notamention')->mentionUserIds())->toBe([]);
+});
+
+it('ignores a mention node missing a usable userId', function (): void {
+    $document = ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'mention', 'attrs' => []],
+                ['type' => 'mention', 'attrs' => ['userId' => 'carol']],
+            ]],
+        ],
+    ]);
+
+    expect($document->mentionUserIds())->toBe(['carol']);
+});

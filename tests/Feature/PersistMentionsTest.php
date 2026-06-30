@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Mentions\MentionRepository;
 use Chatom\Data\Messages\SendMessageData;
@@ -15,15 +16,18 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
  * Proves the send pipeline PERSISTS parsed mentions (Unit F2): ParseMentions
- * fills $data->mentions from the body, PersistMentions then writes one mention
- * row per target — synchronously inside the send transaction, right after
- * PersistMessage. Without this pipe the mentions-inbox (GET /mentions) would
- * always be empty in production. Drives MessageService::send end-to-end against
- * the default-panel SQLite schema with Null drivers.
+ * fills $data->mentions from the document's `mention` NODES, PersistMentions
+ * then writes one mention row per target — synchronously inside the send
+ * transaction, right after PersistMessage. Without this pipe the mentions-inbox
+ * (GET /mentions) would always be empty in production. Drives
+ * MessageService::send end-to-end against the default-panel SQLite schema with
+ * Null drivers.
  *
- * The targets are headless ids (a token IS the mentioned id): the body
- * '@alice @bob' yields mentions ['alice', 'bob'] and the rows carry those as
- * user_id.
+ * Slice 1 changed the source of truth: mentions now come from structured
+ * `mention` nodes ({type:'mention', attrs:{userId}}) in the canonical content
+ * document, NOT a regex over the plaintext. A doc with mention nodes for alice
+ * and bob yields mentions ['alice', 'bob'] and the rows carry those as user_id.
+ * The explicit mentions[] command path is unchanged and still merged.
  */
 uses(RefreshDatabase::class);
 
@@ -87,18 +91,42 @@ function persistMentionsService(): MessageService
     return app(MessageService::class);
 }
 
+/**
+ * A single-paragraph document mixing plain text with `mention` nodes for the
+ * given target ids — the structured source of mention rows after slice 1.
+ *
+ * @param  array<int, string>  $userIds
+ */
+function persistMentionsDocument(array $userIds): ChatomDocument
+{
+    $inline = [['type' => 'text', 'text' => 'ping ']];
+
+    foreach ($userIds as $userId) {
+        $inline[] = ['type' => 'mention', 'attrs' => ['userId' => $userId]];
+        $inline[] = ['type' => 'text', 'text' => ' '];
+    }
+
+    return ChatomDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => $inline],
+        ],
+    ]);
+}
+
 // ---------------------------------------------------------------------------
-// happy path — @-mentions in the body become mention rows for the message
+// happy path — mention NODES in the content document become mention rows
 // ---------------------------------------------------------------------------
 
-it('persists a mention row per parsed @-target when a message is sent', function (): void {
+it('persists a mention row per mention node when a message is sent', function (): void {
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
     $message = persistMentionsService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
-        body: 'ping @alice and @bob please',
+        body: '',
+        content: persistMentionsDocument(['alice', 'bob']),
     ));
 
     $rows = Mention::query()->where('message_id', $message->getKey())->get();
@@ -107,6 +135,22 @@ it('persists a mention row per parsed @-target when a message is sent', function
         ->and($rows->pluck('user_id')->map('strval')->sort()->values()->all())->toBe(['alice', 'bob'])
         // every row points at the just-sent message
         ->and($rows->pluck('message_id')->unique()->all())->toBe([$message->getKey()]);
+});
+
+it('does not extract mentions from a plain @-string when no document carries mention nodes', function (): void {
+    $sender = persistMentionsSender();
+    $channel = persistMentionsChannel($sender);
+
+    // A plain-string send is wrapped into a single-paragraph TEXT-only document;
+    // it carries no mention nodes, so no mention rows are written (the regex
+    // fallback only fires when content is genuinely absent — never here).
+    $message = persistMentionsService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'ping @alice and @bob please',
+    ));
+
+    expect(Mention::query()->where('message_id', $message->getKey())->exists())->toBeFalse();
 });
 
 it('persists mentions supplied explicitly on the command', function (): void {
@@ -160,7 +204,8 @@ it('does not duplicate mention rows for an idempotent resend', function (): void
     $payload = [
         'channelId' => (string) $channel->getKey(),
         'sender' => $sender,
-        'body' => 'retry @alice @bob',
+        'body' => '',
+        'content' => persistMentionsDocument(['alice', 'bob']),
         'clientMessageId' => 'cmid-mentions-1',
     ];
 
@@ -184,7 +229,8 @@ it('surfaces a persisted mention in the mentioned actor inbox read', function ()
     $message = persistMentionsService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
-        body: 'heads up @alice',
+        body: '',
+        content: persistMentionsDocument(['alice']),
     ));
 
     $inbox = app(MentionRepository::class)->forUser(userId: 'alice');

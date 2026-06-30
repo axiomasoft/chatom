@@ -224,10 +224,70 @@ it('lets a member post a message: 201 with the MessageResource shape', function 
         ->assertJsonPath('data.channel_id', (string) $channel->getKey())
         ->assertJsonPath('data.sender_id', 'member-1')
         ->assertJsonPath('data.type', MessageType::Regular->value)
-        // NormalizeContent trims and collapses whitespace.
-        ->assertJsonPath('data.body', 'hello world');
+        // The derived plaintext is verbatim (only trimmed) — inner runs of
+        // whitespace are PRESERVED, no longer collapsed.
+        ->assertJsonPath('data.body', 'hello  world');
 
     expect(Message::query()->count())->toBe(1);
+});
+
+it('accepts a structured content document and returns it on the MessageResource', function (): void {
+    $channel = channelWithMember('member-1');
+
+    // NOTE: each request string passes through Laravel's global TrimStrings
+    // middleware, so per-node edge whitespace would be trimmed off the wire. We
+    // therefore assert on text whose whitespace is internal-only (preserved) and
+    // a mention rendered from its label — proving the doc is stored verbatim and
+    // body is the server-derived projection, without testing TrimStrings.
+    $content = [
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'text', 'text' => 'hello there'],
+            ]],
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'mention', 'attrs' => ['userId' => 'bob', 'label' => '@Bob']],
+            ]],
+        ],
+    ];
+
+    $response = $this->postJson(
+        chatomUrl('messages.store', ['channel' => $channel->getKey()]),
+        ['content' => $content],
+        actingHeaders('member-1'),
+    );
+
+    $response->assertCreated()
+        ->assertJsonPath('data.content.type', 'doc')
+        ->assertJsonPath('data.content.schemaVersion', 1)
+        // server-derived plaintext projection, blocks joined with a blank line
+        ->assertJsonPath('data.body', "hello there\n\n@Bob");
+
+    $stored = Message::query()->firstOrFail();
+    expect($stored->content['content'])->toBe($content['content']);
+});
+
+it('422s a content document that fails the write-boundary node allowlist', function (): void {
+    $channel = channelWithMember('member-1');
+
+    $this->postJson(
+        chatomUrl('messages.store', ['channel' => $channel->getKey()]),
+        ['content' => [
+            'type' => 'doc',
+            'content' => [
+                ['type' => 'paragraph', 'content' => [
+                    ['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']],
+                ]],
+            ],
+        ]],
+        actingHeaders('member-1'),
+    )->assertStatus(422)
+        // The HTTP error code is the class-basename mapping (message_rejected);
+        // the precise content_invalid:* detail is the domain reason(), carried in
+        // the message text rather than the machine code.
+        ->assertJson(['error' => 'message_rejected']);
+
+    expect(Message::query()->count())->toBe(0);
 });
 
 it('403s a non-member posting to a channel', function (): void {
