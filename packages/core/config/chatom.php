@@ -172,12 +172,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Message body normalisation
+    | Message body normalisation + document bounds
     |--------------------------------------------------------------------------
-    | Maximum body length enforced by NormalizeContent; 0 disables the limit.
+    | max_length: maximum derived-plaintext body length enforced by
+    |   NormalizeContent; 0 disables the limit.
+    | max_nodes: hard ceiling on the number of nodes a `content` document may
+    |   contain. ValidateContent rejects (content_invalid:too_many_nodes) BEFORE
+    |   the deep walk to bound traversal cost (DoS guard); 0 disables.
+    | max_content_bytes: hard ceiling on the serialized (JSON-encoded) `content`
+    |   size in bytes. ValidateContent rejects (content_invalid:content_too_large)
+    |   before traversal, and SendMessageRequest applies a matching `max` rule at
+    |   the HTTP edge so oversized bodies are turned away early; 0 disables.
     */
     'messages' => [
         'max_length' => 4000,
+        'max_nodes' => 5000,
+        'max_content_bytes' => 65536,
     ],
 
     /*
@@ -221,6 +231,12 @@ return [
     | transaction. The remaining pipes are side-effects on the stored message. A
     | channel type and a panel may append extra pipes after these core steps
     | without patching the package.
+    |
+    | SECURITY: ValidateContent is a MANDATORY base pipe. A panel pipeline-override
+    | that drops it persists UNVALIDATED content (the size/node bounds, the node
+    | allowlist and the link-protocol allowlist are all bypassed) — the same hazard
+    | class as dropping AuthorizeSender. Override the pipeline to APPEND pipes, not
+    | to remove ValidateContent.
     */
     'pipeline' => [
         'send_message' => [

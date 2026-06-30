@@ -6,6 +6,8 @@ namespace Chatom\Http\Requests;
 
 use Chatom\Content\ChatomDocument;
 use Chatom\Enums\Messages\MessageType;
+use Chatom\Support\Config;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
@@ -32,7 +34,7 @@ final class SendMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'content' => ['required_without_all:body,attachments', 'nullable', 'array'],
+            'content' => ['required_without_all:body,attachments', 'nullable', 'array', $this->contentSizeRule()],
             'body' => ['required_without_all:content,attachments', 'nullable', 'string'],
             'type' => ['sometimes', new Enum(MessageType::class)],
             'reply_to_id' => ['sometimes', 'nullable', 'string'],
@@ -49,6 +51,29 @@ final class SendMessageRequest extends FormRequest
             'attachments.*.meta' => ['sometimes', 'array'],
             'extra_data' => ['sometimes', 'array'],
         ];
+    }
+
+    /**
+     * Bound the serialized (JSON-encoded) size of the `content` payload at the
+     * HTTP edge so an oversized body is turned away before it reaches the pipeline
+     * (the ValidateContent/DocumentValidator byte bound is the authoritative
+     * server-side guard; this is the early, cheap rejection). 0 disables.
+     */
+    private function contentSizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $max = Config::messagesMaxContentBytes();
+
+            if ($max <= 0 || ! is_array($value)) {
+                return;
+            }
+
+            $encoded = json_encode($value);
+
+            if ($encoded !== false && strlen($encoded) > $max) {
+                $fail("The message content may not exceed {$max} bytes.");
+            }
+        };
     }
 
     /**

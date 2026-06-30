@@ -140,6 +140,26 @@ final class Config
     }
 
     /**
+     * Hard ceiling on the number of nodes a `content` document may contain. The
+     * DocumentValidator/ValidateContent reject past this bound before/inside the
+     * deep walk (DoS guard); 0 disables.
+     */
+    public static function messagesMaxNodes(): int
+    {
+        return (int) config('chatom.messages.max_nodes', 5000);
+    }
+
+    /**
+     * Hard ceiling on the serialized (JSON-encoded) `content` size in bytes,
+     * enforced by ValidateContent before traversal and mirrored as a `max` rule
+     * at the HTTP edge (SendMessageRequest); 0 disables.
+     */
+    public static function messagesMaxContentBytes(): int
+    {
+        return (int) config('chatom.messages.max_content_bytes', 65536);
+    }
+
+    /**
      * Default cursor-pagination page size.
      */
     public static function paginationDefault(): int

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Messages;
 
+use Chatom\Content\ChatomDocument;
+use Chatom\Content\DocumentValidator;
+use Chatom\Content\PlainTextRenderer;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Data\Messages\EditMessageData;
@@ -35,6 +38,8 @@ final readonly class MessageService
         private SendMessagePipeline $pipeline,
         private MessageRepository $messages,
         private Dispatcher $events,
+        private DocumentValidator $documentValidator,
+        private PlainTextRenderer $plainTextRenderer,
     ) {}
 
     /**
@@ -68,13 +73,32 @@ final readonly class MessageService
     }
 
     /**
-     * Edit a message body (and optionally its extra data), stamping edited_at,
-     * and fire MessageEdited.
+     * Edit a message: re-validate the canonical `content` document and re-derive
+     * the plaintext `body` through the SAME DocumentValidator + PlainTextRenderer
+     * the send path uses, then update BOTH `content` and `body` (and optionally
+     * extra data) atomically — so the canonical doc never desyncs from the derived
+     * plaintext that search/notifications read. A plain-string edit is wrapped into
+     * a single-paragraph document by EditMessageRequest (back-compat). Stamps
+     * edited_at and fires MessageEdited.
+     *
+     * The same size/node bounds the send path applies (FIX 2) hold here, because
+     * the reused DocumentValidator enforces them inside validate().
+     *
+     * TODO(realtime-slice): the message.updated broadcast still carries only the
+     * derived `body`; add the `content` document to the payload there (DEFER #4 —
+     * belongs to the realtime/render slice, not this content boundary).
+     *
+     * @throws MessageRejectedException
      */
     public function edit(Message $message, EditMessageData $data): Message
     {
+        $document = $data->content ?? ChatomDocument::fromPlainText($data->body);
+
+        $this->documentValidator->validate(document: $document);
+
         $attributes = [
-            'body' => $data->body,
+            'content' => $document->toArray(),
+            'body' => $this->plainTextRenderer->render(document: $document),
             'edited_at' => now(),
         ];
 

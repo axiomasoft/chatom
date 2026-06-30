@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Content;
 
 use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Support\Config;
 
 /**
  * The write-boundary gate for a chatom message document (Q6a, security canon).
@@ -13,6 +14,18 @@ use Chatom\Exceptions\Messages\MessageRejectedException;
  * an extension node. Validation is strict: a client may only SEND a document
  * built from the registered node set (unknown nodes are preserved by
  * ChatomDocument but never accepted on write).
+ *
+ * Validation is TOTAL: every node reached anywhere in the tree passes through
+ * type + attrs + children validation — there is no branch that stops descending
+ * while children remain. Leaf/atom inline nodes (text, mention, emoji, the
+ * inline extension) may NOT carry a `content` array; `link` is the one inline
+ * node that may contain inline children, and each child is recursed into and
+ * validated as an inline node. So a `javascript:` link or an unknown node nested
+ * under any inline node is rejected, never persisted verbatim.
+ *
+ * The walk also counts every visited node and rejects once the configured node
+ * ceiling is crossed (DoS guard), folded into this single traversal rather than
+ * a separate O(N) pass.
  *
  * Stateless and dependency-free, so the ValidateContent pipe constructs it
  * directly (no container binding needed), the same way ValidateAttachments owns
@@ -43,11 +56,24 @@ final class DocumentValidator
     private const ALLOWED_LINK_PROTOCOLS = ['http', 'https', 'mailto'];
 
     /**
+     * Running count of nodes visited in the current validation walk, checked
+     * against the configured ceiling on each visit (DoS guard, FIX 2). Reset at
+     * the start of every validate() call so the validator stays reusable.
+     */
+    private int $nodeCount = 0;
+
+    /**
      * Validate the whole document, throwing MessageRejectedException on the first
-     * violation. A valid document passes silently.
+     * violation. A valid document passes silently. The walk also counts every
+     * visited node and rejects past the configured node ceiling (folded into this
+     * single traversal — no extra pass).
      */
     public function validate(ChatomDocument $document): void
     {
+        $this->nodeCount = 0;
+
+        $this->enforceByteBound(document: $document);
+
         if ($document->schemaVersion > ChatomDocument::SCHEMA_VERSION) {
             $this->reject(
                 detail: 'unsupported_schema_version',
@@ -61,10 +87,36 @@ final class DocumentValidator
     }
 
     /**
+     * Reject a document whose serialized (JSON-encoded) size exceeds the
+     * configured byte ceiling, BEFORE the deep walk runs — so a maliciously huge
+     * body is turned away without paying the traversal cost (DoS guard, FIX 2).
+     * 0 disables the bound.
+     */
+    private function enforceByteBound(ChatomDocument $document): void
+    {
+        $max = Config::messagesMaxContentBytes();
+
+        if ($max <= 0) {
+            return;
+        }
+
+        $encoded = json_encode($document->toArray());
+
+        if ($encoded !== false && strlen($encoded) > $max) {
+            $this->reject(
+                detail: 'content_too_large',
+                message: "A chatom document may not exceed {$max} bytes when serialized.",
+            );
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $node
      */
     private function validateBlockNode(array $node): void
     {
+        $this->countNode();
+
         $type = $this->nodeType(node: $node);
 
         if (! in_array($type, self::BLOCK_NODES, strict: true)) {
@@ -84,10 +136,17 @@ final class DocumentValidator
     }
 
     /**
+     * Validate an inline node and, crucially, RECURSE into any children so no
+     * node carries unvalidated descendants. `link` is the only inline node that
+     * may hold inline children; every leaf/atom node (text, mention, emoji, the
+     * inline extension) is rejected if it carries a `content` array.
+     *
      * @param  array<string, mixed>  $node
      */
     private function validateInlineNode(array $node): void
     {
+        $this->countNode();
+
         $type = $this->nodeType(node: $node);
 
         if (! in_array($type, self::INLINE_NODES, strict: true)) {
@@ -104,10 +163,49 @@ final class DocumentValidator
     }
 
     /**
+     * Reject any leaf/atom inline node (text, mention, emoji) that carries a
+     * `content` array — these node kinds have no inline children, so an array
+     * there is a smuggling vector for a forbidden/unknown nested node. Closing it
+     * keeps validation total: no node may carry unvalidated children.
+     *
+     * @param  array<string, mixed>  $node
+     */
+    private function rejectInlineChildren(array $node, string $type): void
+    {
+        if (array_key_exists('content', $node)) {
+            $this->reject(
+                detail: "content_not_allowed:{$type}",
+                message: "An inline [{$type}] node may not carry a content array.",
+            );
+        }
+    }
+
+    /**
+     * Increment the node counter and reject once the configured ceiling is
+     * crossed. Called on every node the walk reaches, so the bound is enforced
+     * mid-traversal without a separate counting pass.
+     */
+    private function countNode(): void
+    {
+        $this->nodeCount++;
+
+        $max = Config::messagesMaxNodes();
+
+        if ($max > 0 && $this->nodeCount > $max) {
+            $this->reject(
+                detail: 'too_many_nodes',
+                message: "A chatom document may contain at most {$max} nodes.",
+            );
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $node
      */
     private function validateTextNode(array $node): void
     {
+        $this->rejectInlineChildren(node: $node, type: 'text');
+
         if (! is_string($node['text'] ?? null)) {
             $this->reject(detail: 'text_node_missing_text', message: 'A text node requires a string "text".');
         }
@@ -135,6 +233,8 @@ final class DocumentValidator
      */
     private function validateMentionNode(array $node): void
     {
+        $this->rejectInlineChildren(node: $node, type: 'mention');
+
         $userId = $this->attrs(node: $node)['userId'] ?? null;
 
         if (! is_string($userId) && ! is_int($userId)) {
@@ -146,6 +246,11 @@ final class DocumentValidator
     }
 
     /**
+     * A `link` is the one inline node that may hold inline children. After its own
+     * href/protocol check it recurses into every child and validates it as an
+     * inline node — so a `javascript:` link or an unknown node nested under a link
+     * is rejected, not persisted verbatim.
+     *
      * @param  array<string, mixed>  $node
      */
     private function validateLinkNode(array $node): void
@@ -164,6 +269,10 @@ final class DocumentValidator
                 message: "Link protocol [{$scheme}] is not allowed; use http, https or mailto.",
             );
         }
+
+        foreach ($this->childNodes(node: $node) as $child) {
+            $this->validateInlineNode(node: $child);
+        }
     }
 
     /**
@@ -171,6 +280,8 @@ final class DocumentValidator
      */
     private function validateEmojiNode(array $node): void
     {
+        $this->rejectInlineChildren(node: $node, type: 'emoji');
+
         $emoji = $this->attrs(node: $node)['emoji'] ?? null;
         $shortcode = $this->attrs(node: $node)['shortcode'] ?? null;
 
@@ -187,13 +298,21 @@ final class DocumentValidator
      * may only carry registered extension slugs) and the per-payload rules() are
      * wired by the ExtensionRegistry; here unknown slugs are allowed-but-opaque.
      *
+     * For now the extension node is treated as an ATOM (FIX 1): its payload lives
+     * entirely in `attrs`, so a `content` array on it is rejected — consistent
+     * with the shape-only seam. TODO(slice-3) below relaxes this once nested
+     * extension children become a registered, validated shape.
+     *
      * TODO(slice-3): feed the ExtensionRegistry allowlist in here so a doc may
-     * only contain registered extension slugs and each payload runs its rules().
+     * only contain registered extension slugs and each payload runs its rules();
+     * revisit whether a registered extension may carry validated children.
      *
      * @param  array<string, mixed>  $node
      */
     private function validateExtensionNode(array $node): void
     {
+        $this->rejectInlineChildren(node: $node, type: 'extension');
+
         $attrs = $this->attrs(node: $node);
 
         $ext = $attrs['ext'] ?? null;
