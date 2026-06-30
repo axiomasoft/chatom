@@ -19,6 +19,7 @@ use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Services\Extensions\MessageExtensionResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
@@ -40,6 +41,7 @@ final class ForumTopicController extends Controller
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumTopicAuthorization $authorization,
         private readonly PanelPolicyResolver $policies,
+        private readonly MessageExtensionResolver $extensions,
     ) {}
 
     /**
@@ -88,8 +90,30 @@ final class ForumTopicController extends Controller
             limit: $this->paginationLimit($request),
         );
 
+        // Batch-resolve the page's extensions[] once (one query per stateful kind,
+        // no N+1), mirroring MessageController::index, then stash each resolved set
+        // onto its message resource so the collection never per-message resolves.
+        $resolved = $this->extensions->resolveMany(
+            messages: $posts->items(),
+            panel: $this->panel($request),
+        );
+
+        $posts->through(
+            fn (Message $message): MessageResource => MessageResource::make($message)
+                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? []),
+        );
+
+        // Nest the FULL paginated posts envelope (data + cursor meta/links) under
+        // `posts`. Embedding MessageResource::collection() directly via additional()
+        // serializes the CursorPaginator to a bare array and DROPS meta.next_cursor;
+        // taking the collection's own response payload preserves the cursor so the
+        // client can page (acceptance: posts.meta.next_cursor present).
+        $postsEnvelope = MessageResource::collection($posts)
+            ->response($request)
+            ->getData(assoc: true);
+
         return ForumTopicResource::make($topic)
-            ->additional(['posts' => MessageResource::collection($posts)])
+            ->additional(['posts' => $postsEnvelope])
             ->response();
     }
 
