@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Http\Resources\Search;
+
+use Chatom\Forum\Models\Search\ForumSearchDocument;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * One forum search hit: the post ref (message + channel), the topic-context facets
+ * (category, accepted) and a plain-text snippet of the match. Read-only shaping of an
+ * already-loaded ForumSearchDocument — no queries, no authorization (visibility is
+ * enforced by the read repository before a row reaches here).
+ *
+ * The is_accepted badge is NOT a stored column: it is computed by comparing this post's
+ * message_id to topic_accepted_message_id — the topic's CURRENT accepted-answer pointer,
+ * exposed as a SELECT alias by the read repository's LEFT JOIN to chatom_forum_topics. So
+ * the badge always reflects the current accepted answer with no accept-time re-projection
+ * (and flips to the new post when the accepted answer is switched).
+ *
+ * @property ForumSearchDocument $resource
+ */
+final class ForumSearchResultResource extends JsonResource
+{
+    /**
+     * The maximum snippet length — a bounded excerpt of the matched body so the list
+     * payload stays small; the client opens the topic for the full post.
+     */
+    private const SNIPPET_LENGTH = 200;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'message_id' => (string) $this->resource->message_id,
+            'channel_id' => (string) $this->resource->channel_id,
+            'category_id' => $this->resource->category_id !== null
+                ? (string) $this->resource->category_id
+                : null,
+            'author_id' => (string) $this->resource->author_id,
+            'is_accepted' => $this->isAccepted(),
+            'snippet' => $this->snippet(),
+            'created_at' => $this->resource->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Whether this post is its topic's CURRENT accepted answer — computed, not stored: it
+     * compares this row's message_id to topic_accepted_message_id (the topic's live
+     * accepted-answer pointer, exposed as a SELECT alias by the read repository's LEFT JOIN
+     * to chatom_forum_topics). A LEFT-joined doc whose channel has no topic (or no accepted
+     * answer) has a null pointer → false. Because it reads the current pointer, it never
+     * goes stale after an accept and flips when the accepted answer is switched.
+     */
+    private function isAccepted(): bool
+    {
+        $accepted = $this->resource->getAttribute('topic_accepted_message_id');
+
+        return $accepted !== null
+            && (string) $this->resource->message_id === (string) $accepted;
+    }
+
+    /**
+     * A bounded plain-text excerpt of the matched body. Whitespace is collapsed and the
+     * excerpt is truncated with an ellipsis — a portable snippet (no engine highlight
+     * markup, which is a per-driver concern deferred with the FTS tuning pass).
+     */
+    private function snippet(): string
+    {
+        $body = trim((string) preg_replace('/\s+/', ' ', $this->resource->body_text));
+
+        if (mb_strlen($body) <= self::SNIPPET_LENGTH) {
+            return $body;
+        }
+
+        return rtrim(mb_substr($body, 0, self::SNIPPET_LENGTH)).'…';
+    }
+}

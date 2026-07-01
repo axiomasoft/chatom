@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Controllers;
+
+use Chatom\Chatom;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Attachments\AttachmentData;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Http\Requests\EditMessageRequest;
+use Chatom\Http\Requests\SendMessageRequest;
+use Chatom\Http\Resources\MessageResource;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
+use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Services\Extensions\MessageExtensionResolver;
+use Chatom\Services\Viewer\ViewerProjection;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Pagination\CursorPaginator;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+/**
+ * Thin HTTP entry for messages: history reads through MessageService, sends/edits/
+ * deletes through MessageService, lookups through the MessageRepository (read
+ * side), authorization through the panel's policies (PanelPolicyResolver),
+ * responses through MessageResource. No Eloquent calls live here.
+ */
+final class MessageController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly MessageRepository $messages,
+        private readonly PanelPolicyResolver $policies,
+        private readonly MessageExtensionResolver $extensions,
+        private readonly ViewerProjection $viewerProjection,
+    ) {}
+
+    /**
+     * Cursor-paginated channel history (read, view-authorized).
+     */
+    public function index(Request $request, string $channel): AnonymousResourceCollection
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
+
+        /** @var CursorPaginator<int, Message> $history */
+        $history = $this->chatom->messages()->history(
+            channel: $model,
+            cursor: $this->cursor($request),
+            limit: $this->paginationLimit($request),
+        );
+
+        $panel = $this->panel($request);
+
+        // Batch-resolve the page's extensions[] once (one query per stateful kind,
+        // no N+1) and stash each resolved set onto its message resource so the
+        // collection never falls back to a per-message resolve.
+        $resolved = $this->extensions->resolveMany(
+            messages: $history->items(),
+            panel: $panel,
+        );
+
+        // Batch-compute the acting viewer's per-viewer projection (own_reactions +
+        // per-extension viewer state) for the whole page alongside the shared
+        // extensions — one query per concern, viewer-scoped, never stored (OQ#4).
+        $viewerState = $this->viewerProjection->forPage(
+            messages: $history->items(),
+            viewer: $actor,
+            panel: $panel,
+            channelId: (string) $model->getKey(),
+        );
+
+        $history->through(
+            fn (Message $message): MessageResource => MessageResource::make($message)
+                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
+                ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
+        );
+
+        return MessageResource::collection($history);
+    }
+
+    /**
+     * Send a message to a channel (write). Authorization beyond membership lives in
+     * the send pipeline (AuthorizeSender); the access layer only requires the
+     * actor to be able to view the channel.
+     */
+    public function store(SendMessageRequest $request, string $channel): JsonResponse
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
+
+        $message = $this->chatom->messages()->send(new SendMessageData(
+            channelId: (string) $model->getKey(),
+            sender: $this->actor($request),
+            body: (string) ($request->validated('body') ?? ''),
+            content: $request->contentDocument(),
+            type: $this->messageType($request),
+            panel: $this->panel($request),
+            replyToId: $this->nullableString($request->validated('reply_to_id')),
+            parentId: $this->nullableString($request->validated('parent_id')),
+            attachments: array_map(
+                static fn (array $payload): AttachmentData => AttachmentData::from($payload),
+                $request->attachmentPayloads(),
+            ),
+            extraData: $request->extraDataPayload(),
+            clientMessageId: $this->nullableString($request->validated('client_message_id')),
+            mentions: $request->mentionIds(),
+            silent: $request->boolean('silent'),
+        ));
+
+        return MessageResource::make($message)
+            ->withResolvedExtensions($this->extensions->resolve(
+                message: $message,
+                panel: $this->panel($request),
+            ))
+            ->response()
+            ->setStatusCode(HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * Edit a message body (write, update-authorized: own + grant).
+     */
+    public function update(EditMessageRequest $request, string $message): MessageResource
+    {
+        $model = $this->resolveMessage($request, $message);
+
+        $this->authorizeOrFail(
+            $this->policies->forMessage($model)->update($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $edited = $this->chatom->messages()->edit(
+            message: $model,
+            data: $request->toData(),
+        );
+
+        // Expose attachments[] on the edit response the same way send/history do
+        // (MessageResource omits the key when the relation is not loaded).
+        $edited->loadMissing('attachments');
+
+        return MessageResource::make($edited)
+            ->withResolvedExtensions($this->extensions->resolve(
+                message: $edited,
+                panel: $this->panel($request),
+            ));
+    }
+
+    /**
+     * Soft-delete a message (write, delete-authorized: own vs any).
+     */
+    public function destroy(Request $request, string $message): Response
+    {
+        $model = $this->resolveMessage($request, $message);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail(
+            $this->policies->forMessage($model)->delete($actor, $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $this->chatom->messages()->delete(
+            message: $model,
+            actor: $actor,
+            scope: $this->deleteScope($request),
+        );
+
+        return response()->noContent();
+    }
+
+    private function messageType(SendMessageRequest $request): MessageType
+    {
+        $type = $request->validated('type');
+
+        return is_string($type) ? MessageType::from($type) : MessageType::Regular;
+    }
+
+    private function deleteScope(Request $request): DeleteScope
+    {
+        $scope = $request->input('scope');
+
+        return is_string($scope) ? DeleteScope::from($scope) : DeleteScope::SelfOnly;
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * absence.
+     */
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+
+    /**
+     * Resolve a route-bound message through the read repository (panel-aware), 404
+     * on absence.
+     */
+    private function resolveMessage(Request $request, string $id): Message
+    {
+        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+
+        if ($message === null) {
+            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
+        }
+
+        return $message;
+    }
+}

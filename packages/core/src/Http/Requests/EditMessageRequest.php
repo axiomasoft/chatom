@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Requests;
+
+use Chatom\Content\ChatomDocument;
+use Chatom\Data\Messages\EditMessageData;
+use Chatom\Support\Config;
+use Closure;
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Validates a message-edit payload and maps it to the EditMessageData command.
+ *
+ * Content is edited the same two ways a send accepts it: a structured `content`
+ * document (the canonical JSON body, re-validated deeply by MessageService::edit)
+ * or a plain `body` string (back-compat, wrapped into a single-paragraph
+ * document). At least one of `content` or `body` must be present.
+ */
+final class EditMessageRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'content' => ['required_without:body', 'nullable', 'array', $this->contentSizeRule()],
+            'body' => ['required_without:content', 'nullable', 'string'],
+            'extra_data' => ['sometimes', 'nullable', 'array'],
+        ];
+    }
+
+    public function toData(): EditMessageData
+    {
+        /** @var array<string, mixed>|null $extra */
+        $extra = $this->validated('extra_data');
+
+        return new EditMessageData(
+            body: $this->plainBody(),
+            content: $this->contentDocument(),
+            extraData: $extra,
+        );
+    }
+
+    /**
+     * The canonical document for this edit: the structured `content` payload when
+     * present, or a single-paragraph wrapper around the plain `body` string
+     * (back-compat). Deep re-validation and `body` re-derivation are
+     * MessageService::edit()'s job — here the envelope is only structurally coerced.
+     */
+    private function contentDocument(): ChatomDocument
+    {
+        $content = $this->validated('content');
+
+        if (is_array($content) && $content !== []) {
+            /** @var array<string, mixed> $content */
+            return ChatomDocument::fromArray($content);
+        }
+
+        return ChatomDocument::fromPlainText($this->plainBody());
+    }
+
+    /**
+     * The plain-string body as sent, or an empty string when the caller sent only
+     * a structured document. The authoritative `body` is re-derived from the doc
+     * by MessageService::edit(); this is only the back-compat wrap source.
+     */
+    private function plainBody(): string
+    {
+        $body = $this->validated('body');
+
+        return is_string($body) ? $body : '';
+    }
+
+    /**
+     * Bound the serialized (JSON-encoded) size of the `content` payload at the
+     * HTTP edge so an oversized edit is turned away before it reaches the service
+     * (the DocumentValidator byte bound is the authoritative server-side guard).
+     * 0 disables.
+     */
+    private function contentSizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $max = Config::messagesMaxContentBytes();
+
+            if ($max <= 0 || ! is_array($value)) {
+                return;
+            }
+
+            $encoded = json_encode($value);
+
+            if ($encoded !== false && strlen($encoded) > $max) {
+                $fail("The message content may not exceed {$max} bytes.");
+            }
+        };
+    }
+}

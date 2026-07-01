@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Http\Requests\Subscriptions;
+
+use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Validates the delete-subscription payload before it reaches
+ * ForumSubscriptionController. The subscriber is resolved from the request attribute
+ * (the chatom.user resolver), not the body; the body carries only the target (type +
+ * id) identifying which subscription to remove. Level is irrelevant to a delete.
+ */
+final class DeleteSubscriptionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'target_type' => ['required', 'string', Rule::in($this->targetValues())],
+            'target_id' => ['required', 'string'],
+        ];
+    }
+
+    public function targetType(): ForumSubscriptionTarget
+    {
+        return ForumSubscriptionTarget::from((string) $this->validated('target_type'));
+    }
+
+    public function targetId(): string
+    {
+        return (string) $this->validated('target_id');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function targetValues(): array
+    {
+        return array_map(
+            static fn (ForumSubscriptionTarget $target): string => $target->value,
+            ForumSubscriptionTarget::cases(),
+        );
+    }
+}

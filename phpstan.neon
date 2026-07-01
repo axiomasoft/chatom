@@ -1,0 +1,34 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - packages/core/src
+        - packages/poll/src
+        - packages/forum/src
+        - packages/voice/src
+
+    level: 6
+
+    checkModelProperties: true
+    checkPhpDocMissingReturn: true
+
+    # Unused-ignore reporting stays on (greenfield); add patterns/baseline once
+    # Eloquent models exist and larastan surfaces real framework-magic errors.
+    reportUnmatchedIgnoredErrors: true
+
+    ignoreErrors:
+        # HasChatomPanel is a consumer-facing concern (D13): the SCAFFOLDED per-panel
+        # models (app/Chatom/Models/*) and the test suite use it, plus the concrete
+        # per-panel models inside packages/*/src (e.g. ForumChannel). It is exercised
+        # green by Pest.
+
+        # The property_exists() guards in HasChatomPanel keep the concern inert for a
+        # scaffolded model that declares NEITHER $chatomPanel nor $chatomEntity. When
+        # the trait is analysed in the context of a CONCRETE per-panel model (e.g.
+        # ForumChannel/ForumMessage) that declares the typed property, PHPStan narrows
+        # the guard to always-true — a context-specific narrowing, not dead code: the
+        # guard is still required for the no-property case. Suppressed for this file.
+        -
+            identifier: function.alreadyNarrowedType
+            path: packages/core/src/Models/Concerns/HasChatomPanel.php

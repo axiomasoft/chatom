@@ -1,0 +1,384 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Schema;
+
+use Chatom\Contracts\IdStrategy;
+use Chatom\Panels\Panel;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
+
+/**
+ * The single source of truth for a chat panel's per-panel table definitions
+ * (F9/D2/D12). Every table is parameterised by a Panel: physical names come from
+ * the panel table map (or its prefix, or the global default), the key/reference
+ * column shape comes from the panel's IdStrategy, and feature flags decide which
+ * tables exist at all. The base default-panel migrations delegate here so there
+ * is one definition for both the shipped chatom_* schema and any generated
+ * per-panel schema — no drift.
+ *
+ * D2 scope: this builds ONLY the base per-panel tables. Custom domain columns are
+ * the consumer's job via their own follow-up migrations. The global webhook and
+ * outbox tables are NOT per-panel and are never created here.
+ */
+final class PanelTablesBuilder
+{
+    /**
+     * Create every table this panel needs, in dependency order, honouring its
+     * feature flags. members/reactions/attachments/pins are gated; channels,
+     * messages and mentions are always present.
+     */
+    public function createAll(Panel $panel): void
+    {
+        $ids = $this->ids(panel: $panel);
+
+        Schema::create($panel->table('channels'), function (Blueprint $table) use ($panel, $ids): void {
+            $this->defineChannels(table: $table, panel: $panel, ids: $ids);
+        });
+
+        if ($panel->featureEnabled('participants')) {
+            Schema::create($panel->table('members'), function (Blueprint $table) use ($panel, $ids): void {
+                $this->defineMembers(table: $table, panel: $panel, ids: $ids);
+            });
+        }
+
+        Schema::create($panel->table('messages'), function (Blueprint $table) use ($panel, $ids): void {
+            $this->defineMessages(table: $table, panel: $panel, ids: $ids);
+        });
+
+        if ($panel->featureEnabled('reactions')) {
+            Schema::create($panel->table('reactions'), function (Blueprint $table) use ($panel, $ids): void {
+                $this->defineReactions(table: $table, panel: $panel, ids: $ids);
+            });
+        }
+
+        if ($panel->featureEnabled('attachments')) {
+            Schema::create($panel->table('attachments'), function (Blueprint $table) use ($panel, $ids): void {
+                $this->defineAttachments(table: $table, panel: $panel, ids: $ids);
+            });
+        }
+
+        if ($panel->featureEnabled('pins')) {
+            Schema::create($panel->table('pins'), function (Blueprint $table) use ($panel, $ids): void {
+                $this->definePins(table: $table, panel: $panel, ids: $ids);
+            });
+        }
+
+        Schema::create($panel->table('mentions'), function (Blueprint $table) use ($panel, $ids): void {
+            $this->defineMentions(table: $table, panel: $panel, ids: $ids);
+        });
+    }
+
+    /**
+     * Drop every table this panel owns, in reverse dependency order. Each drop is
+     * guarded so a panel whose feature set changed can still be torn down.
+     */
+    public function dropAll(Panel $panel): void
+    {
+        Schema::dropIfExists($panel->table('mentions'));
+        Schema::dropIfExists($panel->table('pins'));
+        Schema::dropIfExists($panel->table('attachments'));
+        Schema::dropIfExists($panel->table('reactions'));
+        Schema::dropIfExists($panel->table('messages'));
+        Schema::dropIfExists($panel->table('members'));
+        Schema::dropIfExists($panel->table('channels'));
+    }
+
+    /**
+     * Create a single entity's table for this panel. The base default-panel
+     * migrations call these one-per-file so each file stays the canonical
+     * column source for its own table while sharing these definitions with the
+     * generated per-panel schema. Entity is a base key: channels|members|
+     * messages|reactions|attachments|pins|mentions.
+     */
+    public function createTable(Panel $panel, string $entity): void
+    {
+        $ids = $this->ids(panel: $panel);
+
+        Schema::create($panel->table($entity), function (Blueprint $table) use ($panel, $ids, $entity): void {
+            match ($entity) {
+                'channels' => $this->defineChannels(table: $table, panel: $panel, ids: $ids),
+                'members' => $this->defineMembers(table: $table, panel: $panel, ids: $ids),
+                'messages' => $this->defineMessages(table: $table, panel: $panel, ids: $ids),
+                'reactions' => $this->defineReactions(table: $table, panel: $panel, ids: $ids),
+                'attachments' => $this->defineAttachments(table: $table, panel: $panel, ids: $ids),
+                'pins' => $this->definePins(table: $table, panel: $panel, ids: $ids),
+                'mentions' => $this->defineMentions(table: $table, panel: $panel, ids: $ids),
+                default => throw new InvalidArgumentException("Unknown chatom panel entity [{$entity}]."),
+            };
+        });
+    }
+
+    /**
+     * Drop a single entity's table for this panel — the down() counterpart of
+     * createTable().
+     */
+    public function dropTable(Panel $panel, string $entity): void
+    {
+        Schema::dropIfExists($panel->table($entity));
+    }
+
+    /**
+     * Create a per-kind typed stateful-extension child table for this panel
+     * (Slice 4, Part A3) under the given physical table name. This is the GENERIC
+     * mechanism a stateful extension kind's own package/migration calls —
+     * `chatom.poll` (Slice 7) creates its `chatom_poll_extensions` table by handing
+     * this builder its panel and the table name its panel table map / prefix
+     * resolves. Mirrors createTable(): the builder owns the Schema::create + column
+     * shape so the kind's migration stays a one-liner and the columns never drift.
+     */
+    public function createExtensionTable(Panel $panel, string $tableName): void
+    {
+        Schema::create($tableName, function (Blueprint $table) use ($panel): void {
+            $this->defineExtensionTable(table: $table, panel: $panel);
+        });
+    }
+
+    /**
+     * Drop a stateful-extension child table — the down() counterpart of
+     * createExtensionTable().
+     */
+    public function dropExtensionTable(string $tableName): void
+    {
+        Schema::dropIfExists($tableName);
+    }
+
+    /**
+     * Define the columns of a per-kind typed stateful-extension child table
+     * (Slice 4, Part A3), modeled on the typed mono-FK Attachment / Reaction child
+     * tables: a hard message_id FK + cascade + panel discriminator, NOT a
+     * polymorphic chatom-owned morph. A kind's migration calls
+     * createExtensionTable() (which wraps Schema::create around this); this method
+     * is public so a consumer adding columns inside its own Schema::create can
+     * reuse the canonical base shape.
+     *
+     * Columns:
+     *   - key()                       per-panel id strategy primary key
+     *   - panel                       discriminator (mirrors messages/attachments)
+     *   - instance_id (string, index) matches the document node's `instanceId`;
+     *                                 the join key the read surface merges state on
+     *   - message_id (reference, FK)  cascadeOnDelete — the row dies with its message
+     *   - version (smallint)          the node's schema version at write time
+     *   - data (jsonb)                the instance's mutable/denormalized state
+     *                                 (e.g. poll tallies); an action handler mutates
+     *                                 this in Slice 6 — TODO(slice-6)
+     *   - source_type / source_id     COLD, nullable, optional morph pointer to the
+     *                                 CONSUMER's own model for the Q4 `reference`
+     *                                 policy — NOT a chatom hot table, never FK'd
+     *   - timestamps
+     *   - unique(panel, message_id, instance_id)  one row per node instance, the
+     *                                 idempotency seam AttachExtensions relies on
+     *                                 (re-send / retry safe, like the reaction unique)
+     */
+    public function defineExtensionTable(Blueprint $table, Panel $panel): void
+    {
+        $ids = $this->ids(panel: $panel);
+
+        $ids->key(table: $table);
+        $this->panelDiscriminator(table: $table);
+        $table->string('instance_id')->index();
+        $ids->reference(table: $table, column: 'message_id');
+        $table->smallInteger('version')->default(1);
+        $table->json('data')->nullable();
+
+        // The COLD, optional reference pointer to the consumer's OWN model (Q4
+        // `reference`/`both` policy): nullable, never an FK to a chatom hot table,
+        // re-hydrated by a consumer handler — not chatom core. TODO(slice-6): a
+        // consumer handler reads source_type/source_id for live read-through.
+        $table->string('source_type')->nullable();
+        $table->string('source_id')->nullable();
+
+        $table->timestamps();
+
+        $table->unique(['panel', 'message_id', 'instance_id']);
+        $table->index(['source_type', 'source_id']);
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
+    private function defineChannels(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $this->panelDiscriminator(table: $table);
+
+        $table->string('type')->index();
+        $table->string('name')->nullable();
+        $table->text('description')->nullable();
+        $table->string('avatar_url')->nullable();
+        $ids->actor(table: $table, column: 'created_by');
+        $table->json('settings')->nullable();
+        $this->extraData(table: $table, panel: $panel);
+        $table->boolean('frozen')->default(false);
+        $ids->reference(table: $table, column: 'last_message_id', nullable: true);
+        $table->timestamp('last_message_at')->nullable()->index();
+        $table->unsignedInteger('member_count')->default(0);
+        $table->timestamp('archived_at')->nullable();
+        $table->softDeletes();
+        $table->timestamps();
+
+        $table->index(['panel', 'type']);
+        $table->index(['panel', 'last_message_at']);
+    }
+
+    private function defineMembers(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $ids->reference(table: $table, column: 'channel_id');
+        $ids->actor(table: $table, column: 'user_id');
+
+        $table->string('channel_role');
+        $table->timestamp('joined_at');
+        $table->timestamp('left_at')->nullable();
+        $table->timestamp('muted_until')->nullable();
+        $ids->reference(table: $table, column: 'last_read_message_id', nullable: true);
+        $table->timestamp('last_read_at')->nullable();
+        $table->unsignedInteger('unread_count')->default(0);
+        $table->boolean('notifications')->default(true);
+        $table->timestamps();
+
+        $table->unique(['channel_id', 'user_id']);
+        $table->index(['user_id', 'left_at']);
+
+        $table->foreign('channel_id')
+            ->references('id')
+            ->on($panel->table('channels'))
+            ->cascadeOnDelete();
+    }
+
+    private function defineMessages(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $this->panelDiscriminator(table: $table);
+        $ids->reference(table: $table, column: 'channel_id');
+        $ids->actor(table: $table, column: 'sender_id');
+
+        $table->string('type');
+        $table->json('content')->nullable();
+        $table->text('body')->nullable();
+        $table->string('status');
+        $table->boolean('silent')->default(false);
+        $ids->reference(table: $table, column: 'reply_to_id', nullable: true);
+        $ids->reference(table: $table, column: 'parent_id', nullable: true);
+        $ids->reference(table: $table, column: 'thread_root_id', nullable: true);
+        $table->unsignedInteger('reply_count')->default(0);
+        $ids->reference(table: $table, column: 'quoted_message_id', nullable: true);
+        $table->string('client_message_id')->nullable();
+        $table->json('reaction_summary')->nullable();
+        $this->extraData(table: $table, panel: $panel);
+        $table->timestamp('edited_at')->nullable();
+        $table->softDeletes();
+        $table->timestamps();
+
+        $table->index(['channel_id', 'created_at']);
+        $table->unique(['channel_id', 'client_message_id']);
+
+        $table->foreign('channel_id')
+            ->references('id')
+            ->on($panel->table('channels'))
+            ->cascadeOnDelete();
+    }
+
+    private function defineReactions(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $ids->reference(table: $table, column: 'message_id');
+        $ids->actor(table: $table, column: 'user_id');
+
+        $table->string('emoji');
+        $table->timestamp('created_at')->nullable();
+
+        $table->unique(['message_id', 'user_id', 'emoji']);
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
+    private function defineAttachments(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $ids->reference(table: $table, column: 'message_id');
+
+        $table->string('type');
+        $table->string('url');
+        $table->unsignedInteger('size_bytes');
+        $table->string('name')->nullable();
+        $table->json('meta')->nullable();
+        $table->timestamps();
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
+    private function definePins(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $ids->reference(table: $table, column: 'channel_id');
+        $ids->reference(table: $table, column: 'message_id');
+        $ids->actor(table: $table, column: 'pinned_by');
+
+        $table->timestamp('pinned_at');
+
+        $table->unique(['channel_id', 'message_id']);
+
+        $table->foreign('channel_id')
+            ->references('id')
+            ->on($panel->table('channels'))
+            ->cascadeOnDelete();
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
+    private function defineMentions(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    {
+        $ids->key(table: $table);
+        $ids->reference(table: $table, column: 'message_id');
+        $ids->actor(table: $table, column: 'user_id');
+
+        $table->timestamp('created_at')->nullable();
+
+        $table->unique(['message_id', 'user_id']);
+
+        $table->foreign('message_id')
+            ->references('id')
+            ->on($panel->table('messages'))
+            ->cascadeOnDelete();
+    }
+
+    /**
+     * The default-panel discriminator column, identical to ChatomSchema::panel().
+     */
+    private function panelDiscriminator(Blueprint $table): void
+    {
+        $table->string(column: 'panel')->default(value: 'default')->index();
+    }
+
+    /**
+     * The optional extra_data jsonb escape hatch, gated per panel (D4). Mirrors
+     * ChatomSchema::extraData(): the default panel keeps extra_data enabled.
+     */
+    private function extraData(Blueprint $table, Panel $panel): void
+    {
+        if (! $panel->featureEnabled('extra_data')) {
+            return;
+        }
+
+        $table->json(column: 'extra_data')->nullable();
+    }
+
+    private function ids(Panel $panel): IdStrategy
+    {
+        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+    }
+}

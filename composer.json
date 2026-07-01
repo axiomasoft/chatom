@@ -1,0 +1,81 @@
+{
+    "name": "axioma-studio/chatom-monorepo",
+    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
+    "license": "MIT",
+    "type": "project",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "axioma-studio/chatom": "^0.1",
+        "chatom/poll": "*",
+        "chatom/forum": "*",
+        "chatom/voice": "*"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "rector/rector": "^2.0",
+        "pestphp/pest": "^4.0",
+        "orchestra/testbench": "^9.0|^10.0",
+        "phpstan/phpstan": "^2.0",
+        "larastan/larastan": "^3.0",
+        "pestphp/pest-plugin-type-coverage": "^4.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chatom\\Tests\\": "tests/",
+            "Chatom\\Database\\Factories\\": "packages/core/database/factories/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/*",
+            "options": {
+                "versions": {
+                    "axioma-studio/chatom": "0.1.0",
+                    "chatom/poll": "0.1.0",
+                    "chatom/forum": "0.1.0",
+                    "chatom/voice": "0.1.0"
+                }
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "test:unit": "vendor/bin/pest --testsuite=Unit",
+        "test:feature": "vendor/bin/pest --testsuite=Feature",
+        "test:arch": "vendor/bin/pest --testsuite=Arch",
+        "test:types": "vendor/bin/pest --type-coverage --min=98",
+        "lint": "vendor/bin/pint",
+        "lint:check": "vendor/bin/pint --test",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "refactor": "vendor/bin/rector process",
+        "refactor:check": "vendor/bin/rector process --dry-run",
+        "check": [
+            "@lint:check",
+            "@analyse",
+            "@refactor:check",
+            "@test"
+        ],
+        "fix": [
+            "@lint",
+            "@refactor"
+        ]
+    },
+    "scripts-descriptions": {
+        "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",
+        "fix": "Auto-fix code style (Pint) and apply Rector refactorings."
+    }
+}

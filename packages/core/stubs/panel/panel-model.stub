@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Chatom\Models\Concerns\HasChatomPanel;
+use {{ baseModel }};
+
+/**
+ * Per-panel {{ entity }} model for the "{{ panel }}" panel (D13).
+ *
+ * A thin concrete subclass: HasChatomPanel resolves getTable() to this panel's
+ * "{{ entity }}" table and uses the panel's id strategy, so queued jobs,
+ * broadcasts and Scout rehydrate to the right table — never a runtime $table
+ * footgun. Add your own casts, scopes and accessors for custom domain columns
+ * here; the table itself is created by `chatom:panel:migrations {{ panel }}`
+ * plus your own follow-up migrations.
+ */
+final class {{ class }} extends {{ baseClass }}
+{
+    use HasChatomPanel;
+
+    protected string $chatomPanel = '{{ panel }}';
+
+    protected string $chatomEntity = '{{ entity }}';
+}

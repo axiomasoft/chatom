@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Forum\Http\Controllers\Moderation\ForumModerationController;
+use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
+use Chatom\Forum\Http\Controllers\Search\ForumSearchController;
+use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
+use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
+use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
+use Chatom\Forum\Http\Controllers\Votes\ForumVoteController;
+use Chatom\Support\Config;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| chatom/forum HTTP access layer
+|--------------------------------------------------------------------------
+| The forum REST surface, mounted UNDER the same prefix and base middleware as
+| core's chatom routes (chatom.route.prefix + chatom.route.middleware + the
+| 'chatom.user' resolver) so a forum endpoint is indistinguishable from a core
+| one to the client and shares the acting-Chatable resolution.
+|
+| This scaffold slice registers the group only; topic/moderation endpoints
+| (lock a topic, hide/restore a message) are added by later forum slices as
+| thin controllers delegating to Actions. The group is intentionally empty for
+| now — adding it here keeps later slices a one-line route append.
+*/
+
+Route::prefix(Config::routePrefix())
+    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+    ->name('chatom.forum.')
+    ->group(function (): void {
+        Route::get('forum/categories', [ForumTaxonomyController::class, 'categories'])
+            ->name('categories.index');
+
+        Route::get('forum/tags', [ForumTaxonomyController::class, 'tags'])
+            ->name('tags.index');
+
+        Route::post('forum/topics', [ForumTopicController::class, 'store'])
+            ->name('topics.store');
+
+        Route::get('forum/topics', [ForumTopicController::class, 'index'])
+            ->name('topics.index');
+
+        // Forum search: full-text over posts (PostgreSQL FTS / portable LIKE) with
+        // category / tag / author / solved facets, default recent sort cursor-paginated.
+        Route::get('forum/search', [ForumSearchController::class, 'search'])
+            ->name('search');
+
+        Route::get('forum/topics/{slug}', [ForumTopicController::class, 'show'])
+            ->name('topics.show');
+
+        Route::post('forum/topics/{slug}/accept', [ForumTopicController::class, 'accept'])
+            ->name('topics.accept');
+
+        Route::post('forum/messages/{id}/vote', [ForumVoteController::class, 'store'])
+            ->name('messages.vote');
+
+        // Post-hoc moderation. FLAG is a member capability (any topic member may report a
+        // post once); HIDE / RESTORE and the flag QUEUE / RESOLVE are moderator-only,
+        // grant-gated on the topic channel's DeleteAnyMessage grant. The pre-publish
+        // PIPELINE and trust bands are a DEFERRED 7b follow-up, not wired here.
+        Route::post('forum/messages/{id}/flag', [ForumModerationController::class, 'flag'])
+            ->name('messages.flag');
+
+        Route::post('forum/messages/{id}/hide', [ForumModerationController::class, 'hide'])
+            ->name('messages.hide');
+
+        Route::post('forum/messages/{id}/restore', [ForumModerationController::class, 'restore'])
+            ->name('messages.restore');
+
+        Route::get('forum/topics/{slug}/flags', [ForumModerationController::class, 'queue'])
+            ->name('topics.flags');
+
+        Route::post('forum/flags/{id}/resolve', [ForumModerationController::class, 'resolve'])
+            ->name('flags.resolve');
+
+        // Read-tracking: advance the viewer's forward-only read watermark on a topic.
+        Route::post('forum/topics/{slug}/read', [ForumReadStateController::class, 'store'])
+            ->name('topics.read');
+
+        // Subscriptions (watch levels): list / create / update / delete the viewer's
+        // own subscriptions for topic|category|tag targets. POST and PUT both upsert
+        // (create/switch level) via the unique (member, target) key.
+        Route::get('forum/subscriptions', [ForumSubscriptionController::class, 'index'])
+            ->name('subscriptions.index');
+
+        Route::post('forum/subscriptions', [ForumSubscriptionController::class, 'store'])
+            ->name('subscriptions.store');
+
+        Route::put('forum/subscriptions', [ForumSubscriptionController::class, 'store'])
+            ->name('subscriptions.update');
+
+        Route::delete('forum/subscriptions', [ForumSubscriptionController::class, 'destroy'])
+            ->name('subscriptions.destroy');
+    });

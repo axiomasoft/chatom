@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Http\Requests\Moderation;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Validates the hide-a-post payload before it reaches ForumModerationController::hide.
+ * The acting moderator is resolved from the request attribute (the chatom.user
+ * resolver), not the body; the body carries only the OPTIONAL coded reason and free-text
+ * note the audit row records (a hide with no reason is allowed).
+ */
+final class HidePostRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'reason_code' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * The optional coded reason for the hide, or null when absent.
+     */
+    public function reasonCode(): ?string
+    {
+        $value = $this->validated('reason_code');
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * The optional free-text moderator note, or null when absent.
+     */
+    public function note(): ?string
+    {
+        $value = $this->validated('note');
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+}

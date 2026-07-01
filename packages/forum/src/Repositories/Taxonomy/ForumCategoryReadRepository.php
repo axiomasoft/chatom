@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Repositories\Taxonomy;
+
+use Chatom\Forum\Models\Taxonomy\ForumCategory;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Read side of the forum categories. Simple list and slug lookups for the taxonomy
+ * read path and for resolving the category a topic is placed in. Opens no
+ * transactions and performs no mutations.
+ */
+final readonly class ForumCategoryReadRepository
+{
+    /**
+     * The full category tree, ordered for navigation (position then title). The
+     * taxonomy is small and read-mostly, so a simple ordered list (no cursor) is
+     * the right shape per the existing convention.
+     *
+     * @return Collection<int, ForumCategory>
+     */
+    public function all(): Collection
+    {
+        return ForumCategory::query()
+            ->orderBy('position')
+            ->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * The category for a public slug, or null when absent — the canonical key used
+     * to resolve ?category= and the placement of a new topic.
+     */
+    public function findBySlug(string $slug): ?ForumCategory
+    {
+        return ForumCategory::query()->withSlug($slug)->first();
+    }
+
+    /**
+     * The category for a surrogate id, or null when absent — the existence check
+     * behind a category subscription target.
+     */
+    public function findById(string $id): ?ForumCategory
+    {
+        return ForumCategory::query()->whereKey($id)->first();
+    }
+}

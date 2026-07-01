@@ -1,0 +1,245 @@
+/**
+ * `@chatom/vue` design tokens (U4a, plan §4.4).
+ *
+ * Three DTCG-style layers of CSS custom properties, ordered by intent:
+ *
+ *   1. primitives  — raw, brand-neutral values (palette, type, radius, space,
+ *                    shadow). Never referenced directly by components.
+ *   2. semantic    — role tokens that map a primitive onto a UI meaning
+ *                    (`--chatom-color-bg`, `--chatom-bubble-own-bg`, …). This is
+ *                    the ONLY layer component styles read from.
+ *   3. component   — a thin set of per-widget knobs that resolve to semantic
+ *                    tokens, exposed so a consumer can retarget one widget
+ *                    without touching the shared role tokens.
+ *
+ * Theming model:
+ *   - Light is the default (declared on `:root` + `.chatom`).
+ *   - Dark is an override of the *semantic* layer only, applied via
+ *     `[data-chatom-theme="dark"]` (set on `<html>`, the chat root, or any
+ *     ancestor). Primitives never change between themes — only the mapping does.
+ *   - A consumer rebrands by overriding primitives (or semantic tokens) in their
+ *     own `chatom.overrides` cascade layer; see chatom.css for the layer order.
+ *
+ * Cascade layers (declared here, populated by chatom.css):
+ *   chatom.tokens < chatom.base < chatom.components < chatom.overrides
+ * so a consumer's unlayered styles always win over ours without a specificity war.
+ */
+
+@layer chatom.tokens, chatom.base, chatom.components, chatom.overrides;
+
+@layer chatom.tokens {
+  /* ---------------------------------------------------------------------- *
+   * 1. Primitives — raw values, theme-independent.                          *
+   * ---------------------------------------------------------------------- */
+  :root,
+  .chatom {
+    /* Palette — neutral slate ramp */
+    --chatom-slate-50: #f8fafc;
+    --chatom-slate-100: #f1f5f9;
+    --chatom-slate-150: #e9eef4;
+    --chatom-slate-200: #e2e8f0;
+    --chatom-slate-300: #cbd5e1;
+    --chatom-slate-400: #94a3b8;
+    --chatom-slate-500: #64748b;
+    --chatom-slate-600: #475569;
+    --chatom-slate-700: #334155;
+    --chatom-slate-800: #1e293b;
+    --chatom-slate-900: #0f172a;
+    --chatom-slate-950: #020617;
+
+    /* Palette — brand (indigo, messenger-modern) */
+    --chatom-brand-400: #818cf8;
+    --chatom-brand-500: #6366f1;
+    --chatom-brand-600: #4f46e5;
+    --chatom-brand-700: #4338ca;
+
+    /* Palette — status */
+    --chatom-green-500: #22c55e;
+    --chatom-red-400: #f87171;
+    --chatom-red-500: #ef4444;
+    --chatom-red-600: #dc2626;
+
+    /* Absolutes */
+    --chatom-white: #ffffff;
+    --chatom-black: #000000;
+
+    /* Typography */
+    --chatom-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --chatom-font-size-xs: 0.75rem; /* 12px */
+    --chatom-font-size-sm: 0.8125rem; /* 13px */
+    --chatom-font-size-md: 0.9375rem; /* 15px */
+    --chatom-font-size-lg: 1.0625rem; /* 17px */
+    --chatom-line-height-tight: 1.25;
+    --chatom-line-height-normal: 1.45;
+    --chatom-font-weight-normal: 400;
+    --chatom-font-weight-medium: 500;
+    --chatom-font-weight-semibold: 600;
+
+    /* Spacing scale (4px base) */
+    --chatom-space-0: 0;
+    --chatom-space-1: 0.25rem; /* 4px */
+    --chatom-space-2: 0.5rem; /* 8px */
+    --chatom-space-3: 0.75rem; /* 12px */
+    --chatom-space-4: 1rem; /* 16px */
+    --chatom-space-5: 1.25rem; /* 20px */
+    --chatom-space-6: 1.5rem; /* 24px */
+    --chatom-space-8: 2rem; /* 32px */
+
+    /* Radii */
+    --chatom-radius-sm: 6px;
+    --chatom-radius-md: 10px;
+    --chatom-radius-lg: 16px;
+    --chatom-radius-xl: 20px;
+    --chatom-radius-full: 9999px;
+
+    /* Shadows */
+    --chatom-shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.06);
+    --chatom-shadow-md: 0 2px 8px rgba(2, 6, 23, 0.08);
+    --chatom-shadow-lg: 0 8px 24px rgba(2, 6, 23, 0.12);
+
+    /* Motion */
+    --chatom-transition-fast: 120ms ease;
+    --chatom-transition-base: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ---------------------------------------------------------------------- *
+   * 2. Semantic — role tokens (LIGHT, the default). Components read these.   *
+   * ---------------------------------------------------------------------- */
+  :root,
+  .chatom {
+    /* Surfaces */
+    --chatom-color-bg: var(--chatom-slate-100);
+    --chatom-color-surface: var(--chatom-white);
+    --chatom-color-surface-raised: var(--chatom-white);
+    --chatom-color-surface-sunken: var(--chatom-slate-50);
+    --chatom-color-surface-hover: var(--chatom-slate-100);
+    --chatom-color-surface-active: var(--chatom-slate-150);
+
+    /* Text */
+    --chatom-color-text: var(--chatom-slate-900);
+    --chatom-color-text-muted: var(--chatom-slate-500);
+    --chatom-color-text-subtle: var(--chatom-slate-400);
+    --chatom-color-text-on-primary: var(--chatom-white);
+
+    /* Brand / accents */
+    --chatom-color-primary: var(--chatom-brand-600);
+    --chatom-color-primary-hover: var(--chatom-brand-700);
+    --chatom-color-on-primary: var(--chatom-white);
+
+    /* Lines */
+    --chatom-color-border: var(--chatom-slate-200);
+    --chatom-color-border-strong: var(--chatom-slate-300);
+    --chatom-color-divider: var(--chatom-slate-200);
+
+    /* Focus / status */
+    --chatom-color-focus-ring: var(--chatom-brand-500);
+    --chatom-color-online: var(--chatom-green-500);
+    --chatom-color-danger: var(--chatom-red-600);
+    --chatom-color-unread: var(--chatom-brand-600);
+
+    /* Message bubbles */
+    --chatom-bubble-own-bg: var(--chatom-brand-600);
+    --chatom-bubble-own-text: var(--chatom-white);
+    --chatom-bubble-other-bg: var(--chatom-white);
+    --chatom-bubble-other-text: var(--chatom-slate-900);
+    --chatom-bubble-radius: var(--chatom-radius-lg);
+    --chatom-bubble-shadow: var(--chatom-shadow-sm);
+
+    /* Avatar */
+    --chatom-avatar-bg: var(--chatom-brand-500);
+    --chatom-avatar-text: var(--chatom-white);
+
+    /* Mentions */
+    --chatom-mention-bg: color-mix(in srgb, var(--chatom-brand-500) 16%, transparent);
+    --chatom-mention-text: var(--chatom-brand-700);
+
+    /* Reaction chips */
+    --chatom-reaction-bg: var(--chatom-slate-150);
+    --chatom-reaction-text: var(--chatom-slate-900);
+    --chatom-reaction-mine-bg: color-mix(in srgb, var(--chatom-brand-500) 18%, transparent);
+    --chatom-reaction-mine-border: var(--chatom-brand-500);
+
+    /* Action menu + popovers */
+    --chatom-surface-popover: var(--chatom-white);
+    --chatom-shadow-popover: var(--chatom-shadow-lg);
+  }
+
+  /* ---------------------------------------------------------------------- *
+   * 2b. Semantic — DARK override. Only the role mapping changes; primitives  *
+   *     are untouched. Applied via a `data-chatom-theme="dark"` ancestor.    *
+   * ---------------------------------------------------------------------- */
+  [data-chatom-theme="dark"] {
+    --chatom-color-bg: var(--chatom-slate-950);
+    --chatom-color-surface: var(--chatom-slate-900);
+    --chatom-color-surface-raised: var(--chatom-slate-800);
+    --chatom-color-surface-sunken: var(--chatom-slate-950);
+    --chatom-color-surface-hover: var(--chatom-slate-800);
+    --chatom-color-surface-active: var(--chatom-slate-700);
+
+    --chatom-color-text: var(--chatom-slate-100);
+    --chatom-color-text-muted: var(--chatom-slate-400);
+    --chatom-color-text-subtle: var(--chatom-slate-500);
+    --chatom-color-text-on-primary: var(--chatom-white);
+
+    --chatom-color-primary: var(--chatom-brand-500);
+    --chatom-color-primary-hover: var(--chatom-brand-400);
+    --chatom-color-on-primary: var(--chatom-white);
+
+    --chatom-color-border: var(--chatom-slate-700);
+    --chatom-color-border-strong: var(--chatom-slate-600);
+    --chatom-color-divider: var(--chatom-slate-800);
+
+    --chatom-color-focus-ring: var(--chatom-brand-400);
+    --chatom-color-online: var(--chatom-green-500);
+    --chatom-color-danger: var(--chatom-red-400);
+    --chatom-color-unread: var(--chatom-brand-400);
+
+    --chatom-bubble-own-bg: var(--chatom-brand-600);
+    --chatom-bubble-own-text: var(--chatom-white);
+    --chatom-bubble-other-bg: var(--chatom-slate-800);
+    --chatom-bubble-other-text: var(--chatom-slate-100);
+    --chatom-bubble-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+    --chatom-avatar-bg: var(--chatom-brand-600);
+    --chatom-avatar-text: var(--chatom-white);
+
+    --chatom-mention-bg: color-mix(in srgb, var(--chatom-brand-400) 22%, transparent);
+    --chatom-mention-text: var(--chatom-brand-400);
+
+    --chatom-reaction-bg: var(--chatom-slate-700);
+    --chatom-reaction-text: var(--chatom-slate-100);
+    --chatom-reaction-mine-bg: color-mix(in srgb, var(--chatom-brand-400) 26%, transparent);
+    --chatom-reaction-mine-border: var(--chatom-brand-400);
+
+    --chatom-surface-popover: var(--chatom-slate-800);
+    --chatom-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ---------------------------------------------------------------------- *
+   * 3. Component — per-widget knobs resolving to semantic tokens. Retarget   *
+   *    one widget here without disturbing shared roles.                      *
+   * ---------------------------------------------------------------------- */
+  :root,
+  .chatom {
+    --chatom-channel-list-width: 18rem;
+    --chatom-channel-item-radius: var(--chatom-radius-md);
+    --chatom-message-max-width: 68%;
+    --chatom-composer-radius: var(--chatom-radius-xl);
+    --chatom-unread-badge-bg: var(--chatom-color-unread);
+    --chatom-unread-badge-text: var(--chatom-white);
+
+    /* Embeddable widget (U4c) */
+    --chatom-z-widget: 2147483000;
+    --chatom-launcher-size: 3.5rem;
+    --chatom-launcher-offset: var(--chatom-space-5);
+    --chatom-launcher-bg: var(--chatom-color-primary);
+    --chatom-launcher-bg-hover: var(--chatom-color-primary-hover);
+    --chatom-launcher-fg: var(--chatom-color-on-primary);
+    --chatom-window-width: 23rem;
+    --chatom-window-height: 32rem;
+    --chatom-window-radius: var(--chatom-radius-lg);
+    --chatom-window-gap: 0.875rem;
+    --chatom-drawer-width: 24rem;
+  }
+}

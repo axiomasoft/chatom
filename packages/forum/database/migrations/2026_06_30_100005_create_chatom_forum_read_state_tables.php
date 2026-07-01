@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Forum\Schema\ForumReadStateTables;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Illuminate\Database\Migrations\Migration;
+
+/**
+ * The forum read-tracking + subscription tables — chatom_forum_topic_user_state (the
+ * per-viewer forward-only read watermark on a topic) and chatom_forum_subscriptions
+ * (explicit watch subscriptions for topic|category|tag targets with a level). Their
+ * column shape lives in the package's ForumReadStateTables helper (parameterised by
+ * the panel's IdStrategy so member_id / channel_id / target_id match the actor /
+ * channels key type), keeping this migration a one-liner.
+ *
+ * Read-tracking here is DISTINCT from chat's core last_read pointer: a forum uses a
+ * forward-only high-watermark (last_seen_post_number) driving unread/new-since, not a
+ * single message cursor.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        (new ForumReadStateTables)->createReadStateTables(panel: $this->panel());
+    }
+
+    public function down(): void
+    {
+        (new ForumReadStateTables)->dropReadStateTables();
+    }
+
+    private function panel(): Panel
+    {
+        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+    }
+};

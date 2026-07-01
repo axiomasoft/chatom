@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Voice\Exceptions;
+
+use Chatom\Contracts\Attachments\AttachmentProbe;
+use RuntimeException;
+
+/**
+ * Raised when the server cannot HONESTLY measure a voice message's duration: the
+ * `ffprobe` binary is missing, or it failed to parse the uploaded audio. Voice
+ * duration is server-authoritative — the client is never trusted for it — so
+ * rather than fabricate a number the upload is rejected outright. Configure a real
+ * ffprobe (or bind a different AttachmentProbe) to enable voice uploads.
+ */
+final class MediaProbeUnavailableException extends RuntimeException
+{
+    public static function binaryMissing(): self
+    {
+        return new self(
+            'Cannot probe voice attachment duration: the `ffprobe` binary was not found. '
+            .'Install ffmpeg/ffprobe or bind a different '.AttachmentProbe::class.'.',
+        );
+    }
+
+    public static function probeFailed(string $reason): self
+    {
+        return new self(
+            "Cannot probe voice attachment duration: ffprobe failed ({$reason}). "
+            .'Voice duration is server-authoritative and is never taken from the client.',
+        );
+    }
+}

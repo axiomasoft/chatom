@@ -1,0 +1,195 @@
+<script setup lang="ts">
+/**
+ * `WidgetRoot` — the Vue component that the custom element wraps via
+ * `defineCustomElement` (plan §5.2, Web Component channel). It is the bridge
+ * between the imperative element config and the existing `@chatom/vue` widget:
+ *
+ *   resolved {@link WidgetConfig}  →  ChatomClient + ChatomChat  →  <ChatomWidget>
+ *
+ * It builds the headless facade itself (the element has no other way to provide
+ * one) and tears it down / rebuilds it whenever the *connection-defining* config
+ * changes (base URL, auth, panel, injected fetch/transport/echo). Cosmetic config
+ * (variant, theme, title …) is threaded straight through as props with no rebuild.
+ *
+ * The root element carries `class="chatom"`, which is the selector the bundled
+ * token theme (`tokens.css` → `:root, .chatom`) keys off — so inside the shadow
+ * root, where `:root` is the host and does not match, `.chatom` still resolves
+ * every token. The `data-chatom-theme` attribute drives the dark override.
+ */
+import {
+  computed,
+  onBeforeUnmount,
+  reactive,
+  shallowRef,
+  useHost,
+  watch,
+} from "vue";
+import {
+  ChatomChat,
+  ChatomClient,
+  LaravelEchoTransport,
+  type ChatomTransport,
+  type EchoLike,
+} from "@chatom/client";
+import { ChatomWidget } from "@chatom/vue";
+import { resolveAuth, type WidgetConfig } from "./config.js";
+
+const emit = defineEmits<{
+  (event: "open-channel", channelId: string): void;
+  (event: "toggle", open: boolean): void;
+}>();
+
+/**
+ * Read the reactive config off the host custom element. `useHost()` returns the
+ * `<chatom-widget>` instance, on which `connectedCallback`/`configure()` keep a
+ * reactive {@link WidgetConfig} bag (see element.ts). Reading it here — rather
+ * than via a forwarded prop — sidesteps `defineCustomElement` object-prop
+ * timing and keeps a single source of truth. Falls back to an empty reactive
+ * object when mounted outside a custom element (e.g. unit tests that mount
+ * WidgetRoot directly with a host stub).
+ */
+const host = useHost();
+const props = {
+  config:
+    (host as unknown as { __chatomConfig?: WidgetConfig })?.__chatomConfig ??
+    reactive<WidgetConfig>({}),
+};
+
+/** The live chat facade; replaced wholesale when connection config changes. */
+const chat = shallowRef<ChatomChat | null>(null);
+
+/** A connection-identity key: rebuild only when one of these actually changes. */
+const connectionKey = computed(() =>
+  JSON.stringify({
+    baseUrl: props.config.baseUrl ?? null,
+    actorId: props.config.actorId ?? null,
+    authToken: props.config.authToken ?? null,
+    actorHeader: props.config.actorHeader ?? null,
+    panel: props.config.panel ?? null,
+    // Identity of injected objects/functions (referential), so swapping a mock
+    // fetch/transport/echo also triggers a rebuild.
+    hasFetch: typeof props.config.fetch === "function",
+    hasTransport: props.config.transport !== undefined,
+    hasEcho: props.config.echo !== undefined,
+    hasAuth: props.config.auth !== undefined,
+  }),
+);
+
+function teardown(): void {
+  if (chat.value) {
+    chat.value.disconnect();
+    chat.value = null;
+  }
+}
+
+function pickTransport(config: WidgetConfig): ChatomTransport | undefined {
+  if (config.transport !== undefined) {
+    return config.transport;
+  }
+  if (config.echo !== undefined) {
+    return new LaravelEchoTransport(config.echo as unknown as EchoLike);
+  }
+  return undefined; // REST-only (NullTransport) by default.
+}
+
+function build(): void {
+  teardown();
+  const config = props.config;
+  if (config.baseUrl === undefined || config.baseUrl === "") {
+    // No base URL yet → render the launcher but build nothing. The element
+    // surfaces a console warning so a missing `base-url` is obvious.
+    return;
+  }
+
+  const auth = resolveAuth(config);
+  const client = new ChatomClient({
+    baseUrl: config.baseUrl,
+    ...(auth !== undefined ? { auth } : {}),
+    ...(config.headers !== undefined ? { headers: config.headers } : {}),
+    ...(config.fetch !== undefined ? { fetch: config.fetch } : {}),
+    ...(config.panel !== undefined ? { panel: config.panel } : {}),
+  });
+
+  const transport = pickTransport(config);
+  const next = new ChatomChat({
+    client,
+    ...(transport !== undefined ? { transport } : {}),
+    ...(config.actorId !== undefined ? { userId: config.actorId } : {}),
+    ...(config.panel !== undefined ? { panel: config.panel } : {}),
+  });
+  next.connect();
+  chat.value = next;
+  // Expose the freshly-built facade on the host element + announce it, so a
+  // consumer (or the demo) can preload rosters / drive the store directly.
+  if (host) {
+    (host as unknown as { chat?: ChatomChat }).chat = next;
+    host.dispatchEvent(
+      new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }),
+    );
+  }
+}
+
+watch(connectionKey, build, { immediate: true });
+onBeforeUnmount(teardown);
+
+// Cosmetic props with defaults, threaded straight into <ChatomWidget>.
+const variant = computed(() => props.config.variant ?? "popup");
+const corner = computed(() => props.config.corner ?? "bottom-right");
+const side = computed(() => props.config.side ?? "right");
+const title = computed(() => props.config.title ?? "Messages");
+const launcherLabel = computed(() => props.config.launcherLabel ?? "Open chat");
+const theme = computed(() => props.config.theme ?? "light");
+const nameFor = computed(() => props.config.nameFor);
+const avatarFor = computed(() => props.config.avatarFor);
+
+function onOpenChannel(channel: { id: string }): void {
+  emit("open-channel", channel.id);
+}
+function onToggle(open: boolean): void {
+  emit("toggle", open);
+}
+</script>
+
+<template>
+  <!-- A zero-footprint, viewport-fixed overlay so the launcher/popup/drawer
+       anchor to the page corner regardless of where the host placed the
+       <chatom-widget> element. The token theme + dark switch live on the
+       ChatomWidget root itself (it carries `.chatom`), NOT here: a NESTED
+       `.chatom` re-declares the light semantic tokens, so `data-chatom-theme`
+       must sit on that same `.chatom` element to win — putting it on an
+       ancestor would be overridden by the inner light defaults. -->
+  <div class="chatom-widget-host">
+    <ChatomWidget
+      v-if="chat"
+      :chat="chat"
+      :variant="variant"
+      :corner="corner"
+      :side="side"
+      :title="title"
+      :launcher-label="launcherLabel"
+      :name-for="nameFor"
+      :avatar-for="avatarFor"
+      :data-chatom-theme="theme"
+      @open-channel="onOpenChannel"
+      @toggle="onToggle"
+    />
+  </div>
+</template>
+
+<style>
+/* The host wrapper is a zero-footprint fixed overlay: it occupies no layout
+   space (so it never shifts host content) but gives the fixed-positioned
+   launcher/popup/drawer inside it a viewport-anchored containing context.
+   `pointer-events: none` lets clicks through to the host page everywhere except
+   the actual widget chrome, which re-enables them. */
+.chatom-widget-host {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+
+.chatom-widget-host > * {
+  pointer-events: auto;
+}
+</style>

@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Actions\Moderation;
+
+use Chatom\Contracts\Chatable;
+use Chatom\Forum\Models\Moderation\ForumFlag;
+use Chatom\Forum\Models\Moderation\ForumModerationAction;
+use Chatom\Forum\Repositories\Moderation\ForumFlagStoreRepository;
+use Chatom\Forum\Repositories\Moderation\ForumModerationStoreRepository;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Resolves a single community flag from the moderation queue atomically:
+ *   1. stamps the flag resolved_at + resolved_by (only if still open — resolving an
+ *      already-resolved flag is a 422, there is nothing to resolve);
+ *   2. records ONE append-only forum_moderation audit row (action resolve_flag, no
+ *      status transition — resolving a report changes no message status).
+ *
+ * The whole sequence runs in one DB::transaction so the flag stamp and the audit row
+ * move together. The flag is resolved WITHOUT hiding the post — resolve is the "no
+ * action needed / dismissed" outcome; a moderator who wants the post gone hides it
+ * (which resolves its flags as a side effect).
+ */
+final readonly class ResolveFlagAction
+{
+    public function __construct(
+        private ForumFlagStoreRepository $store,
+        private ForumModerationStoreRepository $audit,
+    ) {}
+
+    public function execute(ForumFlag $flag, Chatable $resolver): void
+    {
+        $flagId = (string) $flag->getKey();
+        $messageId = (string) $flag->getAttribute('message_id');
+        $resolverId = (string) $resolver->getChatomId();
+
+        DB::transaction(function () use ($flagId, $messageId, $resolverId): void {
+            $resolved = $this->store->resolve(
+                flagId: $flagId,
+                resolverMemberId: $resolverId,
+                resolvedAt: Carbon::now(),
+            );
+
+            if ($resolved === 0) {
+                throw ValidationException::withMessages([
+                    'flag' => ['The flag is already resolved.'],
+                ]);
+            }
+
+            $this->audit->record(
+                messageId: $messageId,
+                action: ForumModerationAction::ACTION_RESOLVE_FLAG,
+                actorId: $resolverId,
+            );
+        });
+    }
+}

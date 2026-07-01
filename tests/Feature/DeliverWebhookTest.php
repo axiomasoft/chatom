@@ -1,0 +1,307 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Jobs\DeliverWebhook;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Webhooks\WebhookDispatcher;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Drives the reliable webhook delivery half (F10) at the job level: DeliverWebhook
+ * POSTs the signed payload over HTTP and persists the delivery's retry bookkeeping.
+ *
+ * HTTP is faked (Http::fake), so no socket opens; the job runs synchronously by
+ * resolving it and invoking handle() with the real WebhookDispatcher (whose sign()
+ * we re-derive to assert the X-Chatom-Signature header byte-for-byte). The queue
+ * release() on backoff is a no-op under a direct handle() call (no underlying
+ * \Illuminate\Contracts\Queue\Job), so re-driving handle() walks the delivery from
+ * failed -> ... -> dead exactly as a queue worker would on each retry.
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Fixtures — endpoint + pending delivery on the default panel
+// ---------------------------------------------------------------------------
+
+function webhookEndpoint(array $attributes = []): WebhookEndpoint
+{
+    return WebhookEndpoint::query()->create(array_merge([
+        'url' => 'https://hooks.test/receive',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+        'failure_count' => 0,
+    ], $attributes));
+}
+
+function pendingDelivery(WebhookEndpoint $endpoint, array $attributes = []): WebhookDelivery
+{
+    return WebhookDelivery::query()->create(array_merge([
+        'endpoint_id' => $endpoint->getKey(),
+        'event' => 'message.created',
+        'payload' => ['message_id' => 'm-1', 'channel_id' => 'c-1'],
+        'status' => 'pending',
+        'attempts' => 0,
+        'next_retry_at' => now(),
+    ], $attributes));
+}
+
+/**
+ * Resolve the delivery job and run it synchronously against the faked HTTP client.
+ */
+function runDeliver(WebhookDelivery $delivery): void
+{
+    (new DeliverWebhook(deliveryId: (string) $delivery->getKey()))
+        ->handle(app(WebhookDispatcher::class));
+}
+
+// ---------------------------------------------------------------------------
+// 2xx — delivered, signed, endpoint touched + failure_count reset
+// ---------------------------------------------------------------------------
+
+it('marks the delivery delivered and sends the signed, evented POST on a 2xx', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+
+    // A prior failure to prove the success path resets it and stamps the endpoint.
+    $endpoint = webhookEndpoint(['failure_count' => 3]);
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+
+    $delivery->refresh();
+    $endpoint->refresh();
+
+    $expectedBody = (string) json_encode($delivery->payload);
+    $expectedSignature = (new WebhookDispatcher)->sign(payload: $expectedBody, secret: 'topsecret');
+
+    expect($delivery->status)->toBe('delivered')
+        ->and($delivery->attempts)->toBe(1)
+        ->and($delivery->next_retry_at)->toBeNull()
+        ->and($delivery->last_error)->toBeNull()
+        ->and($endpoint->failure_count)->toBe(0)
+        ->and($endpoint->last_triggered_at)->toBeInstanceOf(Carbon::class);
+
+    Http::assertSent(function (Request $request) use ($expectedSignature): bool {
+        return $request->url() === 'https://hooks.test/receive'
+            && $request->method() === 'POST'
+            && $request->header('X-Chatom-Event')[0] === 'message.created'
+            && $request->header('X-Chatom-Signature')[0] === $expectedSignature;
+    });
+
+    Http::assertSentCount(1);
+});
+
+it('signs the exact JSON body the endpoint receives with the endpoint secret', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+
+    $endpoint = webhookEndpoint(['signing_secret' => 'per-endpoint-secret']);
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+
+    Http::assertSent(function (Request $request): bool {
+        $signature = $request->header('X-Chatom-Signature')[0];
+
+        // The signature is HMAC-SHA256 of the literal request body with the secret.
+        return $signature === hash_hmac('sha256', $request->body(), 'per-endpoint-secret');
+    });
+});
+
+// ---------------------------------------------------------------------------
+// non-2xx — failed, attempts++, next_retry_at in the future, last_error
+// ---------------------------------------------------------------------------
+
+it('marks the delivery failed and arms a future retry on a non-2xx', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('boom', 500)]);
+
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+
+    $delivery->refresh();
+    $endpoint->refresh();
+
+    expect($delivery->status)->toBe('failed')
+        ->and($delivery->attempts)->toBe(1)
+        ->and($delivery->next_retry_at)->toBeInstanceOf(Carbon::class)
+        ->and($delivery->next_retry_at->isFuture())->toBeTrue()
+        ->and($delivery->last_error)->toBe('HTTP 500')
+        // A non-terminal failure does NOT yet penalise the endpoint.
+        ->and($endpoint->failure_count)->toBe(0)
+        ->and($endpoint->is_active)->toBeTrue();
+});
+
+it('records the transport error message when the POST throws', function (): void {
+    // A connection exception is a transport failure, not an HTTP status.
+    Http::fake(fn () => throw new ConnectionException('connection refused'));
+
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+
+    $delivery->refresh();
+
+    expect($delivery->status)->toBe('failed')
+        ->and($delivery->attempts)->toBe(1)
+        ->and($delivery->last_error)->toBe('connection refused')
+        ->and($delivery->next_retry_at->isFuture())->toBeTrue();
+});
+
+it('uses the configured backoff schedule for next_retry_at', function (): void {
+    config()->set('chatom.webhooks.backoff', [10, 30, 60, 300]);
+    config()->set('chatom.webhooks.max_attempts', 5);
+
+    Http::fake(['https://hooks.test/*' => Http::response('', 503)]);
+
+    $this->freezeTime(function (): void {
+        $endpoint = webhookEndpoint();
+        $delivery = pendingDelivery($endpoint);
+
+        runDeliver($delivery);
+
+        // First failed attempt (attempt #1) uses backoff[0] = 10s. The persisted
+        // datetime is second-granular (the cast drops microseconds), so compare at
+        // the second.
+        expect($delivery->refresh()->next_retry_at->format('Y-m-d H:i:s'))
+            ->toBe(now()->addSeconds(10)->format('Y-m-d H:i:s'));
+
+        runDeliver($delivery);
+
+        // Second failed attempt (attempt #2) uses backoff[1] = 30s.
+        expect($delivery->refresh()->next_retry_at->format('Y-m-d H:i:s'))
+            ->toBe(now()->addSeconds(30)->format('Y-m-d H:i:s'));
+    });
+});
+
+// ---------------------------------------------------------------------------
+// max_attempts — dead (DLQ) + endpoint failure_count bumped
+// ---------------------------------------------------------------------------
+
+it('parks the delivery dead after max_attempts and bumps the endpoint failure_count', function (): void {
+    config()->set('chatom.webhooks.max_attempts', 3);
+    config()->set('chatom.webhooks.disable_after_failures', 10);
+
+    Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
+
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+
+    // attempts 1 and 2 fail-and-retry; attempt 3 spends the budget -> dead.
+    runDeliver($delivery);
+    expect($delivery->refresh()->status)->toBe('failed');
+
+    runDeliver($delivery);
+    expect($delivery->refresh()->status)->toBe('failed');
+
+    runDeliver($delivery);
+
+    $delivery->refresh();
+    $endpoint->refresh();
+
+    expect($delivery->status)->toBe('dead')
+        ->and($delivery->attempts)->toBe(3)
+        ->and($delivery->next_retry_at)->toBeNull()
+        ->and($delivery->last_error)->toBe('HTTP 500')
+        // The dead delivery penalises the endpoint once.
+        ->and($endpoint->failure_count)->toBe(1)
+        ->and($endpoint->is_active)->toBeTrue();
+
+    Http::assertSentCount(3);
+});
+
+// ---------------------------------------------------------------------------
+// disable_after_failures — endpoint auto-disabled
+// ---------------------------------------------------------------------------
+
+it('auto-disables the endpoint once failure_count reaches disable_after_failures', function (): void {
+    config()->set('chatom.webhooks.max_attempts', 1);
+    config()->set('chatom.webhooks.disable_after_failures', 3);
+
+    Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
+
+    // Start one short of the threshold; the next dead delivery flips is_active off.
+    $endpoint = webhookEndpoint(['failure_count' => 2]);
+
+    // max_attempts = 1 => the very first failed attempt is terminal (dead).
+    runDeliver(pendingDelivery($endpoint));
+
+    $endpoint->refresh();
+
+    expect($endpoint->failure_count)->toBe(3)
+        ->and($endpoint->is_active)->toBeFalse();
+});
+
+it('keeps the endpoint active while failure_count stays below the threshold', function (): void {
+    config()->set('chatom.webhooks.max_attempts', 1);
+    config()->set('chatom.webhooks.disable_after_failures', 3);
+
+    Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
+
+    $endpoint = webhookEndpoint(['failure_count' => 0]);
+
+    runDeliver(pendingDelivery($endpoint));
+
+    $endpoint->refresh();
+
+    expect($endpoint->failure_count)->toBe(1)
+        ->and($endpoint->is_active)->toBeTrue();
+});
+
+// ---------------------------------------------------------------------------
+// terminal idempotency — a re-run of a delivered/dead delivery is a no-op
+// ---------------------------------------------------------------------------
+
+it('is a no-op when re-run on an already-delivered delivery', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+    expect($delivery->refresh()->status)->toBe('delivered');
+
+    Http::assertSentCount(1);
+
+    // Re-dispatching a terminal delivery must not POST again.
+    runDeliver($delivery);
+
+    Http::assertSentCount(1);
+    expect($delivery->refresh()->attempts)->toBe(1);
+});
+
+it('is a no-op when re-run on an already-dead delivery', function (): void {
+    config()->set('chatom.webhooks.max_attempts', 1);
+
+    Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
+
+    $endpoint = webhookEndpoint();
+    $delivery = pendingDelivery($endpoint);
+
+    runDeliver($delivery);
+    expect($delivery->refresh()->status)->toBe('dead');
+
+    Http::assertSentCount(1);
+
+    runDeliver($delivery);
+
+    // No second POST and no further attempt accounting on a dead row.
+    Http::assertSentCount(1);
+    expect($delivery->refresh()->attempts)->toBe(1);
+});
+
+it('is a no-op when the delivery row no longer exists', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+
+    (new DeliverWebhook(deliveryId: 'missing-delivery-id'))
+        ->handle(app(WebhookDispatcher::class));
+
+    Http::assertNothingSent();
+});

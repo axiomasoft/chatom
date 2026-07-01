@@ -30,6 +30,25 @@ coverage/
 # connect-канал: скиллы приходят из реестра swissknifeman, в репо их не держим
 .claude/skills/
 
+# --- JS / TS clients (npm workspaces under clients/) ---
+clients/**/node_modules
+clients/**/dist
+clients/node_modules
+clients/**/*.tsbuildinfo
+clients/package-lock.json
+
+# --- Playwright e2e artifacts (U4d) — generated, never source ---
+clients/**/test-results/
+clients/**/playwright-report/
+clients/**/playwright/.cache/
+clients/**/blob-report/
+clients/**/.playwright/
+
+# --- Playwright MCP verification artifacts (not source) ---
+.playwright-mcp/
+/u4*.png
+/page-*.png
+
 # --- OS / editor ---
 .DS_Store
 Thumbs.db

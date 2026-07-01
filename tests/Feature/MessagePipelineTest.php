@@ -1,0 +1,562 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Attachments\AttachmentData;
+use Chatom\Data\Messages\EditMessageData;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Events\Messages\MessageDeleted;
+use Chatom\Events\Messages\MessageEdited;
+use Chatom\Events\Messages\MessageSending;
+use Chatom\Events\Messages\MessageSent;
+use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
+use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\RateLimitExceededException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Pipeline\Pipes\ParseMentions;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Services\Webhooks\WebhookDispatcher;
+use Chatom\Support\ChannelTypeDefinition;
+use Chatom\Support\ChannelTypeRegistry;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
+
+/**
+ * Drives the message vertical end-to-end on the default panel against the real
+ * SQLite schema with Null drivers: MessageService -> SendMessagePipeline -> the
+ * 10 pipes -> EloquentMessageRepository / EloquentChannelRepository, plus the
+ * cancellable MessageSending veto, the transactional webhook outbox and the
+ * WebhookDispatcher HMAC. No real users table — the sender is a Chatable stub.
+ */
+uses(RefreshDatabase::class);
+
+/**
+ * Run the side-effect pipes on Null transports (no echo/redis/flysystem in the
+ * package scaffold): the broadcast driver defaults to 'echo' in config, which is
+ * not registered here, so the realtime fan-out must use the shipped Null driver.
+ * Push already defaults to 'null'.
+ */
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+// ---------------------------------------------------------------------------
+// Helpers — Chatable stub + channel/member fixtures on the default panel
+// ---------------------------------------------------------------------------
+
+/**
+ * Minimal Chatable test double: the send pipeline takes a participant object
+ * (not an id), so any model implementing the contract resolves uniformly.
+ */
+function messageSender(string|int $id = 'sender-1', string $name = 'Alice'): Chatable
+{
+    return new class($id, $name) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+            private readonly string $name,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return $this->name;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+/**
+ * A persisted channel of the given type plus an active membership for the
+ * sender at the given role. Returns the channel; the membership is created as a
+ * side-effect so AuthorizeSender finds it.
+ */
+function messagingChannelWithMember(
+    Chatable $sender,
+    string $type = 'messaging',
+    MemberRole $role = MemberRole::Member,
+    array $memberAttributes = [],
+): Channel {
+    $channel = Channel::query()->create([
+        'type' => $type,
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    ChannelMember::query()->create(array_merge([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ], $memberAttributes));
+
+    return $channel;
+}
+
+/**
+ * Replace the container's ChannelTypeRegistry with one that also knows the given
+ * custom types, so AuthorizeSender / EnforceRateLimit resolve them. The built-in
+ * presets are kept so 'messaging' still works.
+ *
+ * @param  array<string, ChannelTypeDefinition>  $customTypes
+ */
+function registerChannelTypes(array $customTypes): void
+{
+    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
+
+    foreach ($customTypes as $type => $definition) {
+        $registry->register(type: $type, definition: $definition);
+    }
+
+    app()->instance(ChannelTypeRegistry::class, $registry);
+}
+
+function messageService(): MessageService
+{
+    return app(MessageService::class);
+}
+
+// ---------------------------------------------------------------------------
+// send — happy path
+// ---------------------------------------------------------------------------
+
+it('persists a Sent message and fires MessageSent on the happy path', function (): void {
+    Event::fake([MessageSent::class]);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '   hello   world   ',
+    );
+
+    $message = messageService()->send($data);
+
+    expect($message)->toBeInstanceOf(Message::class)
+        ->and($message->exists)->toBeTrue()
+        ->and($message->status)->toBe(MessageStatus::Sent)
+        ->and((string) $message->channel_id)->toBe((string) $channel->getKey())
+        ->and((string) $message->sender_id)->toBe((string) $sender->getChatomId())
+        // The derived plaintext is verbatim (only trimmed) — inner runs of
+        // whitespace are PRESERVED, no longer collapsed.
+        ->and($message->body)->toBe('hello   world');
+
+    expect(Message::query()->count())->toBe(1);
+
+    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($message): bool {
+        return $event->message->getKey() === $message->getKey();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Idempotency (F7) — same client_message_id => one row, same id
+// ---------------------------------------------------------------------------
+
+it('is idempotent on client_message_id: two sends write one row with the same id', function (): void {
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $payload = [
+        'channelId' => (string) $channel->getKey(),
+        'sender' => $sender,
+        'body' => 'retry me',
+        'clientMessageId' => 'client-abc',
+    ];
+
+    $first = messageService()->send(new SendMessageData(...$payload));
+    $second = messageService()->send(new SendMessageData(...$payload));
+
+    expect($second->getKey())->toBe($first->getKey())
+        ->and(Message::query()->count())->toBe(1);
+});
+
+// ---------------------------------------------------------------------------
+// Authorization — membership, grant, mute
+// ---------------------------------------------------------------------------
+
+it('rejects a non-member with NotAMemberException', function (): void {
+    $sender = messageSender('outsider');
+
+    // A channel the sender is NOT a member of.
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => 'someone-else',
+    ]);
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'let me in',
+    );
+
+    messageService()->send($data);
+})->throws(NotAMemberException::class);
+
+it('rejects a member whose role is not granted send_message', function (): void {
+    // A custom type where the member role has no send_message grant.
+    registerChannelTypes([
+        'readonly' => ChannelTypeDefinition::fromArray([
+            'slow_mode_seconds' => 0,
+            'grants' => [
+                'member' => ['add_reaction'],
+            ],
+        ]),
+    ]);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender, type: 'readonly');
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'shh',
+    );
+
+    try {
+        messageService()->send($data);
+        $this->fail('Expected MessageRejectedException for a member without the send_message grant.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('not_allowed')
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+it('rejects a muted member', function (): void {
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender, memberAttributes: [
+        'muted_until' => now()->addHour(),
+    ]);
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'while muted',
+    );
+
+    try {
+        messageService()->send($data);
+        $this->fail('Expected MessageRejectedException for a muted member.');
+    } catch (MessageRejectedException $e) {
+        expect($e->reason())->toBe('muted')
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+// ---------------------------------------------------------------------------
+// slow_mode — second immediate send is rate-limited
+// ---------------------------------------------------------------------------
+
+it('enforces slow mode: a second immediate send is rate-limited', function (): void {
+    // 'support' ships with slow_mode_seconds = 5 and grants member send_message.
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender, type: 'support');
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'first',
+    );
+
+    $first = messageService()->send($data);
+    expect($first->exists)->toBeTrue();
+
+    try {
+        messageService()->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: 'too soon',
+        ));
+        $this->fail('Expected RateLimitExceededException on the second immediate send.');
+    } catch (RateLimitExceededException $e) {
+        expect($e->retryAfter())->toBeGreaterThan(0)
+            // Only the first message made it through.
+            ->and(Message::query()->count())->toBe(1);
+    }
+});
+
+// ---------------------------------------------------------------------------
+// ValidateAttachments — oversized attachment
+// ---------------------------------------------------------------------------
+
+it('rejects an attachment over the configured size limit', function (): void {
+    config()->set('chatom.attachments.max_size', ['default' => 1024]);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'see attachment',
+        attachments: [
+            new AttachmentData(
+                type: AttachmentType::Image,
+                url: 'https://example.test/big.png',
+                sizeBytes: 2048,
+            ),
+        ],
+    );
+
+    try {
+        messageService()->send($data);
+        $this->fail('Expected AttachmentTooLargeException for an oversized attachment.');
+    } catch (AttachmentTooLargeException $e) {
+        expect($e->maxBytes())->toBe(1024)
+            ->and($e->actualBytes())->toBe(2048)
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+// ---------------------------------------------------------------------------
+// ParseMentions — @id tokens populate $data->mentions (direct pipe; the
+// PersistMentions pipe later writes these rows, covered in PersistMentionsTest)
+// ---------------------------------------------------------------------------
+
+it('parses @-mentions from the body into the command, merging caller mentions', function (): void {
+    $pipe = new ParseMentions;
+
+    $data = new SendMessageData(
+        channelId: 'ch-1',
+        sender: messageSender(),
+        body: 'hey @alice and @bob_42, ping @alice again',
+        mentions: ['preset'],
+    );
+
+    $captured = null;
+    $pipe->handle($data, function (SendMessageData $next) use (&$captured): SendMessageData {
+        $captured = $next;
+
+        return $next;
+    });
+
+    expect($captured)->toBeInstanceOf(SendMessageData::class)
+        ->and($captured->mentions)->toContain('preset')
+        ->and($captured->mentions)->toContain('alice')
+        ->and($captured->mentions)->toContain('bob_42')
+        // de-duplicated despite the repeated @alice
+        ->and(array_count_values(array_map('strval', $captured->mentions))['alice'])->toBe(1);
+});
+
+// ---------------------------------------------------------------------------
+// MessageSending — cancellable veto
+// ---------------------------------------------------------------------------
+
+it('vetoes the send when a MessageSending listener returns false', function (): void {
+    Event::listen(MessageSending::class, fn (): bool => false);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $data = new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'should be vetoed',
+    );
+
+    try {
+        messageService()->send($data);
+        $this->fail('Expected the MessageSending veto to throw MessageRejectedException.');
+    } catch (MessageRejectedException $e) {
+        // Actual behaviour: the veto throws AND nothing is persisted (the veto
+        // is checked before the pipeline runs).
+        expect($e->reason())->toBe('cancelled')
+            ->and(Message::query()->count())->toBe(0);
+    }
+});
+
+// ---------------------------------------------------------------------------
+// Side-effects with Null drivers — Broadcast / NotifyOffline silent, webhook
+// outbox row staged
+// ---------------------------------------------------------------------------
+
+it('stages a message.created outbox row through the Null-driver side-effects', function (): void {
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    // A second, notifiable member so NotifyOfflineMembers exercises a real fan-out
+    // path (Null push driver = silent, must not throw).
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => 'recipient-2',
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    $message = messageService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'fan me out',
+    ));
+
+    $outbox = OutboxMessage::query()->where('event', 'message.created')->first();
+
+    expect($outbox)->not->toBeNull()
+        ->and($outbox->event)->toBe('message.created')
+        ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}")
+        ->and($outbox->topic)->toBe((string) $channel->getKey())
+        ->and($outbox->status)->toBe('pending')
+        ->and($outbox->payload['message_id'])->toBe((string) $message->getKey());
+});
+
+it('does not double-stage the outbox row for an idempotent resend', function (): void {
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $payload = [
+        'channelId' => (string) $channel->getKey(),
+        'sender' => $sender,
+        'body' => 'resend',
+        'clientMessageId' => 'cmid-1',
+    ];
+
+    messageService()->send(new SendMessageData(...$payload));
+    messageService()->send(new SendMessageData(...$payload));
+
+    expect(OutboxMessage::query()->where('event', 'message.created')->count())->toBe(1);
+});
+
+it('signs a payload with a deterministic HMAC-SHA256', function (): void {
+    $dispatcher = new WebhookDispatcher;
+
+    $signature = $dispatcher->sign('{"a":1}', 'topsecret');
+
+    expect($signature)->toBe(hash_hmac('sha256', '{"a":1}', 'topsecret'))
+        // stable across calls
+        ->and($dispatcher->sign('{"a":1}', 'topsecret'))->toBe($signature)
+        // changes with the secret
+        ->and($dispatcher->sign('{"a":1}', 'other'))->not->toBe($signature);
+});
+
+// ---------------------------------------------------------------------------
+// edit
+// ---------------------------------------------------------------------------
+
+it('edits a message body, stamps edited_at and fires MessageEdited', function (): void {
+    Event::fake([MessageEdited::class]);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $message = messageService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'original',
+    ));
+
+    expect($message->edited_at)->toBeNull();
+
+    $edited = messageService()->edit($message, new EditMessageData(body: 'updated body'));
+
+    expect($edited->body)->toBe('updated body')
+        ->and($edited->edited_at)->toBeInstanceOf(Carbon::class)
+        ->and($edited->fresh()->body)->toBe('updated body');
+
+    Event::assertDispatched(MessageEdited::class, function (MessageEdited $event) use ($message): bool {
+        return $event->message->getKey() === $message->getKey();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// delete — soft delete
+// ---------------------------------------------------------------------------
+
+it('soft-deletes a message and fires MessageDeleted carrying the actor and scope', function (): void {
+    Event::fake([MessageDeleted::class]);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $message = messageService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'delete me',
+    ));
+
+    messageService()->delete($message, $sender, DeleteScope::Everyone);
+
+    $trashed = Message::withTrashed()->whereKey($message->getKey())->first();
+
+    expect($message->trashed())->toBeTrue()
+        // The row is hidden from the default (non-trashed) query...
+        ->and(Message::query()->whereKey($message->getKey())->exists())->toBeFalse()
+        // ...but still present with a deleted_at stamp under withTrashed().
+        ->and($trashed)->not->toBeNull()
+        ->and($trashed->deleted_at)->toBeInstanceOf(Carbon::class);
+
+    Event::assertDispatched(MessageDeleted::class, function (MessageDeleted $event) use ($message): bool {
+        return $event->message->getKey() === $message->getKey()
+            && $event->scope === DeleteScope::Everyone;
+    });
+});
+
+// ---------------------------------------------------------------------------
+// history — cursor paginated, newest first
+// ---------------------------------------------------------------------------
+
+it('returns a cursor-paginated history newest-first', function (): void {
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $keys = [];
+
+    foreach (range(1, 3) as $i) {
+        Carbon::setTestNow(now()->addSeconds($i));
+
+        $message = messageService()->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: "message {$i}",
+        ));
+
+        $keys[] = $message->getKey();
+    }
+
+    Carbon::setTestNow();
+
+    $history = messageService()->history($channel, limit: 2);
+
+    expect($history)->toBeInstanceOf(CursorPaginator::class)
+        ->and($history->items())->toHaveCount(2)
+        // newest first: last created comes first
+        ->and($history->items()[0]->getKey())->toBe($keys[2])
+        ->and($history->items()[1]->getKey())->toBe($keys[1])
+        ->and($history->hasMorePages())->toBeTrue();
+
+    $next = messageService()->history($channel, cursor: $history->nextCursor()->encode(), limit: 2);
+
+    expect($next->items())->toHaveCount(1)
+        ->and($next->items()[0]->getKey())->toBe($keys[0]);
+});
+
+it('clamps the history limit to the configured maximum', function (): void {
+    config()->set('chatom.pagination.max_limit', 5);
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+
+    $history = messageService()->history($channel, limit: 1000);
+
+    expect($history->perPage())->toBe(5);
+});

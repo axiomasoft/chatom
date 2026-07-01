@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use {{ modelFqcn }};
+use Chatom\Panels\Panel;
+use Chatom\Schema\PanelTablesBuilder;
+use Illuminate\Database\Migrations\Migration;
+
+/**
+ * Typed stateful child table for the `{{ slug }}` extension ({{ table }}).
+ *
+ * Thin and git-visible by design: the column shape is delegated to
+ * PanelTablesBuilder::defineExtensionTable (instance_id, message_id FK + cascade,
+ * version, data jsonb, the cold source_type/source_id reference pointer, the
+ * (panel, message_id, instance_id) idempotency unique), so this file never drifts
+ * from the shared stateful-extension schema. Add any denormalized domain columns
+ * (e.g. a tally summary) in your OWN follow-up migration, never by editing this.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        (new PanelTablesBuilder)->createExtensionTable(
+            panel: $this->panel(),
+            tableName: {{ modelClass }}::TABLE,
+        );
+    }
+
+    public function down(): void
+    {
+        (new PanelTablesBuilder)->dropExtensionTable({{ modelClass }}::TABLE);
+    }
+
+    /**
+     * The panel this child table belongs to. A single-panel kind pins the default
+     * panel; a multi-panel deployment resolves the panel from the registry instead.
+     */
+    private function panel(): Panel
+    {
+        return (new Panel)->id('default');
+    }
+};

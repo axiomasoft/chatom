@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Data\Moderation;
+
+use Chatom\Contracts\Chatable;
+use Chatom\Models\Messages\Message;
+
+/**
+ * Command describing a moderator HIDE of a forum post: the post, the acting moderator
+ * and the optional coded reason + free-text note the audit row records. The single
+ * input shape for HidePostAction — built by the controller from the resolved +
+ * authorized message and validated request, never a Request itself.
+ */
+final readonly class HidePostCommand
+{
+    public function __construct(
+        public Message $message,
+        public Chatable $actor,
+        public ?string $reasonCode = null,
+        public ?string $note = null,
+    ) {}
+}

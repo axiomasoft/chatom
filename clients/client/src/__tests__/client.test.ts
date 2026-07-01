@@ -1,0 +1,375 @@
+import { describe, expect, it } from "vitest";
+
+import { ChatomApiError, ChatomClient, createChatomClient } from "../index.js";
+import { makeFetch } from "./helpers.js";
+
+const BASE = "https://app.test/api/v1/chatom";
+
+function client(
+  responses: Parameters<typeof makeFetch>[0],
+  options?: Partial<ConstructorParameters<typeof ChatomClient>[0]>,
+) {
+  const fake = makeFetch(responses);
+  const chat = new ChatomClient({
+    baseUrl: BASE,
+    fetch: fake.fetch,
+    auth: { Authorization: "Bearer t0ken", "X-Chatom-Actor": "42" },
+    ...options,
+  });
+  return { chat, fake };
+}
+
+describe("auth headers", () => {
+  it("sends injected auth headers + Accept on every request", async () => {
+    const { chat, fake } = client([{ json: { id: "01J", type: "group" } }]);
+
+    await chat.channels.get("01J");
+
+    const req = fake.last();
+    expect(req.headers["Authorization"]).toBe("Bearer t0ken");
+    expect(req.headers["X-Chatom-Actor"]).toBe("42");
+    expect(req.headers["Accept"]).toBe("application/json");
+  });
+
+  it("resolves an async auth factory per request", async () => {
+    let n = 0;
+    const fake = makeFetch([{ json: {} }, { json: {} }]);
+    const chat = new ChatomClient({
+      baseUrl: BASE,
+      fetch: fake.fetch,
+      auth: async () => ({ "X-Chatom-Actor": String(++n) }),
+    });
+
+    await chat.presence.heartbeat();
+    await chat.presence.heartbeat();
+
+    expect(fake.calls[0]?.headers["X-Chatom-Actor"]).toBe("1");
+    expect(fake.calls[1]?.headers["X-Chatom-Actor"]).toBe("2");
+  });
+});
+
+describe("channels.create", () => {
+  it("POSTs to /channels with the JSON body and Content-Type", async () => {
+    const created = { id: "01J", type: "group", name: "Launch" };
+    const { chat, fake } = client([{ status: 201, json: created }]);
+
+    const channel = await chat.channels.create({
+      type: "group",
+      name: "Launch",
+      member_ids: ["7", "9"],
+    });
+
+    const req = fake.last();
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe(`${BASE}/channels`);
+    expect(req.headers["Content-Type"]).toBe("application/json");
+    expect(req.body).toEqual({
+      type: "group",
+      name: "Launch",
+      member_ids: ["7", "9"],
+    });
+    expect(channel).toEqual(created);
+  });
+});
+
+describe("messages.send", () => {
+  it("POSTs to /channels/{id}/messages with the body and parses the resource", async () => {
+    const message = { id: "01M", channel_id: "01J", body: "Hi" };
+    const { chat, fake } = client([{ status: 201, json: message }]);
+
+    const result = await chat.messages.send("01J", {
+      body: "Hi",
+      client_message_id: "c-1",
+    });
+
+    const req = fake.last();
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe(`${BASE}/channels/01J/messages`);
+    expect(req.body).toEqual({ body: "Hi", client_message_id: "c-1" });
+    expect(result).toEqual(message);
+  });
+});
+
+describe("messages.list (cursor pagination)", () => {
+  it("GETs history with cursor+limit and returns a CursorPage", async () => {
+    const page = {
+      data: [{ id: "01M", channel_id: "01J", body: "Hi" }],
+      links: { first: null, last: null, prev: null, next: "u?cursor=NEXT" },
+      meta: {
+        path: `${BASE}/channels/01J/messages`,
+        per_page: 50,
+        next_cursor: "NEXT",
+        prev_cursor: null,
+      },
+    };
+    const { chat, fake } = client([{ json: page }]);
+
+    const result = await chat.messages.list("01J", {
+      cursor: "abc",
+      limit: 25,
+    });
+
+    const req = fake.last();
+    expect(req.method).toBe("GET");
+    const url = new URL(req.url);
+    expect(url.pathname).toBe("/api/v1/chatom/channels/01J/messages");
+    expect(url.searchParams.get("cursor")).toBe("abc");
+    expect(url.searchParams.get("limit")).toBe("25");
+    expect(result.meta.next_cursor).toBe("NEXT");
+    expect(result.data).toHaveLength(1);
+  });
+
+  it("omits undefined query params (first page)", async () => {
+    const { chat, fake } = client([
+      { json: { data: [], links: {}, meta: {} } },
+    ]);
+
+    await chat.messages.list("01J");
+
+    const req = fake.last();
+    expect(req.url).toBe(`${BASE}/channels/01J/messages`);
+    expect(req.url).not.toContain("cursor");
+    expect(req.url).not.toContain("limit");
+  });
+});
+
+describe("channels.list filters", () => {
+  it("threads type, include_archived and panel into the query", async () => {
+    const { chat, fake } = client(
+      [{ json: { data: [], links: {}, meta: {} } }],
+      { panel: "crm" },
+    );
+
+    await chat.channels.list({ type: "group", include_archived: true });
+
+    const url = new URL(fake.last().url);
+    expect(url.searchParams.get("type")).toBe("group");
+    expect(url.searchParams.get("include_archived")).toBe("true");
+    expect(url.searchParams.get("panel")).toBe("crm");
+  });
+
+  it("lets a per-call panel override the client default", async () => {
+    const { chat, fake } = client(
+      [{ json: { data: [], links: {}, meta: {} } }],
+      { panel: "crm" },
+    );
+
+    await chat.channels.list({ panel: "support" });
+
+    expect(new URL(fake.last().url).searchParams.get("panel")).toBe("support");
+  });
+});
+
+describe("reactions.add", () => {
+  it("POSTs the emoji to /messages/{id}/reactions", async () => {
+    const reaction = { id: "01R", message_id: "01M", emoji: "👍" };
+    const { chat, fake } = client([{ status: 201, json: reaction }]);
+
+    const result = await chat.reactions.add("01M", { emoji: "👍" });
+
+    const req = fake.last();
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe(`${BASE}/messages/01M/reactions`);
+    expect(req.body).toEqual({ emoji: "👍" });
+    expect(result).toEqual(reaction);
+  });
+});
+
+describe("attachments.upload (multipart)", () => {
+  it("POSTs multipart/form-data without a JSON Content-Type", async () => {
+    const attachment = { type: "image", url: "https://cdn/x.jpg", size_bytes: 1 };
+    const { chat, fake } = client([{ status: 201, json: attachment }]);
+
+    const blob = new Blob(["binary"], { type: "image/jpeg" });
+    const result = await chat.attachments.upload("01J", blob, {
+      filename: "photo.jpg",
+    });
+
+    const req = fake.last();
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe(`${BASE}/channels/01J/attachments`);
+    // The client must NOT set a JSON content-type for multipart.
+    expect(req.headers["Content-Type"]).toBeUndefined();
+    expect(req.body).toBeInstanceOf(FormData);
+    expect((req.body as FormData).has("file")).toBe(true);
+    expect(result).toEqual(attachment);
+  });
+});
+
+describe("search", () => {
+  it("GETs hits with q + limit and returns a flat array", async () => {
+    const hits = [{ id: "01M", body: "needle" }];
+    const { chat, fake } = client([{ json: hits }]);
+
+    const result = await chat.channels.search("01J", { q: "needle", limit: 10 });
+
+    const url = new URL(fake.last().url);
+    expect(url.pathname).toBe("/api/v1/chatom/channels/01J/search");
+    expect(url.searchParams.get("q")).toBe("needle");
+    expect(url.searchParams.get("limit")).toBe("10");
+    expect(result).toEqual(hits);
+  });
+
+  it("is also reachable via the top-level client.search()", async () => {
+    const { chat, fake } = client([{ json: [] }]);
+    await chat.search("01J", { q: "x" });
+    expect(new URL(fake.last().url).pathname).toBe(
+      "/api/v1/chatom/channels/01J/search",
+    );
+  });
+});
+
+describe("mentions.inbox", () => {
+  it("GETs /mentions with cursor pagination", async () => {
+    const page = {
+      data: [{ id: "01N", message_id: "01M" }],
+      links: { first: null, last: null, prev: null, next: null },
+      meta: { path: "", per_page: 50, next_cursor: null, prev_cursor: null },
+    };
+    const { chat, fake } = client([{ json: page }]);
+
+    const result = await chat.mentions.inbox({ limit: 20 });
+
+    const url = new URL(fake.last().url);
+    expect(url.pathname).toBe("/api/v1/chatom/mentions");
+    expect(url.searchParams.get("limit")).toBe("20");
+    expect(result.data[0]?.message_id).toBe("01M");
+  });
+});
+
+describe("reads.mark", () => {
+  it("POSTs up_to and parses the unread state", async () => {
+    const { chat, fake } = client([
+      { json: { channel_id: "01J", unread_count: 0 } },
+    ]);
+
+    const result = await chat.reads.mark("01J", { up_to: "01M" });
+
+    const req = fake.last();
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe(`${BASE}/channels/01J/read`);
+    expect(req.body).toEqual({ up_to: "01M" });
+    expect(result.unread_count).toBe(0);
+  });
+
+  it("unread() reads the count via GET", async () => {
+    const { chat, fake } = client([
+      { json: { channel_id: "01J", unread_count: 12 } },
+    ]);
+
+    const result = await chat.reads.unread("01J");
+
+    expect(fake.last().method).toBe("GET");
+    expect(fake.last().url).toBe(`${BASE}/channels/01J/unread`);
+    expect(result.unread_count).toBe(12);
+  });
+});
+
+describe("204 endpoints", () => {
+  it("messages.delete sends scope and resolves void on 204", async () => {
+    const { chat, fake } = client([{ status: 204 }]);
+
+    await expect(
+      chat.messages.delete("01M", { scope: "everyone" }),
+    ).resolves.toBeUndefined();
+
+    const url = new URL(fake.last().url);
+    expect(fake.last().method).toBe("DELETE");
+    expect(url.pathname).toBe("/api/v1/chatom/messages/01M");
+    expect(url.searchParams.get("scope")).toBe("everyone");
+  });
+
+  it("typing.start hits the right path with 204", async () => {
+    const { chat, fake } = client([{ status: 204 }]);
+    await chat.typing.start("01J");
+    expect(fake.last().url).toBe(`${BASE}/channels/01J/typing/start`);
+  });
+});
+
+describe("error contract → ChatomApiError", () => {
+  it("maps 403 not_a_member", async () => {
+    const { chat } = client([
+      {
+        status: 403,
+        json: { error: "not_a_member", message: "Not a member." },
+      },
+    ]);
+
+    const err = await chat.channels
+      .get("01J")
+      .catch((e: unknown) => e as ChatomApiError);
+
+    expect(err).toBeInstanceOf(ChatomApiError);
+    expect((err as ChatomApiError).status).toBe(403);
+    expect((err as ChatomApiError).error).toBe("not_a_member");
+    expect((err as ChatomApiError).message).toBe("Not a member.");
+  });
+
+  it("maps 404 message_not_found", async () => {
+    const { chat } = client([
+      {
+        status: 404,
+        json: { error: "message_not_found", message: "Unknown message." },
+      },
+    ]);
+
+    const err = await chat.messages
+      .edit("01M", { body: "x" })
+      .catch((e: unknown) => e as ChatomApiError);
+
+    expect((err as ChatomApiError).status).toBe(404);
+    expect((err as ChatomApiError).error).toBe("message_not_found");
+  });
+
+  it("maps a 422 validation failure with an errors map", async () => {
+    const { chat } = client([
+      {
+        status: 422,
+        json: {
+          message: "The given data was invalid.",
+          errors: { body: ["The body field is required."] },
+        },
+      },
+    ]);
+
+    const err = await chat.messages
+      .send("01J", {})
+      .catch((e: unknown) => e as ChatomApiError);
+
+    const e = err as ChatomApiError;
+    expect(e.status).toBe(422);
+    expect(e.isValidation()).toBe(true);
+    expect(e.errors?.body?.[0]).toContain("required");
+  });
+
+  it("captures Retry-After on 429 rate_limit_exceeded", async () => {
+    const { chat } = client([
+      {
+        status: 429,
+        json: { error: "rate_limit_exceeded", message: "Slow down." },
+        headers: { "Retry-After": "30", "Content-Type": "application/json" },
+      },
+    ]);
+
+    const err = await chat.messages
+      .send("01J", { body: "spam" })
+      .catch((e: unknown) => e as ChatomApiError);
+
+    const e = err as ChatomApiError;
+    expect(e.error).toBe("rate_limit_exceeded");
+    expect(e.retryAfter).toBe(30);
+  });
+});
+
+describe("createChatomClient factory", () => {
+  it("builds an equivalent client", async () => {
+    const fake = makeFetch([{ json: { channel_id: "01J", online: ["42"] } }]);
+    const chat = createChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+
+    const result = await chat.presence.online("01J");
+
+    expect(chat).toBeInstanceOf(ChatomClient);
+    expect(result.online).toEqual(["42"]);
+    expect(fake.last().url).toBe(`${BASE}/channels/01J/online`);
+  });
+});

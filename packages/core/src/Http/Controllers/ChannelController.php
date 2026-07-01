@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Controllers;
+
+use Chatom\Chatom;
+use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Http\Requests\AddMemberRequest;
+use Chatom\Http\Requests\CreateChannelRequest;
+use Chatom\Http\Requests\UpdateChannelRequest;
+use Chatom\Http\Resources\ChannelResource;
+use Chatom\Http\Resources\MemberResource;
+use Chatom\Http\UserResolution\IdChatable;
+use Chatom\Models\Channels\Channel;
+use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Support\Config;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+/**
+ * Thin HTTP entry for channels: reads go through ChannelService (and its
+ * repository), writes through ChannelService, authorization through the panel's
+ * channel policy (PanelPolicyResolver), and every response is a Resource. No
+ * Eloquent calls live here.
+ */
+final class ChannelController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly PanelPolicyResolver $policies,
+    ) {}
+
+    /**
+     * Cursor-paginated channels the actor belongs to (read).
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $channels = $this->chatom->channels()->query(
+            actor: $this->actor($request),
+            criteria: new QueryChannelsData(
+                type: is_string($request->input('type')) ? $request->input('type') : null,
+                panel: $this->panel($request),
+                includeArchived: $request->boolean('include_archived'),
+                cursor: $this->cursor($request),
+                limit: $this->paginationLimit($request) ?? Config::paginationDefault(),
+            ),
+        );
+
+        return ChannelResource::collection($channels);
+    }
+
+    /**
+     * Create a channel with the actor as Owner (write).
+     */
+    public function store(CreateChannelRequest $request): JsonResponse
+    {
+        $channel = $this->chatom->channels()->create(new CreateChannelData(
+            type: (string) $request->validated('type'),
+            createdBy: $this->actor($request)->getChatomId(),
+            panel: $this->panel($request),
+            name: is_string($request->validated('name')) ? $request->validated('name') : null,
+            memberIds: $request->memberIds(),
+            extraData: $request->extraDataPayload(),
+            settings: $request->settingsPayload(),
+        ));
+
+        return ChannelResource::make($channel)
+            ->response()
+            ->setStatusCode(HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * A single channel (read, view-authorized).
+     */
+    public function show(Request $request, string $channel): ChannelResource
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
+
+        return ChannelResource::make($model);
+    }
+
+    /**
+     * Apply a partial channel update (write, update-authorized).
+     */
+    public function update(UpdateChannelRequest $request, string $channel): ChannelResource
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->update($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $updated = $this->chatom->channels()->update(
+            channel: $model,
+            attributes: $request->channelAttributes(),
+        );
+
+        return ChannelResource::make($updated);
+    }
+
+    /**
+     * Soft-delete a channel (write, delete-authorized).
+     */
+    public function destroy(Request $request, string $channel): Response
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $this->chatom->channels()->delete($model);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Add a member to a channel (write, addMember-authorized).
+     */
+    public function storeMember(AddMemberRequest $request, string $channel): JsonResponse
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->addMember($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $member = $this->chatom->channels()->addMember(
+            channel: $model,
+            actor: new IdChatable($request->targetUserId()),
+            role: $request->role(),
+        );
+
+        return MemberResource::make($member)
+            ->response()
+            ->setStatusCode(HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * Remove a member from a channel (write, removeMember-authorized).
+     */
+    public function destroyMember(Request $request, string $channel, string $member): Response
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->removeMember($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $this->chatom->channels()->removeMember(
+            channel: $model,
+            actor: new IdChatable($member),
+        );
+
+        return response()->noContent();
+    }
+
+    /**
+     * Archive a channel (write, delete-authorized).
+     */
+    public function archive(Request $request, string $channel): ChannelResource
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        return ChannelResource::make($this->chatom->channels()->archive($model));
+    }
+
+    /**
+     * Unarchive a channel (write, delete-authorized).
+     */
+    public function unarchive(Request $request, string $channel): ChannelResource
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail(
+            $this->policies->forChannel($model)->delete($this->actor($request), $model),
+            exception: ActionNotAllowedException::class,
+        );
+
+        return ChannelResource::make($this->chatom->channels()->unarchive($model));
+    }
+
+    /**
+     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * absence. The controller never queries Eloquent directly.
+     */
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+}

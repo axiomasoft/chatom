@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Models\Messages\Message;
+use Chatom\Support\Config;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Thin stateful child model for the `{{ slug }}` extension, mirroring Chatom's
+ * Attachment / Reaction child models: HasChatomKey, $guarded, a message() relation
+ * resolved through the config model map, and casts for the jsonb `data` and the
+ * smallint `version`. Its row is keyed by the document node's instance_id and
+ * written by AttachExtensions; the handler advances its `data` on an action.
+ *
+ * The table is created by the generated migration through
+ * PanelTablesBuilder::createExtensionTable. Add your own casts, scopes and
+ * accessors for any denormalized columns you introduce in a follow-up migration.
+ *
+ * @property string $instance_id
+ * @property int $version
+ * @property array<string, mixed>|null $data
+ * @property string|null $source_type
+ * @property string|null $source_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+final class {{ class }} extends Model
+{
+    use HasChatomKey;
+
+    /**
+     * The default-panel child table this kind's instance rows live in. A multi-panel
+     * deployment resolves this through its panel table map / prefix instead (see
+     * HasChatomPanel); a single-panel kind pins one default-panel name here.
+     */
+    public const TABLE = '{{ table }}';
+
+    protected $guarded = [];
+
+    public function getTable(): string
+    {
+        return self::TABLE;
+    }
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        /** @var class-string<Message> $related */
+        $related = Config::model('message');
+
+        return $this->belongsTo(related: $related, foreignKey: 'message_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'version' => 'integer',
+            'data' => 'array',
+        ];
+    }
+}

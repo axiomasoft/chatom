@@ -1,0 +1,262 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Attachments\AttachmentData;
+use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Data\Messages\EditMessageData;
+use Chatom\Data\Messages\PushNotificationData;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Messages\MessageType;
+
+/**
+ * Minimal Chatable test double — the send pipeline takes a participant object,
+ * not an id, so any model that implements the contract resolves uniformly.
+ */
+function makeChatable(string|int $id = 'u-1', string $name = 'Alice', ?string $avatar = null): Chatable
+{
+    return new class($id, $name, $avatar) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+            private readonly string $name,
+            private readonly ?string $avatar,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return $this->name;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return $this->avatar;
+        }
+    };
+}
+
+it('builds SendMessageData from named arguments and applies defaults', function (): void {
+    $sender = makeChatable();
+
+    $data = new SendMessageData(
+        channelId: 'ch-1',
+        sender: $sender,
+        body: 'hello',
+    );
+
+    expect($data->channelId)->toBe('ch-1')
+        ->and($data->sender)->toBe($sender)
+        ->and($data->body)->toBe('hello')
+        ->and($data->type)->toBe(MessageType::Regular)
+        ->and($data->panel)->toBeNull()
+        ->and($data->replyToId)->toBeNull()
+        ->and($data->parentId)->toBeNull()
+        ->and($data->attachments)->toBe([])
+        ->and($data->extraData)->toBe([])
+        ->and($data->clientMessageId)->toBeNull()
+        ->and($data->mentions)->toBe([])
+        ->and($data->silent)->toBeFalse();
+});
+
+it('keeps every explicit value passed to SendMessageData', function (): void {
+    $sender = makeChatable(id: 7, name: 'Bot');
+    $attachment = new AttachmentData(type: AttachmentType::Image, url: 'https://cdn/x.png', sizeBytes: 10);
+
+    $data = new SendMessageData(
+        channelId: 'ch-9',
+        sender: $sender,
+        body: 'payload',
+        type: MessageType::System,
+        panel: 'support',
+        replyToId: 'm-1',
+        parentId: 'm-0',
+        attachments: [$attachment],
+        extraData: ['k' => 'v'],
+        clientMessageId: 'client-uuid',
+        mentions: ['u-2', 5],
+        silent: true,
+    );
+
+    expect($data->type)->toBe(MessageType::System)
+        ->and($data->panel)->toBe('support')
+        ->and($data->replyToId)->toBe('m-1')
+        ->and($data->parentId)->toBe('m-0')
+        ->and($data->attachments)->toBe([$attachment])
+        ->and($data->extraData)->toBe(['k' => 'v'])
+        ->and($data->clientMessageId)->toBe('client-uuid')
+        ->and($data->mentions)->toBe(['u-2', 5])
+        ->and($data->silent)->toBeTrue();
+});
+
+it('builds AttachmentData from named arguments with defaults', function (): void {
+    $data = new AttachmentData(
+        type: AttachmentType::Document,
+        url: 'https://cdn/file.pdf',
+        sizeBytes: 2048,
+    );
+
+    expect($data->type)->toBe(AttachmentType::Document)
+        ->and($data->url)->toBe('https://cdn/file.pdf')
+        ->and($data->sizeBytes)->toBe(2048)
+        ->and($data->name)->toBeNull()
+        ->and($data->meta)->toBe([]);
+});
+
+it('maps a snake_case array through AttachmentData::from', function (): void {
+    $data = AttachmentData::from([
+        'type' => 'voice',
+        'url' => 'https://cdn/a.ogg',
+        'size_bytes' => 4096,
+        'name' => 'memo.ogg',
+        'meta' => ['duration' => 12],
+    ]);
+
+    expect($data->type)->toBe(AttachmentType::Voice)
+        ->and($data->url)->toBe('https://cdn/a.ogg')
+        ->and($data->sizeBytes)->toBe(4096)
+        ->and($data->name)->toBe('memo.ogg')
+        ->and($data->meta)->toBe(['duration' => 12]);
+});
+
+it('accepts an AttachmentType instance and camelCase size in AttachmentData::from', function (): void {
+    $data = AttachmentData::from([
+        'type' => AttachmentType::Video,
+        'url' => 'https://cdn/clip.mp4',
+        'sizeBytes' => 8192,
+    ]);
+
+    expect($data->type)->toBe(AttachmentType::Video)
+        ->and($data->sizeBytes)->toBe(8192)
+        ->and($data->name)->toBeNull()
+        ->and($data->meta)->toBe([]);
+});
+
+it('builds CreateChannelData from named arguments with defaults', function (): void {
+    $data = new CreateChannelData(
+        type: 'direct',
+        createdBy: 'u-1',
+    );
+
+    expect($data->type)->toBe('direct')
+        ->and($data->createdBy)->toBe('u-1')
+        ->and($data->panel)->toBeNull()
+        ->and($data->name)->toBeNull()
+        ->and($data->memberIds)->toBe([])
+        ->and($data->extraData)->toBe([])
+        ->and($data->settings)->toBe([]);
+});
+
+it('keeps every explicit value passed to CreateChannelData', function (): void {
+    $data = new CreateChannelData(
+        type: 'group',
+        createdBy: 42,
+        panel: 'crm',
+        name: 'Sales',
+        memberIds: ['u-2', 3],
+        extraData: ['topic' => 'q3'],
+        settings: ['max' => 100],
+    );
+
+    expect($data->createdBy)->toBe(42)
+        ->and($data->panel)->toBe('crm')
+        ->and($data->name)->toBe('Sales')
+        ->and($data->memberIds)->toBe(['u-2', 3])
+        ->and($data->extraData)->toBe(['topic' => 'q3'])
+        ->and($data->settings)->toBe(['max' => 100]);
+});
+
+it('builds EditMessageData from named arguments with default null extra data', function (): void {
+    $data = new EditMessageData(body: 'edited');
+
+    expect($data->body)->toBe('edited')
+        ->and($data->extraData)->toBeNull();
+});
+
+it('maps snake_case extra_data through EditMessageData::from', function (): void {
+    $data = EditMessageData::from([
+        'body' => 'edited',
+        'extra_data' => ['edited' => true],
+    ]);
+
+    expect($data->body)->toBe('edited')
+        ->and($data->extraData)->toBe(['edited' => true]);
+});
+
+it('maps camelCase extraData through EditMessageData::from', function (): void {
+    $data = EditMessageData::from([
+        'body' => 'edited',
+        'extraData' => ['edited' => true],
+    ]);
+
+    expect($data->extraData)->toBe(['edited' => true]);
+});
+
+it('leaves extra data null when EditMessageData::from omits it', function (): void {
+    $data = EditMessageData::from(['body' => 'edited']);
+
+    expect($data->body)->toBe('edited')
+        ->and($data->extraData)->toBeNull();
+});
+
+it('builds PushNotificationData from named arguments with default data', function (): void {
+    $data = new PushNotificationData(title: 'Hi', body: 'New message');
+
+    expect($data->title)->toBe('Hi')
+        ->and($data->body)->toBe('New message')
+        ->and($data->data)->toBe([]);
+});
+
+it('maps an array through PushNotificationData::from', function (): void {
+    $data = PushNotificationData::from([
+        'title' => 'Hi',
+        'body' => 'New message',
+        'data' => ['channel_id' => 'ch-1'],
+    ]);
+
+    expect($data->title)->toBe('Hi')
+        ->and($data->body)->toBe('New message')
+        ->and($data->data)->toBe(['channel_id' => 'ch-1']);
+});
+
+it('defaults custom data to empty array in PushNotificationData::from', function (): void {
+    $data = PushNotificationData::from([
+        'title' => 'Hi',
+        'body' => 'New message',
+    ]);
+
+    expect($data->data)->toBe([]);
+});
+
+it('builds QueryChannelsData from named arguments with defaults', function (): void {
+    $data = new QueryChannelsData;
+
+    expect($data->type)->toBeNull()
+        ->and($data->panel)->toBeNull()
+        ->and($data->includeArchived)->toBeFalse()
+        ->and($data->cursor)->toBeNull()
+        ->and($data->limit)->toBe(50);
+});
+
+it('keeps every explicit value passed to QueryChannelsData', function (): void {
+    $data = new QueryChannelsData(
+        type: 'group',
+        panel: 'crm',
+        includeArchived: true,
+        cursor: 'eyJpZCI6MX0',
+        limit: 25,
+    );
+
+    expect($data->type)->toBe('group')
+        ->and($data->panel)->toBe('crm')
+        ->and($data->includeArchived)->toBeTrue()
+        ->and($data->cursor)->toBe('eyJpZCI6MX0')
+        ->and($data->limit)->toBe(25);
+});

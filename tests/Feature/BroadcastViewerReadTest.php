@@ -1,0 +1,307 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\ChatManager;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Services\Members\ReadReceiptService;
+use Chatom\Support\ChannelTypeDefinition;
+use Chatom\Support\ChannelTypeRegistry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+/**
+ * Proves slice p3s5a: a real read-cursor advance ADDITIONALLY fans a viewer-scoped
+ * `viewer.read` out via BroadcastDriver::toUser(readerId), alongside the unchanged
+ * channel `message.read` fan-out — so the reader's OTHER sessions (including ones
+ * not subscribed to that channel, e.g. a channel-list / global unread badge)
+ * reconcile read state without a refetch.
+ *
+ * The spy driver here records BOTH toChannel() AND toUser() calls (the sibling
+ * BroadcastDomainEventsTest spy only records toChannel), so this file can pin the
+ * viewer leg: its event name, the target userId (readerId) and the exact payload
+ * { channel_id, reader_id, last_read_message_id, unread_count }. The fan-out is
+ * driven through the REAL ReadReceiptService::markRead, which dispatches
+ * MessagesRead after-commit only on a transition — so the same advance-only gate
+ * that governs `message.read` governs `viewer.read`.
+ */
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    // Route the default panel's broadcast fan-out into the spy registered below.
+    config()->set('chatom.drivers.broadcast', 'spy');
+});
+
+// ---------------------------------------------------------------------------
+// Fixtures
+// ---------------------------------------------------------------------------
+
+function vrActor(string|int $id, string $name = 'Actor'): Chatable
+{
+    return new class($id, $name) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+            private readonly string $name,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return $this->name;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function vrChannel(string $type = 'messaging', array $memberIds = []): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => $type,
+        'created_by' => 'creator',
+    ]);
+
+    foreach ($memberIds as $userId) {
+        ChannelMember::query()->create([
+            'channel_id' => $channel->getKey(),
+            'user_id' => $userId,
+            'channel_role' => MemberRole::Member,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+    }
+
+    return $channel;
+}
+
+function vrMessage(Channel $channel, string|int $senderId, array $attributes = []): Message
+{
+    return Message::query()->create(array_merge([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => $senderId,
+        'type' => MessageType::Regular,
+        'body' => 'body',
+        'status' => MessageStatus::Sent,
+        'silent' => false,
+    ], $attributes));
+}
+
+/**
+ * A spy BroadcastDriver registered as 'spy' that records BOTH channel (toChannel)
+ * and viewer (toUser) fan-outs, so the viewer leg is observable end-to-end.
+ */
+function registerViewerSpy(): stdClass
+{
+    $spy = new stdClass;
+    $spy->channelCalls = [];
+    $spy->userCalls = [];
+
+    /** @var ChatManager $manager */
+    $manager = app(ChatManager::class);
+
+    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+        return new class($spy) implements BroadcastDriver
+        {
+            public function __construct(private readonly stdClass $spy) {}
+
+            public function toChannel(string $channelId, string $event, array $payload): void
+            {
+                $this->spy->channelCalls[] = [
+                    'channelId' => $channelId,
+                    'event' => $event,
+                    'payload' => $payload,
+                ];
+            }
+
+            public function toUser(string|int $userId, string $event, array $payload): void
+            {
+                $this->spy->userCalls[] = [
+                    'userId' => $userId,
+                    'event' => $event,
+                    'payload' => $payload,
+                ];
+            }
+
+            public function toPresence(string $channelId, string $event, array $payload): void {}
+        };
+    });
+
+    return $spy;
+}
+
+/**
+ * @return array<int, array{userId: string|int, event: string, payload: array<string, mixed>}>
+ */
+function vrUserCallsFor(stdClass $spy, string $event): array
+{
+    return array_values(array_filter(
+        $spy->userCalls,
+        static fn (array $call): bool => $call['event'] === $event,
+    ));
+}
+
+/**
+ * @return array<int, array{channelId: string, event: string, payload: array<string, mixed>}>
+ */
+function vrChannelCallsFor(stdClass $spy, string $event): array
+{
+    return array_values(array_filter(
+        $spy->channelCalls,
+        static fn (array $call): bool => $call['event'] === $event,
+    ));
+}
+
+function vrReadReceiptService(): ReadReceiptService
+{
+    return app(ReadReceiptService::class);
+}
+
+// ===========================================================================
+// AC1: advance fans BOTH channel message.read AND viewer-scoped viewer.read
+// ===========================================================================
+
+it('fans BOTH message.read and viewer.read on a real cursor advance', function (): void {
+    $spy = registerViewerSpy();
+
+    $channel = vrChannel(memberIds: ['reader']);
+    $target = vrMessage($channel, 'author', ['body' => 'seen']);
+
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+
+    // The channel leg (shared) is unchanged.
+    expect(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
+
+    // The viewer leg is scoped to the reader via toUser.
+    $viewer = vrUserCallsFor($spy, 'viewer.read');
+
+    expect($viewer)->toHaveCount(1)
+        ->and($viewer[0]['userId'])->toBe('reader')
+        ->and($viewer[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($viewer[0]['payload']['reader_id'])->toBe('reader')
+        ->and($viewer[0]['payload']['last_read_message_id'])->toBe((string) $target->getKey())
+        ->and($viewer[0]['payload'])->toHaveKey('unread_count');
+});
+
+// ===========================================================================
+// AC2: fires ONLY on a real cursor advance — re-mark emits neither event
+// ===========================================================================
+
+it('does NOT fan viewer.read again on a no-op re-mark of the held position', function (): void {
+    $spy = registerViewerSpy();
+
+    $channel = vrChannel(memberIds: ['reader']);
+    $target = vrMessage($channel, 'author', ['body' => 'seen']);
+
+    // First mark = real advance; second mark holds the same cursor = no transition.
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+
+    expect(vrUserCallsFor($spy, 'viewer.read'))->toHaveCount(1)
+        ->and(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
+});
+
+it('fans NEITHER event when re-marking a pre-seeded held position (no transition)', function (): void {
+    $spy = registerViewerSpy();
+
+    $channel = vrChannel(memberIds: ['reader']);
+    $target = vrMessage($channel, 'author', ['body' => 'already read']);
+
+    ChannelMember::query()
+        ->where('channel_id', $channel->getKey())
+        ->where('user_id', 'reader')
+        ->update(['last_read_message_id' => $target->getKey()]);
+
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+
+    expect(vrUserCallsFor($spy, 'viewer.read'))->toBe([])
+        ->and(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
+});
+
+// ===========================================================================
+// AC3: gated by the channel type's readEvents flag exactly like message.read
+// ===========================================================================
+
+it('fans NEITHER message.read NOR viewer.read when the type has readEvents off', function (): void {
+    $spy = registerViewerSpy();
+
+    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
+    $registry->register(
+        type: 'silent-reads',
+        definition: (new ChannelTypeDefinition)->with(readEvents: false),
+    );
+    app()->instance(ChannelTypeRegistry::class, $registry);
+
+    $channel = vrChannel(type: 'silent-reads', memberIds: ['reader']);
+    $target = vrMessage($channel, 'author', ['body' => 'seen but quiet']);
+
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+
+    expect(vrUserCallsFor($spy, 'viewer.read'))->toBe([])
+        ->and(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
+});
+
+// ===========================================================================
+// AC4: unread_count equals ReadReceiptService::unreadCount(channel, reader)
+// ===========================================================================
+
+it('carries unread_count == ReadReceiptService::unreadCount for a partial read', function (): void {
+    $spy = registerViewerSpy();
+
+    $channel = vrChannel(memberIds: ['reader']);
+
+    // Read up to an earlier message, leaving two later non-silent messages from
+    // OTHER senders unread — so the counter is non-trivial (> 0).
+    $seen = vrMessage($channel, 'author', [
+        'body' => 'seen',
+        'created_at' => now()->subMinutes(3),
+    ]);
+    vrMessage($channel, 'author', [
+        'body' => 'unread 1',
+        'created_at' => now()->subMinutes(2),
+    ]);
+    vrMessage($channel, 'author', [
+        'body' => 'unread 2',
+        'created_at' => now()->subMinute(),
+    ]);
+
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $seen);
+
+    $expected = vrReadReceiptService()->unreadCount($channel, vrActor('reader'));
+
+    $viewer = vrUserCallsFor($spy, 'viewer.read');
+
+    expect($expected)->toBe(2)
+        ->and($viewer)->toHaveCount(1)
+        ->and($viewer[0]['payload']['unread_count'])->toBe($expected)
+        ->and($viewer[0]['payload']['last_read_message_id'])->toBe((string) $seen->getKey());
+});
+
+it('carries unread_count 0 when the read reaches the latest message', function (): void {
+    $spy = registerViewerSpy();
+
+    $channel = vrChannel(memberIds: ['reader']);
+    $latest = vrMessage($channel, 'author', ['body' => 'seen all']);
+
+    vrReadReceiptService()->markRead($channel, vrActor('reader'), $latest);
+
+    $viewer = vrUserCallsFor($spy, 'viewer.read');
+
+    expect($viewer)->toHaveCount(1)
+        ->and($viewer[0]['payload']['unread_count'])->toBe(0)
+        ->and($viewer[0]['payload']['unread_count'])
+        ->toBe(vrReadReceiptService()->unreadCount($channel, vrActor('reader')));
+});

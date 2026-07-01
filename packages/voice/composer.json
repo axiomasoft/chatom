@@ -1,0 +1,45 @@
+{
+    "name": "chatom/voice",
+    "description": "Voice message extension for chatom — a voice_message node over an audio attachment with a server-authoritative duration probe. The audio analogue of the built-in chatom.image.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "chat",
+        "chatom",
+        "voice",
+        "audio",
+        "extension"
+    ],
+    "homepage": "https://github.com/axioma-studio/chatom",
+    "authors": [
+        {
+            "name": "Dmitry Vostrikov",
+            "email": "dv.vostrikov@gmail.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/axioma-studio/chatom/issues",
+        "source": "https://github.com/axioma-studio/chatom"
+    },
+    "require": {
+        "php": "^8.2",
+        "axioma-studio/chatom": "*",
+        "illuminate/contracts": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "symfony/process": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Voice\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Voice\\VoiceServiceProvider"
+            ]
+        }
+    }
+}

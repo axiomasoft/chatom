@@ -1,0 +1,221 @@
+<?php
+
+declare(strict_types=1);
+
+use Carbon\CarbonInterface;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Mentions\Mention;
+use Chatom\Models\Messages\Message;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+/**
+ * Drives the chatom mentions-inbox HTTP slice (Unit F2) end-to-end against the
+ * real registered route on SQLite + Null drivers, mirroring HttpAccessLayerTest /
+ * PinHttpTest: a header-driven UserResolver bound via config reads the acting
+ * Chatable id from X-Chatom-Actor, so each request acts as a distinct subject
+ * (absent header => null => 401).
+ *
+ *   - GET mentions  (chatom.mentions.index -> 200 cursor-paginated collection)
+ *
+ * The inbox is the actor's OWN mentions (user_id = the actor), newest first, each
+ * with its message eager-loaded — there is no extra grant beyond the middleware
+ * resolving the actor. Another user's mentions never surface.
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Test actor wiring — a header-driven UserResolver bound via config
+// ---------------------------------------------------------------------------
+
+function mentionsHttpActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : mentionsHttpActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return mentionsHttpActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+// ---------------------------------------------------------------------------
+// Helpers — request headers, routes, channel/message/mention fixtures
+// ---------------------------------------------------------------------------
+
+/**
+ * @return array<string, string>
+ */
+function mentionsHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function mentionsUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.'.$name, $parameters);
+}
+
+function mentionsChannel(): Channel
+{
+    return Channel::query()->create([
+        'type' => 'messaging',
+        'name' => null,
+        'created_by' => 'creator-x',
+    ]);
+}
+
+function mentionsMessage(Channel $channel, string $body = 'hey @you'): Message
+{
+    return Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => 'author-1',
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => $body,
+    ]);
+}
+
+/**
+ * Persist a Mention row directly (the model is the source of truth for the inbox
+ * read; created_at is stamped explicitly so the desc ordering is deterministic).
+ */
+function mentionRow(Message $message, string|int $userId, ?CarbonInterface $at = null): Mention
+{
+    return Mention::query()->create([
+        'message_id' => $message->getKey(),
+        'user_id' => $userId,
+        'created_at' => $at ?? now(),
+    ]);
+}
+
+// ===========================================================================
+// 6. inbox happy — the actor's mentions, newest first, message included, cursor form
+// ===========================================================================
+
+it('lists the actor mentions newest first with the message included, cursor form', function (): void {
+    $channel = mentionsChannel();
+
+    $olderMessage = mentionsMessage($channel, 'older @member-1');
+    $newerMessage = mentionsMessage($channel, 'newer @member-1');
+
+    // Distinct created_at so the desc order is deterministic.
+    $older = mentionRow($olderMessage, 'member-1', now()->subMinutes(5));
+    $newer = mentionRow($newerMessage, 'member-1', now());
+
+    $response = $this->getJson(
+        mentionsUrl('mentions.index'),
+        mentionsHeaders('member-1'),
+    );
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [['id', 'message_id', 'message' => ['id', 'body'], 'created_at']],
+            'links' => ['first', 'last', 'prev', 'next'],
+            'meta' => ['path', 'per_page', 'next_cursor', 'prev_cursor'],
+        ]);
+
+    $ids = collect($response->json('data'))->pluck('id')->all();
+
+    // Newest mention first, both present, the nested message is the mentioning one.
+    expect($ids)->toBe([(string) $newer->getKey(), (string) $older->getKey()])
+        ->and($response->json('data.0.message_id'))->toBe((string) $newerMessage->getKey())
+        ->and($response->json('data.0.message.body'))->toBe('newer @member-1')
+        ->and($response->json('data.1.message.body'))->toBe('older @member-1');
+});
+
+// ===========================================================================
+// 7. scoped to actor — another user's mentions are not visible
+// ===========================================================================
+
+it('does not surface another user mentions in the actor inbox', function (): void {
+    $channel = mentionsChannel();
+
+    $mineMessage = mentionsMessage($channel, 'for @member-1');
+    $theirsMessage = mentionsMessage($channel, 'for @member-2');
+
+    $mine = mentionRow($mineMessage, 'member-1');
+    $theirs = mentionRow($theirsMessage, 'member-2');
+
+    $response = $this->getJson(
+        mentionsUrl('mentions.index'),
+        mentionsHeaders('member-1'),
+    );
+
+    $response->assertOk();
+
+    $ids = collect($response->json('data'))->pluck('id')->all();
+
+    expect($ids)->toContain((string) $mine->getKey())
+        ->and($ids)->not->toContain((string) $theirs->getKey())
+        ->and($ids)->toHaveCount(1);
+});
+
+// ===========================================================================
+// 8. no actor — 401
+// ===========================================================================
+
+it('401s the mentions inbox when no actor can be resolved', function (): void {
+    $this->getJson(mentionsUrl('mentions.index'))
+        ->assertStatus(401)
+        ->assertJson(['error' => 'unauthenticated']);
+});
+
+// ===========================================================================
+// 9. empty — an actor with no mentions gets a 200 empty collection
+// ===========================================================================
+
+it('returns a 200 empty collection for an actor with no mentions', function (): void {
+    $channel = mentionsChannel();
+    $message = mentionsMessage($channel, 'for someone else @member-2');
+    mentionRow($message, 'member-2');
+
+    $response = $this->getJson(
+        mentionsUrl('mentions.index'),
+        mentionsHeaders('member-1'),
+    );
+
+    $response->assertOk();
+
+    expect($response->json('data'))->toBe([]);
+});

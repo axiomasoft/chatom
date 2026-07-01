@@ -1,0 +1,66 @@
+{
+  "name": "@chatom/forum",
+  "version": "0.0.0",
+  "description": "Framework-agnostic TypeScript client for the chatom/forum REST surface (topics, votes, moderation, subscriptions, taxonomy, search) — a focused add-on over @chatom/client. Ships an optional Vue UI layer under the \"@chatom/forum/vue\" subpath.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
+    },
+    "./vue/style.css": "./dist/vue/style.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup && npm run build:vue",
+    "build:vue": "vite build && vue-tsc --project tsconfig.vue.build.json --emitDeclarationOnly",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && vue-tsc --project tsconfig.vue.json --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@chatom/client": "*",
+    "@chatom/vue": "*",
+    "vue": "^3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@chatom/vue": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@chatom/client": "*",
+    "@chatom/poll": "*",
+    "@chatom/vue": "*",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "@vue/test-utils": "^2.4.0",
+    "happy-dom": "^15.11.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}
