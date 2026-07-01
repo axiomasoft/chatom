@@ -31,6 +31,7 @@ import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
 import CounterDemo from "./CounterDemo.vue";
 import PollDemo from "./PollDemo.vue";
+import VoiceDemo from "./VoiceDemo.vue";
 import ForumDemo from "./ForumDemo.vue";
 
 // Top-level demo switcher: the existing chat demo vs the new mock-backed forum demo.
@@ -212,6 +213,9 @@ onMounted(() => {
                  PollRenderer over the full vote round-trip, single + multiselect,
                  plus the render-only chatom.map card. -->
             <PollDemo :mock="mock" class="pg-counter-demo" />
+            <!-- Slice 2c: the voice-message player demo — @chatom/voice's
+                 VoiceRenderer over the seeded chatom.voice message (attachments-backed). -->
+            <VoiceDemo :mock="mock" class="pg-counter-demo" />
             <!-- Slice 6b: the stateful counter extension demo (playground-only). -->
             <CounterDemo :mock="mock" class="pg-counter-demo" />
           </div>

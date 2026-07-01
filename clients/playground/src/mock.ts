@@ -349,6 +349,60 @@ function demoFile(name: string, bytes: number): Attachment {
   return { type: "document", url: `https://files.local/${name}`, size_bytes: bytes, name, meta: null };
 }
 
+/**
+ * A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).
+ * Varied heights so the `@chatom/voice` player draws a lively bar chart; not
+ * derived from the actual clip (a demo fixture), which is fine for a render-only
+ * player. `waveform_version: 1` matches the current peak encoding.
+ */
+const VOICE_WAVEFORM_PEAKS: number[] = [
+  8, 14, 22, 35, 48, 60, 71, 66, 54, 43, 30, 24, 33, 47, 62, 78, 88, 92, 81, 69,
+  55, 40, 28, 19, 12, 20, 34, 50, 67, 82, 95, 100, 90, 74, 58, 45, 36, 27, 18,
+  25, 38, 52, 64, 77, 85, 79, 63, 49, 37, 29, 41, 56, 70, 84, 73, 59, 46, 32,
+  21, 15, 26, 39, 51, 34,
+];
+
+/**
+ * The voice attachment backing the seeded `chatom.voice` node (Slice 2c). `url`
+ * points at a small OGG clip bundled in `public/` so the play button actually
+ * plays offline with no network dependency. `meta` carries the duration and the
+ * waveform peaks the player renders; `attachmentIndex: 0` in the node resolves it.
+ */
+const VOICE_NOTE_ATTACHMENT: Attachment = {
+  type: "voice",
+  url: "/voice-note.ogg",
+  size_bytes: 6_205,
+  name: "note.ogg",
+  meta: {
+    duration_ms: 18_342,
+    waveform_peaks: VOICE_WAVEFORM_PEAKS,
+    waveform_version: 1,
+  },
+};
+
+/**
+ * A message document carrying a single `chatom.voice` extension node (Slice 2c).
+ * The node references `attachments[0]` (the voice clip) via `attachmentIndex`; the
+ * `@chatom/voice` `VoiceRenderer` resolves it and plays it locally. An engine
+ * WITHOUT the renderer falls through to `fallbackText`.
+ */
+const VOICE_DEMO_DOC: ChatomDocument = {
+  schemaVersion: 1,
+  type: "doc",
+  content: [
+    {
+      type: "extension",
+      attrs: {
+        ext: "chatom.voice",
+        instanceId: "voice-1",
+        version: 1,
+        fallbackText: "[voice message]",
+        data: { attachmentIndex: 0 },
+      },
+    } as never,
+  ],
+};
+
 /** Extract the option ids from a `chatom.poll` instance's config data. */
 function pollOptionIds(data: Record<string, unknown>): string[] {
   const options = data.options;
@@ -407,6 +461,18 @@ const SEEDS: ChannelSeed[] = [
         content: RICH_DEMO_DOC,
         extensions: RICH_DEMO_EXTENSIONS,
         attachments: [RICH_DEMO_IMAGE],
+      },
+      {
+        // Slice 2c: a voice message. Its document carries a single `chatom.voice`
+        // extension node referencing attachments[0] (the bundled OGG clip); the
+        // playground registers @chatom/voice's VoiceRenderer, so this renders as a
+        // real inline player (waveform + duration + seek + speed). An engine
+        // without the renderer falls through to the `[voice message]` fallbackText.
+        from: "u-chloe",
+        body: "[voice message]",
+        minutesAgo: 8,
+        content: VOICE_DEMO_DOC,
+        attachments: [VOICE_NOTE_ATTACHMENT],
       },
       {
         from: "u-ben",
@@ -989,6 +1055,11 @@ export interface MockChat {
    */
   pollTarget(instanceId: string): { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
+   * The channel + message id carrying the seeded `chatom.voice` instance (Slice
+   * 2c) — the target for the voice-player demo panel. `instanceId` is `voice-1`.
+   */
+  voiceTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
+  /**
    * Emit a FOREIGN actor's vote on a poll instance as an `extension.updated`
    * broadcast (the "other voter" demo) — a different `idempotency_key` so it is NOT
    * deduped and the aggregate moves live on this client.
@@ -1070,6 +1141,36 @@ export function createMockChat(): MockChat {
     return findInstanceTarget(instanceId);
   }
 
+  /**
+   * Locate the seeded voice message by scanning message documents for a
+   * `chatom.voice` extension node (Slice 2c). Unlike poll/counter, the voice
+   * instance is render-only with NO `extensions[]` companion (it reads from
+   * `attachments[]`), so we match on the document node's `instanceId` instead.
+   */
+  function voiceTarget():
+    | { channelId: string; messageId: string; instanceId: string }
+    | undefined {
+    for (const row of db.channels) {
+      for (const message of row.messages) {
+        const nodes = message.content?.content;
+        if (!Array.isArray(nodes)) {
+          continue;
+        }
+        for (const node of nodes) {
+          const attrs = (node as { attrs?: Record<string, unknown> }).attrs;
+          if (attrs?.ext === "chatom.voice" && typeof attrs.instanceId === "string") {
+            return {
+              channelId: message.channel_id,
+              messageId: message.id,
+              instanceId: attrs.instanceId,
+            };
+          }
+        }
+      }
+    }
+    return undefined;
+  }
+
   function voteOtherActor(instanceId: string, optionId: string): void {
     const target = findInstanceTarget(instanceId);
     if (!target) {
@@ -1100,6 +1201,7 @@ export function createMockChat(): MockChat {
     preloadRosters,
     counterTarget,
     pollTarget,
+    voiceTarget,
     voteOtherActor,
   };
 }

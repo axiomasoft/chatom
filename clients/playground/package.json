@@ -17,6 +17,7 @@
     "@chatom/client": "*",
     "@chatom/forum": "*",
     "@chatom/poll": "*",
+    "@chatom/voice": "*",
     "@chatom/vue": "*",
     "vue": "^3.5.0"
   },
