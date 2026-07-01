@@ -39,10 +39,19 @@ final class MakeExtensionCommand extends Command
         {slug : The extension slug (vendor.kind), e.g. acme.poll}
         {--interactive : Stateful + a server-action handler (the poll-vote shape)}
         {--render-only : Inline payload only — no child table, model or handler}
-        {--source= : A host Model FQCN for the share-an-app-object reference policy}
-        {--force : Overwrite files that already exist}';
+        {--source= : A host Model FQCN for the share-an-app-object reference policy (woven into the payload stub + reference_policy)}
+        {--force : Overwrite existing files and prune the prior child-table migration}';
 
     protected $description = 'Scaffold a chatom extension: payload DTO, renderer, and (stateful) child migration/model/handler';
+
+    /**
+     * The framework's own vendor segment. When a slug's vendor equals this the
+     * child-table name COLLAPSES the doubled prefix (`chatom.poll` yields
+     * `chatom_poll_extensions`, matching the hand-written poll package) instead of
+     * the doubled `chatom_chatom_poll_extensions`; a third-party vendor keeps its
+     * segment (`acme.foo` -> `chatom_acme_foo_extensions`).
+     */
+    private const FRAMEWORK_VENDOR = 'chatom';
 
     public function __construct(
         private readonly Filesystem $files,
@@ -77,8 +86,7 @@ final class MakeExtensionCommand extends Command
         $studly = Str::studly($kind);
         $namespace = "App\\Chatom\\Extensions\\{$studly}";
         $directory = app_path("Chatom/Extensions/{$studly}");
-        $tableName = "chatom_{$vendor}_{$kind}_extensions";
-        $tableName = Str::snake(str_replace('-', '_', $tableName));
+        $tableName = $this->tableName(vendor: $vendor, kind: $kind);
 
         $tokens = [
             'slug' => $slug,
@@ -87,6 +95,7 @@ final class MakeExtensionCommand extends Command
             'kebab' => Str::kebab($studly),
             'table' => $tableName,
             'fallbackText' => "{$studly} ({$slug})",
+            'sourceReference' => $this->sourceReference(),
         ];
 
         $written = $this->writePayload(namespace: $namespace, directory: $directory, studly: $studly, tokens: $tokens, force: $force);
@@ -189,6 +198,10 @@ final class MakeExtensionCommand extends Command
             $this->components->error("A migration [{$name}] already exists. Pass --force to overwrite.");
 
             return null;
+        }
+
+        if ($force) {
+            $this->pruneMigration(name: $name, path: $path);
         }
 
         $this->files->ensureDirectoryExists($path);
@@ -294,7 +307,7 @@ final class MakeExtensionCommand extends Command
             ? ExtensionTypeDefinition::STORAGE_CHILD_TABLE
             : ExtensionTypeDefinition::STORAGE_INLINE;
 
-        $referencePolicy = $this->option('source') !== null && $this->option('source') !== ''
+        $referencePolicy = $this->source() !== null
             ? ExtensionTypeDefinition::POLICY_BOTH
             : ExtensionTypeDefinition::POLICY_SNAPSHOT;
 
@@ -344,6 +357,55 @@ final class MakeExtensionCommand extends Command
         $this->line("     renderer for [{$slug}] OR rely on the node's required fallbackText. Never white-screen.");
     }
 
+    /**
+     * The child-table name for a `vendor.kind` slug. The framework prefix is always
+     * `chatom_`; when the vendor segment IS the framework vendor it is collapsed so
+     * `chatom.poll` yields `chatom_poll_extensions` (parity with the hand-written
+     * poll package) rather than the doubled `chatom_chatom_poll_extensions`. A
+     * third-party vendor keeps its segment: `acme.foo` -> `chatom_acme_foo_extensions`.
+     */
+    private function tableName(string $vendor, string $kind): string
+    {
+        $body = $vendor === self::FRAMEWORK_VENDOR
+            ? $kind
+            : "{$vendor}_{$kind}";
+
+        return Str::snake(str_replace('-', '_', self::FRAMEWORK_VENDOR."_{$body}_extensions"));
+    }
+
+    /**
+     * The normalized `--source` host-model FQCN (leading backslash stripped), or
+     * null when the flag was not passed. The single source of truth both the
+     * printed reference_policy and the generated stub's source reference read from.
+     */
+    private function source(): ?string
+    {
+        /** @var string|null $source */
+        $source = $this->option('source');
+
+        return $source !== null && $source !== ''
+            ? ltrim($source, '\\')
+            : null;
+    }
+
+    /**
+     * The `--source` reference woven into the payload stub so the flag is HONORED in
+     * the generated file (parity with MakePanelCommand threading `--host` into the
+     * provider), not merely printed: a `@see` line documenting the host model this
+     * kind mirrors under a `reference`/`both` policy. Empty (no doc line) when the
+     * flag is absent, so a snapshot-only kind's stub stays clean.
+     */
+    private function sourceReference(): string
+    {
+        $source = $this->source();
+
+        if ($source === null) {
+            return '';
+        }
+
+        return PHP_EOL." * @see \\{$source} the host model this extension mirrors (reference policy: both).";
+    }
+
     private function isValidSlug(string $slug): bool
     {
         return preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) === 1;
@@ -358,6 +420,21 @@ final class MakeExtensionCommand extends Command
         }
 
         return false;
+    }
+
+    /**
+     * On --force, DELETE any prior timestamped migration for this child table before
+     * writing the fresh one — parity with MakePanelCommand's --force overwriting a
+     * file in place: a re-run replaces rather than accumulating a second migration
+     * for the same table (which would double-create/drop on migrate).
+     */
+    private function pruneMigration(string $name, string $path): void
+    {
+        foreach ($this->files->glob($path.DIRECTORY_SEPARATOR.'*.php') as $existing) {
+            if (str_ends_with(basename($existing, '.php'), "_{$name}")) {
+                $this->files->delete($existing);
+            }
+        }
     }
 
     private function migrationPath(): string

@@ -22,9 +22,10 @@ use Illuminate\Testing\TestResponse;
 
 /**
  * Drives the chatom.poll vote round-trip end-to-end (Slice 7c-php) through the REAL
- * companion-package wiring: PollTestCase registers PollServiceProvider (which pushes
- * the chatom.poll definition into config and loads the poll migrations) alongside
- * core, so a message carrying a chatom.poll extension node validates, attaches a
+ * companion-package wiring: the shared Chatom\Tests\TestCase registers
+ * PollServiceProvider (which pushes the chatom.poll definition into config and loads
+ * the poll migrations) alongside core, so a message carrying a chatom.poll extension
+ * node validates, attaches a
  * PollExtension child row, and routes a `vote` action to PollHandler — the
  * ExtensionActionRoundTripTest discipline applied to the real worked example.
  *

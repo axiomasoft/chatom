@@ -16,8 +16,9 @@ use Chatom\Support\ExtensionTypeDefinition;
  * it via ExtensionTypeDefinition::fromArray — so the slug resolves from the registry
  * EXACTLY like a consumer-declared extension, WITHOUT clobbering the in-core presets.
  *
- * No DB needed: this is a container/config-layering assertion only — PollTestCase is
- * bound to Feature/Poll in tests/Pest.php.
+ * No DB needed: this is a container/config-layering assertion only — the shared
+ * Chatom\Tests\TestCase (bound to Feature in tests/Pest.php) already registers
+ * PollServiceProvider for the whole run.
  */
 it('resolves the chatom.poll definition from the registry via the config path', function (): void {
     $registry = app(ExtensionRegistry::class);

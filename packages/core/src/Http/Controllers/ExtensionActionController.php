@@ -33,8 +33,10 @@ final class ExtensionActionController extends Controller
 
     /**
      * Act on an extension instance within a message (write). Domain exceptions map
-     * to HTTP: unknown instance -> 404, non-interactive kind -> 422, membership/grant
-     * denials raised by the handler -> 403.
+     * to HTTP: unknown message -> 404 (resolved here), and from ExtensionActionService
+     * a membership/grant denial -> a UNIFORM 403 raised BEFORE the instance is
+     * resolved (no info leak), an unknown node/child row -> 404 and a non-interactive
+     * kind -> 422 (both members-only, after the 403 gate).
      */
     public function store(ExtensionActionRequest $request, string $message, string $instance): JsonResponse
     {

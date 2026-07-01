@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Content;
 
 use Chatom\Contracts\Extensions\ExtensionPayload;
-use Chatom\Exceptions\Extensions\UnknownExtensionException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Support\Config;
 use Chatom\Support\ExtensionRegistry;
@@ -476,14 +475,8 @@ final class DocumentValidator
             );
         }
 
-        try {
-            $definition = $this->extensions->get($slug);
-        } catch (UnknownExtensionException $exception) {
-            $this->reject(
-                detail: "extension_not_registered:{$slug}",
-                message: $exception->getMessage(),
-            );
-        }
+        // has() proved the slug is registered, so get() cannot throw here.
+        $definition = $this->extensions->get($slug);
 
         if (! $definition->hasPayload()) {
             return;
@@ -588,10 +581,7 @@ final class DocumentValidator
         return $children;
     }
 
-    /**
-     * @return never
-     */
-    private function reject(string $detail, string $message): void
+    private function reject(string $detail, string $message): never
     {
         throw new MessageRejectedException(reason: "content_invalid:{$detail}", message: $message);
     }

@@ -13,6 +13,7 @@ use Chatom\Contracts\Extensions\ExtensionPayload;
  * keep it illuminate/* only (no spatie/laravel-data). fromArray() builds the typed
  * object leniently; rules() is the gate the write boundary runs against the raw
  * node `data` array. Replace the example fields below with your real payload shape.
+ *{{ sourceReference }}
  */
 final readonly class {{ class }} implements ExtensionPayload
 {
