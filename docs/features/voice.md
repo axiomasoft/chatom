@@ -48,7 +48,7 @@ This is the same block as `chatom.image`, but for audio. See [the extension fram
 
 ```json
 // a voice_message node in a message content document
-{ "type": "voice_message", "attrs": { "ext": "chatom.voice", "data": { "attachmentIndex": 0 } } }
+{ "type": "extension", "attrs": { "ext": "chatom.voice", "instanceId": "v1", "version": 1, "data": { "attachmentIndex": 0 } } }
 ```
 
 | Field | Rules | Notes |

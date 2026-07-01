@@ -48,7 +48,7 @@ composer require chatom/voice
 
 ```json
 // узел voice_message в документе содержимого сообщения
-{ "type": "voice_message", "attrs": { "ext": "chatom.voice", "data": { "attachmentIndex": 0 } } }
+{ "type": "extension", "attrs": { "ext": "chatom.voice", "instanceId": "v1", "version": 1, "data": { "attachmentIndex": 0 } } }
 ```
 
 | Поле | Правила | Примечания |
