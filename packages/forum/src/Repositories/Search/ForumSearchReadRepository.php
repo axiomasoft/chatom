@@ -8,6 +8,7 @@ use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Forum\Data\Search\ForumSearchQuery;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
+use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Panels\PanelRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
@@ -32,6 +33,14 @@ use Illuminate\Support\Collection;
  * DEFAULT `recent` is ALWAYS cursor-paginated over (created_at DESC, message_id DESC):
  * real, non-null, cursor-addressable columns, stable across pages on every driver. The
  * cursor key is NEVER an orderByRaw or a SELECT alias.
+ *
+ * SOLVED/ACCEPTED is derived at query time, NOT denormalised: every read LEFT JOINs
+ * chatom_forum_topics on channel_id and exposes accepted_message_id as an alias
+ * (topic_accepted_message_id). The ?solved filter reads whereNotNull/whereNull on it and
+ * the result resource computes the accepted badge from it, so both reflect the CURRENT
+ * accepted answer and never go stale after an accept — no accept-time re-projection.
+ * The LEFT join is equality-joined on channel_id (no fan-out) and never touches the
+ * DOCUMENT-only cursor key.
  */
 final readonly class ForumSearchReadRepository
 {
@@ -115,12 +124,39 @@ final readonly class ForumSearchReadRepository
     {
         $builder = ForumSearchDocument::query();
 
+        $this->applyTopicJoin(builder: $builder);
         $this->applyScope(builder: $builder, query: $query);
         $this->applyTerm(builder: $builder, term: $query->term);
         $this->applyFacets(builder: $builder, query: $query);
         $this->applyVisibility(builder: $builder, includeHidden: $query->includeHidden);
 
         return $builder;
+    }
+
+    /**
+     * LEFT JOIN the forum topics table on the document's channel_id (forum_topics.channel_id
+     * is the topic PK) and expose the topic's accepted_message_id as a SELECT alias
+     * (topic_accepted_message_id). This is the single query-time source for BOTH the ?solved
+     * filter and the per-result "accepted answer" badge, so neither goes stale when a topic
+     * is solved after its posts were projected — the accept never re-drives the projection.
+     *
+     * It is a LEFT join (a doc whose channel has no topic row still appears, treated as
+     * not-solved) and it is equality-joined on channel_id, so it never fans out. The
+     * document columns are selected explicitly ({document}.*) so hydration stays on the
+     * search-document model and the cursor key remains the DOCUMENT's own columns — the
+     * join deliberately does NOT touch the (created_at, message_id) cursor ordering.
+     *
+     * @param  Builder<ForumSearchDocument>  $builder
+     */
+    private function applyTopicJoin(Builder $builder): void
+    {
+        $document = ForumSearchDocument::TABLE;
+        $topics = ForumTopic::TABLE;
+
+        $builder
+            ->select("{$document}.*")
+            ->addSelect("{$topics}.accepted_message_id as topic_accepted_message_id")
+            ->leftJoin($topics, "{$topics}.channel_id", '=', "{$document}.channel_id");
     }
 
     /**
@@ -180,29 +216,41 @@ final readonly class ForumSearchReadRepository
 
     /**
      * Apply the equality/relation facets: category (id), author (id), solved
-     * (is_accepted) and tag (via the forum_topic_tags pivot on the doc's channel_id).
-     * Each is applied only when present, and a facet NEVER changes visibility — it only
-     * narrows which posts appear.
+     * (the topic's accepted_message_id via the query-time topic join) and tag (via the
+     * forum_topic_tags pivot on the doc's channel_id). Each is applied only when present,
+     * and a facet NEVER changes visibility — it only narrows which posts appear.
      *
      * @param  Builder<ForumSearchDocument>  $builder
      */
     private function applyFacets(Builder $builder, ForumSearchQuery $query): void
     {
         $document = ForumSearchDocument::TABLE;
+        $topics = ForumTopic::TABLE;
 
-        // category_id / author_id / is_accepted exist ONLY on the search document
-        // (the joined messages table carries sender_id/status, never these), so they
-        // need no table qualifier even under the visibility join.
+        // category_id is qualified to the DOCUMENT: the joined chatom_forum_topics also
+        // carries a category_id, so an unqualified reference is ambiguous under the topic
+        // join. author_id lives only on the document but is qualified for symmetry. Both
+        // go through whereIn (a single-value list) with a fully-qualified column so the
+        // qualifier is honoured without tripping larastan's model-column check on where().
         if ($query->categoryId !== null) {
-            $builder->where('category_id', $query->categoryId);
+            $builder->whereIn("{$document}.category_id", [$query->categoryId]);
         }
 
         if ($query->authorId !== null) {
-            $builder->where('author_id', $query->authorId);
+            $builder->whereIn("{$document}.author_id", [$query->authorId]);
         }
 
+        // "solved" is derived from the topic's accepted-answer pointer via the LEFT join
+        // (added in applyTopicJoin), NOT a stale denormalised column — so a topic solved
+        // AFTER its posts were projected is filtered correctly with no re-projection. A
+        // LEFT-joined doc whose channel has no topic row has a NULL pointer → treated as
+        // not-solved.
         if ($query->solved !== null) {
-            $builder->where('is_accepted', $query->solved);
+            $accepted = "{$topics}.accepted_message_id";
+
+            $query->solved
+                ? $builder->whereNotNull($accepted)
+                : $builder->whereNull($accepted);
         }
 
         if ($query->tagId !== null) {
@@ -222,9 +270,10 @@ final readonly class ForumSearchReadRepository
      * non-moderator, keep them for a moderator — consistent with the topic post list
      * (ForumPostReadRepository). The status lives on the live message, not the projection
      * (the projection is not re-driven on a status flip), so the gate JOINS the forum
-     * panel's messages table and filters status there. The join is pinned to the document
-     * columns for hydration and equality-joined on message_id, so it never fans out or
-     * bleeds into the cursor key.
+     * panel's messages table and filters status there. The join is equality-joined on
+     * message_id, so it never fans out; the SELECT (document columns + the topic alias)
+     * is fixed in applyTopicJoin so hydration stays on the search-document model and the
+     * cursor key never changes.
      *
      * @param  Builder<ForumSearchDocument>  $builder
      */
@@ -233,9 +282,7 @@ final readonly class ForumSearchReadRepository
         $document = ForumSearchDocument::TABLE;
         $messages = $this->panelTable('messages');
 
-        $builder
-            ->select("{$document}.*")
-            ->join($messages, "{$messages}.id", '=', "{$document}.message_id");
+        $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");
 
         if ($includeHidden) {
             return;

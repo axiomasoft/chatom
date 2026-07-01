@@ -16,15 +16,16 @@ use Illuminate\Support\Carbon;
  * body/facets always trail the live post. Nothing else writes it.
  *
  * body_text is the portable match column (LIKE on sqlite/mysql, and the source of the
- * pgsql tsvector). The facet columns (channel_id, category_id, author_id, is_accepted)
- * ride alongside so a search is one scan with the facets present — no per-result join.
+ * pgsql tsvector). The facet columns (channel_id, category_id, author_id) ride alongside
+ * so a search is one scan with the facets present — no per-result join. The
+ * "solved"/accepted state is NOT stored here; it is a query-time LEFT JOIN to
+ * chatom_forum_topics in the read repository, so it never goes stale.
  *
  * @property string $message_id
  * @property string $channel_id
  * @property string|null $category_id
  * @property string $author_id
  * @property string $body_text
- * @property bool $is_accepted
  * @property Carbon|null $created_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
@@ -70,7 +71,6 @@ final class ForumSearchDocument extends Model
     protected function casts(): array
     {
         return [
-            'is_accepted' => 'boolean',
             'created_at' => 'datetime',
         ];
     }

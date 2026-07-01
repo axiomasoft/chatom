@@ -25,9 +25,11 @@ final readonly class ForumSearchStoreRepository
      * keyed on message_id is idempotent: a re-sent MessageSent or a MessageEdited for
      * the same post updates the same row instead of inserting a duplicate.
      *
-     * body_text/is_accepted/category_id are refreshed on every write so an edit or an
-     * accept re-projects the current values; channel_id/author_id/created_at are stable
-     * for a given post but re-supplied so a first insert has them.
+     * body_text/category_id are refreshed on every write so an edit re-projects the
+     * current values; channel_id/author_id/created_at are stable for a given post but
+     * re-supplied so a first insert has them. The accepted/"solved" state is NOT stored
+     * here — it is derived at query time from a topic join, so an accept needs no
+     * re-projection.
      */
     public function upsert(
         string $messageId,
@@ -35,7 +37,6 @@ final readonly class ForumSearchStoreRepository
         ?string $categoryId,
         string $authorId,
         string $bodyText,
-        bool $isAccepted,
         ?Carbon $createdAt,
     ): void {
         ForumSearchDocument::query()->upsert(
@@ -46,12 +47,11 @@ final readonly class ForumSearchStoreRepository
                     'category_id' => $categoryId,
                     'author_id' => $authorId,
                     'body_text' => $bodyText,
-                    'is_accepted' => $isAccepted,
                     'created_at' => $createdAt,
                 ],
             ],
             uniqueBy: ['message_id'],
-            update: ['channel_id', 'category_id', 'author_id', 'body_text', 'is_accepted', 'created_at'],
+            update: ['channel_id', 'category_id', 'author_id', 'body_text', 'created_at'],
         );
     }
 

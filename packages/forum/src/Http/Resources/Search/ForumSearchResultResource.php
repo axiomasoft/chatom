@@ -14,6 +14,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * already-loaded ForumSearchDocument — no queries, no authorization (visibility is
  * enforced by the read repository before a row reaches here).
  *
+ * The is_accepted badge is NOT a stored column: it is computed by comparing this post's
+ * message_id to topic_accepted_message_id — the topic's CURRENT accepted-answer pointer,
+ * exposed as a SELECT alias by the read repository's LEFT JOIN to chatom_forum_topics. So
+ * the badge always reflects the current accepted answer with no accept-time re-projection
+ * (and flips to the new post when the accepted answer is switched).
+ *
  * @property ForumSearchDocument $resource
  */
 final class ForumSearchResultResource extends JsonResource
@@ -36,10 +42,26 @@ final class ForumSearchResultResource extends JsonResource
                 ? (string) $this->resource->category_id
                 : null,
             'author_id' => (string) $this->resource->author_id,
-            'is_accepted' => (bool) $this->resource->is_accepted,
+            'is_accepted' => $this->isAccepted(),
             'snippet' => $this->snippet(),
             'created_at' => $this->resource->created_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * Whether this post is its topic's CURRENT accepted answer — computed, not stored: it
+     * compares this row's message_id to topic_accepted_message_id (the topic's live
+     * accepted-answer pointer, exposed as a SELECT alias by the read repository's LEFT JOIN
+     * to chatom_forum_topics). A LEFT-joined doc whose channel has no topic (or no accepted
+     * answer) has a null pointer → false. Because it reads the current pointer, it never
+     * goes stale after an accept and flips when the accepted answer is switched.
+     */
+    private function isAccepted(): bool
+    {
+        $accepted = $this->resource->getAttribute('topic_accepted_message_id');
+
+        return $accepted !== null
+            && (string) $this->resource->message_id === (string) $accepted;
     }
 
     /**

@@ -23,8 +23,11 @@ use Illuminate\Support\Facades\Schema;
  *
  * The document is denormalised on purpose (plan §notif_search_seo: "materialized
  * search_document … SQL faceting"): body plus the facet columns (channel, category,
- * author, is_accepted) all live on one row, so a query is a single scan with the
- * facets present — no join fan-out per result.
+ * author) all live on one row, so a query is a single scan with the facets present —
+ * no join fan-out per result. The "solved"/accepted state is deliberately NOT
+ * denormalised here: it is derived at query time from a LEFT JOIN to chatom_forum_topics
+ * (accepted_message_id) so it never goes stale when a topic is solved after its posts
+ * were projected — the read repository owns that join.
  *
  * PORTABILITY (the load-bearing design point):
  *   - On EVERY driver the row carries body_text (plain TEXT), which the LIKE/lower()
@@ -61,9 +64,11 @@ final class ForumSearchTables
      *   - author_id   (actor) the post's sender (author facet)
      *   - body_text   (TEXT) the post's derived plaintext body — the portable
      *                 LIKE/FTS match column
-     *   - is_accepted (boolean) whether this post is its topic's accepted answer
-     *                 (the "solved" facet), denormalised from forum_topics
      *   - created_at  the post's creation time — the cursor-addressable recency key
+     *
+     * There is deliberately NO is_accepted column: the "solved" facet and the accepted
+     * badge are derived at query time from a LEFT JOIN to chatom_forum_topics, so they
+     * reflect the CURRENT accepted answer without an accept-time re-projection.
      *
      * created_at (not timestamps()) is the sole time column: it is a real, non-null,
      * cursor-addressable key so the default recent sort paginates stably.
@@ -78,7 +83,6 @@ final class ForumSearchTables
         $ids->actor(table: $table, column: 'author_id');
 
         $table->text('body_text');
-        $table->boolean('is_accepted')->default(false);
         $table->timestamp('created_at')->nullable();
 
         $table->primary('message_id');
@@ -89,7 +93,6 @@ final class ForumSearchTables
         $table->index(['channel_id', 'created_at', 'message_id'], 'chatom_forum_search_recent_idx');
         $table->index('category_id', 'chatom_forum_search_category_idx');
         $table->index('author_id', 'chatom_forum_search_author_idx');
-        $table->index('is_accepted', 'chatom_forum_search_accepted_idx');
 
         // FK to the FORUM panel's messages table (forum_messages), resolved from the
         // panel — never the default-panel Config::table('messages'). SQLite cannot

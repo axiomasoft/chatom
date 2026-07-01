@@ -7,7 +7,6 @@ namespace Chatom\Forum\Listeners\Search;
 use Chatom\Events\Messages\MessageDeleted;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSent;
-use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Search\ForumSearchStoreRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
 use Chatom\Models\Messages\Message;
@@ -25,13 +24,15 @@ use Illuminate\Support\Carbon;
  *   - onEdited  (MessageEdited)  re-upsert so the doc's body trails the edit
  *   - onDeleted (MessageDeleted) drop the doc (removal follows the post)
  *
- * The facets category_id / is_accepted are DENORMALISED from the post's topic: a doc is
- * only written for a message whose channel IS a forum topic (findByChannelId hits), so a
- * forum-panel channel that somehow is not a topic is a harmless no-op. Backfill is not
- * required (greenfield). A later ACCEPT flips is_accepted on the accepted post but does
- * NOT re-drive this listener — re-projecting the accepted post's is_accepted on accept is
- * a deferred follow-up (noted below); this slice keeps the doc's is_accepted correct at
- * post creation/edit time, and the "solved" facet reads the denormalised column.
+ * The facet category_id is DENORMALISED from the post's topic: a doc is only written for
+ * a message whose channel IS a forum topic (findByChannelId hits), so a forum-panel
+ * channel that somehow is not a topic is a harmless no-op. Backfill is not required
+ * (greenfield).
+ *
+ * The accepted/"solved" state is deliberately NOT projected here: it is derived at query
+ * time from a LEFT JOIN to chatom_forum_topics (accepted_message_id) in the read
+ * repository. That is why an ACCEPT needs no re-projection and the "solved" facet never
+ * goes stale — this listener only trails the post's body and placement facets.
  */
 final readonly class ProjectSearchDocument
 {
@@ -75,10 +76,10 @@ final readonly class ProjectSearchDocument
     }
 
     /**
-     * Upsert the denormalised document for a forum post, deriving category_id /
-     * is_accepted from its topic. Only a message whose channel is a real forum topic
-     * yields a doc; anything else is a no-op, so a stray forum-panel non-topic channel
-     * never pollutes the index.
+     * Upsert the denormalised document for a forum post, deriving category_id from its
+     * topic. Only a message whose channel is a real forum topic yields a doc; anything
+     * else is a no-op, so a stray forum-panel non-topic channel never pollutes the index.
+     * The accepted/"solved" state is NOT written here — it is a query-time topic join.
      */
     private function project(Message $message): void
     {
@@ -96,19 +97,8 @@ final readonly class ProjectSearchDocument
             categoryId: $topic->category_id !== null ? (string) $topic->category_id : null,
             authorId: (string) $message->getAttribute('sender_id'),
             bodyText: (string) ($message->getAttribute('body') ?? ''),
-            isAccepted: $this->isAccepted(topic: $topic, message: $message),
             createdAt: $this->createdAt($message),
         );
-    }
-
-    /**
-     * Whether this post is its topic's accepted answer — the denormalised "solved" facet,
-     * read from the topic's single accepted-answer pointer.
-     */
-    private function isAccepted(ForumTopic $topic, Message $message): bool
-    {
-        return $topic->accepted_message_id !== null
-            && (string) $topic->accepted_message_id === (string) $message->getKey();
     }
 
     /**

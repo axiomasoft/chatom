@@ -36,9 +36,11 @@ use Illuminate\Testing\TestResponse;
  *      does NOT; an edit re-projects body_text; a delete drops the doc.
  *   2. QUERY q — ?q matches on body (LIKE), excludes non-matching, empty q = facet-only.
  *   3. FACETS — ?category / ?tag / ?author each narrow and compose with q.
- *   4. SOLVED — ?solved reads the denormalised is_accepted; an accept AFTER projection
- *      does NOT re-drive the projection (documented deferred follow-up), so a topic
- *      solved after posting is MISSED by ?solved=1 — reported as [POSSIBLE-DEFECT].
+ *   4. SOLVED — ?solved and the accepted badge are derived at query time from a LEFT
+ *      JOIN to chatom_forum_topics (accepted_message_id), NOT a stored is_accepted
+ *      column, so a topic solved AFTER projection (accept, no re-projection) IS returned
+ *      by ?solved=1 and its accepted post's badge is true; switching the accepted answer
+ *      flips the badge to the new post.
  *   5. VISIBILITY — a moderator-hidden post is excluded from a normal viewer's results.
  *   6. CURSOR — default sort=recent is cursor-paginated and stable across >=2 pages.
  */
@@ -227,6 +229,19 @@ function fsearchResultIds(TestResponse $response): array
     return collect($response->json('data'))->pluck('message_id')->map(fn ($id): string => (string) $id)->all();
 }
 
+/**
+ * Map each returned message_id to its is_accepted badge — so a test can assert the badge
+ * of a specific post reflects the topic's current accepted answer.
+ *
+ * @return array<string, bool>
+ */
+function badgesByMessageId(TestResponse $response): array
+{
+    return collect($response->json('data'))
+        ->mapWithKeys(fn (array $hit): array => [(string) $hit['message_id'] => (bool) $hit['is_accepted']])
+        ->all();
+}
+
 function makeSearchCategory(string $slug): ForumCategory
 {
     return ForumCategory::query()->create([
@@ -274,8 +289,7 @@ it('projects a search document for a forum topic first post', function (): void 
         ->and((string) $doc->channel_id)->toBe($channelId)
         ->and((string) $doc->author_id)->toBe('owner-1')
         ->and((string) $doc->category_id)->toBe((string) $category->id)
-        ->and($doc->body_text)->toBe('projected forum body')
-        ->and($doc->is_accepted)->toBeFalse();
+        ->and($doc->body_text)->toBe('projected forum body');
 });
 
 it('projects a search document for a forum reply', function (): void {
@@ -458,54 +472,83 @@ it('composes the q term with a facet', function (): void {
 });
 
 // ===========================================================================
-// AC4 — SOLVED facet (accepted-answer denormalisation)
+// AC4 — SOLVED facet + accepted badge (query-time topic join, no staleness)
 // ===========================================================================
 
 it('includes a solved post and excludes an unsolved one when ?solved=1', function (): void {
-    // Solve the topic, THEN re-project the accepted post via an edit so its doc's
-    // is_accepted trails the pointer (the projection is not re-driven by accept itself).
+    // "solved" = the topic has an accepted answer. The facet is a query-time LEFT JOIN to
+    // forum_topics.accepted_message_id, so a plain accept (no re-projection) is enough.
     [$channelId, $firstMessageId, $slug] = openSearchTopic(body: 'question awaiting answer');
     $answer = searchReply($channelId, 'the accepted answer body', 'owner-1');
 
     acceptSearchAnswer($slug, $answer, 'owner-1')->assertOk();
-    // Re-project the accepted post so the denormalised is_accepted reflects the pointer.
-    searchEdit($answer, 'the accepted answer body', 'owner-1')->assertOk();
 
     $solvedIds = fsearchResultIds(fsearchRun(['solved' => 1])->assertOk());
     $unsolvedIds = fsearchResultIds(fsearchRun(['solved' => 0])->assertOk());
 
-    expect($solvedIds)->toContain($answer)
-        ->and($solvedIds)->not->toContain($firstMessageId)
-        ->and($unsolvedIds)->toContain($firstMessageId)
-        ->and($unsolvedIds)->not->toContain($answer);
+    // Both posts belong to a now-solved topic, so both appear under ?solved=1 (the topic
+    // has an accepted answer) and neither appears under ?solved=0.
+    expect($solvedIds)->toContain($answer, $firstMessageId)
+        ->and($unsolvedIds)->not->toContain($answer)
+        ->and($unsolvedIds)->not->toContain($firstMessageId);
 });
 
-it('[POSSIBLE-DEFECT] a topic solved AFTER projection is missed by ?solved=1 (is_accepted is stale)', function (): void {
-    // Post -> project (is_accepted=false). Accept AFTER projection does NOT re-drive
-    // the listener (AcceptAnswerAction stamps only the topic pointer, dispatches no
-    // MessageEdited), so the search doc's is_accepted stays false and the solved facet
-    // misses this genuinely-solved topic. This asserts the OBSERVED behaviour and flags
-    // the staleness; it is NOT weakened to make the facet look correct.
+it('excludes an unsolved topic from ?solved=1 and includes it in ?solved=0', function (): void {
+    // A topic with no accepted answer: its posts are absent from ?solved=1 and present in
+    // ?solved=0 (the topic join yields a NULL accepted_message_id).
+    [, $firstMessageId] = openSearchTopic(body: 'still-open question');
+
+    $solvedIds = fsearchResultIds(fsearchRun(['solved' => 1])->assertOk());
+    $unsolvedIds = fsearchResultIds(fsearchRun(['solved' => 0])->assertOk());
+
+    expect($solvedIds)->not->toContain($firstMessageId)
+        ->and($unsolvedIds)->toContain($firstMessageId);
+});
+
+it('returns a topic solved AFTER projection under ?solved=1 with NO re-projection (query-time topic join)', function (): void {
+    // Post -> project. Accept AFTER projection stamps only the topic pointer and does NOT
+    // re-drive the projection listener. Because ?solved reads the topic's accepted pointer
+    // via a query-time LEFT JOIN (not a stale denormalised column), the genuinely-solved
+    // answer IS returned — the staleness defect is fixed.
     [$channelId, , $slug] = openSearchTopic(body: 'stale solved question');
     $answer = searchReply($channelId, 'answer accepted after projection', 'owner-1');
 
-    // The projected doc is unsolved right after posting.
-    expect(ForumSearchDocument::query()->whereKey($answer)->value('is_accepted'))->toBeFalsy();
+    // Right after posting the topic has no accepted answer -> not solved.
+    expect(fsearchResultIds(fsearchRun(['solved' => 1])->assertOk()))->not->toContain($answer);
 
     acceptSearchAnswer($slug, $answer, 'owner-1')->assertOk();
 
-    // The pointer is set on the topic...
+    // The pointer is set on the topic (no search re-projection happened)...
     $topicAccepted = ForumTopic::query()
         ->where('channel_id', $channelId)
         ->value('accepted_message_id');
     expect((string) $topicAccepted)->toBe($answer);
 
-    // ...but the search doc is NOT re-projected, so it is still unsolved.
-    expect(ForumSearchDocument::query()->whereKey($answer)->value('is_accepted'))->toBeFalsy();
-
-    // Consequently ?solved=1 MISSES the genuinely-solved answer (the defect surface).
+    // ...and ?solved=1 now returns the answer WITHOUT any re-projection (the fix).
     $solvedIds = fsearchResultIds(fsearchRun(['solved' => 1])->assertOk());
-    expect($solvedIds)->not->toContain($answer);
+    expect($solvedIds)->toContain($answer);
+});
+
+it('computes the accepted badge from the CURRENT accepted answer and flips it when the accepted answer switches', function (): void {
+    // The is_accepted badge is a query-time comparison to forum_topics.accepted_message_id,
+    // so it reflects the current accepted answer with no re-projection and flips when the
+    // accepted answer is switched to another post.
+    [$channelId, , $slug] = openSearchTopic(body: 'question with two candidate answers');
+    $first = searchReply($channelId, 'first candidate answer', 'owner-1');
+    $second = searchReply($channelId, 'second candidate answer', 'owner-1');
+
+    acceptSearchAnswer($slug, $first, 'owner-1')->assertOk();
+
+    $badges = badgesByMessageId(fsearchRun()->assertOk());
+    expect($badges[$first])->toBeTrue()
+        ->and($badges[$second])->toBeFalse();
+
+    // Switch the accepted answer to the second post — the badge follows, no re-projection.
+    acceptSearchAnswer($slug, $second, 'owner-1')->assertOk();
+
+    $badges = badgesByMessageId(fsearchRun()->assertOk());
+    expect($badges[$first])->toBeFalse()
+        ->and($badges[$second])->toBeTrue();
 });
 
 // ===========================================================================
