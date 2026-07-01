@@ -41,6 +41,7 @@ final class VoiceServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../config/voice.php', 'voice');
         $this->registerDefinition();
         $this->registerProbe();
     }

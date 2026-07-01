@@ -149,7 +149,11 @@ it('surfaces the probed duration_ms through the AttachmentResource meta shape', 
         ->assertCreated()
         ->json('data.meta');
 
-    expect($meta)->toBe(['duration_ms' => 18342]);
+    expect($meta)->toBe([
+        'duration_ms' => FakeAttachmentProbe::DURATION_MS,
+        'waveform_peaks' => FakeAttachmentProbe::WAVEFORM_PEAKS,
+        'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
+    ]);
 });
 
 // ===========================================================================

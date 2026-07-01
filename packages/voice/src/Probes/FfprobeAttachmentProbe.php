@@ -13,22 +13,52 @@ use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
- * Server-authoritative duration probe for voice attachments (chatom/voice). It
- * shells out to `ffprobe` on the raw uploaded file and augments the metadata with
- * a measured `duration_ms` (plus the detected codec and mime), so the renderer can
- * show a bubble length the client could never have faked.
+ * Server-authoritative media probe for voice attachments (chatom/voice). It shells
+ * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
+ * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
+ * (`waveform_peaks`) the slice-2b renderer scrubs — so both the bubble length and
+ * the waveform are facts the client could never have faked.
  *
  * Only AttachmentType::Voice is handled; any other type passes through untouched
  * (the probe is bound app-wide, so it must be inert for images/videos/documents).
- * Config-honesty: if ffprobe is absent or fails on a Voice file it THROWS a
- * MediaProbeUnavailableException — it never fabricates a duration.
+ *
+ * REQUIRED-vs-BEST-EFFORT failure split (config-honesty):
+ *   - DURATION is REQUIRED. If ffprobe is absent or fails on a Voice file the probe
+ *     THROWS a MediaProbeUnavailableException — it never fabricates a duration.
+ *   - WAVEFORM is BEST-EFFORT. If ffmpeg is absent or the decode/peak step fails we
+ *     simply OMIT `waveform_peaks`/`waveform_version` and continue with duration.
+ *     We NEVER emit fake/zero peaks to fake success, and a missing ffmpeg must not
+ *     fail an upload whose duration probed fine.
+ *
+ * TRADEOFF: waveform extraction runs SYNCHRONOUSLY at upload here — acceptable for
+ * short, size-capped voice notes. Research §4 prefers async/queued extraction; that
+ * is deferred to slice 3 alongside normalization (ffmpeg→Opus) and a StorageDriver
+ * read seam (so a queued job can re-read the stored file). Slice 2a stays sync to
+ * unblock the visible player fastest.
  */
 final class FfprobeAttachmentProbe implements AttachmentProbe
 {
     /**
-     * How long ffprobe may run on one file before it is considered failed.
+     * How long a single ffprobe/ffmpeg invocation may run before it is failed.
      */
     private const TIMEOUT_SECONDS = 15.0;
+
+    /**
+     * The bump this waveform format carries in meta, so a future re-encode of the
+     * envelope shape stays distinguishable on read-back.
+     */
+    private const WAVEFORM_VERSION = 1;
+
+    /**
+     * The mono PCM sample rate we decode at — modest on purpose: peak envelopes are
+     * coarse, so 8 kHz is plenty and keeps the decode cheap.
+     */
+    private const WAVEFORM_SAMPLE_RATE = 8000;
+
+    /**
+     * The full-scale amplitude of signed 16-bit PCM, used to normalize peaks 0..100.
+     */
+    private const PCM_S16_MAX = 32768;
 
     /**
      * @param  array<string, mixed>  $meta
@@ -40,9 +70,16 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             return $meta;
         }
 
-        $probed = $this->probe(path: (string) $file->getRealPath());
+        $path = (string) $file->getRealPath();
 
-        return [...$meta, ...$probed];
+        // REQUIRED: a failed duration probe throws and aborts the upload.
+        $probed = $this->probe(path: $path);
+
+        // BEST-EFFORT: peaks are added only when ffmpeg decodes cleanly; on any
+        // failure this returns [] and the upload proceeds with duration alone.
+        $waveform = $this->waveform(path: $path);
+
+        return [...$meta, ...$probed, ...$waveform];
     }
 
     /**
@@ -124,5 +161,98 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         $codec = $first['codec_name'] ?? null;
 
         return is_string($codec) && $codec !== '' ? $codec : null;
+    }
+
+    /**
+     * BEST-EFFORT peak envelope. Decodes the clip to mono s16le PCM via ffmpeg and
+     * downsamples it into the configured bucket count. Returns the meta fragment
+     * `['waveform_peaks' => int[], 'waveform_version' => 1]` on success, or an empty
+     * array on ANY failure (ffmpeg missing, non-zero exit, empty/odd output) — the
+     * caller then keeps duration and simply omits the waveform. Never throws, never
+     * fabricates.
+     *
+     * @return array<string, mixed>
+     */
+    private function waveform(string $path): array
+    {
+        $binary = (new ExecutableFinder)->find('ffmpeg');
+
+        if ($binary === null) {
+            return [];
+        }
+
+        $process = new Process([
+            $binary,
+            '-i', $path,
+            '-ac', '1',
+            '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
+            '-f', 's16le',
+            '-',
+        ]);
+        $process->setTimeout(self::TIMEOUT_SECONDS);
+
+        try {
+            $process->run();
+        } catch (ExceptionInterface) {
+            return [];
+        }
+
+        if (! $process->isSuccessful()) {
+            return [];
+        }
+
+        $peaks = $this->peaksFromPcm(pcm: $process->getOutput());
+
+        if ($peaks === []) {
+            return [];
+        }
+
+        return [
+            'waveform_peaks' => $peaks,
+            'waveform_version' => self::WAVEFORM_VERSION,
+        ];
+    }
+
+    /**
+     * Distil a signed-16-bit little-endian mono PCM stream into a fixed number of
+     * peak buckets, each the normalized (0..100) peak absolute amplitude within it.
+     *
+     * EDGE: the bucket count is config('voice.waveform.peaks'). A clip with FEWER
+     * samples than buckets yields fewer peaks (one per available sample) rather than
+     * padded zeros — the renderer treats the array length as the bar count.
+     *
+     * @return list<int>
+     */
+    private function peaksFromPcm(string $pcm): array
+    {
+        $bucketCount = max(1, (int) config('voice.waveform.peaks', 64));
+
+        // unpack('s*', …) is 1-indexed (array<int, int>), so array_values reseats it
+        // to a 0-based list before chunking.
+        /** @var array<int, int>|false $samples */
+        $samples = unpack('s*', $pcm);
+
+        if ($samples === false || $samples === []) {
+            return [];
+        }
+
+        $samples = array_values($samples);
+        $sampleCount = count($samples);
+        $bucketCount = min($bucketCount, $sampleCount);
+        $bucketSize = (int) ceil($sampleCount / $bucketCount);
+
+        $peaks = [];
+
+        foreach (array_chunk($samples, $bucketSize) as $bucket) {
+            $peak = 0;
+
+            foreach ($bucket as $sample) {
+                $peak = max($peak, abs($sample));
+            }
+
+            $peaks[] = (int) round($peak / self::PCM_S16_MAX * 100);
+        }
+
+        return $peaks;
     }
 }
