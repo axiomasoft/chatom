@@ -52,6 +52,19 @@ function generatedExtensionMigration(string $dir): ?string
     return $files === [] || $files === false ? null : $files[0];
 }
 
+/**
+ * All generated child-table migration files in the temp dir (there should be
+ * exactly one per table; used to prove --force pruned the prior one).
+ *
+ * @return array<int, string>
+ */
+function generatedExtensionMigrations(string $dir): array
+{
+    $files = (new Filesystem)->glob($dir.'/*.php');
+
+    return $files === false ? [] : $files;
+}
+
 // 1. Per-flag file generation ------------------------------------------------
 
 it('default (stateful non-interactive): payload + child model + migration, no handler', function (): void {
@@ -160,6 +173,70 @@ it('renders a valid child model and migration that parse under php -l', function
     }
 });
 
+// 2b. Vendor-prefix collapse (Phase 6 flagship) ------------------------------
+
+it('collapses the framework vendor: chatom.poll -> chatom_poll_extensions (not doubled)', function (): void {
+    // The flagship Phase 6 fix: when the slug's vendor IS the framework vendor
+    // ('chatom') the child-table name COLLAPSES the doubled prefix, matching the
+    // hand-written poll package rather than emitting chatom_chatom_poll_extensions.
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'chatom.poll']);
+
+    expect($exit)->toBe(0);
+
+    $migration = generatedExtensionMigration($this->genDir);
+
+    expect($migration)->not->toBeNull()
+        // Filename carries the collapsed table name.
+        ->and(basename((string) $migration))
+        ->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_create_chatom_poll_extensions_table\.php$/')
+        // And explicitly NOT the doubled form.
+        ->and(basename((string) $migration))->not->toContain('chatom_chatom_poll');
+
+    $contents = File::get((string) $migration);
+
+    expect($contents)->toContain('chatom_poll_extensions')
+        ->and($contents)->not->toContain('chatom_chatom_poll_extensions');
+
+    // The child model's TABLE const is the same collapsed name (single source of
+    // truth the migration references via ::TABLE).
+    $model = File::get(app_path('Chatom/Extensions/Poll/PollExtension.php'));
+
+    expect($model)->toContain("public const TABLE = 'chatom_poll_extensions';")
+        ->and($model)->not->toContain('chatom_chatom_poll_extensions');
+});
+
+it('matches the hand-written poll package table name (ground truth parity)', function (): void {
+    // The collapsed name the generator produces for chatom.poll MUST be the exact
+    // table the shipped @chatom/poll migration creates — otherwise the generator
+    // would scaffold a divergent table for the framework's own dogfood extension.
+    Artisan::call('chatom:make-extension', ['slug' => 'chatom.poll']);
+
+    $groundTruth = __DIR__.'/../../packages/poll/database/migrations/2026_06_30_000001_create_chatom_poll_extensions_table.php';
+
+    expect(File::exists($groundTruth))->toBeTrue();
+    expect(File::get($groundTruth))->toContain('chatom_poll_extensions');
+
+    $model = File::get(app_path('Chatom/Extensions/Poll/PollExtension.php'));
+
+    expect($model)->toContain("public const TABLE = 'chatom_poll_extensions';");
+});
+
+it('does NOT collapse a third-party vendor: acme.foo -> chatom_acme_foo_extensions', function (): void {
+    // Contrast: a vendor that is not the framework keeps its segment.
+    $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.foo']);
+
+    expect($exit)->toBe(0);
+
+    $migration = generatedExtensionMigration($this->genDir);
+
+    expect(basename((string) $migration))
+        ->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_create_chatom_acme_foo_extensions_table\.php$/');
+
+    $model = File::get(app_path('Chatom/Extensions/Foo/FooExtension.php'));
+
+    expect($model)->toContain("public const TABLE = 'chatom_acme_foo_extensions';");
+});
+
 // 3. Migration applies -------------------------------------------------------
 
 it('emits a child-table migration delegating to PanelTablesBuilder with the expected table name', function (): void {
@@ -256,6 +333,35 @@ it('switches reference_policy to both when --source is given', function (): void
         ->assertExitCode(0);
 });
 
+it('weaves --source into the generated payload stub as an @see reference (leading backslash normalized)', function (): void {
+    // Phase 6: --source is HONORED in the generated file, not merely printed. The
+    // payload stub gained a {{ sourceReference }} token rendered as an @see line;
+    // the leading backslash on the FQCN is stripped before it is re-prefixed.
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--source' => '\\App\\Models\\Survey']);
+
+    $payload = File::get(app_path('Chatom/Extensions/Poll/PollData.php'));
+
+    expect($payload)->toContain('@see \\App\\Models\\Survey the host model this extension mirrors (reference policy: both).')
+        // Exactly one leading backslash — the input's doubled one was normalized.
+        ->and($payload)->not->toContain('@see \\\\App\\Models\\Survey');
+
+    // The generated payload still parses.
+    $path = app_path('Chatom/Extensions/Poll/PollData.php');
+    exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
+    expect($code)->toBe(0, implode("\n", $output));
+});
+
+it('leaves NO @see source reference in the payload stub when --source is omitted', function (): void {
+    // A snapshot-only kind's stub stays clean: the sourceReference token collapses
+    // to empty so no dangling @see line is emitted.
+    Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
+
+    $payload = File::get(app_path('Chatom/Extensions/Poll/PollData.php'));
+
+    expect($payload)->not->toContain('@see')
+        ->and($payload)->not->toContain('the host model this extension mirrors');
+});
+
 // 5. Rejections + force ------------------------------------------------------
 
 it('rejects --interactive together with --render-only', function (): void {
@@ -298,6 +404,39 @@ it('overwrites an existing extension when --force is passed', function (): void 
     expect($exit)->toBe(0)
         ->and(File::get(app_path('Chatom/Extensions/Poll/PollData.php')))
         ->toContain('final readonly class PollData implements ExtensionPayload');
+});
+
+it('--force prunes the prior child-table migration: exactly one remains for the table', function (): void {
+    // Phase 6: a forced re-run REPLACES the prior timestamped migration for the
+    // same table (pruneMigration) rather than accumulating a duplicate that would
+    // double-create/drop the table on migrate.
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']))->toBe(0);
+
+    expect(generatedExtensionMigrations($this->genDir))->toHaveCount(1);
+
+    $first = generatedExtensionMigration($this->genDir);
+
+    // Advance the clock so a NON-pruning generator would write a second file with
+    // a distinct Y_m_d_His timestamp — the prune is what keeps the count at one.
+    $this->travel(2)->seconds();
+
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--force' => true]))->toBe(0);
+
+    $remaining = generatedExtensionMigrations($this->genDir);
+
+    expect($remaining)->toHaveCount(1)
+        // Still the single create_..._table migration for this table.
+        ->and(basename($remaining[0]))
+        ->toMatch('/^\d{4}_\d{2}_\d{2}_\d{6}_create_chatom_acme_poll_extensions_table\.php$/');
+
+    // The re-run wrote a DIFFERENT timestamped file (the clock advanced), so the
+    // count-of-one is the prune deleting the prior one — not two writes colliding
+    // on the same Y_m_d_His filename.
+    expect(basename($remaining[0]))->not->toBe(basename((string) $first));
+
+    // The old file is gone (a fresh timestamp replaced it), proving a replace not
+    // an accumulate.
+    expect(File::exists((string) $first))->toBeFalse();
 });
 
 // 6. No path traversal -------------------------------------------------------
