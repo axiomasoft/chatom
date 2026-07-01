@@ -54,6 +54,11 @@ final readonly class ViewerProjection
      * message id. A message with no viewer state is omitted (the map stays sparse);
      * the controller stashes `$map[$messageId] ?? []` onto each resource.
      *
+     * $channelId ASSUMES A SINGLE-CHANNEL PAGE (the messaging history path): the read
+     * overlay and capabilities resolve the member/cursor/channel-type ONCE for it. Do
+     * NOT pass a $channelId for a cross-channel/mixed-type page (e.g. a future search
+     * resource) — capabilities would be computed against the wrong channel type.
+     *
      * @param  iterable<int, Message>  $messages
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
