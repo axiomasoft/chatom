@@ -6,6 +6,7 @@
 import { createApp } from "vue";
 import "@chatom/vue/style.css";
 import "@chatom/poll/style.css";
+import "@chatom/forum/vue/style.css";
 import App from "./App.vue";
 
 createApp(App).mount("#app");

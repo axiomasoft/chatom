@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@chatom/client": "*",
+    "@chatom/forum": "*",
     "@chatom/poll": "*",
     "@chatom/vue": "*",
     "vue": "^3.5.0"

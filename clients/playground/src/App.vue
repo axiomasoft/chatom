@@ -31,6 +31,15 @@ import { AVATARS, DISPLAY_NAMES, MENTIONS, createMockChat } from "./mock.js";
 import SendTestButton from "./SendTestButton.vue";
 import CounterDemo from "./CounterDemo.vue";
 import PollDemo from "./PollDemo.vue";
+import ForumDemo from "./ForumDemo.vue";
+
+// Top-level demo switcher: the existing chat demo vs the new mock-backed forum demo.
+type Demo = "chat" | "forum";
+const demo = ref<Demo>("chat");
+const DEMOS: Array<{ id: Demo; label: string }> = [
+  { id: "chat", label: "Chat" },
+  { id: "forum", label: "Forum" },
+];
 
 type Layout = "embedded" | "widget" | "drawer";
 const layout = ref<Layout>("embedded");
@@ -121,8 +130,29 @@ onMounted(() => {
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
 
-        <!-- Layout switcher (U4c): Embedded ↔ Widget ↔ Drawer. -->
-        <div class="pg-segmented" role="group" aria-label="Layout">
+        <!-- Top-level demo switcher (F3): Chat ↔ Forum. -->
+        <div class="pg-segmented" role="group" aria-label="Demo">
+          <button
+            v-for="opt in DEMOS"
+            :key="opt.id"
+            type="button"
+            class="pg-seg"
+            :class="{ 'pg-seg--on': demo === opt.id }"
+            :aria-pressed="demo === opt.id"
+            :data-testid="`pg-demo-${opt.id}`"
+            @click="demo = opt.id"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <!-- Layout switcher (U4c): Embedded ↔ Widget ↔ Drawer (chat demo only). -->
+        <div
+          v-if="demo === 'chat'"
+          class="pg-segmented"
+          role="group"
+          aria-label="Layout"
+        >
           <button
             v-for="opt in LAYOUTS"
             :key="opt.id"
@@ -139,6 +169,7 @@ onMounted(() => {
 
         <div class="pg-actions">
           <button
+            v-if="demo === 'chat'"
             type="button"
             class="pg-btn"
             data-testid="pg-toggle-avatars"
@@ -158,9 +189,14 @@ onMounted(() => {
         </div>
       </header>
 
+      <!-- FORUM demo (F3): the mock-backed @chatom/forum/vue UI. Brings its own
+           ForumProvider + poll ChatProvider; the theme toggle above still applies
+           (it's driven by data-chatom-theme on the root wrapper). -->
+      <ForumDemo v-if="demo === 'forum'" />
+
       <!-- ChatomComponents provides the override registry to the whole subtree
            (the avatar override therefore applies in every layout below). -->
-      <ChatomComponents :overrides="overrides">
+      <ChatomComponents v-else :overrides="overrides">
         <!-- EMBEDDED (U4a/U4b): the two-pane messenger. -->
         <div v-if="layout === 'embedded'" class="chatom-app pg-app" data-testid="pg-embedded">
           <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
@@ -214,7 +250,7 @@ onMounted(() => {
         </div>
       </ChatomComponents>
 
-      <footer class="pg-toolbar">
+      <footer v-if="demo === 'chat'" class="pg-toolbar">
         <SendTestButton v-if="layout === 'embedded' && activeChannelId" :channel-id="activeChannelId" />
         <button
           type="button"
