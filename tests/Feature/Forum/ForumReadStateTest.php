@@ -1,0 +1,779 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel;
+use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
+use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\ReadState\ForumTopicUserState;
+use Chatom\Forum\Models\Subscriptions\ForumSubscription;
+use Chatom\Forum\Models\Taxonomy\ForumCategory;
+use Chatom\Forum\Models\Taxonomy\ForumTag;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * Slice forum-6 (read-tracking + subscriptions) end-to-end against the real registered
+ * routes on SQLite + Null drivers:
+ *   - POST   /forum/topics/{slug}/read       = chatom.forum.topics.read
+ *   - GET    /forum/topics                    = chatom.forum.topics.index (viewer_state)
+ *   - GET    /forum/subscriptions             = chatom.forum.subscriptions.index
+ *   - POST   /forum/subscriptions             = chatom.forum.subscriptions.store
+ *   - PUT    /forum/subscriptions             = chatom.forum.subscriptions.update
+ *   - DELETE /forum/subscriptions             = chatom.forum.subscriptions.destroy
+ *
+ * Drives the full vertical: the FORWARD-ONLY high-watermark (last_seen_post_number on
+ * chatom_forum_topic_user_state, one row per (member, channel), forward-only + race-safe
+ * via the composite-PK upsert in ForumReadStateStoreRepository); the message_id ->
+ * ordinal resolution (a foreign message is a 422); the PER-VIEWER, BATCHED unread
+ * indicator merged sparsely into ForumTopicResource.viewer_state on the topic list,
+ * suppressed by a muted subscription; and the subscription CRUD keyed on the unique
+ * (member, target_type, target_id) triple.
+ *
+ * Actor wiring mirrors ForumVoteTest / ForumAcceptAnswerTest: a header-driven
+ * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
+ * from X-Chatom-Actor. openReadTopic() seats its author as Owner; extra viewers are
+ * seated explicitly in the forum panel roster so the membership gate admits them.
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Test actor wiring — a header-driven UserResolver bound via config
+// ---------------------------------------------------------------------------
+
+function readActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : readActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return readActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    // Keep the side-effect pipes silent on Null transports.
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+afterEach(function (): void {
+    // Extra replies advance the clock past the slow-mode floor; reset it so the fixed
+    // test time never leaks into the next test.
+    Carbon::setTestNow();
+});
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * @return array<string, string>
+ */
+function readHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function readUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.forum.'.$name, $parameters);
+}
+
+/**
+ * Open a topic over HTTP and return [channelId, firstMessageId, slug].
+ *
+ * @return array{0: string, 1: string, 2: string}
+ */
+function openReadTopic(string|int $authorId = 'owner-1', string $title = 'Read Topic', array $extra = []): array
+{
+    $created = test()->postJson(
+        readUrl('topics.store'),
+        array_merge(['title' => $title, 'body' => 'first post'], $extra),
+        readHeaders($authorId),
+    )->assertCreated();
+
+    return [
+        (string) $created->json('data.channel_id'),
+        (string) $created->json('data.first_message_id'),
+        (string) $created->json('data.slug'),
+    ];
+}
+
+/**
+ * Seat an actor on a channel in the forum panel roster so the membership gate admits
+ * them (read-tracking + topic subscription require membership).
+ */
+function seatReader(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
+{
+    ForumMember::query()->create([
+        'channel_id' => $channelId,
+        'user_id' => $actorId,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+}
+
+/**
+ * Post an extra reply into a forum channel (past the 5s slow-mode floor) and return its
+ * message id — bumps the topic's latest post ordinal.
+ */
+function postReadReply(string $channelId, string $body, string|int $actorId): string
+{
+    Carbon::setTestNow(now()->addSeconds(10));
+
+    $reply = test()->postJson(
+        route('chatom.messages.store', ['channel' => $channelId]),
+        ['body' => $body, 'panel' => 'forum'],
+        readHeaders($actorId),
+    )->assertCreated();
+
+    return (string) $reply->json('data.id');
+}
+
+/**
+ * Advance the viewer's read watermark on a topic over HTTP.
+ */
+function markRead(string $slug, array $payload, string|int $actorId): TestResponse
+{
+    return test()->postJson(
+        readUrl('topics.read', ['slug' => $slug]),
+        $payload,
+        readHeaders($actorId),
+    );
+}
+
+/**
+ * Create a forum category (its own helper so this suite does not depend on another
+ * test file's function definitions).
+ */
+function makeReadCategory(string $slug): ForumCategory
+{
+    return ForumCategory::query()->create([
+        'slug' => $slug,
+        'title' => ucfirst($slug),
+        'position' => 0,
+    ]);
+}
+
+/**
+ * Create a forum tag.
+ */
+function makeReadTag(string $slug): ForumTag
+{
+    return ForumTag::query()->create([
+        'slug' => $slug,
+        'title' => ucfirst($slug),
+        'type' => 'facet',
+        'is_restricted' => false,
+    ]);
+}
+
+/**
+ * Fetch the topic list page for a viewer.
+ */
+function topicListFor(string|int $actorId, string $query = ''): TestResponse
+{
+    return test()
+        ->getJson(readUrl('topics.index').$query, readHeaders($actorId))
+        ->assertOk();
+}
+
+/**
+ * The viewer_state block for the topic with the given slug on a list page, or null.
+ *
+ * @return array<string, mixed>|null
+ */
+function viewerStateForSlug(TestResponse $page, string $slug): ?array
+{
+    $row = collect($page->json('data'))->firstWhere('slug', $slug);
+
+    return $row['viewer_state'] ?? null;
+}
+
+// ===========================================================================
+// route registration
+// ===========================================================================
+
+it('registers the read-tracking and subscription routes under the chatom prefix', function (): void {
+    expect(readUrl('topics.read', ['slug' => 'a-topic']))->toContain('forum/topics/a-topic/read')
+        ->and(readUrl('subscriptions.index'))->toContain('forum/subscriptions')
+        ->and(readUrl('subscriptions.store'))->toContain('forum/subscriptions')
+        ->and(readUrl('subscriptions.destroy'))->toContain('forum/subscriptions');
+});
+
+// ===========================================================================
+// AC1 — READ watermark: upsert, forward-only, idempotent, one row per (member, channel)
+// ===========================================================================
+
+it('upserts the read watermark with last_seen_post_number and last_read_at', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    $response = markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+
+    $response->assertJsonPath('data.channel_id', $channelId)
+        ->assertJsonPath('data.member_id', 'owner-1')
+        ->assertJsonPath('data.last_seen_post_number', 2);
+    expect($response->json('data.last_read_at'))->not->toBeNull();
+
+    // Exactly one row exists carrying the watermark.
+    expect(ForumTopicUserState::query()->count())->toBe(1);
+
+    $row = ForumTopicUserState::query()->first();
+    expect((string) $row->member_id)->toBe('owner-1')
+        ->and((string) $row->channel_id)->toBe($channelId)
+        ->and($row->last_seen_post_number)->toBe(2)
+        ->and($row->last_read_at)->not->toBeNull();
+});
+
+it('never moves the watermark backwards — a lower post_number keeps the max', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+    postReadReply($channelId, 'post 3', 'owner-1');
+
+    // Advance to 3, then attempt to regress to 1.
+    markRead($slug, ['post_number' => 3], 'owner-1')->assertOk();
+    $regressed = markRead($slug, ['post_number' => 1], 'owner-1')->assertOk();
+
+    // The effective watermark stays at the max (3), never regressed to 1.
+    $regressed->assertJsonPath('data.last_seen_post_number', 3);
+    expect((int) ForumTopicUserState::query()->value('last_seen_post_number'))->toBe(3);
+});
+
+it('is idempotent: re-reading the same post keeps one row and the same watermark', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 2], 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 2);
+
+    expect(ForumTopicUserState::query()->count())->toBe(1)
+        ->and((int) ForumTopicUserState::query()->value('last_seen_post_number'))->toBe(2);
+});
+
+it('keeps exactly one row per (member, channel) across two sequential reads (race-safe upsert path)', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    // Two sequential reads by the same member on the same topic never create two rows —
+    // the composite-PK upsert collides and updates in place.
+    markRead($slug, ['post_number' => 1], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+
+    expect(ForumTopicUserState::query()
+        ->where('member_id', 'owner-1')
+        ->where('channel_id', $channelId)
+        ->count())->toBe(1);
+
+    // A second insert path is structurally impossible: the table's primary key is the
+    // composite (member_id, channel_id), so a duplicate watermark collides and updates.
+    $indexes = Schema::getIndexes(ForumTopicUserState::TABLE);
+    $primary = collect($indexes)->firstWhere('primary', true);
+
+    expect($primary)->not->toBeNull()
+        ->and($primary['columns'])->toEqualCanonicalizing(['member_id', 'channel_id']);
+});
+
+it('clamps an over-large post_number to the topics latest post', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    // Only two posts exist; asking to read post 999 clamps to the latest (2).
+    markRead($slug, ['post_number' => 999], 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 2);
+});
+
+// ===========================================================================
+// AC2 — READ via message_id: resolves to ordinal; foreign message 422; auth
+// ===========================================================================
+
+it('resolves a message_id to its post ordinal within the topic', function (): void {
+    [$channelId, $firstMessageId, $slug] = openReadTopic();
+    $second = postReadReply($channelId, 'post 2', 'owner-1');
+
+    // The first post is ordinal 1, the second is ordinal 2.
+    markRead($slug, ['message_id' => $firstMessageId], 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 1);
+
+    markRead($slug, ['message_id' => $second], 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.last_seen_post_number', 2);
+});
+
+it('422s a message_id that does not belong to the topics channel', function (): void {
+    [, , $slugA] = openReadTopic('owner-1', 'Topic A');
+
+    // A real, resolvable message that lives in a DIFFERENT topic's channel.
+    [$channelB] = openReadTopic('owner-1', 'Topic B');
+    $foreign = postReadReply($channelB, 'foreign post', 'owner-1');
+
+    markRead($slugA, ['message_id' => $foreign], 'owner-1')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['message_id']);
+
+    // No watermark row was written for topic A's channel.
+    expect(ForumTopicUserState::query()->count())->toBe(0);
+});
+
+it('403s a read from a non-member of the topic channel', function (): void {
+    [, , $slug] = openReadTopic();
+
+    markRead($slug, ['post_number' => 1], 'outsider')->assertStatus(403);
+
+    expect(ForumTopicUserState::query()->count())->toBe(0);
+});
+
+it('401s the read route when no actor can be resolved', function (): void {
+    [, , $slug] = openReadTopic();
+
+    test()->postJson(readUrl('topics.read', ['slug' => $slug]), ['post_number' => 1])
+        ->assertStatus(401);
+
+    expect(ForumTopicUserState::query()->count())->toBe(0);
+});
+
+it('lets a seated member advance their own watermark', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    seatReader($channelId, 'member-1', MemberRole::Member);
+
+    markRead($slug, ['post_number' => 2], 'member-1')
+        ->assertOk()
+        ->assertJsonPath('data.member_id', 'member-1')
+        ->assertJsonPath('data.last_seen_post_number', 2);
+});
+
+// ===========================================================================
+// AC3 — PER-VIEWER UNREAD on the topic list
+// ===========================================================================
+
+it('surfaces unread in viewer_state when posts exist past the viewers watermark', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+    postReadReply($channelId, 'post 3', 'owner-1');
+
+    // The viewer read only up to post 1 — posts 2 and 3 are unread.
+    markRead($slug, ['post_number' => 1], 'owner-1')->assertOk();
+
+    $state = viewerStateForSlug(topicListFor('owner-1'), $slug);
+
+    expect($state)->not->toBeNull()
+        ->and($state['read']['status'])->toBe('unread')
+        ->and($state['read']['last_seen_post_number'])->toBe(1)
+        ->and($state['read']['latest_post_number'])->toBe(3)
+        ->and($state['read']['unread_count'])->toBe(2);
+});
+
+it('marks a never-opened topic as new-since for the viewer', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    // owner-1 authored the topic but has no watermark row — the whole topic is new.
+    $state = viewerStateForSlug(topicListFor('owner-1'), $slug);
+
+    expect($state)->not->toBeNull()
+        ->and($state['read']['status'])->toBe('new-since')
+        ->and($state['read']['last_seen_post_number'])->toBe(0)
+        ->and($state['read']['unread_count'])->toBe(2);
+});
+
+it('clears the unread indicator once the viewer reads to the latest post (sparse)', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    // Read to the latest post (2) — nothing unread remains, so viewer_state is sparse.
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+
+    $state = viewerStateForSlug(topicListFor('owner-1'), $slug);
+
+    expect($state)->toBeNull();
+});
+
+it('is correct per DISTINCT viewer on the same page', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    seatReader($channelId, 'viewer-b', MemberRole::Member);
+
+    // Viewer A reads to the latest post; viewer B never opens the topic.
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+
+    $forA = viewerStateForSlug(topicListFor('owner-1'), $slug);
+    $forB = viewerStateForSlug(topicListFor('viewer-b'), $slug);
+
+    // A is fully read (sparse null); B has the whole topic new — different per viewer.
+    expect($forA)->toBeNull()
+        ->and($forB)->not->toBeNull()
+        ->and($forB['read']['status'])->toBe('new-since')
+        ->and($forB['read']['unread_count'])->toBe(2);
+});
+
+it('suppresses the unread indicator for a MUTED topic subscription', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    // Sanity: without a mute the topic shows new-since.
+    expect(viewerStateForSlug(topicListFor('owner-1'), $slug))->not->toBeNull();
+
+    // Mute the topic subscription — the indicator is suppressed despite unread posts.
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Muted->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    expect(viewerStateForSlug(topicListFor('owner-1'), $slug))->toBeNull();
+});
+
+it('batches the unread read-state queries — query count does not scale per topic', function (): void {
+    // A one-topic page and a three-topic page must issue the SAME number of read-state
+    // queries (watermarks + latest-post-counts + muted) — constant, not per-topic N+1.
+    [$c1] = openReadTopic('owner-1', 'Topic 1');
+    postReadReply($c1, 'post 2', 'owner-1');
+
+    // One IDENTICAL predicate for both runs: the three batched read-state statements —
+    // the watermark lookup (chatom_forum_topic_user_state), the muted-topic lookup
+    // (chatom_forum_subscriptions) and the grouped latest-post-count (post_count alias).
+    $readStateCount = static fn (): int => collect(DB::getQueryLog())
+        ->filter(fn (array $q): bool => str_contains($q['query'], 'chatom_forum_topic_user_state')
+            || str_contains($q['query'], 'chatom_forum_subscriptions')
+            || str_contains($q['query'], 'post_count'))
+        ->count();
+
+    // Count read-state queries for a ONE-topic page.
+    DB::enableQueryLog();
+    topicListFor('owner-1');
+    $oneTopicQueries = $readStateCount();
+    DB::disableQueryLog();
+    DB::flushQueryLog();
+
+    // Add two more topics with posts, then count again for a THREE-topic page.
+    [$c2] = openReadTopic('owner-1', 'Topic 2');
+    postReadReply($c2, 'post 2', 'owner-1');
+    [$c3] = openReadTopic('owner-1', 'Topic 3');
+    postReadReply($c3, 'post 2', 'owner-1');
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $threeTopicPage = topicListFor('owner-1');
+    $threeTopicQueries = $readStateCount();
+    DB::disableQueryLog();
+
+    // The page genuinely carries three topics...
+    expect(count($threeTopicPage->json('data')))->toBe(3)
+        // ...yet the read-state query count is CONSTANT, not proportional to topic count.
+        ->and($threeTopicQueries)->toBe($oneTopicQueries);
+});
+
+// ===========================================================================
+// AC4 — SUBSCRIPTIONS CRUD
+// ===========================================================================
+
+it('creates a topic subscription with a level (201) and lists it', function (): void {
+    [$channelId] = openReadTopic();
+
+    $created = test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    $created->assertJsonPath('data.member_id', 'owner-1')
+        ->assertJsonPath('data.target_type', 'topic')
+        ->assertJsonPath('data.target_id', $channelId)
+        ->assertJsonPath('data.level', 'watching');
+
+    expect(ForumSubscription::query()->count())->toBe(1);
+
+    $list = test()->getJson(readUrl('subscriptions.index'), readHeaders('owner-1'))->assertOk();
+    expect($list->json('data'))->toHaveCount(1)
+        ->and($list->json('data.0.target_id'))->toBe($channelId)
+        ->and($list->json('data.0.level'))->toBe('watching');
+});
+
+it('creates a category subscription', function (): void {
+    $category = makeReadCategory('general');
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Category->value,
+        'target_id' => (string) $category->id,
+        'level' => ForumSubscriptionLevel::Tracking->value,
+    ], readHeaders('owner-1'))
+        ->assertCreated()
+        ->assertJsonPath('data.target_type', 'category')
+        ->assertJsonPath('data.level', 'tracking');
+});
+
+it('creates a tag subscription', function (): void {
+    $tag = makeReadTag('bug');
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Tag->value,
+        'target_id' => (string) $tag->id,
+        'level' => ForumSubscriptionLevel::Normal->value,
+    ], readHeaders('owner-1'))
+        ->assertCreated()
+        ->assertJsonPath('data.target_type', 'tag')
+        ->assertJsonPath('data.level', 'normal');
+});
+
+it('updates the level via PUT keyed on the unique target (200)', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Normal->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    test()->putJson(readUrl('subscriptions.update'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))
+        ->assertOk()
+        ->assertJsonPath('data.level', 'watching');
+
+    // The level switched in place — still exactly one row.
+    expect(ForumSubscription::query()->count())->toBe(1)
+        ->and(ForumSubscription::query()->first()->level)->toBe(ForumSubscriptionLevel::Watching);
+});
+
+it('deletes a subscription (204) and it disappears from the list', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    test()->deleteJson(readUrl('subscriptions.destroy'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+    ], readHeaders('owner-1'))->assertNoContent();
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+
+    $list = test()->getJson(readUrl('subscriptions.index'), readHeaders('owner-1'))->assertOk();
+    expect($list->json('data'))->toHaveCount(0);
+});
+
+it('is idempotent on delete: removing an absent subscription still 204s', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->deleteJson(readUrl('subscriptions.destroy'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+    ], readHeaders('owner-1'))->assertNoContent();
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('is UNIQUE per (member, target): a second create updates rather than duplicates', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Normal->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    // A second POST for the SAME target upserts the same row (200, not a second insert).
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Tracking->value,
+    ], readHeaders('owner-1'))
+        ->assertOk()
+        ->assertJsonPath('data.level', 'tracking');
+
+    expect(ForumSubscription::query()->count())->toBe(1)
+        ->and(ForumSubscription::query()->first()->level)->toBe(ForumSubscriptionLevel::Tracking);
+
+    // The DB constraint backing the upsert: unique (member_id, target_type, target_id).
+    $indexes = Schema::getIndexes(ForumSubscription::TABLE);
+    $unique = collect($indexes)->first(
+        fn (array $index): bool => $index['unique']
+            && ! ($index['primary'] ?? false)
+            && collect($index['columns'])->sort()->values()->all() === ['member_id', 'target_id', 'target_type'],
+    );
+
+    expect($unique)->not->toBeNull();
+});
+
+it('scopes the subscription list to the acting member', function (): void {
+    [$channelId] = openReadTopic();
+
+    // owner-1 subscribes; viewer-b does not.
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))->assertCreated();
+
+    $ownersList = test()->getJson(readUrl('subscriptions.index'), readHeaders('owner-1'))->assertOk();
+    $othersList = test()->getJson(readUrl('subscriptions.index'), readHeaders('viewer-b'))->assertOk();
+
+    expect($ownersList->json('data'))->toHaveCount(1)
+        ->and($othersList->json('data'))->toHaveCount(0);
+});
+
+it('422s a subscription on an unknown topic target', function (): void {
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => 'no-such-channel',
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['target_id']);
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('422s a subscription on an unknown category target', function (): void {
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Category->value,
+        'target_id' => 'no-such-category',
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['target_id']);
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('422s a subscription on an unknown tag target', function (): void {
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Tag->value,
+        'target_id' => 'no-such-tag',
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('owner-1'))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['target_id']);
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('422s a topic subscription from a non-member of the topic channel', function (): void {
+    [$channelId] = openReadTopic();
+
+    // outsider is not a member — cannot watch a topic they may not see.
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ], readHeaders('outsider'))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['target_id']);
+
+    expect(ForumSubscription::query()->count())->toBe(0);
+});
+
+it('422s an unknown level value at validation', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => 'bogus',
+    ], readHeaders('owner-1'))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['level']);
+});
+
+it('401s the subscription routes when no actor can be resolved', function (): void {
+    [$channelId] = openReadTopic();
+
+    test()->getJson(readUrl('subscriptions.index'))->assertStatus(401);
+    test()->postJson(readUrl('subscriptions.store'), [
+        'target_type' => ForumSubscriptionTarget::Topic->value,
+        'target_id' => $channelId,
+        'level' => ForumSubscriptionLevel::Watching->value,
+    ])->assertStatus(401);
+});
+
+// ===========================================================================
+// AC5 — no per-message read rows, no fan-out writes
+// ===========================================================================
+
+it('writes a SINGLE watermark row per topic — never a row per post', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+
+    // Build a topic with several posts, then read them one ordinal at a time.
+    postReadReply($channelId, 'post 2', 'owner-1');
+    postReadReply($channelId, 'post 3', 'owner-1');
+    postReadReply($channelId, 'post 4', 'owner-1');
+
+    markRead($slug, ['post_number' => 1], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 3], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 4], 'owner-1')->assertOk();
+
+    // Four reads across four posts still leave ONE watermark row — read-tracking is a
+    // single high-watermark per (member, topic), not a per-post read receipt.
+    expect(ForumTopicUserState::query()->count())->toBe(1)
+        ->and((int) ForumTopicUserState::query()->value('last_seen_post_number'))->toBe(4);
+});
+
+it('does not fan out subscription rows on a read — reading writes no subscription', function (): void {
+    [$channelId, , $slug] = openReadTopic();
+    postReadReply($channelId, 'post 2', 'owner-1');
+
+    seatReader($channelId, 'viewer-b', MemberRole::Member);
+
+    // Two distinct members read the topic.
+    markRead($slug, ['post_number' => 2], 'owner-1')->assertOk();
+    markRead($slug, ['post_number' => 2], 'viewer-b')->assertOk();
+
+    // A read produces exactly one watermark row per reader and NO subscription rows
+    // (no fan-out writes into chatom_forum_subscriptions).
+    expect(ForumTopicUserState::query()->count())->toBe(2)
+        ->and(ForumSubscription::query()->count())->toBe(0);
+});
