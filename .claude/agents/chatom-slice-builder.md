@@ -42,7 +42,7 @@ Skill и следуй им: `php:repositories`, `php:laravel-structure`,
    в контроллере. Контроллер: валидация (FormRequest) → вызов Action (запись)
    или Repository (чтение) → отдача Resource/Data. Авторизация — Gate/policy/атрибут,
    не инлайн.
-2. **Мутации — только в Action** (`app/Actions/<Домен>/`): один `execute()`,
+2. **Мутации — только в Action** (`packages/*/src/Actions/<Домен>/`): один `execute()`,
    принимает модели/примитивы/DTO (не Request), много записей — под
    `DB::transaction()`, бизнес-нарушения — `throw ValidationException`. Action
    персистит через `*StoreRepository`, не через `Model::create()`.
@@ -59,7 +59,7 @@ Skill и следуй им: `php:repositories`, `php:laravel-structure`,
 - PHP/тесты гонять только через `/usr/bin/php8.4` (`vendor/bin/pest`), никогда не bare `php`.
 - Если `.env` залочен хуком — НЕ читать и не править. Конфиг тестовой БД — в
   `phpunit.xml`/`tests/bootstrap.php` (тестовая БД `chatom_testing`).
-- Схему/миграции меняй только если того требует срез; иначе переиспользуй существующие модели.
+- Заводи недостающие миграции/модели/enum по требованию среза, опираясь на контракты проекта.
 - Тест-фреймворк проекта — **pest**.
 - НЕ `git push`, НЕ открывать/мержить PR, НЕ release-команды. НЕ
   `migrate:fresh`/drop по чему-либо кроме тестовой БД (этим заведует RefreshDatabase).
