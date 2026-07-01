@@ -40,13 +40,13 @@ Run playground (`vite :5173`) against the live backend; drive poll voting via Pl
 See `planning/research/renderers.md`. Render slices: 1 extract render-core + registry contract into `@chatom/client` (Vue adapter becomes thin) → 2 productionize React custom walker + poll node (SDK-driven vote) → 3 Flutter (`clients/flutter`) custom widget-tree builder + poll widget → 4 semantic design-token dictionary + per-platform adapters → 5 map/image render-only across all three → 6 (later) super_editor Flutter editing. Conformance slices: 1 spec + YAML fixture format + shared-testkit + first core fixture → 2 Vue reference "approve" mode → 3 React cert → 4 poll round-trip fixture (flagship) → 5 Flutter cert + goldens → 6 matrix CI + "approve fixtures" gate.
 
 ### Phase 6 — Follow-ups + PR
-- Generator double-vendor-prefix bug: `MakeExtensionCommand` produces `chatom_<vendor>_<kind>` → `chatom_chatom_poll_extensions` when slug is `chatom.poll`; collapse the vendor segment when it equals the framework prefix.
-- `--source` print-only not wired into stub; `--force` doesn't prune old migration (parity w/ make-panel); `ExtensionActionController` stale docblock.
-- Dead code: `packages/poll/tests/Support/Poll/PollTestCase.php` (remove if no spin-off); `DocumentValidator` redundant `has()`+try/catch; `reject()` `: void`→`: never`.
-- Doc drift: ROADMAP says pnpm but `clients/` is npm. Stray root PNGs untracked.
-- `ExtensionTypeDefinition::guard()` verify handler/payload class-strings implement interfaces (`is_a(..., allow_string:true)`).
-- Idempotency needs a shared cache store (redis/database) in multi-worker; warn-once on array/null.
-- Then: push branch, open PR.
+- ✅ DONE (e75d348 + d5eb867): Generator double-vendor-prefix bug — `MakeExtensionCommand` now collapses the vendor segment when it equals the framework vendor (`chatom.poll` → `chatom_poll_extensions`, matching the shipped poll package; third-party `acme.foo` → `chatom_acme_foo_extensions`). Covered by 6 tests (collapse + ground-truth parity + third-party + `--force` prune + `--source` weave present/absent).
+- ✅ DONE (e75d348): `--source` woven into the payload stub as an `@see` FQCN reference; `--force` prunes the prior child-table migration (double-anchored `_create_<table>_table` match — verified it cannot over-delete a sibling like `chatom_poll_votes`); `ExtensionActionController` stale docblock corrected.
+- ✅ DONE (e75d348): Dead code — removed `tests/Support/Poll/PollTestCase.php` (extended by nobody); `DocumentValidator` redundant `has()`+try/catch removed and `reject()` `: void`→`: never` (invariant verified: after `has()` proves registration, `get()` cannot throw).
+- ✅ DONE (8c02d09): Doc drift — `ui-sdk-plan.md` pnpm→npm workspaces. (Stray root PNGs are Playwright screenshot artifacts, untracked, harmless; `rm` sandbox-blocked.)
+- ✅ ALREADY CORRECT: `ExtensionTypeDefinition::guard()` already verifies handler/payload/model class-strings implement their interfaces via `is_a(..., allow_string: true)` (covered in `ExtensionTypeDefinitionTest`). No change needed.
+- ⏳ DEFERRED: Idempotency shared cache store (redis/database) for multi-worker + warn-once on array/null driver — separate infra concern, not a quick follow-up.
+- ⏳ OWNER: push branch, open PR (left to the owner — no push in these runs).
 
 ### Phase 7 — Remaining tail
 Release/tagging, VitePress docs for forum + voice + projection, OQ cleanup (`message_rejected` surface reason as distinct code; search-hydration re-scope for external drivers; AttachmentService path from resolved panel).
