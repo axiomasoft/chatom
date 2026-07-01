@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Repositories\Moderation;
 
 use Chatom\Forum\Models\Moderation\ForumFlag;
+use Chatom\Panels\PanelRegistry;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -18,6 +19,10 @@ use Illuminate\Pagination\CursorPaginator;
  */
 final readonly class ForumFlagReadRepository
 {
+    public function __construct(
+        private PanelRegistry $panels,
+    ) {}
+
     /**
      * A single flag by id, or null when absent — the existence check behind resolve.
      */
@@ -27,23 +32,47 @@ final readonly class ForumFlagReadRepository
     }
 
     /**
-     * The cursor-paginated OPEN-flag queue, newest first. When $messageIds is given the
-     * queue is narrowed to the posts of one topic (the per-topic queue); when null it is
-     * the whole open backlog. Cursor-only, stable over (created_at DESC, id DESC).
+     * The cursor-paginated OPEN-flag queue, newest first. When $channelId is given the
+     * queue is narrowed to the posts of ONE topic channel (the per-topic queue); when null
+     * it is the whole open backlog.
      *
-     * @param  array<int, string>|null  $messageIds
+     * The topic scope is a JOIN onto the panel's messages table on message_id filtered by
+     * messages.channel_id — NOT a first-page id list — so a flag on an OLDER post (page 2+)
+     * surfaces too. The messages table is resolved through the PanelRegistry (never a
+     * hardcoded name) so it honours the per-panel schema.
+     *
+     * Cursor-only and cursor-safe: the ordering key stays on the flags table's OWN real
+     * columns (forum_flags.created_at DESC, forum_flags.id DESC) — a joined/aliased column
+     * is never the cursor key — so cursorPaginate keeps its stable, seekable key.
+     *
      * @return CursorPaginator<int, ForumFlag>
      */
-    public function openQueue(?array $messageIds = null, ?string $cursor = null, int $limit = 50): CursorPaginator
+    public function openQueue(?string $channelId = null, ?string $cursor = null, int $limit = 50): CursorPaginator
     {
-        return ForumFlag::query()
-            ->open()
-            ->when(
-                $messageIds !== null,
-                fn ($query) => $query->forMessages($messageIds ?? []),
-            )
-            ->latest('created_at')
-            ->orderByDesc('id')
+        $flag = new ForumFlag;
+        $flagsTable = $flag->getTable();
+        $keyName = $flag->getKeyName();
+
+        $query = ForumFlag::query()
+            ->select("{$flagsTable}.*")
+            ->open();
+
+        if ($channelId !== null) {
+            $messagesTable = $this->messagesTable();
+
+            $query
+                ->join(
+                    $messagesTable,
+                    "{$messagesTable}.id",
+                    '=',
+                    "{$flagsTable}.message_id",
+                )
+                ->whereRaw("{$messagesTable}.channel_id = ?", [$channelId]);
+        }
+
+        return $query
+            ->orderByDesc("{$flagsTable}.created_at")
+            ->orderByDesc("{$flagsTable}.{$keyName}")
             ->cursorPaginate(perPage: $limit, cursor: $cursor);
     }
 
@@ -82,5 +111,17 @@ final readonly class ForumFlagReadRepository
             ->pluck('message_id')
             ->map(static fn (mixed $id): string => (string) $id)
             ->all();
+    }
+
+    /**
+     * The physical name of the forum panel's messages table, resolved through the
+     * PanelRegistry (config('forum.panel')) — the SINGLE source shared with the provider,
+     * the per-panel models and the side-table migrations, never a hardcoded name.
+     */
+    private function messagesTable(): string
+    {
+        return $this->panels
+            ->get((string) config('forum.panel', 'forum'))
+            ->table('messages');
     }
 }

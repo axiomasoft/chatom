@@ -558,6 +558,7 @@ it('keeps cursor pagination stable across a now-hidden post for a non-moderator'
 
     do {
         $params = ['slug' => $slug, 'limit' => 2];
+
         if ($cursor !== null) {
             $params['cursor'] = $cursor;
         }

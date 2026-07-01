@@ -27,6 +27,7 @@ final readonly class ForumModerationReadRepository
         $row = ForumModerationAction::query()
             ->forMessage($messageId)
             ->where('action', ForumModerationAction::ACTION_HIDE)
+            ->orderByDesc((new ForumModerationAction)->getKeyName())
             ->first();
 
         $prev = $row?->getAttribute('prev_status');

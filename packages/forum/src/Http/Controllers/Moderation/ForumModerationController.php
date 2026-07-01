@@ -159,10 +159,8 @@ final class ForumModerationController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $messageIds = $this->postIdsOfTopic($request, $channel);
-
         $flags = $this->flags->openQueue(
-            messageIds: $messageIds,
+            channelId: (string) $channel->getKey(),
             cursor: $this->cursor($request),
             limit: $this->paginationLimit($request) ?? 50,
         );
@@ -192,27 +190,6 @@ final class ForumModerationController extends Controller
         $this->resolveFlag->execute(flag: $flag, resolver: $actor);
 
         return new JsonResponse(status: HttpResponse::HTTP_NO_CONTENT);
-    }
-
-    /**
-     * The message ids of a topic's posts (a moderator page, hidden included), used to
-     * narrow the flag queue to one topic. Resolved through core's panel-aware message
-     * history — the controller never queries Eloquent directly.
-     *
-     * @return array<int, string>
-     */
-    private function postIdsOfTopic(Request $request, Channel $channel): array
-    {
-        $posts = $this->chatom->messages()->history(
-            channel: $channel,
-            cursor: null,
-            limit: $this->paginationLimit($request),
-        );
-
-        return array_map(
-            static fn (Message $message): string => (string) $message->getKey(),
-            $posts->items(),
-        );
     }
 
     /**
