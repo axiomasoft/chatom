@@ -14,8 +14,10 @@ use Chatom\Forum\Services\Moderation\ForumTrust;
 use Closure;
 
 /**
- * Pre-publish gate — caps the links / images / mentions a BELOW-TRUST member may put
- * in a single forum post. Runs BEFORE PersistMessage (registered on the forum_topic
+ * Pre-publish gate — caps the links / mentions a BELOW-TRUST member may put in a
+ * single forum post. (Images are not capped here: image nodes are not in the v1
+ * DocumentValidator allowlist, so ValidateContent rejects them before this pipe ever
+ * runs — an images cap could never fire.) Runs BEFORE PersistMessage (registered on the forum_topic
  * type's extra_pipes, which append after the base pipeline whose last synchronous step
  * is PersistMessage — see note below), so an over-cap post is REJECTED with a 422
  * MessageRejectedException before anything is written.
@@ -85,12 +87,6 @@ final readonly class ContentLimitsPipe implements MessagePipe
             actual: $this->inventory->linkCount($document),
             cap: $this->cap('max_links'),
             reason: 'too_many_links',
-        );
-
-        $this->assertUnderCap(
-            actual: $this->inventory->imageCount($document),
-            cap: $this->cap('max_images'),
-            reason: 'too_many_images',
         );
 
         $this->assertUnderCap(

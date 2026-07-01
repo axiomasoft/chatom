@@ -39,7 +39,9 @@ final readonly class ForumDocumentInventory
     }
 
     /**
-     * The number of image nodes in the document.
+     * The number of image nodes in the document. Reserved / harmless in v1: image nodes
+     * are not in the DocumentValidator allowlist, so they are never renderable or allowed
+     * and no cap consumes this count.
      */
     public function imageCount(ChatomDocument $document): int
     {

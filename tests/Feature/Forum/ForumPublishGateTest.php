@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\ChatManager;
+use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Drivers\BroadcastDriver;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
@@ -12,11 +11,11 @@ use Chatom\Forum\Models\Moderation\ForumMemberTrust;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Repositories\Moderation\ForumMemberTrustStoreRepository;
+use Chatom\Forum\Services\Moderation\ForumDocumentInventory;
 use Chatom\Forum\Services\Moderation\ForumTrust;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
-use Chatom\Models\Webhooks\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,24 +26,23 @@ use Illuminate\Testing\TestResponse;
  * registered routes (chatom.forum.topics.store, chatom.messages.store on the forum
  * panel, chatom.forum.topics.show) on SQLite + Null/spy drivers.
  *
- * The 3-layer moderation model's LAYER 2 (a stored trust band) + LAYER 3 (the send
- * pipeline as a publish gate) live here: ContentLimitsPipe (a REJECT gate) and
- * ApprovalPolicyPipe (a status gate), both registered on the forum_topic type's
- * extra_pipes and both DEFAULT-OFF. Every gate is enabled PER-TEST via config()->set
- * BEFORE the request (the pipes read config at run time).
+ * The moderation model's stored TRUST BAND + the send pipeline's CONTENT-LIMITS
+ * REJECT gate (ContentLimitsPipe) live here, registered on the forum_topic type's
+ * extra_pipes and DEFAULT-OFF. Each gate is enabled PER-TEST via config()->set BEFORE
+ * the request (the pipe reads config at run time).
+ *
+ * The APPROVAL-HOLD status gate is DEFERRED (it cannot withhold publication without a
+ * core "held-send" change — see the config('forum.moderation') docblock), so it has no
+ * pipe and no tests here.
  *
  * Covered acceptance areas:
  *   1. DEFAULT-OFF — with the shipped config a normal seated member's post publishes
  *      Sent and appears in the topic list (no regression).
  *   2. TRUST BAND — setLevel persists; ForumTrust::levelFor returns the stored level,
  *      else the config default (100); isAtLeast works.
- *   3. CONTENT-LIMITS — a below-threshold member over a links/images/mentions cap gets
- *      422 and NOTHING persists; a trusted / default-trust member posting the same is
- *      unaffected.
- *   4. APPROVAL — a below-threshold member's post is held Pending, excluded from the
- *      non-mod topic list, visible to a moderator; a trusted member publishes Sent.
- *      PLUS the pending-not-published check (broadcast spy + Outbox).
- *   5. SCOPE — the gates never touch CHAT (non-forum-panel) messages.
+ *   3. CONTENT-LIMITS — a below-threshold member over a links/mentions cap gets 422 and
+ *      NOTHING persists; a trusted / default-trust member posting the same is unaffected.
+ *   4. SCOPE — the content-limits gate never touches CHAT (non-forum-panel) messages.
  *
  * Actor wiring mirrors ForumModerationTest / ForumVoteTest: a header-driven
  * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
@@ -273,55 +271,6 @@ function gateTopicPosts(string $slug, string|int $actorId): array
         ->all();
 }
 
-/**
- * A spy BroadcastDriver registered as 'spy' on the singleton ChatManager — mirrors
- * BroadcastDomainEventsTest. Records every toChannel() call so the test can assert
- * which message.created echoes fanned out.
- */
-function registerGateBroadcastSpy(): stdClass
-{
-    $spy = new stdClass;
-    $spy->channelCalls = [];
-
-    /** @var ChatManager $manager */
-    $manager = app(ChatManager::class);
-
-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
-        return new class($spy) implements BroadcastDriver
-        {
-            public function __construct(private readonly stdClass $spy) {}
-
-            public function toChannel(string $channelId, string $event, array $payload): void
-            {
-                $this->spy->channelCalls[] = [
-                    'channelId' => $channelId,
-                    'event' => $event,
-                    'payload' => $payload,
-                ];
-            }
-
-            public function toUser(string|int $userId, string $event, array $payload): void {}
-
-            public function toPresence(string $channelId, string $event, array $payload): void {}
-        };
-    });
-
-    config()->set('chatom.drivers.broadcast', 'spy');
-
-    return $spy;
-}
-
-/**
- * @return array<int, array{channelId: string, event: string, payload: array<string, mixed>}>
- */
-function gateBroadcastsFor(stdClass $spy, string $event): array
-{
-    return array_values(array_filter(
-        $spy->channelCalls,
-        static fn (array $call): bool => $call['event'] === $event,
-    ));
-}
-
 // ===========================================================================
 // AC1 — DEFAULT-OFF: with the shipped config, a normal seated member publishes Sent
 // ===========================================================================
@@ -398,8 +347,8 @@ it('honours a lowered config default_trust_level for an unseeded member', functi
 
 /**
  * The two cap kinds enforceable end-to-end through the send pipeline (links and
- * mentions are valid v1 node types; images are NOT — see the imageCount unit test
- * and the [POSSIBLE-DEFECT] note on max_images being unreachable).
+ * mentions are valid v1 node types; images are NOT — image nodes are outside the v1
+ * DocumentValidator allowlist, so there is no images cap).
  *
  * @return array<string, array{0: string, 1: string, 2: string}>
  */
@@ -469,19 +418,19 @@ it('never caps a member AT/ABOVE the trust threshold posting the same over-cap c
 })->with('content_caps');
 
 it('counts links, images and mentions from the document (the parse behind the caps)', function (): void {
-    $inventory = app(\Chatom\Forum\Services\Moderation\ForumDocumentInventory::class);
+    $inventory = app(ForumDocumentInventory::class);
 
-    $doc = \Chatom\Content\ChatomDocument::fromArray(gateDocWithLinks(4));
+    $doc = ChatomDocument::fromArray(gateDocWithLinks(4));
     expect($inventory->linkCount($doc))->toBe(4);
 
-    $mentions = \Chatom\Content\ChatomDocument::fromArray(gateDocWithMentions(3));
+    $mentions = ChatomDocument::fromArray(gateDocWithMentions(3));
     expect($inventory->mentionCount($mentions))->toBe(3);
 
-    // imageCount counts `image` nodes. NOTE: an image node is NOT a v1 allowlist node,
-    // so it can never reach ContentLimitsPipe over the send path (ValidateContent
-    // rejects it first) — the inventory is asserted directly here. See the
-    // [POSSIBLE-DEFECT] note: max_images is effectively unreachable end-to-end.
-    $images = \Chatom\Content\ChatomDocument::fromArray([
+    // imageCount counts `image` nodes and is asserted directly (reserved/harmless in
+    // v1): an image node is NOT a v1 allowlist node, so it can never reach
+    // ContentLimitsPipe over the send path (ValidateContent rejects it first) and no
+    // cap consumes this count.
+    $images = ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'image', 'attrs' => ['src' => 'https://example.test/a.png']],
@@ -506,144 +455,7 @@ it('does not cap when a cap is null even for a below-threshold member', function
 });
 
 // ===========================================================================
-// AC4 — APPROVAL: a below-threshold member's post is held Pending, excluded from the
-// non-mod list, visible to a moderator; a trusted member publishes Sent.
-// ===========================================================================
-
-it('holds a below-threshold member first post as Pending, hidden from the public list but shown to a moderator', function (): void {
-    config()->set('forum.moderation.approval.below_trust_level', 10);
-    config()->set('forum.moderation.approval.require_approval_first_posts', 3);
-
-    // owner-1 opens the topic (Owner => moderator: holds DeleteAnyMessage).
-    [$channelId, $firstMessageId, $slug] = openGateTopic();
-
-    // A below-threshold, seated member posts a reply.
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
-
-    $reply = postGateReply($channelId, 'newbie', 'held for review')->assertCreated();
-    $heldId = (string) $reply->json('data.id');
-
-    // Persisted, but re-statused Pending by the ApprovalPolicyPipe.
-    expect(ForumMessage::query()->findOrFail($heldId)->status)->toBe(MessageStatus::Pending);
-
-    // Excluded from a non-moderator viewer's topic list.
-    $memberView = gateTopicPosts($slug, 'newbie');
-    expect($memberView)->not->toContain($heldId)
-        ->and($memberView)->toContain($firstMessageId);
-
-    // Visible to a moderator (owner sees the moderation surface).
-    $modView = gateTopicPosts($slug, 'owner-1');
-    expect($modView)->toContain($heldId)
-        ->and($modView)->toContain($firstMessageId);
-});
-
-it('publishes a trusted member post as Sent even with approval enabled', function (): void {
-    config()->set('forum.moderation.approval.below_trust_level', 10);
-    config()->set('forum.moderation.approval.require_approval_first_posts', 3);
-
-    [$channelId, , $slug] = openGateTopic();
-
-    // A member at/above the threshold — publishes normally, never held.
-    seatGateMember($channelId, 'trusted');
-    setGateTrust('trusted', 10);
-
-    $reply = postGateReply($channelId, 'trusted', 'straight to the stream')->assertCreated();
-    $sentId = (string) $reply->json('data.id');
-
-    expect(ForumMessage::query()->findOrFail($sentId)->status)->toBe(MessageStatus::Sent)
-        ->and(gateTopicPosts($slug, 'trusted'))->toContain($sentId);
-});
-
-it('stops holding once the member has cleared their first-N published posts window', function (): void {
-    // Window of ONE post: the first held, the second (once one published post exists)
-    // would publish — but a HELD post is not "published", so it never clears itself.
-    config()->set('forum.moderation.approval.below_trust_level', 10);
-    config()->set('forum.moderation.approval.require_approval_first_posts', 1);
-
-    [$channelId] = openGateTopic();
-
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
-
-    // First post held (0 published < 1).
-    $first = (string) postGateReply($channelId, 'newbie', 'p1')->assertCreated()->json('data.id');
-    expect(ForumMessage::query()->findOrFail($first)->status)->toBe(MessageStatus::Pending);
-
-    // Second post STILL held: the pending first post does not count as published, so
-    // the member is still inside their window (a member cannot escape approval by
-    // piling up pending posts).
-    $second = (string) postGateReply($channelId, 'newbie', 'p2')->assertCreated()->json('data.id');
-    expect(ForumMessage::query()->findOrFail($second)->status)->toBe(MessageStatus::Pending);
-
-    // Once a Sent post exists (approved by hand here) the window is cleared: the next
-    // post publishes as Sent.
-    ForumMessage::query()->whereKey($first)->update(['status' => MessageStatus::Sent->value]);
-
-    $third = (string) postGateReply($channelId, 'newbie', 'p3')->assertCreated()->json('data.id');
-    expect(ForumMessage::query()->findOrFail($third)->status)->toBe(MessageStatus::Sent);
-});
-
-// ---------------------------------------------------------------------------
-// AC4 (critical) — a Pending (held) post must NOT be announced as published:
-// no message.created broadcast and no publish Outbox row for it.
-//
-// [POSSIBLE-DEFECT] This test FAILS against the current code and is SKIPPED (not
-// weakened). It pins the CORRECT behaviour: an approval-held post is out of the
-// public stream, so it must not be announced as published.
-//
-// ROOT CAUSE (ordering bug): the base send pipeline is
-//   ... PersistMessage, ..., BroadcastMessage, TriggerWebhooks, NotifyOfflineMembers
-// and the forum gate pipes append AFTER it as the forum_topic type's extra_pipes:
-//   [ContentLimitsPipe, ApprovalPolicyPipe].
-// So BroadcastMessage (base) queues a DB::afterCommit message.created fan-out and
-// TriggerWebhooks (base) stages the message.created Outbox row BEFORE
-// ApprovalPolicyPipe re-statuses the message to Pending. Neither publish pipe checks
-// status, so the held post is announced to realtime subscribers AND staged for
-// webhook delivery — exactly the "approval flip happens after the Broadcast pipe"
-// defect. Confirmed empirically: the held post fans out a message.created broadcast
-// AND stages a message.created Outbox row (2 rows: the topic first post + the held
-// reply). ApprovalPolicyPipe would need to run before those side-effect pipes (or
-// suppress them for a to-be-held post) for approval to actually withhold publication.
-// ---------------------------------------------------------------------------
-
-it('does not broadcast message.created nor stage an Outbox row for an approval-held post', function (): void {
-    config()->set('forum.moderation.approval.below_trust_level', 10);
-    config()->set('forum.moderation.approval.require_approval_first_posts', 3);
-
-    // Swap in the recording broadcast spy for this scenario.
-    $spy = registerGateBroadcastSpy();
-
-    [$channelId] = openGateTopic();
-
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
-
-    $reply = postGateReply($channelId, 'newbie', 'held for review')->assertCreated();
-    $heldId = (string) $reply->json('data.id');
-
-    // Sanity: the post really is Pending (held).
-    expect(ForumMessage::query()->findOrFail($heldId)->status)->toBe(MessageStatus::Pending);
-
-    // The held post must NOT be announced as published on the realtime channel...
-    $heldBroadcasts = array_values(array_filter(
-        gateBroadcastsFor($spy, 'message.created'),
-        static fn (array $call): bool => (string) ($call['payload']['id'] ?? '') === $heldId,
-    ));
-
-    expect($heldBroadcasts)->toBe([], 'A held (Pending) post must not fan out a message.created broadcast.');
-
-    // ...and no publish Outbox row is staged for it.
-    $heldOutbox = OutboxMessage::query()
-        ->where('event', 'message.created')
-        ->get()
-        ->filter(static fn (OutboxMessage $row): bool => (string) ($row->payload['message_id'] ?? '') === $heldId);
-
-    expect($heldOutbox)->toHaveCount(0, 'A held (Pending) post must not stage a message.created Outbox row.');
-})->skip('[POSSIBLE-DEFECT] approval-held Pending post is still broadcast + staged in the Outbox as message.created — base BroadcastMessage/TriggerWebhooks run before the appended ApprovalPolicyPipe. See block comment above.');
-
-// ===========================================================================
-// AC5 — SCOPE: the gates never affect CHAT (non-forum-panel) messages.
+// AC4 — SCOPE: the content-limits gate never affects CHAT (non-forum-panel) messages.
 // ===========================================================================
 
 it('never caps a low-trust chat message with many links (gate is forum-panel only)', function (): void {
@@ -672,28 +484,4 @@ it('never caps a low-trust chat message with many links (gate is forum-panel onl
 
     expect(Message::query()->count())->toBe(1)
         ->and(Message::query()->first()->status)->toBe(MessageStatus::Sent);
-});
-
-it('never holds a low-trust chat message for approval (gate is forum-panel only)', function (): void {
-    config()->set('forum.moderation.approval.below_trust_level', 10);
-    config()->set('forum.moderation.approval.require_approval_first_posts', 3);
-
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'chatter']);
-    ChannelMember::query()->create([
-        'channel_id' => $channel->getKey(),
-        'user_id' => 'chatter',
-        'channel_role' => MemberRole::Member,
-        'joined_at' => now(),
-        'notifications' => true,
-    ]);
-    setGateTrust('chatter', 0);
-
-    $sent = test()->postJson(
-        route('chatom.messages.store', ['channel' => $channel->getKey()]),
-        ['body' => 'a plain chat line'],
-        gateHeaders('chatter'),
-    )->assertCreated();
-
-    // A chat message is Sent, never Pending — the approval gate is forum-only.
-    expect(Message::query()->findOrFail((string) $sent->json('data.id'))->status)->toBe(MessageStatus::Sent);
 });

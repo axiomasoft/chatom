@@ -17,10 +17,11 @@ use Illuminate\Pagination\CursorPaginator;
  * does not carry.
  *
  * Pending joins Hidden as a withheld status (both MessageStatus::isHiddenFromStream):
- * a post the ApprovalPolicyPipe held for approval is out of the public list exactly
- * like a moderator-hidden one, and surfaces to moderators the same way. With the
- * default config nothing is ever Pending, so this widening changes NO existing
- * behaviour — it only takes effect once approval is enabled.
+ * a Pending post is out of the public list exactly like a moderator-hidden one, and
+ * surfaces to moderators the same way. Core never assigns Pending itself and the forum
+ * approval-hold gate that would is DEFERRED (see the config('forum.moderation')
+ * docblock), so with the shipped defaults nothing is ever Pending — this widening
+ * changes NO existing behaviour and is a forward-compatible read.
  *
  * Cursor-stability is the whole point: this mirrors core's EloquentMessageRepository
  * cursor query EXACTLY (channel_id filter, latest('created_at') then key DESC,

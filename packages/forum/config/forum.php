@@ -55,18 +55,30 @@ return [
     |--------------------------------------------------------------------------
     | Moderation — the pre-publish PIPELINE gate (slice 7b)
     |--------------------------------------------------------------------------
-    | The 3-layer moderation model is RBAC (grant matrix on the forum_topic type)
-    | + a thin STORED trust band (chatom_forum_member_trust) + the core send
-    | pipeline as a publish gate. These are the tunables for the pipeline layer.
+    | The moderation model is RBAC (grant matrix on the forum_topic type) + a thin
+    | STORED trust band (chatom_forum_member_trust) + the core send pipeline as a
+    | publish gate. What the pre-publish PIPELINE currently provides is TWO things:
+    | the trust band, and a CONTENT-LIMITS REJECT gate (ContentLimitsPipe) that
+    | rejects an over-cap post from a below-trust member with a 422. These are the
+    | tunables for that pipeline layer.
     |
     | CONFIG-HONESTY (F4): every gate below is DEFAULT-OFF / permissive. With the
     | shipped defaults a forum post behaves EXACTLY as before this slice — nothing
-    | is capped, nothing is held for approval, every post publishes as Sent. A gate
-    | only activates when a host app raises a threshold here. The forum gate pipes
-    | are registered on the forum_topic channel type's extra_pipes, so they run
-    | ONLY for forum posts and never touch chat.
+    | is capped, every post publishes as Sent. A gate only activates when a host app
+    | raises a threshold here. The forum gate pipe is registered on the forum_topic
+    | channel type's extra_pipes, so it runs ONLY for forum posts and never touches chat.
     |
-    | DEFERRED (documented, NOT built in 7b): a spam classifier / Akismet pipe and
+    | DEFERRED — APPROVAL-HOLD: holding a post as Pending for moderator approval is
+    | NOT provided here and does NOT work today. It needs a core "held-send"
+    | enhancement first: an appended forum pipe cannot withhold publication because
+    | core BroadcastMessage / TriggerWebhooks run BEFORE any extra_pipes, so a post
+    | re-statused to Pending after persist is ALREADY broadcast and outbox-published.
+    | A working approval-hold requires core to (a) skip Broadcast/Webhooks for a
+    | non-published message AND (b) let the intended status be set BEFORE persist.
+    | Until that lands, do NOT assume approval works — only the trust band and the
+    | content-limits reject gate are live.
+    |
+    | Also DEFERRED (documented, NOT built): a spam classifier / Akismet pipe and
     | engagement-driven trust AUTO-PROMOTION — the band here is administered, not
     | earned automatically.
     */
@@ -90,30 +102,17 @@ return [
         'new_member_trust_level' => null,
 
         /*
-        | ContentLimitsPipe — per-post caps on links / images / mentions for members
-        | BELOW `below_trust_level`. Each cap is null = NO cap (disabled). A member
-        | at or above below_trust_level is NEVER capped. Over a cap → a 422
+        | ContentLimitsPipe — per-post caps on links / mentions for members BELOW
+        | `below_trust_level`. Each cap is null = NO cap (disabled). A member at or
+        | above below_trust_level is NEVER capped. Over a cap → a 422
         | MessageRejectedException with a machine reason (too_many_links /
-        | too_many_images / too_many_mentions).
+        | too_many_mentions). (There is no images cap: image nodes are not in the v1
+        | DocumentValidator allowlist, so ValidateContent rejects them before this gate.)
         */
         'content_limits' => [
             'below_trust_level' => 10,
             'max_links' => null,
-            'max_images' => null,
             'max_mentions' => null,
-        ],
-
-        /*
-        | ApprovalPolicyPipe — hold the first N posts of a below-threshold member for
-        | moderator approval. require_approval_first_posts = 0 disables it (the
-        | default). When > 0, a member BELOW below_trust_level whose visible post
-        | count in the panel is under the threshold has their post persisted with
-        | status Pending (held out of the public list, surfaced to moderators) rather
-        | than Sent. A member at or above below_trust_level publishes normally.
-        */
-        'approval' => [
-            'below_trust_level' => 10,
-            'require_approval_first_posts' => 0,
         ],
     ],
 ];
