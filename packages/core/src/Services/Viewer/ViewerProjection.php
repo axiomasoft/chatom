@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Services\Viewer;
 
 use Chatom\Content\ChatomDocument;
+use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Support\ExtensionRegistry;
 use Illuminate\Contracts\Container\Container;
@@ -38,6 +40,7 @@ final readonly class ViewerProjection
         private ReactionRepository $reactions,
         private ExtensionRegistry $extensions,
         private Container $container,
+        private ChannelRepository $channels,
     ) {}
 
     /**
@@ -48,7 +51,7 @@ final readonly class ViewerProjection
      * @param  iterable<int, Message>  $messages
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forPage(iterable $messages, Chatable $viewer, ?string $panel = null): array
+    public function forPage(iterable $messages, Chatable $viewer, ?string $panel = null, ?string $channelId = null): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -67,7 +70,71 @@ final readonly class ViewerProjection
 
         $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId);
 
-        return $this->merge(messages: $messages, ownReactions: $ownReactions, extensionState: $extensionState);
+        $readState = $this->loadReadState(
+            messages: $messages,
+            viewerId: $viewerId,
+            panel: $panel,
+            channelId: $channelId,
+        );
+
+        return $this->merge(
+            messages: $messages,
+            ownReactions: $ownReactions,
+            extensionState: $extensionState,
+            readState: $readState,
+        );
+    }
+
+    /**
+     * The per-message `read` overlay for the whole page, DERIVED from the viewer's
+     * ONE membership cursor — not persisted, not fanned out. The channel is fixed
+     * per history request, so a single memberOf() lookup resolves the cursor for the
+     * entire page (O(1) in page size, at most one extra query).
+     *
+     * A message is read when the viewer's cursor reached at or past it
+     * (last_read_at !== null && created_at <= last_read_at), matching getHistory's
+     * created_at page order. A never-read viewer (null cursor) reads nothing. The
+     * viewer's OWN messages carry no meaningful "read by me" bit and are omitted —
+     * mirroring countUnread's sender exclusion. When channelId is null (the
+     * standalone-resource path) or the viewer is not a member, the overlay is
+     * skipped entirely and the key never appears.
+     *
+     * @param  array<string, Message>  $messages
+     * @return array<string, bool> message id => read
+     */
+    private function loadReadState(array $messages, string $viewerId, ?string $panel, ?string $channelId): array
+    {
+        if ($channelId === null) {
+            return [];
+        }
+
+        $member = $this->channels->memberOf(
+            channelId: $channelId,
+            userId: $viewerId,
+            panel: $panel,
+        );
+
+        if (! $member instanceof ChannelMember) {
+            return [];
+        }
+
+        $lastReadAt = $member->last_read_at;
+
+        $readState = [];
+
+        foreach ($messages as $messageId => $message) {
+            if ((string) $message->getAttribute('sender_id') === $viewerId) {
+                continue;
+            }
+
+            $createdAt = $message->getAttribute('created_at');
+
+            $readState[$messageId] = $lastReadAt !== null
+                && $createdAt !== null
+                && $lastReadAt->greaterThanOrEqualTo($createdAt);
+        }
+
+        return $readState;
     }
 
     /**
@@ -146,14 +213,19 @@ final readonly class ViewerProjection
      * @param  array<string, Message>  $messages
      * @param  array<string, array<int, string>>  $ownReactions
      * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
+     * @param  array<string, bool>  $readState
      * @return array<string, array<string, mixed>>
      */
-    private function merge(array $messages, array $ownReactions, array $extensionState): array
+    private function merge(array $messages, array $ownReactions, array $extensionState, array $readState): array
     {
         $viewerState = [];
 
         foreach (array_keys($messages) as $messageId) {
             $state = [];
+
+            if (array_key_exists($messageId, $readState)) {
+                $state['read'] = $readState[$messageId];
+            }
 
             $reactions = $ownReactions[$messageId] ?? [];
 

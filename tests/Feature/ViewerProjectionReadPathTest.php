@@ -411,10 +411,12 @@ it('shows a non-voting viewer no poll viewer_state while the shared tally stays 
 
     vpVote($message, 'poll-1', 'A', 'member-1', key: 'a')->assertOk();
 
-    // member-2 never voted: no viewer_state block at all for this message...
+    // member-2 never voted: no poll viewer_state for this message (slice 3 adds only
+    // the per-message `read` overlay, false for a member who has not read another's post)...
     $entry = vpEntry(vpHistory($channel, 'member-2')->assertOk(), (string) $message->getKey());
 
-    expect($entry['viewer_state'])->toBeNull();
+    expect($entry['viewer_state'])->not->toHaveKey('poll')
+        ->and($entry['viewer_state']['read'])->toBeFalse();
 
     // ...yet the SHARED aggregate (extensions[] data) is unchanged and visible to all.
     $shared = collect($entry['extensions'])->firstWhere('instanceId', 'poll-1');

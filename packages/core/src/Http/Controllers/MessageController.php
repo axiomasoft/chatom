@@ -79,6 +79,7 @@ final class MessageController extends Controller
             messages: $history->items(),
             viewer: $actor,
             panel: $panel,
+            channelId: (string) $model->getKey(),
         );
 
         $history->through(
