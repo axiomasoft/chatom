@@ -17,6 +17,7 @@ use Chatom\Models\Reactions\Reaction;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollVote;
 use Chatom\Poll\PollServiceProvider;
+use Chatom\Services\Members\ReadReceiptService;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Services\Viewer\ViewerProjection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -202,6 +203,53 @@ function vpHistory(Channel $channel, string $actor, string $query = ''): TestRes
         route('chatom.messages.index', ['channel' => $channel->getKey()]).$query,
         ['X-Chatom-Actor' => $actor],
     );
+}
+
+/**
+ * Plant a member's read cursor deterministically for a given moment. The overlay
+ * derives `read` from the CURSOR MESSAGE's created_at (countUnread's reference), so
+ * we resolve the cursor the way a real markRead would: last_read_message_id = the
+ * latest channel message at or before $readAt, plus last_read_at = $readAt. Null
+ * $readAt clears the cursor (a never-read member). This mirrors production state
+ * (a message pointer, not a bare timestamp) so the tests exercise the real predicate.
+ */
+function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
+{
+    $member = ChannelMember::query()
+        ->where('channel_id', $channel->getKey())
+        ->where('user_id', $userId)
+        ->firstOrFail();
+
+    $cursorMessageId = null;
+
+    if ($readAt !== null) {
+        $cursorMessageId = Message::query()
+            ->where('channel_id', $channel->getKey())
+            ->where('created_at', '<=', $readAt)
+            ->latest('created_at')
+            ->orderByDesc((new Message)->getKeyName())
+            ->value((new Message)->getKeyName());
+    }
+
+    $member->forceFill([
+        'last_read_message_id' => $cursorMessageId,
+        'last_read_at' => $readAt,
+    ])->save();
+}
+
+/**
+ * Send a plain message with an explicit created_at so a page carries messages at
+ * distinct, orderable moments the cursor can straddle.
+ */
+function vpMessageAt(Channel $channel, Chatable $sender, Carbon $at, string $body = 'post'): Message
+{
+    Carbon::setTestNow($at);
+
+    $message = vpPlainMessage($channel, $sender, body: $body);
+
+    Carbon::setTestNow();
+
+    return $message;
 }
 
 /**
@@ -637,4 +685,314 @@ it('surfaces the per-viewer voted on a FRESH read with no prior vote response (O
 
     expect($entry['viewer_state']['poll']['poll-1']['voted'])->toBeTrue()
         ->and($optionIds)->toBe(['A', 'B']);
+});
+
+// ===========================================================================
+// Slice 3 — per-message `read` overlay in viewer_state (membership-cursor derived)
+// ===========================================================================
+
+// AC1 — read:true at/under the cursor, read:false above it (created_at vs cursor).
+it('sets read true for messages at/under the cursor and false for newer ones', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $older = vpMessageAt($channel, $author, $t1, body: 'older');
+    $atCursor = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'at cursor');
+    $newer = vpMessageAt($channel, $author, $t1->copy()->addMinutes(2), body: 'newer');
+
+    // Cursor sits exactly on $atCursor's moment: older + atCursor are read, newer is not.
+    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+
+    $response = vpHistory($channel, 'reader')->assertOk();
+
+    expect(vpEntry($response, (string) $older->getKey())['viewer_state']['read'])->toBeTrue()
+        ->and(vpEntry($response, (string) $atCursor->getKey())['viewer_state']['read'])->toBeTrue()
+        ->and(vpEntry($response, (string) $newer->getKey())['viewer_state']['read'])->toBeFalse();
+});
+
+// AC2 — a never-read viewer (null cursor) reads nothing among foreign messages.
+it('sets read false for every foreign message when the viewer has never read', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $first = vpMessageAt($channel, $author, $t1, body: 'first');
+    $second = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'second');
+
+    // reader joined with a null last_read_at (vpChannel never sets a cursor).
+    $response = vpHistory($channel, 'reader')->assertOk();
+
+    expect(vpEntry($response, (string) $first->getKey())['viewer_state']['read'])->toBeFalse()
+        ->and(vpEntry($response, (string) $second->getKey())['viewer_state']['read'])->toBeFalse();
+});
+
+// AC3 — own-message policy: the viewer's OWN message omits `read`, a foreign one carries it.
+it('omits read on the viewer own message and emits it on a foreign one', function (): void {
+    $reader = vpActor('reader');
+    $author = vpActor('author');
+    $channel = vpChannel(['reader', 'author']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $mine = vpMessageAt($channel, $reader, $t1, body: 'mine');
+    $theirs = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'theirs');
+
+    // Cursor past both so the foreign one would read true — proving omission on own is
+    // the sender-policy, not a false value.
+    vpSetCursor($channel, 'reader', $t1->copy()->addMinutes(5));
+
+    $response = vpHistory($channel, 'reader')->assertOk();
+
+    $mineState = vpEntry($response, (string) $mine->getKey())['viewer_state'];
+    $theirsState = vpEntry($response, (string) $theirs->getKey())['viewer_state'];
+
+    // Own message: `read` key is absent entirely (mirrors countUnread/readBy sender exclusion).
+    expect($mineState === null || ! array_key_exists('read', $mineState))->toBeTrue()
+        // Foreign message: `read` present and true.
+        ->and($theirsState['read'])->toBeTrue();
+});
+
+// AC4 — per-viewer correctness: two members at different cursors see different flags on
+// the SAME foreign message.
+it('shows two members at different cursors different read flags on the same message', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader-ahead', 'reader-behind']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $message = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'shared');
+
+    // reader-ahead read past the message; reader-behind's cursor sits before it.
+    vpSetCursor($channel, 'reader-ahead', $t1->copy()->addMinutes(2));
+    vpSetCursor($channel, 'reader-behind', $t1);
+
+    $aheadEntry = vpEntry(vpHistory($channel, 'reader-ahead')->assertOk(), (string) $message->getKey());
+    $behindEntry = vpEntry(vpHistory($channel, 'reader-behind')->assertOk(), (string) $message->getKey());
+
+    expect($aheadEntry['viewer_state']['read'])->toBeTrue()
+        ->and($behindEntry['viewer_state']['read'])->toBeFalse();
+});
+
+// AC5 — `read` is never persisted: reading history mutates no message/member row.
+it('never persists the read overlay: reading history leaves message and member rows untouched', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $message = vpMessageAt($channel, $author, $t1, body: 'post');
+
+    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+
+    $messagesTable = (new Message)->getTable();
+    $membersTable = (new ChannelMember)->getTable();
+
+    // Snapshot the raw storage before the read.
+    $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
+    $memberBefore = DB::table($membersTable)
+        ->where('channel_id', $channel->getKey())->where('user_id', 'reader')->first();
+
+    $entry = vpEntry(vpHistory($channel, 'reader')->assertOk(), (string) $message->getKey());
+    expect($entry['viewer_state']['read'])->toBeTrue();
+
+    $messageAfter = DB::table($messagesTable)->where('id', $message->getKey())->first();
+    $memberAfter = DB::table($membersTable)
+        ->where('channel_id', $channel->getKey())->where('user_id', 'reader')->first();
+
+    // read is read-time only: neither the message row nor the reader's cursor changed.
+    expect($messageAfter)->toEqual($messageBefore)
+        ->and($memberAfter)->toEqual($memberBefore);
+});
+
+// AC6 — the read overlay adds AT MOST one query (the single memberOf) and does NOT
+// scale with page size.
+it('adds a bounded, page-size-independent query cost for the read overlay', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+
+    // Small page (2 foreign messages).
+    foreach (range(1, 2) as $i) {
+        vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "s-{$i}");
+    }
+    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(1));
+
+    $small = vpCountHistoryQueries($channel, 'reader');
+
+    // Grow the page 4x (8 more foreign messages).
+    foreach (range(3, 10) as $i) {
+        vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "b-{$i}");
+    }
+
+    $large = vpCountHistoryQueries($channel, 'reader');
+
+    // The read overlay is one memberOf() for the whole page; the total GET query count
+    // stays flat as the page grows 5x.
+    expect($large)->toBe($small);
+});
+
+it('adds exactly one query to the projection hook for the read overlay (isolated)', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $messages = [];
+    foreach (range(1, 4) as $i) {
+        $messages[] = vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "m-{$i}");
+    }
+    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(2));
+
+    /** @var ViewerProjection $hook */
+    $hook = app(ViewerProjection::class);
+
+    // One listener, reset between measurements so both windows count cleanly.
+    $queries = 0;
+    DB::listen(function () use (&$queries): void {
+        $queries++;
+    });
+
+    // WITHOUT channelId: only the own_reactions batch query, no read overlay.
+    $queries = 0;
+    $noRead = $hook->forPage($messages, vpActor('reader'), 'default');
+    $without = $queries;
+
+    // WITH channelId: a bounded, page-size-independent overhead regardless of the 4
+    // msgs — the single memberOf() plus one find() for the cursor message's created_at
+    // (countUnread's reference). Two constant queries, not per-message.
+    $queries = 0;
+    $withRead = $hook->forPage($messages, vpActor('reader'), 'default', (string) $channel->getKey());
+    $with = $queries;
+
+    // messages[0] at t1+1s is at/under the t1+2s cursor (read true); messages[3] at
+    // t1+4s is above it (read false).
+    expect($with - $without)->toBe(2)
+        // No read key without a channel; a read bit present for every foreign message with it.
+        ->and($noRead[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('read')
+        ->and($withRead[(string) $messages[0]->getKey()]['read'])->toBeTrue()
+        ->and($withRead[(string) $messages[3]->getKey()]['read'])->toBeFalse();
+});
+
+// AC7 — standalone / non-member path: read is omitted gracefully.
+it('omits the read overlay when no channelId is supplied (standalone path)', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $message = vpMessageAt($channel, $author, $t1, body: 'post');
+    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+
+    // forPage with the default channelId=null: the read key never appears.
+    $state = app(ViewerProjection::class)->forPage([$message], vpActor('reader'), 'default');
+
+    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('read');
+});
+
+it('omits the read overlay for a viewer who can view but is not a member', function (): void {
+    $author = vpActor('author');
+    // Channel has author + reader as members; 'observer' is NOT seated.
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    $message = vpMessageAt($channel, $author, $t1, body: 'post');
+
+    // A non-member viewer passed to forPage with the real channelId: memberOf misses,
+    // so the overlay is skipped gracefully (no error, no read key).
+    $state = app(ViewerProjection::class)->forPage(
+        [$message],
+        vpActor('observer'),
+        'default',
+        (string) $channel->getKey(),
+    );
+
+    expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('read');
+});
+
+// AC8 — coexistence: `read` sits ALONGSIDE own_reactions and poll viewer_state on the
+// same foreign message.
+it('carries read alongside own_reactions and poll viewer_state on the same message', function (): void {
+    $author = vpActor('author');
+    $channel = vpChannel(['author', 'reader']);
+
+    $t1 = Carbon::parse('2026-06-29 12:00:00');
+    Carbon::setTestNow($t1);
+    $message = vpPollMessage($channel, $author, instanceId: 'combo-poll');
+    Carbon::setTestNow();
+
+    // The reader reacts and votes on the AUTHOR's poll message.
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'reader', 'emoji' => '🔥']);
+    vpVote($message, 'combo-poll', 'A', 'reader', key: 'r1')->assertOk();
+
+    // Cursor past the message so read is true.
+    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+
+    $state = vpEntry(vpHistory($channel, 'reader')->assertOk(), (string) $message->getKey())['viewer_state'];
+
+    expect($state['read'])->toBeTrue()
+        ->and($state['own_reactions'])->toBe(['🔥'])
+        ->and($state['poll']['combo-poll'])->toBe(['voted' => true, 'option_ids' => ['A']]);
+});
+
+// ===========================================================================
+// Slice-3 review fixes — triangulate overlay ↔ real markRead cursor ↔ unreadCount,
+// and omit the read bit on silent messages (parity with countUnread).
+// ===========================================================================
+
+it('agrees with the real markRead cursor and unreadCount (overlay↔cursor↔count triangulation)', function (): void {
+    $author = vpActor('author');
+    $reader = vpActor('reader');
+    $channel = vpChannel(['author', 'reader']);
+
+    // Three foreign messages at distinct, orderable moments.
+    $m1 = vpMessageAt($channel, $author, Carbon::parse('2026-06-29 12:00:00'), body: 'first');
+    $m2 = vpMessageAt($channel, $author, Carbon::parse('2026-06-29 12:01:00'), body: 'second');
+    $m3 = vpMessageAt($channel, $author, Carbon::parse('2026-06-29 12:02:00'), body: 'third');
+
+    // Advance the cursor through the REAL read path (markRead writes last_read_at=now())
+    // up to m2 — not a synthetic forceFill — so the overlay is proved against the
+    // authoritative message cursor, not a planted timestamp.
+    Carbon::setTestNow(Carbon::parse('2026-06-29 12:05:00'));
+    app(ReadReceiptService::class)->markRead($channel, $reader, upTo: $m2);
+    Carbon::setTestNow();
+
+    $response = vpHistory($channel, 'reader')->assertOk();
+
+    // m1 and m2 are at/under the cursor → read; m3 is above it → unread.
+    expect(vpEntry($response, (string) $m1->getKey())['viewer_state']['read'])->toBeTrue()
+        ->and(vpEntry($response, (string) $m2->getKey())['viewer_state']['read'])->toBeTrue()
+        ->and(vpEntry($response, (string) $m3->getKey())['viewer_state']['read'])->toBeFalse();
+
+    // The count of read:false FOREIGN messages on the page reconciles with unreadCount.
+    $unreadOnPage = collect((array) $response->json('data'))
+        ->filter(fn (array $e): bool => ($e['viewer_state']['read'] ?? null) === false)
+        ->count();
+
+    expect($unreadOnPage)->toBe(
+        app(ReadReceiptService::class)->unreadCount($channel, $reader),
+    );
+});
+
+it('omits the read overlay on a silent foreign message (parity with countUnread)', function (): void {
+    $author = vpActor('author');
+    $reader = vpActor('reader');
+    $channel = vpChannel(['author', 'reader']);
+
+    // A normal foreign message and a SILENT foreign one, both before the cursor.
+    Carbon::setTestNow(Carbon::parse('2026-06-29 12:00:00'));
+    $normal = vpPlainMessage($channel, $author, body: 'normal');
+    $silent = vpService()->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $author,
+        body: 'silent one',
+        silent: true,
+    ));
+    Carbon::setTestNow();
+
+    vpSetCursor($channel, 'reader', Carbon::parse('2026-06-29 12:05:00'));
+
+    $response = vpHistory($channel, 'reader')->assertOk();
+
+    // The normal message carries read:true; the silent one omits the key entirely.
+    expect(vpEntry($response, (string) $normal->getKey())['viewer_state']['read'])->toBeTrue();
+
+    $silentState = vpEntry($response, (string) $silent->getKey())['viewer_state'] ?? [];
+    expect($silentState)->not->toHaveKey('read');
 });

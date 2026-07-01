@@ -8,6 +8,7 @@ use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
+use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
@@ -41,6 +42,7 @@ final readonly class ViewerProjection
         private ExtensionRegistry $extensions,
         private Container $container,
         private ChannelRepository $channels,
+        private MessageRepository $messages,
     ) {}
 
     /**
@@ -91,13 +93,20 @@ final readonly class ViewerProjection
      * per history request, so a single memberOf() lookup resolves the cursor for the
      * entire page (O(1) in page size, at most one extra query).
      *
-     * A message is read when the viewer's cursor reached at or past it
-     * (last_read_at !== null && created_at <= last_read_at), matching getHistory's
-     * created_at page order. A never-read viewer (null cursor) reads nothing. The
-     * viewer's OWN messages carry no meaningful "read by me" bit and are omitted —
-     * mirroring countUnread's sender exclusion. When channelId is null (the
-     * standalone-resource path) or the viewer is not a member, the overlay is
-     * skipped entirely and the key never appears.
+     * A message is read when it is at or before the viewer's CURSOR MESSAGE
+     * (last_read_message_id) in created_at order — the SAME reference countUnread
+     * uses (it counts foreign non-silent messages with created_at > cursor.created_at),
+     * so the per-message `read` bit and unread_count partition the page identically.
+     * We deliberately do NOT compare against last_read_at: markRead() stamps that with
+     * now(), which drifts PAST later messages when a partial `upTo` is marked, and
+     * would disagree with the unread badge. A never-read viewer (null cursor) reads
+     * nothing. The viewer's OWN messages carry no meaningful "read by me" bit and are
+     * omitted (mirroring countUnread's sender exclusion), and SILENT messages are
+     * omitted too (countUnread filters them). When channelId is null (standalone-
+     * resource path) or the viewer is not a member, the overlay is skipped entirely.
+     *
+     * Query cost is a page-size-independent constant: one memberOf() plus, when the
+     * viewer has a cursor, one find() for the cursor message's created_at.
      *
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
@@ -118,7 +127,13 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $lastReadAt = $member->last_read_at;
+        // The read boundary is the cursor MESSAGE's created_at (countUnread's
+        // reference), not last_read_at. Null when the viewer has never read or the
+        // cursor message no longer exists -> nothing is read.
+        $cursorMessageId = $member->getAttribute('last_read_message_id');
+        $boundary = $cursorMessageId === null
+            ? null
+            : $this->messages->find(id: (string) $cursorMessageId, panel: $panel)?->getAttribute('created_at');
 
         $readState = [];
 
@@ -127,11 +142,18 @@ final readonly class ViewerProjection
                 continue;
             }
 
+            // Silent messages never participate in read accounting (countUnread
+            // filters them), so omit the per-message bit for them too — a read flag
+            // on a silent message would be noise that never affects unread_count.
+            if ((bool) $message->getAttribute('silent') === true) {
+                continue;
+            }
+
             $createdAt = $message->getAttribute('created_at');
 
-            $readState[$messageId] = $lastReadAt !== null
+            $readState[$messageId] = $boundary !== null
                 && $createdAt !== null
-                && $lastReadAt->greaterThanOrEqualTo($createdAt);
+                && $createdAt->lessThanOrEqualTo($boundary);
         }
 
         return $readState;
