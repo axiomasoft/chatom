@@ -22,11 +22,13 @@ use Chatom\Forum\Http\Resources\Topics\ForumPostAccepted;
 use Chatom\Forum\Http\Resources\Topics\ForumTopicResource;
 use Chatom\Forum\Http\Resources\Votes\ForumPostVote;
 use Chatom\Forum\Models\Topics\ForumTopic;
+use Chatom\Forum\Repositories\Moderation\ForumPostReadRepository;
 use Chatom\Forum\Repositories\ReadState\ForumReadStateReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumCategoryReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumTagReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteReadRepository;
+use Chatom\Forum\Services\Moderation\ForumModerationAuthorization;
 use Chatom\Forum\Services\Topics\ForumTopicAuthorization;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\MessageResource;
@@ -73,6 +75,8 @@ final class ForumTopicController extends Controller
         private readonly ForumVoteReadRepository $votes,
         private readonly MessageRepository $messages,
         private readonly ForumReadStateReadRepository $readState,
+        private readonly ForumPostReadRepository $posts,
+        private readonly ForumModerationAuthorization $moderation,
     ) {}
 
     /**
@@ -200,7 +204,13 @@ final class ForumTopicController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
 
-        $posts = $this->resolvePosts($request, $channel);
+        // A moderator (DeleteAnyMessage on the topic channel) sees hidden posts (flagged
+        // for review); a non-moderator's page excludes them. This is a ROW filter over the
+        // SAME cursor key core uses (created_at + id), so paging stays stable per viewer —
+        // a hidden post simply drops out, the cursor never shifts.
+        $canModerate = $this->moderation->canModerate(channel: $channel, actor: $actor);
+
+        $posts = $this->resolvePosts($request, $channel, includeHidden: $canModerate);
 
         $panel = $this->panel($request);
 
@@ -294,21 +304,28 @@ final class ForumTopicController extends Controller
     }
 
     /**
-     * Resolve the topic's post page (read): flat sequence order via core's
-     * cursor-paginated channel history. Vote-quality ordering (?sort=best/hot/top) is
-     * deferred to the forum RANKING slice: a joined, nullable aggregate (wilson) cannot
-     * be cursor-paged safely across PostgreSQL/MySQL/SQLite (a SELECT alias is not
-     * visible in the cursor WHERE; a nullable order key is unstable), so best-sort needs
-     * a MATERIALIZED, cursor-addressable rank column it does not have yet.
+     * Resolve the topic's post page (read): flat sequence order via the forum's
+     * visibility-aware post history — core's cursor-paginated channel history plus the
+     * moderation status filter (Hidden posts excluded for a non-moderator, kept for a
+     * moderator). The cursor KEY is unchanged from core (created_at + id), so hiding a
+     * post filters ROWS without shifting the paging key.
+     *
+     * Vote-quality ordering (?sort=best/hot/top) is deferred to the forum RANKING slice:
+     * a joined, nullable aggregate (wilson) cannot be cursor-paged safely across
+     * PostgreSQL/MySQL/SQLite (a SELECT alias is not visible in the cursor WHERE; a
+     * nullable order key is unstable), so best-sort needs a MATERIALIZED,
+     * cursor-addressable rank column it does not have yet.
      *
      * @return CursorPaginator<int, Message>
      */
-    private function resolvePosts(Request $request, Channel $channel): CursorPaginator
+    private function resolvePosts(Request $request, Channel $channel, bool $includeHidden): CursorPaginator
     {
-        return $this->chatom->messages()->history(
-            channel: $channel,
+        return $this->posts->history(
+            channelId: (string) $channel->getKey(),
+            includeHidden: $includeHidden,
             cursor: $this->cursor($request),
-            limit: $this->paginationLimit($request),
+            limit: $this->paginationLimit($request) ?? 50,
+            panel: $this->panel($request),
         );
     }
 

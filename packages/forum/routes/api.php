@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\Http\Controllers\Moderation\ForumModerationController;
 use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
 use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
 use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
@@ -49,6 +50,25 @@ Route::prefix(Config::routePrefix())
 
         Route::post('forum/messages/{id}/vote', [ForumVoteController::class, 'store'])
             ->name('messages.vote');
+
+        // Post-hoc moderation. FLAG is a member capability (any topic member may report a
+        // post once); HIDE / RESTORE and the flag QUEUE / RESOLVE are moderator-only,
+        // grant-gated on the topic channel's DeleteAnyMessage grant. The pre-publish
+        // PIPELINE and trust bands are a DEFERRED 7b follow-up, not wired here.
+        Route::post('forum/messages/{id}/flag', [ForumModerationController::class, 'flag'])
+            ->name('messages.flag');
+
+        Route::post('forum/messages/{id}/hide', [ForumModerationController::class, 'hide'])
+            ->name('messages.hide');
+
+        Route::post('forum/messages/{id}/restore', [ForumModerationController::class, 'restore'])
+            ->name('messages.restore');
+
+        Route::get('forum/topics/{slug}/flags', [ForumModerationController::class, 'queue'])
+            ->name('topics.flags');
+
+        Route::post('forum/flags/{id}/resolve', [ForumModerationController::class, 'resolve'])
+            ->name('flags.resolve');
 
         // Read-tracking: advance the viewer's forward-only read watermark on a topic.
         Route::post('forum/topics/{slug}/read', [ForumReadStateController::class, 'store'])

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Http\Resources\Moderation;
+
+use Chatom\Forum\Models\Moderation\ForumFlag;
+use Chatom\Http\Resources\Concerns\FormatsTimestamps;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * The API shape of a forum flag. Read-only transformation of an already-loaded
+ * ForumFlag — no queries, no authorization here (the controller grant-gates the
+ * moderation queue). Serves both the flag-created response and the moderation queue
+ * list. resolved_at is null while the flag is OPEN.
+ *
+ * @mixin ForumFlag
+ */
+final class ForumFlagResource extends JsonResource
+{
+    use FormatsTimestamps;
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->id,
+            'message_id' => (string) $this->message_id,
+            'flagger_member_id' => (string) $this->flagger_member_id,
+            'reason' => (string) $this->reason,
+            'resolved_at' => $this->isoAttribute('resolved_at'),
+            'resolved_by_member_id' => $this->resolved_by_member_id !== null
+                ? (string) $this->resolved_by_member_id
+                : null,
+            'created_at' => $this->isoAttribute('created_at'),
+            'updated_at' => $this->isoAttribute('updated_at'),
+        ];
+    }
+}
