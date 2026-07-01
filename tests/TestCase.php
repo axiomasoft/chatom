@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\ChatomServiceProvider;
+use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
+use Chatom\Voice\Testing\FakeAttachmentProbe;
+use Chatom\Voice\VoiceServiceProvider;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
 use RuntimeException;
@@ -36,6 +39,12 @@ abstract class TestCase extends Orchestra
      * group. It is inert for the core suites: it only adds the forum_topic type (no
      * core test asserts an exact channel-type count) and no tables yet.
      *
+     * VoiceServiceProvider joins on the extension axis like PollServiceProvider: its
+     * register() PUSHES the chatom.voice definition onto chatom.extensions and binds
+     * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
+     * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
+     * ffprobe binary is needed.
+     *
      * @param  Application  $app
      * @return array<int, class-string>
      */
@@ -45,6 +54,7 @@ abstract class TestCase extends Orchestra
             ChatomServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
+            VoiceServiceProvider::class,
         ];
     }
 
@@ -62,6 +72,13 @@ abstract class TestCase extends Orchestra
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
         });
+
+        // VoiceServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
+        // would need an ffprobe binary (and real audio bytes) to run. The suite has
+        // neither, so swap in the deterministic FakeAttachmentProbe: a Voice upload
+        // gets a canned duration_ms and any other type passes through untouched —
+        // keeping the whole suite (including the core attachment path) hermetic.
+        $app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
     }
 
     /**

@@ -6,6 +6,7 @@ parameters:
         - packages/core/src
         - packages/poll/src
         - packages/forum/src
+        - packages/voice/src
 
     level: 6
 

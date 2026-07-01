@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Services\Attachments;
 
 use Chatom\ChatManager;
+use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
@@ -31,6 +32,7 @@ final readonly class AttachmentService
     public function __construct(
         private ChatManager $manager,
         private PanelRegistry $panels,
+        private AttachmentProbe $probe,
     ) {}
 
     /**
@@ -49,6 +51,13 @@ final readonly class AttachmentService
         $this->assertTypeAllowed(type: $type, panel: $resolved);
         $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, panel: $resolved);
 
+        // Enrich the metadata with server-authoritative facts BEFORE the binary is
+        // moved behind the driver, while the raw temp file is still probeable
+        // ($file->getRealPath()). The default NullAttachmentProbe returns []
+        // unchanged, so core stays byte-identical; a real probe (chatom/voice)
+        // fills e.g. duration_ms for a Voice file.
+        $meta = $this->probe->enrich(file: $file, type: $type, meta: []);
+
         $url = $this->manager
             ->storageDriver($resolved->driverOverride('storage'))
             ->store($file, $this->pathFor(channel: $channel, panel: $panel));
@@ -58,7 +67,7 @@ final readonly class AttachmentService
             url: $url,
             sizeBytes: $sizeBytes,
             name: $file->getClientOriginalName(),
-            meta: [],
+            meta: $meta,
         );
     }
 
