@@ -697,6 +697,136 @@ it('does not resurface a flag auto-resolved by a hide', function (): void {
     expect($afterRestore)->not->toContain($flagId);
 });
 
+// ===========================================================================
+// AC5 — FLAG QUEUE — regression: flags on OLDER posts (page 2+) must surface
+// ===========================================================================
+
+// Regression guard for commit 5898c3d. The per-topic flag queue used to be built from
+// the FIRST PAGE of the topic's post ids (chatom.messages()->history(limit)), so a flag
+// on an OLDER post — one that falls off that newest-first first page — was silently
+// MISSED. The fix scopes the queue by CHANNEL (JOIN forum_flags -> forum panel messages
+// on channel_id), so an older post's flag surfaces regardless of how many posts precede
+// it. These tests pin exactly that.
+//
+// Kept cheap and deterministic: instead of posting 50+ posts to overflow the 50-post
+// default page, the queue is hit with a SMALL ?limit. Under the OLD code that same
+// ?limit also bounded the post-history first page, so the oldest post fell off it — the
+// bug reproduces with only a handful of posts.
+
+it('surfaces a flag on the OLDEST post even when it falls off the post-history first page', function (): void {
+    [$channelId, $firstMessageId, $slug] = openModTopic();
+
+    seatMember($channelId, 'member-1', MemberRole::Member);
+
+    // Newest-first post history is [p3, p2, p1(first)]. The first post is the OLDEST.
+    postModReply($channelId, 'post 2', 'owner-1');
+    postModReply($channelId, 'post 3', 'owner-1');
+
+    // Flag ONLY the oldest post — the one the old first-page-only queue would drop when
+    // the first page holds fewer posts than the topic has.
+    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    $flagId = (string) $flag->json('data.id');
+
+    // Hit the queue with ?limit=1. Under the OLD code this same limit bounded the
+    // post-history first page to just the NEWEST post (p3), so the oldest post's flag was
+    // never in scope. Under the fix the queue is channel-scoped, so it surfaces.
+    $queue = test()->getJson(modUrl('topics.flags', ['slug' => $slug]).'?limit=1', modHeaders('owner-1'))
+        ->assertOk();
+
+    $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v) => (string) $v)->all();
+
+    expect($ids)->toContain($flagId);
+});
+
+it('reaches open flags on posts across queue pages via the cursor (older posts included)', function (): void {
+    [$channelId, $firstMessageId, $slug] = openModTopic();
+
+    seatMember($channelId, 'member-1', MemberRole::Member);
+
+    // Three posts, oldest-first p1(first), p2, p3. Flag EVERY post so there is an open
+    // flag on the oldest (p1) as well as the newer ones.
+    $p2 = postModReply($channelId, 'post 2', 'owner-1');
+    $p3 = postModReply($channelId, 'post 3', 'owner-1');
+
+    // Flag order sets the newest-first queue order by created_at: f(p1) is oldest flag,
+    // then f(p2), then f(p3). Each flagPost is a distinct instant (openModTopic/postModReply
+    // advance the clock), so the (created_at, id) cursor key is total.
+    $fFirst = (string) flagPost($firstMessageId, 'a', 'member-1')->assertCreated()->json('data.id');
+    Carbon::setTestNow(now()->addSeconds(10));
+    $fP2 = (string) flagPost($p2, 'b', 'member-1')->assertCreated()->json('data.id');
+    Carbon::setTestNow(now()->addSeconds(10));
+    $fP3 = (string) flagPost($p3, 'c', 'member-1')->assertCreated()->json('data.id');
+
+    // Walk the queue one flag per page to exhaustion — every open flag, on new AND old
+    // posts, must be reachable through the cursor with no skips and no duplicates.
+    $seen = [];
+    $cursor = null;
+
+    do {
+        $url = modUrl('topics.flags', ['slug' => $slug]).'?limit=1';
+
+        if ($cursor !== null) {
+            $url .= '&cursor='.$cursor;
+        }
+
+        $page = test()->getJson($url, modHeaders('owner-1'))->assertOk();
+
+        foreach ((array) $page->json('data') as $row) {
+            $seen[] = (string) $row['id'];
+        }
+
+        $cursor = $page->json('meta.next_cursor');
+    } while ($cursor !== null);
+
+    // Newest-first over the flags' OWN created_at: f(p3), f(p2), f(p1) — the oldest post's
+    // flag last but PRESENT, no skips, no dups.
+    expect($seen)->toBe([$fP3, $fP2, $fFirst])
+        ->and($seen)->toContain($fFirst)
+        ->and(count($seen))->toBe(count(array_unique($seen)));
+});
+
+it('drops a resolved flag out of the cursor-paged queue while older open flags remain', function (): void {
+    [$channelId, $firstMessageId, $slug] = openModTopic();
+
+    seatMember($channelId, 'member-1', MemberRole::Member);
+
+    $p2 = postModReply($channelId, 'post 2', 'owner-1');
+    $p3 = postModReply($channelId, 'post 3', 'owner-1');
+
+    $fFirst = (string) flagPost($firstMessageId, 'a', 'member-1')->assertCreated()->json('data.id');
+    Carbon::setTestNow(now()->addSeconds(10));
+    $fP2 = (string) flagPost($p2, 'b', 'member-1')->assertCreated()->json('data.id');
+    Carbon::setTestNow(now()->addSeconds(10));
+    $fP3 = (string) flagPost($p3, 'c', 'member-1')->assertCreated()->json('data.id');
+
+    // Resolve the NEWEST flag (on p3) — it must drop out of the paged queue, while the
+    // older open flags (including the oldest post's) stay reachable across pages.
+    resolveFlag($fP3, 'owner-1')->assertNoContent();
+
+    $seen = [];
+    $cursor = null;
+
+    do {
+        $url = modUrl('topics.flags', ['slug' => $slug]).'?limit=1';
+
+        if ($cursor !== null) {
+            $url .= '&cursor='.$cursor;
+        }
+
+        $page = test()->getJson($url, modHeaders('owner-1'))->assertOk();
+
+        foreach ((array) $page->json('data') as $row) {
+            $seen[] = (string) $row['id'];
+        }
+
+        $cursor = $page->json('meta.next_cursor');
+    } while ($cursor !== null);
+
+    expect($seen)->toBe([$fP2, $fFirst])
+        ->and($seen)->not->toContain($fP3)
+        ->and($seen)->toContain($fFirst);
+});
+
 // ---------------------------------------------------------------------------
 // Read-path helper: the post ids of a topic page for a given viewer, in order.
 // ---------------------------------------------------------------------------
