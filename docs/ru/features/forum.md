@@ -151,7 +151,7 @@ GET {prefix}/forum/topics/{slug}    → chatom.forum.topics.show
 
 Каждый пост несёт:
 
-- **Общие, кешируемые факты** на самом ресурсе — агрегат голосов (`score`, `up_count`, `down_count`) и флаг `is_accepted` против единственного указателя принятого ответа топика.
+- **Общие, кешируемые факты** под блоком panel-extras `extra` поста (`post.extra.vote.{score,up_count,down_count}`, `post.extra.is_accepted`) — агрегат голосов и флаг `is_accepted` против единственного указателя принятого ответа топика, вмерженные через `withPanelExtras` (`ForumPostVote::extra` / `ForumPostAccepted::extra`).
 - **Пер-зрительский `viewer_state`** — `own_reactions`, `capabilities` (`can_edit`, `can_delete`, плюс форумный `can_accept`), любую проекцию расширения ([опрос](/ru/features/per-viewer-projection#per-extension-state): `voted`/`option_ids`) и собственный `vote` зрителя (`{ myVote }`). См. [Пер-зрительская проекция](/ru/features/per-viewer-projection).
 
 ::: tip Модераторы видят скрытые посты

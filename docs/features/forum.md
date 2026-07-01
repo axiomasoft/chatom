@@ -151,7 +151,7 @@ The post list reuses core's **cursor-paginated channel history** (cursor key `cr
 
 Each post carries:
 
-- **Shared, cacheable facts** on the resource itself — the vote aggregate (`score`, `up_count`, `down_count`) and an `is_accepted` flag against the topic's single accepted-answer pointer.
+- **Shared, cacheable facts** under the post's panel-extras `extra` block (`post.extra.vote.{score,up_count,down_count}`, `post.extra.is_accepted`) — the vote aggregate and an `is_accepted` flag against the topic's single accepted-answer pointer, merged via `withPanelExtras` (`ForumPostVote::extra` / `ForumPostAccepted::extra`).
 - **A per-viewer `viewer_state`** — `own_reactions`, `capabilities` (`can_edit`, `can_delete`, plus the forum's `can_accept`), any extension projection (a [poll](/features/per-viewer-projection#per-extension-state)'s `voted`/`option_ids`), and the viewer's own `vote` (`{ myVote }`). See [Per-viewer projection](/features/per-viewer-projection).
 
 ::: tip Moderators see hidden posts
