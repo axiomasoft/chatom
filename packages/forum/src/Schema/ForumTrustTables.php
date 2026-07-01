@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Schema;
+
+use Chatom\Contracts\IdStrategy;
+use Chatom\Forum\Models\Moderation\ForumMemberTrust;
+use Chatom\Panels\Panel;
+use Chatom\Schema\IdStrategyResolver;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * The single source of truth for the forum trust-band table
+ * (`chatom_forum_member_trust`). Mirrors core's PanelTablesBuilder, poll's PollTables
+ * and the forum's ForumModerationTables / ForumReadStateTables: the migration stays a
+ * one-liner and the column shape lives here, parameterised by the panel's IdStrategy so
+ * member_id matches the actor key type (uuid7 | ulid | bigint).
+ *
+ * SCOPE (slice 7b): a THIN, STORED band — a per-member trust LEVEL that
+ * narrows/expands the RBAC grant, read by the pre-publish pipeline gates. The
+ * engagement counters (posts_read / replies / likes_received) are recorded for a
+ * FUTURE auto-promotion sweep but are NOT read by anything in 7b — auto-promotion is
+ * DEFERRED, so the level is administered, not earned automatically. last_recalc_at is
+ * likewise reserved for that deferred sweep.
+ */
+final class ForumTrustTables
+{
+    public function createTrustTables(Panel $panel): void
+    {
+        Schema::create(ForumMemberTrust::TABLE, function (Blueprint $table) use ($panel): void {
+            $this->defineMemberTrust(table: $table, panel: $panel);
+        });
+    }
+
+    public function dropTrustTables(): void
+    {
+        Schema::dropIfExists(ForumMemberTrust::TABLE);
+    }
+
+    /**
+     * Columns of chatom_forum_member_trust — one row per member's stored trust band:
+     *   - member_id (actor, PRIMARY) the member this band belongs to; one row per member
+     *   - level         (smallInteger default 0) the STORED trust level the pipeline
+     *                   gates compare a member against. Higher = more trusted. A member
+     *                   with NO row inherits config('forum.moderation.default_trust_level').
+     *   - posts_read    (unsignedInteger default 0) engagement counter — recorded for the
+     *                   DEFERRED auto-promotion sweep, unread by 7b.
+     *   - replies       (unsignedInteger default 0) engagement counter — DEFERRED sweep.
+     *   - likes_received (unsignedInteger default 0) engagement counter — DEFERRED sweep.
+     *   - last_recalc_at (timestamp, nullable) when the DEFERRED sweep last recomputed
+     *                   this row; null until auto-promotion ships.
+     *   - timestamps
+     */
+    public function defineMemberTrust(Blueprint $table, Panel $panel): void
+    {
+        $ids = $this->ids(panel: $panel);
+
+        $ids->actor(table: $table, column: 'member_id');
+
+        $table->smallInteger('level')->default(0);
+        $table->unsignedInteger('posts_read')->default(0);
+        $table->unsignedInteger('replies')->default(0);
+        $table->unsignedInteger('likes_received')->default(0);
+        $table->timestamp('last_recalc_at')->nullable();
+        $table->timestamps();
+
+        $table->primary('member_id');
+    }
+
+    private function ids(Panel $panel): IdStrategy
+    {
+        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+    }
+}

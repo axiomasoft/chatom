@@ -10,6 +10,8 @@ use Chatom\Events\Messages\MessageSent;
 use Chatom\Forum\Console\Commands\RerankTopicsCommand;
 use Chatom\Forum\Listeners\Ranking\MarkTopicNeedsRerank;
 use Chatom\Forum\Panels\ForumPanelProvider;
+use Chatom\Forum\Pipeline\Pipes\ApprovalPolicyPipe;
+use Chatom\Forum\Pipeline\Pipes\ContentLimitsPipe;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -126,6 +128,12 @@ final class ForumServiceProvider extends ServiceProvider
      * moderation-leaning grant matrix where only owners and moderators delete any
      * message or lock the room (UpdateChannel).
      *
+     * The forum pre-publish gate pipes (ContentLimitsPipe, ApprovalPolicyPipe) are
+     * appended as this type's extra_pipes, so they run on the send pipeline ONLY for
+     * forum posts (never chat) — and each is DEFAULT-OFF, a no-op until a host raises a
+     * threshold in config('forum.moderation.*'). ContentLimitsPipe (a REJECT gate) is
+     * listed first, ApprovalPolicyPipe (a status gate) second.
+     *
      * @return array<string, mixed>
      */
     public static function definition(): array
@@ -138,6 +146,10 @@ final class ForumServiceProvider extends ServiceProvider
             'attachments' => true,
             'slow_mode_seconds' => 5,
             'grants' => self::grants(),
+            'extra_pipes' => [
+                ContentLimitsPipe::class,
+                ApprovalPolicyPipe::class,
+            ],
         ];
     }
 

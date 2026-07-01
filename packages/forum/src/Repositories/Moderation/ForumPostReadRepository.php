@@ -11,9 +11,16 @@ use Illuminate\Pagination\CursorPaginator;
 
 /**
  * The visibility-aware post-history read for a topic. It exists ONLY to add the
- * moderation VISIBILITY filter (exclude Hidden posts for a non-moderator viewer, keep
- * them for a moderator) that core's MessageService::history — a generic, moderation-
- * agnostic read — deliberately does not carry.
+ * moderation VISIBILITY filter (exclude the hidden-from-stream posts — Hidden AND the
+ * approval-held Pending — for a non-moderator viewer, keep them for a moderator) that
+ * core's MessageService::history — a generic, moderation-agnostic read — deliberately
+ * does not carry.
+ *
+ * Pending joins Hidden as a withheld status (both MessageStatus::isHiddenFromStream):
+ * a post the ApprovalPolicyPipe held for approval is out of the public list exactly
+ * like a moderator-hidden one, and surfaces to moderators the same way. With the
+ * default config nothing is ever Pending, so this widening changes NO existing
+ * behaviour — it only takes effect once approval is enabled.
  *
  * Cursor-stability is the whole point: this mirrors core's EloquentMessageRepository
  * cursor query EXACTLY (channel_id filter, latest('created_at') then key DESC,
@@ -34,9 +41,9 @@ final readonly class ForumPostReadRepository
 
     /**
      * The cursor-paginated post history of a topic channel, newest first, with the
-     * Hidden posts EXCLUDED unless $includeHidden (a moderator sees them). A moderator's
-     * page is a superset of a member's page over the SAME cursor key, so paging stays
-     * consistent for each viewer.
+     * hidden-from-stream posts (Hidden AND approval-held Pending) EXCLUDED unless
+     * $includeHidden (a moderator sees them). A moderator's page is a superset of a
+     * member's page over the SAME cursor key, so paging stays consistent for each viewer.
      *
      * @return CursorPaginator<int, Message>
      */
@@ -53,7 +60,7 @@ final readonly class ForumPostReadRepository
             ->where('channel_id', $channelId)
             ->when(
                 ! $includeHidden,
-                fn ($query) => $query->where('status', '!=', MessageStatus::Hidden->value),
+                fn ($query) => $query->whereNotIn('status', $this->hiddenStatuses()),
             )
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())
@@ -61,6 +68,24 @@ final readonly class ForumPostReadRepository
                 perPage: $limit,
                 cursor: $cursor,
             );
+    }
+
+    /**
+     * The message statuses withheld from the public stream — Hidden and the
+     * approval-held Pending, derived from MessageStatus::isHiddenFromStream so a new
+     * moderation-gate status is excluded by construction.
+     *
+     * @return array<int, string>
+     */
+    private function hiddenStatuses(): array
+    {
+        return array_values(array_map(
+            static fn (MessageStatus $status): string => $status->value,
+            array_filter(
+                MessageStatus::cases(),
+                static fn (MessageStatus $status): bool => $status->isHiddenFromStream(),
+            ),
+        ));
     }
 
     /**
