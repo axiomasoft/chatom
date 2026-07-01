@@ -347,7 +347,10 @@ it('raises needs_rerank on the topic when an answer is accepted', function (): v
 
     $post = postAnswerReply($channelId, 'the answer', 'owner-1');
 
-    // Freshly opened topics are not flagged for re-rank.
+    // Posting a reply already marks the topic for re-rank (forum-4: a new post is
+    // signal). Clear the flag first so this test isolates that ACCEPTING an answer
+    // re-raises it, not the reply that preceded it.
+    ForumTopic::query()->whereKey($channelId)->update(['needs_rerank' => false]);
     expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse();
 
     $response = acceptAnswer($slug, $post, 'owner-1')->assertOk();

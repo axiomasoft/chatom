@@ -37,8 +37,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $pinned_at
  * @property Carbon|null $closed_at
  * @property string|null $category_id
- * @property float|null $hot_score
- * @property float|null $top_score
+ * @property float $hot_score
+ * @property float $top_score
  * @property bool $needs_rerank
  * @property Carbon|null $score_updated_at
  * @property array<string, mixed>|null $seo_meta
@@ -170,6 +170,36 @@ final class ForumTopic extends Model
     {
         return $query->whereHas('tags', function (Builder $tags) use ($tagId): void {
             $tags->whereKey($tagId);
+        });
+    }
+
+    /**
+     * Restrict the list to topics the reranker must recompute: those explicitly flagged
+     * needs_rerank, PLUS those whose activity moved on after their last scoring
+     * (last scored before the channel's most recent message) — an activity safety net so
+     * correctness never depends on the flag being set or a queue running. The
+     * activity clause is a scalar comparison over real columns (score_updated_at vs the
+     * channel's last_message_at), never a subquery on a joined alias.
+     *
+     * @param  Builder<ForumTopic>  $query
+     * @return Builder<ForumTopic>
+     */
+    public function scopeNeedsRerank(Builder $query, string $channelsTable): Builder
+    {
+        $topics = self::TABLE;
+
+        // needs_rerank / score_updated_at exist only on forum_topics, so they need no
+        // table qualifier even under the join; last_message_at exists only on the
+        // channels table and is compared as a real column (never a SELECT alias), so
+        // the cursor/ordering never depends on it.
+        return $query->where(function (Builder $dirty) use ($topics, $channelsTable): void {
+            $dirty->where('needs_rerank', true)
+                ->orWhereNull('score_updated_at')
+                ->orWhereColumn(
+                    "{$topics}.score_updated_at",
+                    '<',
+                    "{$channelsTable}.last_message_at",
+                );
         });
     }
 

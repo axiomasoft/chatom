@@ -8,6 +8,7 @@ use Chatom\Forum\Data\Votes\CastVoteCommand;
 use Chatom\Forum\Data\Votes\ForumVoteProjection;
 use Chatom\Forum\Data\Votes\ForumVoteTally;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
+use Chatom\Forum\Repositories\Ranking\ForumRankingStoreRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteReadRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteStoreRepository;
 use Chatom\Forum\Services\Votes\WilsonScore;
@@ -39,6 +40,7 @@ final readonly class CastVoteAction
         private ForumVoteStoreRepository $store,
         private ForumVoteReadRepository $reads,
         private WilsonScore $wilson,
+        private ForumRankingStoreRepository $ranking,
     ) {}
 
     public function execute(CastVoteCommand $command): ForumVoteProjection
@@ -46,8 +48,9 @@ final readonly class CastVoteAction
         $value = $this->normalizeValue($command->value);
         $messageId = (string) $command->message->getKey();
         $memberId = (string) $command->voter->getChatomId();
+        $channelId = (string) $command->message->getAttribute('channel_id');
 
-        return DB::transaction(function () use ($value, $messageId, $memberId): ForumVoteProjection {
+        return DB::transaction(function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
             $this->writeBallot(messageId: $messageId, memberId: $memberId, value: $value);
 
             $tally = $this->reads->tally($messageId);
@@ -60,6 +63,12 @@ final readonly class CastVoteAction
                 wilson: $this->wilson->lowerBound(up: $tally->upCount, down: $tally->downCount),
                 lastVoteAt: $tally->lastVoteAt,
             );
+
+            // Dirty-flag the topic so the out-of-band reranker recomputes hot/top. This
+            // NEVER writes hot_score/top_score on the vote request path — the vote gains
+            // signal, the topic is marked, and chatom:forum:rerank (the source of truth)
+            // does the compute. A non-forum channel is a zero-row no-op.
+            $this->ranking->markDirtyByChannel($channelId);
 
             return $this->project(tally: $tally, messageId: $messageId, memberId: $memberId);
         });

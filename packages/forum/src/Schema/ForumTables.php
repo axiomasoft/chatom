@@ -68,8 +68,11 @@ final class ForumTables
         $table->timestamp('closed_at')->nullable();
         $ids->reference(table: $table, column: 'category_id', nullable: true);
 
-        $table->double('hot_score')->nullable();
-        $table->double('top_score')->nullable();
+        // Feed ranking scores: NON-NULL default 0 so an unranked topic has a real,
+        // cursor-addressable key and sorts deterministically at the tail (a NULL key
+        // paginates unstably on PG/MySQL). The reranker is their only writer.
+        $table->double('hot_score')->default(0);
+        $table->double('top_score')->default(0);
         $table->boolean('needs_rerank')->default(false);
         $table->timestamp('score_updated_at')->nullable();
 
@@ -77,6 +80,12 @@ final class ForumTables
         $table->timestamps();
 
         $table->primary('channel_id');
+
+        // Feed order indexes over the real cursor keys — (score, channel_id) matches
+        // the (score DESC, channel_id DESC) ORDER BY — plus the reranker's dirty scan.
+        $table->index(['hot_score', 'channel_id'], 'chatom_forum_topics_hot_idx');
+        $table->index(['top_score', 'channel_id'], 'chatom_forum_topics_top_idx');
+        $table->index('needs_rerank', 'chatom_forum_topics_needs_rerank_idx');
 
         // FK to the FORUM panel's channels table (forum_channels), resolved from the
         // panel — never the default-panel Config::table('channels') (chatom_channels).

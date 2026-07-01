@@ -13,6 +13,7 @@ use Chatom\Forum\Actions\Topics\AcceptAnswerAction;
 use Chatom\Forum\Actions\Topics\CreateTopicAction;
 use Chatom\Forum\Data\Topics\AcceptAnswerCommand;
 use Chatom\Forum\Data\Topics\CreateTopicCommand;
+use Chatom\Forum\Enums\Ranking\ForumFeedSort;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Topics\AcceptAnswerRequest;
 use Chatom\Forum\Http\Requests\Topics\CreateTopicRequest;
@@ -72,10 +73,11 @@ final class ForumTopicController extends Controller
     ) {}
 
     /**
-     * The filtered topic list (read), in latest order (newest first; hot/top arrives
-     * in a later slice). Optional ?category=<slug>&tag=<slug> narrow WHICH topics
-     * appear — never their VISIBILITY: category-first security keeps visibility on the
-     * category ACL, and a tag never gates who may SEE a topic. An unknown filter slug
+     * The filtered, sorted topic list (read). Optional ?sort=hot|top|latest|new picks
+     * the feed order (absent/unknown keeps the default, newest-first); optional
+     * ?category=<slug>&tag=<slug> narrow WHICH topics appear — never their VISIBILITY:
+     * category-first security keeps visibility on the category ACL, and a tag never
+     * gates who may SEE a topic. Sort composes with the filters. An unknown filter slug
      * yields an empty page (no match), not a 404.
      */
     public function index(Request $request): JsonResponse
@@ -83,6 +85,7 @@ final class ForumTopicController extends Controller
         $topics = $this->topics->list(
             categoryId: $this->categoryIdFromQuery($request),
             tagId: $this->tagIdFromQuery($request),
+            sort: $this->sortFromQuery($request),
             cursor: $this->cursor($request),
             limit: $this->paginationLimit($request),
         );
@@ -330,6 +333,17 @@ final class ForumTopicController extends Controller
         }
 
         return $channel;
+    }
+
+    /**
+     * Resolve the ?sort= feed order (hot|top|latest|new), or null when absent/unknown
+     * so the list keeps its unchanged default order. A plain enum map — no Eloquent.
+     */
+    private function sortFromQuery(Request $request): ?ForumFeedSort
+    {
+        $sort = $request->query('sort');
+
+        return ForumFeedSort::fromRequest(is_string($sort) ? $sort : null);
     }
 
     /**

@@ -6,7 +6,11 @@ namespace Chatom\Forum;
 
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Events\Messages\MessageSent;
+use Chatom\Forum\Console\Commands\RerankTopicsCommand;
+use Chatom\Forum\Listeners\Ranking\MarkTopicNeedsRerank;
 use Chatom\Forum\Panels\ForumPanelProvider;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -43,6 +47,34 @@ final class ForumServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+
+        $this->registerRerankListener();
+        $this->registerCommands();
+    }
+
+    /**
+     * Dirty-flag a forum topic when a new post lands in it: a listener on core's
+     * MessageSent, scoped to the forum panel, flips forum_topics.needs_rerank so the
+     * out-of-band reranker recomputes. It NEVER computes hot_score inline — only marks
+     * the topic — and correctness never depends on it (the command also sweeps
+     * activity-changed topics).
+     */
+    private function registerRerankListener(): void
+    {
+        Event::listen(MessageSent::class, MarkTopicNeedsRerank::class);
+    }
+
+    /**
+     * Register the reranker artisan command (chatom:forum:rerank) so it is
+     * schedulable — it is the SOURCE OF TRUTH for hot/top and is idempotent.
+     */
+    private function registerCommands(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->commands([RerankTopicsCommand::class]);
     }
 
     /**
