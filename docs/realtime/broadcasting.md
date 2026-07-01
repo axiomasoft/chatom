@@ -13,7 +13,7 @@ chatom keeps every connected client in sync by fanning each domain fact out over
 chatom never owns a socket layer. It only *publishes* small JSON payloads to logical channel names; an application's broadcasting stack (Reverb, Pusher, Ably, soketi, a Redis subscriber) carries them to the browser. There are two independent producers:
 
 1. **`message.created`** — emitted by the `BroadcastMessage` pipe, stage 9 of the [send-message pipeline](/advanced/extending#custom-send-pipeline-pipes). It runs once a message has been persisted, on the side-effect side of the pipeline boundary.
-2. **Every other mutation** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `member.added`, `member.removed`, `message.read` — emitted by the `Chatom\Broadcasting\BroadcastDomainEvents` subscriber, which listens to the domain events the services already dispatch after they commit their row work.
+2. **Every other mutation** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `extension.updated`, `member.added`, `member.removed`, `message.read` (plus the [viewer-scoped](#viewer-scoped-events) `viewer.read` / `viewer.extension_state`) — emitted by the `Chatom\Broadcasting\BroadcastDomainEvents` subscriber, which listens to the domain events the services already dispatch after they commit their row work.
 
 Both producers share three guarantees:
 
@@ -46,7 +46,7 @@ interface BroadcastDriver
 | Method | Used for | Laravel channel |
 | --- | --- | --- |
 | `toChannel` | message + mutation events (created/updated/deleted, reactions, members, reads) | private `chatom.channel.{channelId}` |
-| `toUser` | per-user fan-out | private `chatom.user.{userId}` |
+| `toUser` | [viewer-scoped events](#viewer-scoped-events) (`viewer.read`, `viewer.extension_state`) | private `chatom.user.{userId}` |
 | `toPresence` | typing indicators | presence `chatom.channel.{channelId}` |
 
 The driver is resolved by the [`ChatManager`](/reference/drivers) (Laravel's Manager pattern: a config-keyed name maps to a registered factory; resolved instances are cached per type + name). The active driver comes from `chatom.drivers.broadcast`:
@@ -167,13 +167,14 @@ Its `subscribe()` maps each domain fact to a handler:
 public function subscribe(Dispatcher $events): array
 {
     return [
-        MessageEdited::class   => 'handleMessageEdited',
-        MessageDeleted::class  => 'handleMessageDeleted',
-        ReactionAdded::class   => 'handleReactionAdded',
-        ReactionRemoved::class => 'handleReactionRemoved',
-        MemberAdded::class     => 'handleMemberAdded',
-        MemberRemoved::class   => 'handleMemberRemoved',
-        MessagesRead::class    => 'handleMessagesRead',
+        MessageEdited::class    => 'handleMessageEdited',
+        MessageDeleted::class   => 'handleMessageDeleted',
+        ReactionAdded::class    => 'handleReactionAdded',
+        ReactionRemoved::class  => 'handleReactionRemoved',
+        ExtensionUpdated::class => 'handleExtensionUpdated',
+        MemberAdded::class      => 'handleMemberAdded',
+        MemberRemoved::class    => 'handleMemberRemoved',
+        MessagesRead::class     => 'handleMessagesRead',
     ];
 }
 ```
@@ -223,11 +224,14 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 | `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`) |
 | `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`) |
 | `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`) |
-| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |
-| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |
+| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
+| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
+| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key` |
 | `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role` |
 | `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id` |
 | `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id` |
+| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
+| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
 | `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id` |
 | `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id` |
 
@@ -275,6 +279,36 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 ```
 
 :::
+
+## Viewer-scoped events
+
+Most events fan out to a **channel** (`toChannel`) — everyone subscribed sees them. Two events instead fan out to a single viewer's **private user channel** (`toUser` → private `chatom.user.{userId}`), carrying state that is only meaningful *for that viewer*. They ride **alongside** the channel event, so a subscriber that only wants the shared fact can ignore them.
+
+Their purpose is cross-session reconciliation: they let a viewer's **other** sessions — including ones not subscribed to the originating channel, such as a channel-list or a global unread badge — reconcile their own state without a refetch.
+
+| Event | Fires with | Fanned to | Carries |
+| --- | --- | --- | --- |
+| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
+| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
+
+- **`viewer.read`** carries the reader's freshly-computed `unread_count` as-of the read action. It is gated by the same `readEvents` channel-type flag and the same real cursor advance as `message.read` — re-reading the same position stays silent.
+- **`viewer.extension_state`** carries the actor's **own** projected [per-viewer state](/features/per-viewer-projection) for the instance (e.g. a poll's `voted` / `option_ids`), which the shared `extension.updated` payload deliberately omits (it carries only the shared `data` tally). It is emitted **only when the kind's handler implements `ProvidesViewerProjection`** — otherwise an honest skip: no event, no fabricated state. It is gated by the same real-transition condition as `extension.updated`.
+
+::: tip Transition-or-noop, and `null` is silent
+Both viewer-scoped events fire only on a **real** transition (a cursor that actually moved, an extension instance that actually changed) — never on a no-op repeat. And like every fan-out, with the `null` driver they are silently swallowed.
+:::
+
+::: warning `/broadcasting/auth` is the host's concern
+chatom fans `viewer.*` out to the private `chatom.user.{userId}` channel but **does not** ship the channel authorization. The host app is responsible for authorizing `chatom.user.{id}` to the resolved chatom-actor whose id equals `{id}` (typically one line in `routes/channels.php`). The broadcasting transport and its auth endpoint are transport-agnostic host concerns the package never owns.
+:::
+
+On the client, subscribe to the user channel to reconcile a badge or a poll bit across tabs:
+
+```js
+window.Echo.private(`chatom.user.${myActorId}`)
+    .listen('.viewer.read', (e) => setUnreadBadge(e.channel_id, e.unread_count))
+    .listen('.viewer.extension_state', (e) => reconcileMyPollVote(e.instance_id, e.viewer_state))
+```
 
 ## Wiring Reverb / Echo
 

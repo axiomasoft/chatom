@@ -186,9 +186,17 @@ final class NotifyExternalSystem implements ShouldQueue
 | `MessageDeleted` | `message.deleted` | несёт `scope` |
 | `ReactionAdded` | `reaction.added` | |
 | `ReactionRemoved` | `reaction.removed` | |
+| `ExtensionUpdated` | `extension.updated` | несёт общий `data` инстанса (например, tally опроса); срабатывает только на реальном переходе инстанса |
 | `MemberAdded` | `member.added` | несёт `role` |
 | `MemberRemoved` | `member.removed` | |
 | `MessagesRead` | `message.read` | только когда тип канала включает read-события (`ChannelTypeDefinition::readEvents`) |
+
+Два из них дополнительно рассылают **привязанное к зрителю** событие на приватный пользовательский канал одного зрителя (`toUser`), неся состояние, значимое только для него:
+
+| Доменное событие | Событие зрителя | Кому | Примечания |
+| --- | --- | --- | --- |
+| `MessagesRead` | `viewer.read` | читателю | добавляет свежевычисленный для читателя `unread_count`; тот же фильтр `readEvents` + реальное продвижение, что и у `message.read` |
+| `ExtensionUpdated` | `viewer.extension_state` | актору | несёт собственную [пер-зрительскую проекцию](/ru/features/per-viewer-projection) актора (например, `voted` опроса); **только** когда обработчик вида реализует `ProvidesViewerProjection`, иначе честный пропуск |
 
 `message.created` **нет** в этом списке — им владеет пайп `BroadcastMessage` конвейера отправки. Панель резолвится из дискриминатора `panel` каждой модели (неизвестное/отсутствующее значение откатывается к панели по умолчанию), и переопределение броадкаста этой панели (`panel-override ?? configured`) выбирает драйвер. См. [Realtime-броадкастинг](/ru/realtime/broadcasting).
 
@@ -353,6 +361,34 @@ php artisan chatom:prune [--days=N]
 Schedule::command('chatom:prune')->daily();
 ```
 :::
+
+## Команды пакета forum
+
+Пакет [`chatom/forum`](/ru/features/forum) регистрирует одну дополнительную команду.
+
+### `chatom:forum:rerank`
+
+```bash
+php artisan chatom:forum:rerank [--chunk=200]
+```
+
+Драйвер пересчёта ранжирования ленты топиков — **единственный источник истины** для `forum_topics.hot_score` / `top_score`. Ни один запросный путь не пишет эти колонки: голос или новый пост лишь выставляют флаг `needs_rerank` (через путь голосования и слушатель `MarkTopicNeedsRerank` на `MessageSent`), а эта команда превращает «грязные» (и изменившиеся по активности) топики в баллы.
+
+Она **идемпотентна** (`HotScore` — чистая функция от `vote_score`, `reply_count`, наличия принятого ответа и `created_at`), поэтому повторный запуск даёт те же баллы. Каждый чанк захватывается под `FOR UPDATE SKIP LOCKED` (PostgreSQL/MySQL) в своей транзакции, так что параллельные ранкеры не пересчитывают один топик, а «грязный» набор строго сокращается с каждым проходом до завершения цикла.
+
+| Опция | Эффект |
+| --- | --- |
+| `--chunk=N` | Топиков на одну заблокированную транзакцию. Нечисловое / `< 1` откатывается к **200**. |
+
+::: tip Планирование
+Команда планируема, и корректность не зависит от работающей очереди (она сметает каждый «грязный» *и* изменившийся по активности топик). Запускайте на коротком расписании.
+
+```php
+Schedule::command('chatom:forum:rerank')->everyFiveMinutes()->withoutOverlapping();
+```
+:::
+
+См. [Форум → Ранжирование](/ru/features/forum#ranking--the-feed) для формул подсчёта.
 
 ## См. также
 

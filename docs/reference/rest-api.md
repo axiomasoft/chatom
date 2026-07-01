@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Chatable](/concepts/members-and-grants) and `401`s when it cannot.
 
-This page documents all 28 routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/realtime/broadcasting) sections.
+This page documents all 28 **core** routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/realtime/broadcasting) sections. Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
 
 ## Base URL & route names
 
@@ -533,6 +533,33 @@ Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbea
 { "channel_id": "01J...", "online": ["42", "7"] }
 ```
 
+## Forum package endpoints {#forum-package-endpoints}
+
+The optional [`chatom/forum`](/features/forum) package mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/features/forum); the surface at a glance:
+
+| Method / path | Route name | Auth |
+| --- | --- | --- |
+| `GET forum/categories` | `chatom.forum.categories.index` | authenticated actor |
+| `GET forum/tags` | `chatom.forum.tags.index` | authenticated actor |
+| `POST forum/topics` | `chatom.forum.topics.store` | `CreateTopic` grant |
+| `GET forum/topics` | `chatom.forum.topics.index` | authenticated actor |
+| `GET forum/topics/{slug}` | `chatom.forum.topics.show` | `view` (membership) |
+| `POST forum/topics/{slug}/accept` | `chatom.forum.topics.accept` | `AcceptAnswer` grant |
+| `POST forum/messages/{id}/vote` | `chatom.forum.messages.vote` | membership + `InteractWithExtension` grant |
+| `POST forum/messages/{id}/flag` | `chatom.forum.messages.flag` | topic member |
+| `POST forum/messages/{id}/hide` | `chatom.forum.messages.hide` | `DeleteAnyMessage` grant |
+| `POST forum/messages/{id}/restore` | `chatom.forum.messages.restore` | `DeleteAnyMessage` grant |
+| `GET forum/topics/{slug}/flags` | `chatom.forum.topics.flags` | `DeleteAnyMessage` grant |
+| `POST forum/flags/{id}/resolve` | `chatom.forum.flags.resolve` | `DeleteAnyMessage` grant |
+| `POST forum/topics/{slug}/read` | `chatom.forum.topics.read` | topic member |
+| `GET forum/subscriptions` | `chatom.forum.subscriptions.index` | authenticated actor |
+| `POST forum/subscriptions` | `chatom.forum.subscriptions.store` | authenticated actor |
+| `PUT forum/subscriptions` | `chatom.forum.subscriptions.update` | authenticated actor |
+| `DELETE forum/subscriptions` | `chatom.forum.subscriptions.destroy` | authenticated actor |
+| `GET forum/search` | `chatom.forum.search` | authenticated actor |
+
+The forum reuses the core [error contract](#error-contract) and [cursor pagination](#cursor-pagination) verbatim — a denied grant is `403 action_not_allowed`, an unknown topic slug `404 channel_not_found`, a belonging/validation failure `422`.
+
 ## Resource shapes
 
 Every resource is a read-only transformation of an already-loaded model. Timestamps are ISO-8601 strings (or `null`).
@@ -592,11 +619,12 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "edited_at": null,
   "created_at": "2026-06-30T10:11:12+00:00",
   "updated_at": "2026-06-30T10:11:12+00:00",
+  "viewer_state": null,
   "extra": null
 }
 ```
 
-`extra` is `null` unless the active [panel](/concepts/panels) enriches the representation via its `presentMessage()` hook.
+`extra` is `null` unless the active [panel](/concepts/panels) enriches the representation via its `presentMessage()` hook. `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/features/per-viewer-projection).
 
 ### Reaction resource
 

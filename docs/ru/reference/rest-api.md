@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom поставляет полную headless REST-поверхность над чат-доменом: тонкие контроллеры, валидация через Laravel `FormRequest`, ответы в виде `JsonResource` и единое отображение доменных исключений в HTTP-статусы. Каждый маршрут проходит через настроенный базовый middleware (по умолчанию `api`) плюс `chatom.user`, который разрешает действующего [Chatable](/ru/concepts/members-and-grants) и возвращает `401`, если разрешить его не удаётся.
 
-На этой странице описаны все 28 маршрутов, сгруппированных по доменам, а также аутентификация, контракт ошибок и курсорная пагинация. Поведение за пределами протокола — гранты по типам каналов, конвейер отправки, вещание — описано в разделах [Концепции](/ru/concepts/channels-and-messages) и [Realtime](/ru/realtime/broadcasting).
+На этой странице описаны все 28 маршрутов **ядра**, сгруппированных по доменам, а также аутентификация, контракт ошибок и курсорная пагинация. Поведение за пределами протокола — гранты по типам каналов, конвейер отправки, вещание — описано в разделах [Концепции](/ru/concepts/channels-and-messages) и [Realtime](/ru/realtime/broadcasting). Пакеты-компаньоны добавляют свою поверхность под тем же префиксом и авторизацией — см. [Эндпоинты пакета forum](#forum-package-endpoints) ниже.
 
 ## Базовый URL и имена маршрутов
 
@@ -533,6 +533,33 @@ chatom использует **курсор** прочтения для кажд�
 { "channel_id": "01J...", "online": ["42", "7"] }
 ```
 
+## Эндпоинты пакета forum {#forum-package-endpoints}
+
+Опциональный пакет [`chatom/forum`](/ru/features/forum) монтирует Q&A-поверхность под **тем же** префиксом, базовым middleware и резолвером `chatom.user`, что и ядро, с префиксом имён маршрутов `chatom.forum.`. Полные формы запросов/ответов и семантика — на [странице возможности «Форум»](/ru/features/forum); поверхность вкратце:
+
+| Метод / путь | Имя маршрута | Авторизация |
+| --- | --- | --- |
+| `GET forum/categories` | `chatom.forum.categories.index` | аутентифицированный актор |
+| `GET forum/tags` | `chatom.forum.tags.index` | аутентифицированный актор |
+| `POST forum/topics` | `chatom.forum.topics.store` | грант `CreateTopic` |
+| `GET forum/topics` | `chatom.forum.topics.index` | аутентифицированный актор |
+| `GET forum/topics/{slug}` | `chatom.forum.topics.show` | `view` (членство) |
+| `POST forum/topics/{slug}/accept` | `chatom.forum.topics.accept` | грант `AcceptAnswer` |
+| `POST forum/messages/{id}/vote` | `chatom.forum.messages.vote` | членство + грант `InteractWithExtension` |
+| `POST forum/messages/{id}/flag` | `chatom.forum.messages.flag` | участник топика |
+| `POST forum/messages/{id}/hide` | `chatom.forum.messages.hide` | грант `DeleteAnyMessage` |
+| `POST forum/messages/{id}/restore` | `chatom.forum.messages.restore` | грант `DeleteAnyMessage` |
+| `GET forum/topics/{slug}/flags` | `chatom.forum.topics.flags` | грант `DeleteAnyMessage` |
+| `POST forum/flags/{id}/resolve` | `chatom.forum.flags.resolve` | грант `DeleteAnyMessage` |
+| `POST forum/topics/{slug}/read` | `chatom.forum.topics.read` | участник топика |
+| `GET forum/subscriptions` | `chatom.forum.subscriptions.index` | аутентифицированный актор |
+| `POST forum/subscriptions` | `chatom.forum.subscriptions.store` | аутентифицированный актор |
+| `PUT forum/subscriptions` | `chatom.forum.subscriptions.update` | аутентифицированный актор |
+| `DELETE forum/subscriptions` | `chatom.forum.subscriptions.destroy` | аутентифицированный актор |
+| `GET forum/search` | `chatom.forum.search` | аутентифицированный актор |
+
+Форум дословно переиспользует [контракт ошибок](#error-contract) и [курсорную пагинацию](#cursor-pagination) ядра — отклонённый грант это `403 action_not_allowed`, неизвестный slug топика `404 channel_not_found`, ошибка принадлежности/валидации `422`.
+
 ## Формы ресурсов
 
 Каждый ресурс — это read-only преобразование уже загруженной модели. Временные метки — строки ISO-8601 (или `null`).
@@ -592,11 +619,12 @@ chatom использует **курсор** прочтения для кажд�
   "edited_at": null,
   "created_at": "2026-06-30T10:11:12+00:00",
   "updated_at": "2026-06-30T10:11:12+00:00",
+  "viewer_state": null,
   "extra": null
 }
 ```
 
-`extra` равен `null`, пока активная [панель](/ru/concepts/panels) не обогатит представление через свой хук `presentMessage()`.
+`extra` равен `null`, пока активная [панель](/ru/concepts/panels) не обогатит представление через свой хук `presentMessage()`. `viewer_state` равен `null`, пока путь чтения не вычислит пер-зрительский overlay для действующего зрителя (собственные реакции, бит прочтения, права edit/delete, состояние расширений) — см. [Пер-зрительская проекция](/ru/features/per-viewer-projection).
 
 ### Ресурс Reaction {#reaction-resource}
 

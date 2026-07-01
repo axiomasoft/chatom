@@ -40,6 +40,9 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Reactions, pins & mentions', link: '/features/reactions-pins-mentions' },
       { text: 'Attachments & search', link: '/features/attachments-and-search' },
       { text: 'Read receipts, typing & presence', link: '/features/presence' },
+      { text: 'Voice messages', link: '/features/voice' },
+      { text: 'Per-viewer projection', link: '/features/per-viewer-projection' },
+      { text: 'Forum (Q&A)', link: '/features/forum' },
     ],
   },
   {
@@ -106,6 +109,9 @@ const ruSidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Реакции, закрепления и упоминания', link: '/ru/features/reactions-pins-mentions' },
       { text: 'Вложения и поиск', link: '/ru/features/attachments-and-search' },
       { text: 'Прочтения, набор текста и присутствие', link: '/ru/features/presence' },
+      { text: 'Голосовые сообщения', link: '/ru/features/voice' },
+      { text: 'Пер-зрительская проекция', link: '/ru/features/per-viewer-projection' },
+      { text: 'Форум (Q&A)', link: '/ru/features/forum' },
     ],
   },
   {

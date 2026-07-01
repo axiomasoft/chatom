@@ -13,7 +13,7 @@ chatom держит каждого подключённого клиента в 
 chatom никогда не владеет socket-слоем. Он только *публикует* небольшие JSON-полезные нагрузки в логические имена каналов; broadcasting-стек приложения (Reverb, Pusher, Ably, soketi, Redis-подписчик) доставляет их в браузер. Есть два независимых производителя:
 
 1. **`message.created`** — эмитируется пайпом `BroadcastMessage`, стадия 9 [пайплайна отправки сообщений](/ru/advanced/extending#custom-send-pipeline-pipes). Он выполняется после того, как сообщение сохранено, на стороне побочных эффектов от границы пайплайна.
-2. **Любая другая мутация** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `member.added`, `member.removed`, `message.read` — эмитируется подписчиком `Chatom\Broadcasting\BroadcastDomainEvents`, который слушает доменные события, уже диспатчируемые сервисами после коммита их работы со строками БД.
+2. **Любая другая мутация** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `extension.updated`, `member.added`, `member.removed`, `message.read` (плюс [привязанные к зрителю](#viewer-scoped-events) `viewer.read` / `viewer.extension_state`) — эмитируется подписчиком `Chatom\Broadcasting\BroadcastDomainEvents`, который слушает доменные события, уже диспатчируемые сервисами после коммита их работы со строками БД.
 
 Оба производителя дают три гарантии:
 
@@ -46,7 +46,7 @@ interface BroadcastDriver
 | Метод | Для чего используется | Канал Laravel |
 | --- | --- | --- |
 | `toChannel` | события сообщений и мутаций (created/updated/deleted, реакции, участники, прочтения) | приватный `chatom.channel.{channelId}` |
-| `toUser` | рассылка для конкретного пользователя | приватный `chatom.user.{userId}` |
+| `toUser` | [привязанные к зрителю события](#viewer-scoped-events) (`viewer.read`, `viewer.extension_state`) | приватный `chatom.user.{userId}` |
 | `toPresence` | индикаторы набора текста | presence `chatom.channel.{channelId}` |
 
 Драйвер резолвится [`ChatManager`](/ru/reference/drivers) (паттерн Manager из Laravel: имя из конфига маппится на зарегистрированную фабрику; зарезолвленные экземпляры кешируются по типу и имени). Активный драйвер берётся из `chatom.drivers.broadcast`:
@@ -167,13 +167,14 @@ Event::subscribe(BroadcastDomainEvents::class);
 public function subscribe(Dispatcher $events): array
 {
     return [
-        MessageEdited::class   => 'handleMessageEdited',
-        MessageDeleted::class  => 'handleMessageDeleted',
-        ReactionAdded::class   => 'handleReactionAdded',
-        ReactionRemoved::class => 'handleReactionRemoved',
-        MemberAdded::class     => 'handleMemberAdded',
-        MemberRemoved::class   => 'handleMemberRemoved',
-        MessagesRead::class    => 'handleMessagesRead',
+        MessageEdited::class    => 'handleMessageEdited',
+        MessageDeleted::class   => 'handleMessageDeleted',
+        ReactionAdded::class    => 'handleReactionAdded',
+        ReactionRemoved::class  => 'handleReactionRemoved',
+        ExtensionUpdated::class => 'handleExtensionUpdated',
+        MemberAdded::class      => 'handleMemberAdded',
+        MemberRemoved::class    => 'handleMemberRemoved',
+        MessagesRead::class     => 'handleMessagesRead',
     ];
 }
 ```
@@ -223,11 +224,14 @@ public function handleMessagesRead(MessagesRead $event): void
 | `message.created` | пайп `BroadcastMessage` | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency-ключ или `null`) |
 | `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 или `null`) |
 | `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`) |
-| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |
-| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id` |
+| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
+| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
+| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (общий tally), `actor_id`, `idempotency_key` |
 | `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role` |
 | `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id` |
 | `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id` |
+| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (читатель) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
+| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (актор) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
 | `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id` |
 | `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id` |
 
@@ -275,6 +279,36 @@ public function handleMessagesRead(MessagesRead $event): void
 ```
 
 :::
+
+## Привязанные к зрителю события {#viewer-scoped-events}
+
+Большинство событий рассылаются на **канал** (`toChannel`) — их видят все подписчики. Два события вместо этого рассылаются на приватный **пользовательский канал** одного зрителя (`toUser` → приватный `chatom.user.{userId}`) и несут состояние, значимое только *для этого зрителя*. Они идут **рядом** с канальным событием, поэтому подписчик, которому нужен только общий факт, может их игнорировать.
+
+Их цель — согласование между сессиями: они позволяют **другим** сессиям зрителя — включая те, что не подписаны на исходный канал, например список каналов или глобальный бейдж непрочитанного — согласовать своё состояние без повторного запроса.
+
+| Событие | Срабатывает вместе с | Кому рассылается | Что несёт |
+| --- | --- | --- | --- |
+| `viewer.read` | `message.read` (на реальном продвижении курсора) | читателю (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
+| `viewer.extension_state` | `extension.updated` (на реальном переходе инстанса) | актору (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
+
+- **`viewer.read`** несёт свежевычисленный для читателя `unread_count` на момент действия прочтения. Оно фильтруется тем же флагом типа канала `readEvents` и тем же реальным продвижением курсора, что и `message.read` — повторное прочтение той же позиции остаётся тихим.
+- **`viewer.extension_state`** несёт **собственное** спроецированное [пер-зрительское состояние](/ru/features/per-viewer-projection) актора для инстанса (например, `voted` / `option_ids` опроса), которое общий payload `extension.updated` намеренно опускает (он несёт только общий tally `data`). Оно эмитируется **только когда обработчик вида реализует `ProvidesViewerProjection`** — иначе честный пропуск: нет события, нет выдуманного состояния. Фильтруется тем же условием реального перехода, что и `extension.updated`.
+
+::: tip Переход-или-ноуп, и `null` молчит
+Оба привязанных к зрителю события срабатывают только на **реальном** переходе (курсор реально сдвинулся, инстанс расширения реально изменился) — никогда на повторе-ноупе. И, как любая рассылка, с драйвером `null` они молча проглатываются.
+:::
+
+::: warning `/broadcasting/auth` — забота хоста
+chatom рассылает `viewer.*` на приватный канал `chatom.user.{userId}`, но **не** поставляет авторизацию канала. Хост-приложение отвечает за авторизацию `chatom.user.{id}` для зарезолвленного chatom-актора, чей id равен `{id}` (обычно одна строка в `routes/channels.php`). Broadcasting-транспорт и его auth-эндпоинт — транспортно-агностичные заботы хоста, которыми пакет никогда не владеет.
+:::
+
+На клиенте подпишитесь на пользовательский канал, чтобы согласовать бейдж или голос в опросе между вкладками:
+
+```js
+window.Echo.private(`chatom.user.${myActorId}`)
+    .listen('.viewer.read', (e) => setUnreadBadge(e.channel_id, e.unread_count))
+    .listen('.viewer.extension_state', (e) => reconcileMyPollVote(e.instance_id, e.viewer_state))
+```
 
 ## Подключение Reverb / Echo
 

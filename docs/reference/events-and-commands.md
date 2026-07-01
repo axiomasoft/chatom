@@ -186,9 +186,17 @@ A `MessageSending` veto listener must return `false` synchronously — it cannot
 | `MessageDeleted` | `message.deleted` | carries the `scope` |
 | `ReactionAdded` | `reaction.added` | |
 | `ReactionRemoved` | `reaction.removed` | |
+| `ExtensionUpdated` | `extension.updated` | carries the shared instance `data` (e.g. a poll tally); fires only on a real instance transition |
 | `MemberAdded` | `member.added` | carries the `role` |
 | `MemberRemoved` | `member.removed` | |
 | `MessagesRead` | `message.read` | only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`) |
+
+Two of these additionally fan a **viewer-scoped** event out to a single viewer's private user channel (`toUser`), carrying state only meaningful for that viewer:
+
+| Domain event | Viewer event | Fanned to | Notes |
+| --- | --- | --- | --- |
+| `MessagesRead` | `viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `message.read` |
+| `ExtensionUpdated` | `viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
 `message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The panel is resolved from each model's `panel` discriminator (unknown/missing falls back to the default panel), and that panel's broadcast override (`panel-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
 
@@ -353,6 +361,34 @@ Run it daily.
 Schedule::command('chatom:prune')->daily();
 ```
 :::
+
+## Forum package commands
+
+The [`chatom/forum`](/features/forum) package registers one additional command.
+
+### `chatom:forum:rerank`
+
+```bash
+php artisan chatom:forum:rerank [--chunk=200]
+```
+
+The recompute driver for the topic-feed ranking — the **single source of truth** for `forum_topics.hot_score` / `top_score`. No request path ever writes those columns: a vote or a new post only flips `needs_rerank` (via the vote path and the `MarkTopicNeedsRerank` listener on `MessageSent`), and this command turns dirty (and activity-changed) topics into scores.
+
+It is **idempotent** (`HotScore` is a pure function of `vote_score`, `reply_count`, accepted-answer and `created_at`), so re-running yields the same scores. Each chunk is claimed under `FOR UPDATE SKIP LOCKED` (PostgreSQL/MySQL) in its own transaction, so parallel rerankers never rescore the same topic, and the dirty set strictly shrinks each pass until the loop terminates.
+
+| Option | Effect |
+| --- | --- |
+| `--chunk=N` | Topics rescored per locked transaction. Non-numeric / `< 1` falls back to **200**. |
+
+::: tip Scheduling
+It is schedulable and correctness never depends on a running queue (it sweeps every dirty *and* activity-changed topic). Run it on a short schedule.
+
+```php
+Schedule::command('chatom:forum:rerank')->everyFiveMinutes()->withoutOverlapping();
+```
+:::
+
+See [Forum → Ranking](/features/forum#ranking--the-feed) for the scoring formulas.
 
 ## See also
 
