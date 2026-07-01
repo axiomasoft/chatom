@@ -662,7 +662,15 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
 
     Carbon::setTestNow();
 
-    expect($post['viewer_state'])->toBeNull();
+    // reader-2 never voted, so NO poll viewer_state (and no own_reactions/vote) leaks
+    // to them — the per-distinct-viewer contract. Their viewer_state is no longer wholly
+    // null, though: as a seated member on the forum show path (channelId now threaded
+    // into ViewerProjection::forPage) they carry the capabilities overlay. The guarantee
+    // this test guards is that the VIEWER-SPECIFIC poll state stays absent for a
+    // non-voter, not that capabilities are suppressed.
+    expect($post['viewer_state'] ?? [])->not->toHaveKey('poll')
+        ->and($post['viewer_state'] ?? [])->not->toHaveKey('own_reactions')
+        ->and($post['viewer_state'] ?? [])->not->toHaveKey('vote');
 });
 
 // ===========================================================================

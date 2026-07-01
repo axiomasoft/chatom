@@ -342,11 +342,13 @@ it('projects each viewers own vote on the read path, correct per distinct viewer
     $c = $pageFor('viewer-c');
 
     // Viewer A sees A's own up-vote; B sees B's down-vote; the non-voter has NO vote
-    // state — viewer_state stays sparse/null (the projection contract: only the
-    // viewer-specific myVote lives in viewer_state, and only when the viewer voted).
+    // state — the viewer-specific myVote lives in viewer_state only when the viewer
+    // voted. viewer-c IS a seated member, so on the forum show path (channelId now
+    // threaded into ViewerProjection::forPage) they carry the capabilities overlay;
+    // what stays absent is the viewer-SPECIFIC vote block, which is the contract here.
     expect($a->json('posts.data.0.viewer_state.vote.myVote'))->toBe(1)
         ->and($b->json('posts.data.0.viewer_state.vote.myVote'))->toBe(-1)
-        ->and($c->json('posts.data.0.viewer_state'))->toBeNull();
+        ->and($c->json('posts.data.0.viewer_state') ?? [])->not->toHaveKey('vote');
 
     // ...while the SHARED aggregate rides on the post resource (extra.vote, NOT
     // viewer_state) and is identical for every viewer.
