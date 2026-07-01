@@ -60,7 +60,7 @@ final readonly class AttachmentService
 
         $url = $this->manager
             ->storageDriver($resolved->driverOverride('storage'))
-            ->store($file, $this->pathFor(channel: $channel, panel: $panel));
+            ->store($file, $this->pathFor(channel: $channel, panel: $resolved));
 
         return new AttachmentData(
             type: $type,
@@ -131,14 +131,14 @@ final readonly class AttachmentService
      * so binaries stay separable. The StorageDriver appends its own collision-
      * resistant filename (keeping the original extension) under this prefix.
      */
-    private function pathFor(Channel $channel, ?string $panel): string
+    private function pathFor(Channel $channel, Panel $panel): string
     {
         return "chatom/{$this->panelSegment($panel)}/{$channel->getKey()}";
     }
 
-    private function panelSegment(?string $panel): string
+    private function panelSegment(Panel $panel): string
     {
-        $segment = Str::slug((string) ($panel ?? 'default'));
+        $segment = Str::slug($panel->getId());
 
         return $segment === '' ? 'default' : $segment;
     }
