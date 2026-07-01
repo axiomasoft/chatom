@@ -38,12 +38,12 @@ use Illuminate\Pagination\CursorPaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Thin HTTP entry for forum topics. Writes go through CreateTopicAction (the only
- * transactional boundary), reads through the ForumTopicReadRepository and core's
- * MessageService (the existing cursor-paginated history). Authorization for create
- * flows through the forum_topic grant matrix (ForumTopicAuthorization); reads
- * respect channel visibility via the panel channel policy. No Eloquent calls live
- * here.
+ * Thin HTTP entry for forum topics. Writes go through Actions — CreateTopicAction and
+ * AcceptAnswerAction, each its own transactional boundary — reads through the
+ * ForumTopicReadRepository and core's MessageService (the existing cursor-paginated
+ * history). Authorization flows through the forum_topic grant matrix
+ * (ForumTopicAuthorization); reads respect channel visibility via the panel channel
+ * policy. No Eloquent calls live here.
  */
 final class ForumTopicController extends Controller
 {
