@@ -225,11 +225,22 @@ final class ForumTopicController extends Controller
         // Batch-compute the acting viewer's per-viewer projection for the page
         // (own_reactions + per-extension viewer state) alongside the shared
         // extensions, keyed by the acting actor — viewer-scoped, never stored (OQ#4).
+        // channelId is passed so core also populates viewer_state.capabilities
+        // (can_edit/can_delete, forum_topic grant matrix) — page-size-independent,
+        // ONE membership cursor shared across the whole page (no per-post query).
         $viewerState = $this->viewerProjection->forPage(
             messages: $posts->items(),
             viewer: $actor,
             panel: $panel,
+            channelId: (string) $channel->getKey(),
         );
+
+        // can_accept is a FORUM concern (core's ViewerProjection knows nothing about
+        // AcceptAnswer), computed ONCE per request through the SAME evaluator the
+        // accept endpoint enforces (ForumTopicAuthorization::canAcceptAnswer) — never
+        // reimplemented inline, never per-post (uniform across the whole page, since
+        // every post on this page belongs to this topic's own channel).
+        $canAccept = $this->authorization->canAcceptAnswer(channel: $channel, actor: $actor);
 
         // Forum votes are NOT a core extension, so they do NOT flow through
         // ViewerProjection. Add the forum vote alongside it, BATCHED: one query for the
@@ -257,10 +268,13 @@ final class ForumTopicController extends Controller
         $posts->through(
             fn (Message $message): MessageResource => MessageResource::make($message)
                 ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
-                ->withViewerState($this->mergeVoteState(
-                    state: $viewerState[(string) $message->getKey()] ?? [],
-                    messageId: (string) $message->getKey(),
-                    ownVotes: $ownVotes,
+                ->withViewerState($this->mergeCanAccept(
+                    state: $this->mergeVoteState(
+                        state: $viewerState[(string) $message->getKey()] ?? [],
+                        messageId: (string) $message->getKey(),
+                        ownVotes: $ownVotes,
+                    ),
+                    canAccept: $canAccept,
                 ))
                 ->withPanelExtras([
                     ...ForumPostVote::extra(
@@ -349,6 +363,31 @@ final class ForumTopicController extends Controller
         if ($myVote !== 0) {
             $state['vote'] = ['myVote' => $myVote];
         }
+
+        return $state;
+    }
+
+    /**
+     * Merge the topic-level can_accept capability into a post's viewer_state,
+     * mirroring core's can_edit/can_delete: explicit-when-member, absent otherwise.
+     * The capabilities block only exists when the viewer IS a member (core populated
+     * can_edit/can_delete for it); when the viewer is not a member there is no
+     * capabilities key at all, and we must NOT fabricate one just for can_accept —
+     * viewer_state stays sparse (canAcceptAnswer is false for a non-member anyway, so
+     * this never contradicts the invariant). can_accept is UNIFORM across the whole
+     * page — a single canAcceptAnswer() evaluation reused for every post, never a
+     * per-post authorization query.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    private function mergeCanAccept(array $state, bool $canAccept): array
+    {
+        if (! isset($state['capabilities']) || ! is_array($state['capabilities'])) {
+            return $state;
+        }
+
+        $state['capabilities']['can_accept'] = $canAccept;
 
         return $state;
     }
