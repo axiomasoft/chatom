@@ -149,11 +149,46 @@ it('surfaces the probed duration_ms through the AttachmentResource meta shape', 
         ->assertCreated()
         ->json('data.meta');
 
+    // Exact meta shape: the canned duration PLUS the slice-2a waveform envelope
+    // (peaks + version) — no extra keys, nothing missing. Strengthened, not weakened,
+    // over slice-1's duration-only assertion.
     expect($meta)->toBe([
         'duration_ms' => FakeAttachmentProbe::DURATION_MS,
         'waveform_peaks' => FakeAttachmentProbe::WAVEFORM_PEAKS,
         'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
     ]);
+});
+
+// ===========================================================================
+// 2a. slice-2a — a Voice upload gains the waveform peak envelope alongside
+//     duration_ms, and it surfaces through AttachmentResource meta.
+// ===========================================================================
+
+it('enriches an audio upload with the waveform peak envelope under the FakeAttachmentProbe', function (): void {
+    expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
+
+    $channel = probeChannelWithMember('member-1');
+
+    $response = probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+        ->assertCreated()
+        ->assertJsonPath('data.type', AttachmentType::Voice->value)
+        ->assertJsonPath('data.meta.duration_ms', FakeAttachmentProbe::DURATION_MS)
+        ->assertJsonPath('data.meta.waveform_peaks', FakeAttachmentProbe::WAVEFORM_PEAKS)
+        ->assertJsonPath('data.meta.waveform_version', FakeAttachmentProbe::WAVEFORM_VERSION);
+
+    // The canned envelope is exactly 64 ints, each within 0..100 — the shape the
+    // slice-2b renderer relies on. Assert that contract on what actually surfaced.
+    $peaks = $response->json('data.meta.waveform_peaks');
+
+    expect($peaks)->toBeArray()
+        ->toHaveCount(64)
+        ->and($peaks)->each->toBeInt();
+
+    foreach ($peaks as $peak) {
+        expect($peak)->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(100);
+    }
+
+    expect($response->json('data.meta.waveform_version'))->toBe(1);
 });
 
 // ===========================================================================

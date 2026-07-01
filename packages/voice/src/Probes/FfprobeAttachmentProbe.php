@@ -181,11 +181,21 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             return [];
         }
 
+        // Bound the DECODED output with -t: ffmpeg decodes faster than realtime, so
+        // without a duration cap a small, highly-compressed but hours-long clip would
+        // emit an unbounded PCM stream that getOutput()+unpack() explode into a
+        // multi-GB PHP array — OOMing this SYNCHRONOUS upload worker. -t caps the
+        // decoded seconds deterministically regardless of container/compression;
+        // peaks then cover at most the first max_seconds of the note (acceptable
+        // degradation for an over-long clip; the wall-clock timeout is a backstop).
+        $maxSeconds = max(1, (int) config('voice.waveform.max_seconds', 300));
+
         $process = new Process([
             $binary,
             '-i', $path,
             '-ac', '1',
             '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
+            '-t', (string) $maxSeconds,
             '-f', 's16le',
             '-',
         ]);
@@ -227,10 +237,12 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
     {
         $bucketCount = max(1, (int) config('voice.waveform.peaks', 64));
 
-        // unpack('s*', …) is 1-indexed (array<int, int>), so array_values reseats it
-        // to a 0-based list before chunking.
+        // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
+        // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
+        // silently byte-swap peaks on a big-endian host). 1-indexed, so array_values
+        // reseats to a 0-based list before chunking.
         /** @var array<int, int>|false $samples */
-        $samples = unpack('s*', $pcm);
+        $samples = unpack('v*', $pcm);
 
         if ($samples === false || $samples === []) {
             return [];
@@ -247,7 +259,11 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             $peak = 0;
 
             foreach ($bucket as $sample) {
-                $peak = max($peak, abs($sample));
+                // Map the unsigned 16-bit LE value back to its signed magnitude:
+                // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose
+                // absolute amplitude is 65536 - v. peak = the larger deviation.
+                $magnitude = $sample < self::PCM_S16_MAX ? $sample : 65536 - $sample;
+                $peak = max($peak, $magnitude);
             }
 
             $peaks[] = (int) round($peak / self::PCM_S16_MAX * 100);
