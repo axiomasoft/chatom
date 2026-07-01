@@ -42,6 +42,9 @@ Route::prefix(Config::routePrefix())
         Route::get('forum/topics/{slug}', [ForumTopicController::class, 'show'])
             ->name('topics.show');
 
+        Route::post('forum/topics/{slug}/accept', [ForumTopicController::class, 'accept'])
+            ->name('topics.accept');
+
         Route::post('forum/messages/{id}/vote', [ForumVoteController::class, 'store'])
             ->name('messages.vote');
     });

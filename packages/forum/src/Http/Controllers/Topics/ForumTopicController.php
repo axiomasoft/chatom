@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Chatom\Forum\Http\Controllers\Topics;
 
 use Chatom\Chatom;
+use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Forum\Actions\Topics\AcceptAnswerAction;
 use Chatom\Forum\Actions\Topics\CreateTopicAction;
+use Chatom\Forum\Data\Topics\AcceptAnswerCommand;
 use Chatom\Forum\Data\Topics\CreateTopicCommand;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Http\Requests\Topics\AcceptAnswerRequest;
 use Chatom\Forum\Http\Requests\Topics\CreateTopicRequest;
+use Chatom\Forum\Http\Resources\Topics\ForumPostAccepted;
 use Chatom\Forum\Http\Resources\Topics\ForumTopicResource;
 use Chatom\Forum\Http\Resources\Votes\ForumPostVote;
 use Chatom\Forum\Models\Topics\ForumTopic;
@@ -53,6 +59,7 @@ final class ForumTopicController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly CreateTopicAction $createTopic,
+        private readonly AcceptAnswerAction $acceptAnswer,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
@@ -61,6 +68,7 @@ final class ForumTopicController extends Controller
         private readonly MessageExtensionResolver $extensions,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
+        private readonly MessageRepository $messages,
     ) {}
 
     /**
@@ -109,6 +117,38 @@ final class ForumTopicController extends Controller
         return ForumTopicResource::make($topic)
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * Accept a post as the topic's answer (write). Authorization goes through the
+     * member+grant path (ForumTopicAuthorization::canAcceptAnswer): the acting member
+     * must be a member of the topic channel WITH the AcceptAnswer grant — a non-member
+     * or a member lacking it gets a 403, no ad-hoc role check. The Action atomically
+     * verifies the post belongs to the topic's channel (else 422) and moves the single
+     * accepted-answer pointer, stamping who/when and flagging needs_rerank. Idempotent:
+     * re-accepting the same post re-stamps, accepting another switches the pointer.
+     */
+    public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
+    {
+        $topic = $this->resolveTopic($slug);
+        $channel = $this->resolveChannel($request, (string) $topic->channel_id);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail(
+            $this->authorization->canAcceptAnswer(channel: $channel, actor: $actor),
+            exception: ActionNotAllowedException::class,
+        );
+
+        $message = $this->resolveMessage($request, $request->messageId());
+
+        $topic = $this->acceptAnswer->execute(new AcceptAnswerCommand(
+            topic: $topic,
+            message: $message,
+            acceptor: $actor,
+        ));
+
+        return ForumTopicResource::make($topic)->response();
     }
 
     /**
@@ -163,6 +203,12 @@ final class ForumTopicController extends Controller
 
         $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);
 
+        // The topic's single accepted-answer pointer, read once from the already-loaded
+        // topic (no extra query) — each post is flagged is_accepted against it below.
+        $acceptedMessageId = $topic->accepted_message_id !== null
+            ? (string) $topic->accepted_message_id
+            : null;
+
         $posts->through(
             fn (Message $message): MessageResource => MessageResource::make($message)
                 ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
@@ -171,10 +217,16 @@ final class ForumTopicController extends Controller
                     messageId: (string) $message->getKey(),
                     ownVotes: $ownVotes,
                 ))
-                ->withPanelExtras(ForumPostVote::extra(
-                    messageId: (string) $message->getKey(),
-                    voteStats: $voteStats,
-                )),
+                ->withPanelExtras([
+                    ...ForumPostVote::extra(
+                        messageId: (string) $message->getKey(),
+                        voteStats: $voteStats,
+                    ),
+                    ...ForumPostAccepted::extra(
+                        messageId: (string) $message->getKey(),
+                        acceptedMessageId: $acceptedMessageId,
+                    ),
+                ]),
         );
 
         // Nest the FULL paginated posts envelope (data + cursor meta/links) under
@@ -247,6 +299,22 @@ final class ForumTopicController extends Controller
         }
 
         return $state;
+    }
+
+    /**
+     * Resolve the post to accept through the panel-aware message repository, 404 on
+     * absence. The controller never queries Eloquent directly; whether the post belongs
+     * to THIS topic's channel is the Action's guard (a 422), not resolution.
+     */
+    private function resolveMessage(AcceptAnswerRequest $request, string $id): Message
+    {
+        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+
+        if ($message === null) {
+            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
+        }
+
+        return $message;
     }
 
     /**

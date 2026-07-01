@@ -4,19 +4,30 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Topics;
 
+use Chatom\Contracts\Chatable;
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Channels\Channel;
+use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\ChannelTypeRegistry;
 
 /**
- * Read-only evaluator for the forum create gate. A topic has no channel yet at
- * creation time, so the usual member+grant check (SenderAuthorization, which needs
- * an existing ChannelMember) cannot run. Instead the decision flows through the
- * SAME forum_topic grant matrix every other forum action uses: the CreateTopic
- * grant is evaluated for the role the author would be SEATED with (config
- * forum.creator_role). So a deployment that drops CreateTopic from the creator
- * role — or seats authors as guest — turns topic creation off without any ad-hoc
- * role check in the controller.
+ * Read-only evaluator for the forum topic gates. Two decision shapes live here:
+ *
+ *   - CREATE: a topic has no channel yet at creation time, so the usual member+grant
+ *     check (SenderAuthorization, which needs an existing ChannelMember) cannot run.
+ *     The decision flows through the SAME forum_topic grant matrix every other forum
+ *     action uses: the CreateTopic grant is evaluated for the role the author would be
+ *     SEATED with (config forum.creator_role). So a deployment that drops CreateTopic
+ *     from the creator role — or seats authors as guest — turns topic creation off
+ *     without any ad-hoc role check in the controller.
+ *
+ *   - ACCEPT-ANSWER: the topic already has a channel, so accepting a post as its answer
+ *     goes through the SAME member+grant path the votes slice uses (core's
+ *     SenderAuthorization): the acceptor must be an active MEMBER of the topic channel
+ *     AND their seat role must be granted ChannelAction::AcceptAnswer (and not be muted).
+ *     A non-member or a member lacking the grant is denied — NOT the creator-role
+ *     shortcut, NOT an ad-hoc role check.
  *
  * No persistence, no Request — a pure evaluator (canon: *Service read-only).
  */
@@ -30,6 +41,7 @@ final readonly class ForumTopicAuthorization
 
     public function __construct(
         private ChannelTypeRegistry $types,
+        private SenderAuthorization $sender,
     ) {}
 
     /**
@@ -58,6 +70,45 @@ final readonly class ForumTopicAuthorization
             role: $this->creatorRole(),
             action: ChannelAction::ManageTags,
         );
+    }
+
+    /**
+     * Whether $actor may accept a post as $channel's answer: they must be an active
+     * member of the topic channel AND their seat role must be granted
+     * ChannelAction::AcceptAnswer (and not be muted). Reuses core's SenderAuthorization
+     * — the exact member+grant path the votes gate uses — so a non-member has no
+     * ChannelMember and is denied (the controller turns that into a 403
+     * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check.
+     */
+    public function canAcceptAnswer(Channel $channel, Chatable $actor): bool
+    {
+        $member = $this->sender->memberOf(
+            channelId: (string) $channel->getKey(),
+            userId: $actor->getChatomId(),
+            panel: $this->panelOf($channel),
+        );
+
+        if ($member === null) {
+            return false;
+        }
+
+        return $this->sender->allows(
+            member: $member,
+            action: ChannelAction::AcceptAnswer,
+            channelType: (string) $channel->getAttribute('type'),
+        );
+    }
+
+    /**
+     * The panel the channel lives on, read from its discriminator column, so the
+     * membership lookup hits the RIGHT per-panel roster (forum_members on the forum
+     * panel) rather than the default chatom_channel_members. Null = the default panel.
+     */
+    private function panelOf(Channel $channel): ?string
+    {
+        $panel = $channel->getAttribute('panel');
+
+        return is_string($panel) ? $panel : null;
     }
 
     /**
