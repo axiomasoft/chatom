@@ -137,7 +137,7 @@ new ExtensionTypeDefinition(
     referencePolicy: 'snapshot',
     handler: PollHandler::class, // ExtensionHandler, обязателен когда interactive
     nodeKind: 'block',
-    model: PollInstance::class,  // обязателен для child_table, запрещён иначе
+    model: PollExtension::class, // обязателен для child_table, запрещён иначе
 );
 ```
 
