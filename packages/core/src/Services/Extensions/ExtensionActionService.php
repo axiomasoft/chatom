@@ -149,7 +149,12 @@ final readonly class ExtensionActionService
                 data: $this->resolvedData(instance: $instance),
                 actorId: (string) $actor->getChatomId(),
                 idempotencyKey: $idempotencyKey,
-                viewerState: $this->viewerState(handler: $handler, state: $state),
+                viewerState: $this->viewerState(
+                    handler: $handler,
+                    messageId: (string) $message->getKey(),
+                    instanceId: $instanceId,
+                    actorId: (string) $actor->getChatomId(),
+                ),
             ));
         }
 
@@ -278,16 +283,30 @@ final readonly class ExtensionActionService
      * The actor's own projected viewer state to thread onto ExtensionUpdated (Slice
      * p3s5b), IFF the kind's handler implements ProvidesViewerProjection — otherwise
      * null (honest skip: a kind with no viewer-projection contract carries no
-     * viewer-scoped fan-out). Reuses handler->handle()'s OWN return value — already
-     * the actor's projected state for the REST response (class docblock) — rather
-     * than re-querying it, so this costs no extra query.
+     * viewer-scoped fan-out).
      *
-     * @param  array<string, mixed>  $state  the actor's projected state handle() already returned
-     * @return array<string, mixed>|null
+     * Built through the handler's projectForViewer() — the SAME read-path contract
+     * MessageResource.viewer_state uses — so a subscribing session reconciles this
+     * realtime event EXACTLY as it would a fresh read (e.g. a poll's
+     * `{ voted: bool, option_ids: [...] }`), not handle()'s divergent REST-response
+     * shape (`{ instanceId, tallies, totalVotes, voted: <optionId> }`). Absence for
+     * this instance — e.g. the actor toggled their vote OFF — yields null, signalling
+     * the client to CLEAR its overlay. Costs one batched projection query.
+     *
+     * @return array<string, mixed>|null the read-path per-viewer overlay for (message, instance)
      */
-    private function viewerState(ExtensionHandler $handler, array $state): ?array
+    private function viewerState(ExtensionHandler $handler, string $messageId, string $instanceId, string $actorId): ?array
     {
-        return $handler instanceof ProvidesViewerProjection ? $state : null;
+        if (! $handler instanceof ProvidesViewerProjection) {
+            return null;
+        }
+
+        $projection = $handler->projectForViewer($actorId, [[
+            'messageId' => $messageId,
+            'instanceId' => $instanceId,
+        ]]);
+
+        return $projection[$messageId][$instanceId] ?? null;
     }
 
     /**

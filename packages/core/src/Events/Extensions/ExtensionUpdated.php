@@ -19,11 +19,14 @@ use Chatom\Models\Messages\Message;
  * idempotency key) and reconciles instead of double-applying.
  *
  * Optionally carries the ACTOR's own per-viewer projection ($viewerState, Slice
- * p3s5b) — threaded in by ExtensionActionService from the SAME handler->handle()
- * call it already made for the REST response, so the subscriber never re-queries.
- * Null when the kind's handler does not implement ProvidesViewerProjection (an
- * honest "no viewer-scoped state to carry" — the subscriber then skips the
- * viewer-scoped fan-out entirely rather than fabricating one).
+ * p3s5b) — built by ExtensionActionService through the handler's projectForViewer(),
+ * the SAME read-path contract MessageResource.viewer_state uses, so a subscribing
+ * session reconciles this event exactly as it would a fresh read (NOT handle()'s
+ * divergent REST-response shape). Null when the kind's handler does not implement
+ * ProvidesViewerProjection (an honest "no viewer-scoped state to carry" — the
+ * subscriber then skips the viewer-scoped fan-out entirely rather than fabricating
+ * one), and also null when the actor's overlay for this instance is now empty (e.g.
+ * a vote toggled OFF) — signalling the client to CLEAR its overlay.
  */
 final class ExtensionUpdated
 {

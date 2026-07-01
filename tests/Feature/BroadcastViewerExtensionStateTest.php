@@ -302,8 +302,9 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
         ->and($viewer[0]['payload']['version'])->toBe(1)
         ->and($viewer[0]['payload']['actor_id'])->toBe('member-1')
         ->and($viewer[0]['payload']['idempotency_key'])->toBe('k1')
-        // the per-viewer voted bit the shared channel event omits.
-        ->and($viewer[0]['payload']['viewer_state']['voted'])->toBe('A');
+        // the per-viewer overlay the shared channel event omits — the SAME read-path
+        // projectForViewer shape (voted:bool + option_ids), not handle()'s REST shape.
+        ->and($viewer[0]['payload']['viewer_state'])->toBe(['voted' => true, 'option_ids' => ['A']]);
 });
 
 // ===========================================================================
@@ -414,10 +415,11 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
 
     $expected = $projected[(string) $message->getKey()]['poll-1'];
 
-    // The carried viewer_state reflects the actor's own ballots — voted true, both
-    // chosen options — matching the handler's projectForViewer overlay.
+    // The carried viewer_state EQUALS the handler's projectForViewer overlay for this
+    // exact (message, instance, actor): voted true + both chosen options. Same shape
+    // the READ-path viewer_state surfaces, so a subscriber reconciles identically.
     expect($expected)->toBe(['voted' => true, 'option_ids' => ['A', 'B']])
-        ->and($carried['voted'])->toBe(['A', 'B']);
+        ->and($carried)->toBe($expected);
 });
 
 // ===========================================================================
