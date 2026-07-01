@@ -94,10 +94,12 @@ return [
         'default_trust_level' => 100,
 
         /*
-        | The trust level a member is seeded at on first post when no row exists and
-        | the host wants NEW users gated. null = do not auto-seed (the default: new
-        | users inherit default_trust_level and are ungated). Set to e.g. 0 to place
-        | first-time posters below the thresholds below.
+        | RESERVED, NOT YET WIRED. Intended future meaning: the trust level a member
+        | is auto-seeded at on their first post (to gate brand-new users). No code
+        | reads this key yet — auto-seed-on-first-post ships with the deferred trust
+        | AUTO-PROMOTION work. Until then a member's level is administered explicitly
+        | via the trust store; new/unseeded members inherit default_trust_level. Left
+        | here (default null = inert) so the future wiring has a stable config home.
         */
         'new_member_trust_level' => null,
 
