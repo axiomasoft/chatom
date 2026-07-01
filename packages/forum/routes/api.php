@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Forum\Http\Controllers\Moderation\ForumModerationController;
 use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
+use Chatom\Forum\Http\Controllers\Search\ForumSearchController;
 use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
 use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
 use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
@@ -41,6 +42,11 @@ Route::prefix(Config::routePrefix())
 
         Route::get('forum/topics', [ForumTopicController::class, 'index'])
             ->name('topics.index');
+
+        // Forum search: full-text over posts (PostgreSQL FTS / portable LIKE) with
+        // category / tag / author / solved facets, default recent sort cursor-paginated.
+        Route::get('forum/search', [ForumSearchController::class, 'search'])
+            ->name('search');
 
         Route::get('forum/topics/{slug}', [ForumTopicController::class, 'show'])
             ->name('topics.show');

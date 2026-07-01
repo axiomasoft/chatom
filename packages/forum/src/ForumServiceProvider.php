@@ -6,9 +6,12 @@ namespace Chatom\Forum;
 
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Events\Messages\MessageDeleted;
+use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSent;
 use Chatom\Forum\Console\Commands\RerankTopicsCommand;
 use Chatom\Forum\Listeners\Ranking\MarkTopicNeedsRerank;
+use Chatom\Forum\Listeners\Search\ProjectSearchDocument;
 use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Forum\Pipeline\Pipes\ContentLimitsPipe;
 use Illuminate\Support\Facades\Event;
@@ -50,6 +53,7 @@ final class ForumServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
         $this->registerRerankListener();
+        $this->registerSearchProjectionListeners();
         $this->registerCommands();
     }
 
@@ -63,6 +67,20 @@ final class ForumServiceProvider extends ServiceProvider
     private function registerRerankListener(): void
     {
         Event::listen(MessageSent::class, MarkTopicNeedsRerank::class);
+    }
+
+    /**
+     * Feed the forum search projection (chatom_forum_search_document) from the core
+     * message lifecycle: MessageSent upserts a doc from the new post (forum panel only —
+     * a chat message never creates a forum search doc), MessageEdited re-projects the
+     * edited body, MessageDeleted drops the doc. The projection is a fast, out-of-band
+     * index rebuild; it never mutates the post that triggered it.
+     */
+    private function registerSearchProjectionListeners(): void
+    {
+        Event::listen(MessageSent::class, [ProjectSearchDocument::class, 'onSent']);
+        Event::listen(MessageEdited::class, [ProjectSearchDocument::class, 'onEdited']);
+        Event::listen(MessageDeleted::class, [ProjectSearchDocument::class, 'onDeleted']);
     }
 
     /**
