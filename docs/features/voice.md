@@ -1,0 +1,163 @@
+---
+title: Voice messages
+description: The chatom/voice package — a voice_message extension node over an audio attachment, with a server-authoritative ffprobe/ffmpeg duration + waveform probe bound over core's Null default.
+outline: [2, 3]
+---
+
+# Voice messages
+
+`chatom/voice` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.
+
+The package ships **no migration and no child table**. The only genuinely new logic is a duration/waveform *probe* bound over core's Null default. Everything else — the node, the allowlist, the attachment — reuses existing machinery.
+
+[[toc]]
+
+## Installing the package
+
+```bash
+composer require chatom/voice
+```
+
+The `Chatom\Voice\VoiceServiceProvider` is auto-discovered. On `register()` it:
+
+1. **Registers the `chatom.voice` extension kind** by pushing its definition onto `chatom.extensions` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.voice` node. A host app that pre-declares `chatom.voice` in its own config **wins**.
+2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.
+
+::: tip ffmpeg / ffprobe on the host
+The probe shells out to `ffprobe` and `ffmpeg`. They must be on the server's `PATH` for the probe to measure a duration — see the [failure split](#required-vs-best-effort) below for exactly what happens when they are missing.
+:::
+
+## The `chatom.voice` extension kind
+
+The kind is declared in `VoiceServiceProvider::definition()` — scalars and FQCN strings only:
+
+| Field | Value | Meaning |
+| --- | --- | --- |
+| `version` | `1` | |
+| `payload` | `VoiceData::class` | validates the node's `attachmentIndex` |
+| `interactive` | `false` | render-only — no handler, no action round-trip |
+| `storage` | `attachment` (`STORAGE_ATTACHMENT`) | the node points at an existing attachment; carries no state of its own |
+| `reference_policy` | `snapshot` | a self-contained node in the document |
+| `node_kind` | `block` | its own line |
+
+This is the same block as `chatom.image`, but for audio. See [the extension framework](/features/per-viewer-projection#the-extension-framework) for what each field means.
+
+### The `voice_message` node
+
+`VoiceData` is a hand-rolled `final readonly` DTO — the package stays `illuminate/*`-only. The node holds only the index into the message's `attachments[]`:
+
+```json
+// a voice_message node in a message content document
+{ "type": "voice_message", "attrs": { "ext": "chatom.voice", "data": { "attachmentIndex": 0 } } }
+```
+
+| Field | Rules | Notes |
+| --- | --- | --- |
+| `attachmentIndex` | `required, integer, min:0` | The index into `attachments[]`. Bound-checked against the actual list at attach time (the same check `chatom.image` relies on). |
+
+**Duration is deliberately not part of the node.** The renderer reads it from the referenced attachment's `meta.duration_ms`, which the upload path filled from the server-authoritative probe — never a client-supplied value.
+
+## The server-authoritative probe
+
+Voice-note duration and waveform are facts a client must never be trusted for (a client could fake a "10:00" bubble on a 3-second clip). chatom exposes a core seam — the `AttachmentProbe` — that the upload path runs the raw file past, and `chatom/voice` binds a real implementation over it.
+
+### The `AttachmentProbe` seam
+
+`Chatom\Contracts\Attachments\AttachmentProbe` is a core contract — the server-authoritative enrichment seam for an upload's metadata:
+
+```php
+namespace Chatom\Contracts\Attachments;
+
+interface AttachmentProbe
+{
+    /** @param array<string, mixed> $meta */
+    public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array;
+}
+```
+
+| Implementation | Package | Behaviour |
+| --- | --- | --- |
+| `NullAttachmentProbe` (default) | core | Identity pass-through — returns `$meta` untouched. Core stays byte-identical out of the box; no binary required, no value fabricated. |
+| `FfprobeAttachmentProbe` | `chatom/voice` | Measures a real `duration_ms` (+ codec) and best-effort waveform for `AttachmentType::Voice`. |
+
+::: warning Never fabricate a value
+The contract's rule: an implementation that cannot probe honestly must **throw**, not invent a number. A probe leaves `$meta` untouched for types it does not handle.
+:::
+
+### `FfprobeAttachmentProbe`
+
+Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:
+
+**1. Measures the duration (`ffprobe`) — required.**
+
+```
+ffprobe -v error -show_entries format=duration:stream=codec_name -of json <file>
+```
+
+`duration_ms = round(format.duration × 1000)`; the first stream's `codec_name` rides along as `codec`.
+
+**2. Distils a waveform (`ffmpeg`) — best-effort.**
+
+```
+ffmpeg -i <file> -ac 1 -ar 8000 -t <max_seconds> -f s16le -
+```
+
+The decoded mono signed-16-bit LE PCM is downsampled into `waveform.peaks` buckets, each the normalized (**0..100**) peak absolute amplitude within it, emitted as `{ waveform_peaks: int[], waveform_version: 1 }`.
+
+The enriched attachment metadata therefore looks like:
+
+```json
+{
+  "duration_ms": 4200,
+  "codec": "opus",
+  "waveform_peaks": [3, 18, 42, 61, 55, 30, 12, 4],
+  "waveform_version": 1
+}
+```
+
+::: tip Little-endian, host-independent
+The PCM is read with `unpack('v*')` — unsigned 16-bit **little-endian** explicitly, matching `ffmpeg -f s16le`. (`'s*'` would be host byte order and silently byte-swap peaks on a big-endian host.) The unsigned value is mapped back to its signed magnitude before taking the per-bucket peak.
+:::
+
+### Required vs best-effort {#required-vs-best-effort}
+
+The probe splits its two facts **honestly**, so a missing binary degrades predictably rather than fabricating:
+
+| Fact | Policy | On failure |
+| --- | --- | --- |
+| **Duration** | **Required** | If `ffprobe` is absent or fails (or yields no numeric duration), the probe throws `MediaProbeUnavailableException` and the **upload aborts**. A duration is never guessed. |
+| **Waveform** | **Best-effort** | If `ffmpeg` is absent or the decode/peak step fails, `waveform_peaks`/`waveform_version` are simply omitted and the upload proceeds with the duration alone. Fake/zero peaks are never emitted. |
+
+::: warning Synchronous extraction — size-cap your voice notes
+Waveform extraction runs **synchronously at upload**. `ffmpeg` decodes faster than realtime, so the `-t <max_seconds>` cap is load-bearing: without it a small, highly-compressed but hours-long upload would emit an unbounded PCM stream that OOMs the upload worker. Peaks cover at most the first `max_seconds` of an over-long clip (acceptable degradation); the 15-second per-invocation wall-clock timeout is a backstop. Async/queued extraction is a deferred slice.
+:::
+
+## Configuration
+
+```php
+// config/voice.php
+'waveform' => [
+    'peaks' => 64,        // buckets the clip is distilled into (one 0..100 amplitude each)
+    'max_seconds' => 300, // hard cap (ffmpeg -t) on how much audio is decoded for the envelope
+],
+```
+
+- **`waveform.peaks`** — a modest, fixed bucket count keeps the meta compact and the client render trivial. A clip with *fewer* samples than buckets yields fewer peaks (one per available sample), never padded zeros — the renderer treats the array length as the bar count.
+- **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).
+
+## Binding your own probe
+
+Because `chatom/voice` binds `FfprobeAttachmentProbe` in `register()`, a host app that binds its **own** `AttachmentProbe` after the package still wins — e.g. to point at a managed transcoding service, or to fake the probe in tests:
+
+```php
+// In a test or a host service provider — replace the shelled-out probe.
+$this->app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
+```
+
+`chatom/voice` ships `Chatom\Voice\Testing\FakeAttachmentProbe` for exactly this — a deterministic probe that returns canned duration/waveform without spawning `ffprobe`/`ffmpeg`.
+
+## See also
+
+- [Attachments & search](/features/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).
+- [Per-viewer projection](/features/per-viewer-projection#the-extension-framework) — the extension framework and storage modes `chatom.voice` plugs into (`chatom.voice` is a render-only `storage:attachment` kind; a stateful `storage:child_table` kind like `chatom.poll` sits at the other end of the same axis).
+- [Extending chatom](/advanced/extending) — custom pipes, drivers and per-panel overrides.
