@@ -8,6 +8,7 @@ use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
@@ -148,6 +149,7 @@ final readonly class ExtensionActionService
                 data: $this->resolvedData(instance: $instance),
                 actorId: (string) $actor->getChatomId(),
                 idempotencyKey: $idempotencyKey,
+                viewerState: $this->viewerState(handler: $handler, state: $state),
             ));
         }
 
@@ -270,6 +272,22 @@ final readonly class ExtensionActionService
         $class = $definition->handler;
 
         return $this->container->make($class);
+    }
+
+    /**
+     * The actor's own projected viewer state to thread onto ExtensionUpdated (Slice
+     * p3s5b), IFF the kind's handler implements ProvidesViewerProjection — otherwise
+     * null (honest skip: a kind with no viewer-projection contract carries no
+     * viewer-scoped fan-out). Reuses handler->handle()'s OWN return value — already
+     * the actor's projected state for the REST response (class docblock) — rather
+     * than re-querying it, so this costs no extra query.
+     *
+     * @param  array<string, mixed>  $state  the actor's projected state handle() already returned
+     * @return array<string, mixed>|null
+     */
+    private function viewerState(ExtensionHandler $handler, array $state): ?array
+    {
+        return $handler instanceof ProvidesViewerProjection ? $state : null;
     }
 
     /**

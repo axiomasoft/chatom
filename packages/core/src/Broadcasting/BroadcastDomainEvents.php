@@ -44,9 +44,12 @@ use Illuminate\Support\Facades\DB;
  * BroadcastDriver::toUser(readerId), alongside the unchanged channel `message.read`
  * fan-out — so the reader's OTHER sessions (including ones not subscribed to that
  * channel, e.g. a channel-list / global unread badge) reconcile without a refetch.
- * The HOST app is responsible for authorizing the private `chatom.user.{id}`
- * channel (Echo) to the resolved chatom-actor whose id === {id};
- * /broadcasting/auth is a host/live-e2e concern, NOT built into this package.
+ * A real extension-instance transition SIMILARLY, ADDITIONALLY fans a viewer-scoped
+ * `viewer.extension_state` out via toUser(actorId) — but ONLY when the kind's handler
+ * implements ProvidesViewerProjection (else honest skip, no event). The HOST app is
+ * responsible for authorizing the private `chatom.user.{id}` channel (Echo) to the
+ * resolved chatom-actor whose id === {id}; /broadcasting/auth is a host/live-e2e
+ * concern, NOT built into this package.
  */
 final readonly class BroadcastDomainEvents
 {
@@ -167,6 +170,16 @@ final readonly class BroadcastDomainEvents
      * (the tally), NOT a per-viewer `voted` bit — that projection rides the REST
      * response. Dispatched only on a real transition (ExtensionActionService gates
      * it), after-commit, panel-aware (the fanOut wrapper).
+     *
+     * ADDITIONALLY fans a viewer-scoped `viewer.extension_state` out to the ACTOR's
+     * private user channel (toUser) — Slice p3s5b — carrying the actor's OWN
+     * projected per-viewer state for this instance (a poll's voted/option_ids), so the
+     * actor's OTHER sessions reconcile their own bit without a refetch. ONLY when
+     * ExtensionActionService threaded a non-null `viewerState` onto the event — which
+     * it does IFF the kind's handler implements ProvidesViewerProjection — else this is
+     * an honest skip: no event, no fabricated state, for a kind with no viewer
+     * projection contract. Gated by the SAME real-transition condition as
+     * `extension.updated` (this handler only runs when ExtensionUpdated fired).
      */
     public function handleExtensionUpdated(ExtensionUpdated $event): void
     {
@@ -184,6 +197,26 @@ final readonly class BroadcastDomainEvents
                 'type' => $event->type,
                 'version' => $event->version,
                 'data' => $event->data,
+                'actor_id' => $event->actorId,
+                'idempotency_key' => $event->idempotencyKey,
+            ],
+        );
+
+        if ($event->viewerState === null) {
+            return;
+        }
+
+        $this->fanOutToViewer(
+            model: $message,
+            userId: $event->actorId,
+            event: 'viewer.extension_state',
+            payload: [
+                'message_id' => (string) $message->getKey(),
+                'channel_id' => $channelId,
+                'instance_id' => $event->instanceId,
+                'type' => $event->type,
+                'version' => $event->version,
+                'viewer_state' => $event->viewerState,
                 'actor_id' => $event->actorId,
                 'idempotency_key' => $event->idempotencyKey,
             ],
