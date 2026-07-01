@@ -167,7 +167,7 @@ chatom-monorepo/
 ├─ apps/                  # demo/playground (НЕ публикуются)
 │  ├─ playground-vue/
 │  └─ playground-react/
-├─ pnpm-workspace.yaml    # рядом с composer.json в корне
+├─ package.json          # npm workspaces (реализовано на npm, не pnpm) — рядом с composer.json в корне
 ├─ turbo.json            # build cache (опц., но рекомендовано)
 ├─ .changeset/           # версии npm
 └─ composer.json         # корневой PHP-воркспейс (как сейчас)
@@ -676,7 +676,7 @@ apps/
 ├─ playground-vue/                            # demo Inertia-подобный стенд
 └─ playground-react/
 
-pnpm-workspace.yaml   turbo.json   .changeset/   composer.json (корень, как сейчас)
+package.json (npm workspaces)   turbo.json   .changeset/   composer.json (корень, как сейчас)
 ```
 
 ---
