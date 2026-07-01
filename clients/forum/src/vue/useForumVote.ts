@@ -1,0 +1,126 @@
+/**
+ * `useForumVote` (F2) — the OPTIMISTIC vote action for forum posts.
+ *
+ * On `vote(post, value)` it patches the post's `myVote` + shared `score`/counts
+ * LOCALLY (through the `applyVoteProjection` seam of {@link useForumTopic}) so the
+ * arrows + score move instantly, then POSTs and RECONCILES from the authoritative
+ * {@link ForumVoteProjection} the server returns. On failure it rolls back to the
+ * pre-vote projection. Toggling the same direction again clears the vote (value 0),
+ * mirroring the usual up/down affordance.
+ *
+ * The composable is patch-oriented (it never re-fetches): pass the seam that owns
+ * the post list — `useForumTopic().applyVoteProjection` — so one vote re-renders
+ * exactly one row.
+ */
+
+import { readonly, ref, type Ref } from "vue";
+import type { ForumClient } from "../client.js";
+import type {
+  ForumPost,
+  ForumVoteProjection,
+  ForumVoteValue,
+} from "../types.js";
+import { useForumClient } from "./useForumClient.js";
+
+/** The seam that applies a reconciled projection to the owning post list. */
+export type ApplyVoteProjection = (
+  messageId: string,
+  projection: ForumVoteProjection,
+) => void;
+
+/** What {@link useForumVote} returns. */
+export interface UseForumVote {
+  /** True while a vote round-trip is in flight. */
+  pending: Readonly<Ref<boolean>>;
+  /** The error from the most recent vote, if it failed (after rollback). */
+  error: Readonly<Ref<unknown>>;
+  /**
+   * Cast (`1`/`-1`) or clear (`0`) the actor's vote on a post. Re-casting the same
+   * direction clears it (toggle). Optimistically patches the post, then reconciles
+   * from the server projection; rolls back on error. Resolves the reconciled
+   * projection (or the rolled-back one on failure).
+   */
+  vote(post: ForumPost, value: ForumVoteValue): Promise<ForumVoteProjection>;
+}
+
+export function useForumVote(apply: ApplyVoteProjection): UseForumVote {
+  const client = useForumClient();
+  return createForumVote(client, apply);
+}
+
+/** The client-injected core, split out so tests can drive it without inject. */
+export function createForumVote(
+  client: ForumClient,
+  apply: ApplyVoteProjection,
+): UseForumVote {
+  const pending = ref(false);
+  const error = ref<unknown>(null);
+
+  async function vote(
+    post: ForumPost,
+    value: ForumVoteValue,
+  ): Promise<ForumVoteProjection> {
+    const before = snapshot(post);
+    // Toggle: re-casting the same direction clears the vote.
+    const target: ForumVoteValue = before.myVote === value ? 0 : value;
+
+    const optimistic = project(before, target);
+    apply(post.id, optimistic);
+
+    pending.value = true;
+    error.value = null;
+    try {
+      const reconciled = await client.vote(post.id, target);
+      apply(post.id, reconciled);
+      return reconciled;
+    } catch (err: unknown) {
+      // Roll the row back to its pre-vote state.
+      apply(post.id, before);
+      error.value = err;
+      return before;
+    } finally {
+      pending.value = false;
+    }
+  }
+
+  return {
+    pending: readonly(pending),
+    error: readonly(error) as Readonly<Ref<unknown>>,
+    vote,
+  };
+}
+
+/** The current projection of a post (ballot + shared aggregate). */
+function snapshot(post: ForumPost): ForumVoteProjection {
+  const agg = post.extra?.vote ?? { score: 0, up_count: 0, down_count: 0 };
+  const myVote = post.viewer_state?.vote?.myVote ?? 0;
+  return {
+    myVote,
+    score: agg.score,
+    up_count: agg.up_count,
+    down_count: agg.down_count,
+  };
+}
+
+/**
+ * Compute the projection after moving from `before.myVote` to `target`, adjusting
+ * the shared aggregate by the delta of the actor's own ballot (clamped at zero).
+ */
+function project(
+  before: ForumVoteProjection,
+  target: ForumVoteValue,
+): ForumVoteProjection {
+  const wasUp = before.myVote === 1 ? 1 : 0;
+  const wasDown = before.myVote === -1 ? 1 : 0;
+  const isUp = target === 1 ? 1 : 0;
+  const isDown = target === -1 ? 1 : 0;
+
+  const up_count = Math.max(0, before.up_count + (isUp - wasUp));
+  const down_count = Math.max(0, before.down_count + (isDown - wasDown));
+  return {
+    myVote: target,
+    up_count,
+    down_count,
+    score: up_count - down_count,
+  };
+}

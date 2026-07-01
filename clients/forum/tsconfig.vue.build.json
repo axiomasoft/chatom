@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.vue.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src/vue", "src/client.ts", "src/types.ts", "env.d.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/vue/**/__tests__/**",
+    "src/vue/**/*.test.ts"
+  ]
+}
