@@ -66,6 +66,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $model = $this->query(panel: $panel);
 
         return $model->newQuery()
+            ->with('attachments')
             ->where('channel_id', $channelId)
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())

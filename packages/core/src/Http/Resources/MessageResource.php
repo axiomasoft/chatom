@@ -108,6 +108,7 @@ final class MessageResource extends JsonResource
             'type' => $this->type->value,
             'status' => $this->status->value,
             'content' => $this->content,
+            'attachments' => AttachmentResource::collection($this->whenLoaded('attachments')),
             'extensions' => ExtensionResource::collection($this->resolvedExtensionsFor()),
             'body' => $this->body,
             'silent' => (bool) $this->silent,

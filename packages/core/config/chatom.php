@@ -20,6 +20,7 @@ use Chatom\Pipeline\Pipes\EnforceRateLimit;
 use Chatom\Pipeline\Pipes\NormalizeContent;
 use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
 use Chatom\Pipeline\Pipes\ParseMentions;
+use Chatom\Pipeline\Pipes\PersistAttachments;
 use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Pipeline\Pipes\PersistMessage;
 use Chatom\Pipeline\Pipes\TriggerWebhooks;
@@ -237,9 +238,12 @@ return [
     | PersistMentions then writes the parsed mention rows synchronously in the same
     | transaction, and AttachExtensions writes the typed child row for every
     | stateful (storage:child_table) extension node keyed by its instanceId — both
-    | inside the send transaction. The remaining pipes are side-effects on the
-    | stored message. A channel type and a panel may append extra pipes after these
-    | core steps without patching the package.
+    | inside the send transaction. PersistAttachments writes one attachment row per
+    | client-attached AttachmentData (its upload-validated meta stored as-is, not
+    | re-probed), also inside the send transaction so the rows commit with their
+    | message and are eager-loadable on read-back. The remaining pipes are
+    | side-effects on the stored message. A channel type and a panel may append extra
+    | pipes after these core steps without patching the package.
     |
     | SECURITY: ValidateContent is a MANDATORY base pipe. A panel pipeline-override
     | that drops it persists UNVALIDATED content (the size/node bounds, the node
@@ -258,6 +262,7 @@ return [
             EnforceRateLimit::class,
             PersistMessage::class,
             PersistMentions::class,
+            PersistAttachments::class,
             AttachExtensions::class,
             BroadcastMessage::class,
             TriggerWebhooks::class,

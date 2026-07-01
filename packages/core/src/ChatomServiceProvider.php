@@ -12,6 +12,7 @@ use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Console\Commands\PruneCommand;
 use Chatom\Console\Commands\RelayCommand;
 use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Drivers\PushDriver;
 use Chatom\Contracts\Mentions\MentionRepository;
@@ -39,6 +40,7 @@ use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Repositories\Attachments\EloquentAttachmentStoreRepository;
 use Chatom\Repositories\Channels\EloquentChannelRepository;
 use Chatom\Repositories\Mentions\EloquentMentionRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
@@ -114,6 +116,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
         $this->app->bind(PinRepository::class, EloquentPinRepository::class);
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
+        $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an
