@@ -299,6 +299,10 @@ final readonly class BroadcastDomainEvents
                 'channel_id' => $channelId,
                 'reader_id' => $readerId,
                 'last_read_message_id' => $event->lastReadMessageId,
+                // Computed as-of the read action (one query): markRead has already
+                // persisted the reader's cursor (markMemberRead) before this subscriber
+                // runs, so the count is correct here; only the toUser fan-out itself is
+                // deferred to after-commit (fanOutToViewer).
                 'unread_count' => $this->readReceipts->unreadCount(channel: $channel, actor: $event->reader),
             ],
         );
