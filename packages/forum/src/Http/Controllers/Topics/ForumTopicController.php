@@ -17,10 +17,12 @@ use Chatom\Forum\Enums\Ranking\ForumFeedSort;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Topics\AcceptAnswerRequest;
 use Chatom\Forum\Http\Requests\Topics\CreateTopicRequest;
+use Chatom\Forum\Http\Resources\ReadState\ForumTopicViewerState;
 use Chatom\Forum\Http\Resources\Topics\ForumPostAccepted;
 use Chatom\Forum\Http\Resources\Topics\ForumTopicResource;
 use Chatom\Forum\Http\Resources\Votes\ForumPostVote;
 use Chatom\Forum\Models\Topics\ForumTopic;
+use Chatom\Forum\Repositories\ReadState\ForumReadStateReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumCategoryReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumTagReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
@@ -70,6 +72,7 @@ final class ForumTopicController extends Controller
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
         private readonly MessageRepository $messages,
+        private readonly ForumReadStateReadRepository $readState,
     ) {}
 
     /**
@@ -88,6 +91,35 @@ final class ForumTopicController extends Controller
             sort: $this->sortFromQuery($request),
             cursor: $this->cursor($request),
             limit: $this->paginationLimit($request),
+        );
+
+        // Per-viewer UNREAD indicator, BATCHED across the whole page: one query for the
+        // viewer's watermarks (WHERE member_id=? AND channel_id IN (...)), one grouped
+        // query for each topic's latest post ordinal, one for the viewer's muted topics
+        // — no per-topic N+1. The indicator is DERIVED from the watermark vs the latest
+        // post (unread / new-since), suppressed for a muted topic, and merged SPARSELY
+        // into each topic resource's viewer_state (null when nothing is unread), correct
+        // per DISTINCT viewer.
+        $viewer = $this->actor($request);
+        $memberId = (string) $viewer->getChatomId();
+
+        $channelIds = array_map(
+            static fn (ForumTopic $topic): string => (string) $topic->channel_id,
+            $topics->items(),
+        );
+
+        $watermarks = $this->readState->watermarksFor(memberId: $memberId, channelIds: $channelIds);
+        $latestPostNumbers = $this->readState->latestPostNumbersFor(channelIds: $channelIds);
+        $mutedChannelIds = $this->readState->mutedTopicChannelIds(memberId: $memberId, channelIds: $channelIds);
+
+        $topics->through(
+            fn (ForumTopic $topic): ForumTopicResource => ForumTopicResource::make($topic)
+                ->withViewerState(ForumTopicViewerState::forTopic(
+                    channelId: (string) $topic->channel_id,
+                    watermarks: $watermarks,
+                    latestPostNumbers: $latestPostNumbers,
+                    mutedChannelIds: $mutedChannelIds,
+                )),
         );
 
         return ForumTopicResource::collection($topics)->response();

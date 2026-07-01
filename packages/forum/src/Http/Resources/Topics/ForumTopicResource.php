@@ -16,11 +16,40 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * post list is NOT embedded; it is returned alongside as a separate cursor-
  * paginated collection so the two read paths stay independent.
  *
+ * Carries an optional per-viewer `viewer_state` block, mirroring how MessageResource
+ * carries viewer_state on a post: the batched unread indicator (read status /
+ * unread_count) the controller computes for the acting viewer from their watermark vs
+ * the topic's latest post. It is SPARSE — null unless there is something unread (and
+ * never for a muted topic) — so a cached shared resource never carries one viewer's
+ * read state, and it is correct per DISTINCT viewer.
+ *
  * @mixin ForumTopic
  */
 final class ForumTopicResource extends JsonResource
 {
     use FormatsTimestamps;
+
+    /**
+     * The acting viewer's per-topic viewer_state, batch-computed by the controller.
+     * Null when there is nothing unread / the topic is muted (sparse), so it is
+     * omitted from the payload.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $viewerState = null;
+
+    /**
+     * Attach the acting viewer's viewer_state for this topic (batch-computed once for
+     * the page), returning $this for chaining — the same shape MessageResource uses.
+     *
+     * @param  array<string, mixed>|null  $viewerState
+     */
+    public function withViewerState(?array $viewerState): self
+    {
+        $this->viewerState = $viewerState;
+
+        return $this;
+    }
 
     /**
      * @return array<string, mixed>
@@ -51,6 +80,10 @@ final class ForumTopicResource extends JsonResource
             'tags' => ForumTagResource::collection($this->whenLoaded('tags')),
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),
+            // The acting viewer's unread indicator, only when set (sparse): omitted
+            // when there is nothing unread or the topic is muted, so a viewer with no
+            // unread state contributes no block — correct per distinct viewer.
+            'viewer_state' => $this->viewerState,
         ];
     }
 }

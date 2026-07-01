@@ -6,8 +6,8 @@ namespace Chatom\Forum\Repositories\Topics;
 
 use Chatom\Forum\Enums\Ranking\ForumFeedSort;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\CursorPaginator;
 
 /**
  * Read side of the forum topic store: slug/key lookups and the filtered topic list
@@ -25,6 +25,16 @@ final readonly class ForumTopicReadRepository
     public function findBySlug(string $slug): ?ForumTopic
     {
         return ForumTopic::query()->withSlug($slug)->first();
+    }
+
+    /**
+     * The topic for its channel id (the topic's shared PK), or null when absent — the
+     * existence check behind a topic subscription target, whose target_id is the
+     * topic's channel id.
+     */
+    public function findByChannelId(string $channelId): ?ForumTopic
+    {
+        return ForumTopic::query()->whereKey($channelId)->first();
     }
 
     /**

@@ -52,4 +52,13 @@ final readonly class ForumTagReadRepository
 
         return ForumTag::query()->whereIn('slug', $slugs)->get();
     }
+
+    /**
+     * The tag for a surrogate id, or null when absent — the existence check behind a
+     * tag subscription target.
+     */
+    public function findById(string $id): ?ForumTag
+    {
+        return ForumTag::query()->whereKey($id)->first();
+    }
 }

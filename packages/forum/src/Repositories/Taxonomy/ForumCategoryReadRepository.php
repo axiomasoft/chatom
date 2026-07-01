@@ -37,4 +37,13 @@ final readonly class ForumCategoryReadRepository
     {
         return ForumCategory::query()->withSlug($slug)->first();
     }
+
+    /**
+     * The category for a surrogate id, or null when absent — the existence check
+     * behind a category subscription target.
+     */
+    public function findById(string $id): ?ForumCategory
+    {
+        return ForumCategory::query()->whereKey($id)->first();
+    }
 }

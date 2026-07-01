@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
+use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
 use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
 use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
 use Chatom\Forum\Http\Controllers\Votes\ForumVoteController;
@@ -47,4 +49,23 @@ Route::prefix(Config::routePrefix())
 
         Route::post('forum/messages/{id}/vote', [ForumVoteController::class, 'store'])
             ->name('messages.vote');
+
+        // Read-tracking: advance the viewer's forward-only read watermark on a topic.
+        Route::post('forum/topics/{slug}/read', [ForumReadStateController::class, 'store'])
+            ->name('topics.read');
+
+        // Subscriptions (watch levels): list / create / update / delete the viewer's
+        // own subscriptions for topic|category|tag targets. POST and PUT both upsert
+        // (create/switch level) via the unique (member, target) key.
+        Route::get('forum/subscriptions', [ForumSubscriptionController::class, 'index'])
+            ->name('subscriptions.index');
+
+        Route::post('forum/subscriptions', [ForumSubscriptionController::class, 'store'])
+            ->name('subscriptions.store');
+
+        Route::put('forum/subscriptions', [ForumSubscriptionController::class, 'store'])
+            ->name('subscriptions.update');
+
+        Route::delete('forum/subscriptions', [ForumSubscriptionController::class, 'destroy'])
+            ->name('subscriptions.destroy');
     });
