@@ -282,10 +282,11 @@ it('422s a content document that fails the write-boundary node allowlist', funct
         ]],
         actingHeaders('member-1'),
     )->assertStatus(422)
-        // The HTTP error code is the class-basename mapping (message_rejected);
-        // the precise content_invalid:* detail is the domain reason(), carried in
-        // the message text rather than the machine code.
-        ->assertJson(['error' => 'message_rejected']);
+        // The HTTP error code is the class-basename mapping (message_rejected); the
+        // precise content_invalid:* detail is now surfaced as a distinct `reason`
+        // field (Phase 7 OQ) so a client can branch on the specific cause.
+        ->assertJson(['error' => 'message_rejected'])
+        ->assertJsonPath('reason', 'content_invalid:link_protocol_not_allowed:javascript');
 
     expect(Message::query()->count())->toBe(0);
 });

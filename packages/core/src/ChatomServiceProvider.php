@@ -251,13 +251,20 @@ final class ChatomServiceProvider extends ServiceProvider
             default => Response::HTTP_BAD_REQUEST,
         };
 
-        $response = new JsonResponse(
-            data: [
-                'error' => self::errorCode($exception),
-                'message' => $exception->getMessage(),
-            ],
-            status: $status,
-        );
+        $data = [
+            'error' => self::errorCode($exception),
+            'message' => $exception->getMessage(),
+        ];
+
+        // A rejected send carries a precise machine-readable reason (too_many_links,
+        // muted, attachment_type_not_allowed, …) that the generic `error` code
+        // (message_rejected) flattens away. Surface it as a distinct `reason` field
+        // so a client can branch on the specific cause — additive, non-breaking.
+        if ($exception instanceof MessageRejectedException) {
+            $data['reason'] = $exception->reason();
+        }
+
+        $response = new JsonResponse(data: $data, status: $status);
 
         if ($exception instanceof RateLimitExceededException) {
             $response->headers->set('Retry-After', (string) $exception->retryAfter());
