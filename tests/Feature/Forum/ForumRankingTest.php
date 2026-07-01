@@ -7,6 +7,8 @@ use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Forum\Enums\Ranking\ForumFeedSort;
 use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Taxonomy\ForumCategory;
+use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
 use Chatom\Forum\Services\Ranking\HotScore;
@@ -168,18 +170,18 @@ function rankReply(string $channelId, string $body, string|int $actorId): string
     return (string) $reply->json('data.id');
 }
 
-function makeRankCategory(string $slug): \Chatom\Forum\Models\Taxonomy\ForumCategory
+function makeRankCategory(string $slug): ForumCategory
 {
-    return \Chatom\Forum\Models\Taxonomy\ForumCategory::query()->create([
+    return ForumCategory::query()->create([
         'slug' => $slug,
         'title' => ucfirst($slug),
         'position' => 0,
     ]);
 }
 
-function makeRankTag(string $slug): \Chatom\Forum\Models\Taxonomy\ForumTag
+function makeRankTag(string $slug): ForumTag
 {
-    return \Chatom\Forum\Models\Taxonomy\ForumTag::query()->create([
+    return ForumTag::query()->create([
         'slug' => $slug,
         'title' => ucfirst($slug),
         'type' => 'facet',
@@ -397,7 +399,7 @@ it('leaves a non-dirty, already-scored topic untouched', function (): void {
  * expected sort order (score DESC). Scores are hand-set so the order is deterministic
  * regardless of created_at.
  *
- * @return array{0: array<int, string>, 1: array<int, string>}  [slugsByExpectedOrder, channelIds]
+ * @return array{0: array<int, string>, 1: array<int, string>} [slugsByExpectedOrder, channelIds]
  */
 function seedScoredTopics(): array
 {
@@ -457,7 +459,7 @@ it('orders ?sort=hot by hot_score desc and cursor-paginates stably (limit=1)', f
     // Single-shot (large page) confirms the order.
     $single = collect(
         test()->getJson(rankUrl('topics.index').'?sort=hot&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
     expect($single)->toBe($expected);
 
@@ -476,7 +478,7 @@ it('orders ?sort=top by top_score desc and cursor-paginates stably (limit=2)', f
 
     $single = collect(
         test()->getJson(rankUrl('topics.index').'?sort=top&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
     expect($single)->toBe($expected);
 
@@ -523,7 +525,7 @@ it('orders ?sort=latest by recent activity (updated_at desc)', function (): void
 
     $slugs = collect(
         test()->getJson(rankUrl('topics.index').'?sort=latest&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
     // A (just active) leads; the rest fall back to their creation recency.
@@ -548,7 +550,7 @@ it('composes ?sort=hot with the ?category= filter', function (): void {
 
     $slugs = collect(
         test()->getJson(rankUrl('topics.index').'?sort=hot&category=alpha&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
     // Only the alpha topics appear, ordered by hot_score desc — the higher-hot beta
@@ -571,7 +573,7 @@ it('composes ?sort=hot with the ?tag= filter', function (): void {
 
     $slugs = collect(
         test()->getJson(rankUrl('topics.index').'?sort=hot&tag=hot-tag&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
     expect($slugs)->toBe([$s2, $s1])
@@ -592,7 +594,7 @@ it('keeps the default (newest-first) order when ?sort is absent', function (): v
 
     $slugs = collect(
         test()->getJson(rankUrl('topics.index').'?limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
     expect($slugs)->toBe([$new, $old]);
@@ -614,7 +616,7 @@ it('falls back to the default order for an unknown ?sort value', function (): vo
 
     $slugs = collect(
         test()->getJson(rankUrl('topics.index').'?sort=best&limit=20', rankHeaders('owner-1'))
-            ->assertOk()->json('data')
+            ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
     expect($slugs)->toBe([$new, $old]);
