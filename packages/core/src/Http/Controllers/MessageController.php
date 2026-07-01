@@ -146,6 +146,10 @@ final class MessageController extends Controller
             data: $request->toData(),
         );
 
+        // Expose attachments[] on the edit response the same way send/history do
+        // (MessageResource omits the key when the relation is not loaded).
+        $edited->loadMissing('attachments');
+
         return MessageResource::make($edited)
             ->withResolvedExtensions($this->extensions->resolve(
                 message: $edited,

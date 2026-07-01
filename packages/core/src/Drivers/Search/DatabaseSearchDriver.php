@@ -60,6 +60,10 @@ final readonly class DatabaseSearchDriver implements SearchDriver
 
         /** @var Collection<int, Message> $results */
         $results = $model->newQuery()
+            // Eager-load attachments so search hits carry attachments[] like every
+            // other MessageResource path (history/send/edit); without this the
+            // resource silently drops attachments from search results (N+1-free).
+            ->with('attachments')
             ->where('channel_id', $channelId)
             ->whereNotNull('body')
             // An explicit ESCAPE clause is mandatory: without it SQLite and

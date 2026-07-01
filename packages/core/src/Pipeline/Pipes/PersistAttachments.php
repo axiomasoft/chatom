@@ -34,18 +34,25 @@ final readonly class PersistAttachments implements MessagePipe
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
-        if ($this->context->hasMessage() && $data->attachments !== []) {
+        if ($this->context->hasMessage()) {
             $message = $this->context->message();
 
-            $this->attachments->storeForMessage(
-                messageId: (string) $message->getKey(),
-                attachments: $data->attachments,
-                panel: $data->panel,
-            );
+            // Guard only the WRITE on a non-empty payload: an idempotent resend
+            // carrying an empty attachments[] must NOT wipe the rows the first send
+            // persisted (storeForMessage replaces by message_id), so we skip the
+            // delete-then-reinsert when there is nothing to write.
+            if ($data->attachments !== []) {
+                $this->attachments->storeForMessage(
+                    messageId: (string) $message->getKey(),
+                    attachments: $data->attachments,
+                    panel: $data->panel,
+                );
+            }
 
-            // Eager-load the just-written rows onto the context message so the send
-            // response (MessageResource) exposes attachments[] the same way a
-            // history read-back does — the resource omits the key otherwise.
+            // ALWAYS eager-load the relation (even when nothing was written) so the
+            // send response (MessageResource) exposes attachments[] the SAME way a
+            // history read-back does — the resource omits the key otherwise, and a
+            // client would otherwise see the key on history but not on send.
             $message->load('attachments');
         }
 

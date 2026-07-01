@@ -747,6 +747,11 @@ it('does not leak internal columns in the MessageResource', function (): void {
         actingHeaders('member-1'),
     )->json('data');
 
-    expect($payload)->not->toHaveKeys(['panel', 'deleted_at', 'mentions', 'attachments']);
-    expect($payload)->toHaveKeys(['id', 'channel_id', 'sender_id', 'type', 'status', 'body']);
+    // attachments[] is now a stable part of the message shape (slice 1b): the
+    // relation is always loaded on the send response, so the key is present as an
+    // empty list here — consistent with a history read-back — while genuine
+    // internal columns (panel/deleted_at) and unloaded relations (mentions) stay out.
+    expect($payload)->not->toHaveKeys(['panel', 'deleted_at', 'mentions']);
+    expect($payload)->toHaveKeys(['id', 'channel_id', 'sender_id', 'type', 'status', 'body', 'attachments']);
+    expect($payload['attachments'])->toBe([]);
 });
