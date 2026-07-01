@@ -1,0 +1,173 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Support\Attachments\NullAttachmentProbe;
+use Chatom\Voice\Testing\FakeAttachmentProbe;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Drives the AttachmentProbe seam (voice slice 1, core enrichment) end-to-end through
+ * the real upload route on SQLite + a faked disk, mirroring AttachmentUploadTest.
+ * AttachmentService::upload now routes the metadata through the injected probe, so its
+ * measured facts surface in the AttachmentResource `meta`:
+ *
+ *   - default core NullAttachmentProbe → meta stays [] (byte-identical core);
+ *   - FakeAttachmentProbe (the harness default) → a Voice (audio) upload gains
+ *     meta.duration_ms === 18342, while a non-audio upload passes through untouched.
+ *
+ * The suite base (Chatom\Tests\TestCase) binds FakeAttachmentProbe app-wide; the
+ * NullAttachmentProbe case re-binds the core default to prove the un-enriched path.
+ */
+uses(RefreshDatabase::class);
+
+function probeActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : probeActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return probeActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    config()->set('chatom.drivers.broadcast', 'null');
+
+    config()->set('chatom.attachments.disk', 'attachments-test');
+    $this->disk = Storage::fake('attachments-test');
+});
+
+function probeChannelWithMember(string|int $actorId): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'name' => null,
+        'created_by' => 'creator-x',
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actorId,
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+function probeUpload(Channel $channel, UploadedFile $file, string|int $actorId)
+{
+    return test()->postJson(
+        route('chatom.channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => $file],
+        ['X-Chatom-Actor' => (string) $actorId],
+    );
+}
+
+// ===========================================================================
+// 1. default NullAttachmentProbe — meta stays empty (core is byte-identical)
+// ===========================================================================
+
+it('leaves meta empty on an audio upload under the default NullAttachmentProbe', function (): void {
+    // Re-bind the core default over the harness fake: the probe seam is now inert.
+    app()->bind(AttachmentProbe::class, NullAttachmentProbe::class);
+
+    $channel = probeChannelWithMember('member-1');
+
+    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+        ->assertCreated()
+        ->assertJsonPath('data.type', AttachmentType::Voice->value)
+        ->assertJsonPath('data.meta', []);
+});
+
+// ===========================================================================
+// 2. FakeAttachmentProbe (harness default) — a Voice upload gains duration_ms
+// ===========================================================================
+
+it('enriches an audio upload with meta.duration_ms under the FakeAttachmentProbe', function (): void {
+    // The shared TestCase already binds FakeAttachmentProbe app-wide — assert it.
+    expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
+
+    $channel = probeChannelWithMember('member-1');
+
+    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+        ->assertCreated()
+        // audio/* → AttachmentType::Voice, so the fake fills the canned duration_ms.
+        ->assertJsonPath('data.type', AttachmentType::Voice->value)
+        ->assertJsonPath('data.meta.duration_ms', FakeAttachmentProbe::DURATION_MS);
+});
+
+it('surfaces the probed duration_ms through the AttachmentResource meta shape', function (): void {
+    $channel = probeChannelWithMember('member-1');
+
+    $meta = probeUpload($channel, UploadedFile::fake()->create('voice.mp3', 8, 'audio/mpeg'), 'member-1')
+        ->assertCreated()
+        ->json('data.meta');
+
+    expect($meta)->toBe(['duration_ms' => 18342]);
+});
+
+// ===========================================================================
+// 3. non-audio uploads pass through untouched even with the fake bound
+// ===========================================================================
+
+it('leaves a non-audio upload meta untouched even under the FakeAttachmentProbe', function (callable $file, string $expectedType): void {
+    expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
+
+    $channel = probeChannelWithMember('member-1');
+
+    probeUpload($channel, $file(), 'member-1')
+        ->assertCreated()
+        ->assertJsonPath('data.type', $expectedType)
+        // the fake only enriches Voice — every other type keeps meta === [].
+        ->assertJsonPath('data.meta', []);
+})->with([
+    'image/jpeg → image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
+    'application/pdf → document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
+    'video/mp4 → video' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'video'],
+]);
