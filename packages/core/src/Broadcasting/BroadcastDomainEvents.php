@@ -15,6 +15,7 @@ use Chatom\Events\Reactions\ReactionAdded;
 use Chatom\Events\Reactions\ReactionRemoved;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Members\ReadReceiptService;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,14 @@ use Illuminate\Support\Facades\DB;
  * immediately — but the wrapper guarantees we never broadcast a mutation that a
  * surrounding transaction later rolls back. With the Null driver this is silent
  * (tests/CI).
+ *
+ * A read cursor advance ADDITIONALLY fans a viewer-scoped `viewer.read` out via
+ * BroadcastDriver::toUser(readerId), alongside the unchanged channel `message.read`
+ * fan-out — so the reader's OTHER sessions (including ones not subscribed to that
+ * channel, e.g. a channel-list / global unread badge) reconcile without a refetch.
+ * The HOST app is responsible for authorizing the private `chatom.user.{id}`
+ * channel (Echo) to the resolved chatom-actor whose id === {id};
+ * /broadcasting/auth is a host/live-e2e concern, NOT built into this package.
  */
 final readonly class BroadcastDomainEvents
 {
@@ -45,6 +54,7 @@ final readonly class BroadcastDomainEvents
         private ChatManager $manager,
         private PanelRegistry $panels,
         private ChannelTypeRegistry $channelTypes,
+        private ReadReceiptService $readReceipts,
     ) {}
 
     /**
@@ -217,6 +227,14 @@ final readonly class BroadcastDomainEvents
      * (ChannelTypeDefinition::readEvents). An unknown channel type does not throw
      * here — it simply means no read fan-out (config-flag honesty without a crash
      * on a stray type).
+     *
+     * Additionally fans a viewer-scoped `viewer.read` out to the reader's private
+     * user channel (toUser), so the reader's OTHER sessions — including ones not
+     * subscribed to this channel, e.g. a channel-list / global unread badge —
+     * reconcile read state without a refetch. Gated by the same readEvents flag
+     * and dispatched only on the same real cursor advance as `message.read` (this
+     * handler only runs when MessagesRead fired, i.e. ReadReceiptService::markRead
+     * already gated on a transition-or-noop check).
      */
     public function handleMessagesRead(MessagesRead $event): void
     {
@@ -226,14 +244,29 @@ final readonly class BroadcastDomainEvents
             return;
         }
 
+        $channelId = (string) $channel->getKey();
+        $readerId = (string) $event->reader->getChatomId();
+
         $this->fanOut(
             model: $channel,
-            channelId: (string) $channel->getKey(),
+            channelId: $channelId,
             event: 'message.read',
             payload: [
-                'channel_id' => (string) $channel->getKey(),
-                'reader_id' => (string) $event->reader->getChatomId(),
+                'channel_id' => $channelId,
+                'reader_id' => $readerId,
                 'last_read_message_id' => $event->lastReadMessageId,
+            ],
+        );
+
+        $this->fanOutToViewer(
+            model: $channel,
+            userId: $readerId,
+            event: 'viewer.read',
+            payload: [
+                'channel_id' => $channelId,
+                'reader_id' => $readerId,
+                'last_read_message_id' => $event->lastReadMessageId,
+                'unread_count' => $this->readReceipts->unreadCount(channel: $channel, actor: $event->reader),
             ],
         );
     }
@@ -250,6 +283,28 @@ final readonly class BroadcastDomainEvents
 
         DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $channelId,
+            event: $event,
+            payload: $payload,
+        ));
+    }
+
+    /**
+     * Resolve the panel's broadcast driver from the model's discriminator and fan
+     * the payload out to a single user's private channel (BroadcastDriver::toUser),
+     * deferred to after the surrounding commit — mirrors fanOut(), but scoped to a
+     * viewer instead of a channel. The HOST app is responsible for authorizing the
+     * private `chatom.user.{userId}` channel (Echo) to the resolved chatom-actor
+     * whose id === {userId}; /broadcasting/auth is a host/live-e2e concern and is
+     * NOT built into this package.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function fanOutToViewer(Model $model, string $userId, string $event, array $payload): void
+    {
+        $driver = $this->panelOf($model)->driverOverride('broadcast');
+
+        DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
+            userId: $userId,
             event: $event,
             payload: $payload,
         ));
