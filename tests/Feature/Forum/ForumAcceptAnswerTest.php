@@ -1,0 +1,408 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Topics\ForumTopic;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * Slice forum-5 (accepted answer) end-to-end against the real registered route
+ * (POST /forum/topics/{slug}/accept = chatom.forum.topics.accept) and the read path
+ * (GET /forum/topics/{slug}) on SQLite + Null drivers.
+ *
+ * Drives the full vertical: ForumTopicAuthorization::canAcceptAnswer (member + the
+ * AcceptAnswer grant of the forum_topic matrix), AcceptAnswerAction's belonging guard
+ * (a post must live in the topic's own channel — a foreign one is a 422), the single
+ * accepted-answer pointer stamped by ForumTopicStoreRepository::acceptAnswer
+ * (accepted_message_id + accepted_at + accepted_by_member_id + needs_rerank), and the
+ * show() merge that flags the accepted post with extra.is_accepted WITHOUT clobbering
+ * the co-resident extra.vote block.
+ *
+ * Actor wiring mirrors ForumVoteTest: a header-driven UserResolver bound via
+ * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor.
+ * openAnswerTopic() seats its author as Owner (the store path seats the creator);
+ * extra accepters are seated explicitly in the forum panel roster.
+ */
+uses(RefreshDatabase::class);
+
+// ---------------------------------------------------------------------------
+// Test actor wiring — a header-driven UserResolver bound via config
+// ---------------------------------------------------------------------------
+
+function acceptActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(
+            private readonly string|int $id,
+        ) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : acceptActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return acceptActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+
+    // Keep the side-effect pipes silent on Null transports.
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+afterEach(function (): void {
+    // postAnswerReply advances the clock past the slow-mode floor; reset it so the
+    // fixed test time never leaks into the next test.
+    Carbon::setTestNow();
+});
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * @return array<string, string>
+ */
+function acceptHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function acceptUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.forum.'.$name, $parameters);
+}
+
+/**
+ * Open a topic over HTTP and return [channelId, firstMessageId, slug].
+ *
+ * @return array{0: string, 1: string, 2: string}
+ */
+function openAnswerTopic(string|int $authorId = 'owner-1', string $title = 'Answer Topic'): array
+{
+    $created = test()->postJson(
+        acceptUrl('topics.store'),
+        ['title' => $title, 'body' => 'first post'],
+        acceptHeaders($authorId),
+    )->assertCreated();
+
+    return [
+        (string) $created->json('data.channel_id'),
+        (string) $created->json('data.first_message_id'),
+        (string) $created->json('data.slug'),
+    ];
+}
+
+/**
+ * Seat an actor on a channel with the given role in the forum panel roster so the
+ * accept gate (membership + AcceptAnswer grant) reads it.
+ */
+function seatAccepter(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
+{
+    ForumMember::query()->create([
+        'channel_id' => $channelId,
+        'user_id' => $actorId,
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+}
+
+/**
+ * Post an extra reply into a forum channel and return its message id. The forum_topic
+ * type carries a 5s slow-mode floor, so each reply advances the clock past it (the
+ * same technique ForumVoteTest uses for its extra posts).
+ */
+function postAnswerReply(string $channelId, string $body, string|int $actorId): string
+{
+    Carbon::setTestNow(now()->addSeconds(10));
+
+    $reply = test()->postJson(
+        route('chatom.messages.store', ['channel' => $channelId]),
+        ['body' => $body, 'panel' => 'forum'],
+        acceptHeaders($actorId),
+    )->assertCreated();
+
+    return (string) $reply->json('data.id');
+}
+
+/**
+ * Accept a post as the topic's answer over HTTP.
+ */
+function acceptAnswer(string $slug, string $messageId, string|int $actorId): TestResponse
+{
+    return test()->postJson(
+        acceptUrl('topics.accept', ['slug' => $slug]),
+        ['message_id' => $messageId],
+        acceptHeaders($actorId),
+    );
+}
+
+// ===========================================================================
+// route registration
+// ===========================================================================
+
+it('registers the forum accept-answer route under the chatom prefix', function (): void {
+    expect(acceptUrl('topics.accept', ['slug' => 'a-topic']))
+        ->toContain('forum/topics/a-topic/accept');
+});
+
+// ===========================================================================
+// AC1 — accept a valid post: pointer + timestamp + accepter are stamped
+// ===========================================================================
+
+it('stamps the accepted-answer pointer, timestamp and accepter on a valid post', function (): void {
+    [$channelId, $firstMessageId, $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'a helpful answer', 'owner-1');
+
+    $response = acceptAnswer($slug, $reply, 'owner-1')->assertOk();
+
+    // The response resource carries the single pointer, who accepted and when.
+    $response->assertJsonPath('data.accepted_message_id', $reply)
+        ->assertJsonPath('data.accepted_by_member_id', 'owner-1');
+    expect($response->json('data.accepted_at'))->not->toBeNull();
+
+    // ...and the reloaded topic row matches.
+    $topic = ForumTopic::query()->findOrFail($channelId);
+    expect((string) $topic->accepted_message_id)->toBe($reply)
+        ->and((string) $topic->accepted_by_member_id)->toBe('owner-1')
+        ->and($topic->accepted_at)->not->toBeNull();
+
+    // Not the first post — the pointer went where we sent it.
+    expect((string) $topic->accepted_message_id)->not->toBe($firstMessageId);
+});
+
+it('lets a seated member (holding the AcceptAnswer grant) accept an answer', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'member answer', 'owner-1');
+
+    // A plain Member holds AcceptAnswer in the default forum_topic matrix.
+    seatAccepter($channelId, 'member-1', MemberRole::Member);
+
+    acceptAnswer($slug, $reply, 'member-1')
+        ->assertOk()
+        ->assertJsonPath('data.accepted_message_id', $reply)
+        ->assertJsonPath('data.accepted_by_member_id', 'member-1');
+});
+
+// ===========================================================================
+// AC2 — authorization: non-member 403, grant-lacking role 403, no-actor 401
+// ===========================================================================
+
+it('403s an accept from a non-member of the topic channel', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+
+    acceptAnswer($slug, $reply, 'outsider')->assertStatus(403);
+
+    // The pointer never moved.
+    $topic = ForumTopic::query()->findOrFail($channelId);
+    expect($topic->accepted_message_id)->toBeNull();
+});
+
+it('403s an accept from a member whose role lacks the AcceptAnswer grant', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+
+    // Guest is seated as a real member but the forum_topic matrix denies Guest
+    // AcceptAnswer — proving the 403 is the grant path, not mere membership.
+    seatAccepter($channelId, 'guest-1', MemberRole::Guest);
+
+    acceptAnswer($slug, $reply, 'guest-1')->assertStatus(403);
+
+    $topic = ForumTopic::query()->findOrFail($channelId);
+    expect($topic->accepted_message_id)->toBeNull();
+});
+
+it('401s the accept route when no actor can be resolved', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+
+    test()->postJson(
+        acceptUrl('topics.accept', ['slug' => $slug]),
+        ['message_id' => $reply],
+    )->assertStatus(401);
+});
+
+// ===========================================================================
+// AC3 — ownership guard: foreign message 422, unknown message 404
+// ===========================================================================
+
+it('422s accepting a message that belongs to another topics channel', function (): void {
+    [, , $slugA] = openAnswerTopic('owner-1', 'Topic A');
+
+    // A message that resolves fine but lives in a DIFFERENT channel.
+    [$channelB, $firstB] = openAnswerTopic('owner-1', 'Topic B');
+    $foreign = postAnswerReply($channelB, 'foreign post', 'owner-1');
+
+    acceptAnswer($slugA, $foreign, 'owner-1')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['message_id']);
+
+    // Topic A's pointer stays clear — the foreign message never got stamped.
+    $topicA = ForumTopic::query()->where('slug', $slugA)->firstOrFail();
+    expect($topicA->accepted_message_id)->toBeNull();
+
+    // Sanity: the foreign message was a real, resolvable message (the 422 is the
+    // belonging guard, not a 404).
+    expect($foreign)->not->toBe($firstB);
+});
+
+it('404s accepting a wholly unknown message id', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    acceptAnswer($slug, 'no-such-message', 'owner-1')->assertStatus(404);
+
+    $topic = ForumTopic::query()->findOrFail($channelId);
+    expect($topic->accepted_message_id)->toBeNull();
+});
+
+// ===========================================================================
+// AC4 — switch + idempotency: single pointer moves; re-accept is a no-op re-stamp
+// ===========================================================================
+
+it('moves the single pointer from A to B when a different post is accepted', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $postA = postAnswerReply($channelId, 'answer A', 'owner-1');
+    $postB = postAnswerReply($channelId, 'answer B', 'owner-1');
+
+    acceptAnswer($slug, $postA, 'owner-1')->assertOk();
+
+    $afterA = ForumTopic::query()->findOrFail($channelId);
+    expect((string) $afterA->accepted_message_id)->toBe($postA);
+
+    // Accepting B switches the SINGLE pointer to B — there is no second acceptance.
+    acceptAnswer($slug, $postB, 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.accepted_message_id', $postB);
+
+    $afterB = ForumTopic::query()->findOrFail($channelId);
+    expect((string) $afterB->accepted_message_id)->toBe($postB)
+        ->and((string) $afterB->accepted_message_id)->not->toBe($postA);
+});
+
+it('re-accepting the same post is a no-op re-stamp keeping the one pointer', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $post = postAnswerReply($channelId, 'the answer', 'owner-1');
+
+    acceptAnswer($slug, $post, 'owner-1')->assertOk();
+
+    // Re-accepting the SAME post keeps the single pointer and stays accepted.
+    acceptAnswer($slug, $post, 'owner-1')
+        ->assertOk()
+        ->assertJsonPath('data.accepted_message_id', $post);
+
+    $topic = ForumTopic::query()->findOrFail($channelId);
+    expect((string) $topic->accepted_message_id)->toBe($post)
+        ->and($topic->accepted_at)->not->toBeNull();
+});
+
+// ===========================================================================
+// AC5 — needs_rerank: accepting flips the topic's re-rank flag
+// ===========================================================================
+
+it('raises needs_rerank on the topic when an answer is accepted', function (): void {
+    [$channelId, , $slug] = openAnswerTopic();
+
+    $post = postAnswerReply($channelId, 'the answer', 'owner-1');
+
+    // Freshly opened topics are not flagged for re-rank.
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse();
+
+    $response = acceptAnswer($slug, $post, 'owner-1')->assertOk();
+
+    $response->assertJsonPath('data.needs_rerank', true);
+    expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue();
+});
+
+// ===========================================================================
+// AC6 — read path: extra.is_accepted flags the accepted post; extra.vote coexists
+// ===========================================================================
+
+it('flags the accepted post with extra.is_accepted on the read path and leaves the others false', function (): void {
+    [$channelId, $firstMessageId, $slug] = openAnswerTopic();
+
+    $reply = postAnswerReply($channelId, 'the accepted answer', 'owner-1');
+
+    acceptAnswer($slug, $reply, 'owner-1')->assertOk();
+
+    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('owner-1'))
+        ->assertOk();
+
+    // Map each post's is_accepted flag by message id.
+    $flags = collect($page->json('posts.data'))
+        ->mapWithKeys(fn (array $post): array => [
+            (string) $post['id'] => $post['extra']['is_accepted'] ?? null,
+        ]);
+
+    expect($flags->get($reply))->toBeTrue()
+        ->and($flags->get($firstMessageId))->toBeFalse();
+});
+
+it('keeps extra.vote and extra.is_accepted co-resident on a post (the show merge does not clobber)', function (): void {
+    [$channelId, $firstMessageId, $slug] = openAnswerTopic();
+
+    // Cast a vote on the first post AND accept it — both blocks must survive the merge.
+    test()->postJson(
+        acceptUrl('messages.vote', ['id' => $firstMessageId]),
+        ['value' => 1],
+        acceptHeaders('owner-1'),
+    )->assertOk();
+
+    acceptAnswer($slug, $firstMessageId, 'owner-1')->assertOk();
+
+    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('owner-1'))
+        ->assertOk();
+
+    $post = collect($page->json('posts.data'))
+        ->firstWhere('id', $firstMessageId);
+
+    expect($post)->not->toBeNull();
+
+    // extra.vote (shared aggregate) AND extra.is_accepted coexist on the SAME post —
+    // the ForumPostVote + ForumPostAccepted merge in show() does not clobber either.
+    expect($post['extra']['is_accepted'])->toBeTrue()
+        ->and($post['extra']['vote']['up_count'])->toBe(1)
+        ->and($post['extra']['vote']['score'])->toBe(1);
+});
