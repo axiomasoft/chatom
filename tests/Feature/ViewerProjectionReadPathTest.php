@@ -406,15 +406,19 @@ it('nests both own_reactions and poll state on the same message', function (): v
         ->and($entry['viewer_state']['poll']['poll-1']['voted'])->toBeTrue();
 });
 
-it('returns viewer_state null when the viewer has no reactions and no votes', function (): void {
+it('omits own_reactions and poll state when the viewer has no reactions and no votes', function (): void {
     $sender = vpActor('member-1');
     $channel = vpChannel(['member-1']);
     $message = vpPollMessage($channel, $sender);
 
-    // member-1 has not voted and not reacted: the block is omitted (null).
+    // member-1 has not voted and not reacted: those blocks are omitted. viewer_state
+    // is NOT null because, as a member, they always carry the capabilities overlay
+    // (slice 4: can_edit/can_delete derived at read time from the grant matrix).
     $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
 
-    expect($entry['viewer_state'])->toBeNull();
+    expect($entry['viewer_state'] ?? [])->not->toHaveKey('own_reactions')
+        ->and($entry['viewer_state'] ?? [])->not->toHaveKey('poll')
+        ->and($entry['viewer_state']['capabilities'])->toBeArray();
 });
 
 // ===========================================================================
@@ -856,15 +860,17 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
     $without = $queries;
 
     // WITH channelId: a bounded, page-size-independent overhead regardless of the 4
-    // msgs — the single memberOf() plus one find() for the cursor message's created_at
-    // (countUnread's reference). Two constant queries, not per-message.
+    // msgs — the SINGLE shared memberOf() (feeds BOTH the read overlay and the slice-4
+    // capabilities projection — not doubled), one find() for the cursor message's
+    // created_at (countUnread's reference), and one channels->find() for the channel
+    // type the capabilities grant matrix keys on. Three constant queries, not per-message.
     $queries = 0;
     $withRead = $hook->forPage($messages, vpActor('reader'), 'default', (string) $channel->getKey());
     $with = $queries;
 
     // messages[0] at t1+1s is at/under the t1+2s cursor (read true); messages[3] at
     // t1+4s is above it (read false).
-    expect($with - $without)->toBe(2)
+    expect($with - $without)->toBe(3)
         // No read key without a channel; a read bit present for every foreign message with it.
         ->and($noRead[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('read')
         ->and($withRead[(string) $messages[0]->getKey()]['read'])->toBeTrue()

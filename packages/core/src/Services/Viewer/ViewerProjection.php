@@ -10,8 +10,11 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
+use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\ExtensionRegistry;
 use Illuminate\Contracts\Container\Container;
 
@@ -43,6 +46,7 @@ final readonly class ViewerProjection
         private Container $container,
         private ChannelRepository $channels,
         private MessageRepository $messages,
+        private SenderAuthorization $authorization,
     ) {}
 
     /**
@@ -72,11 +76,26 @@ final readonly class ViewerProjection
 
         $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId);
 
+        // Resolve the acting member ONCE for the whole page: the channel is fixed per
+        // history request, so a single memberOf() cursor feeds BOTH the read overlay
+        // and the capabilities projection (no second membership query). Null when the
+        // channel is standalone (channelId === null) or the viewer is not a member —
+        // both overlays are then skipped, keeping viewer_state sparse.
+        $member = $this->resolveMember(viewerId: $viewerId, panel: $panel, channelId: $channelId);
+
         $readState = $this->loadReadState(
             messages: $messages,
             viewerId: $viewerId,
             panel: $panel,
+            member: $member,
+        );
+
+        $capabilities = $this->loadCapabilities(
+            messages: $messages,
+            viewerId: $viewerId,
+            panel: $panel,
             channelId: $channelId,
+            member: $member,
         );
 
         return $this->merge(
@@ -84,6 +103,26 @@ final readonly class ViewerProjection
             ownReactions: $ownReactions,
             extensionState: $extensionState,
             readState: $readState,
+            capabilities: $capabilities,
+        );
+    }
+
+    /**
+     * The acting viewer's ONE active membership cursor for this history request,
+     * shared by the read overlay and the capabilities projection. A single
+     * memberOf() lookup (O(1) in page size); null for a standalone-resource path
+     * (channelId === null) or a non-member.
+     */
+    private function resolveMember(string $viewerId, ?string $panel, ?string $channelId): ?ChannelMember
+    {
+        if ($channelId === null) {
+            return null;
+        }
+
+        return $this->channels->memberOf(
+            channelId: $channelId,
+            userId: $viewerId,
+            panel: $panel,
         );
     }
 
@@ -102,27 +141,19 @@ final readonly class ViewerProjection
      * would disagree with the unread badge. A never-read viewer (null cursor) reads
      * nothing. The viewer's OWN messages carry no meaningful "read by me" bit and are
      * omitted (mirroring countUnread's sender exclusion), and SILENT messages are
-     * omitted too (countUnread filters them). When channelId is null (standalone-
-     * resource path) or the viewer is not a member, the overlay is skipped entirely.
+     * omitted too (countUnread filters them). When the viewer is not a member (null
+     * member — standalone-resource path or non-membership), the overlay is skipped.
      *
-     * Query cost is a page-size-independent constant: one memberOf() plus, when the
-     * viewer has a cursor, one find() for the cursor message's created_at.
+     * The membership cursor is resolved ONCE in forPage() and passed in (shared with
+     * the capabilities projection), so query cost is a page-size-independent constant:
+     * one shared memberOf() plus, when the viewer has a cursor, one find() for the
+     * cursor message's created_at.
      *
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
      */
-    private function loadReadState(array $messages, string $viewerId, ?string $panel, ?string $channelId): array
+    private function loadReadState(array $messages, string $viewerId, ?string $panel, ?ChannelMember $member): array
     {
-        if ($channelId === null) {
-            return [];
-        }
-
-        $member = $this->channels->memberOf(
-            channelId: $channelId,
-            userId: $viewerId,
-            panel: $panel,
-        );
-
         if (! $member instanceof ChannelMember) {
             return [];
         }
@@ -157,6 +188,81 @@ final readonly class ViewerProjection
         }
 
         return $readState;
+    }
+
+    /**
+     * The per-message `capabilities` overlay ({ can_edit, can_delete }) for the
+     * acting viewer, DERIVED at read time from the ONE shared membership cursor plus
+     * the channel type's grant matrix (config) plus a per-message ownership check —
+     * never persisted. This MIRRORS MessagePolicy::update()/delete() EXACTLY and must
+     * not drift from it:
+     *
+     *   - can_edit  = owns AND authorization->allows(member, EditOwnMessage, type)
+     *                 (MessagePolicy::update, MessagePolicy.php: owns() + EditOwnMessage grant)
+     *   - can_delete = authorization->allows(member,
+     *                     owns ? DeleteOwnMessage : DeleteAnyMessage, type)
+     *                 (MessagePolicy::delete, MessagePolicy.php: owner needs
+     *                  DeleteOwnMessage, non-owner needs DeleteAnyMessage)
+     *
+     * Drift is prevented by calling the SAME evaluator the policy calls
+     * (SenderAuthorization::allows — mute check + ChannelTypeDefinition::allows on the
+     * role/action matrix): the ownership predicate is the only inline boolean and it is
+     * identical to MessagePolicy::owns() (sender_id === viewer). The policy resolves the
+     * channel type per message via channels->find(); here the channel is fixed for the
+     * whole history request, so its type is resolved ONCE and reused for every message.
+     *
+     * O(1) queries in page size: at most one channels->find() for the channel type
+     * (the membership cursor is already shared from forPage) — NO policy or DB call per
+     * message. When the viewer is not a member (null member — standalone-resource path
+     * or non-membership) the overlay is skipped entirely, keeping viewer_state sparse.
+     *
+     * @param  array<string, Message>  $messages
+     * @return array<string, array{can_edit: bool, can_delete: bool}> message id => capabilities
+     */
+    private function loadCapabilities(
+        array $messages,
+        string $viewerId,
+        ?string $panel,
+        ?string $channelId,
+        ?ChannelMember $member,
+    ): array {
+        if ($channelId === null || ! $member instanceof ChannelMember) {
+            return [];
+        }
+
+        $channel = $this->channels->find(id: $channelId, panel: $panel);
+
+        if (! $channel instanceof Channel) {
+            return [];
+        }
+
+        $channelType = (string) $channel->getAttribute('type');
+
+        $capabilities = [];
+
+        foreach ($messages as $messageId => $message) {
+            $owns = (string) $message->getAttribute('sender_id') === $viewerId;
+
+            // Mirrors MessagePolicy::update(): edit requires ownership AND the
+            // EditOwnMessage grant for the member's role.
+            $canEdit = $owns && $this->authorization->allows(
+                member: $member,
+                action: ChannelAction::EditOwnMessage,
+                channelType: $channelType,
+            );
+
+            // Mirrors MessagePolicy::delete(): the owner needs DeleteOwnMessage, a
+            // non-owner needs DeleteAnyMessage (moderation).
+            $canDelete = $this->authorization->allows(
+                member: $member,
+                action: $owns ? ChannelAction::DeleteOwnMessage : ChannelAction::DeleteAnyMessage,
+                channelType: $channelType,
+            );
+
+            $capabilities[$messageId] = ['can_edit' => $canEdit, 'can_delete' => $canDelete];
+        }
+
+        return $capabilities;
     }
 
     /**
@@ -236,9 +342,10 @@ final readonly class ViewerProjection
      * @param  array<string, array<int, string>>  $ownReactions
      * @param  array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}  $extensionState
      * @param  array<string, bool>  $readState
+     * @param  array<string, array{can_edit: bool, can_delete: bool}>  $capabilities
      * @return array<string, array<string, mixed>>
      */
-    private function merge(array $messages, array $ownReactions, array $extensionState, array $readState): array
+    private function merge(array $messages, array $ownReactions, array $extensionState, array $readState, array $capabilities): array
     {
         $viewerState = [];
 
@@ -247,6 +354,10 @@ final readonly class ViewerProjection
 
             if (array_key_exists($messageId, $readState)) {
                 $state['read'] = $readState[$messageId];
+            }
+
+            if (array_key_exists($messageId, $capabilities)) {
+                $state['capabilities'] = $capabilities[$messageId];
             }
 
             $reactions = $ownReactions[$messageId] ?? [];
