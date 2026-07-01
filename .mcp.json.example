@@ -26,6 +26,13 @@
         "--enable-web-dashboard",
         "false"
       ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--headless"
+      ]
     }
   }
 }
