@@ -6,11 +6,14 @@
 > эти решения необратимы иначе как major breaking — имя пакета меняет строку `require`
 > у каждого консьюмера.
 >
-> **Границы документа.** Разделы 1–3 произведены item'ом **P3.1**. Разделы 4–9 —
-> раскладка `src/` и namespace-схема (P3.2), publishables и генераторы (P3.3),
-> ServiceProvider-канон (P3.4), дифф «факт → цель» и порядок переезда (P3.5). Статус
-> строки в `## 7. Contracts` плана — `partial: разделы 1–3`; флип в `frozen` принадлежит
-> **P3.5** (D56).
+> **Границы документа.** Разделы 1–3 произведены item'ом **P3.1**, разделы 4–5 — item'ом
+> **P3.2** (namespace-схема пакетов и вердикт по фактической раскладке; правило раскладки
+> ВНУТРИ пакета живёт в ADR `root/adr/0001-package-structure-canon.md`). Разделы 6–9 —
+> publishables и генераторы (P3.3), ServiceProvider-канон (P3.4), дифф «факт → цель» и
+> порядок переезда (P3.5). Статус строки в `## 7. Contracts` плана — `partial: разделы 1–3`,
+> и он читается как НИЖНЯЯ ГРАНИЦА («готово не менее чем 1–3», D73): обязанность флипа
+> несут пять поимённо названных items, P3.2 в их числе нет, поэтому строка не
+> актуализируется. Флип в `frozen` принадлежит **P3.5** (D56).
 >
 > **Чего документ НЕ решает.** Состав ядра и feature-пакетов как решение (P1.4 по D11 —
 > здесь только размещение по пакетам); публичные сигнатуры и контракты (P2 — заморожены);
@@ -546,6 +549,231 @@ P5.2 соответственно; здесь они названы только
 
 ---
 
+## 4. Namespace-схема пакетов
+
+> Раздел произведён item'ом **P3.2** вместе с ADR `root/adr/0001-package-structure-canon.md`.
+> Правило раскладки ВНУТРИ пакета решает ADR (правила `К-1`…`К-10`); здесь — адреса:
+> какой root-namespace какому каталогу принадлежит и по какому правилу именуется вложенный.
+
+### 4.1. Root-namespace каждого пакета и PSR-4
+
+Правило `К-6` ADR: root-namespace объявляется PSR-4 и указывает ровно на `src/`; вложенный
+namespace ТОЖДЕСТВЕН пути от `src/`. Каталог пакета в монорепо совпадает с суффиксом его
+Packagist-имени (`axioma-studio/chatom-delivery` → `packages/delivery`), кроме метапакета:
+его каталог `packages/meta`, потому что суффикса в имени `axioma-studio/chatom` нет.
+
+Строка `NS-NN` соответствует строке `PKG-NN` таблицы 1.2 один в один; собственный
+префикс введён, чтобы автоматические проверки таблицы пакетов (Validation P3.1, клаузы 2–3)
+считали только её строки и не ловили эту.
+
+| ID | Пакет (Packagist) | Root-namespace | Каталог кода | PSR-4-запись `autoload` | Namespace сьюты (`autoload-dev`) |
+|---|---|---|---|---|---|
+| NS-01 | `axioma-studio/chatom` | нет — `type: metapackage`, кода не несёт | `packages/meta` | отсутствует: в каталоге только `composer.json` | отсутствует |
+| NS-02 | `axioma-studio/chatom-core` | `Chatom\` | `packages/core/src` | `"Chatom\\": "src/"` | `Chatom\Tests\` → `packages/core/tests/` |
+| NS-03 | `axioma-studio/chatom-delivery` | `Chatom\Delivery\` | `packages/delivery/src` | `"Chatom\\Delivery\\": "src/"` | `Chatom\Delivery\Tests\` → `packages/delivery/tests/` |
+| NS-04 | `axioma-studio/chatom-attachments` | `Chatom\Attachments\` | `packages/attachments/src` | `"Chatom\\Attachments\\": "src/"` | `Chatom\Attachments\Tests\` → `packages/attachments/tests/` |
+| NS-05 | `axioma-studio/chatom-presence` | `Chatom\Presence\` | `packages/presence/src` | `"Chatom\\Presence\\": "src/"` | `Chatom\Presence\Tests\` → `packages/presence/tests/` |
+| NS-06 | `axioma-studio/chatom-search` | `Chatom\Search\` | `packages/search/src` | `"Chatom\\Search\\": "src/"` | `Chatom\Search\Tests\` → `packages/search/tests/` |
+| NS-07 | `axioma-studio/chatom-push` | `Chatom\Push\` | `packages/push/src` | `"Chatom\\Push\\": "src/"` | `Chatom\Push\Tests\` → `packages/push/tests/` |
+| NS-08 | `axioma-studio/chatom-forum` | `Chatom\Forum\` | `packages/forum/src` | `"Chatom\\Forum\\": "src/"` | `Chatom\Forum\Tests\` → `packages/forum/tests/` |
+| NS-09 | `axioma-studio/chatom-poll` | `Chatom\Poll\` | `packages/poll/src` | `"Chatom\\Poll\\": "src/"` | `Chatom\Poll\Tests\` → `packages/poll/tests/` |
+| NS-10 | `axioma-studio/chatom-voice` | `Chatom\Voice\` | `packages/voice/src` | `"Chatom\\Voice\\": "src/"` | `Chatom\Voice\Tests\` → `packages/voice/tests/` |
+
+**Что меняется относительно `45e14d5`.** Root-namespace'ы четырёх существующих пакетов
+(`Chatom\`, `Chatom\Forum\`, `Chatom\Poll\`, `Chatom\Voice\`) НЕ меняются — переименование
+пакета `axioma-studio/chatom` → `axioma-studio/chatom-core` (`STRUCT-1`) трогает
+composer-имя, а не PHP-namespace, и это разные строки `SEM-22`. Меняется только
+`autoload-dev`: сегодня сьюта одна и живёт в корне монорепо
+(`"Chatom\\Tests\\": "tests/"`, `find packages -maxdepth 2 -type d -name tests | wc -l` →
+`0` на `45e14d5`), целевое состояние — сьюта в каждом пакете (`STRUCT-3`), поэтому запись
+`Chatom\Tests\` переезжает с `tests/` на `packages/core/tests/`, а девять пакетов получают
+собственную. Запись `Chatom\Database\Factories\` → `packages/core/database/factories/`
+остаётся у ядра; фабрики уезжающих моделей едут вместе со своими моделями — состав фабрик
+решает P4, адрес их namespace выводится этим правилом.
+
+### 4.2. Правило именования вложенного namespace
+
+1. **Технический сегмент первого уровня** — только из закрытого перечня `DIR-*` ADR
+   (`Models`, `Services`, `Contracts`, `Http`, `Drivers`, `Handlers`, `Testing`, …).
+   Синоним разрешённого имени запрещён правилом `К-7` (нет `Commands\` вместо
+   `Console\Commands\`, нет `Helpers\` вместо `Support\`).
+2. **Доменный сегмент второго уровня** — термин `root/glossary.md` раздела 1 в PascalCase и
+   множественном числе: `Chatom\Models\Channels\`, `Chatom\Services\Messages\`,
+   `Chatom\Contracts\Reactions\`.
+3. **Термин, запрещённый словарём** (`root/glossary.md` раздел 3 — `Room`, `Conversation`,
+   `Participant`, `Plugin`, `Addon`, `Topic` в ядре), сегментом namespace не появляется.
+   Feature-пакет вправе называть СВОЮ проекцию своим словарём (`Chatom\Forum\Models\Topics\`
+   легален — форум владеет термином `topic`), но переопределять имя ядра не вправе.
+4. **Кросс-слойная доменная подсистема** даёт сегмент первого уровня по правилу `К-4`:
+   `Chatom\Content\`, целевые `Chatom\ChannelTypes\`, `Chatom\Extensions\`.
+5. **Namespace тестов** зеркалит namespace кода с вставкой `Tests` сразу после
+   root-namespace: `Chatom\Tests\Feature\Channels\`, `Chatom\Forum\Tests\Unit\Votes\`.
+
+### 4.3. Целевые namespace'ы того, что пересекает границу пакета
+
+Строка появляется только там, где D11 переносит класс между пакетами и потому МЕНЯЕТСЯ
+FQCN. Состав переносимого — `root/core-boundary.md` §3 (здесь не переоткрывается), адрес
+внутри пакета-получателя — правило `К-1`/`К-2` ADR.
+
+| Что уезжает (модуль) | Пакет-получатель | Namespace-корень получателя | Пример: сегодня → цель |
+|---|---|---|---|
+| M-06 вложения | `chatom-attachments` | `Chatom\Attachments\` | `Chatom\Models\Attachments\Attachment` → `Chatom\Attachments\Models\Attachment`; `Chatom\Drivers\Storage\FlysystemStorageDriver` → `Chatom\Attachments\Drivers\Storage\FlysystemStorageDriver` |
+| M-07 presence и typing | `chatom-presence` | `Chatom\Presence\` | `Chatom\Services\Presence\TypingService` → `Chatom\Presence\Services\TypingService`; `Chatom\Presence\RedisPresenceStore` → `Chatom\Presence\Drivers\RedisPresenceStore` |
+| M-08 поиск | `chatom-search` | `Chatom\Search\` | `Chatom\Services\Messages\SearchService` → `Chatom\Search\Services\SearchService`; `Chatom\Drivers\Search\DatabaseSearchDriver` → `Chatom\Search\Drivers\DatabaseSearchDriver` |
+| M-09 outbox и вебхуки, M-10 broadcast | `chatom-delivery` | `Chatom\Delivery\` | `Chatom\Models\Webhooks\OutboxMessage` → `Chatom\Delivery\Models\Outbox\OutboxMessage` (утечка `TERM-06`, строка 5.2); `Chatom\Jobs\DeliverWebhook` → `Chatom\Delivery\Jobs\DeliverWebhook`; `Chatom\Broadcasting\BroadcastDomainEvents` → `Chatom\Delivery\Listeners\BroadcastDomainEvents` |
+| M-11 push | `chatom-push` | `Chatom\Push\` | `Chatom\Pipeline\Pipes\NotifyOfflineMembers` → `Chatom\Push\Pipeline\Pipes\NotifyOfflineMembers`; `Chatom\Data\Messages\PushNotificationData` ОСТАЁТСЯ в ядре по `REV-05` |
+
+**Оговорка `REV-05`, потребляемая, а не переоткрываемая:** тип, входящий в сигнатуру
+контракта, который остался в ядре объявленной осью, остаётся в ядре вместе с ним —
+`PushNotificationData` в ядре, хотя `root/core-boundary.md` §3 числит его в составе
+`chatom-push`. Правило принадлежит P2.1; здесь оно только применено к адресу файла.
+
+---
+
+## 5. Вердикт по фактической раскладке и доменные утечки
+
+### 5.1. Вердикт на каждую директорию верхнего уровня
+
+Вердикт — ровно одно из `keep` / `rename` / `move` / `drop`. Строк — `42`, ровно столько,
+сколько директорий верхнего уровня во всех пакетах на `45e14d5`
+(`ls -d packages/*/src/*/ | wc -l` → `42`, из них `21` в ядре). `keep` не означает «так уже
+разложено»: у каждой строки записано, какому правилу ADR каталог соответствует и что с ним
+происходит при выносе модулей по D11.
+
+| Директория на 45e14d5 | Пакет | Вердикт | Целевой адрес | Обоснование |
+|---|---|---|---|---|
+| Broadcasting | core | move | `packages/delivery/src/Listeners/` (`Chatom\Delivery\Listeners\`) | Каталог несёт один класс — подписчик событий `BroadcastDomainEvents` (packages/core/src/Broadcasting/BroadcastDomainEvents.php:54), уезжающий с M-10 целиком. В пакете-получателе он становится слоем `Listeners/` (DIR-14), а не собственным именем: заводить директорию под один класс — прямое расширение закрытого перечня (`К-2`) |
+| Console | core | keep | без изменений, `Console/Commands/` | Слой DIR-15. Каталог переживает вынос: из `6` команд ядро сохраняет `4`, уезжают `chatom:relay` и `chatom:prune` с M-09 (`root/core-boundary.md` §2) — наполнение привязано к домену, имя слоя нет. Вердикты по самим командам и канон их именования — P3.3 |
+| Content | core | keep | без изменений | Экземпляр DIR-24: три условия `К-4` выполнены одновременно — три роли классов (VO `ChatomDocument` packages/core/src/Content/ChatomDocument.php:22, валидатор packages/core/src/Content/DocumentValidator.php:43, рендерер packages/core/src/Content/PlainTextRenderer.php:24), модуль M-16 остаётся в ядре целиком (D11 п. 2), публичный вход объявлен (`SEM-04`) |
+| Contracts | core | keep | без изменений | DIR-02 — единственный адрес поверхности `SEM-01`; из `21` контракта границу пересекают `2` (`CON-06`, `CON-07`), остальные `19` остаются, поэтому слой не пустеет и не переезжает |
+| Data | core | keep | без изменений | DIR-04. `Data/Attachments/` уезжает с M-06, `Data/Messages/PushNotificationData` ОСТАЁТСЯ вопреки `root/core-boundary.md` §3 — по `REV-05` (значимый тип объявленной оси) |
+| Drivers | core | keep | без изменений; принимает `Presence/` | DIR-20 — адрес реализаций объявленных осей. В ядре остаются `4` Null-реализации плюс приходящий из `Presence/` `ArrayPresenceStore`; реальные драйверы уезжают в свои пакеты. Каталог и есть материализация правила «ось остаётся в ядре объявлением» (`root/core-boundary.md` §1) |
+| Enums | core | keep | без изменений | DIR-05. `Enums/Attachments/` и `Enums/Webhooks/` уезжают со своими доменами; форумные кейсы в `ChannelAction` — не адрес каталога, а состав enum (`Ф-4`, адресат P1.5, разрешение `NEW-03`) |
+| Events | core | keep | без изменений | DIR-06. `16` событий из `19` остаются, три presence-события уезжают с M-07; `SEM-05` замораживает FQCN событий, поэтому переименование слоя было бы ломающим без выигрыша |
+| Exceptions | core | keep | без изменений | DIR-07. `SEM-18` замораживает FQCN и иерархию исключений — слой обязан сохранить адрес; уезжают `Exceptions/Attachments/*` и `Exceptions/Drivers/StorageDriverUnavailableException` вместе с M-06 |
+| Facades | core | keep | без изменений | DIR-16. Фасад — объявленная точка входа консьюмера (`root/contracts/public-surface.md` §6), с правилом паритета докблока (§8); один фасад на менеджер, каталог остаётся одноклассовым сознательно |
+| Http | core | keep | без изменений; allowlist `К-5` | DIR-08 и единственное вложенное зеркало слоёв в ядре (`Controllers/ Requests/ Resources/ Middleware/ UserResolution/`). Зеркалит слои ТРАНСПОРТА, собственных контрактов не заводит, поэтому оформляется поимённым элементом allowlist'а arch-теста, а не отключением проверки |
+| Jobs | core | move | `packages/delivery/src/Jobs/` (`Chatom\Delivery\Jobs\`) | Единственный класс каталога `DeliverWebhook` (packages/core/src/Jobs/DeliverWebhook.php:42) — единственный потребитель `illuminate/queue` в ядре; после переезда M-09 наличие каталога в ядре означало бы нарушенный `КРИТ-1` («ядро требует только `php` и `illuminate/*`» в части очереди — `C6`) |
+| Models | core | keep | без изменений | DIR-03. Из `10` моделей остаются `6` (по составу таблиц ядра), четыре уезжают; `Models/Concerns/` — правило `К-3.4` (трейт живёт в слое, классы которого его применяют) |
+| Panels | core | keep | без изменений | DIR-18. Механизм расширения M-12 (контр-тест границы), вложенного зеркала не требует: `6` файлов, собственных публичных контрактов нет — условие `К-5` не срабатывает |
+| Pipeline | core | keep | без изменений | DIR-19. `9` ядровых пайпов остаются, `5` уезжают в пакеты на объявленные позиции (`УСЛ-2`, `root/core-boundary.md` §4); открытость конвейера — структурное следствие варианта C, и слой обязан пережить вынос своих пайпов |
+| Policies | core | keep | без изменений | DIR-12. Политики ядра суть база наследования для панельного override (`EXT-11`), поэтому их адрес входит в поверхность; резолвер стоит рядом с политиками, а не в `Support/` |
+| Presence | core | move | `Drivers/Presence/` в ядре (`ArrayPresenceStore`) и `packages/presence/src/Drivers/` (`Chatom\Presence\Drivers\`) для cache- и redis-реализаций | Правило `К-3.5`: реализации объявленной оси живут в `Drivers/<Шов>/`. Presence — пятая ось `chatom.drivers.presence`, и её реализации единственные стоят вне `Drivers/`; асимметрия ничем не объявлена и делает правило непроверяемым. Цена переезда — строка 5.3 |
+| Repositories | core | keep | без изменений | DIR-09. Шов подмены хранения `EXT-12` (шесть контрактов биндятся `bind()`, не `singleton`); `Repositories/Attachments/` уезжает с M-06 |
+| Schema | core | keep | без изменений | DIR-17. Построитель формы панельных таблиц и реализации `IdStrategy` — механизм M-17, остающийся в ядре по контр-тесту; миграций каталог не несёт (они в `database/migrations/`), что и есть его граница |
+| Services | core | keep | без изменений | DIR-10. Уезжают `Services/Attachments/`, `Services/Presence/`, `Services/Webhooks/` и `Services/Messages/SearchService`; остальные домены остаются, слой сохраняет доменную группировку |
+| Support | core | keep | остаётся ОДИН класс — `Config` | DIR-23 в целевом составе. Сегодня каталог смешивает инфраструктурное с доменным (`8` файлов, из них `1` инфраструктурный) — заготовка запрещённой формы `Ф-1`; `Support\Config` остаётся здесь, потому что его FQCN поимённо заморожен `SEM-04`, а `7` доменных классов уезжают строками 5.2 |
+| Actions | forum | keep | без изменений | DIR-11 — слой мутаций «одна мутация, один класс» (`CreateTopicAction` packages/forum/src/Actions/Topics/CreateTopicAction.php:43). Форум единственный носитель слоя, и это правильно: ядро мутирует через сервисы, форум — через команды с DTO |
+| Console | forum | keep | без изменений | DIR-15. Одна команда `chatom:forum:rerank`; целевое ИМЯ команды решает канон именования P3.3, адрес каталога — здесь |
+| Data | forum | keep | без изменений | DIR-04 — командные DTO на каждый Action плюс проекции ранжирования и голосов; слой и доменная подпапка соответствуют `К-1` |
+| Enums | forum | keep | без изменений | DIR-05. Собственные enum'ы форума — законный случай `К-6` п. 3: пакет владеет своим словарём, пока не переопределяет термин ядра |
+| Exceptions | forum | keep | без изменений | DIR-07, один класс; каталог обязан существовать даже при одном классе, иначе исключение уедет в чужой слой |
+| Http | forum | keep | без изменений | DIR-08 с тем же вложенным зеркалом транспорта; `Http/Concerns/` — правило `К-3.4`. Дефект НАСЛЕДОВАНИЯ от `Chatom\Http\Controllers\Controller` (форма `F4` `root/layering-rules.md` §4) адресом каталога не лечится — адресат P7 |
+| Listeners | forum | keep | без изменений | DIR-14 — подписчики событий ядра; форум единственный носитель слоя, и он же образец для `chatom-delivery`, куда переезжает `BroadcastDomainEvents` |
+| Models | forum | keep | подпапка `Models/Panel/` — строка 5.2 | DIR-03. Слой верен, группировка второго уровня нарушает `Ф-3` (техническое имя вместо доменного) — вердикт по подпапке в разделе утечек, а не по слою |
+| Panels | forum | keep | без изменений | DIR-18. `ForumPanelProvider` (packages/forum/src/Panels/ForumPanelProvider.php:41) — доказательный потребитель `EXT-02` и единственное доказательство расширяемости (D1) |
+| Pipeline | forum | keep | без изменений | DIR-19. Пайп форума встраивается в объявленную позицию конвейера ядра; `Pipeline/Concerns/` — `К-3.4` |
+| Repositories | forum | keep | без изменений | DIR-09, `23` read/store-репозитория с доменной группировкой — самый крупный слой монорепо и потому главный аргумент за доменную подпапку (`A-2` ADR) |
+| Schema | forum | keep | без изменений | DIR-17. Шесть построителей таблиц форума, использующих `IdStrategyResolver` ядра (`EXT-06`) — законная точка расширения, а не обращение во внутренности |
+| Services | forum | keep | без изменений | DIR-10 с доменной группировкой на `9` доменов; эвалюаторы (`ForumTopicAuthorization`) отделены от мутаций (`Actions/`) — ровно различение `К-3.3` |
+| Data | poll | keep | без изменений | DIR-04. Пакет из `8` файлов несёт `4` директории — соответствие `К-2` (перечень есть множество разрешённых имён, а не обязательный скелет) |
+| Handlers | poll | keep | без изменений | DIR-21 — реализация обработчика объявленного реестра `EXT-04` (`PollHandler` packages/poll/src/Handlers/PollHandler.php:46); отличается от `Drivers/` тем, что обрабатывает УЗЕЛ документа, а не реализует инфраструктурный шов (`К-3.6`) |
+| Models | poll | keep | без изменений | DIR-03 — модели child-таблицы расширения, построенной публичным `PanelTablesBuilder::createExtensionTable` (`EXT-15`) |
+| Schema | poll | keep | без изменений | DIR-17 — построитель собственной child-таблицы; пакет не трогает таблицы ядра (инвариант `L4` соблюдается) |
+| Data | voice | keep | без изменений | DIR-04 — payload узла документа render-only расширения |
+| Exceptions | voice | keep | без изменений | DIR-07 — доменное исключение недоступности внешнего бинаря; наследование от базового исключения пакета обязательно по `К-2` |
+| Probes | voice | rename | `packages/voice/src/Drivers/` (`Chatom\Voice\Drivers\FfprobeAttachmentProbe`) | `FfprobeAttachmentProbe` (packages/voice/src/Probes/FfprobeAttachmentProbe.php:39) — реализация объявленного контракт-bind-шва ядра `EXT-08`, то есть ровно случай DIR-20. Имя `Probes/` есть имя ОДНОЙ подсистемы одного пакета: принять его в перечень значит открыть перечень на имя каждого шва каждого пакета — кластер C пре-мортема. Цена: смена FQCN одного класса в feature-пакете до `1.0.0`; консьюмер его не называет — бинд делает `VoiceServiceProvider` |
+| Testing | voice | keep | без изменений | DIR-22 — единственный `Testing/`-фейк монорепо (`FakeAttachmentProbe` packages/voice/src/Testing/FakeAttachmentProbe.php:22), объявленный гарантией шва `EXT-08`. Именно он делает сьюту герметичной без `ffprobe`, поэтому каталог не только законен, но и обязателен |
+
+### 5.2. Доменные утечки: класс стоит не в своём слое либо не в своём пакете
+
+Строка фиксирует расхождение и АДРЕСАТА работ. Ни одна строка не исполняется этим item'ом:
+целевое состояние здесь, пофайловый дифф и порядок — P3.5, правка кода — P7.
+
+| Класс | Где сейчас | Почему утечка | Целевой адрес | Адресат работ |
+|---|---|---|---|---|
+| `ChannelTypeRegistry` | packages/core/src/Support/ChannelTypeRegistry.php:14 | Реестр типов каналов есть домен M-13 и объявленная ось `EXT-03`, а `Support/` по DIR-23 несёт только классы без домена | `ChannelTypes/ChannelTypeRegistry` (`Chatom\ChannelTypes\`) — экземпляр DIR-24 | P3.5 (дифф и порядок) → P7.2 (переезд) |
+| `ChannelTypePresets` | packages/core/src/Support/ChannelTypePresets.php:26 | Пресеты грантов — правило домена типов каналов, а не утилита пакета | `ChannelTypes/ChannelTypePresets` | P3.5 → P7.2 |
+| `ChannelTypeDefinition` | packages/core/src/Support/ChannelTypeDefinition.php:19 | VO с ПОВЕДЕНИЕМ (`allows(role, action)`) — по `К-3.2` живёт в доменной папке подсистемы, а не в `Support/` и не в `Data/` | `ChannelTypes/ChannelTypeDefinition` | P3.5 → P7.2 |
+| `ExtensionRegistry` | packages/core/src/Support/ExtensionRegistry.php:27 | Реестр типов расширений есть домен M-15 и ось `EXT-04`, он же allowlist записи документа — центральный механизм, а не утилита | `Extensions/ExtensionRegistry` (`Chatom\Extensions\`) — экземпляр DIR-24 | P3.5 → P7.2 |
+| `ExtensionPresets` | packages/core/src/Support/ExtensionPresets.php:23 | Встроенные пресеты узлов документа — состав домена расширений | `Extensions/ExtensionPresets` | P3.5 → P7.2 |
+| `ExtensionTypeDefinition` | packages/core/src/Support/ExtensionTypeDefinition.php:24 | VO определения типа расширения (`storage`, `handler`, `payload`) — то же различение `К-3.2` | `Extensions/ExtensionTypeDefinition` | P3.5 → P7.2 |
+| `NullAttachmentProbe` | packages/core/src/Support/Attachments/NullAttachmentProbe.php:18 | Реализация контракт-bind-шва `EXT-08` стоит в `Support/`, тогда как её контракт `CON-06` уезжает в `chatom-attachments` (вердикт P2.1) и сам класс назван в составе уезжающего пакета | `packages/attachments/src/Drivers/NullAttachmentProbe` (`Chatom\Attachments\Drivers\`) | P3.5 → P7.2; синхронизация `SEM-23` — ниже |
+| `OutboxMessage` | packages/core/src/Models/Webhooks/OutboxMessage.php:29 | `TERM-06` глоссария, адресованный ИМЕННО сюда: журнал исходящих по D11 п. 3 есть ОБЩИЙ журнал доставки для вещания и вебхуков, а доменная подпапка `Webhooks/` уже сузила смысл механизма до одной из двух его веток | `packages/delivery/src/Models/Outbox/OutboxMessage` (`Chatom\Delivery\Models\Outbox\`); имя таблицы `chatom_outbox` НЕ меняется — она уже названа общо | P3.5 → P7.2; вердикт по `TERM-06` закрыт здесь |
+| `ForumChannel`, `ForumMember`, `ForumMessage`, `ForumReaction`, `ForumMention`, `ForumAttachment` | packages/forum/src/Models/Panel/ForumChannel.php:19 и пять соседних файлов | Форма `Ф-3`: доменная подпапка названа МЕХАНИЗМОМ (`Panel/`), а не доменом, поэтому по дереву не видно, какой домен проецирует каждая модель | `Models/Channels/`, `Models/Members/`, `Models/Messages/`, `Models/Reactions/`, `Models/Mentions/`, `Models/Attachments/` соответственно | P3.5 → P7.2; ревью-правило (`К-10`, строка `Ф-3`), цена — `6` FQCN внутри feature-пакета до `1.0.0` |
+| `ChannelAction` (кейсы `CreateTopic`, `AcceptAnswer`, `ManageTags`) | packages/core/src/Enums/ChannelTypes/ChannelAction.php:12 | Форма `Ф-4`: домен форума протёк в замораживаемый enum ядра (`TERM-01`, `GAP-01`) | Кейсы уходят в собственный enum форума через шов `NEW-03 GrantableAction`; адрес самого enum'а ядра не меняется | Уже адресовано: P1.5 (классификация) и P2.6 (форма шва) — новой работы канон не заводит |
+
+**Две строки НЕ заведены сознательно, и это записано, а не умолчано.**
+
+1. `Http/UserResolution/` (packages/core/src/Http/UserResolution/AuthUserResolver.php:20)
+   несёт в имени термин `user` в значении «актор» — то самое сужение, которое словарь
+   запрещает (`root/glossary.md` раздел 3, строка `actor`). Переименовать каталог, не
+   переименовав контракт `UserResolver` (`CON-05`, вердикт P2.1) и ключ конфигурации
+   `chatom.user.resolver` (`CFG-02.1`, заморожен P2.4), значит завести ТРЕТЬЕ имя одного
+   понятия — хуже исходного расхождения. Вердикт: адрес каталога сохраняется, расхождение
+   названо; пересмотр возможен только вместе с контрактом и ключом, адресат — **P8.3**
+   (последняя точка перед `1.0.0`).
+2. Трейт `ResolvesForumPanel` (packages/forum/src/Http/Concerns/ResolvesForumPanel.php:24)
+   стоит в СВОЁМ слое по `К-3.4` и утечкой раскладки не является; дефект здесь — механизм
+   связи (наследование от `Chatom\Http\Controllers\Controller` с переопределением
+   `protected panel()`, форма `F4` `root/layering-rules.md` §4), и он уже адресован **P7**.
+   Дубля канон не заводит.
+
+**Синхронизация с замороженным `SEM-23`.** Строка `SEM-23` (`root/contracts/semver-policy.md`)
+называет ломающим «перенос Null-реализации в feature-пакет», а `SEM-04` — «перенос класса в
+другой namespace». Обе классификации описывают жизнь ПОСЛЕ объявления `1.0.0`: golden-снапшот
+`P2.8` генерируется на ЦЕЛЕВОМ дереве, а не на `45e14d5`
+(`root/contracts/api-snapshot.md` — артефакт проектирует механизм, а не снимает golden).
+Поэтому переезды строк выше — бесплатные сегодня и ломающие после первого тега; окно
+закрывается **P8.3**. Обязанность, которую это создаёт: снапшот обязан быть снят ПОСЛЕ
+переезда — адресат **P5.2** (реализация теста) и **P7.2** (порядок работ). `Support\Config`
+и остальные шесть классов `SEM-04` адреса не меняют — именно поэтому `Support/` получил
+вердикт `keep`, а не `drop`.
+
+### 5.3. Вердикт по отсутствию `Testing/` в ядре
+
+**Факт.** Каталога `packages/core/src/Testing` не существует:
+`find packages/core/src -maxdepth 1 -name Testing | wc -l` → `0` (на `45e14d5`), при том что
+конвенция 11(г) эталона требует `Testing/`-фейков как гарантии шва
+(`RAG:✅ 2026-07-26 — findings/azguard-vaulter-conventions.md «Сводные конвенции» п. 11г`).
+
+**Вердикт: `Testing/` в ядре не вводится — решение ПОТРЕБЛЯЕТСЯ, а не принимается заново.**
+Его владелец — P2.2 (`DX-02`, `root/contracts/public-surface.md` §7, «не вводим сейчас»):
+гарантия шва у chatom уже материализована `5` инфраструктурно-нейтральными реализациями
+осей плюс `ArrayPresenceStore`, объявленными тестовой поверхностью (`SEM-23`, `EXT-01`,
+`EXT-09`), и второй набор классов удвоил бы поверхность. Переоткрывать вердикт замороженного
+контракта этот item не вправе.
+
+**Что канон добавляет сверх P2.2 — и это его собственная работа:**
+
+1. Имя `Testing/` ОСТАЁТСЯ в закрытом перечне разрешённых директорий (`DIR-22`), потому что
+   экземпляр уже существует (`packages/voice/src/Testing`, `EXT-08`) и потому что ввод фейка
+   позже аддитивен (`SEM-23` относит «новый `Testing/`-фейк в feature-пакете» к
+   расширяющим изменениям). Закрытый перечень не запрещает каталог — он запрещает ИМЯ вне
+   перечня.
+2. Ввод `Testing/` в ЯДРО потребует не новой строки `DIR-*`, а пересмотра `DX-02` — то есть
+   D-записи против замороженного контракта. Адресат пересмотра назван P2.2 — **P8.3**.
+3. Цена, которую канон принимает вместе с решением: у консьюмера нет идиомы
+   `Chatom::fake()`, ассерты пишутся на события; роль `Null*`-реализаций как тестовой
+   поверхности обязана быть ЗАПИСАНА — состав документирует **P5.1**, страницу — **P8.1**.
+
+### 5.4. Чем охраняется раскладка
+
+Полная таблица правил и их проверок — `К-10` ADR (`root/adr/0001-package-structure-canon.md`);
+реализация всех arch-тестов — **P5.2**, пороги и место в пайплайне — P5.3. На структуре,
+зафиксированной этим разделом, проверяется следующее:
+
+| Что проверяется | Форма проверки | Адресат |
+|---|---|---|
+| Ни одна директория верхнего уровня `packages/*/src` не выходит за перечень `DIR-*` | Arch-тест: множество имён есть подмножество перечня; красный тест печатает лишнее имя. На `45e14d5` дал бы `3` нарушения (`Broadcasting/`, `Presence/`, `Probes/`) — все три получили вердикт в 5.1 | P5.2 |
+| Namespace тождествен пути от `src/` во всех десяти пакетах | Arch-тест PSR-4-паритета (правило `К-6`) | P5.2 |
+| Вложенное зеркало слоёв допущено ровно для `Http/` | Arch-тест с поимённым allowlist'ом; любой второй случай — красный (правило `К-5`) | P5.2 |
+| Реализации объявленных швов лежат в `Drivers/<Шов>/` | Arch-тест по классам, реализующим контракты `Contracts/Drivers/**` и `EXT-08` (правило `К-3.5`); закрывает вердикты `Presence` и `Probes` из 5.1 | P5.2 |
+| Сегмент namespace не совпадает с термином, запрещённым словарём | Arch-тест против `root/glossary.md` раздела 3 (правило `К-6` п. 4); исключение `Http/UserResolution/` — поимённый элемент allowlist'а вместе с обоснованием 5.2 | P5.2 |
+| Различение DTO/VO, сервис/подсистема, адрес `Concerns/` | **Ревью-правило** — записано явно, машинного гейта не будет (`К-10`) | ревью P7.1 |
+
+---
+
 ## Числа и как они получены
 
 Команды выполняются из корня репозитория; дерево — `45e14d5`, неизменность `packages/**` и
@@ -564,6 +792,32 @@ P5.2 соответственно; здесь они названы только
   `grep -rn 'Chatom\\(Forum|Poll|Voice)' packages/core/src | wc -l` → `0`.
 - C2) Собственных пакетов монорепо в `require` ядра — `0` (на `45e14d5`):
   `grep -E '"(chatom|axioma-studio)/(forum|poll|voice)"' packages/core/composer.json | wc -l` → `0`.
+- Директорий верхнего уровня в `packages/core/src` — `21`, во всех пакетах — `42`
+  (на `45e14d5`): `ls -d packages/core/src/*/ | wc -l` → `21`;
+  `ls -d packages/*/src/*/ | wc -l` → `42`. По пакетам: core `21`, forum `13`, poll `4`,
+  voice `4` — строк вердиктов раздела 5.1 ровно столько же (`42`).
+- Каталога `packages/core/src/Testing` не существует (на `45e14d5`):
+  `find packages/core/src -maxdepth 1 -name Testing | wc -l` → `0`; `Testing/`-каталогов во
+  всех пакетах — `1` (`packages/voice/src/Testing`):
+  `find packages -maxdepth 3 -type d -name Testing | wc -l` → `1`.
+- Файлов в `packages/core/src/Support` — `8`, из них инфраструктурный `1` (`Config`), а `7`
+  доменных получают целевой адрес строками раздела 5.2 (на `45e14d5`):
+  `find packages/core/src/Support -name '*.php' | wc -l` → `8`.
+- Файлов в корне `packages/core/src` — `3` (менеджер, фасадный менеджер, ServiceProvider),
+  на `45e14d5`: `ls packages/core/src/*.php | wc -l` → `3`.
+- Имён директорий верхнего уровня вне закрытого перечня `DIR-*` ADR — `3`
+  (`Broadcasting/`, `Presence/`, `Probes/`), на `45e14d5`: вычитание перечня из вывода
+  `ls -d packages/*/src/*/ | xargs -n1 basename | sort -u`.
+- Root-namespace'ов, объявленных PSR-4 в пакетах, — `4` (на `45e14d5`), целевых — `9`
+  (метапакет кода не несёт): `python3 -c "import json,glob;print([list(json.load(open(f))['autoload']['psr-4'])[0] for f in sorted(glob.glob('packages/*/composer.json'))])"`
+  → `['Chatom\\', 'Chatom\\Poll\\', 'Chatom\\Forum\\', 'Chatom\\Voice\\']` (порядок —
+  алфавит каталогов).
+- Каталогов `packages/*/tests` — `0` (на `45e14d5`):
+  `find packages -maxdepth 2 -type d -name tests | wc -l` → `0`. Целевое значение
+  `STRUCT-3` (раздел 3.5) — `10`; namespace'ов сьюты в таблице 4.1 — `9`, потому что
+  метапакет кода не несёт и тестировать в нём нечего. Расхождение на единицу принадлежит
+  проверяемой форме `STRUCT-3`, а не namespace-схеме: уточнение ожидаемого значения —
+  адресат **P3.5** (он же владелец раздела 8–9 и дельта-проверок переезда).
 - C6) `illuminate/queue` в `require` ядра — присутствует (на `45e14d5`):
   `python3 -c "import json;print('illuminate/queue' in json.load(open('packages/core/composer.json'))['require'])"`
   → `True`; единственный потребитель — `packages/core/src/Jobs/DeliverWebhook.php`
