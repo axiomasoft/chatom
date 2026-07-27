@@ -9,12 +9,12 @@
 > **Границы документа.** Разделы 1–3 произведены item'ом **P3.1**, разделы 4–5 — item'ом
 > **P3.2** (namespace-схема пакетов и вердикт по фактической раскладке; правило раскладки
 > ВНУТРИ пакета живёт в ADR `root/adr/0001-package-structure-canon.md`), раздел 6 — item'ом
-> **P3.3** (publishables, генераторы, install-команда). Разделы 7–9 —
-> ServiceProvider-канон (P3.4), дифф «факт → цель» и
-> порядок переезда (P3.5). Статус строки в `## 7. Contracts` плана — `partial: разделы 1–3`,
-> и он читается как НИЖНЯЯ ГРАНИЦА («готово не менее чем 1–3», D73): обязанность флипа
-> несут пять поимённо названных items, P3.2 в их числе нет, поэтому строка не
-> актуализируется. Флип в `frozen` принадлежит **P3.5** (D56).
+> **P3.3** (publishables, генераторы, install-команда), раздел 7 — item'ом **P3.4**
+> (ServiceProvider-канон: register vs boot, порядок шагов, lifecycle-биндинги, feature-флаги).
+> Разделы 8–9 — дифф «факт → цель» и порядок переезда (P3.5). Статус строки в `## 7. Contracts`
+> плана — `partial: разделы 1–3`, и он читается как НИЖНЯЯ ГРАНИЦА («готово не менее чем 1–3»,
+> D73): обязанность флипа несут пять поимённо названных items, P3.4 в их числе нет, поэтому
+> строка не актуализируется. Флип в `frozen` принадлежит **P3.5** (D56).
 >
 > **Чего документ НЕ решает.** Состав ядра и feature-пакетов как решение (P1.4 по D11 —
 > здесь только размещение по пакетам); публичные сигнатуры и контракты (P2 — заморожены);
@@ -1190,6 +1190,328 @@ docker-entrypoint запускается неинтерактивно, и мол
 
 ---
 
+## 7. ServiceProvider-канон: register vs boot, порядок, feature-флаги
+
+> Раздел произведён item'ом **P3.4**. Место вызова `publishes()`/`commands()` и гард
+> `runningInConsole()` — здесь; СОСТАВ публикуемого и имена команд — раздел 6 (P3.3), не
+> повторяется. Config-ключи, их дефолты и типы — замороженный `root/contracts/config-schema.md`
+> (P2.4); реестр точек расширения и позиции пайпов как КОНТРАКТ — `root/contracts/extension-points.md`
+> (P2.6) — здесь только их РЕГИСТРАЦИЯ в провайдере. Тесты не проектируются — адресат P5. Все
+> числа — на дереве `45e14d5`; неизменность `packages/**` подтверждена пустым выводом
+> `git diff --stat 45e14d5 HEAD -- .github packages`.
+>
+> `RAG:✅ 2026-07-26 — findings/ref-laravel-pkg-and-highload.md A2 (laravel.com/docs/12.x/providers),
+> A3 (container container.html), A5 (config-модель подмены)` ·
+> `RAG:✅ 2026-07-26 — findings/azguard-vaulter-conventions.md пп. 4, 5, 6` ·
+> `RAG:— (repo-grounded: vendor/laravel/framework/src/Illuminate/Foundation/Application.php:863,
+> 1120-1138, 1146-1153 и vendor/.../Bootstrap/RegisterProviders.php:37 — laravel/framework
+> v12.62.0, installed dependency этого монорепо: registerConfiguredProviders() отрабатывает
+> ВСЕ providers'ы до единого вызова Application::boot(), который сам итерирует
+> $this->serviceProviders один раз)` ·
+> `RAG:— (repo-grounded: vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php:163-172
+> — mergeConfigFrom: no-op при configurationIsCached(), иначе array_merge(пакетный дефолт,
+> уже установленный конфиг) с приоритетом уже установленного)` ·
+> `RAG:— (repo-grounded: packages/core/src/ChatomServiceProvider.php,
+> packages/forum/src/ForumServiceProvider.php, packages/poll/src/PollServiceProvider.php,
+> packages/voice/src/VoiceServiceProvider.php, packages/core/src/Panels/PanelRegistry.php — на
+> 45e14d5)`
+
+### 7.1. Факт на якоре
+
+| Что | Значение | Команда |
+|---|---|---|
+| Провайдеров с содержательным `boot()` | `3` из `4` (core, forum, poll; voice — только `register()`) | `grep -L "function boot" packages/*/src/*ServiceProvider.php` → `packages/voice/src/VoiceServiceProvider.php` |
+| Fail-fast валидации конфига в существующих провайдерах | `0` | `grep -rc "assertValid\|validate()" packages/*/src/*ServiceProvider.php \| grep -vc ':0'` → `0` |
+| Принудительного резолва `PanelRegistry`/`ChannelTypeRegistry`/`ExtensionRegistry` в `boot()` | `0` — все три остаются ленивыми singleton'ами | `grep -rn "app->make(PanelRegistry::class)\|app->make(ChannelTypeRegistry::class)\|app->make(ExtensionRegistry::class)" packages/*/src/*ServiceProvider.php \| wc -l` → `0` |
+| `scoped()`-биндингов в монорепо | `0` | `grep -rn "app->scoped(\|->scoped(" packages/*/src --include=*.php \| wc -l` → `0` |
+| `singleton()` / `bind()`-вызовов | `6` / `10` | `grep -rn "app->singleton(\|->singleton(" packages/*/src --include=*.php \| wc -l` → `6`; `grep -rn "app->bind(\|->bind(" packages/*/src --include=*.php \| wc -l` → `10` |
+| `PanelRegistry::register()` на дублирующемся id | тихий перезапись, не `throw` | `packages/core/src/Panels/PanelRegistry.php:22-24` — `$this->panels[$panel->getId()] = $panel` без проверки существования ключа |
+
+### 7.2. Выбор базы провайдера
+
+**Варианты:** (а) plain `Illuminate\Support\ServiceProvider` для всех пакетов (канон azguard);
+(б) `spatie/laravel-package-tools` `PackageServiceProvider` для всех пакетов (канон vaulter);
+(в) смешанно — ядро на plain SP, feature/extension-пакеты на spatie-tools.
+
+**Выбор:** **(а) — plain `Illuminate\Support\ServiceProvider` для ВСЕХ десяти пакетов целевого
+состава** (метапакет — без провайдера вовсе, раздел 2 «Тип метапакета»).
+
+**Обоснование:** ядро несёт замороженный приёмочный критерий `КРИТ-1` (`root/core-boundary.md`):
+«Composer-граф: ядро требует только `illuminate/*` и `php`». `spatie/laravel-package-tools` не
+входит в `illuminate/*` — привязка ядра к нему НАРУШАЕТ уже утверждённый критерий, а не выбор
+вкуса. Это снимает вариант (б) для ядра прямо; вариант (в) остаётся формально возможным для
+ОСТАЛЬНЫХ девяти пакетов, но Implementation Rules этого item'а требуют канон «на каждый пакет
+целевого состава», и разный базис провайдера между core и feature-пакетами удваивает DX-модель
+без компенсирующей выгоды: install-команда ядра уже полностью бесповодная (раздел 6.9, пять
+собственных шагов с идемпотентностью и `--no-interaction`-веткой) и НЕ ложится на generic
+`hasInstallCommand()` мастер spatie-tools (`publishConfigFile → publishMigrations →
+askToRunMigrations → askToStarRepoOnGitHub`) без полной подмены его шагов — то есть DSL не
+экономит код там, где экономия была бы самой заметной. Оставшаяся ценность spatie-tools
+(`configurePackage()` — декларативный `hasConfigFile()`/`hasRoute()`/`hasCommand()`) сводится к
+синтаксическому сахару над тем же `mergeConfigFrom`/`loadRoutesFrom`/`commands()`, которым уже
+пишет каждый провайдер монорепо; принятие варианта (а) для всех пакетов делает канон единым,
+проверяемым одним набором правил (`BOOT-*`) и читаемым без знания второй библиотеки.
+
+**Цена альтернативы:** (б) дала бы feature-пакетам меньше boilerplate на типовые операции
+(`hasConfigFile()` вместо явного `mergeConfigFrom` + отдельного `publishes()`) и готовый
+`hasInstallCommand()`-мастер для пакетов, которым не нужна кастомная install-логика (сегодня
+это НИ ОДИН — только ядро несёт install-команду, раздел 6.9); платой служит вторая библиотека в
+дереве зависимостей ДЕВЯТИ пакетов ради экономии, которую ядро (самый частый кандидат на
+экономию) не может забрать вовсе (`КРИТ-1`). Вариант (в) экономит те же строки ТОЛЬКО у
+feature/extension-пакетов, но платит расхождением канона: разработчик, добавляющий новый
+extension-пакет, обязан помнить, какой из двух базисов принят для НЕ-ядровых пакетов, и почему
+у ядра — другой. Цена ВЫБРАННОГО варианта (а) названа честно: `runningInConsole()`-гард,
+`publishes()`/`commands()` и `mergeConfigFrom` пишутся вручную в каждом провайдере — ровно так,
+как их пишет `ChatomServiceProvider` сегодня; экономии на будущих feature-пакетах, которую дал бы
+(б)/(в), монорепо не получает.
+
+### 7.3. Инвентарь `register()`
+
+**Допустимо — и ничего сверх:**
+
+1. `mergeConfigFrom(<путь>, <ключ>)` — дефолты конфигурации пакета (A2, RAG выше).
+2. Биндинги контейнера трёх классов (`singleton`/`scoped`/`bind` — таблица 7.6) и алиасы
+   (`$this->app->alias(...)`), включая `$this->app->tag([...], <TAG-константа>)`.
+3. **Push в общий config-массив ядра** (`chatom.panels`, `chatom.channel_types`,
+   `chatom.extensions`) — существующий паттерн `ForumServiceProvider::registerChannelType()`/
+   `registerPanel()`, `PollServiceProvider::registerDefinition()`,
+   `VoiceServiceProvider::registerDefinition()`: читает текущий массив через
+   `config()->get(<ключ>, [])`, добавляет СВОЙ элемент по идемпотентному guard'у
+   (`array_key_exists`/`in_array`), пишет обратно `config()->set(...)`. Значения — только
+   скаляры/FQCN-строки (CFG-RULE-3 контракта P2.4) — верно сегодня во всех трёх провайдерах.
+   Вердикт по паттерну целиком — раздел 7.9.
+
+**Запрещено (side-effects, откладываются в `boot()`):** `loadRoutesFrom`/`loadViewsFrom`/
+`loadMigrationsFrom`/`loadTranslationsFrom`; `Route::bind`/`Route::model`; `Gate::policy`/
+`Gate::define`; `Event::listen`/`Event::subscribe`; `publishes()`/`commands()`; любой I/O —
+обращение к БД, HTTP, файловой системе за пределами `require` PHP-массива конфигурации;
+замыкания либо объекты в значениях конфига (не сериализуются `var_export`'ом под
+`config:cache`, A2). Docblock-мотивация «конфиг пушится в `register()`, потому что регистрируется
+ДО построения ленивого singleton'а» (см. `ForumServiceProvider.php:25-33`,
+`PollServiceProvider.php:18-27`, `VoiceServiceProvider.php:18-27`) остаётся ЕДИНСТВЕННОЙ
+легальной формой side-effect-подобного кода в `register()` — она не читает и не пишет ничего,
+кроме конфигурации, и потому не платит цену настоящего I/O.
+
+### 7.4. Канон `boot()`: таблица `BOOT-*`
+
+Порядок — ФИКСИРОВАННЫЙ для ядра (единственный пакет, несущий полный набор шагов); feature- и
+extension-пакеты инстанцируют ПОДМНОЖЕСТВО тех же пронумерованных шагов (раздел 7.5), а не
+собственную нумерацию — так перестановка остаётся видна по номеру независимо от пакета.
+
+| ID | Шаг | Зачем | Почему в этой позиции | Что сломается при перестановке |
+|---|---|---|---|---|
+| BOOT-01 | Fail-fast валидация конфига пакета (`chatom.default_panel` — FQCN, реализующий `ChatPanelProvider`; `chatom.ids.default` — известная стратегия из `chatom.ids.strategies`; `chatom.user.resolver` — FQCN, реализующий `UserResolver`) | Ошибка конфигурации обязана падать явным сообщением на `boot()`, а не всплывать невнятным исключением внутри резолва панели/пайпа на первом запросе консьюмера (`RAG:✅ azguard п. 6 — «fail-fast config-валидация» первым шагом`) | Первый шаг: весь последующий `boot()` и рантайм полагаются на корректность базовых ключей | Отложенный на любую другую позицию — сломанный конфиг проявляется как случайное `TypeError`/`UnknownPanelException` внутри регистра или пайпа, а не как явная ошибка провайдера; диагностика растёт с секунд до часов |
+| BOOT-02 | Принудительный резолв реестров (`app->make(PanelRegistry::class)`, `app->make(ChannelTypeRegistry::class)`, `app->make(ExtensionRegistry::class)`), чтобы `fromConfig()` отработал СЕЙЧАС, а не при первом обращении | Реестры — ленивые singleton'ы (7.1); без форс-резолва невалидная панель/тип канала/расширение обнаруживается не на `boot()`, а на первом реальном запросе в проде — тот же приём, которым `PanelRegistry` эталона резолвится в `packageBooted()` (`RAG:✅ azguard-vaulter-conventions.md п. 4-5`) | Сразу после BOOT-01: реестры читают уже провалидированную форму конфига, а не сырой ввод; ДО HTTP/Gate-шагов, которые полагаются на валидный `default()`-панель | Пропуск шага возвращает СЕГОДНЯШНЕЕ поведение (`0` в 7.1) — тихий lazy-резолв, при котором `UnknownPanelException`/`InvalidChannelTypeException` всплывают в середине обработки первого запроса, а не при деплое |
+| BOOT-03 | `loadMigrationsFrom(__DIR__.'/../database/migrations')` — единственный источник истины схемы (раздел 6.4) | Обязан быть зарегистрирован независимо от консольного контекста, чтобы `artisan migrate` видел миграции пакета всегда | После валидации/реестров (guard-clauses раньше side-effect'ов), но до HTTP-проводки — миграции не читают роуты и не зависят от них | Перестановка после HTTP-шага не меняет наблюдаемого поведения `migrate` (миграции не читают роуты), но рвёт канон «данные раньше HTTP», единый для всех пакетов — новый читатель кода теряет предсказуемость порядка |
+| BOOT-04 | Route bindings (`Route::model`/`Route::bind` на config-swappable модели) + `aliasMiddleware('chatom.user', ResolveChatomUser::class)` + `loadRoutesFrom(routes/api.php)` | Смонтировать REST-контракт (P2.5) до Gate/Event-шагов, которые на него ссылаются через middleware/policy | После миграций (роуты не должны предполагать резолв моделей раньше, чем таблицы гарантированно объявлены пакетом), до Gate/policy-шага, назначаемого на модели, уже доступные через роут | Перестановка ПОСЛЕ Gate/Event нарушает предположение «alias middleware существует раньше, чем на него можно сослаться» — будущий шаг, читающий алиас, получит неопределённое имя |
+| BOOT-05 | `Gate::policy(Channel::class, ChannelPolicy::class)`, `Gate::policy(Message::class, MessagePolicy::class)` | Дженерик Gate-fallback для консьюмера, чей actor — `Authenticatable` (docblock `registerPolicies()`, `ChatomServiceProvider.php:194-205`) | После роутов (факт кода сегодня), до Event-подписки — единое правило «авторизация раньше побочных эффектов» | Перестановка после `Event::subscribe` не даёт наблюдаемого дефекта СЕГОДНЯ (ни один listener не проверяет Gate), но ломает читаемый инвариант и рискует будущим listener'ом, которому Gate понадобится раньше своего объявления |
+| BOOT-06 | `Event::subscribe(BroadcastDomainEvents::class)` (ядро) / доменные `Event::listen(...)` feature-пакетов (forum: `MarkTopicNeedsRerank`, `ProjectSearchDocument`) | Мост пост-коммитных доменных фактов к транспорту вещания и доменным проекциям пакетов не должен молчать | После HTTP/Gate-проводки: подписчик читает события, порождённые send-пайплайном, который сам не поднимается раньше роутов/policy | Регистрация ДО `loadRoutesFrom` не ломает наблюдаемого поведения (`Event::subscribe` не читает роуты), но нарушает канон «инфраструктура → бизнес-эффекты» и путает порядок чтения |
+| BOOT-07 | Регистрация exception-rendering (`afterResolving(ExceptionHandler::class, ...)` → JSON error map, `ChatomServiceProvider.php:212-230`) | REST-контракт кодов ошибок (`root/contracts/rest-wire.md`) обязан применяться к любому запросу независимо от порядка резолва хендлера | Последний содержательный шаг: `afterResolving` — отложенный колбэк, порядок регистрации относительно других шагов на корректность не влияет; канон держит его после доменных эффектов, потому что рендеринг ошибок — периферийная забота, не бизнес-логика | Единственный шаг канона, чья перестановка НЕ несёт материального риска сегодня (колбэк откладывается до реального резолва `ExceptionHandler`) — факт назван явно, а не замолчан; позиция фиксируется ради единообразия чтения между пакетами, а не по необходимости |
+| BOOT-08 | `runningInConsole()` → `publishes([...], '<tag>')` + `commands([...])` (состав — раздел 6, P3.3) | Публикация и регистрация artisan-команд обязаны происходить строго в консольном контексте — `publishes()`/`commands()` не имеют эффекта в HTTP-воркере, но платят циклами сборки массива на каждый запрос | Последний шаг: гард `runningInConsole()` — стандартная Laravel-дисциплина (A2); после него `boot()` ничего не регистрирует | Вынос за пределы гарда заставляет КАЖДЫЙ HTTP-запрос каждого консьюмера собирать массивы `publishes`/`commands`, которые ему не нужны — лишняя работа без наблюдаемой пользы, адресат arch-теста «no console-only calls outside runningInConsole» (**P5**) |
+
+`grep -c '^| BOOT-' root/structure.md` → `8` на этом дереве (совпадает с `≥ 8` Validation).
+
+### 7.5. Как пакеты целевого состава инстанцируют канон
+
+Правило (`Implementation Rules`): канон — на КАЖДЫЙ пакет, расхождения объясняются. Метапакет
+(`axioma-studio/chatom`, PKG-01) — без строки: `type: metapackage` не несёт кода, автозагрузки и
+провайдера (раздел 2 «Тип метапакета»); привязывать к нему шаги `BOOT-*` было бы описанием кода,
+которого не существует по построению.
+
+| Пакет | Провайдер | `register()` | `boot()` — какие `BOOT-*` | Расхождение и почему |
+|---|---|---|---|---|
+| `axioma-studio/chatom-core` (PKG-02) | `ChatomServiceProvider` | `mergeConfigFrom` + 6 репо-биндов + 5 singleton-реестров + push-точка сама НЕ используется (ядро — источник дефолтов, не потребитель push) | BOOT-01…BOOT-08 — полный набор | Эталон канона: единственный пакет, владеющий Gate/exception-rendering/реестрами |
+| `axioma-studio/chatom-delivery` (PKG-03, рабочее имя `chatom-webhooks`) | ЦЕЛЕВОЙ, сегодня не существует как отдельный пакет (M-09/M-10 ещё в ядре) | push нет (домен не регистрирует ни панель, ни тип канала); `bind` доставочных контрактов | BOOT-03 (свои миграции outbox), BOOT-08 (команды `chatom:delivery:relay`/`chatom:delivery:prune`, раздел 6.7) | BOOT-04/05/06 отсутствуют: доставка не несёт собственных роутов/policy/событий-источников — она ПОДПИСЧИК на события ядра через пайп `BroadcastMessage`/`TriggerWebhooks` (registration — extension-points.md раздел 3), не через `Event::listen` |
+| `axioma-studio/chatom-attachments` (PKG-04) | ЦЕЛЕВОЙ | `bind(AttachmentProbe::class, NullAttachmentProbe::class)` перенесённый из ядра | BOOT-03 (своя миграция вложений), BOOT-04 (свой роут `RTE-16`) | BOOT-05/06/07 у ядра остаются — вложения не несут отдельной policy/exception-карты |
+| `axioma-studio/chatom-presence` (PKG-05) | ЦЕЛЕВОЙ | push отсутствует; `bind(PresenceStore::class, ...)` через ChatManager (перенос из ядра) | BOOT-04 (роуты `RTE-01`, `RTE-26…28`) | Без миграций (presence — cache/redis-стор, не таблица) — BOOT-03 не инстанцируется |
+| `axioma-studio/chatom-search` (PKG-06) | ЦЕЛЕВОЙ | `bind` search-драйвера (перенос из ядра) | BOOT-04 (роут `RTE-15`) | Без миграций и без событий — тот же класс, что presence |
+| `axioma-studio/chatom-push` (PKG-07) | ЦЕЛЕВОЙ | push отсутствует; реальных драйверов `0` (точка расширения) | BOOT-08 (если появится команда) — сегодня нечего регистрировать | Пакет-заготовка: до первого реального драйвера канон применяется формально |
+| `axioma-studio/chatom-forum` (PKG-08) | `ForumServiceProvider` (факт кода) | `mergeConfigFrom('forum')` + push `chatom.channel_types['forum_topic']` + push `chatom.panels[]=ForumPanelProvider::class` | BOOT-03 (свои миграции), BOOT-04 (свои роуты), BOOT-06 (`MarkTopicNeedsRerank`, `ProjectSearchDocument`), BOOT-08 (`chatom:forum:rerank`) | BOOT-01/02/05/07 остаются за ядром: forum не валидирует чужой конфиг, не резолвит реестры повторно, не объявляет policy/exception-карту |
+| `axioma-studio/chatom-poll` (PKG-09) | `PollServiceProvider` (факт кода) | push `chatom.extensions['chatom.poll']` — **без** `mergeConfigFrom` (нет своего config-файла, раздел 6.3) | BOOT-03 (свои миграции) | Единственный пакет БЕЗ `mergeConfigFrom` в `register()` — легально: правило требует `mergeConfigFrom` только когда пакет владеет собственным конфиг-файлом (`PUB-RULE-2`), а `chatom.poll` доливает поддерево в `chatom.extensions` |
+| `axioma-studio/chatom-voice` (PKG-10) | `VoiceServiceProvider` (факт кода) | `mergeConfigFrom('voice')` + push `chatom.extensions['chatom.voice']` + `bind(AttachmentProbe::class, FfprobeAttachmentProbe::class)` | **Нет `boot()` вовсе** (факт кода, 7.1) | Легально: пакет не несёт ни миграций (render-only extension, раздел 6.3), ни роутов, ни событий — нечего инстанцировать; НЕ дефект, воспроизводится докблоком `VoiceServiceProvider.php:29-33` |
+
+### 7.6. Дисциплина lifecycle-биндингов
+
+| Класс биндинга | Когда применяется | Пример | Почему не другой |
+|---|---|---|---|
+| singleton | Состояние читается один раз из конфигурации и остаётся неизменным (read-only) на весь запрос/процесс; пересоздание платит цену `fromConfig()` без выгоды | `PanelRegistry`, `ChannelTypeRegistry`, `ExtensionRegistry`, `ChatManager`, `IdStrategyResolver`, `Chatom` (+ alias `'chatom'`) — все шесть singleton-вызовов раздела 7.1 | `bind` пересобирал бы реестр на каждый resolve (лишний `fromConfig()` каждый раз, а под нагрузкой — на каждый пайп send-конвейера); `scoped` сбрасывал бы его каждый request/job без причины — реестр не несёт per-request состояния |
+| scoped | Per-request/per-job состояние, НЕБЕЗОПАСНОЕ для расшаривания между запросами под Octane/queue-воркером (процесс переживает много запросов) | Сегодня `0` occupant'ов в монорепо (`RAG:✅` факт 7.1) — первый честный кандидат: memo резолва «текущий действующий Chatable» внутри одного запроса (`ResolveChatomUser::handle()` резолвит его заново на КАЖДЫЙ вызов middleware, `ResolveChatomUser.php:35-49`; если появится второй читатель того же resolve в рамках ОДНОГО запроса, дешёвое кеширование обязано быть `scoped`, а не `singleton`) | `singleton` под Octane утёк бы актором ПЕРВОГО запроса во ВСЕ последующие в том же процессе — класс дефекта «чужой пользователь в чужом ответе»; `bind` платит полный `resolveFromRequest()` при каждом внутреннем резолве в рамках одного запроса без пользы кеша |
+| bind | Config-swappable контракт, который консьюмер обязан мочь перебить в СВОЁМ провайдере, зарегистрированном ПОЗЖЕ (host всегда сильнее пакета, докблок `ChatomServiceProvider.php:121-124`, `VoiceServiceProvider.php:68-71`) | 6 репо-контрактов → Eloquent (`MessageRepository`, `ChannelRepository`, `ReactionRepository`, `PinRepository`, `MentionRepository`, `AttachmentStoreRepository`), `AttachmentProbe` → `NullAttachmentProbe`/`FfprobeAttachmentProbe`, `PresenceStore`/`PushDriver` → резолв через `ChatManager` | `singleton` кэшировал бы ПЕРВЫЙ резолв — если ядро (либо форс-резолв BOOT-02) успело материализовать инстанс до того, как `VoiceServiceProvider::registerProbe()` перебил бинд, уже заинжектированные потребители держат СТАРУЮ реализацию; `bind` гарантирует, что «последний зарегистрированный бинд побеждает» для каждого НОВОГО резолва независимо от порядка `register()` (раздел 7.10) |
+
+**Требование комментария-обоснования.** Каждый нетривиальный биндинг (не тривиальный — это
+любой НЕ-класс-сам-на-себя биндинг с реальной альтернативой) несёт комментарий «почему этот
+lifecycle» — сегодня это выполнено во всех шести `singleton`-вызовах `ChatomServiceProvider`
+(inline-комментарии `ChatomServiceProvider.php:81-82, 88-89, 97-100, 108-109, 140-142`) и в
+докблоках трёх `bind`-биндингов feature-пакетов; правило применяется одинаково к БУДУЩИМ
+биндингам вынесенных пакетов (7.5) — комментарий пишется в момент биндинга, не постфактум.
+
+### 7.7. Канон `runningInConsole()`-блока
+
+Гард — ПОСЛЕДНИЙ шаг `boot()` (BOOT-08). Внутри — РОВНО два вызова: `publishes([<источник> =>
+<целевой путь>], '<тег>')` по одному на каждую строку `PUB-*` пакета (раздел 6.3; пакет без
+собственного тега — `publishes()` не вызывается вовсе, а не вызывается с пустым массивом) и
+`commands([<FQCN>, ...])` со списком команд пакета из раздела 6.7. **Механизм перечисления
+«какие пакеты установлены» для install-команды ядра (раздел 6.9, шаг 2 — оставлен открытым
+P3.3)** закрывается здесь: НОВЫЙ config-ключ вводить нельзя (`root/contracts/config-schema.md`
+заморожен P2.4), поэтому каждый feature-пакет, владеющий `-config`-тегом, тегирует ИМЯ своего
+тега константной строкой через контейнерный тег `Chatom::CONFIG_TAGS_TAG` (тот же идиом, которым
+`AzGuardManager::GRANT_SOURCES_TAG` и объявленная здесь ось `Chatom::ERASERS_TAG` (EXT-16,
+`extension-points.md`) уже размечают «список поставщиков» — тег, а не строковый литерал,
+`RAG:✅ azguard-vaulter-conventions.md п. 4`):
+
+```
+// в register() пакета, владеющего -config тегом
+$this->app->bind('chatom.publish_tag.forum', static fn (): string => 'chatom-forum-config');
+$this->app->tag(['chatom.publish_tag.forum'], Chatom::CONFIG_TAGS_TAG);
+```
+
+`InstallCommand` ядра резолвит `$this->laravel->tagged(Chatom::CONFIG_TAGS_TAG)` и публикует
+РОВНО перечисленные теги — состав install-команды (раздел 6.9) не меняется, механизм лишь
+называет носителя. Реализация — **P7**; тест «install видит только теги установленных пакетов,
+без хардкода списка» — **P5.1**.
+
+### 7.8. Feature-флаги: три состояния слоя
+
+Отдельной оси `chatom.features.*` не заводится (замороженное решение `root/contracts/config-schema.md`
+раздел 5) — слой имеет РОВНО три состояния, все три наблюдаемы консьюмером:
+
+| Состояние | Как достигается | Что видит консьюмер |
+|---|---|---|
+| **Слой не установлен** | `composer` не тянет пакет; config-файл пакета не смёржен, push из раздела 7.3 не происходит (провайдера, который бы его выполнил, в приложении нет) | Роутов пакета — `0`; миграций пакета — `0`; команд пакета — `0`; `chatom:install` печатает список ДОСТУПНЫХ (не установленных) слоёв одной строкой (раздел 6.10) — это ЛЕГАЛЬНОЕ состояние L0, а не недоделка |
+| **Слой установлен, но выключен** | Единственная поддерживаемая форма — пять осей `chatom.drivers.*` (broadcast/storage/push/search/presence): значение `null` переводит ось на Null-реализацию, остающуюся в ЯДРЕ (`root/contracts/config-schema.md` §5, пункт 2) | Роуты и миграции пакета ПРИСУТСТВУЮТ (пакет физически установлен), но операция проходит через Null-драйвер без внешнего эффекта — наблюдаемо по факту «вызов не падает, но ничего не происходит вовне» |
+| **Слой установлен и включён** | Пакет установлен, драйвер сконфигурирован на реальную реализацию (либо для extension/feature-пакетов без driver-оси — сам факт установки означает «включён», push прошёл) | Роуты, миграции, пайпы и события пакета работают end-to-end |
+
+**Панельный флаг — ДРУГАЯ ось, смешивать запрещено.** `Panel::featureEnabled()`
+(`participants`/`reactions`/`attachments`/`pins`/`reads`/`extra_data`/`threads`/
+`mixed_participants`) переключает СХЕМУ И ПОВЕДЕНИЕ ОДНОЙ панели, а не наличие слоя в
+приложении: `chatom.panels[N]->features(['attachments' => false])` убирает колонку и роут для
+ЭТОЙ панели, тогда как отсутствие пакета `chatom-attachments` убирает подсистему у ВСЕГО
+приложения. Правило `feature-флаг обязан выключать слой ЦЕЛИКОМ` (Code Guidance item'а)
+применяется к ПЕРВОЙ оси (пакет/driver), а не ко второй (панельный флаг — сознательно локальный
+инструмент, не механизм выключения слоя).
+
+### 7.9. Вердикт: запись в конфиг ядра из `register()`
+
+**Паттерн.** `ForumServiceProvider`/`PollServiceProvider`/`VoiceServiceProvider` пишут в
+`config('chatom.channel_types'|'chatom.panels'|'chatom.extensions')` прямо в `register()`
+(раздел 7.3, пункт 3). Recon (`findings/current-code-surface.md` §9) помечает паттерн
+«config-cache-safe, host-declared wins», но БЕЗ теста; item предписывает не принимать это на
+веру.
+
+**Форма проверки, которой опирается вердикт (repo-grounded, не эмпирический тест):**
+
+1. `mergeConfigFrom` (единственное место, которое реагирует на `config:cache`) — НЕ вызывается
+   при пуше: `vendor/laravel/framework/.../ServiceProvider.php:163-172` — при
+   `configurationIsCached()` метод целиком no-op, но feature-провайдеры пушат через
+   `$this->app['config']->get()/->set()` НАПРЯМУЮ, минуя `mergeConfigFrom`, — то есть push
+   исполняется НЕЗАВИСИМО от того, закэширован конфиг или нет.
+2. **Host-declared wins** доказывается идемпотентным guard'ом (`array_key_exists`/`in_array`)
+   САМОГО push-кода: если ключ/FQCN уже присутствует (потому что консьюмер объявил его явно в
+   СВОЁМ `config/chatom.php` до кэширования, и это значение попало в закэшированный массив),
+   push пропускается — что и есть «явное объявление хоста побеждает».
+3. **Порядок push'ей между пакетами не имеет значения** — доказывается механикой
+   `mergeConfigFrom` (пункт 1 выше): `array_merge(<пакетный дефолт>, <уже установленный
+   конфиг>)` с приоритетом ВТОРОГО аргумента для КАЖДОГО топ-уровневого ключа; какой бы
+   провайдер ни прочитал/записал `chatom.channel_types` первым, `mergeConfigFrom` ядра
+   (когда бы он ни выполнился) не затирает уже записанное — раздел 7.10 разворачивает
+   это в общее правило порядка.
+
+**Вердикт: допустим с оговоркой.** Паттерн НЕ противоречит `mergeConfigFrom`/`config:cache`
+семантике по чтению исходного кода фреймворка (пункты 1-3) — это repo-grounded аргумент, а не
+исполненный тест. Утверждение «config-cache-safe» остаётся `[UNVERIFIED: эмпирически]` до
+появления интеграционного теста, который реально прогоняет `artisan config:cache` →
+`artisan config:clear` цикл с установленными forum/poll/voice и проверяет, что
+`chatom.channel_types['forum_topic']`/`chatom.extensions['chatom.poll'|'chatom.voice']` доживают
+до закэшированного состояния и до повторного некэшированного boot. **Адресат теста — P5.1**
+(форма: два прогона — с `config:cache` и без, оба зелёные, плюс прогон с host-declared override,
+доказывающий «host wins»). До появления этого теста снапшот P2.8 фиксирует состав, но не
+доказанное поведение — тот же класс оговорки, что у publish-тегов (раздел 6.7).
+
+### 7.10. Порядок между провайдерами и auto-discovery
+
+**Гарантия — ФРЕЙМВОРКОВАЯ, не пакетная.** Laravel разделяет фазу `register()` и фазу `boot()`
+на уровне `Illuminate\Foundation\Application`: бутстраппер `RegisterProviders` вызывает
+`registerConfiguredProviders()`, который регистрирует ВСЕ провайдеры (auto-discovered из
+`composer.json` `extra.laravel.providers` наравне с явно перечисленными) ДО того, как
+бутстраппер `BootProviders` вызовет `Application::boot()`, а тот единственным проходом по
+`$this->serviceProviders` вызывает `boot()` каждого (`Application.php:863, 1120-1138,
+1146-1153`). Отсюда: **`register()` ЛЮБОГО провайдера монорепо гарантированно отработал ДО
+`boot()` ЛЮБОГО провайдера монорепо**, независимо от взаимного порядка внутри каждой фазы —
+composer auto-discovery такой относительный порядок между пакетами вообще не объявляет
+(порядок в `vendor/composer/installed.json` — следствие разрешения зависимостей composer'ом, не
+контракт).
+
+**Почему канону 7.3/7.9 порядок ВНУТРИ фазы `register()` не нужен.** Push-паттерн читает `[]`
+как безопасный дефолт (`config()->get(<ключ>, [])`), поэтому неважно, читает ли
+`ForumServiceProvider::register()` config ДО или ПОСЛЕ того, как `ChatomServiceProvider::register()`
+смёржил дефолты ядра — оба порядка сходятся к одному и тому же итоговому массиву (доказано
+`mergeConfigFrom`'s existing-wins семантикой, 7.9). Форс-резолв реестров (BOOT-02) ПРИНАДЛЕЖИТ
+фазе `boot()` ИМЕННО поэтому: он обязан читать состояние конфига ПОСЛЕ того, как ВСЕ push'и
+(из `register()` каждого пакета) уже применились, а это гарантировано фазовым разделением
+фреймворка, а не порядком регистрации.
+
+**Единственное место, где порядок ВНУТРИ фазы действительно значим — `bind`-биндинги
+(таблица 7.6).** «Последний зарегистрированный бинд побеждает» — здесь порядок РЕГИСТРАЦИИ
+(порядок вызовов `register()` пакетов) определяет исход ТОЛЬКО если два пакета биндят ОДИН и
+тот же контракт (`VoiceServiceProvider::registerProbe()` над `ChatomServiceProvider`'s
+дефолтным `NullAttachmentProbe`, докблок `VoiceServiceProvider.php:68-71`); поскольку ядро
+объявляет провайдер ПЕРВЫМ пунктом `require` каждого feature/extension-пакета (раздел 1.2, все
+строки `PKG-03…PKG-10`), а composer гарантированно устанавливает и автозагружает ЗАВИСИМОСТЬ до
+зависящего пакета, ядро физически не может быть ПОСЛЕДНИМ регистрирующимся провайдером в связке
+«ядро + один слой» — но с ДВУМЯ слоями, оба перебивающими один и тот же контракт, порядок между
+НИМИ (а не между слоем и ядром) остаётся композитор-зависимым и НЕ объявлен: это признанный
+пробел, адресат — arch-тест «двух биндов на один контракт из разных пакетов не существует
+одновременно без явного приоритета» (**P5.2**), реализация правила приоритета (если понадобится)
+— **P7**.
+
+### 7.11. Провайдер-панель и провайдер пакета: где кончается один и начинается другой
+
+Два РАЗНЫХ понятия делят слово «провайдер», и канон обязан развести их явно, чтобы будущий
+читатель не спутал их lifecycle:
+
+- **Провайдер пакета** — обычный Laravel `ServiceProvider` (`ChatomServiceProvider`,
+  `ForumServiceProvider`, …), раздел 7.2-7.8 целиком про него: регистрируется composer'ом,
+  проходит `register()`/`boot()`.
+- **Провайдер-панель** (`ChatPanelProvider`, EXT-02 `extension-points.md`) — АБСТРАКТНЫЙ POPO,
+  НЕ `ServiceProvider`: `abstract panel(): Panel`, переопределяемые `fillMessage()`/
+  `presentMessage()`/`pipes()`/`booted()`. У него нет `register()`/`boot()` вовсе — он
+  ИНСТАНЦИРУЕТСЯ (`new $providerClass`, `PanelRegistry.php:39-44`) РЕЗУЛЬТАТОМ форс-резолва
+  `PanelRegistry` (BOOT-02), а не Laravel-контейнером напрямую. Тот же разрыв понятий уже назван
+  эталоном: vaulter's `StoragePanelProvider` — «абстрактный POPO (НЕ ServiceProvider)»
+  (`RAG:✅ azguard-vaulter-conventions.md п. 4`, раздел «Панели / registry»).
+
+**Как они не конфликтуют.** Провайдер ПАКЕТА (`ForumServiceProvider::registerPanel()`) кладёт
+FQCN провайдера-ПАНЕЛИ (`ForumPanelProvider::class`) в `chatom.panels[]` идемпотентным guard'ом
+(`in_array`, `ForumServiceProvider.php:127-139`) — это push-паттерн раздела 7.3, применённый к
+панелям. `PanelRegistry::fromConfig()` (BOOT-02) инстанцирует default-провайдер ПЕРВЫМ, затем
+каждый FQCN списка ПО ПОРЯДКУ, и **`register(Panel $panel)` пишет по КЛЮЧУ `$panel->getId()` без
+проверки существования** (`PanelRegistry.php:22-24`, факт 7.1) — то есть ДВА провайдера-панели,
+объявившие панель с ОДНИМ и тем же `id`, сегодня разрешаются ТИХИМ перезаписыванием (последний
+в списке побеждает), а не ошибкой. Это НЕ конфликт push-механизма (он идемпотентен по FQCN
+своего элемента списка), а КОНФЛИКТ доменных ID панелей — и здесь эталон расходится с
+фактическим кодом: vaulter's `PanelRegistry::register()` вызывает `validate()` fail-loud
+(`RAG:✅ azguard-vaulter-conventions.md п. 4`, «Панели / registry»), у chatom — нет.
+**Канон обязывает:** `PanelRegistry::register()` обязан кидать именованное исключение
+(`DuplicatePanelIdException` либо аналог) на повторный `id`, а не перезаписывать молча — та же
+дисциплина, что `DuplicatePipePositionException` для позиций пайпов (`extension-points.md`
+раздел 3.5). Реализация — **P7**; тест «два провайдера-панели с одним `id` дают fail-loud, а не
+тихий выигрыш последнего» — **P5.1**.
+
+### 7.12. Что раздел НЕ решает
+
+| Вопрос | Адресат |
+|---|---|
+| Состав publish-тегов, имена artisan-команд, судьба стабов | P3.3 (раздел 6) |
+| Config-ключи, их дефолты и типы, форма `chatom.rate_limits`/`peer_moderation` | P2.4 — заморожен |
+| Реестр точек расширения, позиции пайпов и их состав как КОНТРАКТ | P2.6 — заморожен |
+| Реализация `Chatom::CONFIG_TAGS_TAG`, fail-loud `PanelRegistry::register()`, форс-резолв BOOT-02 в коде | P7 |
+| Тесты: config:cache-цикл, двойной прогон, fail-loud на дублирующемся id панели/бинде | P5.1/P5.2 |
+| Порядок между двумя feature-пакетами, перебивающими ОДИН и тот же `bind`-контракт | P5.2 (arch-тест), P7 (правило приоритета) |
+| Имена пакетов, composer-граф | P3.1 |
+| Дифф «факт → цель» и порядок безопасного переезда | P3.5 |
+
+---
+
 ## Числа и как они получены
 
 Команды выполняются из корня репозитория; дерево — `45e14d5`, неизменность `packages/**` и
@@ -1262,3 +1584,22 @@ docker-entrypoint запускается неинтерактивно, и мол
   `python3 -c "import json;print('illuminate/queue' in json.load(open('packages/core/composer.json'))['require'])"`
   → `True`; единственный потребитель — `packages/core/src/Jobs/DeliverWebhook.php`
   (`root/core-boundary.md` «Числа»), уезжает с M-09.
+- Провайдеров с содержательным `boot()` — `3` из `4` (на `45e14d5`):
+  `grep -L "function boot" packages/*/src/*ServiceProvider.php` → `packages/voice/src/VoiceServiceProvider.php`
+  (единственный без `boot()`, раздел 7.1/7.5).
+- Fail-fast валидации конфига и форс-резолва трёх реестров в существующих провайдерах — `0`
+  каждого (на `45e14d5`): `grep -rc "assertValid\|validate()" packages/*/src/*ServiceProvider.php | grep -vc ':0'`
+  → `0`; `grep -rn "app->make(PanelRegistry::class)\|app->make(ChannelTypeRegistry::class)\|app->make(ExtensionRegistry::class)" packages/*/src/*ServiceProvider.php | wc -l`
+  → `0` — оба шага канона `BOOT-01`/`BOOT-02` целевые, не сегодняшний факт кода (раздел 7.4).
+- `scoped()`-биндингов в монорепо — `0`, `singleton()` — `6`, `bind()` — `10` (на `45e14d5`):
+  `grep -rn "app->scoped(\|->scoped(" packages/*/src --include=*.php | wc -l` → `0`;
+  `grep -rn "app->singleton(\|->singleton(" packages/*/src --include=*.php | wc -l` → `6`;
+  `grep -rn "app->bind(\|->bind(" packages/*/src --include=*.php | wc -l` → `10` (раздел 7.6).
+- `PanelRegistry::register()` перезаписывает по `id` без проверки существования ключа (на
+  `45e14d5`): `packages/core/src/Panels/PanelRegistry.php:22-24` — `$this->panels[$panel->getId()] = $panel`,
+  `throw`/`if isset` в теле метода нет (раздел 7.11, канон обязывает fail-loud, реализация P7).
+- `laravel/framework` — версия установленной зависимости монорепо (на `45e14d5`):
+  `python3 -c "import json;d=json.load(open('vendor/composer/installed.json'));print([p['version'] for p in d['packages'] if p['name']=='laravel/framework'][0])"`
+  → `v12.62.0`; `mergeConfigFrom` no-op при `configurationIsCached()` —
+  `grep -n "function mergeConfigFrom" -A 9 vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php`
+  → строки `163-172` (раздел 7.9).
