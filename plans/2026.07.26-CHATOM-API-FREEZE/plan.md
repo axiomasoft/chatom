@@ -11,7 +11,7 @@
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier |
 | Design Passes | 3/3 — 9 фаз / 48 items, ядро экосистемы axioma (на chatom стоят forum/poll/voice и будущий SDK), несущая развилка «граница ядра» не решена владельцем на момент авторинга → минимум 3 прогона (SKILL §5). Прогон 1 завершён 2026-07-26 детализацией P8 (все 9 фаз доведены до DoR, скелет-маркеров нет). Прогон 2 завершён 2026-07-26: RAG-долг P0–P3 закрыт (D50/D51), сверка с шестью поправками (D52), §3 Routing пересмотрен целиком (D48). **Прогон 3 (`finish`) завершён 2026-07-27: сквозная цепочка четырёх приёмных реестров построена (D53), контракт-блоки девяти фаз сверены одним проходом (D54), DoR-свип и бриф-трассировка закрыты (D55), `roadmap.md` пересобран. Бюджет дизайна израсходован: k = N = 3, новых прогонов дизайна не планируется. **2026-07-27 проведён `plan-audit design` (вердикт `RED`, 11 находок) и ремедиация десяти из них (D56–D65) — это НЕ прогон дизайна: счётчик остаётся 3/3, фазы не переоткрывались, состав items (48) и §3 Routing не менялись**. **2026-07-27 проведены заходы аудита 2 и 3 (оба `RED`) и ремедиация их находок (D66–D76); `AUDIT-CAP` достигнут — четвёртого аудита не будет, непочиненное живёт названным долгом в `handoff.md` Open risks. Счётчик по-прежнему 3/3** |
-| Last Updated | 2026-07-27 (`plan-run P2.4` закрыл item 🟢: произведён `root/contracts/config-schema.md` — вердикт на каждый из `51` лист-ключа, правило D17 на уровне ключа со свипом и реестром исключений, `7` правил формы, per-panel override-поверхность, ось лимитов машинных акторов; Validation `10`/`10` passed, `## 7. Contracts` строка `root/contracts/config-schema.md` `draft` → `frozen`, фаза P2 `4/8`; item-коммит `4f9e4eb`) |
+| Last Updated | 2026-07-27 (`plan-run P2.5` закрыл item 🟢: произведён `root/contracts/rest-wire.md` — вердикт на каждый из `46` роутов (`keep` 34 / `redesign` 7 / `move` 4 / `drop` 1), `19` сквозных правил `REST-RULE-*`, реестр `ERR-01`…`ERR-22` с исправлением `5` статусов, вердикт по бюджету лимитов заголовками, решение по медиа (D85) и сверка с `clients/*` — `9` расхождений сверх счёта литералов; Validation `10`/`10` passed, `## 7. Contracts` строка `root/contracts/rest-wire.md` `draft` → `frozen`, фаза P2 `5/8`; item-коммит `96e6399`) |
 | Repository | /home/vostrikov/projects/packages/chatom (github.com/axiomasoft/chatom) |
 | Related Packages | packages/core · packages/forum · packages/poll · packages/voice · (вне скоупа: clients/*) |
 | Execution Mode | phase-first |
@@ -177,7 +177,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 |:--|:--|:--|:--|
 | P0 | Инвентарь, вердикты по planning/, gap-лист | 3/3 | 🟢 Done |
 | P1 | Философия, доменная модель, границы слоёв | 6/6 | 🟢 Done |
-| P2 | Публичная поверхность API v2 | 4/8 | 🟡 In progress |
+| P2 | Публичная поверхность API v2 | 5/8 | 🟡 In progress |
 | P3 | Структура монорепо и namespace-канон | 0/5 | ⬜ Not started |
 | P4 | Финальная схема БД под high-load | 0/8 | ⬜ Not started |
 | P5 | Стратегия тестирования и гейты качества | 0/5 | ⬜ Not started |
@@ -341,6 +341,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P2.2 закрыт 🟢, фаза P2 — 2/8.** Бухгалтерский прогон: Validation `9`/`9` passed, флип `## 7. Contracts` → `frozen` (артефакт `public-surface.md` завершён разделами 6–8) — детали см. phases/P2.md P2.2 Completion Notes. |
 | 2026-07-27 | plan-run/frontier | **P2.3 закрыт 🟢, фаза P2 — 3/8.** Произведён `root/contracts/events-wire.md`: вердикт на каждое из `19` событий (`redesign` 18 / `drop` 1), реестр `21` ключа, `9` кейсов `WebhookEvent`, гарантии `G-1…G-3`, `## 7. Contracts` → `frozen` — детали см. phases/P2.md P2.3 Completion Notes. |
 | 2026-07-27 | plan-run/frontier | **P2.4 закрыт 🟢, фаза P2 — 4/8.** Произведён `root/contracts/config-schema.md`: вердикт на каждый из `51` лист-ключа, правило D17 на уровне ключа, `7` правил формы, `## 7. Contracts` → `frozen` — детали см. phases/P2.md P2.4 Completion Notes. |
+| 2026-07-27 | plan-run/frontier | **P2.5 закрыт 🟢, фаза P2 — 5/8.** Произведён `root/contracts/rest-wire.md`: вердикт на каждый из `46` роутов, `19` правил `REST-RULE-*`, реестр `ERR-01`…`ERR-22`, медиа-решение D85, сверка с `clients/*` — детали см. phases/P2.md P2.5 Completion Notes. |
 
 ## 7. Contracts
 
