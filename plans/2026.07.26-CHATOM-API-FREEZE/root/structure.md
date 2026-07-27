@@ -1510,6 +1510,187 @@ FQCN провайдера-ПАНЕЛИ (`ForumPanelProvider::class`) в `chatom.
 | Имена пакетов, composer-граф | P3.1 |
 | Дифф «факт → цель» и порядок безопасного переезда | P3.5 |
 
+## 8. Дифф «факт → цель»: таблица MOV-*
+
+> Раздел производит **P3.5** поверх утверждённого канона разделов 1–7 (состав пакетов —
+> P3.1, namespace-схема и ADR — P3.2, publishables — P3.3, ServiceProvider-канон — P3.4).
+> Здесь фиксируется РАЗЛИЧИЕ между деревом `45e14d5` и целевой раскладкой — не решение (оно
+> уже принято выше), а его пофайловое покрытие и оценка риска переноса. Порядок переезда —
+> раздел 9. Исполнение (сам перенос кода) — P7, отдельный план по коду; здесь код не
+> правится (`git status --porcelain packages clients docs planning` — пусто).
+
+### 8.1. Таблица MOV-* — покрытие всех `42` директорий верхнего уровня плюс класс-уровневые и новые записи
+
+Вердикт-источник — раздел 5.1 (директории) и раздел 5.2 (доменные утечки), здесь перепакован
+в фиксированную форму диффа с операцией из закрытого перечня `move` / `rename-ns` / `split` /
+`new` / `delete` / `stay`. Первые `42` строки — ровно директории `ls -d packages/*/src/*/`
+(21 core + 13 forum + 4 poll + 4 voice, на `45e14d5`); строки `MOV-43…MOV-55` — класс- и
+пакет-уровневые записи, которых директорийный список не покрывает (публичные контракты,
+пересекающие границу, доменные утечки внутрь новых директорий, скелеты новых пакетов, разъезд
+тестовых сьют). `delete` в перечне не встречается ни разу — план не удаляет ни одной
+директории, только переносит, переименовывает, дробит или заводит новую.
+
+| ID | Сейчас (пакет/директория) | Цель (пакет/директория) | Операция | Риск | Чем прикрыт |
+|---|---|---|---|---|---|
+| MOV-01 | core/Broadcasting | packages/delivery/src/Listeners (`Chatom\Delivery\Listeners\`) | move | средний — единственный класс-подписчик (`BroadcastDomainEvents`), cross-package, вне публичного контракта | alias-фаза (namespace-refactor-safety) + сьюта core/delivery зелёная на обеих сторонах шва |
+| MOV-02 | core/Console | без изменений (`Console/Commands/`) | stay | низкий — `2` из `6` команд уезжают с M-09, слой не пустеет | имена команд уже канонизированы P3.3 |
+| MOV-03 | core/Content | без изменений | stay | низкий — публичный вход `SEM-04` заморожен, каталог не переезжает | root/contracts/public-surface.md §6 |
+| MOV-04 | core/Contracts | без изменений (19 из 21 остаются) | stay | средний — `2` контракта пересекают границу (см. MOV-43/MOV-44) | contracts-as-seam (namespace-refactor-safety) + P5.1 арх-тест |
+| MOV-05 | core/Data | без изменений | stay | низкий — `Data/Attachments` уезжает с M-06, `PushNotificationData` остаётся по `REV-05` | REV-05 записан явно (раздел 4.3) |
+| MOV-06 | core/Drivers | без изменений, принимает `Presence/` из ArrayPresenceStore | stay | низкий — реальные драйверы уезжают, Null-реализации остаются объявлением | root/core-boundary.md §1 |
+| MOV-07 | core/Enums | без изменений | stay | низкий — кейсы Attachments/Webhooks уезжают с доменом | заморозка enum-FQCN не тронута |
+| MOV-08 | core/Events | без изменений | stay | средний — `SEM-05` замораживает FQCN событий, `3` presence-события уезжают с M-07 | alias-фаза + `SEM-05` исключение названо явно (раздел 4.3) |
+| MOV-09 | core/Exceptions | без изменений | stay | средний — `SEM-18` замораживает иерархию, Attachments/Drivers-исключения уезжают с M-06 | alias-фаза + `SEM-18` исключение названо явно |
+| MOV-10 | core/Facades | без изменений | stay | низкий — одноклассовый публичный вход не переезжает | root/contracts/public-surface.md §6 |
+| MOV-11 | core/Http | без изменений, allowlist `К-5` | stay | низкий — транспортное зеркало без домена | allowlist арх-тест P5.2 |
+| MOV-12 | core/Jobs | packages/delivery/src/Jobs (`Chatom\Delivery\Jobs\`) | move | средний — единственный класс, снимает `illuminate/queue` из `require` ядра (`КРИТ-1`) | alias-фаза + числовая проверка `C6` (`illuminate/queue` → `0` после переезда) |
+| MOV-13 | core/Models | без изменений (10 → 6) | stay | высокий — `4` модели уезжают с M-06; ключи `chatom.models.*`/`chatom.table_names.*` теряют `4` записи каждая — консьюмер, переопределивший такую запись в опубликованном `config/chatom.php`, ломается молча | UPGRADING-инструкция (8.2) + `CFG-03`/`CFG-04` redesign уже зафиксирован P2.4 + alias-фаза на переезжающие FQCN |
+| MOV-14 | core/Panels | без изменений | stay | низкий — `6` файлов, собственных публичных контрактов нет | `DefaultChatPanel`/`ForumPanelProvider` адреса не меняются |
+| MOV-15 | core/Pipeline | без изменений (9 → 9, 5 уезжают) | stay | средний — `5` пайпов переезжают на объявленные позиции `EXT-*` в свои пакеты | root/core-boundary.md §4 + `chatom.pipeline.send_message` не переименовывается |
+| MOV-16 | core/Policies | без изменений | stay | низкий — база наследования `EXT-11` не переезжает | `EXT-11` override-контракт неизменен |
+| MOV-17 | core/Presence | `Drivers/Presence/` в ядре (`ArrayPresenceStore`) + packages/presence/src/Drivers (`Chatom\Presence\Drivers\`, cache/redis) | split | высокий — асимметрия `К-3.5` сегодня, cross-package, FQCN меняется у `2` классов одновременно | alias-фаза + арх-тест P5.2 (закрывает асимметрию — `0` нарушений вместо сегодняшних) |
+| MOV-18 | core/Repositories | без изменений | stay | низкий — `Repositories/Attachments` уезжает с M-06, шов `EXT-12` (`bind()`) не меняется | `EXT-12` контракт неизменен |
+| MOV-19 | core/Schema | без изменений | stay | низкий — построитель форм и `IdStrategy` остаются, миграции вне каталога (граница P4) | схема БД — предмет P4, не этого item'а |
+| MOV-20 | core/Services | без изменений | stay | средний — `4` поддомена (Attachments/Presence/Webhooks/Messages·SearchService) уезжают cross-package | alias-фаза по каждому поддомену отдельно (см. STEP-03…06) |
+| MOV-21 | core/Support | без изменений, остаётся `1` класс (`Config`) | stay | высокий — `7` из `8` классов покидают каталог (`1` → chatom-attachments, `6` → новые `ChannelTypes/`/`Extensions/` ядра, см. MOV-45/MOV-46) | alias-фаза + арх-тест allowlist (снимает `2` из `3` сегодняшних нарушений `DIR-*`, третье — MOV-17) |
+| MOV-22 | forum/Actions | без изменений | stay | низкий — единственный носитель слоя `Actions/`, не переезжает | риска нет — директория и FQCN не меняются |
+| MOV-23 | forum/Console | без изменений | stay | низкий — одна команда, имя решает канон P3.3 | имя канонизировано P3.3 |
+| MOV-24 | forum/Data | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-25 | forum/Enums | без изменений | stay | низкий — законный случай `К-6` п. 3 (пакет владеет своим словарём) | словарь пакета не пересекает границу ядра (`К-6` п. 3) |
+| MOV-26 | forum/Exceptions | без изменений | stay | низкий | риска нет — единственный класс, FQCN не меняется |
+| MOV-27 | forum/Http | без изменений | stay | низкий — наследование от `Chatom\Http\Controllers\Controller` (форма `F4`) — дефект механизма связи, не раскладки | уже адресован **P7** (`root/layering-rules.md` §4) |
+| MOV-28 | forum/Listeners | без изменений | stay | низкий — образец для `chatom-delivery`, сам не переезжает | риска нет — директория и FQCN не меняются |
+| MOV-29 | forum/Models | без изменений, подпапка `Panel/` фанится в шесть доменных (см. MOV-47) | split | средний — `6` FQCN меняются ВНУТРИ форума, некросс-пакетный | alias-фаза + ревью-правило `К-10` (форма `Ф-3`) |
+| MOV-30 | forum/Panels | без изменений | stay | низкий — `ForumPanelProvider` (доказательный потребитель `EXT-02`) адреса не меняет | `EXT-02` контракт неизменен |
+| MOV-31 | forum/Pipeline | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-32 | forum/Repositories | без изменений | stay | низкий — крупнейший слой монорепо, доменная группировка уже верна | риска нет — доменная группировка уже верна (`А-2` ADR) |
+| MOV-33 | forum/Schema | без изменений | stay | низкий — использует `EXT-06` ядра, адрес не меняется | `EXT-06` контракт неизменен |
+| MOV-34 | forum/Services | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-35 | poll/Data | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-36 | poll/Handlers | без изменений | stay | низкий — реализация объявленного реестра `EXT-04`, адрес не меняется | `EXT-04` контракт неизменен |
+| MOV-37 | poll/Models | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-38 | poll/Schema | без изменений | stay | низкий — не трогает таблицы ядра, инвариант `L4` соблюдается | инвариант `L4` неизменен |
+| MOV-39 | voice/Data | без изменений | stay | низкий | риска нет — директория и FQCN не меняются |
+| MOV-40 | voice/Exceptions | без изменений | stay | низкий | риска нет — единственный класс, FQCN не меняется |
+| MOV-41 | voice/Probes | packages/voice/src/Drivers (`Chatom\Voice\Drivers\FfprobeAttachmentProbe`) | rename-ns | высокий — единственный класс, реализация шва `EXT-08`; консьюмер FQCN не называет напрямую (бинд делает `VoiceServiceProvider`), поэтому цена — смена одного FQCN внутри feature-пакета до `1.0.0` | alias-фаза + единственная точка привязки — `VoiceServiceProvider` |
+| MOV-42 | voice/Testing | без изменений | stay | низкий — единственный `Testing/`-фейк монорепо, обязателен (5.3) | `EXT-08` контракт-шов неизменен, фейк обязателен по 5.3 |
+| MOV-43 | core/Contracts/Attachments/AttachmentProbe (`CON-06`) | packages/attachments/src/Contracts/AttachmentProbe (`Chatom\Attachments\Contracts\`) | move | высокий — публичный контракт, FQCN меняется, SemVer-breaking по определению; сигнатура НЕ меняется (вердикт P2.1) | alias-фаза + UPGRADING (8.2) + `root/contracts/public-surface.md` §1 (сигнатура зафиксирована) |
+| MOV-44 | core/Contracts/Attachments/AttachmentStoreRepository (`CON-07`) | packages/attachments/src/Contracts/AttachmentStoreRepository | move | высокий — тот же класс риска, что MOV-43 | то же |
+| MOV-45 | core/Support/Attachments/NullAttachmentProbe | packages/attachments/src/Drivers/NullAttachmentProbe (`Chatom\Attachments\Drivers\`) | move | средний — бинд контейнера меняет FQCN реализации; согласован с MOV-43 в одном срезе (STEP-03) | STEP-03 держит контракт и реализацию в ОДНОМ атомарном срезе |
+| MOV-46 | core/Models/Webhooks/OutboxMessage (`TERM-06`) | packages/delivery/src/Models/Outbox/OutboxMessage (`Chatom\Delivery\Models\Outbox\`) | move | высокий — cross-package FQCN + ключ `table_names.outbox`/`models.outbox` уходит из ядрового дефолта (CFG-03/CFG-04); имя таблицы `chatom_outbox` НЕ меняется | alias-фаза + UPGRADING (8.2) + имя таблицы неизменно (доказательство 8.3) |
+| MOV-47 | (новая) core/ChannelTypes | принимает `ChannelTypeRegistry`/`ChannelTypePresets`/`ChannelTypeDefinition` из `Support/` | new | средний — `3` FQCN меняются внутри ядра (некросс-пакетно), `EXT-03` — точка расширения | alias-фаза + арх-тест allowlist P5.2 |
+| MOV-48 | (новая) core/Extensions | принимает `ExtensionRegistry`/`ExtensionPresets`/`ExtensionTypeDefinition` из `Support/` | new | средний — `3` FQCN, `EXT-04` allowlist документа | то же |
+| MOV-49 | (новая) packages/meta | метапакет-скелет (`composer.json`, `type: metapackage`, кода нет) | new | низкий — не несёт кода, только зависимости (раздел 1.1) | STEP-01, освобождённое имя `axioma-studio/chatom` |
+| MOV-50 | (новая) packages/delivery/src | скелет пакета (NS-03) | new | низкий — пустой каркас до заселения M-09/M-10 | STEP-02, path-repository в корневом `composer.json` |
+| MOV-51 | (новая) packages/attachments/src | скелет пакета (NS-04) | new | низкий | STEP-02 |
+| MOV-52 | (новая) packages/presence/src | скелет пакета (NS-05) | new | низкий | STEP-02 |
+| MOV-53 | (новая) packages/search/src | скелет пакета (NS-06) | new | низкий | STEP-02 |
+| MOV-54 | (новая) packages/push/src | скелет пакета (NS-07) | new | низкий | STEP-02 |
+| MOV-55 | tests/ (корень монорепо) | packages/*/tests (`STRUCT-3`, таблица 4.1) | split | высокий — единая сьюта фанится в `10` (`9` с кодом), каждый тест-класс переезжает следом за проверяемым классом | STEP-10 (последний, после всех переездов классов) + полный прогон каждой сьюты изолированно |
+
+**Итого:** `55` строк `MOV-*` (`42` директории верхнего уровня + `13` класс-/пакет-уровневых);
+операция `delete` не использована ни разу — план не удаляет директорий, только переносит,
+переименовывает, дробит или заводит новые.
+
+### 8.2. FQCN-риски, ломающие опубликованный конфиг консьюмера, и содержание UPGRADING
+
+Проверено по каждому FQCN-несущему config-ключу `root/contracts/config-schema.md`
+(`CFG-RULE-3` — только скаляры, массивы и FQCN-строки config-cache safe): `chatom.panels`
+(`CFG-09`), `chatom.default_panel` (`CFG-10`), `chatom.extensions` (`CFG-19`),
+`chatom.ids.strategies` (`CFG-05.2`) ссылаются на классы, чьи каталоги (Panels/, Schema/,
+Poll/Voice-пакеты) получили вердикт `stay` без cross-package переезда — эти ключи НЕ ломаются.
+Реально ломаются два ключа (оба — MOV-13):
+
+| Что ломается | Ключ | Что уходит | Что писать в `UPGRADING` |
+|---|---|---|---|
+| `chatom.models.*` (CFG-04) | 10 записей → 6 | Записи моделей вложений (`attachment` и связанные) | «Если вы переопределяли `chatom.models.attachment*` в своём `config/chatom.php` — удалите: домен вложений и его модели переехали в `chatom-attachments`; переопределение делается через собственный сервис-провайдер пакета-получателя, а не через ядровой ключ» |
+| `chatom.table_names.*` (CFG-03) | 10 записей → 6 | `attachments`, `outbox`, `webhook_endpoints`, `webhook_deliveries` | «Те же четыре ключа уходят из дефолта ядра; имена таблиц в БД НЕ меняются (`chatom_attachments`, `chatom_outbox`, …) — переопределение имени таблицы, если оно было, переносится в конфиг пакета-получателя» |
+
+Публичные контракты `MOV-43`/`MOV-44` (`CON-06`/`CON-07`) не читаются из config (FQCN не
+хранится ни в одном ключе — проверено выше), но меняют FQCN интерфейса: `UPGRADING` несёт
+строку «интерфейс `AttachmentProbe`/`AttachmentStoreRepository` переехал в
+`Chatom\Attachments\Contracts\` — обновите `use` в кастомных реализациях, сигнатура не
+изменилась». Переименование publish-тега `chatom-config` → `chatom-core-config` (`PUB-01`,
+раздел 6.3) уже названо адресатом установочной страницы **P8.1** — здесь не дублируется.
+
+### 8.3. Что переезд НЕ меняет
+
+Ни один шаг раздела 9 не меняет: (1) публичные сигнатуры контрактов
+`root/contracts/public-surface.md` §1 — включая `CON-06`/`CON-07`, чья сигнатура «не меняется»
+дословно по вердикту P2.1; (2) путь и форму config-ключей `root/contracts/config-schema.md`
+(CFG-03/CFG-04 меняют ЧИСЛО записей словаря, не форму ключа и не его путь); (3) имена таблиц
+БД (`chatom_outbox`, `chatom_attachments`, `chatom_channels`, …) — миграции и схема остаются
+предметом **P4**, переезд трогает ТОЛЬКО адрес файла миграции (`loadMigrationsFrom` путь), не
+DDL; (4) наблюдаемое поведение — доказательство: сьюта пакета-донора и пакета-получателя
+зелёная И ДО, И ПОСЛЕ каждого `STEP-*` на его точке безопасности (раздел 9), ни один `STEP-*`
+не содержит строки диффа, меняющей тело метода (найденные попутно дефекты кода — `PanelRegistry`
+fail-loud, `BOOT-01`/`BOOT-02` — остаются в реестре Open risks P3.4, исполняются **P7**
+ОТДЕЛЬНЫМ, помеченным как поведенческое, коммитом). Нарушение любого из четырёх пунктов
+останавливает исполнение по эскалационному правилу item'а (`целевая структура требует
+изменения замороженной поверхности`).
+
+---
+
+## 9. Порядок безопасного переезда
+
+### 9.1. Таблица STEP-*
+
+Дисциплина переезда namespace — трёхфазная (**alias** → **update `use`** → **hard rename**,
+`skill namespace-refactor-safety`): класс переносится в целевой файл под НОВЫМ FQCN, на СТАРОМ
+FQCN остаётся `class_alias`/re-export, чтобы ничего не сломалось во время переноса; затем
+репо-широкая замена `use` по ПОЛНОМУ FQCN (не голому токену — коллизии префиксов, `Message` в
+`MessageNotFound`); затем алиас снимается. Шаги, помеченные MOV-* с `move`/`rename-ns`/`split`
+между ПАКЕТАМИ (STEP-03…07), проходят три фазы явно; внутриядровые/внутрипакетные утечки
+(STEP-08/09) — та же дисциплина, но без composer-графа между сторонами.
+
+| ID | Шаг | Что входит | Предусловие | Точка безопасности | Обратимость |
+|---|---|---|---|---|---|
+| STEP-01 | Composer/vendor rename | `axioma-studio/chatom` (ядро) → `axioma-studio/chatom-core`; освобождённое имя резервируется под метапакет (`STRUCT-1`); вендор `forum`/`poll`/`voice` (сегодня `chatom/`) → `axioma-studio/` | — (первый шаг) | `composer validate` в каждом из `4` `composer.json` зелёный; корневой `composer.json` (path repositories) резолвит новое имя ядра без конфликта (`composer install --dry-run` зелёный) | да — один коммит, только `composer.json`×4, `git revert`, релизных тегов `0` |
+| STEP-02 | Скелеты `5` новых пакетов + метапакет | `packages/meta` (`type: metapackage`) + `packages/delivery`, `packages/attachments`, `packages/presence`, `packages/search`, `packages/push` — каждый: `composer.json` с PSR-4 из таблицы `NS-03…NS-07`, пустой `src/`, `tests/`; регистрация path repositories в корневом `composer.json` | STEP-01 (граф имён устоялся) | `composer install` в корне резолвит все `10` путей без конфликта версий; `find packages/*/composer.json \| wc -l` → `10` | да — удаление шести новых каталогов, `git revert` |
+| STEP-03 | Перенос M-06 (вложения) | Контракты `CON-06`/`CON-07`, модели/сервисы/репозитории/enum/exceptions домена (MOV-13 доля, MOV-43/44/45), роут `RTE-16`; трёхфазная дисциплина на каждый класс | STEP-02 (пакет `chatom-attachments` существует) | Сьюта `chatom-attachments` зелёная НА КАЖДОМ файле после hard rename (не пакетно оптом) + сьюта ядра зелёная С алиасом на промежуточном шаге | да до снятия алиаса; после снятия — `git revert` слайса, релизных тегов `0` |
+| STEP-04 | Перенос M-07 (presence) | Сервисы/драйверы cache+redis → `chatom-presence` (MOV-17 доля); `ArrayPresenceStore` остаётся в `Drivers/` ядра (асимметрия `К-3.5` закрывается); роуты `RTE-01`, `RTE-26…28`; `3` события | STEP-02 | Сьюта `chatom-presence` зелёная + тест переключения драйвера ядра (`PanelDriverOverrideTest`) зелёный без переезжающих классов | да, тот же критерий |
+| STEP-05 | Перенос M-08 (поиск) | `SearchService`, `DatabaseSearchDriver`, роут `RTE-15` → `chatom-search` (MOV-20 доля) | STEP-02 | Сьюта `chatom-search` зелёная + ядро без `Services/Messages/SearchService` | да |
+| STEP-06 | Перенос M-09/M-10 (outbox, вебхуки, broadcast) | `OutboxMessage` (MOV-46), `DeliverWebhook` job (MOV-12), `BroadcastDomainEvents` listener (MOV-01), команды `chatom:relay`/`chatom:prune`, доля миграций outbox/webhook → `chatom-delivery`; имя таблицы `chatom_outbox` НЕ меняется | STEP-02 | Сьюта `chatom-delivery` зелёная + миграции применяются на чистой `_test` БД без конфликта имён + `C6` (`illuminate/queue` в `require` ядра) → `False`/отсутствует | да |
+| STEP-07 | Перенос M-11 (push) | `NotifyOfflineMembers` пайп → `chatom-push` на объявленную позицию (`root/core-boundary.md` §4); `PushNotificationData` ОСТАЁТСЯ в ядре (`REV-05`) | STEP-02 | Тест позиции пайпа (`chatom.pipeline.send_message`) зелёный — порядок `14` пайпов не меняется, меняется ТОЛЬКО пакет-держатель класса | да |
+| STEP-08 | Внутриядровая утечка: `ChannelTypes/`+`Extensions/` | `ChannelTypeRegistry`/`Presets`/`Definition` → `ChannelTypes/` (MOV-47); `ExtensionRegistry`/`Presets`/`TypeDefinition` → `Extensions/` (MOV-48); `Support/` остаётся с одним классом `Config` | STEP-03…07 (Support/ уже избавлен от `NullAttachmentProbe`, эксклюзивно принадлежащего STEP-03) | Арх-тест allowlist `DIR-*` (P5.2) зелёный — `0` нарушений вместо сегодняшних `3` | да |
+| STEP-09 | Форумная утечка `Models/Panel/` | Шесть моделей `Models/Panel/*` → `Models/{Channels,Members,Messages,Reactions,Mentions,Attachments}/` (MOV-29); внутрипакетный, `chatom-forum` границу с ядром не пересекает | — (независим от STEP-03…08; здесь размещён после ядра ради читаемой истории) | Сьюта `chatom-forum` зелёная | да |
+| STEP-10 | Разнесение тестовых сьют (`STRUCT-3`) | Сьюта `tests/` (корень) → `packages/*/tests` по namespace `Chatom\*\Tests\` (таблица 4.1, MOV-55); каждый тест-класс переезжает СЛЕДОМ за классом, который он проверяет | STEP-03…09 (все классы уже на целевых FQCN — иначе тест ссылается на несуществующий `use`) | Каждая из `9` сьют с кодом (метапакет без сьюты) запускается ИЗОЛИРОВАННО (`cd packages/<pkg> && vendor/bin/pest`) и зелёная | да, тот же критерий; порог выше — переносится больше файлов |
+| STEP-11 | Split-репозитории: сухой прогон (`STRUCT-2`) | Настройка `monorepo-split` (D41/D47) на `10` под-путей БЕЗ публикации тега; `SPLIT_ENABLED` остаётся `false` | STEP-01…10 терминальны | Сухой прогон split-инструмента печатает корректное поддерево КАЖДОГО из `10` пакетов; `git tag \| wc -l` остаётся `0` — публикация НЕ происходит | да — конфигурация split удаляется, ничего не опубликовано вовне |
+
+### 9.2. Правило разделения коммитов
+
+Каждый `STEP-*` — МИНИМУМ один коммит, изолированный от любого поведенческого изменения:
+находки, попутно вскрытые ревизией (`PanelRegistry::register()` fail-loud, `BOOT-01`/`BOOT-02`,
+P3.4 Open risks), исполняются **P7** ОТДЕЛЬНЫМИ коммитами вне слайсов переезда — смешение
+«заодно поправили» ломает `git bisect` и делает откат непредсказуемым. `STEP-01` (composer-
+переименование `4` существующих файлов) и `STEP-02` (создание `6` новых директорий) не
+объединяются: разная природа диффа затрудняет ревью и откат порознь. Каждый `STEP-*` с
+трёхфазной дисциплиной (`STEP-03…07`) коммитит МИНИМУМ дважды: (а) перенос файла + алиас на
+старом FQCN, (б) снятие алиаса после зелёного прогона ОБЕИХ сторон шва — слияние (а)+(б) в один
+коммит лишает диффа читаемости «что стало доступно под старым именем ВРЕМЕННО» и снимает
+возможность частичного отката только hard-rename фазы.
+
+### 9.3. Критерий отката и точка невозврата
+
+До первого релизного тега (`git tag | wc -l` → `0`, раздел 6.1) каждый шаг обратим `git revert`
+соответствующего коммита(ов); `STEP-11` на этом окне ничего не публикует вовне (`SPLIT_ENABLED
+false`), поэтому revert не оставляет следов в split-репозиториях. **Точка невозврата** — первый
+релизный тег метапакета (`REL-2`, **P8.3**), совмещённый с первой успешной публикацией
+split-репозиториев (гейт того же item'а): после него смена FQCN контракта становится MAJOR по
+`root/contracts/semver-policy.md`, а однажды опубликованный split-репозиторий не сливается
+обратно без потери истории у консьюмера, который его уже подключил.
+
+### 9.4. Передача строк диффа в P7.2/P7.3
+
+Каждая строка `MOV-*` с операцией `move`/`rename-ns`/`split`/`new` (`43` из `55` — `stay` не
+порождает работы) становится одним или несколькими items **P7.2**, сгруппированными ПО
+`STEP-*`, к которому строка отнесена (столбец «Чем прикрыт» указывает `STEP-NN` при переезде);
+разбиение и порядок P7.2 обязаны сохранить порядок `STEP-01…11`, а не переизобретать его.
+Строки с риском `высокий` (`MOV-13`, `MOV-17`, `MOV-41`, `MOV-43`, `MOV-44`, `MOV-46`, `MOV-55`
+— `7` строк) — обязательные записи реестра рисков **P7.3** (`namespace-refactor-safety`,
+`findings/P7-rag-git-2026-07-26.md` F1–F3); критерий отката каждого `STEP-*` (9.3) становится
+критерием отката соответствующего среза P7.2, а не переизобретается заново.
+
 ---
 
 ## Числа и как они получены
@@ -1603,3 +1784,13 @@ FQCN провайдера-ПАНЕЛИ (`ForumPanelProvider::class`) в `chatom.
   → `v12.62.0`; `mergeConfigFrom` no-op при `configurationIsCached()` —
   `grep -n "function mergeConfigFrom" -A 9 vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php`
   → строки `163-172` (раздел 7.9).
+- Строк `MOV-*` в таблице диффа (раздел 8.1) — `55` (на дереве закрытия item'а):
+  `grep -c '^| MOV-' plans/2026.07.26-CHATOM-API-FREEZE/root/structure.md` → `55`; из них
+  директорийного уровня — `42`, ровно столько, сколько строк вердиктов раздела 5.1
+  (`grep -c '^| MOV-' plans/2026.07.26-CHATOM-API-FREEZE/root/structure.md` минус `13`
+  класс-/пакет-уровневых строк `MOV-43…MOV-55`).
+- Строк `STEP-*` в таблице порядка переезда (раздел 9.1) — `11` (на дереве закрытия item'а):
+  `grep -c '^| STEP-' plans/2026.07.26-CHATOM-API-FREEZE/root/structure.md` → `11`.
+- Операций диффа только из закрытого перечня (раздел 8.1) — `0` нарушений (на дереве закрытия
+  item'а): `awk -F'|' '/^\| MOV-[0-9]+ \|/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/structure.md | grep -vcE '^[[:space:]]*(move|rename-ns|split|new|delete|stay)[[:space:]]*$'`
+  → `0`.
