@@ -403,7 +403,7 @@ item'а, то есть того, который ЗАВЕРШАЕТ артефа�
 |:--|:--|:--|:--|:--|
 | root/contracts/public-surface.md | v0.1.0 | frozen | P3 · P5 · P7 · P8 · трек clients/* | — (потребители — фазы ЭТОГО плана и трек `clients/*`; внешних планов-потребителей нет, `Consumed` пуст) |
 | root/contracts/rest-wire.md | v0.1.0 | draft | P6 · трек clients/* | — |
-| root/contracts/events-wire.md | v0.1.0 | draft | P6 · трек clients/* · будущий chatom-botkit | — |
+| root/contracts/events-wire.md | v0.1.0 | frozen | P6 · трек clients/* · будущий chatom-botkit | — (потребители — фазы ЭТОГО плана, трек `clients/*` и будущий мост chatom-botkit; внешних планов-потребителей нет, `Consumed` пуст) |
 | root/contracts/extension-points.md | v0.1.0 | draft | P3 · P5 · packages/forum · packages/poll · packages/voice | — |
 | root/contracts/config-schema.md | v0.1.0 | draft | P3 · P5 · P7 | — |
 | root/data-model.md | v0.1.0 | draft | P6 · P7 · отдельный план работ по коду | — |
