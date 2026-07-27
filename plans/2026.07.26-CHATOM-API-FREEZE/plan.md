@@ -11,7 +11,7 @@
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier |
 | Design Passes | 3/3 — 9 фаз / 48 items, ядро экосистемы axioma (на chatom стоят forum/poll/voice и будущий SDK), несущая развилка «граница ядра» не решена владельцем на момент авторинга → минимум 3 прогона (SKILL §5). Прогон 1 завершён 2026-07-26 детализацией P8 (все 9 фаз доведены до DoR, скелет-маркеров нет). Прогон 2 завершён 2026-07-26: RAG-долг P0–P3 закрыт (D50/D51), сверка с шестью поправками (D52), §3 Routing пересмотрен целиком (D48). **Прогон 3 (`finish`) завершён 2026-07-27: сквозная цепочка четырёх приёмных реестров построена (D53), контракт-блоки девяти фаз сверены одним проходом (D54), DoR-свип и бриф-трассировка закрыты (D55), `roadmap.md` пересобран. Бюджет дизайна израсходован: k = N = 3, новых прогонов дизайна не планируется. **2026-07-27 проведён `plan-audit design` (вердикт `RED`, 11 находок) и ремедиация десяти из них (D56–D65) — это НЕ прогон дизайна: счётчик остаётся 3/3, фазы не переоткрывались, состав items (48) и §3 Routing не менялись**. **2026-07-27 проведены заходы аудита 2 и 3 (оба `RED`) и ремедиация их находок (D66–D76); `AUDIT-CAP` достигнут — четвёртого аудита не будет, непочиненное живёт названным долгом в `handoff.md` Open risks. Счётчик по-прежнему 3/3** |
-| Last Updated | 2026-07-27 (`plan-design P2.2` снял блокер эскалации: токен `2>/dev/null` убран из Validation четырёх items — P2.2, P3.1, P3.2, P5.5 — свипом по всем 48, правило запрета внесено в §2 и D84; `pre_final` P2.2 на текущем дереве — `allow`, item 🟡 и ждёт закрывающего `plan-run`, фаза P2 🟡; контент разделов 6–8 не переписывался — он в `2302cdc`) |
+| Last Updated | 2026-07-27 (`plan-run P2.2` закрыл item 🟢: Validation `9`/`9` passed в новой форме п. 5, `## 7. Contracts` строка `root/contracts/public-surface.md` `partial: разделы 1–5` → `frozen`, фаза P2 `2/8`; контент разделов 6–8 не переписывался — он в item-коммите `2302cdc`) |
 | Repository | /home/vostrikov/projects/packages/chatom (github.com/axiomasoft/chatom) |
 | Related Packages | packages/core · packages/forum · packages/poll · packages/voice · (вне скоупа: clients/*) |
 | Execution Mode | phase-first |
@@ -177,7 +177,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 |:--|:--|:--|:--|
 | P0 | Инвентарь, вердикты по planning/, gap-лист | 3/3 | 🟢 Done |
 | P1 | Философия, доменная модель, границы слоёв | 6/6 | 🟢 Done |
-| P2 | Публичная поверхность API v2 | 1/8 | 🟡 In progress |
+| P2 | Публичная поверхность API v2 | 2/8 | 🟡 In progress |
 | P3 | Структура монорепо и namespace-канон | 0/5 | ⬜ Not started |
 | P4 | Финальная схема БД под high-load | 0/8 | ⬜ Not started |
 | P5 | Стратегия тестирования и гейты качества | 0/5 | ⬜ Not started |
@@ -337,6 +337,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P2.1 закрыт, фаза P2 открыта (1/8).** Вердикт на каждый из 21 контракта (keep 6 / redesign 13 / move 2), `BLOCK-1…3` закрыты ценой (D83), §7 → `partial: разделы 1–5` — детали см. phases/P2.md P2.1 Completion Notes. |
 | 2026-07-27 | plan-run/frontier | **P2.2 — 🔴 Blocked (эскалация, работа произведена).** Разделы 6–8 `root/contracts/public-surface.md` написаны и закоммичены; закрытие блокировано pre-final кодом `ACCEPTANCE_NOT_PUBLIC` — дефект формы Validation item'а, не содержания — детали см. phases/P2.md P2.2. |
 | 2026-07-27 | plan-design/frontier | **Блокер эскалации P2.2 снят (D84), P2.2 🟡, фаза P2 🟡 — item не закрыт.** Токен `2>/dev/null` убран из Validation четырёх items (P2.2, P3.1, P3.2, P5.5) свипом по всем 48; запрет формы внесён в §2; дефект предиката эскалирован апстриму (OQ-7) — детали см. §5 D84 и phases/P2.md P2.2 Pending Work. |
+| 2026-07-27 | plan-run/frontier | **P2.2 закрыт 🟢, фаза P2 — 2/8.** Бухгалтерский прогон: Validation `9`/`9` passed, флип `## 7. Contracts` → `frozen` (артефакт `public-surface.md` завершён разделами 6–8) — детали см. phases/P2.md P2.2 Completion Notes. |
 
 ## 7. Contracts
 
@@ -400,7 +401,7 @@ item'а, то есть того, который ЗАВЕРШАЕТ артефа�
 
 | Контракт | Версия | Статус | Потребители | Уведомлены |
 |:--|:--|:--|:--|:--|
-| root/contracts/public-surface.md | v0.1.0 | partial: разделы 1–5 | P3 · P5 · P7 · P8 · трек clients/* | — |
+| root/contracts/public-surface.md | v0.1.0 | frozen | P3 · P5 · P7 · P8 · трек clients/* | — (потребители — фазы ЭТОГО плана и трек `clients/*`; внешних планов-потребителей нет, `Consumed` пуст) |
 | root/contracts/rest-wire.md | v0.1.0 | draft | P6 · трек clients/* | — |
 | root/contracts/events-wire.md | v0.1.0 | draft | P6 · трек clients/* · будущий chatom-botkit | — |
 | root/contracts/extension-points.md | v0.1.0 | draft | P3 · P5 · packages/forum · packages/poll · packages/voice | — |
