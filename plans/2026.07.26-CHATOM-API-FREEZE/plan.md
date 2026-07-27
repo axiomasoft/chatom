@@ -318,6 +318,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P1.4 закрыт, фаза P1 — 4/6.** `root/core-boundary.md` — адрес 18 модулей (12 в ядре, 6 вынесены, 5 новых пакетов), pipeline 9+5 с якорями, `УСЛ-1…5` и `КРИТ-1…4`; исправлено основание D11 п.3 (outbox пишет один класс) — детали см. phases/P1.md P1.4 Completion Notes |
 | 2026-07-27 | plan-run/implementation | **P1.5 закрыт, фаза P1 — 5/6.** `root/layering-rules.md` — инварианты `L1…L7` (`L3` нарушается: 9/14), механизмы расширения, 14 обращений `forum`→ядро с адресатом — детали см. phases/P1.md P1.5 Completion Notes |
 | 2026-07-27 | plan-run/frontier | **P1.6 закрыт, фаза P1 терминальна (6/6).** `root/contracts/scale-contract.md` — уровни через состав пакетов, определение ломающей миграции, `S1…S14` со способом проверки и адресатом; D82 и флип §7 `draft → frozen` — детали см. phases/P1.md P1.6 Completion Notes |
+| 2026-07-27 | plan-close/sonnet | **Фаза P1 закрыта (реконсиляция).** Все 6 items сверены с git (item-коммиты `2e466b5`…`43a2d34`), Phase Handoff заполнен, Docs-sync — не требуется (артефакты план-внутренние, миграция в `docs/` — на архивации плана). `handoff.md` перезаписан (`after P1`, Next — P2.1). |
 
 ## 7. Contracts
 
