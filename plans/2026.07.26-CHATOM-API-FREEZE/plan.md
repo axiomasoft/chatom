@@ -11,7 +11,7 @@
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier |
 | Design Passes | 3/3 — 9 фаз / 48 items, ядро экосистемы axioma (на chatom стоят forum/poll/voice и будущий SDK), несущая развилка «граница ядра» не решена владельцем на момент авторинга → минимум 3 прогона (SKILL §5). Прогон 1 завершён 2026-07-26 детализацией P8 (все 9 фаз доведены до DoR, скелет-маркеров нет). Прогон 2 завершён 2026-07-26: RAG-долг P0–P3 закрыт (D50/D51), сверка с шестью поправками (D52), §3 Routing пересмотрен целиком (D48). **Прогон 3 (`finish`) завершён 2026-07-27: сквозная цепочка четырёх приёмных реестров построена (D53), контракт-блоки девяти фаз сверены одним проходом (D54), DoR-свип и бриф-трассировка закрыты (D55), `roadmap.md` пересобран. Бюджет дизайна израсходован: k = N = 3, новых прогонов дизайна не планируется. **2026-07-27 проведён `plan-audit design` (вердикт `RED`, 11 находок) и ремедиация десяти из них (D56–D65) — это НЕ прогон дизайна: счётчик остаётся 3/3, фазы не переоткрывались, состав items (48) и §3 Routing не менялись**. **2026-07-27 проведены заходы аудита 2 и 3 (оба `RED`) и ремедиация их находок (D66–D76); `AUDIT-CAP` достигнут — четвёртого аудита не будет, непочиненное живёт названным долгом в `handoff.md` Open risks. Счётчик по-прежнему 3/3** |
-| Last Updated | 2026-07-27 (P1.1 закрыт `plan-run`: `root/philosophy.md` — философия ядра как SSOT, фаза P1 открыта 1/6, детали §6 Update Log) |
+| Last Updated | 2026-07-27 (P1.2 закрыт `plan-run`: `root/glossary.md` — доменный словарь и реестр дрейфа имён, фаза P1 — 2/6, детали §6 Update Log) |
 | Repository | /home/vostrikov/projects/packages/chatom (github.com/axiomasoft/chatom) |
 | Related Packages | packages/core · packages/forum · packages/poll · packages/voice · (вне скоупа: clients/*) |
 | Execution Mode | phase-first |
@@ -163,7 +163,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P0 | Инвентарь, вердикты по planning/, gap-лист | 3/3 | 🟢 Done |
-| P1 | Философия, доменная модель, границы слоёв | 1/6 | 🟡 In progress |
+| P1 | Философия, доменная модель, границы слоёв | 2/6 | 🟡 In progress |
 | P2 | Публичная поверхность API v2 | 0/8 | ⬜ Not started |
 | P3 | Структура монорепо и namespace-канон | 0/5 | ⬜ Not started |
 | P4 | Финальная схема БД под high-load | 0/8 | ⬜ Not started |
@@ -312,6 +312,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-exec/implementation | P0.2 закрыт: `root/baseline-surface.md` — 15 префиксов, ~226 строк с устойчивыми ID и пустым вердиктом, все числа пересчитаны на `45e14d5`. Validation 6/6 passed, линтер K=0 — детали см. phases/P0.md P0.2 Completion Notes |
 | 2026-07-27 | plan-run/implementation | **P0.3 закрыт, фаза P0 терминальна (3/3).** `research/04-gap-list.md` — 49 пунктов, ни один без адресата; OQ-6 распределён (D81) — детали см. phases/P0.md P0.3 Completion Notes и Phase Handoff |
 | 2026-07-27 | plan-run/frontier | **P1.1 закрыт, фаза P1 открыта (1/6).** `root/philosophy.md` — семь фиксированных разделов, 4 качества ядра с проверяемым критерием и описанием нарушения, все 16 конвенций эталона с названной ошибкой первого драфта — детали см. phases/P1.md P1.1 Completion Notes |
+| 2026-07-27 | plan-run/frontier | **P1.2 закрыт, фаза P1 — 2/6.** `root/glossary.md` — 37 терминов с границей «не является», слоем и именем в коде; 10 строк дрейфа `TERM-01…TERM-10`, у каждой адресат-фаза — детали см. phases/P1.md P1.2 Completion Notes |
 
 ## 7. Contracts
 
