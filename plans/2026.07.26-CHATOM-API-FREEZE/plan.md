@@ -11,7 +11,7 @@
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier |
 | Design Passes | 3/3 — 9 фаз / 48 items, ядро экосистемы axioma (на chatom стоят forum/poll/voice и будущий SDK), несущая развилка «граница ядра» не решена владельцем на момент авторинга → минимум 3 прогона (SKILL §5). Прогон 1 завершён 2026-07-26 детализацией P8 (все 9 фаз доведены до DoR, скелет-маркеров нет). Прогон 2 завершён 2026-07-26: RAG-долг P0–P3 закрыт (D50/D51), сверка с шестью поправками (D52), §3 Routing пересмотрен целиком (D48). **Прогон 3 (`finish`) завершён 2026-07-27: сквозная цепочка четырёх приёмных реестров построена (D53), контракт-блоки девяти фаз сверены одним проходом (D54), DoR-свип и бриф-трассировка закрыты (D55), `roadmap.md` пересобран. Бюджет дизайна израсходован: k = N = 3, новых прогонов дизайна не планируется. **2026-07-27 проведён `plan-audit design` (вердикт `RED`, 11 находок) и ремедиация десяти из них (D56–D65) — это НЕ прогон дизайна: счётчик остаётся 3/3, фазы не переоткрывались, состав items (48) и §3 Routing не менялись**. **2026-07-27 проведены заходы аудита 2 и 3 (оба `RED`) и ремедиация их находок (D66–D76); `AUDIT-CAP` достигнут — четвёртого аудита не будет, непочиненное живёт названным долгом в `handoff.md` Open risks. Счётчик по-прежнему 3/3** |
-| Last Updated | 2026-07-27 (`plan-close P2` — **фаза P2 закрыта, терминальна `8/8`**. Все items сверены 🟢 без расхождений между `Phase Status`/`Phase Index & Status Board`; `Phase Handoff` фазы P2 дополнен строкой Docs-sync («не требуется» — `root/` мигрирует в `docs/` проекта конвейером `plan-close archive`, не поштучно по фазам). Предыдущая запись (P2.8): `root/contracts/api-snapshot.md` произведён целиком, флип `## 7. Contracts` `draft` → `frozen` (D56, седьмой из шестнадцати контрактов) — детали см. phases/P2.md P2.8 Completion Notes) |
+| Last Updated | 2026-07-27 (`plan-run P3.1` — **P3.1 закрыт 🟢, фаза P3 открыта `1/5`**: `root/structure.md` разделы 1–3 (`PKG-01…PKG-10`, вердикты `STRUCT-1…3`, метапакет `self.version`, composer-граф, split-инструмент по D41/D47), флип `## 7. Contracts` `draft` → `partial: разделы 1–3` (D56, девятый из шестнадцати контрактов, первый промежуточный после P2.1) — детали см. phases/P3.md P3.1 Completion Notes. Предыдущая запись (`plan-close P2`): **фаза P2 закрыта, терминальна `8/8`**. Все items сверены 🟢 без расхождений между `Phase Status`/`Phase Index & Status Board`; `Phase Handoff` фазы P2 дополнен строкой Docs-sync («не требуется» — `root/` мигрирует в `docs/` проекта конвейером `plan-close archive`, не поштучно по фазам). Предыдущая запись (P2.8): `root/contracts/api-snapshot.md` произведён целиком, флип `## 7. Contracts` `draft` → `frozen` (D56, седьмой из шестнадцати контрактов) — детали см. phases/P2.md P2.8 Completion Notes) |
 | Repository | /home/vostrikov/projects/packages/chatom (github.com/axiomasoft/chatom) |
 | Related Packages | packages/core · packages/forum · packages/poll · packages/voice · (вне скоупа: clients/*) |
 | Execution Mode | phase-first |
@@ -189,7 +189,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | P0 | Инвентарь, вердикты по planning/, gap-лист | 3/3 | 🟢 Done |
 | P1 | Философия, доменная модель, границы слоёв | 6/6 | 🟢 Done |
 | P2 | Публичная поверхность API v2 | 8/8 | 🟢 Done |
-| P3 | Структура монорепо и namespace-канон | 0/5 | ⬜ Not started |
+| P3 | Структура монорепо и namespace-канон | 1/5 | 🟡 In progress |
 | P4 | Финальная схема БД под high-load | 0/8 | ⬜ Not started |
 | P5 | Стратегия тестирования и гейты качества | 0/5 | ⬜ Not started |
 | P6 | Нагрузочное тестирование | 0/5 | ⬜ Not started |
@@ -363,6 +363,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P2.7 закрыт 🟢, фаза P2 — 7/8.** D-запись `D88` (имена параметров входят в замороженный контракт), флип `## 7. Contracts` `semver-policy.md` `draft` → `frozen` (D56), Validation `10`/`10` — детали см. phases/P2.md P2.7 Completion Notes |
 | 2026-07-27 | plan-run/implementation | **P2.8 закрыт 🟢, ФАЗА P2 ТЕРМИНАЛЬНА (8/8).** `root/contracts/api-snapshot.md` произведён, флип `## 7. Contracts` `draft` → `frozen` (D56) — детали см. phases/P2.md P2.8 Completion Notes |
 | 2026-07-27 | plan-close/sonnet-low | **Фаза P2 закрыта.** Все `8/8` items сверены 🟢, таблицы `Phase Status`/`Phase Index` без расхождений, `Phase Handoff` дополнен строкой Docs-sync («не требуется» — миграция `root/` → `docs/` адресат `plan-close archive`) — детали см. phases/P2.md `## Phase Handoff` |
+| 2026-07-27 | plan-run/frontier | **P3.1 закрыт 🟢, фаза P3 — 1/5.** `root/structure.md` разделы 1–3: `PKG-01…PKG-10`, вердикты `STRUCT-1…3` + четыре развилки, метапакет `self.version`, split-инструмент (D41/D47); флип `## 7. Contracts` → `partial: разделы 1–3` (D56) — детали см. phases/P3.md P3.1 Completion Notes |
 
 ## 7. Contracts
 
