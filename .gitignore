@@ -26,6 +26,7 @@ coverage/
 .claude/review-gate.env.ini
 .claude/maind-memory.sh
 .claude/agent-pack.lock.json
+.swissknife/
 
 # connect-канал: скиллы приходят из реестра swissknifeman, в репо их не держим
 .claude/skills/
