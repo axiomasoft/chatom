@@ -50,7 +50,7 @@
 меткой `origin` замороженного `WIRE-06`. Дополнительно закрыты два адресованных сюда следствия
 P2.1: форма ключей двумерной матрицы прав (`peer_moderation` внутри определения типа канала, ранг
 роли в конфиг НЕ выносится) и ключи оси `GrantableAction` (новых не требуется). Validation
-прогнана целиком — `9` из `9` passed; флип `## 7. Contracts` строка `root/contracts/config-schema.md`
+прогнана целиком — `10` из `10` passed (клаузы `1`…`7`, `7а`, `8`, `9`); флип `## 7. Contracts` строка `root/contracts/config-schema.md`
 `draft` → `frozen` проверен ДЕЛЬТОЙ (`1` до коммита и `1` после). Бухгалтерия: `## 4. Phase Index`
 P2 `3/8` → `4/8`, статус item'а в теле и в `## Phase Status`, `Last Updated` §0, строка
 `## 6. Update Log`, `write-site: pre_mutation: allow · pre_final: allow`
