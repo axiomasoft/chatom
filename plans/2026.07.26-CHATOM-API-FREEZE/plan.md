@@ -11,7 +11,7 @@
 | Document Type | Executable Master Plan |
 | Authoring Model | frontier |
 | Design Passes | 3/3 — 9 фаз / 48 items, ядро экосистемы axioma (на chatom стоят forum/poll/voice и будущий SDK), несущая развилка «граница ядра» не решена владельцем на момент авторинга → минимум 3 прогона (SKILL §5). Прогон 1 завершён 2026-07-26 детализацией P8 (все 9 фаз доведены до DoR, скелет-маркеров нет). Прогон 2 завершён 2026-07-26: RAG-долг P0–P3 закрыт (D50/D51), сверка с шестью поправками (D52), §3 Routing пересмотрен целиком (D48). **Прогон 3 (`finish`) завершён 2026-07-27: сквозная цепочка четырёх приёмных реестров построена (D53), контракт-блоки девяти фаз сверены одним проходом (D54), DoR-свип и бриф-трассировка закрыты (D55), `roadmap.md` пересобран. Бюджет дизайна израсходован: k = N = 3, новых прогонов дизайна не планируется. **2026-07-27 проведён `plan-audit design` (вердикт `RED`, 11 находок) и ремедиация десяти из них (D56–D65) — это НЕ прогон дизайна: счётчик остаётся 3/3, фазы не переоткрывались, состав items (48) и §3 Routing не менялись**. **2026-07-27 проведены заходы аудита 2 и 3 (оба `RED`) и ремедиация их находок (D66–D76); `AUDIT-CAP` достигнут — четвёртого аудита не будет, непочиненное живёт названным долгом в `handoff.md` Open risks. Счётчик по-прежнему 3/3** |
-| Last Updated | 2026-07-27 (P2.1 закрыт `plan-run`: `root/contracts/public-surface.md` разделы 1–5 — вердикт на каждый из 21 контракта (keep 6 / redesign 13 / move 2), `BLOCK-1…3` закрыты D83, `NEW-01…06`, `REV-01…07`; §7 `draft → partial: разделы 1–5`; фаза P2 открыта — 1/8, детали §6 Update Log) |
+| Last Updated | 2026-07-27 (P2.2 исполнен `plan-run`, но НЕ закрыт: `root/contracts/public-surface.md` разделы 6–8 произведены и закоммичены, все 9 Validation зелены, однако pre-final Task Contract даёт `block:ACCEPTANCE_NOT_PUBLIC` — дефект ФОРМЫ Validation item'а (доказан мутацией на копии); item 🔴 Blocked, фаза P2 🔴 Blocked, нужен `plan-design` — детали §6 Update Log и phases/P2.md P2.2) |
 | Repository | /home/vostrikov/projects/packages/chatom (github.com/axiomasoft/chatom) |
 | Related Packages | packages/core · packages/forum · packages/poll · packages/voice · (вне скоупа: clients/*) |
 | Execution Mode | phase-first |
@@ -164,7 +164,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 |:--|:--|:--|:--|
 | P0 | Инвентарь, вердикты по planning/, gap-лист | 3/3 | 🟢 Done |
 | P1 | Философия, доменная модель, границы слоёв | 6/6 | 🟢 Done |
-| P2 | Публичная поверхность API v2 | 1/8 | 🟡 In progress |
+| P2 | Публичная поверхность API v2 | 1/8 | 🔴 Blocked |
 | P3 | Структура монорепо и namespace-канон | 0/5 | ⬜ Not started |
 | P4 | Финальная схема БД под high-load | 0/8 | ⬜ Not started |
 | P5 | Стратегия тестирования и гейты качества | 0/5 | ⬜ Not started |
@@ -321,6 +321,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P1.6 закрыт, фаза P1 терминальна (6/6).** `root/contracts/scale-contract.md` — уровни через состав пакетов, определение ломающей миграции, `S1…S14` со способом проверки и адресатом; D82 и флип §7 `draft → frozen` — детали см. phases/P1.md P1.6 Completion Notes |
 | 2026-07-27 | plan-close/sonnet | **Фаза P1 закрыта (реконсиляция).** Все 6 items сверены с git (item-коммиты `2e466b5`…`43a2d34`), Phase Handoff заполнен, Docs-sync — не требуется (артефакты план-внутренние, миграция в `docs/` — на архивации плана). `handoff.md` перезаписан (`after P1`, Next — P2.1). |
 | 2026-07-27 | plan-run/frontier | **P2.1 закрыт, фаза P2 открыта (1/8).** Вердикт на каждый из 21 контракта (keep 6 / redesign 13 / move 2), `BLOCK-1…3` закрыты ценой (D83), §7 → `partial: разделы 1–5` — детали см. phases/P2.md P2.1 Completion Notes. |
+| 2026-07-27 | plan-run/frontier | **P2.2 — 🔴 Blocked (эскалация, работа произведена).** Разделы 6–8 `root/contracts/public-surface.md` написаны и закоммичены; закрытие блокировано pre-final кодом `ACCEPTANCE_NOT_PUBLIC` — дефект формы Validation item'а, не содержания — детали см. phases/P2.md P2.2. |
 
 ## 7. Contracts
 
