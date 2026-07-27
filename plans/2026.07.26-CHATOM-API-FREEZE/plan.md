@@ -368,6 +368,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/frontier | **P3.3 закрыт 🟠, фаза P3 — 2/5 при `3` терминальных items.** `root/structure.md` раздел 6: `PUB-01…04`, `STB-01…08`, `CMD-01…07`, каноны `PUB-RULE-1…3`/`Р-1…Р-5`/`ГЕН-1`/`П-1…П-4`, миграции — `loadMigrationsFrom` — детали см. phases/P3.md P3.3 Completion Notes |
 | 2026-07-27 | plan-run/implementation | **P3.4 закрыт 🟢, фаза P3 — 3/5 при `4` терминальных items.** `root/structure.md` раздел 7 — ServiceProvider-канон (база провайдера, `BOOT-01…08`, lifecycle, feature-флаги) — детали см. phases/P3.md P3.4 Completion Notes |
 | 2026-07-27 | plan-run/sonnet-high | **P3.5 закрыт 🟢, ФАЗА P3 ТЕРМИНАЛЬНА (5/5, 4/5 🟢).** `root/structure.md` разделы 8–9 — дифф `MOV-*`/`STEP-*`; флип `## 7. Contracts` → `frozen` (D56) — детали см. phases/P3.md P3.5 Completion Notes |
+| 2026-07-27 | plan-close/sonnet-low | **Фаза P3 сверена и закрыта** (реконсиляция): `Phase Status`↔`## 4. Phase Index & Status Board` без расхождений (`4`/`5` 🟢, `P3.3` 🟠); Docs-sync — не требуется (root/ мигрирует конвейером `plan-close archive`); `Phase Handoff` дополнен строкой Docs. |
 
 ## 7. Contracts
 
