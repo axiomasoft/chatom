@@ -383,6 +383,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-27 | plan-run/opus-xhigh | **P4.6 закрыт 🟢, фаза P4 `5`/`8` при `6` терминальных items.** `root/data-model.md` раздел 7 и ADR-0002: `SCHEMA-1`/`SCHEMA-2` — оба `закрывается`, upgrade-path доказан прогоном, `UPG-1…UPG-8` без ломающих, D91 — детали см. phases/P4.md P4.6 Completion Notes. |
 | 2026-07-28 | plan-run/opus-high | **P4.7 закрыт 🟢, фаза P4 `6`/`8` при `7` терминальных items.** `root/data-model.md` раздел 8: `MIG-01…MIG-14`, `AXIS-01…07`, имя индекса как часть контракта миграции, D92 — детали см. phases/P4.md P4.7 Completion Notes. |
 | 2026-07-28 | plan-run/opus-xhigh | **P4.8 закрыт 🟠, ФАЗА P4 ТЕРМИНАЛЬНА (`8`/`8` items, `6`/`8` в счётчике). Схема утверждена владельцем (D93), `root/data-model.md` → `frozen`; два вопроса гейта решены владельцем — D94 и D95** — детали см. phases/P4.md P4.8 Completion Notes |
+| 2026-07-28 | plan-close/sonnet-low | **Фаза P4 закрыта и сверена (`plan-close P4`).** `Phase Status` ↔ `Phase Index & Status Board` — без расхождений (`6`/`8`, два `🟠`); Docs-sync — не требуется (root/ мигрирует единым конвейером archive); lint `0 ERROR / 10 WARN`, новых `0`. |
 
 ## 7. Contracts
 
