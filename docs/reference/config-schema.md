@@ -136,7 +136,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 
 ## Companion-package config
 
-Attachment storage limits, webhook delivery, and presence backends each ship their own config file in their own package rather than `chatom.php` — chatom core only owns the `drivers.*` axis that selects the transport (see [Drivers reference](/reference/drivers)). If you have `chatom-attachments`, `chatom-webhooks`, or a dedicated presence package installed, consult that package's own configuration reference for its keys — they are not part of chatom-core's `config('chatom.*')` surface.
+Attachment storage limits, webhook delivery, and presence backends each ship their own config file in their own package rather than `chatom.php` — chatom core only owns the `drivers.*` axis that selects the transport (see [Drivers reference](/reference/drivers)). If you have `chatom-attachments`, `chatom-delivery`, or a dedicated presence package installed, consult that package's own configuration reference for its keys — they are not part of chatom-core's `config('chatom.*')` surface.
 
 ## Forum panel — `config/forum.php`
 

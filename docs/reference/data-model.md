@@ -165,7 +165,7 @@ Composite primary keys are never used in the core schema; adding a column to a P
 
 ## Indexes
 
-Target index set — the full one-to-one mapping between historical/actual indexes and this set lives in the archived plan; only the current, intended form is reproduced here.
+Target index set — the current, intended form, per table.
 
 | Table | Form | Serves |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Target index set — the full one-to-one mapping between historical/actual index
 | `chatom_members` | unique `(channel_id, actor_id)` | one membership row per actor per channel |
 | `chatom_messages` | `(channel_id, id DESC)` | channel feed, last message, unread range-count, cascade delete |
 | `chatom_messages` | `(thread_root_id, id)` | thread feed and reply-count aggregate |
-| `chatom_messages` | unique `(channel_id, sender_id, client_message_id)` | send idempotency (`S6`) |
+| `chatom_messages` | unique `(channel_id, sender_id, client_message_id)` | send idempotency |
 | `chatom_pins` | `(channel_id, id DESC)` | pin-list feed |
 | `chatom_pins` | `(message_id)` | cascade delete of a message's pins |
 | `chatom_pins` | unique `(channel_id, message_id)` | one pin per message per channel |
@@ -258,7 +258,7 @@ Concurrency guarantees follow one of: an atomic single-statement `UPDATE`, a uni
 
 ## Outbox and delivery (companion package)
 
-The delivery queue (`chatom_outbox` and the webhook-delivery journal) lives in a separate package (`chatom-webhooks`/delivery layer), not the core — but its protocol is worth summarizing here because the core's transactional boundary depends on it: the outbox row is written **inside** the send transaction (so a rollback of the message also rolls back the queued event), while broadcasting, push and webhook dispatch itself happen strictly **after commit**.
+The delivery queue (`chatom_outbox` and the webhook-delivery journal) lives in a separate package (`chatom-delivery`), not the core — but its protocol is worth summarizing here because the core's transactional boundary depends on it: the outbox row is written **inside** the send transaction (so a rollback of the message also rolls back the queued event), while broadcasting, push and webhook dispatch itself happen strictly **after commit**.
 
 Key properties of the delivery protocol:
 

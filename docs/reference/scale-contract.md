@@ -17,12 +17,12 @@ chatom is designed to grow through four levels, each defined by which packages a
 | Level | Installed packages | Typical order of magnitude | What it adds | Infrastructure |
 | --- | --- | --- | --- | --- |
 | **L0 — comments** | core only | up to ~100k messages total, reads far outnumber writes | nothing beyond the bare core (six tables) | database only |
-| **L1 — team chat / forum** | core + `chatom-webhooks` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `chatom-forum` | 10⁵–10⁶ messages, single- to double-digit messages/sec | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
-| **L2 — corporate messenger** | L1 + the webhooks outbox branch of `chatom-webhooks` + `chatom-push` + `chatom-search` with an external engine | 10⁶–10⁷ messages, tens to hundreds of messages/sec, thousands of connections | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
+| **L1 — team chat / forum** | core + `chatom-delivery` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `chatom-forum` | 10⁵–10⁶ messages, single- to double-digit messages/sec | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
+| **L2 — corporate messenger** | L1 + the outbox branch of `chatom-delivery` + `chatom-push` + `chatom-search` with an external engine | 10⁶–10⁷ messages, tens to hundreds of messages/sec, thousands of connections | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
 | **L3 — platform / SaaS** | outside the package's scope | 10⁷+ messages/day, hot channels | message partitioning, sharding via a swappable `MessageRepository`, a separate transport layer | outside the package's scope |
 
 ::: tip Upgrading a level is additive
-Moving to a higher level is `composer require` plus publishing that layer's migrations — it never requires an `ALTER` on any of the six core tables. Installing a package associated with a level (e.g. `chatom-webhooks`) does not by itself mean every feature of that package is under load — its outbox branch, for instance, only starts costing anything once actually used for outgoing webhooks.
+Moving to a higher level is `composer require` plus publishing that layer's migrations — it never requires an `ALTER` on any of the six core tables. Installing a package associated with a level (e.g. `chatom-delivery`) does not by itself mean every feature of that package is under load — its outbox branch, for instance, only starts costing anything once actually used for outgoing webhooks.
 :::
 
 ::: warning L3 is not tested by the package

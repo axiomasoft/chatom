@@ -10,10 +10,7 @@ Embeddable, transport-agnostic Laravel chat domain core — **panels, channels, 
 
 ## Documentation
 
-Full bilingual documentation lives in [`docs/`](docs/) (VitePress):
-
-- **English** — start at [`docs/guide/introduction.md`](docs/guide/introduction.md)
-- **Русский** — начните с [`docs/ru/guide/introduction.md`](docs/ru/guide/introduction.md)
+Full documentation lives in [`docs/`](docs/) (VitePress) — start at [`docs/guide/introduction.md`](docs/guide/introduction.md).
 
 It covers the guide (installation, configuration, quick start), core concepts (channels & messages, members/roles/grants, panels), features (reactions/pins/mentions, attachments & search, read receipts/typing/presence), realtime (broadcasting, webhooks & outbox), the reference (drivers, REST API, events & console commands) and advanced extension points.
 

@@ -21,7 +21,7 @@ A public surface guarantee only applies to an element that a consumer can actual
 3. **The public data objects** — the `Chatom\Data\**` classes that travel through contract and facade signatures (commands like `SendMessageData`, read models like `PushNotificationData`).
 
 ::: warning Package boundary
-Some contracts and their data objects belong to core; others cross into feature packages (attachments, presence, push, search, webhooks) that ship separately. A contract's row below states which side of that boundary it lives on. Only core ships today — package names and namespaces are finalized separately from this document.
+Some contracts and their data objects belong to core; others cross into feature packages (attachments, presence, push, search, delivery) that ship separately. A contract's row below states which side of that boundary it lives on. See [Package structure](/architecture/structure) for the full composer graph and namespace scheme — only core ships today.
 :::
 
 ## The `Chatom` facade
@@ -97,7 +97,7 @@ Every contract is transport-agnostic and, wherever it addresses a chat entity, w
 | `UserResolver` | Resolves an actor from an inbound HTTP request (`resolveFromRequest`). | core |
 | `Channels\ChannelRepository` | Channel storage: create/update/delete/find, direct-channel lookup, pagination, archive/unarchive. | core |
 | `Channels\ChannelMemberRepository` | Channel membership and read-cursor storage: add/remove member, role changes, mute, membership queries, read-marking — split out from `ChannelRepository` so a consumer replacing channel storage is not forced to also reimplement membership. | core |
-| `Drivers\BroadcastDriver` | Realtime fan-out to a channel, a user, or a presence channel; `void` returns are a deliberate "fire-and-forget after commit" guarantee, not an omission. | core (contract) / chatom-webhooks (delivery drivers) |
+| `Drivers\BroadcastDriver` | Realtime fan-out to a channel, a user, or a presence channel; `void` returns are a deliberate "fire-and-forget after commit" guarantee, not an omission. | core (contract) / chatom-delivery (broadcast drivers) |
 | `Drivers\PushDriver` | Push notification delivery, single and bulk (`send`, `sendBulk`). | core (contract) / chatom-push |
 | `Drivers\SearchDriver` | Full-text indexing and search over messages; `search()` returns message identifiers, not hydrated models — hydration is the caller's job so the contract works for both DB-backed and external search engines. | core (contract) / chatom-search |
 | `Drivers\StorageDriver` | File storage: `store()` returns an opaque locator (not necessarily a public URL), `delete()` and `temporaryUrl()` take that locator. | core (contract) / chatom-attachments |
