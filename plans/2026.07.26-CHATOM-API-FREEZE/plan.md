@@ -389,6 +389,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-28 | plan-run/sonnet-high | **P5.3 закрыт 🟠, фаза P5 `2`/`5`.** `root/test-strategy.md` раздел 4: реестр `GATE-01…GATE-07`, три вердикта (PHPStan `6`; type-coverage `98`→`100`; мутация с нуля, `98`, ядро) — детали см. phases/P5.md P5.3 Completion Notes. |
 | 2026-07-28 | plan-run/sonnet-high | **P5.4 закрыт 🟢, фаза P5 `3`/`5`.** `root/test-strategy.md` раздел 5: вердикты `VER-1…VER-4` (коридор Laravel `^12\|^13`, PHP `^8.2`, Testbench-пин, `prefer-lowest`), таблица `CI-01…CI-09` (новый `core-alone` job — `BTS-01`/`КРИТ-2`), матрица СУБД (MySQL — явный пробел, `TST-56`) — детали см. phases/P5.md P5.4 Completion Notes. |
 | 2026-07-28 | plan-run/opus-high | **P5.5 закрыт 🟢, ФАЗА P5 ТЕРМИНАЛЬНА (`5`/`5`, счётчик `4`/`5`).** `root/test-strategy.md` раздел 6 + флип `## 7. Contracts` в `frozen` — детали см. phases/P5.md P5.5 Completion Notes |
+| 2026-07-28 | plan-close/sonnet-low | **Фаза P5 закрыта (реконсиляция).** Таблицы сверены (`4/5`, `🟠 Done with deviations`), `handoff.md` перезаписан — детали см. phases/P5.md Phase Handoff |
 
 ## 7. Contracts
 
