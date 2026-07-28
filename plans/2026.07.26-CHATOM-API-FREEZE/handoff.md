@@ -1,23 +1,22 @@
-# HANDOFF — 2026-07-28 — after P6.5
+# HANDOFF — 2026-07-28 — after P6
 
-**Next:** **Закрыть фазу P6 — она ТЕРМИНАЛЬНА (`5`/`5`, все items 🟢).** `P6.5` закрыл
-**ВТОРОЙ И ПОСЛЕДНИЙ ГЕЙТ ВЛАДЕЛЬЦА** плана: гейт-критерии `LG-01…LG-20`, правило гейтования по
-уровням пирамиды, частота прогона, определение регрессии и процедура её приёмки утверждены
-владельцем (`brief/01-refinements.md` блок 6, `D96`), `root/load-testing.md` заморожен. Следующий
-шаг — не item, а сверка фазы: `plan-close` пересчитывает счётчики по git-фактам, проверяет
-`## Phase Handoff` (заполнен этим item'ом) и прогоняет линтер на итоговом дереве. `roadmap.md:70`
-— `P7.1` solo, батча и workflow-группы нет; стартовать P7 ДО закрытия P6 не нужно, но и не
-запрещено (phase-first соблюдён: P6 терминальна).
+**Next:** Фаза P6 закрыта и сверена (`plan-close P6`): `5`/`5` items 🟢, `Phase Status` ↔
+`Phase Index & Status Board` без расхождений, Docs-sync — не требуется, линтер `0 ERROR / 14 WARN`
+(новых `0`). Следующий шаг — первый item фазы P7: `P7.1` (сводный дифф «факт → утверждённая цель»
+по всем осям, `frontier/high`, `Exec = manual`, solo — `roadmap.md:70` не несёт батча/workflow-
+группы на этом item'е).
 
 | Параметр | Значение |
 |:--|:--|
-| Model | sonnet (пин команды `plan-close`) |
-| Thinking | low — сверка по git-фактам и счётчикам, новых решений шаг не выносит |
-| Context | `NEW SESSION — шаг-не-item` |
-| Суть | Закрыть фазу P6: счётчики, `Phase Handoff`, линтер на итоговом дереве |
+| Model | opus |
+| Thinking | high — открытое решение о полноте реестра работ, конфликты между фазами (§3 Routing) |
+| Context | `continue (/clear) — ручной item` |
+| Суть | `P7.1`: собрать `root/code-plan.md` раздел 1 — реестр работ `WRK-*` и реестр противоречий `CONFLICT-*` |
 
 ```
-/task:plan-close 2026.07.26-CHATOM-API-FREEZE P6
+/model Opus
+/effort high
+/task:plan-run 2026.07.26-CHATOM-API-FREEZE P7.1
 ```
 
 **Done:** P0 терминальна (3/3); P1 терминальна (6/6); P2 терминальна (8/8); P3 закрыта и сверена
@@ -72,8 +71,8 @@ A `3` · B `3` · C `2` · D `2` · E `1`; ЧЕТЫРЕ причины без mi
 записана явно — в `brief/01-refinements.md` блок 6, в `D96` и в Known Deviations item'а.
 
 **Remaining:** P7 (4 items), P8 (4 items) — `8` items. Всего терминальных items — `40` из `48`,
-из них 🟢 — `36`, 🟠 — `4`. Ближайший шаг — **закрытие фазы P6** (`plan-close`), затем **P7.1**
-(`frontier/xhigh`, `Exec = manual`, solo — сводный реестр работ `WRK-*`).
+из них 🟢 — `36`, 🟠 — `4`. Ближайший шаг — **P7.1** (`frontier/high`, `Exec = manual`, solo —
+сводный реестр работ `WRK-*`).
 
 **Sources of truth:** plans/2026.07.26-CHATOM-API-FREEZE/plan.md (§0 Meta, §2 Execution Rules,
 §3 Routing, §4 Phase Index — **P6 `5/5` 🟢 Done**, §5 D1–D96, §7 Contracts — **двенадцать

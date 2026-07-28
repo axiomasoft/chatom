@@ -396,6 +396,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | 2026-07-28 | plan-run/sonnet-high | **P6.3 закрыт 🟢, фаза P6 `3`/`5`.** `root/load-testing.md` раздел 4: датасеты `DS-01…DS-03`, способ получения, детерминизм, `DS-CHECK-01…06`, вердикты ID-стратегия/СУБД — детали см. phases/P6.md P6.3 Completion Notes |
 | 2026-07-28 | plan-run/opus-high | **P6.4 закрыт 🟢, фаза P6 `4`/`5`.** `root/load-testing.md` раздел 5: метрики `MET-01…MET-15`, baseline `BL-01…BL-08`, дословное правило вывода порога и черновые `THR-01…THR-13` — детали см. phases/P6.md P6.4 Completion Notes |
 | 2026-07-28 | plan-run/opus-xhigh | **P6.5 закрыт 🟢, фаза P6 `5`/`5` — ТЕРМИНАЛЬНА.** ГЕЙТ ВЛАДЕЛЬЦА закрыт (`D96`), `root/load-testing.md` раздел 6 и `frozen` — детали см. phases/P6.md P6.5 Completion Notes |
+| 2026-07-28 | plan-close/sonnet-low | **Фаза P6 закрыта (`5`/`5`, все `🟢`).** `Phase Status` ↔ `Phase Index & Status Board` — без расхождений; Docs-sync — не требуется (root/ мигрирует единым конвейером archive); lint `0 ERROR / 14 WARN`, новых `0` — детали см. phases/P6.md Phase Handoff |
 
 ## 7. Contracts
 
