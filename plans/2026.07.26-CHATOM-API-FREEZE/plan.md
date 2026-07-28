@@ -298,6 +298,7 @@ feature-пакеты → консьюмер**. Масштаб набираетс
 | Дата | Кто (role/model) | Что |
 |:--|:--|:--|
 | 2026-07-26 | issue-planner/frontier | План создан: 9 фаз / 48 items скелетами, слои 0–2 заполнены (brief 2 файла, findings 7, research 3), D1–D10, Design pass 1/3 начат |
+| 2026-07-28 | plan-close/sonnet-low | Фаза P7 закрыта `plan-close P7`: реконсиляция Phase Status ↔ Phase Index без расхождений (`2/4` 🟢, `🟠 Done with deviations`), Docs-sync — не требуется |
 | 2026-07-26 | issue-planner/frontier | Active-план переключён на 2026.07.26-CHATOM-API-FREEZE (предыдущего активного плана в `plans/` не было — каталог создан этим заходом) |
 | 2026-07-26 | issue-planner/frontier | D11 закрыл гейт границы ядра (вариант C + 3 производных решения) — детали см. brief/01-refinements.md блок 3; развилки 1–4 `## Обсуждение` → Resolved; OQ-1…OQ-4 сняты из open-questions.md |
 | 2026-07-26 | issue-planner/frontier | Фаза P0 детализирована до DoR: скелет-маркер снят, 3 item'а со всеми 16 полями, артефакты `research/03-planning-verdicts.md` · `root/baseline-surface.md` · `research/04-gap-list.md`; оркестрация не заявляется (критерий §7 не срабатывает) — детали см. phases/P0.md |
