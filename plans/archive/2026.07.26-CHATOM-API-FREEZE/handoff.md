@@ -107,3 +107,40 @@ findings/azguard-vaulter-conventions.md · research/04-gap-list.md · research/0
 - open_questions: **OQ-7** — без изменений. Гейтов в плане по-прежнему два, оба закрыты (**P4.8**,
   **P6.5**). **План `2026.07.26-CHATOM-API-FREEZE` ЗАВЕРШЁН исполнением всех `48` items и
   закрыт целиком; следующий шаг — архивирование по готовности владельца.**
+
+## Migration checklist (`plan-close archive`, 2026-07-28)
+
+`root/` → `docs/` (Diátaxis, EN locale, rewritten into consumer-facing prose, plan-jargon stripped):
+
+| Source (`root/`) | Destination (`docs/`) |
+|:--|:--|
+| philosophy.md | docs/architecture/philosophy.md |
+| structure.md | docs/architecture/structure.md |
+| core-boundary.md | docs/architecture/core-boundary.md |
+| layering-rules.md | docs/architecture/layering-rules.md |
+| data-model.md | docs/reference/data-model.md |
+| contracts/api-snapshot.md | docs/reference/api-snapshot.md |
+| contracts/config-schema.md | docs/reference/config-schema.md |
+| contracts/events-wire.md | docs/reference/events-wire.md |
+| contracts/extension-points.md | docs/reference/extension-points.md |
+| contracts/public-surface.md | docs/reference/public-surface.md |
+| contracts/rest-wire.md | docs/reference/rest-wire.md |
+| contracts/scale-contract.md | docs/reference/scale-contract.md |
+| contracts/semver-policy.md | docs/reference/semver-policy.md |
+| adr/0001-package-structure-canon.md | docs/reference/adr/0001-package-structure-canon.md |
+| adr/0002-partitioning-and-upgrade-path.md | docs/reference/adr/0002-partitioning-and-upgrade-path.md |
+
+`docs/.vitepress/config.ts` — new "Architecture" nav+sidebar section; "Reference" sidebar
+extended with the 10 new reference pages. `npx vitepress build` — green, no broken links.
+
+Остались только в архиве (не мигрировали как consumer-докс — внутренние план-артефакты,
+уже суперседед фактическим кодом/CI):
+- test-strategy.md — план построения сьюта, суперседед реальным Pest-сьютом.
+- load-testing.md — разовый прогон/результаты нагрузочного теста, исторический снимок.
+- code-plan.md — разбивка задач на исполнение, суперседед фактическим кодом.
+- release-process.md — governance-букхолдинг закрытия ИМЕННО этого плана.
+- docs-plan.md — бриф этой самой миграции (мета), суперседед этим чек-листом и произведёнными доками.
+- baseline-surface.md, glossary.md, prior-art.md — вне скоупа миграции: план-инпуты (снимок
+  базовой линии, внутренний глоссарий, prior-art исследование), не consumer-докс.
+
+RU-локаль (`docs/ru/`) не трогали — вне скоупа этой миграции.

@@ -1,0 +1,97 @@
+---
+title: Scale & performance contract
+description: The throughput envelope, pagination limits and hard invariants chatom guarantees at each deployment scale, from a bare comment thread to a corporate messenger.
+outline: [2, 3]
+---
+
+# Scale & performance contract
+
+chatom targets a specific envelope at each scale rather than promising unbounded throughput. This page documents that envelope, the pagination and size limits it ships with, and the structural invariants a consumer can rely on when planning capacity. It does not prescribe schema, indexes, or numeric load-test thresholds — those are internal implementation concerns; what's promised here is the *contract* a consumer of the package sees.
+
+[[toc]]
+
+## Scale levels
+
+chatom is designed to grow through four levels, each defined by which packages are installed rather than by a raw message count — the numbers below describe what a level is typically used for, not a hard boundary:
+
+| Level | Installed packages | Typical order of magnitude | What it adds | Infrastructure |
+| --- | --- | --- | --- | --- |
+| **L0 — comments** | core only | up to ~100k messages total, reads far outnumber writes | nothing beyond the bare core (six tables) | database only |
+| **L1 — team chat / forum** | core + `chatom-webhooks` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `chatom-forum` | 10⁵–10⁶ messages, single- to double-digit messages/sec | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
+| **L2 — corporate messenger** | L1 + the webhooks outbox branch of `chatom-webhooks` + `chatom-push` + `chatom-search` with an external engine | 10⁶–10⁷ messages, tens to hundreds of messages/sec, thousands of connections | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
+| **L3 — platform / SaaS** | outside the package's scope | 10⁷+ messages/day, hot channels | message partitioning, sharding via a swappable `MessageRepository`, a separate transport layer | outside the package's scope |
+
+::: tip Upgrading a level is additive
+Moving to a higher level is `composer require` plus publishing that layer's migrations — it never requires an `ALTER` on any of the six core tables. Installing a package associated with a level (e.g. `chatom-webhooks`) does not by itself mean every feature of that package is under load — its outbox branch, for instance, only starts costing anything once actually used for outgoing webhooks.
+:::
+
+::: warning L3 is not tested by the package
+The package only guarantees it does not *block* the move to L3 (partition-friendly keys, a swappable repository). There is no L3-scale load environment in this project, and none is promised — L3 readiness is verified by schema review, not by a load profile.
+:::
+
+## What counts as a breaking migration
+
+Raising a scale level must never require a breaking change to the six core tables. The following is the exhaustive definition of what "breaking" means here:
+
+**Allowed when adding a layer:**
+
+- new tables belonging to the package being installed (its own migration, its own publish tag);
+- new indexes on core tables, including partial indexes, as long as key shape is unchanged;
+- new nullable columns on core tables where "absent" is a legitimate value;
+- new values in open registries (channel type, extension type, pipeline position);
+- swapping a driver via configuration, including replacing `MessageRepository` in a consuming app.
+
+**Disallowed — and this list is what "breaking migration" means:**
+
+- changing the PRIMARY KEY of any core table, including adding a column to a composite key;
+- dropping a FK declared in the core table shape (the integrity guarantee a consumer observes disappears);
+- renaming or dropping a core column or table;
+- adding `NOT NULL` without a default to an existing column, or narrowing its type;
+- silently changing the meaning of an existing column while keeping its name;
+- a mandatory backfill that requires downtime or holds a write lock for its duration;
+- changing the ID strategy of an already-installed panel (the key shape changes across all its tables).
+
+This list does not restrict a package's own tables under its own SemVer policy, and it does not restrict a consumer adding its own follow-up columns via its own migrations.
+
+## Pagination limits
+
+List endpoints use Laravel cursor pagination, capped and defaulted by config:
+
+| Setting | Config key | Default |
+| --- | --- | --- |
+| Default page size | `chatom.pagination.default_limit` | `50` |
+| Max page size | `chatom.pagination.max_limit` | `100` (a larger requested `limit` is clamped, not rejected) |
+
+See [REST API reference — cursor pagination](/reference/rest-api#cursor-pagination) for the request/response shape.
+
+## Attachment size limits
+
+| Setting | Config key | Default |
+| --- | --- | --- |
+| Max attachment size | `chatom.attachments.max_size.default` | `26214400` bytes (25 MiB); `0` = unbounded |
+| Per-type override | `chatom.attachments.max_size.<type>` | overrides the default for that `AttachmentType` |
+
+An oversized upload raises `AttachmentTooLargeException` (`413`). See [Drivers reference](/reference/drivers) for the storage driver behind uploads.
+
+## Structural guarantees
+
+These are architectural invariants the package is built to preserve, independent of scale level:
+
+- **Cursor-based reads, not offsets.** Message history and channel lists page via a NOT NULL, monotonic, per-channel-unique cursor key — never `OFFSET`. This keeps pagination stable under concurrent inserts and efficient at any table size.
+- **Read state is a cursor, not per-message receipts.** Unread tracking is a single `last_read_message_id` cursor per member, compared against the channel's latest message id — not a per-message receipt table and not a `COUNT(*)` over messages. See [REST API reference — Reads](/reference/rest-api#reads-read-receipts).
+- **Send idempotency.** A `client_message_id`, unique within a channel's scope, makes a repeated send return the existing message rather than erroring or duplicating — safe under concurrent retries.
+- **Deletion is a tombstone.** Deleting a message preserves its row skeleton (id, feed position, thread links) rather than removing it outright, so surrounding pagination and threads are undisturbed.
+- **Ephemeral state has no tables.** Presence and typing state live in a TTL-based store (cache/array/redis), never in the database — the L0 (bare core) deployment carries no tax for a feature it doesn't use.
+- **Outbox delivery has a single retry owner.** The outgoing-webhook branch uses `FOR UPDATE SKIP LOCKED` with backoff and a dead-letter queue on exhaustion, so a crashed worker cannot cause duplicate delivery.
+- **Partition-friendly by design.** Core table keys are chosen so that raising to a sharded/partitioned deployment (L3) does not require changing the PRIMARY KEY or dropping FKs that a consumer depends on — see [What counts as a breaking migration](#what-counts-as-a-breaking-migration).
+
+::: tip Numeric load thresholds are not published
+Because there is no industry-standard baseline and no L3-scale test environment for this project, the package does not publish numeric latency/throughput thresholds as a guarantee. The structural invariants above are the durable contract; specific numbers are a matter of your own load testing against your own hot-channel and connection-count profile.
+:::
+
+## See also
+
+- [Drivers reference](/reference/drivers) — the broadcast, storage, search, push and presence drivers behind the infrastructure this page assumes.
+- [REST API reference](/reference/rest-api) — cursor pagination parameters and response shape in full.
+- [Configuration reference](/reference/config-schema) — every `chatom.*` config key, including `pagination` and `attachments`.
+- [SemVer policy](/reference/semver-policy) — what counts as a breaking change to the public API and registries.

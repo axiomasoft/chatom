@@ -10,6 +10,7 @@ const enNav: DefaultTheme.NavItem[] = [
   { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },
   { text: 'Concepts', link: '/concepts/channels-and-messages', activeMatch: '/concepts/' },
   { text: 'Features', link: '/features/reactions-pins-mentions', activeMatch: '/features/' },
+  { text: 'Architecture', link: '/architecture/philosophy', activeMatch: '/architecture/' },
   { text: 'Reference', link: '/reference/rest-api', activeMatch: '/reference/' },
 ]
 
@@ -55,12 +56,33 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
     ],
   },
   {
+    text: 'Architecture',
+    collapsed: false,
+    items: [
+      { text: 'Design philosophy', link: '/architecture/philosophy' },
+      { text: 'Package structure', link: '/architecture/structure' },
+      { text: 'Core boundary', link: '/architecture/core-boundary' },
+      { text: 'Layer dependency rules', link: '/architecture/layering-rules' },
+    ],
+  },
+  {
     text: 'Reference',
     collapsed: false,
     items: [
       { text: 'Drivers reference', link: '/reference/drivers' },
       { text: 'REST API reference', link: '/reference/rest-api' },
       { text: 'Events & console commands', link: '/reference/events-and-commands' },
+      { text: 'Data model reference', link: '/reference/data-model' },
+      { text: 'Config schema', link: '/reference/config-schema' },
+      { text: 'Public surface', link: '/reference/public-surface' },
+      { text: 'API snapshot', link: '/reference/api-snapshot' },
+      { text: 'Events wire contract', link: '/reference/events-wire' },
+      { text: 'REST wire contract', link: '/reference/rest-wire' },
+      { text: 'Extension points', link: '/reference/extension-points' },
+      { text: 'Scale contract', link: '/reference/scale-contract' },
+      { text: 'SemVer policy', link: '/reference/semver-policy' },
+      { text: 'ADR-0001: Package structure canon', link: '/reference/adr/0001-package-structure-canon' },
+      { text: 'ADR-0002: Partitioning & upgrade path', link: '/reference/adr/0002-partitioning-and-upgrade-path' },
     ],
   },
   {
