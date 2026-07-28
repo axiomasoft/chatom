@@ -36,7 +36,7 @@ afterEach(function (): void {
  * Minimal Chatable test double mirroring MessagePipelineTest: the service takes a
  * participant object (not an id) for direct() / add / remove / role / mute.
  */
-function channelActor(string|int $id = 'actor-1', string $name = 'Alice'): Chatable
+function channelActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {
@@ -74,23 +74,23 @@ function channelService(): ChannelService
 it('creates a channel, seats the creator as Owner plus the member roster', function (): void {
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
         name: 'General',
-        memberIds: ['member-2', 'member-3'],
+        memberIds: ['dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee'],
     ));
 
     expect($channel)->toBeInstanceOf(Channel::class)
         ->and($channel->exists)->toBeTrue()
         ->and($channel->type)->toBe('messaging')
         ->and($channel->name)->toBe('General')
-        ->and((string) $channel->created_by)->toBe('creator-1');
+        ->and((string) $channel->created_by)->toBe('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
 
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
     expect($members)->toHaveCount(3)
-        ->and($members->firstWhere('user_id', 'creator-1')->channel_role)->toBe(MemberRole::Owner)
-        ->and($members->firstWhere('user_id', 'member-2')->channel_role)->toBe(MemberRole::Member)
-        ->and($members->firstWhere('user_id', 'member-3')->channel_role)->toBe(MemberRole::Member);
+        ->and($members->firstWhere('user_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner)
+        ->and($members->firstWhere('user_id', 'dc8f4435-2c64-e562-95f3-3e636b555252')->channel_role)->toBe(MemberRole::Member)
+        ->and($members->firstWhere('user_id', '87d7fb39-42de-bc5c-1a11-682f600495ee')->channel_role)->toBe(MemberRole::Member);
 });
 
 it('fires ChannelCreated once and one MemberAdded per seated member on create', function (): void {
@@ -98,8 +98,8 @@ it('fires ChannelCreated once and one MemberAdded per seated member on create', 
 
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['member-2', 'member-3'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee'],
     ));
 
     Event::assertDispatched(ChannelCreated::class, function (ChannelCreated $event) use ($channel): bool {
@@ -114,14 +114,14 @@ it('fires ChannelCreated once and one MemberAdded per seated member on create', 
 it('does not seat the creator twice when they appear in memberIds', function (): void {
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['creator-1', 'member-2'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'dc8f4435-2c64-e562-95f3-3e636b555252'],
     ));
 
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
     expect($members)->toHaveCount(2)
-        ->and($members->firstWhere('user_id', 'creator-1')->channel_role)->toBe(MemberRole::Owner);
+        ->and($members->firstWhere('user_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner);
 });
 
 // ---------------------------------------------------------------------------
@@ -129,8 +129,8 @@ it('does not seat the creator twice when they appear in memberIds', function ():
 // ---------------------------------------------------------------------------
 
 it('creates a frozen direct channel with both participants seated', function (): void {
-    $a = channelActor('user-a');
-    $b = channelActor('user-b');
+    $a = channelActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = channelActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     $channel = channelService()->direct($a, $b);
 
@@ -141,12 +141,12 @@ it('creates a frozen direct channel with both participants seated', function ():
 
     expect($members)->toHaveCount(2)
         ->and($members->pluck('user_id')->map(fn ($id): string => (string) $id)->all())
-        ->toContain('user-a', 'user-b');
+        ->toContain('ba513e5d-1619-1430-cd09-0b44b34598d5', '2549140f-3853-bbd8-0593-0f68ab627390');
 });
 
 it('is idempotent on direct(): a second call returns the same channel, no duplicate', function (): void {
-    $a = channelActor('user-a');
-    $b = channelActor('user-b');
+    $a = channelActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = channelActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     $first = channelService()->direct($a, $b);
     $second = channelService()->direct($a, $b);
@@ -157,8 +157,8 @@ it('is idempotent on direct(): a second call returns the same channel, no duplic
 });
 
 it('resolves the same direct channel regardless of participant order (a,b)==(b,a)', function (): void {
-    $a = channelActor('user-a');
-    $b = channelActor('user-b');
+    $a = channelActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = channelActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     $ab = channelService()->direct($a, $b);
     $ba = channelService()->direct($b, $a);
@@ -172,14 +172,14 @@ it('resolves the same direct channel regardless of participant order (a,b)==(b,a
 // ---------------------------------------------------------------------------
 
 it('returns a cursor paginator of the channels the actor belongs to', function (): void {
-    $actor = channelActor('viewer');
+    $actor = channelActor('4b2a1529-867b-8d69-7685-b1722ccd0149');
 
     foreach (range(1, 3) as $i) {
         Carbon::setTestNow('2026-06-29 12:00:00');
 
         $channel = channelService()->create(new CreateChannelData(
             type: 'messaging',
-            createdBy: 'viewer',
+            createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149',
             name: "Room {$i}",
         ));
 
@@ -189,7 +189,7 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
     }
 
     // A channel the actor is NOT a member of must not appear.
-    channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'someone-else'));
+    channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc'));
 
     Carbon::setTestNow();
 
@@ -199,7 +199,7 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
         ->and($page->items())->toHaveCount(2)
         ->and($page->hasMorePages())->toBeTrue()
         // Only the actor's own channels are listed.
-        ->and(collect($page->items())->every(fn (Channel $channel): bool => (string) $channel->created_by === 'viewer'))
+        ->and(collect($page->items())->every(fn (Channel $channel): bool => (string) $channel->created_by === '4b2a1529-867b-8d69-7685-b1722ccd0149'))
         ->toBeTrue();
 
     $next = channelService()->query($actor, new QueryChannelsData(cursor: $page->nextCursor()->encode(), limit: 2));
@@ -214,17 +214,17 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
 it('adds a member and fires MemberAdded', function (): void {
     Event::fake([MemberAdded::class]);
 
-    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
-    $member = channelService()->addMember($channel, channelActor('joiner'), MemberRole::Moderator);
+    $member = channelService()->addMember($channel, channelActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'), MemberRole::Moderator);
 
     expect($member)->toBeInstanceOf(ChannelMember::class)
-        ->and((string) $member->user_id)->toBe('joiner')
+        ->and((string) $member->user_id)->toBe('b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->and($member->channel_role)->toBe(MemberRole::Moderator)
         ->and($member->left_at)->toBeNull();
 
     Event::assertDispatched(MemberAdded::class, function (MemberAdded $event): bool {
-        return (string) $event->member->user_id === 'joiner';
+        return (string) $event->member->user_id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33';
     });
 });
 
@@ -237,22 +237,22 @@ it('soft-removes a member (left_at stamped) and fires MemberRemoved', function (
 
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['leaver'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
     ));
 
-    channelService()->removeMember($channel, channelActor('leaver'));
+    channelService()->removeMember($channel, channelActor('e5298c13-f338-1611-1854-672becf3331d'));
 
     $member = ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'leaver')
+        ->where('user_id', 'e5298c13-f338-1611-1854-672becf3331d')
         ->first();
 
     expect($member->left_at)->not->toBeNull()
         ->and($member->left_at)->toBeInstanceOf(Carbon::class);
 
     Event::assertDispatched(MemberRemoved::class, function (MemberRemoved $event): bool {
-        return (string) $event->userId === 'leaver';
+        return (string) $event->userId === 'e5298c13-f338-1611-1854-672becf3331d';
     });
 });
 
@@ -265,16 +265,16 @@ it('updates a member role and fires MemberRoleChanged with the previous role', f
 
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['promoted'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'],
     ));
 
-    $member = channelService()->updateRole($channel, channelActor('promoted'), MemberRole::Moderator);
+    $member = channelService()->updateRole($channel, channelActor('1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'), MemberRole::Moderator);
 
     expect($member->channel_role)->toBe(MemberRole::Moderator);
 
     Event::assertDispatched(MemberRoleChanged::class, function (MemberRoleChanged $event): bool {
-        return (string) $event->member->user_id === 'promoted'
+        return (string) $event->member->user_id === '1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'
             && $event->member->channel_role === MemberRole::Moderator
             && $event->previousRole === MemberRole::Member;
     });
@@ -289,19 +289,19 @@ it('mutes a member until a given time and clears it on unmute', function (): voi
 
     $channel = channelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['noisy'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['5f2bc8db-49c9-98db-9503-b97f3c005f25'],
     ));
 
     $until = now()->addHour();
 
-    $muted = channelService()->mute($channel, channelActor('noisy'), $until);
+    $muted = channelService()->mute($channel, channelActor('5f2bc8db-49c9-98db-9503-b97f3c005f25'), $until);
 
     expect($muted->muted_until)->not->toBeNull()
         ->and($muted->muted_until->equalTo($until))->toBeTrue()
         ->and($muted->fresh()->muted_until)->not->toBeNull();
 
-    $unmuted = channelService()->unmute($channel, channelActor('noisy'));
+    $unmuted = channelService()->unmute($channel, channelActor('5f2bc8db-49c9-98db-9503-b97f3c005f25'));
 
     expect($unmuted->muted_until)->toBeNull()
         ->and($unmuted->fresh()->muted_until)->toBeNull();
@@ -314,7 +314,7 @@ it('mutes a member until a given time and clears it on unmute', function (): voi
 it('archives a channel (archived_at) and fires ChannelArchived(true)', function (): void {
     Event::fake([ChannelArchived::class]);
 
-    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
     channelService()->archive($channel);
 
@@ -326,7 +326,7 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
 });
 
 it('unarchives a channel (clears archived_at) and fires ChannelArchived(false)', function (): void {
-    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     channelService()->archive($channel);
 
     Event::fake([ChannelArchived::class]);
@@ -341,10 +341,10 @@ it('unarchives a channel (clears archived_at) and fires ChannelArchived(false)',
 });
 
 it('excludes archived channels from query() unless includeArchived is set', function (): void {
-    $actor = channelActor('viewer');
+    $actor = channelActor('4b2a1529-867b-8d69-7685-b1722ccd0149');
 
-    $kept = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'viewer'));
-    $archived = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'viewer'));
+    $kept = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149'));
+    $archived = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149'));
     channelService()->archive($archived);
 
     $visible = collect(channelService()->query($actor, new QueryChannelsData)->items())
@@ -366,7 +366,7 @@ it('excludes archived channels from query() unless includeArchived is set', func
 // ---------------------------------------------------------------------------
 
 it('soft-deletes a channel via delete() (deleted_at stamped, row recoverable)', function (): void {
-    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $key = $channel->getKey();
 
     channelService()->delete($channel);

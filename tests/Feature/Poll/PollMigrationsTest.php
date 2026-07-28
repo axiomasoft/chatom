@@ -47,8 +47,8 @@ it('applies the chatom_poll_votes ballots table on SQLite', function (): void {
 
 it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_id) constraint', function (): void {
     // A real PollExtension row, so poll_instance_id satisfies its FK to the instance.
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     sendPollMessage($channel, $sender);
 
     $instance = PollExtension::query()->where('instance_id', 'poll-1')->firstOrFail();
@@ -56,7 +56,7 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // The first ballot is accepted.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ]);
 
@@ -65,14 +65,14 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // without ever accumulating duplicate rows.
     expect(fn () => PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ]))->toThrow(QueryException::class);
 
     // A different option by the same voter is a distinct, allowed ballot.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'B',
     ]);
 

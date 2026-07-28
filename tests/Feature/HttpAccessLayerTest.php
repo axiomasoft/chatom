@@ -138,7 +138,7 @@ function channelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => $name,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
@@ -180,7 +180,7 @@ it('registers the chatom.* route names under the configured prefix', function ()
 });
 
 it('responds on a protected route for a resolved actor (channels index)', function (): void {
-    $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('viewer'));
+    $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('4b2a1529-867b-8d69-7685-b1722ccd0149'));
 
     $response->assertOk()->assertJsonStructure(['data']);
 });
@@ -207,12 +207,12 @@ it('401s a write route too when no actor can be resolved', function (): void {
 // ===========================================================================
 
 it('lets a member post a message: 201 with the MessageResource shape', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $response = $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => '  hello  world  '],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertCreated()
@@ -222,7 +222,7 @@ it('lets a member post a message: 201 with the MessageResource shape', function 
             'created_at', 'updated_at',
         ]])
         ->assertJsonPath('data.channel_id', (string) $channel->getKey())
-        ->assertJsonPath('data.sender_id', 'member-1')
+        ->assertJsonPath('data.sender_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertJsonPath('data.type', MessageType::Regular->value)
         // The derived plaintext is verbatim (only trimmed) — inner runs of
         // whitespace are PRESERVED, no longer collapsed.
@@ -232,7 +232,7 @@ it('lets a member post a message: 201 with the MessageResource shape', function 
 });
 
 it('accepts a structured content document and returns it on the MessageResource', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // NOTE: each request string passes through Laravel's global TrimStrings
     // middleware, so per-node edge whitespace would be trimmed off the wire. We
@@ -246,7 +246,7 @@ it('accepts a structured content document and returns it on the MessageResource'
                 ['type' => 'text', 'text' => 'hello there'],
             ]],
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => 'bob', 'label' => '@Bob']],
+                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
             ]],
         ],
     ];
@@ -254,7 +254,7 @@ it('accepts a structured content document and returns it on the MessageResource'
     $response = $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['content' => $content],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertCreated()
@@ -268,7 +268,7 @@ it('accepts a structured content document and returns it on the MessageResource'
 });
 
 it('422s a content document that fails the write-boundary node allowlist', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
@@ -280,7 +280,7 @@ it('422s a content document that fails the write-boundary node allowlist', funct
                 ]],
             ],
         ]],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
         // The HTTP error code is the class-basename mapping (message_rejected); the
         // precise content_invalid:* detail is now surfaced as a distinct `reason`
@@ -292,12 +292,12 @@ it('422s a content document that fails the write-boundary node allowlist', funct
 });
 
 it('403s a non-member posting to a channel', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'let me in'],
-        actingHeaders('outsider'),
+        actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403);
 
     expect(Message::query()->count())->toBe(0);
@@ -305,19 +305,19 @@ it('403s a non-member posting to a channel', function (): void {
 
 it('429s a too-soon second send under slow mode, with a Retry-After header', function (): void {
     // 'support' ships slow_mode_seconds = 5 and grants member send_message.
-    $channel = channelWithMember('member-1', type: 'support');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'support');
 
     $first = $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'first'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
     $first->assertCreated();
 
     $second = $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'too soon'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $second->assertStatus(429)
@@ -331,7 +331,7 @@ it('429s a too-soon second send under slow mode, with a Retry-After header', fun
 it('413s an attachment over the configured size limit', function (): void {
     config()->set('chatom.attachments.max_size', ['default' => 1024]);
 
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
@@ -343,7 +343,7 @@ it('413s an attachment over the configured size limit', function (): void {
                 'size_bytes' => 2048,
             ]],
         ],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(413)
         ->assertJson(['error' => 'attachment_too_large']);
 
@@ -351,12 +351,12 @@ it('413s an attachment over the configured size limit', function (): void {
 });
 
 it('422s a send with neither body nor attachments (FormRequest validation)', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         [],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
         ->assertJsonValidationErrors(['body']);
 });
@@ -369,7 +369,7 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
     $response = $this->postJson(
         chatomUrl('channels.store'),
         ['type' => 'messaging', 'name' => 'General'],
-        actingHeaders('owner-1'),
+        actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     );
 
     $response->assertCreated()
@@ -385,17 +385,17 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
     expect(
         ChannelMember::query()
             ->where('channel_id', $channel->getKey())
-            ->where('user_id', 'owner-1')
+            ->where('user_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
             ->value('channel_role'),
     )->toBe(MemberRole::Owner);
 });
 
 it('indexes only the channels the actor belongs to', function (): void {
-    $mine = channelWithMember('viewer', name: 'Mine');
+    $mine = channelWithMember('4b2a1529-867b-8d69-7685-b1722ccd0149', name: 'Mine');
     // A channel the actor is NOT a member of.
-    channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: 'someone-else'));
+    channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc'));
 
-    $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('viewer'));
+    $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('4b2a1529-867b-8d69-7685-b1722ccd0149'));
 
     $response->assertOk();
 
@@ -406,18 +406,18 @@ it('indexes only the channels the actor belongs to', function (): void {
 });
 
 it('shows a single channel for a member: 200', function (): void {
-    $channel = channelWithMember('member-1', name: 'Room');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'Room');
 
-    $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('member-1'))
+    $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))
         ->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey())
         ->assertJsonPath('data.name', 'Room');
 });
 
 it('403s show for a non-member', function (): void {
-    $channel = channelWithMember('member-1');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('outsider'))
+    $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
         ->assertStatus(403);
 });
 
@@ -425,14 +425,14 @@ it('updates a channel for a privileged actor: 200', function (): void {
     // The actor is the Owner (granted update_channel) of a freshly created channel.
     $channel = channelSvc()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'owner-1',
+        createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         name: 'Before',
     ));
 
     $this->patchJson(
         chatomUrl('channels.update', ['channel' => $channel->getKey()]),
         ['name' => 'After'],
-        actingHeaders('owner-1'),
+        actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk()
         ->assertJsonPath('data.name', 'After');
 
@@ -440,20 +440,20 @@ it('updates a channel for a privileged actor: 200', function (): void {
 });
 
 it('403s a channel update for a plain member without the grant', function (): void {
-    $channel = channelWithMember('member-1', role: MemberRole::Member);
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', role: MemberRole::Member);
 
     $this->patchJson(
         chatomUrl('channels.update', ['channel' => $channel->getKey()]),
         ['name' => 'Nope'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403);
 });
 
 it('soft-deletes a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: 'owner-1'));
+    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
     $key = $channel->getKey();
 
-    $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), [], actingHeaders('owner-1'))
+    $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertNoContent();
 
     expect(Channel::query()->whereKey($key)->exists())->toBeFalse()
@@ -461,55 +461,55 @@ it('soft-deletes a channel for the owner', function (): void {
 });
 
 it('adds and removes a member through the channel members routes', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: 'owner-1'));
+    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
     // Owner adds a member.
     $this->postJson(
         chatomUrl('channels.members.store', ['channel' => $channel->getKey()]),
-        ['user_id' => 'joiner', 'role' => MemberRole::Member->value],
-        actingHeaders('owner-1'),
+        ['user_id' => 'b856b4dc-fe88-cedf-7f61-6034d4485c33', 'role' => MemberRole::Member->value],
+        actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertCreated()
         ->assertJsonStructure(['data' => ['channel_id', 'user_id', 'role', 'unread_count', 'joined_at']])
-        ->assertJsonPath('data.user_id', 'joiner')
+        ->assertJsonPath('data.user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->assertJsonPath('data.role', MemberRole::Member->value);
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'joiner')
+        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNull('left_at')
         ->exists())->toBeTrue();
 
     // Owner removes the member (soft, left_at stamped).
     $this->deleteJson(
-        chatomUrl('channels.members.destroy', ['channel' => $channel->getKey(), 'member' => 'joiner']),
+        chatomUrl('channels.members.destroy', ['channel' => $channel->getKey(), 'member' => 'b856b4dc-fe88-cedf-7f61-6034d4485c33']),
         [],
-        actingHeaders('owner-1'),
+        actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'joiner')
+        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNotNull('left_at')
         ->exists())->toBeTrue();
 });
 
 it('archives and unarchives a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: 'owner-1'));
+    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
-    $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), [], actingHeaders('owner-1'))
+    $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey());
 
     expect($channel->fresh()->archived_at)->not->toBeNull();
 
-    $this->postJson(chatomUrl('channels.unarchive', ['channel' => $channel->getKey()]), [], actingHeaders('owner-1'))
+    $this->postJson(chatomUrl('channels.unarchive', ['channel' => $channel->getKey()]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     expect($channel->fresh()->archived_at)->toBeNull();
 });
 
 it('422s creating a channel without a type (FormRequest validation)', function (): void {
-    $this->postJson(chatomUrl('channels.store'), [], actingHeaders('owner-1'))
+    $this->postJson(chatomUrl('channels.store'), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['type']);
 });
@@ -519,11 +519,11 @@ it('422s creating a channel without a type (FormRequest validation)', function (
 // ===========================================================================
 
 it('adds a reaction: 201 with the ReactionResource shape and refreshes the summary', function (): void {
-    $channel = channelWithMember('member-1', type: 'messaging');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'member-1',
+        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react to me',
@@ -532,21 +532,21 @@ it('adds a reaction: 201 with the ReactionResource shape and refreshes the summa
     $this->postJson(
         chatomUrl('reactions.store', ['message' => $message->getKey()]),
         ['emoji' => '👍'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated()
         ->assertJsonStructure(['data' => ['id', 'message_id', 'user_id', 'emoji', 'created_at']])
         ->assertJsonPath('data.emoji', '👍')
-        ->assertJsonPath('data.user_id', 'member-1');
+        ->assertJsonPath('data.user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
 });
 
 it('removes a reaction (idempotent): 204', function (): void {
-    $channel = channelWithMember('member-1', type: 'messaging');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'member-1',
+        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react',
@@ -554,14 +554,14 @@ it('removes a reaction (idempotent): 204', function (): void {
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
     $this->deleteJson(
         chatomUrl('reactions.destroy', ['message' => $message->getKey()]),
         ['emoji' => '👍'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertNoContent();
 
     expect(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(0);
@@ -569,11 +569,11 @@ it('removes a reaction (idempotent): 204', function (): void {
 
 it('403s a reaction in a type where reactions are disabled (support)', function (): void {
     // 'support' has reactions => false and members lack the add_reaction grant.
-    $channel = channelWithMember('member-1', type: 'support');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'support');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'member-1',
+        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'no reactions here',
@@ -582,7 +582,7 @@ it('403s a reaction in a type where reactions are disabled (support)', function 
     $this->postJson(
         chatomUrl('reactions.store', ['message' => $message->getKey()]),
         ['emoji' => '👍'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
         ->assertJson(['error' => 'reaction_not_allowed']);
 
@@ -590,11 +590,11 @@ it('403s a reaction in a type where reactions are disabled (support)', function 
 });
 
 it('422s a reaction with no emoji (FormRequest validation)', function (): void {
-    $channel = channelWithMember('member-1', type: 'messaging');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'member-1',
+        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react',
@@ -603,7 +603,7 @@ it('422s a reaction with no emoji (FormRequest validation)', function (): void {
     $this->postJson(
         chatomUrl('reactions.store', ['message' => $message->getKey()]),
         [],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
         ->assertJsonValidationErrors(['emoji']);
 });
@@ -613,19 +613,19 @@ it('422s a reaction with no emoji (FormRequest validation)', function (): void {
 // ===========================================================================
 
 it('marks a channel read and returns the unread count', function (): void {
-    $channel = channelWithMember('reader-1', type: 'messaging');
+    $channel = channelWithMember('ba5041c3-9574-45fa-ac88-261a76de4983', type: 'messaging');
 
     // A message by someone else so there is something to read.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'author-2',
+        'user_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
     ]);
     Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-2',
+        'sender_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'hi reader',
@@ -634,7 +634,7 @@ it('marks a channel read and returns the unread count', function (): void {
     $this->postJson(
         chatomUrl('reads.store', ['channel' => $channel->getKey()]),
         [],
-        actingHeaders('reader-1'),
+        actingHeaders('ba5041c3-9574-45fa-ac88-261a76de4983'),
     )->assertOk()
         ->assertJsonStructure(['channel_id', 'unread_count'])
         ->assertJsonPath('channel_id', (string) $channel->getKey())
@@ -642,11 +642,11 @@ it('marks a channel read and returns the unread count', function (): void {
 });
 
 it('reports the unread count via the unread route', function (): void {
-    $channel = channelWithMember('reader-1', type: 'messaging');
+    $channel = channelWithMember('ba5041c3-9574-45fa-ac88-261a76de4983', type: 'messaging');
 
     $this->getJson(
         chatomUrl('reads.unread', ['channel' => $channel->getKey()]),
-        actingHeaders('reader-1'),
+        actingHeaders('ba5041c3-9574-45fa-ac88-261a76de4983'),
     )->assertOk()
         ->assertJsonStructure(['channel_id', 'unread_count'])
         ->assertJsonPath('unread_count', 0);
@@ -657,33 +657,33 @@ it('reports the unread count via the unread route', function (): void {
 // ===========================================================================
 
 it('starts and stops typing for a member: 204', function (): void {
-    $channel = channelWithMember('typer-1', type: 'messaging');
+    $channel = channelWithMember('e8d65fbe-154b-fa99-765f-4f4b9f0f9b10', type: 'messaging');
 
-    $this->postJson(chatomUrl('typing.start', ['channel' => $channel->getKey()]), [], actingHeaders('typer-1'))
+    $this->postJson(chatomUrl('typing.start', ['channel' => $channel->getKey()]), [], actingHeaders('e8d65fbe-154b-fa99-765f-4f4b9f0f9b10'))
         ->assertNoContent();
 
-    $this->postJson(chatomUrl('typing.stop', ['channel' => $channel->getKey()]), [], actingHeaders('typer-1'))
+    $this->postJson(chatomUrl('typing.stop', ['channel' => $channel->getKey()]), [], actingHeaders('e8d65fbe-154b-fa99-765f-4f4b9f0f9b10'))
         ->assertNoContent();
 });
 
 it('records a presence heartbeat and lists the actor online in a channel', function (): void {
     config()->set('chatom.drivers.presence', 'array');
 
-    $channel = channelWithMember('present-1', type: 'messaging');
+    $channel = channelWithMember('6a337c18-b9c3-909c-7cdb-9ef3714c2344', type: 'messaging');
 
-    $this->postJson(chatomUrl('presence.heartbeat'), [], actingHeaders('present-1'))
+    $this->postJson(chatomUrl('presence.heartbeat'), [], actingHeaders('6a337c18-b9c3-909c-7cdb-9ef3714c2344'))
         ->assertNoContent();
 
     $response = $this->getJson(
         chatomUrl('presence.online', ['channel' => $channel->getKey()]),
-        actingHeaders('present-1'),
+        actingHeaders('6a337c18-b9c3-909c-7cdb-9ef3714c2344'),
     );
 
     $response->assertOk()
         ->assertJsonStructure(['channel_id', 'online']);
 
     expect(collect($response->json('online'))->map(fn ($id): string => (string) $id)->all())
-        ->toContain('present-1');
+        ->toContain('6a337c18-b9c3-909c-7cdb-9ef3714c2344');
 });
 
 // ===========================================================================
@@ -692,28 +692,28 @@ it('records a presence heartbeat and lists the actor online in a channel', funct
 
 it('404s a request against an unknown channel', function (): void {
     $this->getJson(
-        chatomUrl('channels.show', ['channel' => 'does-not-exist']),
-        actingHeaders('member-1'),
+        chatomUrl('channels.show', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
         ->assertJson(['error' => 'channel_not_found']);
 });
 
 it('404s a message route against an unknown message', function (): void {
     $this->postJson(
-        chatomUrl('reactions.store', ['message' => 'no-such-message']),
+        chatomUrl('reactions.store', ['message' => '478a8386-de95-2e6b-726d-6b893744e983']),
         ['emoji' => '👍'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
         ->assertJson(['error' => 'message_not_found']);
 });
 
 it('403s (NotAMember) marking read in a channel the actor is not in', function (): void {
-    $channel = channelWithMember('member-1', type: 'messaging');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $this->postJson(
         chatomUrl('reads.store', ['channel' => $channel->getKey()]),
         [],
-        actingHeaders('outsider'),
+        actingHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
         ->assertJson(['error' => 'not_a_member']);
 });
@@ -723,11 +723,11 @@ it('403s (NotAMember) marking read in a channel the actor is not in', function (
 // ===========================================================================
 
 it('does not leak internal columns in the ChannelResource', function (): void {
-    $channel = channelWithMember('member-1', name: 'Room');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'Room');
 
     $payload = $this->getJson(
         chatomUrl('channels.show', ['channel' => $channel->getKey()]),
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->json('data');
 
     expect(array_keys($payload))->toEqualCanonicalizing([
@@ -740,12 +740,12 @@ it('does not leak internal columns in the ChannelResource', function (): void {
 });
 
 it('does not leak internal columns in the MessageResource', function (): void {
-    $channel = channelWithMember('member-1', type: 'messaging');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging');
 
     $payload = $this->postJson(
         chatomUrl('messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'shape me'],
-        actingHeaders('member-1'),
+        actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->json('data');
 
     // attachments[] is now a stable part of the message shape (slice 1b): the

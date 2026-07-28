@@ -26,7 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * Slice 1 changed the source of truth: mentions now come from structured
  * `mention` nodes ({type:'mention', attrs:{userId}}) in the canonical content
  * document, NOT a regex over the plaintext. A doc with mention nodes for alice
- * and bob yields mentions ['alice', 'bob'] and the rows carry those as user_id.
+ * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as user_id.
  * The explicit mentions[] command path is unchanged and still merged.
  */
 uses(RefreshDatabase::class);
@@ -39,7 +39,7 @@ beforeEach(function (): void {
  * Minimal Chatable test double — the send pipeline takes a participant object,
  * not an id.
  */
-function persistMentionsSender(string|int $id = 'sender-1'): Chatable
+function persistMentionsSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -126,13 +126,13 @@ it('persists a mention row per mention node when a message is sent', function ()
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: persistMentionsDocument(['alice', 'bob']),
+        content: persistMentionsDocument(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']),
     ));
 
     $rows = Mention::query()->where('message_id', $message->getKey())->get();
 
     expect($rows)->toHaveCount(2)
-        ->and($rows->pluck('user_id')->map('strval')->sort()->values()->all())->toBe(['alice', 'bob'])
+        ->and($rows->pluck('user_id')->map('strval')->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'])
         // every row points at the just-sent message
         ->and($rows->pluck('message_id')->unique()->all())->toBe([$message->getKey()]);
 });
@@ -161,7 +161,7 @@ it('persists mentions supplied explicitly on the command', function (): void {
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no inline tokens here',
-        mentions: ['carol', 'dave'],
+        mentions: ['a9a01980-10a6-073d-b964-34f6cc5f22a8', '16108387-43cc-90e3-e4fd-da748282d9b8'],
     ));
 
     $userIds = Mention::query()
@@ -172,7 +172,7 @@ it('persists mentions supplied explicitly on the command', function (): void {
         ->values()
         ->all();
 
-    expect($userIds)->toBe(['carol', 'dave']);
+    expect($userIds)->toBe(['16108387-43cc-90e3-e4fd-da748282d9b8', 'a9a01980-10a6-073d-b964-34f6cc5f22a8']);
 });
 
 // ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ it('does not duplicate mention rows for an idempotent resend', function (): void
         'channelId' => (string) $channel->getKey(),
         'sender' => $sender,
         'body' => '',
-        'content' => persistMentionsDocument(['alice', 'bob']),
+        'content' => persistMentionsDocument(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']),
         'clientMessageId' => 'cmid-mentions-1',
     ];
 
@@ -230,10 +230,10 @@ it('surfaces a persisted mention in the mentioned actor inbox read', function ()
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: persistMentionsDocument(['alice']),
+        content: persistMentionsDocument(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']),
     ));
 
-    $inbox = app(MentionRepository::class)->forUser(userId: 'alice');
+    $inbox = app(MentionRepository::class)->forUser(userId: '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     expect($inbox->pluck('message_id')->map('strval')->all())->toBe([(string) $message->getKey()])
         ->and($inbox->first()->relationLoaded('message'))->toBeTrue()

@@ -29,7 +29,7 @@ function searchChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 }
 
@@ -37,7 +37,7 @@ function seedMessage(Channel $channel, ?string $body): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'u-1',
+        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => $body,
         'status' => MessageStatus::Sent,

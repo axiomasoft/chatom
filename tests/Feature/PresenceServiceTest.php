@@ -62,7 +62,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -94,7 +94,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
 // ---------------------------------------------------------------------------
 
 it('marks an actor online on heartbeat', function (): void {
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     expect(presenceService()->isOnline($actor))->toBeFalse();
 
@@ -106,7 +106,7 @@ it('marks an actor online on heartbeat', function (): void {
 it('fires PresenceChanged(online) exactly once on the offline->online transition', function (): void {
     Event::fake([PresenceChanged::class]);
 
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     // First heartbeat: a real transition.
     presenceService()->heartbeat($actor);
@@ -115,7 +115,7 @@ it('fires PresenceChanged(online) exactly once on the offline->online transition
 
     Event::assertDispatchedTimes(PresenceChanged::class, 1);
     Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
-        return (string) $event->actor->getChatomId() === 'alice' && $event->online === true;
+        return (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === true;
     });
 });
 
@@ -124,7 +124,7 @@ it('fires PresenceChanged(online) exactly once on the offline->online transition
 // ---------------------------------------------------------------------------
 
 it('marks an actor offline and fires PresenceChanged(offline) when they were online', function (): void {
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
     presenceService()->heartbeat($actor);
 
     Event::fake([PresenceChanged::class]);
@@ -135,7 +135,7 @@ it('marks an actor offline and fires PresenceChanged(offline) when they were onl
 
     Event::assertDispatchedTimes(PresenceChanged::class, 1);
     Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
-        return (string) $event->actor->getChatomId() === 'alice' && $event->online === false;
+        return (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === false;
     });
 });
 
@@ -153,19 +153,19 @@ it('markOffline is a no-op (no event) for an already-offline actor', function ()
 
 it('lists a channel active members who are currently online', function (): void {
     $channel = presenceChannel(
-        memberIds: ['online-1', 'offline-1', 'online-2'],
-        leftMemberIds: ['departed'],
+        memberIds: ['000036e1-a3be-7498-63d1-f668555272f5', '55345539-3f43-5704-c289-50eee6768de1', '4602b3f2-6ffd-eceb-0b44-8d2aa1f95885'],
+        leftMemberIds: ['bb041dde-c324-d60a-068c-f220ffcfa65d'],
     );
 
-    presenceService()->heartbeat(presenceActor('online-1'));
-    presenceService()->heartbeat(presenceActor('online-2'));
-    // 'departed' is online but no longer an active member — must be excluded.
-    presenceService()->heartbeat(presenceActor('departed'));
+    presenceService()->heartbeat(presenceActor('000036e1-a3be-7498-63d1-f668555272f5'));
+    presenceService()->heartbeat(presenceActor('4602b3f2-6ffd-eceb-0b44-8d2aa1f95885'));
+    // 'bb041dde-c324-d60a-068c-f220ffcfa65d' is online but no longer an active member — must be excluded.
+    presenceService()->heartbeat(presenceActor('bb041dde-c324-d60a-068c-f220ffcfa65d'));
 
     $online = presenceService()->onlineInChannel($channel);
 
     expect($online)->toBeInstanceOf(Collection::class)
-        ->and($online->sort()->values()->all())->toBe(['online-1', 'online-2']);
+        ->and($online->sort()->values()->all())->toBe(['000036e1-a3be-7498-63d1-f668555272f5', '4602b3f2-6ffd-eceb-0b44-8d2aa1f95885']);
 });
 
 // ---------------------------------------------------------------------------
@@ -175,7 +175,7 @@ it('lists a channel active members who are currently online', function (): void 
 it('returns the last-seen time as a CarbonInterface after a heartbeat', function (): void {
     Carbon::setTestNow('2026-06-29 12:00:00');
 
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
     presenceService()->heartbeat($actor);
 
     $lastSeen = presenceService()->lastSeen($actor);
@@ -197,7 +197,7 @@ it('goes offline once the heartbeat key passes the configured heartbeat TTL', fu
 
     $ttl = config('chatom.presence.heartbeat_ttl');
 
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
     presenceService()->heartbeat($actor);
 
     expect(presenceService()->isOnline($actor))->toBeTrue();
@@ -212,7 +212,7 @@ it('re-fires PresenceChanged(online) when a heartbeat follows TTL expiry', funct
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $ttl = config('chatom.presence.heartbeat_ttl');
-    $actor = presenceActor('alice');
+    $actor = presenceActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::fake([PresenceChanged::class]);
 

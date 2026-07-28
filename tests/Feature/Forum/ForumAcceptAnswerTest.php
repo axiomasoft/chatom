@@ -112,7 +112,7 @@ function acceptUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openAnswerTopic(string|int $authorId = 'owner-1', string $title = 'Answer Topic'): array
+function openAnswerTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Answer Topic'): array
 {
     $created = test()->postJson(
         acceptUrl('topics.store'),
@@ -188,19 +188,19 @@ it('registers the forum accept-answer route under the chatom prefix', function (
 it('stamps the accepted-answer pointer, timestamp and accepter on a valid post', function (): void {
     [$channelId, $firstMessageId, $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'a helpful answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'a helpful answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    $response = acceptAnswer($slug, $reply, 'owner-1')->assertOk();
+    $response = acceptAnswer($slug, $reply, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // The response resource carries the single pointer, who accepted and when.
     $response->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', 'owner-1');
+        ->assertJsonPath('data.accepted_by_member_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     expect($response->json('data.accepted_at'))->not->toBeNull();
 
     // ...and the reloaded topic row matches.
     $topic = ForumTopic::query()->findOrFail($channelId);
     expect((string) $topic->accepted_message_id)->toBe($reply)
-        ->and((string) $topic->accepted_by_member_id)->toBe('owner-1')
+        ->and((string) $topic->accepted_by_member_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and($topic->accepted_at)->not->toBeNull();
 
     // Not the first post — the pointer went where we sent it.
@@ -210,15 +210,15 @@ it('stamps the accepted-answer pointer, timestamp and accepter on a valid post',
 it('lets a seated member (holding the AcceptAnswer grant) accept an answer', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'member answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'member answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // A plain Member holds AcceptAnswer in the default forum_topic matrix.
-    seatAccepter($channelId, 'member-1', MemberRole::Member);
+    seatAccepter($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    acceptAnswer($slug, $reply, 'member-1')
+    acceptAnswer($slug, $reply, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', 'member-1');
+        ->assertJsonPath('data.accepted_by_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 });
 
 // ===========================================================================
@@ -228,9 +228,9 @@ it('lets a seated member (holding the AcceptAnswer grant) accept an answer', fun
 it('403s an accept from a non-member of the topic channel', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slug, $reply, 'outsider')->assertStatus(403);
+    acceptAnswer($slug, $reply, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
 
     // The pointer never moved.
     $topic = ForumTopic::query()->findOrFail($channelId);
@@ -240,13 +240,13 @@ it('403s an accept from a non-member of the topic channel', function (): void {
 it('403s an accept from a member whose role lacks the AcceptAnswer grant', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Guest is seated as a real member but the forum_topic matrix denies Guest
     // AcceptAnswer — proving the 403 is the grant path, not mere membership.
-    seatAccepter($channelId, 'guest-1', MemberRole::Guest);
+    seatAccepter($channelId, '9b3ebce4-2beb-cbf1-6b0b-8d456e243f5d', MemberRole::Guest);
 
-    acceptAnswer($slug, $reply, 'guest-1')->assertStatus(403);
+    acceptAnswer($slug, $reply, '9b3ebce4-2beb-cbf1-6b0b-8d456e243f5d')->assertStatus(403);
 
     $topic = ForumTopic::query()->findOrFail($channelId);
     expect($topic->accepted_message_id)->toBeNull();
@@ -255,7 +255,7 @@ it('403s an accept from a member whose role lacks the AcceptAnswer grant', funct
 it('401s the accept route when no actor can be resolved', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     test()->postJson(
         acceptUrl('topics.accept', ['slug' => $slug]),
@@ -268,13 +268,13 @@ it('401s the accept route when no actor can be resolved', function (): void {
 // ===========================================================================
 
 it('422s accepting a message that belongs to another topics channel', function (): void {
-    [, , $slugA] = openAnswerTopic('owner-1', 'Topic A');
+    [, , $slugA] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic A');
 
     // A message that resolves fine but lives in a DIFFERENT channel.
-    [$channelB, $firstB] = openAnswerTopic('owner-1', 'Topic B');
-    $foreign = postAnswerReply($channelB, 'foreign post', 'owner-1');
+    [$channelB, $firstB] = openAnswerTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic B');
+    $foreign = postAnswerReply($channelB, 'foreign post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slugA, $foreign, 'owner-1')
+    acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['message_id']);
 
@@ -290,7 +290,7 @@ it('422s accepting a message that belongs to another topics channel', function (
 it('404s accepting a wholly unknown message id', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    acceptAnswer($slug, 'no-such-message', 'owner-1')->assertStatus(404);
+    acceptAnswer($slug, '478a8386-de95-2e6b-726d-6b893744e983', '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertStatus(404);
 
     $topic = ForumTopic::query()->findOrFail($channelId);
     expect($topic->accepted_message_id)->toBeNull();
@@ -303,16 +303,16 @@ it('404s accepting a wholly unknown message id', function (): void {
 it('moves the single pointer from A to B when a different post is accepted', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $postA = postAnswerReply($channelId, 'answer A', 'owner-1');
-    $postB = postAnswerReply($channelId, 'answer B', 'owner-1');
+    $postA = postAnswerReply($channelId, 'answer A', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $postB = postAnswerReply($channelId, 'answer B', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slug, $postA, 'owner-1')->assertOk();
+    acceptAnswer($slug, $postA, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $afterA = ForumTopic::query()->findOrFail($channelId);
     expect((string) $afterA->accepted_message_id)->toBe($postA);
 
     // Accepting B switches the SINGLE pointer to B — there is no second acceptance.
-    acceptAnswer($slug, $postB, 'owner-1')
+    acceptAnswer($slug, $postB, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $postB);
 
@@ -324,12 +324,12 @@ it('moves the single pointer from A to B when a different post is accepted', fun
 it('re-accepting the same post is a no-op re-stamp keeping the one pointer', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $post = postAnswerReply($channelId, 'the answer', 'owner-1');
+    $post = postAnswerReply($channelId, 'the answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slug, $post, 'owner-1')->assertOk();
+    acceptAnswer($slug, $post, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Re-accepting the SAME post keeps the single pointer and stays accepted.
-    acceptAnswer($slug, $post, 'owner-1')
+    acceptAnswer($slug, $post, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $post);
 
@@ -345,7 +345,7 @@ it('re-accepting the same post is a no-op re-stamp keeping the one pointer', fun
 it('raises needs_rerank on the topic when an answer is accepted', function (): void {
     [$channelId, , $slug] = openAnswerTopic();
 
-    $post = postAnswerReply($channelId, 'the answer', 'owner-1');
+    $post = postAnswerReply($channelId, 'the answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Posting a reply already marks the topic for re-rank (forum-4: a new post is
     // signal). Clear the flag first so this test isolates that ACCEPTING an answer
@@ -353,7 +353,7 @@ it('raises needs_rerank on the topic when an answer is accepted', function (): v
     ForumTopic::query()->whereKey($channelId)->update(['needs_rerank' => false]);
     expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeFalse();
 
-    $response = acceptAnswer($slug, $post, 'owner-1')->assertOk();
+    $response = acceptAnswer($slug, $post, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $response->assertJsonPath('data.needs_rerank', true);
     expect(ForumTopic::query()->findOrFail($channelId)->needs_rerank)->toBeTrue();
@@ -366,11 +366,11 @@ it('raises needs_rerank on the topic when an answer is accepted', function (): v
 it('flags the accepted post with extra.is_accepted on the read path and leaves the others false', function (): void {
     [$channelId, $firstMessageId, $slug] = openAnswerTopic();
 
-    $reply = postAnswerReply($channelId, 'the accepted answer', 'owner-1');
+    $reply = postAnswerReply($channelId, 'the accepted answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptAnswer($slug, $reply, 'owner-1')->assertOk();
+    acceptAnswer($slug, $reply, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('owner-1'))
+    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     // Map each post's is_accepted flag by message id.
@@ -390,12 +390,12 @@ it('keeps extra.vote and extra.is_accepted co-resident on a post (the show merge
     test()->postJson(
         acceptUrl('messages.vote', ['id' => $firstMessageId]),
         ['value' => 1],
-        acceptHeaders('owner-1'),
+        acceptHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk();
 
-    acceptAnswer($slug, $firstMessageId, 'owner-1')->assertOk();
+    acceptAnswer($slug, $firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('owner-1'))
+    $page = test()->getJson(acceptUrl('topics.show', ['slug' => $slug]), acceptHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     $post = collect($page->json('posts.data'))

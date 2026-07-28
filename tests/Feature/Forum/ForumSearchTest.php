@@ -126,7 +126,7 @@ function fsearchUrl(string $name, array $parameters = []): string
  *
  * @param  array<string, mixed>  $params
  */
-function fsearchRun(array $params = [], string|int $actorId = 'viewer-1'): TestResponse
+function fsearchRun(array $params = [], string|int $actorId = '16f527f2-2123-88d1-43c3-d92dbc38ddc2'): TestResponse
 {
     return test()->getJson(fsearchUrl('search').'?'.http_build_query($params), fsearchHeaders($actorId));
 }
@@ -138,7 +138,7 @@ function fsearchRun(array $params = [], string|int $actorId = 'viewer-1'): TestR
  * @param  array<string, mixed>  $extra  extra store payload (category, tags[])
  * @return array{0: string, 1: string, 2: string}
  */
-function openSearchTopic(string|int $authorId = 'owner-1', string $title = 'Search Topic', string $body = 'first post', array $extra = []): array
+function openSearchTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Search Topic', string $body = 'first post', array $extra = []): array
 {
     $created = test()->postJson(
         fsearchUrl('topics.store'),
@@ -287,7 +287,7 @@ it('projects a search document for a forum topic first post', function (): void 
     expect($doc)->not->toBeNull()
         ->and((string) $doc->message_id)->toBe($firstMessageId)
         ->and((string) $doc->channel_id)->toBe($channelId)
-        ->and((string) $doc->author_id)->toBe('owner-1')
+        ->and((string) $doc->author_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and((string) $doc->category_id)->toBe((string) $category->id)
         ->and($doc->body_text)->toBe('projected forum body');
 });
@@ -295,7 +295,7 @@ it('projects a search document for a forum topic first post', function (): void 
 it('projects a search document for a forum reply', function (): void {
     [$channelId] = openSearchTopic();
 
-    $reply = searchReply($channelId, 'a reply body to index', 'owner-1');
+    $reply = searchReply($channelId, 'a reply body to index', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     $doc = ForumSearchDocument::query()->whereKey($reply)->first();
 
@@ -308,12 +308,12 @@ it('does NOT project a search document for a chat (default-panel) message', func
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'chat-owner',
+        'created_by' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'chat-owner',
+        'user_id' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -324,7 +324,7 @@ it('does NOT project a search document for a chat (default-panel) message', func
     $response = test()->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'a plain chat message'],
-        fsearchHeaders('chat-owner'),
+        fsearchHeaders('e703445c-3aee-58c3-a7c3-034b500d742a'),
     )->assertCreated();
 
     $messageId = (string) $response->json('data.id');
@@ -339,7 +339,7 @@ it('re-projects body_text when a post is edited', function (): void {
     expect((string) ForumSearchDocument::query()->whereKey($firstMessageId)->value('body_text'))
         ->toBe('original body text');
 
-    searchEdit($firstMessageId, 'edited body text', 'owner-1')->assertOk();
+    searchEdit($firstMessageId, 'edited body text', '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     expect((string) ForumSearchDocument::query()->whereKey($firstMessageId)->value('body_text'))
         ->toBe('edited body text');
@@ -348,11 +348,11 @@ it('re-projects body_text when a post is edited', function (): void {
 it('drops the search document when a post is deleted', function (): void {
     [$channelId] = openSearchTopic();
 
-    $reply = searchReply($channelId, 'reply to be deleted', 'owner-1');
+    $reply = searchReply($channelId, 'reply to be deleted', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     expect(ForumSearchDocument::query()->whereKey($reply)->exists())->toBeTrue();
 
-    searchDelete($reply, 'owner-1')->assertNoContent();
+    searchDelete($reply, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
 
     expect(ForumSearchDocument::query()->whereKey($reply)->exists())->toBeFalse();
 });
@@ -363,8 +363,8 @@ it('drops the search document when a post is deleted', function (): void {
 
 it('returns only posts whose body matches the q term', function (): void {
     [$channelId] = openSearchTopic(body: 'the alpha keyword post');
-    $match = searchReply($channelId, 'another alpha mention here', 'owner-1');
-    $nonMatch = searchReply($channelId, 'completely unrelated body', 'owner-1');
+    $match = searchReply($channelId, 'another alpha mention here', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $nonMatch = searchReply($channelId, 'completely unrelated body', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     $ids = fsearchResultIds(fsearchRun(['q' => 'alpha'])->assertOk());
 
@@ -446,12 +446,12 @@ it('narrows results by the ?tag facet via the topic-tags pivot', function (): vo
 });
 
 it('narrows results by the ?author facet', function (): void {
-    [$channelId] = openSearchTopic(authorId: 'author-a', body: 'post by A');
-    seatSearchMember($channelId, 'author-b');
-    $byB = searchReply($channelId, 'post by B', 'author-b');
-    $byA = searchReply($channelId, 'second post by A', 'author-a');
+    [$channelId] = openSearchTopic(authorId: '3daf0f6a-f3bd-057e-fc64-086976cd20f7', body: 'post by A');
+    seatSearchMember($channelId, '53a2ba3f-22c9-7daf-eabe-06ade4433251');
+    $byB = searchReply($channelId, 'post by B', '53a2ba3f-22c9-7daf-eabe-06ade4433251');
+    $byA = searchReply($channelId, 'second post by A', '3daf0f6a-f3bd-057e-fc64-086976cd20f7');
 
-    $ids = fsearchResultIds(fsearchRun(['author' => 'author-a'])->assertOk());
+    $ids = fsearchResultIds(fsearchRun(['author' => '3daf0f6a-f3bd-057e-fc64-086976cd20f7'])->assertOk());
 
     expect($ids)->toContain($byA)
         ->and($ids)->not->toContain($byB);
@@ -479,9 +479,9 @@ it('includes a solved post and excludes an unsolved one when ?solved=1', functio
     // "solved" = the topic has an accepted answer. The facet is a query-time LEFT JOIN to
     // forum_topics.accepted_message_id, so a plain accept (no re-projection) is enough.
     [$channelId, $firstMessageId, $slug] = openSearchTopic(body: 'question awaiting answer');
-    $answer = searchReply($channelId, 'the accepted answer body', 'owner-1');
+    $answer = searchReply($channelId, 'the accepted answer body', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptSearchAnswer($slug, $answer, 'owner-1')->assertOk();
+    acceptSearchAnswer($slug, $answer, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $solvedIds = fsearchResultIds(fsearchRun(['solved' => 1])->assertOk());
     $unsolvedIds = fsearchResultIds(fsearchRun(['solved' => 0])->assertOk());
@@ -511,12 +511,12 @@ it('returns a topic solved AFTER projection under ?solved=1 with NO re-projectio
     // via a query-time LEFT JOIN (not a stale denormalised column), the genuinely-solved
     // answer IS returned — the staleness defect is fixed.
     [$channelId, , $slug] = openSearchTopic(body: 'stale solved question');
-    $answer = searchReply($channelId, 'answer accepted after projection', 'owner-1');
+    $answer = searchReply($channelId, 'answer accepted after projection', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Right after posting the topic has no accepted answer -> not solved.
     expect(fsearchResultIds(fsearchRun(['solved' => 1])->assertOk()))->not->toContain($answer);
 
-    acceptSearchAnswer($slug, $answer, 'owner-1')->assertOk();
+    acceptSearchAnswer($slug, $answer, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // The pointer is set on the topic (no search re-projection happened)...
     $topicAccepted = ForumTopic::query()
@@ -534,17 +534,17 @@ it('computes the accepted badge from the CURRENT accepted answer and flips it wh
     // so it reflects the current accepted answer with no re-projection and flips when the
     // accepted answer is switched to another post.
     [$channelId, , $slug] = openSearchTopic(body: 'question with two candidate answers');
-    $first = searchReply($channelId, 'first candidate answer', 'owner-1');
-    $second = searchReply($channelId, 'second candidate answer', 'owner-1');
+    $first = searchReply($channelId, 'first candidate answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $second = searchReply($channelId, 'second candidate answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    acceptSearchAnswer($slug, $first, 'owner-1')->assertOk();
+    acceptSearchAnswer($slug, $first, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $badges = badgesByMessageId(fsearchRun()->assertOk());
     expect($badges[$first])->toBeTrue()
         ->and($badges[$second])->toBeFalse();
 
     // Switch the accepted answer to the second post — the badge follows, no re-projection.
-    acceptSearchAnswer($slug, $second, 'owner-1')->assertOk();
+    acceptSearchAnswer($slug, $second, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $badges = badgesByMessageId(fsearchRun()->assertOk());
     expect($badges[$first])->toBeFalse()
@@ -557,11 +557,11 @@ it('computes the accepted badge from the CURRENT accepted answer and flips it wh
 
 it('excludes a moderator-hidden post from search results for a normal viewer', function (): void {
     [$channelId] = openSearchTopic(body: 'visible parent post');
-    $visible = searchReply($channelId, 'kryptonite visible reply', 'owner-1');
-    $hidden = searchReply($channelId, 'kryptonite hidden reply', 'owner-1');
+    $visible = searchReply($channelId, 'kryptonite visible reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $hidden = searchReply($channelId, 'kryptonite hidden reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // owner-1 is seated as Owner -> holds DeleteAnyMessage -> can hide.
-    hideSearchPost($hidden, 'owner-1')->assertOk();
+    hideSearchPost($hidden, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $ids = fsearchResultIds(fsearchRun(['q' => 'kryptonite'])->assertOk());
 
@@ -579,9 +579,9 @@ it('cursor-paginates the default recent sort stably across pages (newest-first, 
     // >=3 matching docs total (first post + three replies) with distinct, increasing
     // created_at (each reply advances the clock), so the (created_at DESC, message_id
     // DESC) cursor key is well-ordered.
-    $r1 = searchReply($channelId, 'cursor reply one', 'owner-1');
-    $r2 = searchReply($channelId, 'cursor reply two', 'owner-1');
-    $r3 = searchReply($channelId, 'cursor reply three', 'owner-1');
+    $r1 = searchReply($channelId, 'cursor reply one', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $r2 = searchReply($channelId, 'cursor reply two', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $r3 = searchReply($channelId, 'cursor reply three', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     $expectedCount = 4;
 

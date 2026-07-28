@@ -51,7 +51,7 @@ it('round-trips a document through toArray losslessly', function (): void {
                 'type' => 'paragraph',
                 'content' => [
                     ['type' => 'text', 'text' => 'bold ', 'marks' => [['type' => 'bold']]],
-                    ['type' => 'mention', 'attrs' => ['userId' => 'alice', 'label' => '@Alice']],
+                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
                 ],
             ],
         ],
@@ -169,22 +169,22 @@ it('extracts the userId of every mention node in document order, deduped', funct
                 'type' => 'paragraph',
                 'content' => [
                     ['type' => 'text', 'text' => 'hey '],
-                    ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                     ['type' => 'text', 'text' => ' and '],
-                    ['type' => 'mention', 'attrs' => ['userId' => 'bob']],
+                    ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
                 ],
             ],
             [
                 'type' => 'paragraph',
                 'content' => [
                     // duplicate alice — deduped, original order kept
-                    ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                    ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                 ],
             ],
         ],
     ]);
 
-    expect($document->mentionUserIds())->toBe(['alice', 'bob']);
+    expect($document->mentionUserIds())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 it('coerces an integer mention userId to a string', function (): void {
@@ -210,10 +210,10 @@ it('ignores a mention node missing a usable userId', function (): void {
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'mention', 'attrs' => []],
-                ['type' => 'mention', 'attrs' => ['userId' => 'carol']],
+                ['type' => 'mention', 'attrs' => ['userId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
             ]],
         ],
     ]);
 
-    expect($document->mentionUserIds())->toBe(['carol']);
+    expect($document->mentionUserIds())->toBe(['a9a01980-10a6-073d-b964-34f6cc5f22a8']);
 });

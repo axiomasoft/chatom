@@ -99,7 +99,7 @@ function attachmentChannel(): Channel
     return Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 }
 

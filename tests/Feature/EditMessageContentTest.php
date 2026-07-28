@@ -62,7 +62,7 @@ beforeEach(function (): void {
 /**
  * Minimal Chatable test double — the send pipeline takes a participant object.
  */
-function editSender(string|int $id = 'sender-1'): Chatable
+function editSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -140,7 +140,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'edited '],
-                ['type' => 'mention', 'attrs' => ['userId' => 'bob', 'label' => '@Bob']],
+                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8', 'label' => '@Bob']],
             ]],
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'line two'],
@@ -326,7 +326,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
 // ---------------------------------------------------------------------------
 
 it('edits content + body through the real PATCH route', function (): void {
-    $sender = editSender('owner-1');
+    $sender = editSender('25f2b827-1f7f-fa7e-5a33-96421f54155f');
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel, body: 'before edit');
 
@@ -340,7 +340,7 @@ it('edits content + body through the real PATCH route', function (): void {
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'owner-1'],
+        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertOk()
         ->assertJsonPath('data.body', 'after edit')
         ->assertJsonPath('data.content.type', 'doc')
@@ -357,7 +357,7 @@ it('edits content + body through the real PATCH route', function (): void {
 });
 
 it('422s an oversized edit content payload at the HTTP edge (request validation)', function (): void {
-    $sender = editSender('owner-1');
+    $sender = editSender('25f2b827-1f7f-fa7e-5a33-96421f54155f');
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel, body: 'untouched');
 
@@ -373,7 +373,7 @@ it('422s an oversized edit content payload at the HTTP edge (request validation)
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'owner-1'],
+        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertStatus(422)
         ->assertJsonValidationErrors(['content']);
 

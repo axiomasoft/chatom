@@ -115,7 +115,7 @@ function searchChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
@@ -133,7 +133,7 @@ function searchSeedMessage(Channel $channel, ?string $body): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-1',
+        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -145,7 +145,7 @@ function searchSeedMessage(Channel $channel, ?string $body): Message
 // ===========================================================================
 
 it('returns only the matching messages as a MessageResource collection', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $hitA = searchSeedMessage($channel, 'the quick brown fox jumps');
     $hitB = searchSeedMessage($channel, 'another brown fox here');
@@ -153,7 +153,7 @@ it('returns only the matching messages as a MessageResource collection', functio
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=brown+fox',
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk()
@@ -170,13 +170,13 @@ it('returns only the matching messages as a MessageResource collection', functio
 // ===========================================================================
 
 it('matches case-insensitively so a lowercase term hits a mixed-case body', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $hit = searchSeedMessage($channel, 'Hello World');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=hello',
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -190,15 +190,15 @@ it('matches case-insensitively so a lowercase term hits a mixed-case body', func
 // ===========================================================================
 
 it('scopes the search to the channel and ignores hits in other channels', function (): void {
-    $mine = searchChannelWithMember('member-1');
-    $other = searchChannelWithMember('member-1');
+    $mine = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $other = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $inMine = searchSeedMessage($mine, 'shared keyword here');
     $inOther = searchSeedMessage($other, 'shared keyword elsewhere');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $mine->getKey()]).'?q=shared+keyword',
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -215,12 +215,12 @@ it('scopes the search to the channel and ignores hits in other channels', functi
 // ===========================================================================
 
 it('returns an empty 200 collection for a blank query', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     searchSeedMessage($channel, 'anything at all');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=%20%20%20',
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -229,12 +229,12 @@ it('returns an empty 200 collection for a blank query', function (): void {
 });
 
 it('returns an empty 200 collection when the q parameter is absent', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     searchSeedMessage($channel, 'anything at all');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]),
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -247,26 +247,26 @@ it('returns an empty 200 collection when the q parameter is absent', function ()
 // ===========================================================================
 
 it('403s not_a_member searching a channel the actor is not in', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     searchSeedMessage($channel, 'secret keyword');
 
     $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret',
-        searchHeaders('outsider'),
+        searchHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
         ->assertJson(['error' => 'not_a_member']);
 });
 
 it('404s channel_not_found searching an unknown channel', function (): void {
     $this->getJson(
-        searchUrl('channels.search', ['channel' => 'does-not-exist']).'?q=anything',
-        searchHeaders('member-1'),
+        searchUrl('channels.search', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']).'?q=anything',
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
         ->assertJson(['error' => 'channel_not_found']);
 });
 
 it('401s search when no actor can be resolved', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->getJson(searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=anything')
         ->assertStatus(401)
@@ -278,14 +278,14 @@ it('401s search when no actor can be resolved', function (): void {
 // ===========================================================================
 
 it('treats a literal percent sign in the query as itself, not a wildcard', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $hit = searchSeedMessage($channel, 'discount 50% off');
     searchSeedMessage($channel, 'no special characters at all');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?'.http_build_query(['q' => '50%']),
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -295,14 +295,14 @@ it('treats a literal percent sign in the query as itself, not a wildcard', funct
 });
 
 it('treats a literal underscore in the query as itself, not a single-char wildcard', function (): void {
-    $channel = searchChannelWithMember('member-1');
+    $channel = searchChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $hit = searchSeedMessage($channel, 'a_b file_name here');
     searchSeedMessage($channel, 'totally unrelated content');
 
     $response = $this->getJson(
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?'.http_build_query(['q' => 'file_name']),
-        searchHeaders('member-1'),
+        searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();

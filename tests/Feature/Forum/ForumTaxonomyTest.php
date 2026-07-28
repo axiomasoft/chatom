@@ -193,7 +193,7 @@ it('returns the category tree from GET /forum/categories in position order', fun
     makeCategory('announce', 'Announcements', position: 2);
     makeCategory('general', 'General', position: 1);
 
-    $response = $this->getJson(taxoUrl('categories.index'), taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('categories.index'), taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     expect(collect($response->json('data'))->pluck('slug')->all())->toBe(['general', 'announce'])
         ->and($response->json('data.0'))->toHaveKeys(['id', 'slug', 'title', 'position']);
@@ -203,7 +203,7 @@ it('returns the tag list from GET /forum/tags', function (): void {
     makeTag('bug', ['title' => 'Bug', 'type' => 'workflow']);
     makeTag('feature', ['title' => 'Feature', 'is_restricted' => true]);
 
-    $response = $this->getJson(taxoUrl('tags.index'), taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('tags.index'), taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     $byslug = collect($response->json('data'))->keyBy('slug');
 
@@ -222,7 +222,7 @@ it('creates a topic in a category carrying unrestricted tags', function (): void
     $bug = makeTag('bug');
     $help = makeTag('help');
 
-    $response = openTaxonomyTopic('owner-1', [
+    $response = openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Tagged Topic',
         'body' => 'first post',
         'category' => 'general',
@@ -241,10 +241,10 @@ it('creates a topic in a category carrying unrestricted tags', function (): void
 });
 
 it('422s an unknown category slug on create (no topic created)', function (): void {
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Ghost Category',
         'body' => 'post',
-        'category' => 'no-such-category',
+        'category' => '4a465d3b-2aad-f57d-5d0e-07e5f5be873b',
     ])->assertStatus(422)->assertJsonValidationErrors(['category']);
 
     expect(ForumTopic::query()->count())->toBe(0)
@@ -254,11 +254,11 @@ it('422s an unknown category slug on create (no topic created)', function (): vo
 it('422s an unknown tag slug on create', function (): void {
     makeCategory('general');
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Ghost Tag',
         'body' => 'post',
         'category' => 'general',
-        'tags' => ['no-such-tag'],
+        'tags' => ['ed62cb50-9839-9a86-d8cf-470ba458930b'],
     ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
@@ -270,7 +270,7 @@ it('422s when a REQUIRED tag-group has no applied tag', function (): void {
     $announce = makeTag('announce-type', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$question, $announce], ['required' => true]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Missing Required',
         'body' => 'post',
         'category' => 'qa',
@@ -285,7 +285,7 @@ it('creates the topic when the REQUIRED tag-group is satisfied', function (): vo
     $question = makeTag('question', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$question], ['required' => true]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Required Satisfied',
         'body' => 'post',
         'category' => 'qa',
@@ -301,7 +301,7 @@ it('422s when MORE than max_count tags from a group are applied', function (): v
     $b = makeTag('topic-b', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$a, $b], ['max_count' => 1]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Too Many',
         'body' => 'post',
         'category' => 'qa',
@@ -317,7 +317,7 @@ it('422s when FEWER than min_count tags from a group are applied', function (): 
     $b = makeTag('topic-b', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$a, $b], ['min_count' => 2]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Too Few',
         'body' => 'post',
         'category' => 'qa',
@@ -333,7 +333,7 @@ it('422s when an EXCLUSIVE group gets more than one tag', function (): void {
     $b = makeTag('topic-b', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$a, $b], ['exclusive' => true]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Not Exclusive',
         'body' => 'post',
         'category' => 'qa',
@@ -349,7 +349,7 @@ it('creates the topic when an EXCLUSIVE group gets exactly one tag', function ()
     $b = makeTag('topic-b', ['type' => 'topic_type']);
     makeGroupRule($category, 'Topic Type', [$a, $b], ['exclusive' => true]);
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Exclusive Ok',
         'body' => 'post',
         'category' => 'qa',
@@ -364,7 +364,7 @@ it('allows any tag set in a category with no rules', function (): void {
     makeTag('one');
     makeTag('two');
 
-    openTaxonomyTopic('owner-1', [
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', [
         'title' => 'Unconstrained',
         'body' => 'post',
         'category' => 'free',
@@ -404,7 +404,7 @@ it('succeeds applying a restricted tag WITH the ManageTags grant', function (): 
     makeCategory('general');
     $internal = makeTag('internal', ['is_restricted' => true]);
 
-    $response = openTaxonomyTopic('mod-1', [
+    $response = openTaxonomyTopic('d9f32dfe-9070-19c5-878e-32ec0319f32c', [
         'title' => 'Restricted Allowed',
         'body' => 'post',
         'category' => 'general',
@@ -423,7 +423,7 @@ it('does NOT consult the ManageTags grant for unrestricted tags', function (): v
     makeCategory('general');
     makeTag('public-tag', ['is_restricted' => false]);
 
-    openTaxonomyTopic('member-1', [
+    openTaxonomyTopic('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
         'title' => 'Public Tag',
         'body' => 'post',
         'category' => 'general',
@@ -444,7 +444,7 @@ it('lets the author see their own tagged topic regardless of tags', function ():
     makeTag('internal', ['is_restricted' => true]);
     makeTag('public-tag');
 
-    $created = openTaxonomyTopic('mod-1', [
+    $created = openTaxonomyTopic('d9f32dfe-9070-19c5-878e-32ec0319f32c', [
         'title' => 'Visible Tagged',
         'body' => 'first post',
         'category' => 'general',
@@ -455,7 +455,7 @@ it('lets the author see their own tagged topic regardless of tags', function ():
 
     // The same author (channel member) sees the topic; the restricted tag does not
     // hide it — visibility is the channel/category boundary, never the tags.
-    $this->getJson(taxoUrl('topics.show', ['slug' => $slug]), taxoHeaders('mod-1'))
+    $this->getJson(taxoUrl('topics.show', ['slug' => $slug]), taxoHeaders('d9f32dfe-9070-19c5-878e-32ec0319f32c'))
         ->assertOk()
         ->assertJsonPath('data.slug', $slug);
 });
@@ -466,7 +466,7 @@ it('still 403s a NON-member regardless of the topic tags (category ACL, not tags
     makeCategory('general');
     makeTag('public-tag');
 
-    $created = openTaxonomyTopic('mod-1', [
+    $created = openTaxonomyTopic('d9f32dfe-9070-19c5-878e-32ec0319f32c', [
         'title' => 'Member Boundary',
         'body' => 'post',
         'category' => 'general',
@@ -478,7 +478,7 @@ it('still 403s a NON-member regardless of the topic tags (category ACL, not tags
     // An outsider (not seated on the channel) is rejected by the channel/category
     // visibility boundary — the presence of a public tag does NOT grant access, and
     // (mirroring the inverse) a restricted tag would not have hidden it from a member.
-    $this->getJson(taxoUrl('topics.show', ['slug' => $slug]), taxoHeaders('outsider'))
+    $this->getJson(taxoUrl('topics.show', ['slug' => $slug]), taxoHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
         ->assertStatus(403);
 });
 
@@ -490,10 +490,10 @@ it('filters the topic list by ?category= slug', function (): void {
     makeCategory('alpha');
     makeCategory('beta');
 
-    openTaxonomyTopic('owner-1', ['title' => 'In Alpha', 'body' => 'p', 'category' => 'alpha'])->assertCreated();
-    openTaxonomyTopic('owner-1', ['title' => 'In Beta', 'body' => 'p', 'category' => 'beta'])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'In Alpha', 'body' => 'p', 'category' => 'alpha'])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'In Beta', 'body' => 'p', 'category' => 'beta'])->assertCreated();
 
-    $response = $this->getJson(taxoUrl('topics.index').'?category=alpha', taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('topics.index').'?category=alpha', taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     expect(collect($response->json('data'))->pluck('slug')->all())->toBe(['in-alpha']);
 });
@@ -503,10 +503,10 @@ it('filters the topic list by ?tag= slug', function (): void {
     makeTag('hot');
     makeTag('cold');
 
-    openTaxonomyTopic('owner-1', ['title' => 'Hot Topic', 'body' => 'p', 'category' => 'general', 'tags' => ['hot']])->assertCreated();
-    openTaxonomyTopic('owner-1', ['title' => 'Cold Topic', 'body' => 'p', 'category' => 'general', 'tags' => ['cold']])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Hot Topic', 'body' => 'p', 'category' => 'general', 'tags' => ['hot']])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Cold Topic', 'body' => 'p', 'category' => 'general', 'tags' => ['cold']])->assertCreated();
 
-    $response = $this->getJson(taxoUrl('topics.index').'?tag=hot', taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('topics.index').'?tag=hot', taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     expect(collect($response->json('data'))->pluck('slug')->all())->toBe(['hot-topic']);
 });
@@ -516,24 +516,24 @@ it('combines ?category= and ?tag= filters', function (): void {
     makeCategory('beta');
     makeTag('hot');
 
-    openTaxonomyTopic('owner-1', ['title' => 'Alpha Hot', 'body' => 'p', 'category' => 'alpha', 'tags' => ['hot']])->assertCreated();
-    openTaxonomyTopic('owner-1', ['title' => 'Beta Hot', 'body' => 'p', 'category' => 'beta', 'tags' => ['hot']])->assertCreated();
-    openTaxonomyTopic('owner-1', ['title' => 'Alpha Plain', 'body' => 'p', 'category' => 'alpha'])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Alpha Hot', 'body' => 'p', 'category' => 'alpha', 'tags' => ['hot']])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Beta Hot', 'body' => 'p', 'category' => 'beta', 'tags' => ['hot']])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Alpha Plain', 'body' => 'p', 'category' => 'alpha'])->assertCreated();
 
-    $response = $this->getJson(taxoUrl('topics.index').'?category=alpha&tag=hot', taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('topics.index').'?category=alpha&tag=hot', taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     expect(collect($response->json('data'))->pluck('slug')->all())->toBe(['alpha-hot']);
 });
 
 it('returns an empty page (not a 404) for an unknown filter slug', function (): void {
     makeCategory('general');
-    openTaxonomyTopic('owner-1', ['title' => 'Present', 'body' => 'p', 'category' => 'general'])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Present', 'body' => 'p', 'category' => 'general'])->assertCreated();
 
-    $this->getJson(taxoUrl('topics.index').'?category=nope', taxoHeaders('owner-1'))
+    $this->getJson(taxoUrl('topics.index').'?category=nope', taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()
         ->assertJsonCount(0, 'data');
 
-    $this->getJson(taxoUrl('topics.index').'?tag=nope', taxoHeaders('owner-1'))
+    $this->getJson(taxoUrl('topics.index').'?tag=nope', taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()
         ->assertJsonCount(0, 'data');
 });
@@ -542,13 +542,13 @@ it('lists topics in latest order (newest first) with the applied tags embedded',
     makeCategory('general');
     makeTag('first-tag');
 
-    openTaxonomyTopic('owner-1', ['title' => 'Older', 'body' => 'p', 'category' => 'general', 'tags' => ['first-tag']])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Older', 'body' => 'p', 'category' => 'general', 'tags' => ['first-tag']])->assertCreated();
     // Distinct created_at so the newest-first order is deterministic.
     Carbon::setTestNow(now()->addMinutes(5));
-    openTaxonomyTopic('owner-1', ['title' => 'Newer', 'body' => 'p', 'category' => 'general'])->assertCreated();
+    openTaxonomyTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', ['title' => 'Newer', 'body' => 'p', 'category' => 'general'])->assertCreated();
     Carbon::setTestNow();
 
-    $response = $this->getJson(taxoUrl('topics.index'), taxoHeaders('owner-1'))->assertOk();
+    $response = $this->getJson(taxoUrl('topics.index'), taxoHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
     $slugs = collect($response->json('data'))->pluck('slug')->all();
     expect($slugs)->toBe(['newer', 'older']);

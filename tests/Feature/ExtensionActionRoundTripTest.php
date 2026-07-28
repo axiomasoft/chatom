@@ -87,7 +87,7 @@ afterEach(function (): void {
 // Fixtures — Chatable stub, channel/member helpers, counter document, spy driver
 // ---------------------------------------------------------------------------
 
-function actionActor(string|int $id = 'member-1'): Chatable
+function actionActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -118,11 +118,11 @@ function actionActor(string|int $id = 'member-1'): Chatable
  *
  * @param  array<int, string>  $memberIds
  */
-function actionChannel(array $memberIds = ['member-1'], string $type = 'messaging'): Channel
+function actionChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148'], string $type = 'messaging'): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -241,15 +241,15 @@ function postAction(Message $message, string $instanceId, array $body, string $a
 // ===========================================================================
 
 it('advances the child row and returns the actor projection on a real action', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
     // The freshly-sent child row starts at the node snapshot (count 0, no voters).
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
         ->toBe(['label' => 'Votes', 'count' => 0]);
 
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         // the REST body is the actor's PROJECTED state ({count, voted}), the source
         // of truth for the actor's own view
@@ -261,7 +261,7 @@ it('advances the child row and returns the actor projection on a real action', f
     $row = CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail();
 
     expect($row->getAttribute('data')['count'])->toBe(1)
-        ->and($row->getAttribute('data')['voters'])->toBe(['member-1']);
+        ->and($row->getAttribute('data')['voters'])->toBe(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 });
 
 // ===========================================================================
@@ -269,8 +269,8 @@ it('advances the child row and returns the actor projection on a real action', f
 // ===========================================================================
 
 it('denies the action with 403 and changes nothing for an unauthorized actor', function (string $actorId, callable $arrange): void {
-    $sender = actionActor('owner');
-    $channel = actionChannel(['owner']);
+    $sender = actionActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
+    $channel = actionChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
     $message = sendCounterMessage($channel, $sender);
 
     $arrange($channel, $actorId);
@@ -287,10 +287,10 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         ->and(actionCallsFor($spy, 'extension.updated'))->toBe([]);
 })->with([
     // a non-member: never joined the channel
-    'non-member' => ['outsider', function (Channel $channel, string $actorId): void {}],
+    'non-member' => ['bed945e0-718a-8762-91b2-2dd13f70586a', function (Channel $channel, string $actorId): void {}],
     // a member WITHOUT the InteractWithExtension grant: a custom type that grants
     // the member role nothing (no interaction grant) — membership alone is not enough
-    'member without grant' => ['plain-member', function (Channel $channel, string $actorId): void {
+    'member without grant' => ['95cf9869-b2e0-edff-f0ba-fb4ffea27a70', function (Channel $channel, string $actorId): void {
         ungrantedChannelType();
         $channel->forceFill(['type' => 'no-interact'])->save();
         ChannelMember::query()->create([
@@ -302,7 +302,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         ]);
     }],
     // a muted member: holds the grant but muted_until is in the future
-    'muted member' => ['muted-member', function (Channel $channel, string $actorId): void {
+    'muted member' => ['fc9314d4-d3b1-08a4-012b-70b19f965d6a', function (Channel $channel, string $actorId): void {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
             'user_id' => $actorId,
@@ -319,20 +319,20 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
 // ===========================================================================
 
 it('does not double-apply a retried idempotency key and fires no second event', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
     $spy = registerActionBroadcastSpy();
 
     // First action: a real transition — count 1, one extension.updated.
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
     // SAME key replayed: short-circuits to the current aggregate, no re-run, no
     // second broadcast.
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
@@ -342,7 +342,7 @@ it('does not double-apply a retried idempotency key and fires no second event', 
     // A DIFFERENT key from the SAME actor is a fresh action — but the handler's own
     // voter-set is idempotent, so the count holds at 1 and no further event fires
     // (the row did not change). The guard is per-key; the handler is per-voter.
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
@@ -350,19 +350,19 @@ it('does not double-apply a retried idempotency key and fires no second event', 
 });
 
 it('advances again under a different idempotency key from a different actor', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1', 'member-2']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = sendCounterMessage($channel, $sender);
 
     $spy = registerActionBroadcastSpy();
 
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
     // A different actor with a different key is a genuine new vote: count advances
     // to 2 and a second extension.updated fans out.
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], 'member-2')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], 'dc8f4435-2c64-e562-95f3-3e636b555252')
         ->assertOk()
         ->assertJsonPath('data.count', 2)
         ->assertJsonPath('data.voted', true);
@@ -376,8 +376,8 @@ it('advances again under a different idempotency key from a different actor', fu
 // ===========================================================================
 
 it('fires no extension.updated for an action that yields no state change', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
     $spy = registerActionBroadcastSpy();
@@ -385,7 +385,7 @@ it('fires no extension.updated for an action that yields no state change', funct
     // An unknown action_id: the handler authorizes, recognises no increment, and
     // returns the current projection without touching the row — a no-op, so no
     // event fans out.
-    postAction($message, 'cnt-1', ['action_id' => 'noop', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'noop', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 0)
         ->assertJsonPath('data.voted', false);
@@ -400,13 +400,13 @@ it('fires no extension.updated for an action that yields no state change', funct
 // ===========================================================================
 
 it('fans extension.updated after commit with the exact aggregate payload', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
     $spy = registerActionBroadcastSpy();
 
-    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'broadcast-key'], 'member-1')
+    postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'broadcast-key'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk();
 
     $calls = actionCallsFor($spy, 'extension.updated');
@@ -425,10 +425,10 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
         ->and($payload['instance_id'])->toBe('cnt-1')
         ->and($payload['type'])->toBe(CounterExtensionFixture::SLUG)
         ->and($payload['version'])->toBe(1)
-        ->and($payload['actor_id'])->toBe('member-1')
+        ->and($payload['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($payload['idempotency_key'])->toBe('broadcast-key')
         // the AGGREGATE data (the shared tally) — NOT a per-viewer `voted` projection
-        ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['member-1']])
+        ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
         ->and($payload['data'])->not->toHaveKey('voted');
 });
 
@@ -437,8 +437,8 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
 // ===========================================================================
 
 it('reconciles stateful child rows on edit: add creates, change updates, remove deletes', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // Send with ONE counter node (cnt-a). One child row exists.
     $message = sendCounterMessage($channel, $sender, instanceId: 'cnt-a', data: ['label' => 'A', 'count' => 1]);
@@ -514,18 +514,18 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
 // ===========================================================================
 
 it('returns 404 for an action on an unknown instanceId', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
-    postAction($message, 'does-not-exist', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'b6957d04-6266-83da-3854-974e02e35fdd', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertNotFound()
         ->assertJsonPath('error', 'extension_instance_not_found');
 });
 
 it('returns 422 for an action on a render-only / non-interactive extension', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // chatom.link-card is a registered render-only (non-interactive) built-in.
     $message = actionService()->send(new SendMessageData(
@@ -546,7 +546,7 @@ it('returns 422 for an action on a render-only / non-interactive extension', fun
         ]),
     ));
 
-    postAction($message, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], 'member-1')
+    postAction($message, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonPath('error', 'extension_not_interactive');
 });
@@ -556,11 +556,11 @@ it('returns 422 for an action on a render-only / non-interactive extension', fun
 // ===========================================================================
 
 it('rejects a body missing the required action_id and idempotency_key', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
-    postAction($message, 'cnt-1', [], 'member-1')
+    postAction($message, 'cnt-1', [], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['action_id', 'idempotency_key']);
 });
@@ -571,8 +571,8 @@ it('rejects a body missing the required action_id and idempotency_key', function
 // ===========================================================================
 
 it('short-circuits a retried key directly through the service without re-running the handler', function (): void {
-    $sender = actionActor('member-1');
-    $channel = actionChannel(['member-1']);
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendCounterMessage($channel, $sender);
 
     $service = app(ExtensionActionService::class);
@@ -603,7 +603,7 @@ it('short-circuits a retried key directly through the service without re-running
     );
 
     expect($retry['count'])->toBe(1)
-        ->and($retry['voters'])->toBe(['member-1'])
+        ->and($retry['voters'])->toBe(['717982dd-6ff5-72fd-8e4c-2d9ceb205148'])
         ->and(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
 

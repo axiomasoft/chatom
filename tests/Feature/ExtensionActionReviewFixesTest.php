@@ -89,7 +89,7 @@ afterEach(function (): void {
 // Harness — Chatable stub, channel/member helpers, counter send, spy driver
 // ---------------------------------------------------------------------------
 
-function fixActor(string|int $id = 'member-1'): Chatable
+function fixActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -120,11 +120,11 @@ function fixActor(string|int $id = 'member-1'): Chatable
  *
  * @param  array<int, string>  $memberIds
  */
-function fixChannel(array $memberIds = ['member-1'], string $type = 'messaging'): Channel
+function fixChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148'], string $type = 'messaging'): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -288,9 +288,9 @@ function fixUngrantedChannelType(): void
 // ===========================================================================
 
 it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', function (string $variant, string $targetInstanceId): void {
-    // 'owner' is the only member; 'outsider' never joined the channel.
-    $sender = fixActor('owner');
-    $channel = fixChannel(['owner']);
+    // '72122ce9-6bfe-c66e-2396-d2e25225d70a' is the only member; 'bed945e0-718a-8762-91b2-2dd13f70586a' never joined the channel.
+    $sender = fixActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
+    $channel = fixChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
 
     // The message the non-member POSTs against: a real counter, or (for the
     // render-only case) a chatom.link-card message.
@@ -303,7 +303,7 @@ it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', fu
     // Whatever the targeted instance is (unknown / render-only / real interactive),
     // a non-member sees the SAME 403 with the SAME error code — existence and
     // interactivity are NOT leaked. A member would see 404 / 422 / 200 respectively.
-    fixPost($message, $targetInstanceId, ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'outsider')
+    fixPost($message, $targetInstanceId, ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'bed945e0-718a-8762-91b2-2dd13f70586a')
         ->assertForbidden()
         ->assertJsonPath('error', 'action_not_allowed');
 
@@ -312,7 +312,7 @@ it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', fu
 })->with([
     // (a) unknown instanceId — the message carries a real counter, but the actor
     //     targets an instanceId that does not exist. A member would get 404.
-    'unknown instanceId' => ['real', 'does-not-exist'],
+    'unknown instanceId' => ['real', 'b6957d04-6266-83da-3854-974e02e35fdd'],
     // (b) a RENDER-ONLY instance (chatom.link-card). A member would get 422.
     'render-only instance' => ['link-card', 'lc-1'],
     // (c) a REAL interactive instance (test.counter). A member would get 200.
@@ -320,16 +320,16 @@ it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', fu
 ]);
 
 it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real instance', function (): void {
-    $sender = fixActor('owner');
-    $channel = fixChannel(['owner']);
+    $sender = fixActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
+    $channel = fixChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
     $message = fixSendCounter($channel, $sender);
 
-    // 'plain-member' joins a no-interact type that grants Member nothing.
+    // '95cf9869-b2e0-edff-f0ba-fb4ffea27a70' joins a no-interact type that grants Member nothing.
     fixUngrantedChannelType();
     $channel->forceFill(['type' => 'no-interact'])->save();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'plain-member',
+        'user_id' => '95cf9869-b2e0-edff-f0ba-fb4ffea27a70',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -337,7 +337,7 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
 
     $spy = fixBroadcastSpy();
 
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'plain-member')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '95cf9869-b2e0-edff-f0ba-fb4ffea27a70')
         ->assertForbidden()
         ->assertJsonPath('error', 'action_not_allowed');
 
@@ -347,14 +347,14 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
 });
 
 it('returns a uniform 403 for a MUTED member on a real instance', function (): void {
-    $sender = fixActor('owner');
-    $channel = fixChannel(['owner']);
+    $sender = fixActor('72122ce9-6bfe-c66e-2396-d2e25225d70a');
+    $channel = fixChannel(['72122ce9-6bfe-c66e-2396-d2e25225d70a']);
     $message = fixSendCounter($channel, $sender);
 
-    // 'muted-member' holds the grant but is muted into the future.
+    // 'fc9314d4-d3b1-08a4-012b-70b19f965d6a' holds the grant but is muted into the future.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'muted-member',
+        'user_id' => 'fc9314d4-d3b1-08a4-012b-70b19f965d6a',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -363,7 +363,7 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
 
     $spy = fixBroadcastSpy();
 
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'muted-member')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'fc9314d4-d3b1-08a4-012b-70b19f965d6a')
         ->assertForbidden()
         ->assertJsonPath('error', 'action_not_allowed');
 
@@ -373,23 +373,23 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
 });
 
 it('still gives a GRANTED member the normal 404 / 422 / 200 (existence is not hidden from them)', function (): void {
-    $sender = fixActor('member-1');
-    $channel = fixChannel(['member-1']);
+    $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $counter = fixSendCounter($channel, $sender);
 
     // unknown instanceId -> 404 (a member is allowed to learn it does not exist)
-    fixPost($counter, 'nope', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    fixPost($counter, 'nope', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertNotFound()
         ->assertJsonPath('error', 'extension_instance_not_found');
 
     // render-only instance -> 422 (a member learns it is not interactive)
     $card = fixSendLinkCard($channel, $sender, instanceId: 'lc-1');
-    fixPost($card, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], 'member-1')
+    fixPost($card, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonPath('error', 'extension_not_interactive');
 
     // real interactive instance -> 200
-    fixPost($counter, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    fixPost($counter, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 });
@@ -399,32 +399,32 @@ it('still gives a GRANTED member the normal 404 / 422 / 200 (existence is not hi
 // ===========================================================================
 
 it('does not double-apply a replayed idempotency key and fires ExtensionUpdated only once', function (): void {
-    $sender = fixActor('member-1');
-    $channel = fixChannel(['member-1', 'member-2']);
+    $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = fixSendCounter($channel, $sender);
 
     $spy = fixBroadcastSpy();
 
     // First apply with key k1: a real transition.
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
     // SAME key replayed: short-circuits to the current AGGREGATE (count + voters),
     // never re-runs the handler, fires no second event.
-    $replay = fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'member-1')
+    $replay = fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
     // The short-circuit returns the child-row aggregate (`voters`), not the
     // per-viewer projection (`voted`).
-    expect($replay->json('data'))->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['member-1']]);
+    expect($replay->json('data'))->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']]);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(1);
 
     // A DIFFERENT key from a DIFFERENT actor advances again: count 2, second event.
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], 'member-2')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k2'], 'dc8f4435-2c64-e562-95f3-3e636b555252')
         ->assertOk()
         ->assertJsonPath('data.count', 2)
         ->assertJsonPath('data.voted', true);
@@ -438,19 +438,19 @@ it('resolves the idempotency store from the configured store name (named array s
     config()->set('cache.stores.chatom_idem', ['driver' => 'array', 'serialize' => false]);
     config()->set('chatom.idempotency.store', 'chatom_idem');
 
-    $sender = fixActor('member-1');
-    $channel = fixChannel(['member-1']);
+    $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = fixSendCounter($channel, $sender);
 
     $spy = fixBroadcastSpy();
 
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], 'member-1')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
     // Same key against the SAME configured store short-circuits — proof the claim
     // landed in the configured store, not some unrelated default.
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], 'member-1')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk();
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
@@ -468,15 +468,15 @@ it('warns once when the configured idempotency store is a non-shared (array) dri
 
     Log::spy();
 
-    $sender = fixActor('member-1');
-    $channel = fixChannel(['member-1', 'member-2']);
+    $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = fixSendCounter($channel, $sender);
 
     // Two distinct claims against the same non-shared store: the warning must fire
     // exactly ONCE (once per resolved store name), never per request.
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k1'], 'member-1')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk();
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k2'], 'member-2')
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k2'], 'dc8f4435-2c64-e562-95f3-3e636b555252')
         ->assertOk();
 
     Log::shouldHaveReceived('warning')
@@ -490,8 +490,8 @@ it('warns once when the configured idempotency store is a non-shared (array) dri
 // ===========================================================================
 
 it('preserves accumulated child state on a body-only edit re-carrying the original snapshot', function (): void {
-    $a = fixActor('member-1');
-    $channel = fixChannel(['member-1', 'member-2', 'member-3']);
+    $a = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee']);
 
     // Send with the node's INITIAL snapshot (count 0). The child row seeds from it.
     $message = fixSendCounter($channel, $a, instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 0]);
@@ -500,13 +500,13 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
         ->toBe(['label' => 'Votes', 'count' => 0]);
 
     // Advance the instance to count 3 via THREE real actions (distinct actors).
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], 'member-1')->assertOk();
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm2'], 'member-2')->assertOk();
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm3'], 'member-3')->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm2'], 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm3'], '87d7fb39-42de-bc5c-1a11-682f600495ee')->assertOk();
 
     $advanced = CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data');
     expect($advanced['count'])->toBe(3)
-        ->and($advanced['voters'])->toBe(['member-1', 'member-2', 'member-3']);
+        ->and($advanced['voters'])->toBe(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee']);
 
     // Edit the message — body changes, the document STILL carries the SAME extension
     // node with its ORIGINAL initial snapshot (count 0). The accumulated `data` must
@@ -527,18 +527,18 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
     $preserved = CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data');
 
     expect($preserved['count'])->toBe(3)
-        ->and($preserved['voters'])->toBe(['member-1', 'member-2', 'member-3'])
+        ->and($preserved['voters'])->toBe(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee'])
         ->and(CounterExtension::query()->count())->toBe(1);
 });
 
 it('CREATES and seeds a brand-new instance row added on edit while preserving the existing one', function (): void {
-    $a = fixActor('member-1');
-    $channel = fixChannel(['member-1']);
+    $a = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     $message = fixSendCounter($channel, $a, instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 0]);
 
     // Advance cnt-1 to a non-initial state so we can prove it is untouched.
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], 'member-1')->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 
     // Edit to ADD a brand-new instance cnt-2 alongside cnt-1.
@@ -571,11 +571,11 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
 });
 
 it('DELETES an instance row when its node is removed on edit', function (): void {
-    $a = fixActor('member-1');
-    $channel = fixChannel(['member-1']);
+    $a = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     $message = fixSendCounter($channel, $a, instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 0]);
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], 'member-1')->assertOk();
+    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->exists())->toBeTrue();
 

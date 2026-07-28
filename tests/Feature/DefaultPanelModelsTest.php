@@ -40,7 +40,7 @@ function makeChannel(array $attributes = []): Channel
 {
     return Channel::query()->create(array_merge([
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ], $attributes));
 }
 
@@ -51,7 +51,7 @@ function makeMessage(Channel $channel, array $attributes = []): Message
 {
     return Message::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ], $attributes));
@@ -100,7 +100,7 @@ it('does not overwrite an explicitly supplied key', function (): void {
     $channel = Channel::query()->create([
         'id' => $explicit,
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBe($explicit);
@@ -143,7 +143,7 @@ it('casts ChannelMember.channel_role to the MemberRole enum', function (): void 
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'actor-7',
+        'user_id' => '561b8f3e-7c53-29d3-ae01-2f1c09decfd0',
         'channel_role' => MemberRole::Moderator,
         'joined_at' => now(),
     ]);
@@ -284,7 +284,7 @@ it('casts the boolean columns to real bools after a round-trip', function (): vo
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'actor-9',
+        'user_id' => 'f9692bb2-ba31-b444-c539-6e261b2b4586',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => 0,
@@ -350,13 +350,13 @@ it('resolves the Channel hasMany relations (members, messages, pins)', function 
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'actor-1',
+        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'actor-2',
+        'user_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
     ]);
@@ -367,7 +367,7 @@ it('resolves the Channel hasMany relations (members, messages, pins)', function 
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $m1->getKey(),
-        'pinned_by' => 'actor-1',
+        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 
@@ -386,7 +386,7 @@ it('resolves ChannelMember belongsTo channel', function (): void {
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'actor-1',
+        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
@@ -403,7 +403,7 @@ it('resolves Message belongsTo channel, hasMany reactions/attachments and the re
 
     Reaction::query()->create([
         'message_id' => $root->getKey(),
-        'user_id' => 'actor-1',
+        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '👍',
         'created_at' => now(),
     ]);
@@ -435,7 +435,7 @@ it('resolves Pin belongsTo channel and message', function (): void {
     $pin = Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'actor-1',
+        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 
@@ -483,7 +483,7 @@ it('resolves Channel::messages() through the config model map', function (): voi
 
     CustomChatomMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ]);
@@ -511,7 +511,7 @@ it('creates a Reaction without an updated_at column', function (): void {
 
     $reaction = Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'actor-1',
+        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '🔥',
         'created_at' => now(),
     ]);
@@ -527,7 +527,7 @@ it('creates a Mention without an updated_at column', function (): void {
 
     $mention = Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'actor-1',
+        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'created_at' => now(),
     ]);
 
@@ -542,7 +542,7 @@ it('creates a Pin without created_at/updated_at columns', function (): void {
     $pin = Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'actor-1',
+        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 

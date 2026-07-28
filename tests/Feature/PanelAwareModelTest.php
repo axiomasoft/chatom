@@ -52,7 +52,7 @@ it('leaves the base default-panel models on the shared schema', function (): voi
 it('persists a per-panel model into the prefixed table', function (): void {
     $channel = DemoChannel::query()->create([
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBeString()->not->toBeEmpty()
@@ -60,7 +60,7 @@ it('persists a per-panel model into the prefixed table', function (): void {
 
     $message = DemoMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);

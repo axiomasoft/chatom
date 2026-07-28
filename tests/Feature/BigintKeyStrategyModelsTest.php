@@ -37,9 +37,11 @@ it('keeps an auto-incrementing integer key on the models under bigint', function
 });
 
 it('assigns an auto-increment integer key on create under bigint', function (): void {
+    // actor_id columns follow the panel's own id strategy too (bigint here), so
+    // the fixture must itself be a plain integer — a uuid string does not fit.
     $channel = Channel::query()->create([
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => '1',
     ]);
 
     expect($channel->getKey())->toBeInt()
@@ -47,7 +49,7 @@ it('assigns an auto-increment integer key on create under bigint', function (): 
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => '1',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);
@@ -58,7 +60,7 @@ it('assigns an auto-increment integer key on create under bigint', function (): 
     // one-off cast.
     $second = Channel::query()->create([
         'type' => 'group',
-        'created_by' => 'actor-2',
+        'created_by' => '1',
     ]);
 
     expect($second->getKey())->toBe($channel->getKey() + 1);

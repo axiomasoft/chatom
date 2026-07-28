@@ -37,7 +37,7 @@ uses(RefreshDatabase::class);
 // mirroring MessagePipelineTest (kept local so the two files stay independent).
 // ---------------------------------------------------------------------------
 
-function atomicitySender(string|int $id = 'sender-1', string $name = 'Alice'): Chatable
+function atomicitySender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {

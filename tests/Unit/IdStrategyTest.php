@@ -61,5 +61,5 @@ it('honours a non-default config default when resolving without a key', function
 });
 
 it('throws on an unknown strategy key', function (): void {
-    app(IdStrategyResolver::class)->resolve('does-not-exist');
+    app(IdStrategyResolver::class)->resolve('b6957d04-6266-83da-3854-974e02e35fdd');
 })->throws(InvalidArgumentException::class);

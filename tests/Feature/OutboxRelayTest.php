@@ -36,9 +36,9 @@ function relayOutbox(array $attributes = []): OutboxMessage
     return OutboxMessage::query()->create(array_merge([
         'event_id' => 'evt-'.Str::uuid7(),
         'panel' => 'default',
-        'topic' => 'c-1',
+        'topic' => '298a664f-356e-310d-baf9-117a0d108b1e',
         'event' => 'message.created',
-        'payload' => ['message_id' => 'm-1', 'channel_id' => 'c-1'],
+        'payload' => ['message_id' => 'm-1', 'channel_id' => '298a664f-356e-310d-baf9-117a0d108b1e'],
         'available_at' => now(),
         'status' => 'pending',
         'attempts' => 0,

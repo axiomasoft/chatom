@@ -101,7 +101,7 @@ function mentionsChannel(): Channel
     return Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 }
 
@@ -109,7 +109,7 @@ function mentionsMessage(Channel $channel, string $body = 'hey @you'): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-1',
+        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -140,12 +140,12 @@ it('lists the actor mentions newest first with the message included, cursor form
     $newerMessage = mentionsMessage($channel, 'newer @member-1');
 
     // Distinct created_at so the desc order is deterministic.
-    $older = mentionRow($olderMessage, 'member-1', now()->subMinutes(5));
-    $newer = mentionRow($newerMessage, 'member-1', now());
+    $older = mentionRow($olderMessage, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', now()->subMinutes(5));
+    $newer = mentionRow($newerMessage, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', now());
 
     $response = $this->getJson(
         mentionsUrl('mentions.index'),
-        mentionsHeaders('member-1'),
+        mentionsHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk()
@@ -174,12 +174,12 @@ it('does not surface another user mentions in the actor inbox', function (): voi
     $mineMessage = mentionsMessage($channel, 'for @member-1');
     $theirsMessage = mentionsMessage($channel, 'for @member-2');
 
-    $mine = mentionRow($mineMessage, 'member-1');
-    $theirs = mentionRow($theirsMessage, 'member-2');
+    $mine = mentionRow($mineMessage, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $theirs = mentionRow($theirsMessage, 'dc8f4435-2c64-e562-95f3-3e636b555252');
 
     $response = $this->getJson(
         mentionsUrl('mentions.index'),
-        mentionsHeaders('member-1'),
+        mentionsHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();
@@ -208,11 +208,11 @@ it('401s the mentions inbox when no actor can be resolved', function (): void {
 it('returns a 200 empty collection for an actor with no mentions', function (): void {
     $channel = mentionsChannel();
     $message = mentionsMessage($channel, 'for someone else @member-2');
-    mentionRow($message, 'member-2');
+    mentionRow($message, 'dc8f4435-2c64-e562-95f3-3e636b555252');
 
     $response = $this->getJson(
         mentionsUrl('mentions.index'),
-        mentionsHeaders('member-1'),
+        mentionsHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertOk();

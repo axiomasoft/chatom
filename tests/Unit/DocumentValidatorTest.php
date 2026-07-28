@@ -61,7 +61,7 @@ it('accepts mention, link and emoji inline nodes', function (): void {
         [
             'type' => 'paragraph',
             'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                 ['type' => 'mention', 'attrs' => ['userId' => 7]],
                 ['type' => 'link', 'attrs' => ['href' => 'https://example.test'], 'content' => [['type' => 'text', 'text' => 'site']]],
                 ['type' => 'link', 'attrs' => ['href' => 'http://example.test']],
@@ -418,7 +418,7 @@ it('rejects a content array on a leaf/atom inline node', function (string $type,
     }
 })->with([
     'text' => ['text', ['text' => 'hi']],
-    'mention' => ['mention', ['attrs' => ['userId' => 'alice']]],
+    'mention' => ['mention', ['attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']]],
     'emoji' => ['emoji', ['attrs' => ['emoji' => '😀']]],
     'extension' => ['extension', ['attrs' => [
         'ext' => 'chatom.image',

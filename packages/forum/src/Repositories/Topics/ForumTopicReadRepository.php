@@ -19,6 +19,17 @@ use Illuminate\Pagination\CursorPaginator;
 final readonly class ForumTopicReadRepository
 {
     /**
+     * Sentinel passed by the controller for a ?category=/?tag= slug that resolved to
+     * nothing: it must yield an empty page, never a widened (unfiltered) one. It is
+     * never bound as a real column value — category_id/channel_id are typed per the
+     * configured id strategy (uuid/ulid/bigint), so a fixed placeholder string would
+     * fail as invalid syntax on a strict column type (e.g. Postgres `uuid`) instead of
+     * simply matching zero rows. list() intercepts it and applies an always-false
+     * predicate instead of comparing the column to this string.
+     */
+    public const NO_MATCH = '__chatom_forum_topics_no_match__';
+
+    /**
      * The topic for a public slug, or null when absent. The canonical read key
      * for GET /forum/topics/{slug}.
      */
@@ -75,11 +86,15 @@ final readonly class ForumTopicReadRepository
     ): CursorPaginator {
         $query = ForumTopic::query()->with('tags');
 
-        if ($categoryId !== null) {
+        if ($categoryId === self::NO_MATCH) {
+            $query->whereRaw('1 = 0');
+        } elseif ($categoryId !== null) {
             $query->inCategory($categoryId);
         }
 
-        if ($tagId !== null) {
+        if ($tagId === self::NO_MATCH) {
+            $query->whereRaw('1 = 0');
+        } elseif ($tagId !== null) {
             $query->withTag($tagId);
         }
 

@@ -99,7 +99,7 @@ function vpChannel(array $memberIds): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $memberIds[0] ?? 'creator',
+        'created_by' => $memberIds[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -277,14 +277,14 @@ it('declares PollHandler as a ProvidesViewerProjection capability', function ():
 });
 
 it('projects poll viewer-state for many instances in ONE batched query (no per-instance N+1)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // Three distinct poll instances (each on its own message), the viewer votes on each.
     $pairs = [];
     foreach (['p-1', 'p-2', 'p-3'] as $i => $instanceId) {
         $message = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        vpVote($message, $instanceId, 'A', 'member-1', key: "k-{$i}")->assertOk();
+        vpVote($message, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "k-{$i}")->assertOk();
         $pairs[] = ['messageId' => (string) $message->getKey(), 'instanceId' => $instanceId];
     }
 
@@ -295,7 +295,7 @@ it('projects poll viewer-state for many instances in ONE batched query (no per-i
         $queries++;
     });
 
-    $projection = $handler->projectForViewer('member-1', $pairs);
+    $projection = $handler->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', $pairs);
 
     // O(1) in the number of instances: one batched join, not one query per poll. The
     // map is keyed by message id then instance id (a node id is unique only per message).
@@ -305,15 +305,15 @@ it('projects poll viewer-state for many instances in ONE batched query (no per-i
 });
 
 it('omits an instance the viewer never voted on from the projection (sparse map)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     $voted = vpPollMessage($channel, $sender, instanceId: 'voted-poll');
     $untouched = vpPollMessage($channel, $sender, instanceId: 'untouched-poll');
 
-    vpVote($voted, 'voted-poll', 'A', 'member-1', key: 'k1')->assertOk();
+    vpVote($voted, 'voted-poll', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
-    $projection = app(PollHandler::class)->projectForViewer('member-1', [
+    $projection = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
         ['messageId' => (string) $voted->getKey(), 'instanceId' => 'voted-poll'],
         ['messageId' => (string) $untouched->getKey(), 'instanceId' => 'untouched-poll'],
     ]);
@@ -323,8 +323,8 @@ it('omits an instance the viewer never voted on from the projection (sparse map)
 });
 
 it('keys projection by (message, instance) so a shared instance_id never crosses messages (regression)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // Two messages REUSING the same document-node instance_id — it is unique only
     // within a message (the child-row key is (message_id, instance_id)).
@@ -332,9 +332,9 @@ it('keys projection by (message, instance) so a shared instance_id never crosses
     $second = vpPollMessage($channel, $sender, instanceId: 'dup');
 
     // The viewer votes ONLY on the first message's poll.
-    vpVote($first, 'dup', 'A', 'member-1', key: 'k1')->assertOk();
+    vpVote($first, 'dup', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
-    $projection = app(PollHandler::class)->projectForViewer('member-1', [
+    $projection = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
         ['messageId' => (string) $first->getKey(), 'instanceId' => 'dup'],
         ['messageId' => (string) $second->getKey(), 'instanceId' => 'dup'],
     ]);
@@ -348,7 +348,7 @@ it('returns an empty projection for a blank viewer or an empty id set', function
     $handler = app(PollHandler::class);
 
     expect($handler->projectForViewer('', ['p-1']))->toBe([])
-        ->and($handler->projectForViewer('member-1', []))->toBe([]);
+        ->and($handler->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', []))->toBe([]);
 });
 
 // ===========================================================================
@@ -356,17 +356,17 @@ it('returns an empty projection for a blank viewer or an empty id set', function
 // ===========================================================================
 
 it('nests own_reactions for the acting viewer on GET history', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vpPlainMessage($channel, $sender);
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
-    $response = vpHistory($channel, 'member-1')->assertOk();
+    $response = vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
     $entry = vpEntry($response, (string) $message->getKey());
 
     expect($entry)->not->toBeNull()
@@ -374,13 +374,13 @@ it('nests own_reactions for the acting viewer on GET history', function (): void
 });
 
 it('nests poll voted/option_ids for the acting viewer on GET history', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vpPollMessage($channel, $sender);
 
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'k1')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
-    $response = vpHistory($channel, 'member-1')->assertOk();
+    $response = vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
     $entry = vpEntry($response, (string) $message->getKey());
 
     expect($entry)->not->toBeNull()
@@ -389,32 +389,32 @@ it('nests poll voted/option_ids for the acting viewer on GET history', function 
 });
 
 it('nests both own_reactions and poll state on the same message', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vpPollMessage($channel, $sender);
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'member-1',
+        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '🔥',
     ]);
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'k1')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
 
     expect($entry['viewer_state']['own_reactions'])->toBe(['🔥'])
         ->and($entry['viewer_state']['poll']['poll-1']['voted'])->toBeTrue();
 });
 
 it('omits own_reactions and poll state when the viewer has no reactions and no votes', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vpPollMessage($channel, $sender);
 
     // member-1 has not voted and not reacted: those blocks are omitted. viewer_state
     // is NOT null because, as a member, they always carry the capabilities overlay
     // (slice 4: can_edit/can_delete derived at read time from the grant matrix).
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
 
     expect($entry['viewer_state'] ?? [])->not->toHaveKey('own_reactions')
         ->and($entry['viewer_state'] ?? [])->not->toHaveKey('poll')
@@ -426,15 +426,15 @@ it('omits own_reactions and poll state when the viewer has no reactions and no v
 // ===========================================================================
 
 it('shows each distinct viewer ONLY their own poll vote (no cross-viewer leak)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1', 'member-2']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = vpPollMessage($channel, $sender);
 
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'a')->assertOk();
-    vpVote($message, 'poll-1', 'B', 'member-2', key: 'b')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'a')->assertOk();
+    vpVote($message, 'poll-1', 'B', 'dc8f4435-2c64-e562-95f3-3e636b555252', key: 'b')->assertOk();
 
-    $aEntry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
-    $bEntry = vpEntry(vpHistory($channel, 'member-2')->assertOk(), (string) $message->getKey());
+    $aEntry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
+    $bEntry = vpEntry(vpHistory($channel, 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk(), (string) $message->getKey());
 
     // Viewer A sees A's ballot, viewer B sees B's — never the other's.
     expect($aEntry['viewer_state']['poll']['poll-1']['option_ids'])->toBe(['A'])
@@ -442,30 +442,30 @@ it('shows each distinct viewer ONLY their own poll vote (no cross-viewer leak)',
 });
 
 it('shows each distinct viewer ONLY their own reactions', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1', 'member-2']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = vpPlainMessage($channel, $sender);
 
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'member-1', 'emoji' => '👍']);
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'member-2', 'emoji' => '😀']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'dc8f4435-2c64-e562-95f3-3e636b555252', 'emoji' => '😀']);
 
-    $aEntry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
-    $bEntry = vpEntry(vpHistory($channel, 'member-2')->assertOk(), (string) $message->getKey());
+    $aEntry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
+    $bEntry = vpEntry(vpHistory($channel, 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk(), (string) $message->getKey());
 
     expect($aEntry['viewer_state']['own_reactions'])->toBe(['👍'])
         ->and($bEntry['viewer_state']['own_reactions'])->toBe(['😀']);
 });
 
 it('shows a non-voting viewer no poll viewer_state while the shared tally stays intact', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1', 'member-2']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = vpPollMessage($channel, $sender);
 
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'a')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'a')->assertOk();
 
     // member-2 never voted: no poll viewer_state for this message (slice 3 adds only
     // the per-message `read` overlay, false for a member who has not read another's post)...
-    $entry = vpEntry(vpHistory($channel, 'member-2')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk(), (string) $message->getKey());
 
     expect($entry['viewer_state'])->not->toHaveKey('poll')
         ->and($entry['viewer_state']['read'])->toBeFalse();
@@ -482,13 +482,13 @@ it('shows a non-voting viewer no poll viewer_state while the shared tally stays 
 // ===========================================================================
 
 it('never persists viewer_state to the poll instance row (canonical data stays the aggregate)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vpPollMessage($channel, $sender);
 
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'k1')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
-    vpHistory($channel, 'member-1')->assertOk();
+    vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     $stored = DB::table('chatom_poll_extensions')->where('instance_id', 'poll-1')->value('data');
     $data = json_decode((string) $stored, true);
@@ -504,16 +504,16 @@ it('never persists viewer_state to the poll instance row (canonical data stays t
 // ===========================================================================
 
 it('computes viewer_state with batched queries that do not scale per message', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // Five messages, each its OWN poll instance, the viewer votes on each + reacts.
     $messages = [];
     foreach (range(1, 5) as $i) {
         $instanceId = "poll-{$i}";
         $message = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'member-1', 'emoji' => '👍']);
-        vpVote($message, $instanceId, 'A', 'member-1', key: "k-{$i}")->assertOk();
+        Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        vpVote($message, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "k-{$i}")->assertOk();
         $messages[] = $message;
     }
 
@@ -526,7 +526,7 @@ it('computes viewer_state with batched queries that do not scale per message', f
         $queries++;
     });
 
-    $state = $hook->forPage($messages, vpActor('member-1'), 'default');
+    $state = $hook->forPage($messages, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 'default');
 
     // One own_reactions query + one poll batch query for the whole page = 2.
     // Crucially it does NOT grow with the 5 messages / 5 instances.
@@ -542,26 +542,26 @@ it('computes viewer_state with batched queries that do not scale per message', f
 });
 
 it('keeps the GET history query count flat as the page grows (no per-message N+1)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // Small page (2 reacted+voted poll messages).
     foreach (['s-1', 's-2'] as $i => $instanceId) {
         $m = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => 'member-1', 'emoji' => '👍']);
-        vpVote($m, $instanceId, 'A', 'member-1', key: "s{$i}")->assertOk();
+        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        vpVote($m, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "s{$i}")->assertOk();
     }
 
-    $small = vpCountHistoryQueries($channel, 'member-1');
+    $small = vpCountHistoryQueries($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // Grow the channel to a larger page (5 more poll messages, all reacted+voted).
     foreach (['b-1', 'b-2', 'b-3', 'b-4', 'b-5'] as $i => $instanceId) {
         $m = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => 'member-1', 'emoji' => '👍']);
-        vpVote($m, $instanceId, 'A', 'member-1', key: "b{$i}")->assertOk();
+        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        vpVote($m, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "b{$i}")->assertOk();
     }
 
-    $large = vpCountHistoryQueries($channel, 'member-1');
+    $large = vpCountHistoryQueries($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // The viewer-projection concern adds a constant overhead; the GET query count
     // must NOT grow proportionally to the 3.5x larger page.
@@ -593,7 +593,7 @@ it('nests the acting viewer poll voted/option_ids on GET forum topic posts (OQ#4
     $created = test()->postJson(
         route('chatom.forum.topics.store'),
         ['title' => 'Poll Topic', 'body' => 'first post'],
-        ['X-Chatom-Actor' => 'owner-1'],
+        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertCreated();
 
     $slug = $created->json('data.slug');
@@ -605,12 +605,12 @@ it('nests the acting viewer poll voted/option_ids on GET forum topic posts (OQ#4
     // Past the forum_topic 5s slow-mode floor so the poll post is not rate-limited.
     Carbon::setTestNow(now()->addSeconds(10));
 
-    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'forum-poll', panel: 'forum');
-    vpVote($pollMessage, 'forum-poll', 'B', 'owner-1', key: 'fk', panel: 'forum')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'forum-poll', panel: 'forum');
+    vpVote($pollMessage, 'forum-poll', 'B', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'fk', panel: 'forum')->assertOk();
 
     $response = test()->getJson(
         route('chatom.forum.topics.show', ['slug' => $slug]),
-        ['X-Chatom-Actor' => 'owner-1'],
+        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertOk();
 
     $post = collect($response->json('posts.data'))
@@ -628,7 +628,7 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
     $created = test()->postJson(
         route('chatom.forum.topics.store'),
         ['title' => 'Shared Poll Topic', 'body' => 'first post'],
-        ['X-Chatom-Actor' => 'owner-1'],
+        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertCreated();
 
     $slug = $created->json('data.slug');
@@ -642,19 +642,19 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
     // so they may view it — membership reads against the channel's panel.
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'reader-2',
+        'user_id' => 'dc131bc5-6fc2-6141-5d26-6c7270631024',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
     ]);
 
-    $pollMessage = vpPollMessage($channel, vpActor('owner-1'), instanceId: 'shared-poll', panel: 'forum');
-    vpVote($pollMessage, 'shared-poll', 'A', 'owner-1', key: 'o', panel: 'forum')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'shared-poll', panel: 'forum');
+    vpVote($pollMessage, 'shared-poll', 'A', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'o', panel: 'forum')->assertOk();
 
     // reader-2 has NOT voted: their forum read carries no poll viewer_state.
     $response = test()->getJson(
         route('chatom.forum.topics.show', ['slug' => $slug]),
-        ['X-Chatom-Actor' => 'reader-2'],
+        ['X-Chatom-Actor' => 'dc131bc5-6fc2-6141-5d26-6c7270631024'],
     )->assertOk();
 
     $post = collect($response->json('posts.data'))
@@ -678,19 +678,19 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
 // ===========================================================================
 
 it('surfaces the per-viewer voted on a FRESH read with no prior vote response (OQ#4 closed)', function (): void {
-    $sender = vpActor('member-1');
-    $channel = vpChannel(['member-1', 'member-2']);
+    $sender = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = vpPollMessage($channel, $sender, allowMultiselect: true);
 
     // Record the votes (the vote endpoint is the write); the read below is a SEPARATE
     // request that must reconstruct the viewer's voted bit purely from stored ballots.
-    vpVote($message, 'poll-1', 'A', 'member-1', key: 'a')->assertOk();
-    vpVote($message, 'poll-1', 'B', 'member-1', key: 'b')->assertOk();
+    vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'a')->assertOk();
+    vpVote($message, 'poll-1', 'B', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'b')->assertOk();
 
-    expect(PollVote::query()->where('user_id', 'member-1')->count())->toBe(2);
+    expect(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2);
 
     // A brand-new GET (member-2 acting? no — member-1 re-reading) surfaces voted.
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
 
     $optionIds = $entry['viewer_state']['poll']['poll-1']['option_ids'];
     sort($optionIds);
@@ -705,8 +705,8 @@ it('surfaces the per-viewer voted on a FRESH read with no prior vote response (O
 
 // AC1 — read:true at/under the cursor, read:false above it (created_at vs cursor).
 it('sets read true for messages at/under the cursor and false for newer ones', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $older = vpMessageAt($channel, $author, $t1, body: 'older');
@@ -714,9 +714,9 @@ it('sets read true for messages at/under the cursor and false for newer ones', f
     $newer = vpMessageAt($channel, $author, $t1->copy()->addMinutes(2), body: 'newer');
 
     // Cursor sits exactly on $atCursor's moment: older + atCursor are read, newer is not.
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    $response = vpHistory($channel, 'reader')->assertOk();
+    $response = vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk();
 
     expect(vpEntry($response, (string) $older->getKey())['viewer_state']['read'])->toBeTrue()
         ->and(vpEntry($response, (string) $atCursor->getKey())['viewer_state']['read'])->toBeTrue()
@@ -725,15 +725,15 @@ it('sets read true for messages at/under the cursor and false for newer ones', f
 
 // AC2 — a never-read viewer (null cursor) reads nothing among foreign messages.
 it('sets read false for every foreign message when the viewer has never read', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $first = vpMessageAt($channel, $author, $t1, body: 'first');
     $second = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'second');
 
     // reader joined with a null last_read_at (vpChannel never sets a cursor).
-    $response = vpHistory($channel, 'reader')->assertOk();
+    $response = vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk();
 
     expect(vpEntry($response, (string) $first->getKey())['viewer_state']['read'])->toBeFalse()
         ->and(vpEntry($response, (string) $second->getKey())['viewer_state']['read'])->toBeFalse();
@@ -741,9 +741,9 @@ it('sets read false for every foreign message when the viewer has never read', f
 
 // AC3 — own-message policy: the viewer's OWN message omits `read`, a foreign one carries it.
 it('omits read on the viewer own message and emits it on a foreign one', function (): void {
-    $reader = vpActor('reader');
-    $author = vpActor('author');
-    $channel = vpChannel(['reader', 'author']);
+    $reader = vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320');
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['1de9b0a3-0075-ae8c-303e-b420c103c320', '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $mine = vpMessageAt($channel, $reader, $t1, body: 'mine');
@@ -751,9 +751,9 @@ it('omits read on the viewer own message and emits it on a foreign one', functio
 
     // Cursor past both so the foreign one would read true — proving omission on own is
     // the sender-policy, not a false value.
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinutes(5));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinutes(5));
 
-    $response = vpHistory($channel, 'reader')->assertOk();
+    $response = vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk();
 
     $mineState = vpEntry($response, (string) $mine->getKey())['viewer_state'];
     $theirsState = vpEntry($response, (string) $theirs->getKey())['viewer_state'];
@@ -767,18 +767,18 @@ it('omits read on the viewer own message and emits it on a foreign one', functio
 // AC4 — per-viewer correctness: two members at different cursors see different flags on
 // the SAME foreign message.
 it('shows two members at different cursors different read flags on the same message', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader-ahead', 'reader-behind']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', 'ae30cccc-e96d-b4bd-9087-efc431c00c9a', '9747503c-ed52-0729-250c-4fdbbe082267']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $message = vpMessageAt($channel, $author, $t1->copy()->addMinute(), body: 'shared');
 
     // reader-ahead read past the message; reader-behind's cursor sits before it.
-    vpSetCursor($channel, 'reader-ahead', $t1->copy()->addMinutes(2));
-    vpSetCursor($channel, 'reader-behind', $t1);
+    vpSetCursor($channel, 'ae30cccc-e96d-b4bd-9087-efc431c00c9a', $t1->copy()->addMinutes(2));
+    vpSetCursor($channel, '9747503c-ed52-0729-250c-4fdbbe082267', $t1);
 
-    $aheadEntry = vpEntry(vpHistory($channel, 'reader-ahead')->assertOk(), (string) $message->getKey());
-    $behindEntry = vpEntry(vpHistory($channel, 'reader-behind')->assertOk(), (string) $message->getKey());
+    $aheadEntry = vpEntry(vpHistory($channel, 'ae30cccc-e96d-b4bd-9087-efc431c00c9a')->assertOk(), (string) $message->getKey());
+    $behindEntry = vpEntry(vpHistory($channel, '9747503c-ed52-0729-250c-4fdbbe082267')->assertOk(), (string) $message->getKey());
 
     expect($aheadEntry['viewer_state']['read'])->toBeTrue()
         ->and($behindEntry['viewer_state']['read'])->toBeFalse();
@@ -786,13 +786,13 @@ it('shows two members at different cursors different read flags on the same mess
 
 // AC5 — `read` is never persisted: reading history mutates no message/member row.
 it('never persists the read overlay: reading history leaves message and member rows untouched', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $message = vpMessageAt($channel, $author, $t1, body: 'post');
 
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
     $messagesTable = (new Message)->getTable();
     $membersTable = (new ChannelMember)->getTable();
@@ -800,14 +800,14 @@ it('never persists the read overlay: reading history leaves message and member r
     // Snapshot the raw storage before the read.
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberBefore = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', 'reader')->first();
+        ->where('channel_id', $channel->getKey())->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')->first();
 
-    $entry = vpEntry(vpHistory($channel, 'reader')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk(), (string) $message->getKey());
     expect($entry['viewer_state']['read'])->toBeTrue();
 
     $messageAfter = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberAfter = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', 'reader')->first();
+        ->where('channel_id', $channel->getKey())->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')->first();
 
     // read is read-time only: neither the message row nor the reader's cursor changed.
     expect($messageAfter)->toEqual($messageBefore)
@@ -817,8 +817,8 @@ it('never persists the read overlay: reading history leaves message and member r
 // AC6 — the read overlay adds AT MOST one query (the single memberOf) and does NOT
 // scale with page size.
 it('adds a bounded, page-size-independent query cost for the read overlay', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
 
@@ -826,16 +826,16 @@ it('adds a bounded, page-size-independent query cost for the read overlay', func
     foreach (range(1, 2) as $i) {
         vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "s-{$i}");
     }
-    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(1));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(1));
 
-    $small = vpCountHistoryQueries($channel, 'reader');
+    $small = vpCountHistoryQueries($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     // Grow the page 4x (8 more foreign messages).
     foreach (range(3, 10) as $i) {
         vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "b-{$i}");
     }
 
-    $large = vpCountHistoryQueries($channel, 'reader');
+    $large = vpCountHistoryQueries($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     // The read overlay is one memberOf() for the whole page; the total GET query count
     // stays flat as the page grows 5x.
@@ -843,15 +843,15 @@ it('adds a bounded, page-size-independent query cost for the read overlay', func
 });
 
 it('adds exactly one query to the projection hook for the read overlay (isolated)', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $messages = [];
     foreach (range(1, 4) as $i) {
         $messages[] = vpMessageAt($channel, $author, $t1->copy()->addSeconds($i), body: "m-{$i}");
     }
-    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(2));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(2));
 
     /** @var ViewerProjection $hook */
     $hook = app(ViewerProjection::class);
@@ -864,7 +864,7 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
 
     // WITHOUT channelId: only the own_reactions batch query, no read overlay.
     $queries = 0;
-    $noRead = $hook->forPage($messages, vpActor('reader'), 'default');
+    $noRead = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
     $without = $queries;
 
     // WITH channelId: a bounded, page-size-independent overhead regardless of the 4
@@ -873,7 +873,7 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
     // created_at (countUnread's reference), and one channels->find() for the channel
     // type the capabilities grant matrix keys on. Three constant queries, not per-message.
     $queries = 0;
-    $withRead = $hook->forPage($messages, vpActor('reader'), 'default', (string) $channel->getKey());
+    $withRead = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
     $with = $queries;
 
     // messages[0] at t1+1s is at/under the t1+2s cursor (read true); messages[3] at
@@ -887,23 +887,23 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
 
 // AC7 — standalone / non-member path: read is omitted gracefully.
 it('omits the read overlay when no channelId is supplied (standalone path)', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $message = vpMessageAt($channel, $author, $t1, body: 'post');
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
     // forPage with the default channelId=null: the read key never appears.
-    $state = app(ViewerProjection::class)->forPage([$message], vpActor('reader'), 'default');
+    $state = app(ViewerProjection::class)->forPage([$message], vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
 
     expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('read');
 });
 
 it('omits the read overlay for a viewer who can view but is not a member', function (): void {
-    $author = vpActor('author');
-    // Channel has author + reader as members; 'observer' is NOT seated.
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    // Channel has author + reader as members; 'dfda0d32-069b-96bf-6c4e-a352feffd1b2' is NOT seated.
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $message = vpMessageAt($channel, $author, $t1, body: 'post');
@@ -912,7 +912,7 @@ it('omits the read overlay for a viewer who can view but is not a member', funct
     // so the overlay is skipped gracefully (no error, no read key).
     $state = app(ViewerProjection::class)->forPage(
         [$message],
-        vpActor('observer'),
+        vpActor('dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
         'default',
         (string) $channel->getKey(),
     );
@@ -923,8 +923,8 @@ it('omits the read overlay for a viewer who can view but is not a member', funct
 // AC8 — coexistence: `read` sits ALONGSIDE own_reactions and poll viewer_state on the
 // same foreign message.
 it('carries read alongside own_reactions and poll viewer_state on the same message', function (): void {
-    $author = vpActor('author');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     Carbon::setTestNow($t1);
@@ -932,13 +932,13 @@ it('carries read alongside own_reactions and poll viewer_state on the same messa
     Carbon::setTestNow();
 
     // The reader reacts and votes on the AUTHOR's poll message.
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'reader', 'emoji' => '🔥']);
-    vpVote($message, 'combo-poll', 'A', 'reader', key: 'r1')->assertOk();
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
+    vpVote($message, 'combo-poll', 'A', '1de9b0a3-0075-ae8c-303e-b420c103c320', key: 'r1')->assertOk();
 
     // Cursor past the message so read is true.
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    $state = vpEntry(vpHistory($channel, 'reader')->assertOk(), (string) $message->getKey())['viewer_state'];
+    $state = vpEntry(vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk(), (string) $message->getKey())['viewer_state'];
 
     expect($state['read'])->toBeTrue()
         ->and($state['own_reactions'])->toBe(['🔥'])
@@ -951,9 +951,9 @@ it('carries read alongside own_reactions and poll viewer_state on the same messa
 // ===========================================================================
 
 it('agrees with the real markRead cursor and unreadCount (overlay↔cursor↔count triangulation)', function (): void {
-    $author = vpActor('author');
-    $reader = vpActor('reader');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $reader = vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     // Three foreign messages at distinct, orderable moments.
     $m1 = vpMessageAt($channel, $author, Carbon::parse('2026-06-29 12:00:00'), body: 'first');
@@ -967,7 +967,7 @@ it('agrees with the real markRead cursor and unreadCount (overlay↔cursor↔cou
     app(ReadReceiptService::class)->markRead($channel, $reader, upTo: $m2);
     Carbon::setTestNow();
 
-    $response = vpHistory($channel, 'reader')->assertOk();
+    $response = vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk();
 
     // m1 and m2 are at/under the cursor → read; m3 is above it → unread.
     expect(vpEntry($response, (string) $m1->getKey())['viewer_state']['read'])->toBeTrue()
@@ -985,9 +985,9 @@ it('agrees with the real markRead cursor and unreadCount (overlay↔cursor↔cou
 });
 
 it('omits the read overlay on a silent foreign message (parity with countUnread)', function (): void {
-    $author = vpActor('author');
-    $reader = vpActor('reader');
-    $channel = vpChannel(['author', 'reader']);
+    $author = vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $reader = vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320');
+    $channel = vpChannel(['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', '1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     // A normal foreign message and a SILENT foreign one, both before the cursor.
     Carbon::setTestNow(Carbon::parse('2026-06-29 12:00:00'));
@@ -1000,9 +1000,9 @@ it('omits the read overlay on a silent foreign message (parity with countUnread)
     ));
     Carbon::setTestNow();
 
-    vpSetCursor($channel, 'reader', Carbon::parse('2026-06-29 12:05:00'));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', Carbon::parse('2026-06-29 12:05:00'));
 
-    $response = vpHistory($channel, 'reader')->assertOk();
+    $response = vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk();
 
     // The normal message carries read:true; the silent one omits the key entirely.
     expect(vpEntry($response, (string) $normal->getKey())['viewer_state']['read'])->toBeTrue();

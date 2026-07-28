@@ -71,7 +71,7 @@ beforeEach(function (): void {
 // Fixtures
 // ---------------------------------------------------------------------------
 
-function vesActor(string|int $id = 'member-1'): Chatable
+function vesActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -97,11 +97,11 @@ function vesActor(string|int $id = 'member-1'): Chatable
 /**
  * @param  array<int, string>  $memberIds
  */
-function vesChannel(array $memberIds = ['member-1']): Channel
+function vesChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -276,11 +276,11 @@ function vesPostVote(Message $message, string $instanceId, string|array $value, 
 // ===========================================================================
 
 it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a real vote', function (): void {
-    $sender = vesActor('member-1');
-    $channel = vesChannel(['member-1']);
+    $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vesSendPoll($channel, $sender);
 
-    vesPostVote($message, 'poll-1', 'A', 'member-1')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     // The shared channel leg is unchanged: exactly one extension.updated to the channel.
     $channelCalls = vesChannelCallsFor($this->spy, 'extension.updated');
@@ -294,13 +294,13 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
     $viewer = vesUserCallsFor($this->spy, 'viewer.extension_state');
 
     expect($viewer)->toHaveCount(1)
-        ->and($viewer[0]['userId'])->toBe('member-1')
+        ->and($viewer[0]['userId'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($viewer[0]['payload']['message_id'])->toBe((string) $message->getKey())
         ->and($viewer[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
         ->and($viewer[0]['payload']['instance_id'])->toBe('poll-1')
         ->and($viewer[0]['payload']['type'])->toBe(PollServiceProvider::SLUG)
         ->and($viewer[0]['payload']['version'])->toBe(1)
-        ->and($viewer[0]['payload']['actor_id'])->toBe('member-1')
+        ->and($viewer[0]['payload']['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($viewer[0]['payload']['idempotency_key'])->toBe('k1')
         // the per-viewer overlay the shared channel event omits — the SAME read-path
         // projectForViewer shape (voted:bool + option_ids), not handle()'s REST shape.
@@ -313,11 +313,11 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
 // ===========================================================================
 
 it('carries exactly the documented viewer.extension_state payload keys', function (): void {
-    $sender = vesActor('member-1');
-    $channel = vesChannel(['member-1']);
+    $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vesSendPoll($channel, $sender);
 
-    vesPostVote($message, 'poll-1', 'A', 'member-1')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     $payload = vesUserCallsFor($this->spy, 'viewer.extension_state')[0]['payload'];
 
@@ -332,17 +332,17 @@ it('carries exactly the documented viewer.extension_state payload keys', functio
 // ===========================================================================
 
 it('does NOT fan viewer.extension_state again on a no-op re-vote of the same option', function (): void {
-    $sender = vesActor('member-1');
-    $channel = vesChannel(['member-1']);
+    $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vesSendPoll($channel, $sender);
 
     // First vote = real transition.
-    vesPostVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k1')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k1')->assertOk();
 
     // Re-voting the SAME option under a NEW idempotency key (so the service guard does
     // not short-circuit): the recomputed aggregate is identical, wasChanged() is false,
     // so NEITHER leg fires a second time.
-    vesPostVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k2')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k2')->assertOk();
 
     expect(vesChannelCallsFor($this->spy, 'extension.updated'))->toHaveCount(1)
         ->and(vesUserCallsFor($this->spy, 'viewer.extension_state'))->toHaveCount(1);
@@ -357,8 +357,8 @@ it('emits NO viewer-scoped event for a kind whose handler lacks ProvidesViewerPr
     CounterExtensionFixture::install();
 
     try {
-        $sender = vesActor('member-1');
-        $channel = vesChannel(['member-1']);
+        $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+        $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
         $message = vesSendCounter($channel, $sender);
 
         // Drive the counter action directly through the service (real transition path).
@@ -392,13 +392,13 @@ it('emits NO viewer-scoped event for a kind whose handler lacks ProvidesViewerPr
 // ===========================================================================
 
 it('carries a viewer_state equal to the handler projectForViewer for that (message, instance, actor)', function (): void {
-    $sender = vesActor('member-1');
-    $channel = vesChannel(['member-1']);
+    $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vesSendPoll($channel, $sender, allowMultiselect: true);
 
     // Cast two ballots (A then B) so the projection carries a non-trivial option list.
-    vesPostVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k-a')->assertOk();
-    vesPostVote($message, 'poll-1', 'B', 'member-1', idempotencyKey: 'k-b')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k-a')->assertOk();
+    vesPostVote($message, 'poll-1', 'B', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k-b')->assertOk();
 
     // The last real transition's viewer leg.
     $viewer = vesUserCallsFor($this->spy, 'viewer.extension_state');
@@ -409,7 +409,7 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
 
     // What the handler's read-path projection returns for this exact (message,
     // instance, actor) — the { voted, option_ids } overlay.
-    $projected = app(PollHandler::class)->projectForViewer('member-1', [
+    $projected = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
         ['messageId' => (string) $message->getKey(), 'instanceId' => 'poll-1'],
     ]);
 
@@ -430,11 +430,11 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
 it('stays silent on the Null broadcast driver', function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $sender = vesActor('member-1');
-    $channel = vesChannel(['member-1']);
+    $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = vesSendPoll($channel, $sender);
 
-    vesPostVote($message, 'poll-1', 'A', 'member-1')->assertOk();
+    vesPostVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     // Nothing recorded on the spy (it was not the active driver), and no throw.
     expect(vesUserCallsFor($this->spy, 'viewer.extension_state'))->toBe([]);

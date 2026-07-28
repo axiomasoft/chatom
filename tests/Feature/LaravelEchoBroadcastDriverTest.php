@@ -62,9 +62,9 @@ it('does not throw when fanning out on the null broadcast connection', function 
     $driver = new LaravelEchoBroadcastDriver;
 
     $driver->toChannel('ch-1', 'message.created', ['id' => 'm-1']);
-    $driver->toUser('u-1', 'message.created', ['id' => 'm-1']);
+    $driver->toUser('a6048cbd-ca02-ecd4-9376-1171122c6735', 'message.created', ['id' => 'm-1']);
     $driver->toUser(7, 'message.created', ['id' => 'm-1']);
-    $driver->toPresence('ch-1', 'user.typing', ['user' => 'u-1']);
+    $driver->toPresence('ch-1', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
 
     expect(true)->toBeTrue();
 });
@@ -92,11 +92,11 @@ it('broadcasts toUser on a private chatom user channel', function (): void {
 
 it('broadcasts toPresence on a presence chatom channel', function (): void {
     $captured = captureBroadcasts(function (): void {
-        (new LaravelEchoBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'u-1']);
+        (new LaravelEchoBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
     });
 
     expect($captured)->toHaveCount(1)
         ->and($captured[0]['channels'])->toBe(['presence-chatom.channel.ch-42'])
         ->and($captured[0]['event'])->toBe('user.typing')
-        ->and($captured[0]['payload'])->toMatchArray(['user' => 'u-1']);
+        ->and($captured[0]['payload'])->toMatchArray(['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
 });

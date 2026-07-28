@@ -89,14 +89,16 @@ it('generates a ulid key on create under an explicit ulid panel strategy', funct
 
     (new PanelTablesBuilder)->createAll($panel);
 
+    // actor_id columns follow the panel's own id strategy too (char(26) here), so
+    // the fixture must be ULID-shaped — a 36-char dashed uuid does not fit.
     $channel = ProbeChannel::query()->create([
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
     ]);
 
     $message = ProbeMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);
@@ -117,7 +119,7 @@ it('generates a uuid7 key on create when the panel inherits the global default',
 
     $channel = ProbeChannel::query()->create([
         'type' => 'group',
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBeString()

@@ -81,7 +81,7 @@ afterEach(function (): void {
 /**
  * Minimal Chatable test double — the send pipeline takes a participant object.
  */
-function statefulSender(string|int $id = 'sender-1'): Chatable
+function statefulSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -392,7 +392,7 @@ it('passes a render-only node through with its own node data and merges only the
 });
 
 it('emits the ExtensionResource shape in the message API extensions[]', function (): void {
-    $sender = statefulSender('member-1');
+    $sender = statefulSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = statefulChannel($sender);
 
     $message = statefulService()->send(new SendMessageData(
@@ -408,7 +408,7 @@ it('emits the ExtensionResource shape in the message API extensions[]', function
 
     $this->getJson(
         route('chatom.messages.index', ['channel' => $channel->getKey()]),
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )
         ->assertOk()
         ->assertJsonPath('data.0.id', (string) $message->getKey())
@@ -527,7 +527,7 @@ it('writes the child row to the prefixed panel table and resolves it panel-scope
         model: StatefulCrmCounterExtension::class,
     ));
 
-    $sender = statefulSender('crm-sender');
+    $sender = statefulSender('eb7dd81b-c817-047f-0a97-6e6b3b1db5ff');
 
     $channel = StatefulCrmChannel::query()->create([
         'type' => 'messaging',

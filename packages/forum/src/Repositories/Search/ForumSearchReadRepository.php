@@ -232,7 +232,14 @@ final readonly class ForumSearchReadRepository
         // join. author_id lives only on the document but is qualified for symmetry. Both
         // go through whereIn (a single-value list) with a fully-qualified column so the
         // qualifier is honoured without tripping larastan's model-column check on where().
-        if ($query->categoryId !== null) {
+        // A resolved-to-nothing category/tag slug is ForumSearchQuery::noMatch(), an
+        // impossible id never bound as a real column value — category_id/tag_id are
+        // typed per the configured id strategy (uuid/ulid/bigint), so comparing the
+        // column to a fixed placeholder string would fail as invalid syntax on a
+        // strict column type (e.g. Postgres `uuid`) instead of matching zero rows.
+        if ($query->categoryId === ForumSearchQuery::noMatch()) {
+            $builder->whereRaw('1 = 0');
+        } elseif ($query->categoryId !== null) {
             $builder->whereIn("{$document}.category_id", [$query->categoryId]);
         }
 
@@ -253,7 +260,9 @@ final readonly class ForumSearchReadRepository
                 : $builder->whereNull($accepted);
         }
 
-        if ($query->tagId !== null) {
+        if ($query->tagId === ForumSearchQuery::noMatch()) {
+            $builder->whereRaw('1 = 0');
+        } elseif ($query->tagId !== null) {
             $tagId = $query->tagId;
             $pivot = ForumTopicTag::TABLE;
 

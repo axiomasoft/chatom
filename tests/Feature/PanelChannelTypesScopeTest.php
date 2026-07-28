@@ -34,7 +34,7 @@ uses(RefreshDatabase::class);
 // Fixtures — Chatable stub, panel registration, service accessor
 // ---------------------------------------------------------------------------
 
-function scopeActor(string|int $id = 'actor-1', string $name = 'Alice'): Chatable
+function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {
@@ -93,7 +93,7 @@ it('rejects creating a channel of a type outside the panel scope', function (): 
 
     scopeChannelService()->create(new CreateChannelData(
         type: 'team',
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
         panel: 'scoped',
     ));
 })->throws(
@@ -110,7 +110,7 @@ it('does not persist anything when the scope rejects the type (guard precedes th
     try {
         scopeChannelService()->create(new CreateChannelData(
             type: 'team',
-            createdBy: 'creator-1',
+            createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
             panel: 'scoped',
         ));
         test()->fail('Expected InvalidChannelTypeException for a type outside the panel scope.');
@@ -128,7 +128,7 @@ it('creates a channel whose type IS within the panel scope', function (): void {
 
     $channel = scopeChannelService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
         panel: 'scoped',
     ));
 
@@ -145,7 +145,7 @@ it('allows every type a multi-type scope lists', function (string $type): void {
 
     $channel = scopeChannelService()->create(new CreateChannelData(
         type: $type,
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
         panel: 'multi',
     ));
 
@@ -169,7 +169,7 @@ it('creates any valid type on a panel without a channel-type scope (parity)', fu
 
     $channel = scopeChannelService()->create(new CreateChannelData(
         type: $type,
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
         panel: 'open',
     ));
 
@@ -186,7 +186,7 @@ it('creates any valid type on the default panel, which carries no scope (parity)
 
     $channel = scopeChannelService()->create(new CreateChannelData(
         type: 'team',
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
     ));
 
     expect($channel->exists)->toBeTrue()
@@ -207,8 +207,8 @@ it('lets direct() create a DM on a scoped panel even when the scope omits direct
             ->channelTypes(['messaging']),
     );
 
-    $a = scopeActor('user-a');
-    $b = scopeActor('user-b');
+    $a = scopeActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = scopeActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     $channel = scopeChannelService()->direct($a, $b, panel: 'scoped');
 

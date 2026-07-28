@@ -81,7 +81,7 @@ function vpcChannel(array $roles): Channel
 
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $ids[0] ?? 'creator',
+        'created_by' => $ids[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($roles as $userId => $role) {
@@ -118,13 +118,13 @@ function vpcPolicyDecision(Chatable $actor, Message $message): array
 // ===========================================================================
 
 it('sets can_edit true on the viewer OWN message and false on a foreign one (edit is own-only)', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member, 'member-2' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member, 'dc8f4435-2c64-e562-95f3-3e636b555252' => MemberRole::Member]);
 
     $own = vpPlainMessage($channel, $viewer, body: 'mine');
-    $foreign = vpPlainMessage($channel, vpActor('member-2'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('dc8f4435-2c64-e562-95f3-3e636b555252'), body: 'theirs');
 
-    $response = vpHistory($channel, 'member-1')->assertOk();
+    $response = vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     // Member holds EditOwnMessage on the messaging type -> true on own.
     expect(vpEntry($response, (string) $own->getKey())['viewer_state']['capabilities']['can_edit'])->toBeTrue()
@@ -137,46 +137,46 @@ it('sets can_edit true on the viewer OWN message and false on a foreign one (edi
 // ===========================================================================
 
 it('sets can_delete true on the viewer OWN message (DeleteOwnMessage grant)', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
 
     $own = vpPlainMessage($channel, $viewer, body: 'mine');
 
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $own->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $own->getKey());
 
     // Member holds DeleteOwnMessage -> can delete own.
     expect($entry['viewer_state']['capabilities']['can_delete'])->toBeTrue();
 });
 
 it('shows a plain member can_delete=false on a FOREIGN message (no DeleteAnyMessage grant)', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member, 'author' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
-    $foreign = vpPlainMessage($channel, vpActor('author'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'theirs');
 
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $foreign->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $foreign->getKey());
 
     // messaging type does NOT grant DeleteAnyMessage to a plain Member.
     expect($entry['viewer_state']['capabilities']['can_delete'])->toBeFalse();
 });
 
 it('shows a moderator can_delete=true on a FOREIGN message (DeleteAnyMessage grant)', function (): void {
-    $channel = vpcChannel(['mod-1' => MemberRole::Moderator, 'author' => MemberRole::Member]);
+    $channel = vpcChannel(['d9f32dfe-9070-19c5-878e-32ec0319f32c' => MemberRole::Moderator, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
-    $foreign = vpPlainMessage($channel, vpActor('author'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'theirs');
 
-    $entry = vpEntry(vpHistory($channel, 'mod-1')->assertOk(), (string) $foreign->getKey());
+    $entry = vpEntry(vpHistory($channel, 'd9f32dfe-9070-19c5-878e-32ec0319f32c')->assertOk(), (string) $foreign->getKey());
 
     // Moderator holds DeleteAnyMessage on the messaging type -> may delete a foreign message.
     expect($entry['viewer_state']['capabilities']['can_delete'])->toBeTrue();
 });
 
 it('shows an owner can_delete=true on a FOREIGN message (DeleteAnyMessage grant)', function (): void {
-    $channel = vpcChannel(['owner-1' => MemberRole::Owner, 'author' => MemberRole::Member]);
+    $channel = vpcChannel(['25f2b827-1f7f-fa7e-5a33-96421f54155f' => MemberRole::Owner, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
-    $foreign = vpPlainMessage($channel, vpActor('author'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'theirs');
 
-    $entry = vpEntry(vpHistory($channel, 'owner-1')->assertOk(), (string) $foreign->getKey());
+    $entry = vpEntry(vpHistory($channel, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk(), (string) $foreign->getKey());
 
     expect($entry['viewer_state']['capabilities']['can_delete'])->toBeTrue();
 });
@@ -187,34 +187,34 @@ it('shows an owner can_delete=true on a FOREIGN message (DeleteAnyMessage grant)
 // ===========================================================================
 
 it('matches MessagePolicy on the viewer OWN message (member)', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
 
     $own = vpPlainMessage($channel, $viewer, body: 'mine');
 
-    $projected = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $own->getKey())['viewer_state']['capabilities'];
+    $projected = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $own->getKey())['viewer_state']['capabilities'];
 
     expect($projected)->toBe(vpcPolicyDecision($viewer, $own->refresh()));
 });
 
 it('matches MessagePolicy on a FOREIGN message for a plain member', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member, 'author' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
-    $foreign = vpPlainMessage($channel, vpActor('author'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'theirs');
 
-    $projected = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $foreign->getKey())['viewer_state']['capabilities'];
+    $projected = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $foreign->getKey())['viewer_state']['capabilities'];
 
     expect($projected)->toBe(vpcPolicyDecision($viewer, $foreign->refresh()));
 });
 
 it('matches MessagePolicy on a FOREIGN message for a privileged role (moderator)', function (): void {
-    $viewer = vpActor('mod-1');
-    $channel = vpcChannel(['mod-1' => MemberRole::Moderator, 'author' => MemberRole::Member]);
+    $viewer = vpActor('d9f32dfe-9070-19c5-878e-32ec0319f32c');
+    $channel = vpcChannel(['d9f32dfe-9070-19c5-878e-32ec0319f32c' => MemberRole::Moderator, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
-    $foreign = vpPlainMessage($channel, vpActor('author'), body: 'theirs');
+    $foreign = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'theirs');
 
-    $projected = vpEntry(vpHistory($channel, 'mod-1')->assertOk(), (string) $foreign->getKey())['viewer_state']['capabilities'];
+    $projected = vpEntry(vpHistory($channel, 'd9f32dfe-9070-19c5-878e-32ec0319f32c')->assertOk(), (string) $foreign->getKey())['viewer_state']['capabilities'];
 
     // No drift: the projection reproduces the moderation decision exactly.
     expect($projected)->toBe(vpcPolicyDecision($viewer, $foreign->refresh()))
@@ -225,16 +225,16 @@ it('matches MessagePolicy across a mixed page for every (viewer, message) pair',
     // One page carrying an own message and a foreign message; assert the projection
     // equals the policy for BOTH a plain member and a moderator viewer.
     $channel = vpcChannel([
-        'member-1' => MemberRole::Member,
-        'mod-1' => MemberRole::Moderator,
-        'author' => MemberRole::Member,
+        '717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member,
+        'd9f32dfe-9070-19c5-878e-32ec0319f32c' => MemberRole::Moderator,
+        '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member,
     ]);
 
-    $byMember = vpPlainMessage($channel, vpActor('member-1'), body: 'member post');
-    $byMod = vpPlainMessage($channel, vpActor('mod-1'), body: 'mod post');
-    $byAuthor = vpPlainMessage($channel, vpActor('author'), body: 'author post');
+    $byMember = vpPlainMessage($channel, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), body: 'member post');
+    $byMod = vpPlainMessage($channel, vpActor('d9f32dfe-9070-19c5-878e-32ec0319f32c'), body: 'mod post');
+    $byAuthor = vpPlainMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), body: 'author post');
 
-    foreach (['member-1', 'mod-1'] as $actorId) {
+    foreach (['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'd9f32dfe-9070-19c5-878e-32ec0319f32c'] as $actorId) {
         $viewer = vpActor($actorId);
         $response = vpHistory($channel, $actorId)->assertOk();
 
@@ -252,14 +252,14 @@ it('matches MessagePolicy across a mixed page for every (viewer, message) pair',
 // ===========================================================================
 
 it('adds a bounded, page-size-independent overhead for capabilities (isolated with-channelId minus without)', function (): void {
-    $channel = vpcChannel(['reader' => MemberRole::Member, 'author' => MemberRole::Member]);
+    $channel = vpcChannel(['1de9b0a3-0075-ae8c-303e-b420c103c320' => MemberRole::Member, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     $messages = [];
     foreach (range(1, 4) as $i) {
-        $messages[] = vpMessageAt($channel, vpActor('author'), $t1->copy()->addSeconds($i), body: "m-{$i}");
+        $messages[] = vpMessageAt($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), $t1->copy()->addSeconds($i), body: "m-{$i}");
     }
-    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(2));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(2));
 
     /** @var ViewerProjection $hook */
     $hook = app(ViewerProjection::class);
@@ -271,14 +271,14 @@ it('adds a bounded, page-size-independent overhead for capabilities (isolated wi
 
     // WITHOUT channelId: own_reactions batch only, no read/capabilities overlay.
     $queries = 0;
-    $without = $hook->forPage($messages, vpActor('reader'), 'default');
+    $without = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default');
     $withoutCount = $queries;
 
     // WITH channelId: the SINGLE shared memberOf() (feeds BOTH the read overlay and
     // capabilities — not doubled), one find() for the cursor message's created_at, and
     // one channels->find() for the channel type the capability grants key on = 3.
     $queries = 0;
-    $withState = $hook->forPage($messages, vpActor('reader'), 'default', (string) $channel->getKey());
+    $withState = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
     $withCount = $queries;
 
     expect($withCount - $withoutCount)->toBe(3)
@@ -288,24 +288,24 @@ it('adds a bounded, page-size-independent overhead for capabilities (isolated wi
 });
 
 it('keeps the GET history query count flat as the page grows with capabilities on (no per-message N+1)', function (): void {
-    $channel = vpcChannel(['reader' => MemberRole::Member, 'author' => MemberRole::Member]);
+    $channel = vpcChannel(['1de9b0a3-0075-ae8c-303e-b420c103c320' => MemberRole::Member, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
 
     // Small page (2 foreign messages).
     foreach (range(1, 2) as $i) {
-        vpMessageAt($channel, vpActor('author'), $t1->copy()->addSeconds($i), body: "s-{$i}");
+        vpMessageAt($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), $t1->copy()->addSeconds($i), body: "s-{$i}");
     }
-    vpSetCursor($channel, 'reader', $t1->copy()->addSeconds(1));
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addSeconds(1));
 
-    $small = vpCountHistoryQueries($channel, 'reader');
+    $small = vpCountHistoryQueries($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     // Grow the page 5x (8 more foreign messages).
     foreach (range(3, 10) as $i) {
-        vpMessageAt($channel, vpActor('author'), $t1->copy()->addSeconds($i), body: "b-{$i}");
+        vpMessageAt($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), $t1->copy()->addSeconds($i), body: "b-{$i}");
     }
 
-    $large = vpCountHistoryQueries($channel, 'reader');
+    $large = vpCountHistoryQueries($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     // The capabilities concern is page-size independent; total GET count stays flat.
     expect($large)->toBe($small);
@@ -317,23 +317,23 @@ it('keeps the GET history query count flat as the page grows with capabilities o
 // ===========================================================================
 
 it('omits capabilities when no channelId is supplied (standalone forPage path)', function (): void {
-    $channel = vpcChannel(['member-1' => MemberRole::Member]);
-    $message = vpPlainMessage($channel, vpActor('member-1'), body: 'post');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
+    $message = vpPlainMessage($channel, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), body: 'post');
 
     // forPage with the default channelId=null: capabilities never appear.
-    $state = app(ViewerProjection::class)->forPage([$message], vpActor('member-1'), 'default');
+    $state = app(ViewerProjection::class)->forPage([$message], vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 'default');
 
     expect($state[(string) $message->getKey()] ?? [])->not->toHaveKey('capabilities');
 });
 
 it('omits capabilities for a viewer who is not a member of the channel', function (): void {
-    $channel = vpcChannel(['member-1' => MemberRole::Member]);
-    $message = vpPlainMessage($channel, vpActor('member-1'), body: 'post');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
+    $message = vpPlainMessage($channel, vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'), body: 'post');
 
-    // 'observer' is not seated: memberOf misses, so the overlay is skipped gracefully.
+    // 'dfda0d32-069b-96bf-6c4e-a352feffd1b2' is not seated: memberOf misses, so the overlay is skipped gracefully.
     $state = app(ViewerProjection::class)->forPage(
         [$message],
-        vpActor('observer'),
+        vpActor('dfda0d32-069b-96bf-6c4e-a352feffd1b2'),
         'default',
         (string) $channel->getKey(),
     );
@@ -346,19 +346,19 @@ it('omits capabilities for a viewer who is not a member of the channel', functio
 // ===========================================================================
 
 it('carries capabilities alongside read, own_reactions and poll viewer_state on the same message', function (): void {
-    $channel = vpcChannel(['reader' => MemberRole::Member, 'author' => MemberRole::Member]);
+    $channel = vpcChannel(['1de9b0a3-0075-ae8c-303e-b420c103c320' => MemberRole::Member, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef' => MemberRole::Member]);
 
     $t1 = Carbon::parse('2026-06-29 12:00:00');
     Carbon::setTestNow($t1);
-    $message = vpPollMessage($channel, vpActor('author'), instanceId: 'combo-poll');
+    $message = vpPollMessage($channel, vpActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), instanceId: 'combo-poll');
     Carbon::setTestNow();
 
     // The reader reacts and votes on the AUTHOR's poll message, and reads past it.
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'reader', 'emoji' => '🔥']);
-    vpVote($message, 'combo-poll', 'A', 'reader', key: 'r1')->assertOk();
-    vpSetCursor($channel, 'reader', $t1->copy()->addMinute());
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
+    vpVote($message, 'combo-poll', 'A', '1de9b0a3-0075-ae8c-303e-b420c103c320', key: 'r1')->assertOk();
+    vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    $state = vpEntry(vpHistory($channel, 'reader')->assertOk(), (string) $message->getKey())['viewer_state'];
+    $state = vpEntry(vpHistory($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320')->assertOk(), (string) $message->getKey())['viewer_state'];
 
     // All four overlays coexist on one message's viewer_state.
     expect($state['read'])->toBeTrue()
@@ -373,8 +373,8 @@ it('carries capabilities alongside read, own_reactions and poll viewer_state on 
 // ===========================================================================
 
 it('never persists capabilities: reading history leaves the message and member rows untouched', function (): void {
-    $viewer = vpActor('member-1');
-    $channel = vpcChannel(['member-1' => MemberRole::Member]);
+    $viewer = vpActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = vpcChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148' => MemberRole::Member]);
 
     $message = vpPlainMessage($channel, $viewer, body: 'post');
 
@@ -383,14 +383,14 @@ it('never persists capabilities: reading history leaves the message and member r
 
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberBefore = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', 'member-1')->first();
+        ->where('channel_id', $channel->getKey())->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
 
-    $entry = vpEntry(vpHistory($channel, 'member-1')->assertOk(), (string) $message->getKey());
+    $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
     expect($entry['viewer_state']['capabilities'])->toBeArray();
 
     $messageAfter = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberAfter = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', 'member-1')->first();
+        ->where('channel_id', $channel->getKey())->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
 
     // Capabilities are read-time only: no column carries can_edit/can_delete.
     expect($messageAfter)->toEqual($messageBefore)

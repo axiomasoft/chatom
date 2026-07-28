@@ -86,7 +86,7 @@ function probeChannelWithMember(string|int $actorId): Channel
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
@@ -117,9 +117,9 @@ it('leaves meta empty on an audio upload under the default NullAttachmentProbe',
     // Re-bind the core default over the harness fake: the probe seam is now inert.
     app()->bind(AttachmentProbe::class, NullAttachmentProbe::class);
 
-    $channel = probeChannelWithMember('member-1');
+    $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
         ->assertJsonPath('data.meta', []);
@@ -133,9 +133,9 @@ it('enriches an audio upload with meta.duration_ms under the FakeAttachmentProbe
     // The shared TestCase already binds FakeAttachmentProbe app-wide — assert it.
     expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
 
-    $channel = probeChannelWithMember('member-1');
+    $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         // audio/* → AttachmentType::Voice, so the fake fills the canned duration_ms.
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
@@ -143,9 +143,9 @@ it('enriches an audio upload with meta.duration_ms under the FakeAttachmentProbe
 });
 
 it('surfaces the probed duration_ms through the AttachmentResource meta shape', function (): void {
-    $channel = probeChannelWithMember('member-1');
+    $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $meta = probeUpload($channel, UploadedFile::fake()->create('voice.mp3', 8, 'audio/mpeg'), 'member-1')
+    $meta = probeUpload($channel, UploadedFile::fake()->create('voice.mp3', 8, 'audio/mpeg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->json('data.meta');
 
@@ -167,9 +167,9 @@ it('surfaces the probed duration_ms through the AttachmentResource meta shape', 
 it('enriches an audio upload with the waveform peak envelope under the FakeAttachmentProbe', function (): void {
     expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
 
-    $channel = probeChannelWithMember('member-1');
+    $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $response = probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'member-1')
+    $response = probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
         ->assertJsonPath('data.meta.duration_ms', FakeAttachmentProbe::DURATION_MS)
@@ -198,9 +198,9 @@ it('enriches an audio upload with the waveform peak envelope under the FakeAttac
 it('leaves a non-audio upload meta untouched even under the FakeAttachmentProbe', function (callable $file, string $expectedType): void {
     expect(app(AttachmentProbe::class))->toBeInstanceOf(FakeAttachmentProbe::class);
 
-    $channel = probeChannelWithMember('member-1');
+    $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    probeUpload($channel, $file(), 'member-1')
+    probeUpload($channel, $file(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.type', $expectedType)
         // the fake only enriches Voice — every other type keeps meta === [].

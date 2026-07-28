@@ -60,7 +60,7 @@ function typingChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 }
 
@@ -73,37 +73,37 @@ it('marks an actor typing so typingIn contains them and fires TypingStarted', fu
 
     $channel = typingChannel();
 
-    typingService()->start($channel, typingActor('alice'));
+    typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
     $typing = typingService()->typingIn($channel);
 
     expect($typing)->toBeInstanceOf(Collection::class)
-        ->and($typing->all())->toContain('alice');
+        ->and($typing->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::assertDispatched(TypingStarted::class, function (TypingStarted $event) use ($channel): bool {
         return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->actor->getChatomId() === 'alice';
+            && (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
     });
 });
 
 it('lists every actor currently typing in a channel', function (): void {
     $channel = typingChannel();
 
-    typingService()->start($channel, typingActor('alice'));
-    typingService()->start($channel, typingActor('bob'));
+    typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
+    typingService()->start($channel, typingActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'));
 
-    expect(typingService()->typingIn($channel)->sort()->values()->all())->toBe(['alice', 'bob']);
+    expect(typingService()->typingIn($channel)->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 it('scopes typingIn to the given channel', function (): void {
     $channelA = typingChannel();
     $channelB = typingChannel();
 
-    typingService()->start($channelA, typingActor('alice'));
-    typingService()->start($channelB, typingActor('bob'));
+    typingService()->start($channelA, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
+    typingService()->start($channelB, typingActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'));
 
-    expect(typingService()->typingIn($channelA)->all())->toBe(['alice'])
-        ->and(typingService()->typingIn($channelB)->all())->toBe(['bob']);
+    expect(typingService()->typingIn($channelA)->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'])
+        ->and(typingService()->typingIn($channelB)->all())->toBe(['9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 // ---------------------------------------------------------------------------
@@ -112,17 +112,17 @@ it('scopes typingIn to the given channel', function (): void {
 
 it('stops an actor typing so typingIn no longer contains them and fires TypingStopped', function (): void {
     $channel = typingChannel();
-    typingService()->start($channel, typingActor('alice'));
+    typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
     Event::fake([TypingStopped::class]);
 
-    typingService()->stop($channel, typingActor('alice'));
+    typingService()->stop($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
-    expect(typingService()->typingIn($channel)->all())->not->toContain('alice');
+    expect(typingService()->typingIn($channel)->all())->not->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::assertDispatched(TypingStopped::class, function (TypingStopped $event) use ($channel): bool {
         return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->actor->getChatomId() === 'alice';
+            && (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
     });
 });
 
@@ -136,14 +136,14 @@ it('expires a typing key after the configured typing TTL', function (): void {
     $ttl = config('chatom.presence.typing_ttl');
 
     $channel = typingChannel();
-    typingService()->start($channel, typingActor('alice'));
+    typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
-    expect(typingService()->typingIn($channel)->all())->toContain('alice');
+    expect(typingService()->typingIn($channel)->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     // Past the TTL boundary: the key is pruned, so the actor is no longer typing.
     Carbon::setTestNow(now()->addSeconds($ttl + 1));
 
-    expect(typingService()->typingIn($channel)->all())->not->toContain('alice');
+    expect(typingService()->typingIn($channel)->all())->not->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 });
 
 // ---------------------------------------------------------------------------
@@ -156,8 +156,8 @@ it('broadcasts typing over the Null driver without throwing', function (): void 
     $channel = typingChannel();
 
     // start and stop both fan out to the Null broadcast driver; neither must throw.
-    typingService()->start($channel, typingActor('alice'));
-    typingService()->stop($channel, typingActor('alice'));
+    typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
+    typingService()->stop($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
     expect(typingService()->typingIn($channel)->all())->toBe([]);
 });

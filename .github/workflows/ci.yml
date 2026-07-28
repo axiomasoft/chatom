@@ -91,7 +91,9 @@ jobs:
           composer update --prefer-dist --prefer-stable --no-interaction --no-progress
 
       - name: Show resolved versions
-        run: composer show laravel/framework orchestra/testbench | grep -E '^(name|versions)'
+        run: |
+          composer show laravel/framework | grep -E '^(name|versions)'
+          composer show orchestra/testbench | grep -E '^(name|versions)'
 
       - name: Run tests (Pest, SQLite in-memory)
         run: vendor/bin/pest --colors=always

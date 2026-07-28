@@ -38,7 +38,7 @@ beforeEach(function (): void {
     PipelineMarkerRecorder::reset();
 });
 
-function overrideSender(string|int $id = 'override-sender'): Chatable
+function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9'): Chatable
 {
     return new class($id) implements Chatable
     {

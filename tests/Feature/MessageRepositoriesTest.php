@@ -36,7 +36,7 @@ function repoChannel(array $attributes = []): Channel
 {
     return Channel::query()->create(array_merge([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ], $attributes));
 }
 
@@ -60,7 +60,7 @@ it('creates a message via the repository with the given attributes', function ()
 
     $message = messageRepo()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'u-1',
+        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => 'persisted',
         'status' => MessageStatus::Sent,
@@ -74,7 +74,7 @@ it('creates a message via the repository with the given attributes', function ()
 });
 
 it('returns null when finding a missing message', function (): void {
-    expect(messageRepo()->find('does-not-exist'))->toBeNull();
+    expect(messageRepo()->find('b6957d04-6266-83da-3854-974e02e35fdd'))->toBeNull();
 });
 
 it('looks up a message by client_message_id for idempotency, scoped to the channel', function (): void {
@@ -83,7 +83,7 @@ it('looks up a message by client_message_id for idempotency, scoped to the chann
 
     $message = messageRepo()->create([
         'channel_id' => $channelA->getKey(),
-        'sender_id' => 'u-1',
+        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => 'keyed',
         'status' => MessageStatus::Sent,
@@ -102,7 +102,7 @@ it('updates a message and returns it refreshed', function (): void {
 
     $message = messageRepo()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'u-1',
+        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => 'before',
         'status' => MessageStatus::Sent,
@@ -120,7 +120,7 @@ it('soft-deletes a message through the repository', function (): void {
 
     $message = messageRepo()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'u-1',
+        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => 'gone',
         'status' => MessageStatus::Sent,
@@ -144,7 +144,7 @@ it('returns a cursor-paginated history newest-first, clamped to the configured m
 
         $keys[] = messageRepo()->create([
             'channel_id' => $channel->getKey(),
-            'sender_id' => 'u-1',
+            'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
             'type' => MessageType::Regular,
             'body' => "m{$i}",
             'status' => MessageStatus::Sent,
@@ -168,49 +168,49 @@ it('returns a cursor-paginated history newest-first, clamped to the configured m
 // ---------------------------------------------------------------------------
 
 it('finds and creates channels via the repository', function (): void {
-    $created = channelRepo()->create(['type' => 'messaging', 'created_by' => 'c-1']);
+    $created = channelRepo()->create(['type' => 'messaging', 'created_by' => '298a664f-356e-310d-baf9-117a0d108b1e']);
 
     expect($created->exists)->toBeTrue()
         ->and(channelRepo()->find((string) $created->getKey())?->getKey())->toBe($created->getKey())
-        ->and(channelRepo()->find('missing'))->toBeNull();
+        ->and(channelRepo()->find('ea21841d-a70e-6405-af19-fabc4ff8bdd9'))->toBeNull();
 });
 
 it('resolves an active membership and ignores a member who has left', function (): void {
     $channel = repoChannel();
-    repoMember($channel, 'active-user');
-    repoMember($channel, 'left-user', ['left_at' => now()]);
+    repoMember($channel, '770c47fc-138c-ad58-5ce8-c5fbff62cd73');
+    repoMember($channel, '78d156b0-4761-3f10-a7e5-7b41e3455cc6', ['left_at' => now()]);
 
-    expect(channelRepo()->memberOf((string) $channel->getKey(), 'active-user'))
+    expect(channelRepo()->memberOf((string) $channel->getKey(), '770c47fc-138c-ad58-5ce8-c5fbff62cd73'))
         ->toBeInstanceOf(ChannelMember::class)
-        ->and(channelRepo()->isMember((string) $channel->getKey(), 'active-user'))->toBeTrue()
+        ->and(channelRepo()->isMember((string) $channel->getKey(), '770c47fc-138c-ad58-5ce8-c5fbff62cd73'))->toBeTrue()
         // left_at set => no longer an active member
-        ->and(channelRepo()->memberOf((string) $channel->getKey(), 'left-user'))->toBeNull()
-        ->and(channelRepo()->isMember((string) $channel->getKey(), 'left-user'))->toBeFalse()
-        ->and(channelRepo()->isMember((string) $channel->getKey(), 'never-joined'))->toBeFalse();
+        ->and(channelRepo()->memberOf((string) $channel->getKey(), '78d156b0-4761-3f10-a7e5-7b41e3455cc6'))->toBeNull()
+        ->and(channelRepo()->isMember((string) $channel->getKey(), '78d156b0-4761-3f10-a7e5-7b41e3455cc6'))->toBeFalse()
+        ->and(channelRepo()->isMember((string) $channel->getKey(), 'a8d50c72-9ed7-f70d-5c96-639293181312'))->toBeFalse();
 });
 
 it('reports a member role, or null for a non-member', function (): void {
     $channel = repoChannel();
-    repoMember($channel, 'owner-user', ['channel_role' => MemberRole::Owner]);
+    repoMember($channel, '1740aa90-649d-a01d-9e3d-84337f6a36dc', ['channel_role' => MemberRole::Owner]);
 
-    expect(channelRepo()->roleOf((string) $channel->getKey(), 'owner-user'))->toBe(MemberRole::Owner)
-        ->and(channelRepo()->roleOf((string) $channel->getKey(), 'stranger'))->toBeNull();
+    expect(channelRepo()->roleOf((string) $channel->getKey(), '1740aa90-649d-a01d-9e3d-84337f6a36dc'))->toBe(MemberRole::Owner)
+        ->and(channelRepo()->roleOf((string) $channel->getKey(), '7fbf8a8b-90bc-bb2b-a650-cc8b0714b739'))->toBeNull();
 });
 
 it('lists notifiable member ids, excluding the sender and opted-out / departed members', function (): void {
     $channel = repoChannel();
 
-    repoMember($channel, 'sender');
-    repoMember($channel, 'recipient-on', ['notifications' => true]);
-    repoMember($channel, 'recipient-off', ['notifications' => false]);
-    repoMember($channel, 'recipient-left', ['notifications' => true, 'left_at' => now()]);
+    repoMember($channel, '86c61d25-9785-7a96-ae3a-6048b5e7c5a7');
+    repoMember($channel, 'c3250d74-2f86-cf74-fee6-46470067ed55', ['notifications' => true]);
+    repoMember($channel, '0c48a983-bbd1-9002-e483-259d526568a5', ['notifications' => false]);
+    repoMember($channel, '0347e2f0-98ba-9749-38b5-f395fc032a12', ['notifications' => true, 'left_at' => now()]);
 
-    $ids = channelRepo()->notifiableMemberIds((string) $channel->getKey(), 'sender')
+    $ids = channelRepo()->notifiableMemberIds((string) $channel->getKey(), '86c61d25-9785-7a96-ae3a-6048b5e7c5a7')
         ->map(fn ($id): string => (string) $id)
         ->all();
 
-    expect($ids)->toContain('recipient-on')
-        ->and($ids)->not->toContain('sender')
-        ->and($ids)->not->toContain('recipient-off')
-        ->and($ids)->not->toContain('recipient-left');
+    expect($ids)->toContain('c3250d74-2f86-cf74-fee6-46470067ed55')
+        ->and($ids)->not->toContain('86c61d25-9785-7a96-ae3a-6048b5e7c5a7')
+        ->and($ids)->not->toContain('0c48a983-bbd1-9002-e483-259d526568a5')
+        ->and($ids)->not->toContain('0347e2f0-98ba-9749-38b5-f395fc032a12');
 });

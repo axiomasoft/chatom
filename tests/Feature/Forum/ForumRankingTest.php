@@ -112,7 +112,7 @@ function rankUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openRankedTopic(string|int $authorId = 'owner-1', string $title = 'Ranked Topic', array $extra = []): array
+function openRankedTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Ranked Topic', array $extra = []): array
 {
     $created = test()->postJson(
         rankUrl('topics.store'),
@@ -276,7 +276,7 @@ it('flips needs_rerank on a vote WITHOUT recomputing hot_score inline', function
         ->and($before->hot_score)->toBe(42.0)
         ->and($before->top_score)->toBe(7.0);
 
-    rankVote($firstMessageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    rankVote($firstMessageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $after = ForumTopic::query()->findOrFail($channelId);
 
@@ -295,7 +295,7 @@ it('marks the topic dirty when a new reply lands via the MessageSent listener', 
 
     // A new post (reply) in the topic is ranking signal — the listener flips the flag
     // WITHOUT writing a score column.
-    rankReply($channelId, 'a reply', 'owner-1');
+    rankReply($channelId, 'a reply', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     $after = ForumTopic::query()->findOrFail($channelId);
     expect($after->needs_rerank)->toBeTrue()
@@ -312,8 +312,8 @@ it('recomputes dirty topics, clears the flag and stamps score_updated_at', funct
 
     // Give the topic real signal: one reply + one up-vote, then confirm it is dirty
     // (vote/reply both flip the flag) but not yet scored.
-    rankReply($channelId, 'reply raising signal', 'owner-1');
-    rankVote($firstMessageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    rankReply($channelId, 'reply raising signal', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    rankVote($firstMessageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Force a known pre-rerank baseline so the reranker's write is observable.
     ForumTopic::query()->whereKey($channelId)->update([
@@ -348,7 +348,7 @@ it('recomputes dirty topics, clears the flag and stamps score_updated_at', funct
 it('is idempotent: a second immediate rerank changes nothing new', function (): void {
     [$channelId, $firstMessageId] = openRankedTopic();
 
-    rankVote($firstMessageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    rankVote($firstMessageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $this->artisan('chatom:forum:rerank')->assertExitCode(0);
 
@@ -412,7 +412,7 @@ function seedScoredTopics(): array
     $rows = [];
 
     foreach ($spec as $t) {
-        [$channelId, , $slug] = openRankedTopic('owner-1', $t['title']);
+        [$channelId, , $slug] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', $t['title']);
         setScores($channelId, hot: $t['hot'], top: $t['top']);
         $rows[$slug] = ['hot' => $t['hot'], 'top' => $t['top'], 'channel' => $channelId];
     }
@@ -438,7 +438,7 @@ function pageAllSlugs(string $sort, int $limit): array
             $url .= '&cursor='.$cursor;
         }
 
-        $page = test()->getJson($url, rankHeaders('owner-1'))->assertOk();
+        $page = test()->getJson($url, rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
         foreach ($page->json('data') as $row) {
             $slugs[] = $row['slug'];
@@ -458,7 +458,7 @@ it('orders ?sort=hot by hot_score desc and cursor-paginates stably (limit=1)', f
 
     // Single-shot (large page) confirms the order.
     $single = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=hot&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=hot&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
     expect($single)->toBe($expected);
@@ -477,7 +477,7 @@ it('orders ?sort=top by top_score desc and cursor-paginates stably (limit=2)', f
     $expected = ['charlie', 'bravo', 'alpha'];
 
     $single = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=top&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=top&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
     expect($single)->toBe($expected);
@@ -491,13 +491,13 @@ it('orders ?sort=top by top_score desc and cursor-paginates stably (limit=2)', f
 it('orders ?sort=new by created_at desc and cursor-paginates stably', function (): void {
     // Distinct created_at so newest-first is fully determined.
     Carbon::setTestNow(Carbon::parse('2026-01-01 10:00:00'));
-    [, , $oldSlug] = openRankedTopic('owner-1', 'Oldest');
+    [, , $oldSlug] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Oldest');
 
     Carbon::setTestNow(Carbon::parse('2026-01-02 10:00:00'));
-    [, , $midSlug] = openRankedTopic('owner-1', 'Middle');
+    [, , $midSlug] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Middle');
 
     Carbon::setTestNow(Carbon::parse('2026-01-03 10:00:00'));
-    [, , $newSlug] = openRankedTopic('owner-1', 'Newest');
+    [, , $newSlug] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Newest');
     Carbon::setTestNow();
 
     $expected = [$newSlug, $midSlug, $oldSlug];
@@ -509,22 +509,22 @@ it('orders ?sort=new by created_at desc and cursor-paginates stably', function (
 
 it('orders ?sort=latest by recent activity (updated_at desc)', function (): void {
     Carbon::setTestNow(Carbon::parse('2026-01-01 10:00:00'));
-    [$chA, , $slugA] = openRankedTopic('owner-1', 'Topic A');
+    [$chA, , $slugA] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic A');
 
     Carbon::setTestNow(Carbon::parse('2026-01-02 10:00:00'));
-    [, , $slugB] = openRankedTopic('owner-1', 'Topic B');
+    [, , $slugB] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic B');
 
     Carbon::setTestNow(Carbon::parse('2026-01-03 10:00:00'));
-    [, , $slugC] = openRankedTopic('owner-1', 'Topic C');
+    [, , $slugC] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Topic C');
 
     // Now bump the OLDEST topic's activity: a reply flips needs_rerank and TOUCHES the
     // topic row (updated_at moves), so A jumps to the front of the latest feed.
     Carbon::setTestNow(Carbon::parse('2026-01-04 10:00:00'));
-    rankReply($chA, 'fresh activity on A', 'owner-1');
+    rankReply($chA, 'fresh activity on A', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     Carbon::setTestNow();
 
     $slugs = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=latest&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=latest&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
@@ -540,16 +540,16 @@ it('composes ?sort=hot with the ?category= filter', function (): void {
     makeRankCategory('alpha');
     makeRankCategory('beta');
 
-    [$ch1, , $s1] = openRankedTopic('owner-1', 'Alpha High', ['category' => 'alpha']);
-    [$ch2, , $s2] = openRankedTopic('owner-1', 'Alpha Low', ['category' => 'alpha']);
-    [$ch3, , $s3] = openRankedTopic('owner-1', 'Beta High', ['category' => 'beta']);
+    [$ch1, , $s1] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Alpha High', ['category' => 'alpha']);
+    [$ch2, , $s2] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Alpha Low', ['category' => 'alpha']);
+    [$ch3, , $s3] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Beta High', ['category' => 'beta']);
 
     setScores($ch1, hot: 50.0, top: 1.0);
     setScores($ch2, hot: 5.0, top: 1.0);
     setScores($ch3, hot: 99.0, top: 1.0); // highest hot, but in the OTHER category
 
     $slugs = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=hot&category=alpha&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=hot&category=alpha&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
@@ -563,16 +563,16 @@ it('composes ?sort=hot with the ?tag= filter', function (): void {
     makeRankCategory('general');
     makeRankTag('hot-tag');
 
-    [$ch1, , $s1] = openRankedTopic('owner-1', 'Tagged Low', ['category' => 'general', 'tags' => ['hot-tag']]);
-    [$ch2, , $s2] = openRankedTopic('owner-1', 'Tagged High', ['category' => 'general', 'tags' => ['hot-tag']]);
-    [$ch3, , $s3] = openRankedTopic('owner-1', 'Untagged High', ['category' => 'general']);
+    [$ch1, , $s1] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Tagged Low', ['category' => 'general', 'tags' => ['hot-tag']]);
+    [$ch2, , $s2] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Tagged High', ['category' => 'general', 'tags' => ['hot-tag']]);
+    [$ch3, , $s3] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Untagged High', ['category' => 'general']);
 
     setScores($ch1, hot: 10.0, top: 1.0);
     setScores($ch2, hot: 80.0, top: 1.0);
     setScores($ch3, hot: 90.0, top: 1.0); // highest, but untagged
 
     $slugs = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=hot&tag=hot-tag&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=hot&tag=hot-tag&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
@@ -582,10 +582,10 @@ it('composes ?sort=hot with the ?tag= filter', function (): void {
 
 it('keeps the default (newest-first) order when ?sort is absent', function (): void {
     Carbon::setTestNow(Carbon::parse('2026-01-01 10:00:00'));
-    [$chOld, , $old] = openRankedTopic('owner-1', 'Older');
+    [$chOld, , $old] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Older');
 
     Carbon::setTestNow(Carbon::parse('2026-01-02 10:00:00'));
-    [, , $new] = openRankedTopic('owner-1', 'Newer');
+    [, , $new] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Newer');
     Carbon::setTestNow();
 
     // Give the OLDER topic a huge hot_score — with no ?sort it must be IGNORED (default
@@ -593,7 +593,7 @@ it('keeps the default (newest-first) order when ?sort is absent', function (): v
     setScores($chOld, hot: 999.0, top: 999.0);
 
     $slugs = collect(
-        test()->getJson(rankUrl('topics.index').'?limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
 
@@ -602,10 +602,10 @@ it('keeps the default (newest-first) order when ?sort is absent', function (): v
 
 it('falls back to the default order for an unknown ?sort value', function (): void {
     Carbon::setTestNow(Carbon::parse('2026-01-01 10:00:00'));
-    [$chOld, , $old] = openRankedTopic('owner-1', 'Older');
+    [$chOld, , $old] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Older');
 
     Carbon::setTestNow(Carbon::parse('2026-01-02 10:00:00'));
-    [, , $new] = openRankedTopic('owner-1', 'Newer');
+    [, , $new] = openRankedTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Newer');
     Carbon::setTestNow();
 
     setScores($chOld, hot: 999.0, top: 999.0);
@@ -615,7 +615,7 @@ it('falls back to the default order for an unknown ?sort value', function (): vo
     expect(ForumFeedSort::fromRequest('best'))->toBeNull();
 
     $slugs = collect(
-        test()->getJson(rankUrl('topics.index').'?sort=best&limit=20', rankHeaders('owner-1'))
+        test()->getJson(rankUrl('topics.index').'?sort=best&limit=20', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
 

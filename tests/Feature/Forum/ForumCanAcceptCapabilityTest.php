@@ -119,7 +119,7 @@ function capUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openCapTopic(string|int $authorId = 'owner-1', string $title = 'Cap Topic'): array
+function openCapTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Cap Topic'): array
 {
     $created = test()->postJson(
         capUrl('topics.store'),
@@ -188,10 +188,10 @@ function acceptCapAnswer(string $slug, string $messageId, string|int $actorId): 
 it('sets can_accept true on every post for a member granted AcceptAnswer', function (): void {
     [$channelId, $firstMessageId, $slug] = openCapTopic();
 
-    $reply = postCapReply($channelId, 'an answer', 'owner-1');
+    $reply = postCapReply($channelId, 'an answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // owner-1 is seated as Owner (creator) and holds AcceptAnswer.
-    $page = showCapPage($slug, 'owner-1');
+    $page = showCapPage($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     $flags = collect($page->json('posts.data'))
         ->mapWithKeys(fn (array $post): array => [
@@ -208,9 +208,9 @@ it('sets can_accept true for a plain member holding the AcceptAnswer grant', fun
     [$channelId, $firstMessageId, $slug] = openCapTopic();
 
     // A plain Member holds AcceptAnswer in the default forum_topic matrix.
-    seatCapViewer($channelId, 'member-1', MemberRole::Member);
+    seatCapViewer($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    $entry = collect(showCapPage($slug, 'member-1')->json('posts.data'))
+    $entry = collect(showCapPage($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->json('posts.data'))
         ->firstWhere('id', $firstMessageId);
 
     expect($entry['viewer_state']['capabilities']['can_accept'])->toBeTrue();
@@ -223,13 +223,13 @@ it('sets can_accept true for a plain member holding the AcceptAnswer grant', fun
 it('gives a grant-lacking member no can_accept and a 403 at the accept endpoint (parity)', function (): void {
     [$channelId, , $slug] = openCapTopic();
 
-    $reply = postCapReply($channelId, 'an answer', 'owner-1');
+    $reply = postCapReply($channelId, 'an answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Guest is a real member but the forum_topic matrix denies Guest AcceptAnswer.
-    seatCapViewer($channelId, 'guest-1', MemberRole::Guest);
+    seatCapViewer($channelId, '9b3ebce4-2beb-cbf1-6b0b-8d456e243f5d', MemberRole::Guest);
 
     // Capability side: no post carries can_accept === true (false or absent).
-    $page = showCapPage($slug, 'guest-1');
+    $page = showCapPage($slug, '9b3ebce4-2beb-cbf1-6b0b-8d456e243f5d');
 
     foreach ($page->json('posts.data') as $post) {
         $canAccept = $post['viewer_state']['capabilities']['can_accept'] ?? false;
@@ -238,7 +238,7 @@ it('gives a grant-lacking member no can_accept and a 403 at the accept endpoint 
 
     // Enforcement side: the SAME viewer is 403 at POST accept — capability and
     // enforcement agree (the affordance would never point where accept fails).
-    acceptCapAnswer($slug, $reply, 'guest-1')->assertStatus(403);
+    acceptCapAnswer($slug, $reply, '9b3ebce4-2beb-cbf1-6b0b-8d456e243f5d')->assertStatus(403);
 });
 
 // ===========================================================================
@@ -248,20 +248,20 @@ it('gives a grant-lacking member no can_accept and a 403 at the accept endpoint 
 it('confirms a granted members can_accept true implies POST accept succeeds (parity)', function (): void {
     [$channelId, , $slug] = openCapTopic();
 
-    $reply = postCapReply($channelId, 'an answer', 'owner-1');
+    $reply = postCapReply($channelId, 'an answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    seatCapViewer($channelId, 'member-1', MemberRole::Member);
+    seatCapViewer($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
     // Capability true...
-    $entry = collect(showCapPage($slug, 'member-1')->json('posts.data'))
+    $entry = collect(showCapPage($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->json('posts.data'))
         ->firstWhere('id', $reply);
     expect($entry['viewer_state']['capabilities']['can_accept'])->toBeTrue();
 
     // ...therefore the endpoint allows the accept.
-    acceptCapAnswer($slug, $reply, 'member-1')
+    acceptCapAnswer($slug, $reply, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', 'member-1');
+        ->assertJsonPath('data.accepted_by_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 });
 
 // ===========================================================================
@@ -281,15 +281,15 @@ it('confirms a granted members can_accept true implies POST accept succeeds (par
 it('denies a non-member the read entirely (403) and 403s accept — parity, no can_accept exposed', function (): void {
     [$channelId, , $slug] = openCapTopic();
 
-    $reply = postCapReply($channelId, 'an answer', 'owner-1');
+    $reply = postCapReply($channelId, 'an answer', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Read side: a non-member of the topic channel cannot even view the page, so
     // can_accept is never surfaced to them.
-    test()->getJson(capUrl('topics.show', ['slug' => $slug]), capHeaders('observer'))
+    test()->getJson(capUrl('topics.show', ['slug' => $slug]), capHeaders('dfda0d32-069b-96bf-6c4e-a352feffd1b2'))
         ->assertStatus(403);
 
     // Enforcement agrees: a non-member cannot accept.
-    acceptCapAnswer($slug, $reply, 'observer')->assertStatus(403);
+    acceptCapAnswer($slug, $reply, 'dfda0d32-069b-96bf-6c4e-a352feffd1b2')->assertStatus(403);
 });
 
 // ===========================================================================
@@ -300,10 +300,10 @@ it('carries can_edit/can_delete on forum posts matching the forum_topic grant ma
     [$channelId, $ownPost, $slug] = openCapTopic();
 
     // A plain member seated on the topic; the owner's first post is FOREIGN to them.
-    seatCapViewer($channelId, 'member-1', MemberRole::Member);
-    $memberPost = postCapReply($channelId, 'member reply', 'member-1');
+    seatCapViewer($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
+    $memberPost = postCapReply($channelId, 'member reply', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $byId = collect(showCapPage($slug, 'member-1')->json('posts.data'))
+    $byId = collect(showCapPage($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->json('posts.data'))
         ->keyBy('id');
 
     // OWN post: Member holds EditOwnMessage + DeleteOwnMessage -> both true.
@@ -327,23 +327,23 @@ it('keeps the show query count flat as the page grows (can_accept is one evaluat
     [$channelId, , $slug] = openCapTopic();
 
     // owner-1 (Owner, granted AcceptAnswer) reads the page. A small page first.
-    postCapReply($channelId, 's-1', 'owner-1');
+    postCapReply($channelId, 's-1', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     DB::flushQueryLog();
     DB::enableQueryLog();
-    $small = showCapPage($slug, 'owner-1');
+    $small = showCapPage($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     $smallCount = count(DB::getQueryLog());
     DB::disableQueryLog();
     DB::flushQueryLog();
 
     // Grow the page with several more posts (still one topic/channel).
     foreach (range(1, 6) as $i) {
-        postCapReply($channelId, "b-{$i}", 'owner-1');
+        postCapReply($channelId, "b-{$i}", '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     }
 
     DB::flushQueryLog();
     DB::enableQueryLog();
-    $large = showCapPage($slug, 'owner-1');
+    $large = showCapPage($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     $largeCount = count(DB::getQueryLog());
     DB::disableQueryLog();
 

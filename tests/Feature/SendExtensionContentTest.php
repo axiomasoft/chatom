@@ -56,7 +56,7 @@ beforeEach(function (): void {
 /**
  * Minimal Chatable test double — the send pipeline takes a participant object.
  */
-function extSender(string|int $id = 'sender-1'): Chatable
+function extSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -311,7 +311,7 @@ it('rolls back the whole send when the content document is nested past max_depth
 // ===========================================================================
 
 it('flattens an unregistered-slug rejection to message_rejected at the HTTP edge', function (): void {
-    $sender = extSender('member-1');
+    $sender = extSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = extChannel($sender);
 
     $this->postJson(
@@ -327,7 +327,7 @@ it('flattens an unregistered-slug rejection to message_rejected at the HTTP edge
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
         ->assertJson(['error' => 'message_rejected']);
 
@@ -335,7 +335,7 @@ it('flattens an unregistered-slug rejection to message_rejected at the HTTP edge
 });
 
 it('flattens an invalid-payload rejection to message_rejected at the HTTP edge', function (): void {
-    $sender = extSender('member-1');
+    $sender = extSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = extChannel($sender);
 
     $this->postJson(
@@ -352,7 +352,7 @@ it('flattens an invalid-payload rejection to message_rejected at the HTTP edge',
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
         ->assertJson(['error' => 'message_rejected']);
 
@@ -360,7 +360,7 @@ it('flattens an invalid-payload rejection to message_rejected at the HTTP edge',
 });
 
 it('accepts a valid registered link-card node over HTTP (201)', function (): void {
-    $sender = extSender('member-1');
+    $sender = extSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = extChannel($sender);
 
     $this->postJson(
@@ -377,7 +377,7 @@ it('accepts a valid registered link-card node over HTTP (201)', function (): voi
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertCreated();
 
     expect(Message::query()->count())->toBe(1);

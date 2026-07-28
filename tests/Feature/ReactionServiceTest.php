@@ -63,11 +63,11 @@ function reactionService(): ReactionService
  * canReact (membership + flag + grant) resolves. The 'messaging' preset enables
  * reactions and grants member add_reaction; 'support' disables reactions.
  */
-function reactionChannel(string $type = 'messaging', array $memberIds = ['reactor']): Channel
+function reactionChannel(string $type = 'messaging', array $memberIds = ['14106c7e-2907-6a75-01b2-5177e2848fcc']): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -83,7 +83,7 @@ function reactionChannel(string $type = 'messaging', array $memberIds = ['reacto
     return $channel;
 }
 
-function reactionMessage(Channel $channel, string|int $senderId = 'author'): Message
+function reactionMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
@@ -102,15 +102,15 @@ function reactionMessage(Channel $channel, string|int $senderId = 'author'): Mes
 it('adds a reaction, refreshes the message summary and fires ReactionAdded', function (): void {
     Event::fake([ReactionAdded::class]);
 
-    $channel = reactionChannel(memberIds: ['reactor']);
+    $channel = reactionChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
-    $reaction = reactionService()->add($message, reactionActor('reactor'), '👍');
+    $reaction = reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     expect($reaction)->toBeInstanceOf(Reaction::class)
         ->and($reaction->exists)->toBeTrue()
         ->and($reaction->emoji)->toBe('👍')
-        ->and((string) $reaction->user_id)->toBe('reactor');
+        ->and((string) $reaction->user_id)->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 
     // The denormalised summary on the message reflects the new count.
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
@@ -122,12 +122,12 @@ it('adds a reaction, refreshes the message summary and fires ReactionAdded', fun
 });
 
 it('aggregates distinct emojis and counts in the message summary', function (): void {
-    $channel = reactionChannel(memberIds: ['alice', 'bob']);
+    $channel = reactionChannel(memberIds: ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('alice'), '👍');
-    reactionService()->add($message, reactionActor('bob'), '👍');
-    reactionService()->add($message, reactionActor('alice'), '🎉');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
+    reactionService()->add($message, reactionActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'), '👍');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '🎉');
 
     // Exact emoji => count map (order of the group-by keys is not part of the contract).
     expect($message->fresh()->reaction_summary)->toEqualCanonicalizing(['👍' => 2, '🎉' => 1]);
@@ -138,11 +138,11 @@ it('aggregates distinct emojis and counts in the message summary', function (): 
 // ---------------------------------------------------------------------------
 
 it('is idempotent on the same message+user+emoji: no duplicate row, count stays one', function (): void {
-    $channel = reactionChannel(memberIds: ['reactor']);
+    $channel = reactionChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
-    $first = reactionService()->add($message, reactionActor('reactor'), '👍');
-    $second = reactionService()->add($message, reactionActor('reactor'), '👍');
+    $first = reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
+    $second = reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     expect($second->getKey())->toBe($first->getKey())
         ->and(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(1)
@@ -152,13 +152,13 @@ it('is idempotent on the same message+user+emoji: no duplicate row, count stays 
 it('fires ReactionAdded exactly once on the transition, not on the idempotent repeat', function (): void {
     Event::fake([ReactionAdded::class]);
 
-    $channel = reactionChannel(memberIds: ['reactor']);
+    $channel = reactionChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
     // First add: a real transition (row created).
-    reactionService()->add($message, reactionActor('reactor'), '👍');
+    reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
     // Same actor, same emoji again: an idempotent no-op, NOT a transition.
-    reactionService()->add($message, reactionActor('reactor'), '👍');
+    reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     // Event = state transition (mirrors PresenceService): one row created, one event.
     Event::assertDispatchedTimes(ReactionAdded::class, 1);
@@ -170,11 +170,11 @@ it('fires ReactionAdded exactly once on the transition, not on the idempotent re
 
 it('rejects a reaction on a channel type with reactions disabled', function (): void {
     // 'support' ships with reactions => false.
-    $channel = reactionChannel(type: 'support', memberIds: ['reactor']);
+    $channel = reactionChannel(type: 'support', memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
     try {
-        reactionService()->add($message, reactionActor('reactor'), '👍');
+        reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
         $this->fail('Expected ReactionNotAllowedException on a reactions-disabled channel type.');
     } catch (ReactionNotAllowedException) {
         expect(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(0)
@@ -183,10 +183,10 @@ it('rejects a reaction on a channel type with reactions disabled', function (): 
 });
 
 it('rejects a reaction from a non-member', function (): void {
-    $channel = reactionChannel(memberIds: ['member']);
+    $channel = reactionChannel(memberIds: ['aa08769c-dcb2-6674-c670-6093503ff0a3']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('outsider'), '👍');
+    reactionService()->add($message, reactionActor('bed945e0-718a-8762-91b2-2dd13f70586a'), '👍');
 })->throws(ReactionNotAllowedException::class);
 
 // ---------------------------------------------------------------------------
@@ -194,35 +194,35 @@ it('rejects a reaction from a non-member', function (): void {
 // ---------------------------------------------------------------------------
 
 it('removes a reaction, refreshes the summary and fires ReactionRemoved', function (): void {
-    $channel = reactionChannel(memberIds: ['alice', 'bob']);
+    $channel = reactionChannel(memberIds: ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('alice'), '👍');
-    reactionService()->add($message, reactionActor('bob'), '👍');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
+    reactionService()->add($message, reactionActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 2]);
 
     Event::fake([ReactionRemoved::class]);
 
-    reactionService()->remove($message, reactionActor('alice'), '👍');
+    reactionService()->remove($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1])
-        ->and(Reaction::query()->where('message_id', $message->getKey())->where('user_id', 'alice')->count())
+        ->and(Reaction::query()->where('message_id', $message->getKey())->where('user_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
         ->toBe(0);
 
     Event::assertDispatched(ReactionRemoved::class, function (ReactionRemoved $event) use ($message): bool {
         return $event->message->getKey() === $message->getKey()
-            && (string) $event->userId === 'alice'
+            && (string) $event->userId === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'
             && $event->emoji === '👍';
     });
 });
 
 it('nulls the message summary when the last reaction is removed', function (): void {
-    $channel = reactionChannel(memberIds: ['reactor']);
+    $channel = reactionChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('reactor'), '👍');
-    reactionService()->remove($message, reactionActor('reactor'), '👍');
+    reactionService()->add($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
+    reactionService()->remove($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBeNull();
 });
@@ -230,11 +230,11 @@ it('nulls the message summary when the last reaction is removed', function (): v
 it('removing a reaction that was never there is a no-op: fires NO ReactionRemoved', function (): void {
     Event::fake([ReactionRemoved::class]);
 
-    $channel = reactionChannel(memberIds: ['reactor']);
+    $channel = reactionChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
     $message = reactionMessage($channel);
 
     // Nothing was ever added: removing succeeds harmlessly.
-    reactionService()->remove($message, reactionActor('reactor'), '👍');
+    reactionService()->remove($message, reactionActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     expect(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(0)
         ->and($message->fresh()->reaction_summary)->toBeNull();
@@ -249,12 +249,12 @@ it('removing a reaction that was never there is a no-op: fires NO ReactionRemove
 // ---------------------------------------------------------------------------
 
 it('returns the emoji counts as a summary collection', function (): void {
-    $channel = reactionChannel(memberIds: ['alice', 'bob']);
+    $channel = reactionChannel(memberIds: ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('alice'), '👍');
-    reactionService()->add($message, reactionActor('bob'), '👍');
-    reactionService()->add($message, reactionActor('alice'), '🎉');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
+    reactionService()->add($message, reactionActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'), '👍');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '🎉');
 
     $summary = reactionService()->summary($message);
 
@@ -264,13 +264,13 @@ it('returns the emoji counts as a summary collection', function (): void {
 });
 
 it('annotates the summary with `me` for the emojis the actor reacted with', function (): void {
-    $channel = reactionChannel(memberIds: ['alice', 'bob']);
+    $channel = reactionChannel(memberIds: ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
     $message = reactionMessage($channel);
 
-    reactionService()->add($message, reactionActor('alice'), '👍');
-    reactionService()->add($message, reactionActor('bob'), '🎉');
+    reactionService()->add($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
+    reactionService()->add($message, reactionActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'), '🎉');
 
-    $summary = reactionService()->summary($message, reactionActor('alice'));
+    $summary = reactionService()->summary($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
     expect($summary->get('👍')['me'])->toBeTrue()
         // alice did not add 🎉, so it is not `me`.

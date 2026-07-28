@@ -43,7 +43,7 @@ beforeEach(function (): void {
 // Fixtures — Chatable stub, channel+member helpers, panel registration
 // ---------------------------------------------------------------------------
 
-function driverSender(string|int $id = 'sender-1', string $name = 'Alice'): Chatable
+function driverSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {
@@ -98,7 +98,7 @@ function driverChannelWithMember(Chatable $sender, string $panel = 'default'): C
  * so NotifyOfflineMembers treats them as an offline recipient and fans the push
  * out. Mirrors the existing NotifyOfflineMembers fixtures.
  */
-function seatOfflineRecipient(Channel $channel, string $userId = 'recipient-2'): void
+function seatOfflineRecipient(Channel $channel, string $userId = '7578fb50-0843-9df3-3709-ddc32d449b49'): void
 {
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
@@ -296,7 +296,7 @@ it('routes the offline push fan-out into the spy driver named by the panel overr
 
     expect($spy->bulkCalls)->toHaveCount(1)
         // The offline recipient (not the sender) is the only push target.
-        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['recipient-2']);
+        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['7578fb50-0843-9df3-3709-ddc32d449b49']);
 });
 
 it('does NOT route the push into the spy on the default panel (parity)', function (): void {

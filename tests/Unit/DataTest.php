@@ -16,7 +16,7 @@ use Chatom\Enums\Messages\MessageType;
  * Minimal Chatable test double — the send pipeline takes a participant object,
  * not an id, so any model that implements the contract resolves uniformly.
  */
-function makeChatable(string|int $id = 'u-1', string $name = 'Alice', ?string $avatar = null): Chatable
+function makeChatable(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', string $name = 'Alice', ?string $avatar = null): Chatable
 {
     return new class($id, $name, $avatar) implements Chatable
     {
@@ -142,11 +142,11 @@ it('accepts an AttachmentType instance and camelCase size in AttachmentData::fro
 it('builds CreateChannelData from named arguments with defaults', function (): void {
     $data = new CreateChannelData(
         type: 'direct',
-        createdBy: 'u-1',
+        createdBy: 'a6048cbd-ca02-ecd4-9376-1171122c6735',
     );
 
     expect($data->type)->toBe('direct')
-        ->and($data->createdBy)->toBe('u-1')
+        ->and($data->createdBy)->toBe('a6048cbd-ca02-ecd4-9376-1171122c6735')
         ->and($data->panel)->toBeNull()
         ->and($data->name)->toBeNull()
         ->and($data->memberIds)->toBe([])

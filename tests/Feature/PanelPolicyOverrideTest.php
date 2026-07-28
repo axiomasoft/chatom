@@ -123,7 +123,7 @@ function channelOnPanelWithMember(string|int $actorId, string $panel): Channel
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'Room',
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
         'panel' => $panel,
     ]);
 
@@ -189,11 +189,11 @@ it('403s a member viewing a channel on a panel whose ChannelPolicy denies view',
             ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
     );
 
-    $channel = channelOnPanelWithMember('member-1', panel: 'locked');
+    $channel = channelOnPanelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', panel: 'locked');
 
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey(), 'panel' => 'locked']),
-        overrideHeaders('member-1'),
+        overrideHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403);
 });
 
@@ -205,11 +205,11 @@ it('lets the same member view an equivalent channel on the default panel (parity
             ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
     );
 
-    $channel = channelOnPanelWithMember('member-1', panel: 'default');
+    $channel = channelOnPanelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', panel: 'default');
 
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey()]),
-        overrideHeaders('member-1'),
+        overrideHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey());
 });
@@ -229,13 +229,13 @@ it('lets a non-member view a channel on a panel whose ChannelPolicy allows view'
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'Open',
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
         'panel' => 'open',
     ]);
 
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey(), 'panel' => 'open']),
-        overrideHeaders('outsider'),
+        overrideHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey());
 });
@@ -249,13 +249,13 @@ it('403s the same non-member on an equivalent channel on the default panel (pari
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'Closed',
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
         'panel' => 'default',
     ]);
 
     $this->getJson(
         overrideUrl('channels.show', ['channel' => $channel->getKey()]),
-        overrideHeaders('outsider'),
+        overrideHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403);
 });
 
@@ -269,11 +269,11 @@ it('403s the owner editing their message on a panel whose MessagePolicy tightens
             ->policies(['message' => TightenedMessagePolicy::class]),
     );
 
-    $channel = channelOnPanelWithMember('author-1', panel: 'strict');
+    $channel = channelOnPanelWithMember('40e4f843-43db-52b4-6146-28f98abcc391', panel: 'strict');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-1',
+        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'mine to edit',
@@ -283,7 +283,7 @@ it('403s the owner editing their message on a panel whose MessagePolicy tightens
     $this->patchJson(
         overrideUrl('messages.update', ['message' => $message->getKey(), 'panel' => 'strict']),
         ['body' => 'edited'],
-        overrideHeaders('author-1'),
+        overrideHeaders('40e4f843-43db-52b4-6146-28f98abcc391'),
     )->assertStatus(403);
 
     // The body never changed: the override blocked the edit before it ran.
@@ -298,11 +298,11 @@ it('lets the owner edit their message on the default panel (parity)', function (
             ->policies(['message' => TightenedMessagePolicy::class]),
     );
 
-    $channel = channelOnPanelWithMember('author-1', panel: 'default');
+    $channel = channelOnPanelWithMember('40e4f843-43db-52b4-6146-28f98abcc391', panel: 'default');
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-1',
+        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'mine to edit',
@@ -312,7 +312,7 @@ it('lets the owner edit their message on the default panel (parity)', function (
     $this->patchJson(
         overrideUrl('messages.update', ['message' => $message->getKey()]),
         ['body' => 'edited'],
-        overrideHeaders('author-1'),
+        overrideHeaders('40e4f843-43db-52b4-6146-28f98abcc391'),
     )->assertOk()
         ->assertJsonPath('data.body', 'edited');
 

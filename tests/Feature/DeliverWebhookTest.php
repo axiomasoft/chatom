@@ -45,7 +45,7 @@ function pendingDelivery(WebhookEndpoint $endpoint, array $attributes = []): Web
     return WebhookDelivery::query()->create(array_merge([
         'endpoint_id' => $endpoint->getKey(),
         'event' => 'message.created',
-        'payload' => ['message_id' => 'm-1', 'channel_id' => 'c-1'],
+        'payload' => ['message_id' => 'm-1', 'channel_id' => '298a664f-356e-310d-baf9-117a0d108b1e'],
         'status' => 'pending',
         'attempts' => 0,
         'next_retry_at' => now(),
@@ -300,7 +300,7 @@ it('is a no-op when re-run on an already-dead delivery', function (): void {
 it('is a no-op when the delivery row no longer exists', function (): void {
     Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
 
-    (new DeliverWebhook(deliveryId: 'missing-delivery-id'))
+    (new DeliverWebhook(deliveryId: '5e48f720-4beb-b39d-4162-dd7ffe78291e'))
         ->handle(app(WebhookDispatcher::class));
 
     Http::assertNothingSent();

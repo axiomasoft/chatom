@@ -29,7 +29,7 @@ function mentionRepoChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 }
 
@@ -37,7 +37,7 @@ function mentionRepoMessage(Channel $channel, string $body = 'mentioning body'):
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'author-1',
+        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -60,10 +60,10 @@ function mentionRepoRow(Message $message, string|int $userId, ?CarbonInterface $
 it('returns only the given user mentions', function (): void {
     $channel = mentionRepoChannel();
 
-    $mine = mentionRepoRow(mentionRepoMessage($channel), 'user-1');
-    mentionRepoRow(mentionRepoMessage($channel), 'user-2');
+    $mine = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
+    mentionRepoRow(mentionRepoMessage($channel), '3d58ce20-fe80-2793-e0b2-21905baa60b3');
 
-    $page = mentionRepo()->forUser(userId: 'user-1');
+    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
 
     expect($page)->toBeInstanceOf(CursorPaginator::class)
         ->and($page->pluck('id')->all())->toBe([$mine->getKey()]);
@@ -76,10 +76,10 @@ it('returns only the given user mentions', function (): void {
 it('orders the mentions newest first by created_at', function (): void {
     $channel = mentionRepoChannel();
 
-    $older = mentionRepoRow(mentionRepoMessage($channel), 'user-1', now()->subMinutes(10));
-    $newer = mentionRepoRow(mentionRepoMessage($channel), 'user-1', now());
+    $older = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subMinutes(10));
+    $newer = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now());
 
-    $page = mentionRepo()->forUser(userId: 'user-1');
+    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
 
     expect($page->pluck('id')->all())->toBe([$newer->getKey(), $older->getKey()]);
 });
@@ -91,9 +91,9 @@ it('orders the mentions newest first by created_at', function (): void {
 it('eager-loads the mentioning message', function (): void {
     $channel = mentionRepoChannel();
     $message = mentionRepoMessage($channel, 'eager body');
-    mentionRepoRow($message, 'user-1');
+    mentionRepoRow($message, 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
 
-    $page = mentionRepo()->forUser(userId: 'user-1');
+    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
 
     /** @var Mention $first */
     $first = $page->first();
@@ -111,10 +111,10 @@ it('cursor-paginates the mentions with the requested limit', function (): void {
     $channel = mentionRepoChannel();
 
     foreach (range(1, 5) as $i) {
-        mentionRepoRow(mentionRepoMessage($channel), 'user-1', now()->subSeconds(60 - $i));
+        mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subSeconds(60 - $i));
     }
 
-    $page = mentionRepo()->forUser(userId: 'user-1', limit: 2);
+    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 2);
 
     expect($page->perPage())->toBe(2)
         ->and($page->count())->toBe(2)
@@ -126,12 +126,12 @@ it('walks to the next page via the encoded cursor without overlap', function ():
     $channel = mentionRepoChannel();
 
     foreach (range(1, 4) as $i) {
-        mentionRepoRow(mentionRepoMessage($channel), 'user-1', now()->subSeconds(60 - $i));
+        mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subSeconds(60 - $i));
     }
 
-    $first = mentionRepo()->forUser(userId: 'user-1', limit: 2);
+    $first = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 2);
     $second = mentionRepo()->forUser(
-        userId: 'user-1',
+        userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904',
         cursor: $first->nextCursor()?->encode(),
         limit: 2,
     );
@@ -154,11 +154,11 @@ it('clamps the per-page limit to the configured maximum', function (): void {
     $channel = mentionRepoChannel();
 
     foreach (range(1, 6) as $i) {
-        mentionRepoRow(mentionRepoMessage($channel), 'user-1', now()->subSeconds(60 - $i));
+        mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subSeconds(60 - $i));
     }
 
     // Ask for more than the configured maximum; the repository clamps to 3.
-    $page = mentionRepo()->forUser(userId: 'user-1', limit: 50);
+    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 50);
 
     expect($page->perPage())->toBe(3)
         ->and($page->count())->toBe(3);

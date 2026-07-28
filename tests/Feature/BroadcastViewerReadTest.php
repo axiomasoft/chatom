@@ -72,7 +72,7 @@ function vrChannel(string $type = 'messaging', array $memberIds = []): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -177,10 +177,10 @@ function vrReadReceiptService(): ReadReceiptService
 it('fans BOTH message.read and viewer.read on a real cursor advance', function (): void {
     $spy = registerViewerSpy();
 
-    $channel = vrChannel(memberIds: ['reader']);
-    $target = vrMessage($channel, 'author', ['body' => 'seen']);
+    $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen']);
 
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     // The channel leg (shared) is unchanged.
     expect(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
@@ -189,9 +189,9 @@ it('fans BOTH message.read and viewer.read on a real cursor advance', function (
     $viewer = vrUserCallsFor($spy, 'viewer.read');
 
     expect($viewer)->toHaveCount(1)
-        ->and($viewer[0]['userId'])->toBe('reader')
+        ->and($viewer[0]['userId'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->and($viewer[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($viewer[0]['payload']['reader_id'])->toBe('reader')
+        ->and($viewer[0]['payload']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->and($viewer[0]['payload']['last_read_message_id'])->toBe((string) $target->getKey())
         ->and($viewer[0]['payload'])->toHaveKey('unread_count');
 });
@@ -203,12 +203,12 @@ it('fans BOTH message.read and viewer.read on a real cursor advance', function (
 it('does NOT fan viewer.read again on a no-op re-mark of the held position', function (): void {
     $spy = registerViewerSpy();
 
-    $channel = vrChannel(memberIds: ['reader']);
-    $target = vrMessage($channel, 'author', ['body' => 'seen']);
+    $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen']);
 
     // First mark = real advance; second mark holds the same cursor = no transition.
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect(vrUserCallsFor($spy, 'viewer.read'))->toHaveCount(1)
         ->and(vrChannelCallsFor($spy, 'message.read'))->toHaveCount(1);
@@ -217,15 +217,15 @@ it('does NOT fan viewer.read again on a no-op re-mark of the held position', fun
 it('fans NEITHER event when re-marking a pre-seeded held position (no transition)', function (): void {
     $spy = registerViewerSpy();
 
-    $channel = vrChannel(memberIds: ['reader']);
-    $target = vrMessage($channel, 'author', ['body' => 'already read']);
+    $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'already read']);
 
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'reader')
+        ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->update(['last_read_message_id' => $target->getKey()]);
 
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect(vrUserCallsFor($spy, 'viewer.read'))->toBe([])
         ->and(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
@@ -245,10 +245,10 @@ it('fans NEITHER message.read NOR viewer.read when the type has readEvents off',
     );
     app()->instance(ChannelTypeRegistry::class, $registry);
 
-    $channel = vrChannel(type: 'silent-reads', memberIds: ['reader']);
-    $target = vrMessage($channel, 'author', ['body' => 'seen but quiet']);
+    $channel = vrChannel(type: 'silent-reads', memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen but quiet']);
 
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $target);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect(vrUserCallsFor($spy, 'viewer.read'))->toBe([])
         ->and(vrChannelCallsFor($spy, 'message.read'))->toBe([]);
@@ -261,26 +261,26 @@ it('fans NEITHER message.read NOR viewer.read when the type has readEvents off',
 it('carries unread_count == ReadReceiptService::unreadCount for a partial read', function (): void {
     $spy = registerViewerSpy();
 
-    $channel = vrChannel(memberIds: ['reader']);
+    $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
 
     // Read up to an earlier message, leaving two later non-silent messages from
     // OTHER senders unread — so the counter is non-trivial (> 0).
-    $seen = vrMessage($channel, 'author', [
+    $seen = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', [
         'body' => 'seen',
         'created_at' => now()->subMinutes(3),
     ]);
-    vrMessage($channel, 'author', [
+    vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', [
         'body' => 'unread 1',
         'created_at' => now()->subMinutes(2),
     ]);
-    vrMessage($channel, 'author', [
+    vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', [
         'body' => 'unread 2',
         'created_at' => now()->subMinute(),
     ]);
 
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $seen);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $seen);
 
-    $expected = vrReadReceiptService()->unreadCount($channel, vrActor('reader'));
+    $expected = vrReadReceiptService()->unreadCount($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'));
 
     $viewer = vrUserCallsFor($spy, 'viewer.read');
 
@@ -293,15 +293,15 @@ it('carries unread_count == ReadReceiptService::unreadCount for a partial read',
 it('carries unread_count 0 when the read reaches the latest message', function (): void {
     $spy = registerViewerSpy();
 
-    $channel = vrChannel(memberIds: ['reader']);
-    $latest = vrMessage($channel, 'author', ['body' => 'seen all']);
+    $channel = vrChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $latest = vrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen all']);
 
-    vrReadReceiptService()->markRead($channel, vrActor('reader'), $latest);
+    vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $latest);
 
     $viewer = vrUserCallsFor($spy, 'viewer.read');
 
     expect($viewer)->toHaveCount(1)
         ->and($viewer[0]['payload']['unread_count'])->toBe(0)
         ->and($viewer[0]['payload']['unread_count'])
-        ->toBe(vrReadReceiptService()->unreadCount($channel, vrActor('reader')));
+        ->toBe(vrReadReceiptService()->unreadCount($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320')));
 });

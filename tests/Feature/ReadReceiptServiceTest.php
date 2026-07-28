@@ -63,7 +63,7 @@ function rrChannel(array $attributes = []): Channel
 {
     return Channel::query()->create(array_merge([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ], $attributes));
 }
 
@@ -99,13 +99,13 @@ it('advances the cursor, zeroes the unread counter and fires MessagesRead', func
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $channel = rrChannel();
-    $member = rrMember($channel, 'reader', ['unread_count' => 7]);
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['unread_count' => 7]);
 
-    $m1 = rrMessage($channel, 'author', ['body' => 'one']);
+    $m1 = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'one']);
     Carbon::setTestNow(now()->addSecond());
-    $latest = rrMessage($channel, 'author', ['body' => 'two']);
+    $latest = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'two']);
 
-    readReceiptService()->markRead($channel, readReceiptActor('reader'));
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'));
 
     $member->refresh();
 
@@ -116,19 +116,19 @@ it('advances the cursor, zeroes the unread counter and fires MessagesRead', func
 
     Event::assertDispatched(MessagesRead::class, function (MessagesRead $event) use ($channel, $latest): bool {
         return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->reader->getChatomId() === 'reader'
+            && (string) $event->reader->getChatomId() === '1de9b0a3-0075-ae8c-303e-b420c103c320'
             && $event->lastReadMessageId === (string) $latest->getKey();
     });
 });
 
 it('marks read up to an explicit message rather than the latest', function (): void {
     $channel = rrChannel();
-    $member = rrMember($channel, 'reader');
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    $target = rrMessage($channel, 'author', ['body' => 'target']);
-    rrMessage($channel, 'author', ['body' => 'later']);
+    $target = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'target']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'later']);
 
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $target);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect((string) $member->refresh()->last_read_message_id)->toBe((string) $target->getKey());
 });
@@ -137,9 +137,9 @@ it('is a no-op when the reader is not an active member', function (): void {
     Event::fake([MessagesRead::class]);
 
     $channel = rrChannel();
-    rrMessage($channel, 'author');
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    readReceiptService()->markRead($channel, readReceiptActor('stranger'));
+    readReceiptService()->markRead($channel, readReceiptActor('7fbf8a8b-90bc-bb2b-a650-cc8b0714b739'));
 
     Event::assertNotDispatched(MessagesRead::class);
 });
@@ -148,9 +148,9 @@ it('is a no-op when the channel has no messages', function (): void {
     Event::fake([MessagesRead::class]);
 
     $channel = rrChannel();
-    $member = rrMember($channel, 'reader', ['unread_count' => 3]);
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['unread_count' => 3]);
 
-    readReceiptService()->markRead($channel, readReceiptActor('reader'));
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'));
 
     expect($member->refresh()->last_read_message_id)->toBeNull()
         ->and($member->unread_count)->toBe(3);
@@ -162,14 +162,14 @@ it('does NOT fire MessagesRead when re-marking the position the cursor already h
     Event::fake([MessagesRead::class]);
 
     $channel = rrChannel();
-    $member = rrMember($channel, 'reader');
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    $target = rrMessage($channel, 'author', ['body' => 'only']);
+    $target = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'only']);
     $member->forceFill(['last_read_message_id' => $target->getKey()])->save();
 
     // The cursor already sits on this message: re-marking advances nothing, so the
     // read fact (and any realtime fan-out) must stay silent — event = transition.
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $target);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     Event::assertNotDispatched(MessagesRead::class);
 });
@@ -179,17 +179,17 @@ it('fires MessagesRead exactly once on a forward cursor advance', function (): v
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $channel = rrChannel();
-    rrMember($channel, 'reader');
+    rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    $first = rrMessage($channel, 'author', ['body' => 'one']);
+    $first = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'one']);
     Carbon::setTestNow(now()->addSecond());
-    $second = rrMessage($channel, 'author', ['body' => 'two']);
+    $second = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'two']);
 
     // First read up to $first is a real advance; re-marking $first changes nothing
     // (silent); advancing to $second is a second real transition.
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $first);
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $first);
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $second);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $first);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $first);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $second);
 
     Event::assertDispatchedTimes(MessagesRead::class, 2);
 });
@@ -200,61 +200,61 @@ it('fires MessagesRead exactly once on a forward cursor advance', function (): v
 
 it('counts unread messages after the cursor, excluding the reader own messages', function (): void {
     $channel = rrChannel();
-    rrMember($channel, 'reader');
+    rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    rrMessage($channel, 'author', ['body' => 'from-other-1']);
-    rrMessage($channel, 'author', ['body' => 'from-other-2']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'from-other-1']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'from-other-2']);
     // The reader's own message must NOT count towards their unread.
-    rrMessage($channel, 'reader', ['body' => 'mine']);
+    rrMessage($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['body' => 'mine']);
 
-    expect(readReceiptService()->unreadCount($channel, readReceiptActor('reader')))->toBe(2);
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320')))->toBe(2);
 });
 
 it('excludes silent messages from the unread count', function (): void {
     $channel = rrChannel();
-    rrMember($channel, 'reader');
+    rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    rrMessage($channel, 'author', ['body' => 'loud']);
-    rrMessage($channel, 'author', ['body' => 'silent', 'silent' => true]);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'loud']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'silent', 'silent' => true]);
 
-    expect(readReceiptService()->unreadCount($channel, readReceiptActor('reader')))->toBe(1);
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320')))->toBe(1);
 });
 
 it('excludes soft-deleted messages from the unread count', function (): void {
     $channel = rrChannel();
-    rrMember($channel, 'reader');
+    rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    rrMessage($channel, 'author', ['body' => 'kept']);
-    $deleted = rrMessage($channel, 'author', ['body' => 'gone']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'kept']);
+    $deleted = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'gone']);
     $deleted->delete();
 
-    expect(readReceiptService()->unreadCount($channel, readReceiptActor('reader')))->toBe(1);
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320')))->toBe(1);
 });
 
 it('counts only messages created after the cursor', function (): void {
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $channel = rrChannel();
-    rrMember($channel, 'reader');
+    rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
-    $read = rrMessage($channel, 'author', ['body' => 'already-read']);
+    $read = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'already-read']);
 
     Carbon::setTestNow(now()->addSecond());
-    rrMessage($channel, 'author', ['body' => 'new-1']);
-    rrMessage($channel, 'author', ['body' => 'new-2']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'new-1']);
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'new-2']);
 
     Carbon::setTestNow();
 
-    readReceiptService()->markRead($channel, readReceiptActor('reader'), $read);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $read);
 
-    expect(readReceiptService()->unreadCount($channel, readReceiptActor('reader')))->toBe(2);
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320')))->toBe(2);
 });
 
 it('returns zero unread for a non-member', function (): void {
     $channel = rrChannel();
-    rrMessage($channel, 'author');
+    rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    expect(readReceiptService()->unreadCount($channel, readReceiptActor('stranger')))->toBe(0);
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor('7fbf8a8b-90bc-bb2b-a650-cc8b0714b739')))->toBe(0);
 });
 
 // ---------------------------------------------------------------------------
@@ -262,23 +262,23 @@ it('returns zero unread for a non-member', function (): void {
 // ---------------------------------------------------------------------------
 
 it('sums unread across every channel the actor is an active member of', function (): void {
-    $reader = readReceiptActor('reader');
+    $reader = readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     $channelA = rrChannel();
-    rrMember($channelA, 'reader');
-    rrMessage($channelA, 'author', ['body' => 'a1']);
-    rrMessage($channelA, 'author', ['body' => 'a2']);
+    rrMember($channelA, '1de9b0a3-0075-ae8c-303e-b420c103c320');
+    rrMessage($channelA, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'a1']);
+    rrMessage($channelA, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'a2']);
 
     $channelB = rrChannel();
-    rrMember($channelB, 'reader');
-    rrMessage($channelB, 'author', ['body' => 'b1']);
+    rrMember($channelB, '1de9b0a3-0075-ae8c-303e-b420c103c320');
+    rrMessage($channelB, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'b1']);
     // Reader's own message in B does not count.
-    rrMessage($channelB, 'reader', ['body' => 'b-mine']);
+    rrMessage($channelB, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['body' => 'b-mine']);
 
     // A channel the reader has LEFT does not contribute.
     $channelC = rrChannel();
-    rrMember($channelC, 'reader', ['left_at' => now()]);
-    rrMessage($channelC, 'author', ['body' => 'c1']);
+    rrMember($channelC, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['left_at' => now()]);
+    rrMessage($channelC, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'c1']);
 
     expect(readReceiptService()->totalUnread($reader))->toBe(3);
 });
@@ -291,15 +291,15 @@ it('reports the active members who have read a message, excluding the sender', f
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $channel = rrChannel();
-    rrMember($channel, 'author');
-    rrMember($channel, 'reader-yes');
-    rrMember($channel, 'reader-no');
+    rrMember($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    rrMember($channel, 'c69a3852-f2a1-65c7-a9f3-70f28996e486');
+    rrMember($channel, '3eceb9aa-b184-aef4-e75e-d7d143c559d2');
 
-    $message = rrMessage($channel, 'author', ['body' => 'who saw this']);
+    $message = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'who saw this']);
 
     // reader-yes read AFTER the message; reader-no never read.
     Carbon::setTestNow(now()->addMinute());
-    readReceiptService()->markRead($channel, readReceiptActor('reader-yes'), $message);
+    readReceiptService()->markRead($channel, readReceiptActor('c69a3852-f2a1-65c7-a9f3-70f28996e486'), $message);
 
     Carbon::setTestNow();
 
@@ -307,8 +307,8 @@ it('reports the active members who have read a message, excluding the sender', f
         ->map(fn (ChannelMember $member): string => (string) $member->user_id)
         ->all();
 
-    expect($readers)->toContain('reader-yes')
-        ->and($readers)->not->toContain('reader-no')
+    expect($readers)->toContain('c69a3852-f2a1-65c7-a9f3-70f28996e486')
+        ->and($readers)->not->toContain('3eceb9aa-b184-aef4-e75e-d7d143c559d2')
         // The sender is never reported among the readers.
-        ->and($readers)->not->toContain('author');
+        ->and($readers)->not->toContain('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 });

@@ -61,7 +61,7 @@ function crmSender(): Chatable
     {
         public function getChatomId(): string|int
         {
-            return 'crm-sender';
+            return 'eb7dd81b-c817-047f-0a97-6e6b3b1db5ff';
         }
 
         public function getChatomName(): string

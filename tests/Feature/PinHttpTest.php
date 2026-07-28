@@ -113,7 +113,7 @@ function pinChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
@@ -141,7 +141,7 @@ function pinSeat(Channel $channel, string|int $actorId, MemberRole $role): Chann
     ]);
 }
 
-function pinMessage(Channel $channel, string|int $senderId = 'author', string $body = 'pin me'): Message
+function pinMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', string $body = 'pin me'): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
@@ -157,38 +157,38 @@ function pinMessage(Channel $channel, string|int $senderId = 'author', string $b
 // ===========================================================================
 
 it('lets an owner pin a message: 201 with the PinResource shape and a pin row', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     $response = $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     );
 
     $response->assertCreated()
         ->assertJsonStructure(['data' => ['id', 'channel_id', 'message_id', 'pinned_by', 'pinned_at']])
         ->assertJsonPath('data.channel_id', (string) $channel->getKey())
         ->assertJsonPath('data.message_id', (string) $message->getKey())
-        ->assertJsonPath('data.pinned_by', 'owner-1');
+        ->assertJsonPath('data.pinned_by', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     expect(Pin::query()
         ->where('channel_id', $channel->getKey())
         ->where('message_id', $message->getKey())
-        ->where('pinned_by', 'owner-1')
+        ->where('pinned_by', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->count())->toBe(1);
 });
 
 it('lets a moderator pin a message: 201 (moderator holds the PinMessage grant)', function (): void {
-    $channel = pinChannelWithMember('mod-1', type: 'messaging', role: MemberRole::Moderator);
+    $channel = pinChannelWithMember('d9f32dfe-9070-19c5-878e-32ec0319f32c', type: 'messaging', role: MemberRole::Moderator);
     $message = pinMessage($channel);
 
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('mod-1'),
+        pinHeaders('d9f32dfe-9070-19c5-878e-32ec0319f32c'),
     )->assertCreated()
-        ->assertJsonPath('data.pinned_by', 'mod-1');
+        ->assertJsonPath('data.pinned_by', 'd9f32dfe-9070-19c5-878e-32ec0319f32c');
 
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(1);
 });
@@ -199,13 +199,13 @@ it('lets a moderator pin a message: 201 (moderator holds the PinMessage grant)',
 
 it('403s action_not_allowed when a member without the PinMessage grant pins', function (): void {
     // messaging member grants: send/edit_own/delete_own/add_reaction — NO pin_message.
-    $channel = pinChannelWithMember('member-1', type: 'messaging', role: MemberRole::Member);
+    $channel = pinChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', type: 'messaging', role: MemberRole::Member);
     $message = pinMessage($channel);
 
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('member-1'),
+        pinHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
         ->assertJson(['error' => 'action_not_allowed']);
 
@@ -217,13 +217,13 @@ it('403s action_not_allowed when a member without the PinMessage grant pins', fu
 // ===========================================================================
 
 it('403s not_a_member when an outsider pins a message', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('outsider'),
+        pinHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
         ->assertJson(['error' => 'not_a_member']);
 
@@ -235,12 +235,12 @@ it('403s not_a_member when an outsider pins a message', function (): void {
 // ===========================================================================
 
 it('404s message_not_found when pinning an unknown message', function (): void {
-    pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
 
     $this->postJson(
-        pinUrl('pins.store', ['message' => 'no-such-message']),
+        pinUrl('pins.store', ['message' => '478a8386-de95-2e6b-726d-6b893744e983']),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(404)
         ->assertJson(['error' => 'message_not_found']);
 
@@ -252,20 +252,20 @@ it('404s message_not_found when pinning an unknown message', function (): void {
 // ===========================================================================
 
 it('is idempotent: a repeated pin of the same message keeps a single row', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     $first = $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     );
     $first->assertCreated();
 
     $second = $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     );
     $second->assertCreated();
 
@@ -279,20 +279,20 @@ it('is idempotent: a repeated pin of the same message keeps a single row', funct
 // ===========================================================================
 
 it('lets an owner unpin a pinned message: 204 and the pin row is removed', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'owner-1',
+        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
     $this->deleteJson(
         pinUrl('pins.destroy', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(0);
@@ -305,14 +305,14 @@ it('lets an owner unpin a pinned message: 204 and the pin row is removed', funct
 it('unpins an unpinned message as a no-op: 204, no rows touched, no event', function (): void {
     Event::fake([MessageUnpinned::class]);
 
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     // No pin row exists for this message.
     $this->deleteJson(
         pinUrl('pins.destroy', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
     expect(Pin::query()->count())->toBe(0);
@@ -326,15 +326,15 @@ it('unpins an unpinned message as a no-op: 204, no rows touched, no event', func
 // ===========================================================================
 
 it('403s action_not_allowed when a member without the grant unpins', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
-    $member = pinSeat($channel, 'member-1', MemberRole::Member);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
+    $member = pinSeat($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
     $message = pinMessage($channel);
 
     // Pinned by the owner; the member must not be able to unpin it.
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'owner-1',
+        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
@@ -343,7 +343,7 @@ it('403s action_not_allowed when a member without the grant unpins', function ()
     $this->deleteJson(
         pinUrl('pins.destroy', ['message' => $message->getKey()]),
         [],
-        pinHeaders('member-1'),
+        pinHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
         ->assertJson(['error' => 'action_not_allowed']);
 
@@ -356,8 +356,8 @@ it('403s action_not_allowed when a member without the grant unpins', function ()
 // ===========================================================================
 
 it('lists a channel pins for a member: 200, pinned_at desc, with the message and a cursor form', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
-    pinSeat($channel, 'viewer-1', MemberRole::Member);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
+    pinSeat($channel, '16f527f2-2123-88d1-43c3-d92dbc38ddc2', MemberRole::Member);
 
     $older = pinMessage($channel, body: 'older');
     $newer = pinMessage($channel, body: 'newer');
@@ -366,19 +366,19 @@ it('lists a channel pins for a member: 200, pinned_at desc, with the message and
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $older->getKey(),
-        'pinned_by' => 'owner-1',
+        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now()->subMinutes(5),
     ]);
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $newer->getKey(),
-        'pinned_by' => 'owner-1',
+        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
     $response = $this->getJson(
         pinUrl('channels.pins', ['channel' => $channel->getKey()]),
-        pinHeaders('viewer-1'),
+        pinHeaders('16f527f2-2123-88d1-43c3-d92dbc38ddc2'),
     );
 
     $response->assertOk()
@@ -402,19 +402,19 @@ it('lists a channel pins for a member: 200, pinned_at desc, with the message and
 // ===========================================================================
 
 it('403s not_a_member listing channel pins as an outsider', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
 
     $this->getJson(
         pinUrl('channels.pins', ['channel' => $channel->getKey()]),
-        pinHeaders('outsider'),
+        pinHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
         ->assertJson(['error' => 'not_a_member']);
 });
 
 it('404s channel_not_found listing pins of an unknown channel', function (): void {
     $this->getJson(
-        pinUrl('channels.pins', ['channel' => 'does-not-exist']),
-        pinHeaders('owner-1'),
+        pinUrl('channels.pins', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(404)
         ->assertJson(['error' => 'channel_not_found']);
 });
@@ -426,13 +426,13 @@ it('404s channel_not_found listing pins of an unknown channel', function (): voi
 it('dispatches MessagePinned when a message is pinned', function (): void {
     Event::fake([MessagePinned::class]);
 
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertCreated();
 
     Event::assertDispatched(MessagePinned::class, function (MessagePinned $event) use ($channel, $message): bool {
@@ -443,13 +443,13 @@ it('dispatches MessagePinned when a message is pinned', function (): void {
 });
 
 it('dispatches MessageUnpinned when a message is unpinned', function (): void {
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'owner-1',
+        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
@@ -458,13 +458,13 @@ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
     $this->deleteJson(
         pinUrl('pins.destroy', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertNoContent();
 
     Event::assertDispatched(MessageUnpinned::class, function (MessageUnpinned $event) use ($channel, $message): bool {
         return $event->channel->getKey() === $channel->getKey()
             && $event->message->getKey() === $message->getKey()
-            && (string) $event->userId === 'owner-1';
+            && (string) $event->userId === '25f2b827-1f7f-fa7e-5a33-96421f54155f';
     });
 });
 
@@ -475,14 +475,14 @@ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
 it('dispatches MessagePinned once on the transition and not again on an idempotent repeat', function (): void {
     Event::fake([MessagePinned::class]);
 
-    $channel = pinChannelWithMember('owner-1', type: 'messaging', role: MemberRole::Owner);
+    $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
     // First pin creates the row — a real state transition.
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertCreated();
 
     Event::assertDispatchedTimes(MessagePinned::class, 1);
@@ -492,7 +492,7 @@ it('dispatches MessagePinned once on the transition and not again on an idempote
     $this->postJson(
         pinUrl('pins.store', ['message' => $message->getKey()]),
         [],
-        pinHeaders('owner-1'),
+        pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertCreated();
 
     // No duplicate row was created by the second request.

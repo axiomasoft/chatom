@@ -128,13 +128,13 @@ it('does NOT create a forum_pins table — pins are not a forum facet', function
 it('persists a forum post round-trip through the isolated forum_* schema', function (): void {
     $channel = ForumChannel::query()->create([
         'type' => ForumServiceProvider::TYPE,
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'name' => 'Release planning',
     ]);
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',
     ]);

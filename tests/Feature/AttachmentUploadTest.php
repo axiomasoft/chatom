@@ -121,7 +121,7 @@ function attachmentChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'creator-x',
+        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
@@ -155,12 +155,12 @@ function attachmentRegisterDefaultPanel(callable $mutate): void
 // ===========================================================================
 
 it('lets a member upload an image: 201 with the AttachmentResource shape', function (): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $response = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertCreated()
@@ -182,12 +182,12 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
 });
 
 it('stores the binary under a panel- and channel-namespaced prefix', function (): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $url = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->json('data.url');
 
     $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
@@ -208,12 +208,12 @@ dataset('attachment_mime_to_type', [
 ]);
 
 it('infers the AttachmentType from the file MIME', function (callable $file, string $expectedType): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => $file()],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated()
         ->assertJsonPath('data.type', $expectedType);
 })->with('attachment_mime_to_type');
@@ -226,12 +226,12 @@ it('422s a type outside the configured allow-list and stores nothing', function 
     // Only images are allowed; a pdf is a document -> rejected by AttachmentService.
     config()->set('chatom.attachments.allowed_types', ['image']);
 
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $response = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->create('d.pdf', 4, 'application/pdf')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertStatus(422);
@@ -248,12 +248,12 @@ it('422s a type outside the configured allow-list and stores nothing', function 
 it('accepts an allowed type under the same allow-list (control)', function (): void {
     config()->set('chatom.attachments.allowed_types', ['image']);
 
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('ok.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated()
         ->assertJsonPath('data.type', 'image');
 });
@@ -268,13 +268,13 @@ it('413s a file over the per-type size ceiling', function (): void {
     // and is rejected there with AttachmentTooLargeException -> 413.
     config()->set('chatom.attachments.max_size', ['image' => 1024]);
 
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $response = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         // 2 KiB image: well over the 1024-byte image ceiling.
         ['file' => UploadedFile::fake()->create('big.jpg', 2, 'image/jpeg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
     $response->assertStatus(413)
@@ -286,13 +286,13 @@ it('413s a file over the per-type size ceiling', function (): void {
 it('accepts a file under the per-type ceiling (boundary control)', function (): void {
     config()->set('chatom.attachments.max_size', ['image' => 5 * 1024]);
 
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // ~1 KiB image, comfortably under the 5 KiB ceiling.
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->create('small.jpg', 1, 'image/jpeg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated()
         ->assertJsonPath('data.type', 'image');
 });
@@ -302,12 +302,12 @@ it('accepts a file under the per-type ceiling (boundary control)', function (): 
 // ===========================================================================
 
 it('403s not_a_member when an outsider uploads to a channel', function (): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('outsider'),
+        attachmentHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
         ->assertJson(['error' => 'not_a_member']);
 
@@ -316,9 +316,9 @@ it('403s not_a_member when an outsider uploads to a channel', function (): void 
 
 it('404s channel_not_found when uploading to an unknown channel', function (): void {
     $this->postJson(
-        attachmentUrl('channels.attachments', ['channel' => 'does-not-exist']),
+        attachmentUrl('channels.attachments', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
         ->assertJson(['error' => 'channel_not_found']);
 
@@ -333,12 +333,12 @@ it('422s attachments_disabled when the panel has attachments turned off', functi
     // Default panel with the 'attachments' feature explicitly disabled.
     attachmentRegisterDefaultPanel(fn (Panel $panel): Panel => $panel->feature('attachments', false));
 
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
         ->assertJson(['error' => 'attachments_disabled']);
 
@@ -347,12 +347,12 @@ it('422s attachments_disabled when the panel has attachments turned off', functi
 
 it('uploads on the default panel where attachments are enabled (control)', function (): void {
     // No panel override: the built-in default panel enables attachments out of the box.
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated();
 });
 
@@ -361,18 +361,18 @@ it('uploads on the default panel where attachments are enabled (control)', funct
 // ===========================================================================
 
 it('422s an upload with no file (FormRequest validation)', function (): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         [],
-        attachmentHeaders('member-1'),
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
         ->assertJsonValidationErrors(['file']);
 });
 
 it('401s the upload route when no actor can be resolved', function (): void {
-    $channel = attachmentChannelWithMember('member-1');
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),

@@ -194,7 +194,7 @@ it('registers the forum topic routes under the chatom prefix', function (): void
 // ===========================================================================
 
 it('opens a topic: 201 with the topic and its derived slug', function (): void {
-    $response = openTopic('owner-1', 'Release Planning', 'Let us plan the release.');
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Release Planning', 'Let us plan the release.');
 
     $response->assertCreated()
         ->assertJsonStructure(['data' => [
@@ -209,7 +209,7 @@ it('opens a topic: 201 with the topic and its derived slug', function (): void {
 });
 
 it('atomically creates a forum_topic channel, a topic row and the first post', function (): void {
-    $response = openTopic('owner-1', 'Atomic Topic', 'Hello forum');
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Atomic Topic', 'Hello forum');
 
     $channelId = $response->json('data.channel_id');
     $messageId = $response->json('data.first_message_id');
@@ -231,7 +231,7 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
     // author — and NOT in the default chatom_messages.
     $message = ForumMessage::query()->findOrFail($messageId);
     expect((string) $message->channel_id)->toBe((string) $channelId)
-        ->and((string) $message->sender_id)->toBe('owner-1')
+        ->and((string) $message->sender_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and($message->type)->toBe(MessageType::Regular)
         ->and($message->body)->toBe('Hello forum');
 
@@ -242,14 +242,14 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
 });
 
 it('seats the topic author as Owner on the new channel', function (): void {
-    $response = openTopic('owner-1', 'Owner Seat');
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Owner Seat');
 
     $channelId = $response->json('data.channel_id');
 
     expect(
         ForumMember::query()
             ->where('channel_id', $channelId)
-            ->where('user_id', 'owner-1')
+            ->where('user_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
             ->value('channel_role'),
     )->toBe(MemberRole::Owner);
 });
@@ -258,7 +258,7 @@ it('sends the first post THROUGH the send pipeline, staging the outbox row', fun
     // The send pipeline's TriggerWebhooks pipe stages a message.created outbox row
     // keyed on the message id — a side-effect a raw Message::create would NOT
     // produce. Its presence proves the first post traversed MessageService::send.
-    $response = openTopic('owner-1', 'Through Send', 'piped post');
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Through Send', 'piped post');
 
     $messageId = $response->json('data.first_message_id');
 
@@ -277,7 +277,7 @@ it('rolls back the channel AND the topic row when the first-post send fails mid-
     // and NO orphan topic row — atomic all-or-nothing.
     appendForumSendPipe(ForumFirstPostBoomPipe::class);
 
-    $response = openTopic('owner-1', 'Doomed Topic', 'never lands');
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Doomed Topic', 'never lands');
 
     // The request surfaces the failure as an error (not a 201).
     expect($response->getStatusCode())->toBeGreaterThanOrEqual(500);
@@ -297,7 +297,7 @@ it('carries the title on channel CREATE and emits ChannelCreated once, never Cha
     // pipeline (MessageSending/MessageSent + side-effect pipes) still runs for real.
     Event::fake([ChannelCreated::class, ChannelUpdated::class]);
 
-    $response = openTopic('owner-1', 'Titled Topic', 'first post')->assertCreated();
+    $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Titled Topic', 'first post')->assertCreated();
     $channelId = $response->json('data.channel_id');
 
     // The created channel carries the title with no follow-up update step.
@@ -312,8 +312,8 @@ it('carries the title on channel CREATE and emits ChannelCreated once, never Cha
 });
 
 it('disambiguates duplicate titles into unique slugs', function (): void {
-    $first = openTopic('owner-1', 'Same Title')->assertCreated();
-    $second = openTopic('owner-1', 'Same Title')->assertCreated();
+    $first = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Same Title')->assertCreated();
+    $second = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Same Title')->assertCreated();
 
     expect($first->json('data.slug'))->toBe('same-title')
         ->and($second->json('data.slug'))->toBe('same-title-2');
@@ -327,10 +327,10 @@ it('disambiguates duplicate titles into unique slugs', function (): void {
 // ===========================================================================
 
 it('shows a topic with its flat post list nested under posts', function (): void {
-    $created = openTopic('owner-1', 'Show Topic', 'first post')->assertCreated();
+    $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Show Topic', 'first post')->assertCreated();
     $slug = $created->json('data.slug');
 
-    $response = $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('owner-1'));
+    $response = $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
     $response->assertOk()
         ->assertJsonPath('data.slug', $slug)
@@ -349,7 +349,7 @@ it('shows a topic with its flat post list nested under posts', function (): void
 });
 
 it('paginates the post list by cursor with no overlap and no gap (regression)', function (): void {
-    $created = openTopic('owner-1', 'Paginated Topic', 'post 1')->assertCreated();
+    $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Paginated Topic', 'post 1')->assertCreated();
     $slug = $created->json('data.slug');
     $channelId = $created->json('data.channel_id');
 
@@ -359,14 +359,14 @@ it('paginates the post list by cursor with no overlap and no gap (regression)', 
     foreach (range(2, 5) as $i) {
         Carbon::setTestNow(now()->addSeconds(10));
 
-        postForumReply($channelId, "post {$i}", 'owner-1')->assertCreated();
+        postForumReply($channelId, "post {$i}", '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertCreated();
     }
     Carbon::setTestNow();
 
     // First page of 2 — history is newest-first, so posts 5 and 4.
     $page1 = $this->getJson(
         forumUrl('topics.show', ['slug' => $slug]).'?limit=2',
-        forumHeaders('owner-1'),
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk();
 
     $bodies1 = collect($page1->json('posts.data'))->pluck('body')->all();
@@ -379,7 +379,7 @@ it('paginates the post list by cursor with no overlap and no gap (regression)', 
     // Follow the cursor — the NEXT two posts, no overlap with page 1.
     $page2 = $this->getJson(
         forumUrl('topics.show', ['slug' => $slug])."?limit=2&cursor={$next}",
-        forumHeaders('owner-1'),
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk();
 
     $bodies2 = collect($page2->json('posts.data'))->pluck('body')->all();
@@ -392,7 +392,7 @@ it('paginates the post list by cursor with no overlap and no gap (regression)', 
     // Last page — the final post, and next_cursor is null (no more pages).
     $page3 = $this->getJson(
         forumUrl('topics.show', ['slug' => $slug])."?limit=2&cursor={$next2}",
-        forumHeaders('owner-1'),
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk();
 
     $bodies3 = collect($page3->json('posts.data'))->pluck('body')->all();
@@ -410,7 +410,7 @@ it('paginates the post list by cursor with no overlap and no gap (regression)', 
 // ===========================================================================
 
 it('returns posts in stable newest-first sequence order on one page', function (): void {
-    $created = openTopic('owner-1', 'Ordered Topic', 'post a')->assertCreated();
+    $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Ordered Topic', 'post a')->assertCreated();
     $slug = $created->json('data.slug');
     $channelId = $created->json('data.channel_id');
 
@@ -418,11 +418,11 @@ it('returns posts in stable newest-first sequence order on one page', function (
         // Past the 5s slow-mode floor and strictly increasing.
         Carbon::setTestNow(now()->addSeconds(10));
 
-        postForumReply($channelId, $body, 'owner-1')->assertCreated();
+        postForumReply($channelId, $body, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertCreated();
     }
     Carbon::setTestNow();
 
-    $response = $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('owner-1'))
+    $response = $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     expect(collect($response->json('posts.data'))->pluck('body')->all())
@@ -456,16 +456,16 @@ it('confirms the default creator role IS granted CreateTopic on forum_topic', fu
 });
 
 it('403s a read for a non-member of the topic channel (visibility)', function (): void {
-    $created = openTopic('owner-1', 'Private Reading')->assertCreated();
+    $created = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Private Reading')->assertCreated();
     $slug = $created->json('data.slug');
 
     // A different actor who is not seated on the topic's channel is rejected.
-    $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('outsider'))
+    $this->getJson(forumUrl('topics.show', ['slug' => $slug]), forumHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
         ->assertStatus(403);
 });
 
 it('404s a read for an unknown slug', function (): void {
-    $this->getJson(forumUrl('topics.show', ['slug' => 'no-such-topic']), forumHeaders('owner-1'))
+    $this->getJson(forumUrl('topics.show', ['slug' => 'no-such-topic']), forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(404);
 });
 
@@ -480,7 +480,7 @@ it('401s the write route when no actor can be resolved', function (): void {
 // ===========================================================================
 
 it('422s a POST with a missing title', function (): void {
-    $this->postJson(forumUrl('topics.store'), ['body' => 'orphan post'], forumHeaders('owner-1'))
+    $this->postJson(forumUrl('topics.store'), ['body' => 'orphan post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['title']);
 
@@ -488,13 +488,13 @@ it('422s a POST with a missing title', function (): void {
 });
 
 it('422s a POST with a blank title', function (): void {
-    $this->postJson(forumUrl('topics.store'), ['title' => '', 'body' => 'post'], forumHeaders('owner-1'))
+    $this->postJson(forumUrl('topics.store'), ['title' => '', 'body' => 'post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['title']);
 });
 
 it('422s a POST with neither body nor content (topic never opened empty)', function (): void {
-    $this->postJson(forumUrl('topics.store'), ['title' => 'Empty First Post'], forumHeaders('owner-1'))
+    $this->postJson(forumUrl('topics.store'), ['title' => 'Empty First Post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['body']);
 
@@ -505,7 +505,7 @@ it('422s a POST with an unknown forum_mode', function (): void {
     $this->postJson(
         forumUrl('topics.store'),
         ['title' => 'Bad Mode', 'body' => 'post', 'forum_mode' => 'threaded'],
-        forumHeaders('owner-1'),
+        forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(422)
         ->assertJsonValidationErrors(['forum_mode']);
 });

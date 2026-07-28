@@ -67,7 +67,7 @@ beforeEach(function (): void {
 // Fixtures — Chatable stub, channel/member helpers, poll document, spy driver
 // ---------------------------------------------------------------------------
 
-function pollActor(string|int $id = 'member-1'): Chatable
+function pollActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -98,11 +98,11 @@ function pollActor(string|int $id = 'member-1'): Chatable
  *
  * @param  array<int, string>  $memberIds
  */
-function pollChannel(array $memberIds = ['member-1']): Channel
+function pollChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -242,11 +242,11 @@ function pollRow(string $instanceId = 'poll-1'): PollExtension
 // ===========================================================================
 
 it('tallies a single-select vote and fans the aggregate broadcast once', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', 'A', 'member-1')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         // the REST body is the actor's PROJECTED state: aggregate + this actor's own ballot
         ->assertJsonPath('data.instanceId', 'poll-1')
@@ -258,7 +258,7 @@ it('tallies a single-select vote and fans the aggregate broadcast once', functio
     // The child row `data` is the AGGREGATE only — { tallies, totalVotes }, no voted.
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1])
-        ->and(PollVote::query()->where('user_id', 'member-1')->count())->toBe(1);
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1);
 
     // Exactly one extension.updated, carrying ONLY the aggregate (no per-viewer voted).
     $calls = pollCallsFor($this->spy, 'extension.updated');
@@ -275,15 +275,15 @@ it('tallies a single-select vote and fans the aggregate broadcast once', functio
 // ===========================================================================
 
 it('tallies multiselect votes and projects voted as the list of chosen options', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender, allowMultiselect: true);
 
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k-a')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k-a')
         ->assertOk()
         ->assertJsonPath('data.voted', ['A']);
 
-    postVote($message, 'poll-1', 'B', 'member-1', idempotencyKey: 'k-b')
+    postVote($message, 'poll-1', 'B', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k-b')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 1)
         ->assertJsonPath('data.tallies.B', 1)
@@ -292,7 +292,7 @@ it('tallies multiselect votes and projects voted as the list of chosen options',
 
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 1, 'B' => 1], 'totalVotes' => 2])
-        ->and(PollVote::query()->where('user_id', 'member-1')->count())->toBe(2)
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2)
         // two genuine transitions -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -302,11 +302,11 @@ it('tallies multiselect votes and projects voted as the list of chosen options',
 // ===========================================================================
 
 it('treats a re-vote of the same single-select option as a no-op with no second event', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k1')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k1')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 1);
 
@@ -315,14 +315,14 @@ it('treats a re-vote of the same single-select option as a no-op with no second 
     // A NEW idempotency key (so the service guard does not short-circuit) re-voting
     // the SAME option: the recomputed aggregate is identical, wasChanged() is false,
     // so NO second extension.updated fans out.
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'k2')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'k2')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 1)
         ->assertJsonPath('data.totalVotes', 1)
         ->assertJsonPath('data.voted', 'A');
 
     expect(pollRow()->getAttribute('data'))->toBe($before)
-        ->and(PollVote::query()->where('user_id', 'member-1')->count())->toBe(1)
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(1);
 });
 
@@ -331,18 +331,18 @@ it('treats a re-vote of the same single-select option as a no-op with no second 
 // ===========================================================================
 
 it('toggles a multiselect ballot off when the same option is voted again', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender, allowMultiselect: true);
 
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'on')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'on')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 1)
         ->assertJsonPath('data.voted', ['A']);
 
     // Voting A again TOGGLES it off: the ballot is removed, the tally decremented,
     // voted no longer contains A.
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'off')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'off')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 0)
         ->assertJsonPath('data.totalVotes', 0)
@@ -350,7 +350,7 @@ it('toggles a multiselect ballot off when the same option is voted again', funct
 
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 0, 'B' => 0], 'totalVotes' => 0])
-        ->and(PollVote::query()->where('user_id', 'member-1')->count())->toBe(0)
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(0)
         // two real transitions (add then remove) -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -360,16 +360,16 @@ it('toggles a multiselect ballot off when the same option is voted again', funct
 // ===========================================================================
 
 it('replaces the single-select ballot when the actor switches options', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'first')
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'first')
         ->assertOk()
         ->assertJsonPath('data.voted', 'A');
 
     // Switching to B: the prior A ballot is cleared, B is recorded — A tally 0, B 1.
-    postVote($message, 'poll-1', 'B', 'member-1', idempotencyKey: 'second')
+    postVote($message, 'poll-1', 'B', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'second')
         ->assertOk()
         ->assertJsonPath('data.tallies.A', 0)
         ->assertJsonPath('data.tallies.B', 1)
@@ -379,8 +379,8 @@ it('replaces the single-select ballot when the actor switches options', function
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 0, 'B' => 1], 'totalVotes' => 1])
         // exactly ONE vote row for the actor (the ballot was replaced, not appended).
-        ->and(PollVote::query()->where('user_id', 'member-1')->count())->toBe(1)
-        ->and(PollVote::query()->where('user_id', 'member-1')->value('option_id'))->toBe('B');
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
+        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->value('option_id'))->toBe('B');
 });
 
 // ===========================================================================
@@ -388,14 +388,14 @@ it('replaces the single-select ballot when the actor switches options', function
 // ===========================================================================
 
 it('aggregates tallies across several distinct voters', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1', 'member-2', 'member-3']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', 'A', 'member-1', idempotencyKey: 'u1')->assertOk();
-    postVote($message, 'poll-1', 'A', 'member-2', idempotencyKey: 'u2')->assertOk();
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', idempotencyKey: 'u1')->assertOk();
+    postVote($message, 'poll-1', 'A', 'dc8f4435-2c64-e562-95f3-3e636b555252', idempotencyKey: 'u2')->assertOk();
 
-    postVote($message, 'poll-1', 'B', 'member-3', idempotencyKey: 'u3')
+    postVote($message, 'poll-1', 'B', '87d7fb39-42de-bc5c-1a11-682f600495ee', idempotencyKey: 'u3')
         ->assertOk()
         // member-3's own projection sees the shared aggregate + their own ballot.
         ->assertJsonPath('data.tallies.A', 2)
@@ -415,11 +415,11 @@ it('aggregates tallies across several distinct voters', function (): void {
 // ===========================================================================
 
 it('rejects a vote for an unknown option with a 422', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', 'Z', 'member-1')
+    postVote($message, 'poll-1', 'Z', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['value']);
 
@@ -429,11 +429,11 @@ it('rejects a vote for an unknown option with a 422', function (): void {
 });
 
 it('rejects a multi-value vote on a single-select poll with a 422', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = sendPollMessage($channel, $sender);
 
-    postVote($message, 'poll-1', ['A', 'B'], 'member-1')
+    postVote($message, 'poll-1', ['A', 'B'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['value']);
 
@@ -450,14 +450,14 @@ it('rejects a multi-value vote on a single-select poll with a 422', function ():
 // ===========================================================================
 
 it('does NOT yet surface a per-viewer voted on a fresh read — only the aggregate (per-viewer-projection boundary)', function (): void {
-    $sender = pollActor('member-1');
-    $channel = pollChannel(['member-1', 'member-2']);
+    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = sendPollMessage($channel, $sender);
 
     // member-1 votes A. The stored aggregate that any OTHER viewer (member-2) reads
     // back is { tallies, totalVotes } only — it carries NO `voted` projection, because
     // `voted` is a per-actor REST-response bit, never baked into the shared row.
-    postVote($message, 'poll-1', 'A', 'member-1')->assertOk();
+    postVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
     $stored = pollRow()->getAttribute('data');
 

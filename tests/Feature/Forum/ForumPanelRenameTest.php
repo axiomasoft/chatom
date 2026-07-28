@@ -83,13 +83,13 @@ it('builds the renamed panel schema and persists a post round-trip into communit
     // models write where config points — real isolation under the rename, not a string.
     $channel = ForumChannel::query()->create([
         'type' => ForumServiceProvider::TYPE,
-        'created_by' => 'actor-1',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'name' => 'Community topic',
     ]);
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'actor-1',
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',
     ]);

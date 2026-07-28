@@ -56,7 +56,7 @@ beforeEach(function (): void {
     app()->instance($resolver::class, $resolver);
 });
 
-function waveformSender(string|int $id = 'sender-1'): Chatable
+function waveformSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -196,7 +196,7 @@ it('resolves a chatom.voice node on read-back to the persisted attachment carryi
 });
 
 it('exposes the waveform peaks on a history read-back over HTTP', function (): void {
-    $sender = waveformSender('member-1');
+    $sender = waveformSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = waveformChannel($sender);
 
     $document = ChatomDocument::fromArray([
@@ -237,7 +237,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
 
     $response = $this->getJson(
         route('chatom.messages.index', ['channel' => $channel->getKey()]),
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertOk();
 
     $response->assertJsonPath('data.0.attachments.0.meta.waveform_peaks', FakeAttachmentProbe::WAVEFORM_PEAKS)

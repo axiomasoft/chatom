@@ -107,7 +107,7 @@ function voteUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openVotedTopic(string|int $authorId = 'owner-1', string $title = 'Vote Topic'): array
+function openVotedTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Vote Topic'): array
 {
     $created = test()->postJson(
         voteUrl('topics.store'),
@@ -166,7 +166,7 @@ it('registers the forum vote route under the chatom prefix', function (): void {
 it('records one up-vote and returns the correct per-viewer projection', function (): void {
     [, $messageId] = openVotedTopic();
 
-    $response = castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    $response = castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $response->assertJsonPath('vote.myVote', 1)
         ->assertJsonPath('vote.score', 1)
@@ -178,7 +178,7 @@ it('records one up-vote and returns the correct per-viewer projection', function
 
     $row = ForumMessageVote::query()->first();
     expect((string) $row->message_id)->toBe($messageId)
-        ->and((string) $row->member_id)->toBe('owner-1')
+        ->and((string) $row->member_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and($row->vote)->toBe(1);
 });
 
@@ -189,11 +189,11 @@ it('records one up-vote and returns the correct per-viewer projection', function
 it('switches a vote from up to down keeping exactly one row and flipping counters', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     expect(ForumMessageVote::query()->count())->toBe(1);
 
-    $switched = castVote($messageId, ForumMessageVote::DOWN, 'owner-1')->assertOk();
+    $switched = castVote($messageId, ForumMessageVote::DOWN, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // The same single row is updated (never a second insert), counters flip.
     expect(ForumMessageVote::query()->count())->toBe(1)
@@ -218,10 +218,10 @@ it('switches a vote from up to down keeping exactly one row and flipping counter
 it('toggles a vote off when the same value is re-sent', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Re-sending +1 clears the ballot (the button is a pure toggle).
-    $cleared = castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    $cleared = castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     expect(ForumMessageVote::query()->count())->toBe(0);
 
@@ -234,10 +234,10 @@ it('toggles a vote off when the same value is re-sent', function (): void {
 it('clears a vote when value=0 is sent', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, ForumMessageVote::DOWN, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::DOWN, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
     expect(ForumMessageVote::query()->count())->toBe(1);
 
-    $cleared = castVote($messageId, ForumMessageVote::CLEAR, 'owner-1')->assertOk();
+    $cleared = castVote($messageId, ForumMessageVote::CLEAR, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     expect(ForumMessageVote::query()->count())->toBe(0);
 
@@ -250,7 +250,7 @@ it('clears a vote when value=0 is sent', function (): void {
 it('422s an out-of-range vote value', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, 2, 'owner-1')
+    castVote($messageId, 2, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['value']);
 
@@ -266,11 +266,12 @@ it('persists wilson equal to the WilsonScore service output for the same counts'
 
     // Seat nine extra members and have all ten vote up, one down — a 9/1 tally.
     foreach (range(1, 9) as $i) {
-        seatVoter($channelId, "up-{$i}");
-        castVote($messageId, ForumMessageVote::UP, "up-{$i}")->assertOk();
+        $voter = fakeId("up-{$i}");
+        seatVoter($channelId, $voter);
+        castVote($messageId, ForumMessageVote::UP, $voter)->assertOk();
     }
-    seatVoter($channelId, 'down-1');
-    castVote($messageId, ForumMessageVote::DOWN, 'down-1')->assertOk();
+    seatVoter($channelId, '05f7493b-c049-5da6-bea4-8b794214fffd');
+    castVote($messageId, ForumMessageVote::DOWN, '05f7493b-c049-5da6-bea4-8b794214fffd')->assertOk();
 
     $stat = ForumMessageVoteStat::query()->findOrFail($messageId);
 
@@ -290,7 +291,7 @@ it('persists wilson equal to the WilsonScore service output for the same counts'
 it('stores wilson 0 for a single down-vote (no positive evidence)', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, ForumMessageVote::DOWN, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::DOWN, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $stat = ForumMessageVoteStat::query()->findOrFail($messageId);
 
@@ -308,7 +309,7 @@ it('raises needs_rerank and writes the stat row in the same vote write', functio
     // No stat row exists before the first vote.
     expect(ForumMessageVoteStat::query()->count())->toBe(0);
 
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $stat = ForumMessageVoteStat::query()->findOrFail($messageId);
 
@@ -325,21 +326,21 @@ it('projects each viewers own vote on the read path, correct per distinct viewer
     [$channelId, $messageId, $slug] = openVotedTopic();
 
     // Two distinct members vote in opposite directions; a third member never votes.
-    seatVoter($channelId, 'viewer-a');
-    seatVoter($channelId, 'viewer-b');
-    seatVoter($channelId, 'viewer-c');
+    seatVoter($channelId, '9c9491f9-5d1e-14fa-607c-93c8e6da694d');
+    seatVoter($channelId, '0e3d4925-8847-312f-1e15-4a2d0100e559');
+    seatVoter($channelId, '1639dab9-9e4d-1f67-39d5-3ed3c61531be');
 
-    castVote($messageId, ForumMessageVote::UP, 'viewer-a')->assertOk();
-    castVote($messageId, ForumMessageVote::DOWN, 'viewer-b')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '9c9491f9-5d1e-14fa-607c-93c8e6da694d')->assertOk();
+    castVote($messageId, ForumMessageVote::DOWN, '0e3d4925-8847-312f-1e15-4a2d0100e559')->assertOk();
 
     // Shared aggregate: 1 up, 1 down, score 0.
     $pageFor = fn (string $actorId): TestResponse => test()
         ->getJson(voteUrl('topics.show', ['slug' => $slug]), voteHeaders($actorId))
         ->assertOk();
 
-    $a = $pageFor('viewer-a');
-    $b = $pageFor('viewer-b');
-    $c = $pageFor('viewer-c');
+    $a = $pageFor('9c9491f9-5d1e-14fa-607c-93c8e6da694d');
+    $b = $pageFor('0e3d4925-8847-312f-1e15-4a2d0100e559');
+    $c = $pageFor('1639dab9-9e4d-1f67-39d5-3ed3c61531be');
 
     // Viewer A sees A's own up-vote; B sees B's down-vote; the non-voter has NO vote
     // state — the viewer-specific myVote lives in viewer_state only when the viewer
@@ -371,7 +372,7 @@ it('projects each viewers own vote on the read path, correct per distinct viewer
 it('keeps the post list in flat newest-first order regardless of votes', function (): void {
     [$channelId, $firstMessageId, $slug] = openVotedTopic();
 
-    seatVoter($channelId, 'voter-1');
+    seatVoter($channelId, '131b5443-2325-1105-f1fd-1930f1e030e5');
 
     // Two more posts, strictly increasing timestamps past the 5s slow-mode floor, so
     // the flat (newest-first) order is fully determined: [post 3, post 2, first post].
@@ -380,19 +381,19 @@ it('keeps the post list in flat newest-first order regardless of votes', functio
     $messageUrl = route('chatom.messages.store', ['channel' => $channelId]);
 
     Carbon::setTestNow(now()->addSeconds(10));
-    $second = test()->postJson($messageUrl, ['body' => 'post 2', 'panel' => 'forum'], voteHeaders('owner-1'))->assertCreated();
+    $second = test()->postJson($messageUrl, ['body' => 'post 2', 'panel' => 'forum'], voteHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertCreated();
     $secondId = (string) $second->json('data.id');
 
     Carbon::setTestNow(now()->addSeconds(10));
-    $third = test()->postJson($messageUrl, ['body' => 'post 3', 'panel' => 'forum'], voteHeaders('owner-1'))->assertCreated();
+    $third = test()->postJson($messageUrl, ['body' => 'post 3', 'panel' => 'forum'], voteHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertCreated();
     $thirdId = (string) $third->json('data.id');
     Carbon::setTestNow();
 
     // Even though the OLDEST post is the most up-voted, the flat order is by sequence,
     // not by vote quality (best/hot/top ordering arrives in the ranking slice).
-    castVote($firstMessageId, ForumMessageVote::UP, 'voter-1')->assertOk();
+    castVote($firstMessageId, ForumMessageVote::UP, '131b5443-2325-1105-f1fd-1930f1e030e5')->assertOk();
 
-    $flat = test()->getJson(voteUrl('topics.show', ['slug' => $slug]), voteHeaders('owner-1'))->assertOk();
+    $flat = test()->getJson(voteUrl('topics.show', ['slug' => $slug]), voteHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
     expect(collect($flat->json('posts.data'))->pluck('id')->all())
         ->toBe([$thirdId, $secondId, $firstMessageId]);
 });
@@ -404,7 +405,7 @@ it('keeps the post list in flat newest-first order regardless of votes', functio
 it('403s a vote from a non-member of the topic channel', function (): void {
     [, $messageId] = openVotedTopic();
 
-    castVote($messageId, ForumMessageVote::UP, 'outsider')
+    castVote($messageId, ForumMessageVote::UP, 'bed945e0-718a-8762-91b2-2dd13f70586a')
         ->assertStatus(403);
 
     expect(ForumMessageVote::query()->count())->toBe(0);
@@ -414,7 +415,7 @@ it('allows the author to vote on their own post (self-vote)', function (): void 
     [, $messageId] = openVotedTopic();
 
     // owner-1 is the author AND seated as Owner — the author is not special-cased.
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertOk()
         ->assertJsonPath('vote.myVote', 1)
         ->assertJsonPath('vote.up_count', 1);
@@ -428,7 +429,7 @@ it('401s the vote route when no actor can be resolved', function (): void {
 });
 
 it('404s a vote on an unknown message', function (): void {
-    castVote('no-such-message', ForumMessageVote::UP, 'owner-1')
+    castVote('478a8386-de95-2e6b-726d-6b893744e983', ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(404);
 });
 
@@ -441,10 +442,10 @@ it('guarantees one ballot per voter via the composite primary key', function ():
 
     // Two casts of the SAME direction by the same voter never create two rows: the
     // first inserts, the second (toggle-off) deletes — never a second insert.
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
     expect(ForumMessageVote::query()->count())->toBe(1);
 
-    castVote($messageId, ForumMessageVote::UP, 'owner-1')->assertOk();
+    castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
     expect(ForumMessageVote::query()->count())->toBe(0);
 
     // A second insert path is structurally impossible: the table's primary key is the

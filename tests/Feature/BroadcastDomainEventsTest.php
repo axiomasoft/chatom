@@ -81,7 +81,7 @@ function bdeChannel(string $type = 'messaging', array $memberIds = []): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'creator',
+        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
@@ -97,7 +97,7 @@ function bdeChannel(string $type = 'messaging', array $memberIds = []): Channel
     return $channel;
 }
 
-function bdeMessage(Channel $channel, string|int $senderId = 'author', array $attributes = []): Message
+function bdeMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', array $attributes = []): Message
 {
     return Message::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
@@ -185,8 +185,8 @@ function bdeReadReceiptService(): ReadReceiptService
 it('broadcasts message.updated with the right id, channel_id and body on edit', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['author']);
-    $message = bdeMessage($channel, 'author', ['body' => 'before edit']);
+    $channel = bdeChannel(memberIds: ['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'before edit']);
 
     bdeMessageService()->edit($message, new EditMessageData(body: 'after edit'));
 
@@ -207,10 +207,10 @@ it('broadcasts message.updated with the right id, channel_id and body on edit', 
 it('broadcasts message.deleted with id, channel_id and scope on delete', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['author']);
-    $message = bdeMessage($channel, 'author');
+    $channel = bdeChannel(memberIds: ['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    bdeMessageService()->delete($message, bdeActor('author'), DeleteScope::Everyone);
+    bdeMessageService()->delete($message, bdeActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), DeleteScope::Everyone);
 
     $calls = bdeCallsFor($spy, 'message.deleted');
 
@@ -228,10 +228,10 @@ it('broadcasts message.deleted with id, channel_id and scope on delete', functio
 it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['reactor']);
-    $message = bdeMessage($channel, 'author');
+    $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    bdeReactionService()->add($message, bdeActor('reactor'), '👍');
+    bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     $calls = bdeCallsFor($spy, 'reaction.added');
 
@@ -240,10 +240,10 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
         ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('reactor')
+        ->and($calls[0]['payload']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
         // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
         // mutation payload now, additive — user_id is kept for existing consumers.
-        ->and($calls[0]['payload']['actor_id'])->toBe('reactor');
+        ->and($calls[0]['payload']['actor_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
 
 // ===========================================================================
@@ -253,11 +253,11 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
 it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['reactor']);
-    $message = bdeMessage($channel, 'author');
+    $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    bdeReactionService()->add($message, bdeActor('reactor'), '👍');
-    bdeReactionService()->remove($message, bdeActor('reactor'), '👍');
+    bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
+    bdeReactionService()->remove($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     $calls = bdeCallsFor($spy, 'reaction.removed');
 
@@ -266,9 +266,9 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id',
         ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('reactor')
+        ->and($calls[0]['payload']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
         // Retrofit (Slice 6a cross-cutting infra): actor-tag, additive — see above.
-        ->and($calls[0]['payload']['actor_id'])->toBe('reactor');
+        ->and($calls[0]['payload']['actor_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
 
 // ===========================================================================
@@ -280,14 +280,14 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
 
     $channel = bdeChannel();
 
-    bdeChannelService()->addMember($channel, bdeActor('newcomer'), MemberRole::Moderator);
+    bdeChannelService()->addMember($channel, bdeActor('5aa6311b-a467-857c-6115-cc755fde29f2'), MemberRole::Moderator);
 
     $calls = bdeCallsFor($spy, 'member.added');
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['user_id'])->toBe('newcomer')
+        ->and($calls[0]['payload']['user_id'])->toBe('5aa6311b-a467-857c-6115-cc755fde29f2')
         ->and($calls[0]['payload']['role'])->toBe(MemberRole::Moderator->value);
 });
 
@@ -298,16 +298,16 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
 it('broadcasts member.removed with channel_id and user_id when a member is removed', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['leaver']);
+    $channel = bdeChannel(memberIds: ['e5298c13-f338-1611-1854-672becf3331d']);
 
-    bdeChannelService()->removeMember($channel, bdeActor('leaver'));
+    bdeChannelService()->removeMember($channel, bdeActor('e5298c13-f338-1611-1854-672becf3331d'));
 
     $calls = bdeCallsFor($spy, 'member.removed');
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['user_id'])->toBe('leaver');
+        ->and($calls[0]['payload']['user_id'])->toBe('e5298c13-f338-1611-1854-672becf3331d');
 });
 
 // ===========================================================================
@@ -318,17 +318,17 @@ it('broadcasts message.read on a forward read when the channel type has readEven
     $spy = registerBroadcastSpyRecorder();
 
     // 'messaging' ships read_events => true.
-    $channel = bdeChannel(memberIds: ['reader']);
-    $target = bdeMessage($channel, 'author', ['body' => 'seen']);
+    $channel = bdeChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen']);
 
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     $calls = bdeCallsFor($spy, 'message.read');
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['reader_id'])->toBe('reader')
+        ->and($calls[0]['payload']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->and($calls[0]['payload']['last_read_message_id'])->toBe((string) $target->getKey());
 });
 
@@ -345,10 +345,10 @@ it('does NOT broadcast message.read when the channel type has readEvents off', f
     );
     app()->instance(ChannelTypeRegistry::class, $registry);
 
-    $channel = bdeChannel(type: 'silent-reads', memberIds: ['reader']);
-    $target = bdeMessage($channel, 'author', ['body' => 'seen but quiet']);
+    $channel = bdeChannel(type: 'silent-reads', memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'seen but quiet']);
 
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     // The cursor still advanced (and MessagesRead fired) — but the type opts out of
     // read fan-out, so no message.read crosses the transport.
@@ -366,13 +366,13 @@ it('fires MessagesRead exactly once on a cursor advance and stays silent on a re
     // reaches the subscriber's fan-out).
     Event::fake([MessagesRead::class]);
 
-    $channel = bdeChannel(memberIds: ['reader']);
-    $target = bdeMessage($channel, 'author', ['body' => 'first read']);
+    $channel = bdeChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'first read']);
 
     // First mark = a real forward transition; re-marking the held position advances
     // nothing, so the event must not repeat (event = transition).
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     Event::assertDispatchedTimes(MessagesRead::class, 1);
 });
@@ -383,11 +383,11 @@ it('broadcasts message.read exactly once on a cursor advance and not again on a 
     // no-op re-mark broadcasts nothing more.
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['reader']);
-    $target = bdeMessage($channel, 'author', ['body' => 'first read']);
+    $channel = bdeChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'first read']);
 
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     expect(bdeCallsFor($spy, 'message.read'))->toHaveCount(1);
 });
@@ -396,17 +396,17 @@ it('neither fires MessagesRead nor broadcasts message.read when re-marking the h
     Event::fake([MessagesRead::class]);
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['reader']);
-    $target = bdeMessage($channel, 'author', ['body' => 'already read']);
+    $channel = bdeChannel(memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);
+    $target = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'already read']);
 
     // Seed the cursor on the target up front, then re-mark the same position: no
     // transition, so no event and no broadcast.
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'reader')
+        ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->update(['last_read_message_id' => $target->getKey()]);
 
-    bdeReadReceiptService()->markRead($channel, bdeActor('reader'), $target);
+    bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 
     Event::assertNotDispatched(MessagesRead::class);
     expect(bdeCallsFor($spy, 'message.read'))->toBe([]);
@@ -419,7 +419,7 @@ it('neither fires MessagesRead nor broadcasts message.read when re-marking the h
 it('emits exactly one message.created on send and the subscriber never doubles it', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $sender = bdeActor('sender-1', 'Sender');
+    $sender = bdeActor('136304e6-b54e-b7f0-ba31-897fcb5d783a', 'Sender');
     $channel = bdeChannel(memberIds: [(string) $sender->getChatomId()]);
 
     bdeMessageService()->send(new SendMessageData(
@@ -457,13 +457,13 @@ it('emits exactly one message.created on send and the subscriber never doubles i
 it('does NOT broadcast a second reaction.added on an idempotent re-add', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
-    $channel = bdeChannel(memberIds: ['reactor']);
-    $message = bdeMessage($channel, 'author');
+    $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
     // First add is a real transition; the same actor re-adding the same emoji is an
     // idempotent no-op (F1 canon: event only on transition), so no second fan-out.
-    bdeReactionService()->add($message, bdeActor('reactor'), '👍');
-    bdeReactionService()->add($message, bdeActor('reactor'), '👍');
+    bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
+    bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 
     expect(bdeCallsFor($spy, 'reaction.added'))->toHaveCount(1);
 });

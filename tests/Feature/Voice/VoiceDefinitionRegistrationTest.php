@@ -59,7 +59,7 @@ beforeEach(function (): void {
     app()->instance($resolver::class, $resolver);
 });
 
-function voiceSender(string|int $id = 'sender-1'): Chatable
+function voiceSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -281,7 +281,7 @@ it('persists a message whose content carries a valid chatom.voice node and reads
 });
 
 it('accepts a valid chatom.voice node over HTTP (201)', function (): void {
-    $sender = voiceSender('member-1');
+    $sender = voiceSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = voiceChannel($sender);
 
     $this->postJson(
@@ -298,7 +298,7 @@ it('accepts a valid chatom.voice node over HTTP (201)', function (): void {
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertCreated();
 
     expect(Message::query()->count())->toBe(1);

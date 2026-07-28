@@ -37,7 +37,7 @@ beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
-function settingsSender(string|int $id = 'settings-sender', string $name = 'Bob'): Chatable
+function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171', string $name = 'Bob'): Chatable
 {
     return new class($id, $name) implements Chatable
     {

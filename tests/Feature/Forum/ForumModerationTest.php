@@ -127,7 +127,7 @@ function modUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openModTopic(string|int $authorId = 'owner-1', string $title = 'Moderation Topic'): array
+function openModTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Moderation Topic'): array
 {
     $created = test()->postJson(
         modUrl('topics.store'),
@@ -230,12 +230,12 @@ it('registers the forum moderation routes under the chatom prefix', function ():
 it('records a forum_flags row when a seated member flags a post', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    flagPost($firstMessageId, 'spam', 'member-1')
+    flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.message_id', $firstMessageId)
-        ->assertJsonPath('data.flagger_member_id', 'member-1')
+        ->assertJsonPath('data.flagger_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertJsonPath('data.reason', 'spam')
         ->assertJsonPath('data.resolved_at', null);
 
@@ -243,7 +243,7 @@ it('records a forum_flags row when a seated member flags a post', function (): v
 
     $flag = ForumFlag::query()->first();
     expect((string) $flag->message_id)->toBe($firstMessageId)
-        ->and((string) $flag->flagger_member_id)->toBe('member-1')
+        ->and((string) $flag->flagger_member_id)->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($flag->reason)->toBe('spam')
         ->and($flag->resolved_at)->toBeNull();
 });
@@ -251,7 +251,7 @@ it('records a forum_flags row when a seated member flags a post', function (): v
 it('403s a flag from a non-member of the topic channel', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    flagPost($firstMessageId, 'spam', 'outsider')->assertStatus(403);
+    flagPost($firstMessageId, 'spam', 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
 
     expect(ForumFlag::query()->count())->toBe(0);
 });
@@ -268,9 +268,9 @@ it('401s the flag route when no actor can be resolved', function (): void {
 it('422s a flag with no reason', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    flagPost($firstMessageId, '', 'member-1')
+    flagPost($firstMessageId, '', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['reason']);
 
@@ -280,16 +280,16 @@ it('422s a flag with no reason', function (): void {
 it('treats a second flag by the same member as an idempotent refresh of the one row', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $first = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    $first = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $first->json('data.id');
 
     expect(ForumFlag::query()->count())->toBe(1);
 
     // A second flag by the SAME reporter updates the same row (new reason), never a
     // second report — the once-per-user unique (message_id, flagger_member_id).
-    $second = flagPost($firstMessageId, 'now it is abuse', 'member-1')->assertCreated();
+    $second = flagPost($firstMessageId, 'now it is abuse', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
 
     expect(ForumFlag::query()->count())->toBe(1)
         ->and((string) $second->json('data.id'))->toBe($flagId);
@@ -301,17 +301,17 @@ it('treats a second flag by the same member as an idempotent refresh of the one 
 it('re-opens a resolved flag when the same member re-flags the post', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $first = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    $first = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $first->json('data.id');
 
     // Owner resolves the flag directly.
-    resolveFlag($flagId, 'owner-1')->assertNoContent();
+    resolveFlag($flagId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
     expect(ForumFlag::query()->findOrFail($flagId)->resolved_at)->not->toBeNull();
 
     // The same member re-flags — the once-per-user row re-opens (resolved_at cleared).
-    flagPost($firstMessageId, 'still spam', 'member-1')->assertCreated();
+    flagPost($firstMessageId, 'still spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
 
     expect(ForumFlag::query()->count())->toBe(1)
         ->and(ForumFlag::query()->findOrFail($flagId)->resolved_at)->toBeNull();
@@ -320,11 +320,11 @@ it('re-opens a resolved flag when the same member re-flags the post', function (
 it('two distinct members flagging the same post record two separate rows', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
-    seatMember($channelId, 'member-2');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    seatMember($channelId, 'dc8f4435-2c64-e562-95f3-3e636b555252');
 
-    flagPost($firstMessageId, 'a', 'member-1')->assertCreated();
-    flagPost($firstMessageId, 'b', 'member-2')->assertCreated();
+    flagPost($firstMessageId, 'a', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
+    flagPost($firstMessageId, 'b', 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertCreated();
 
     // The once-per-user rule is per reporter — two reporters, two open flags.
     expect(ForumFlag::query()->where('message_id', $firstMessageId)->count())->toBe(2);
@@ -337,19 +337,19 @@ it('422s flagging a message that does not belong to a forum topic', function ():
     // Action's belonging guard (findByChannelId returns null) rejects it with a 422.
     $channel = ForumChannel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => 'owner-1',
+        'created_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
     ]);
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'owner-1',
+        'sender_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ]);
 
-    seatMember((string) $channel->getKey(), 'member-1', MemberRole::Member);
+    seatMember((string) $channel->getKey(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    flagPost((string) $message->getKey(), 'spam', 'member-1')
+    flagPost((string) $message->getKey(), 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['message_id']);
 
@@ -357,7 +357,7 @@ it('422s flagging a message that does not belong to a forum topic', function ():
 });
 
 it('404s a flag on a wholly unknown message', function (): void {
-    flagPost('no-such-message', 'spam', 'owner-1')->assertStatus(404);
+    flagPost('478a8386-de95-2e6b-726d-6b893744e983', 'spam', '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertStatus(404);
 });
 
 // ===========================================================================
@@ -368,11 +368,11 @@ it('hides a post as a moderator: status Hidden, audit row, open flags resolved',
     [$channelId, $firstMessageId] = openModTopic();
 
     // A member flags the first post; then the owner (moderator) hides it.
-    seatMember($channelId, 'member-1');
-    $flagResponse = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $flagResponse = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flagResponse->json('data.id');
 
-    hidePost($firstMessageId, 'owner-1', ['reason_code' => 'abuse', 'note' => 'gone'])
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f', ['reason_code' => 'abuse', 'note' => 'gone'])
         ->assertOk()
         ->assertJsonPath('data.status', MessageStatus::Hidden->value);
 
@@ -391,7 +391,7 @@ it('hides a post as a moderator: status Hidden, audit row, open flags resolved',
     $row = $audit->first();
     expect($row->new_status)->toBe(MessageStatus::Hidden->value)
         ->and($row->prev_status)->toBe(MessageStatus::Sent->value)
-        ->and((string) $row->actor_id)->toBe('owner-1')
+        ->and((string) $row->actor_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->and($row->reason_code)->toBe('abuse')
         ->and($row->note)->toBe('gone');
 
@@ -403,9 +403,9 @@ it('403s a hide from a member without the DeleteAnyMessage grant', function (): 
     [$channelId, $firstMessageId] = openModTopic();
 
     // A plain Member lacks DeleteAnyMessage in the forum_topic matrix.
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    hidePost($firstMessageId, 'member-1')->assertStatus(403);
+    hidePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
 
     // Nothing changed: still Sent, no audit row.
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Sent)
@@ -415,7 +415,7 @@ it('403s a hide from a member without the DeleteAnyMessage grant', function (): 
 it('403s a hide from a non-member', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    hidePost($firstMessageId, 'outsider')->assertStatus(403);
+    hidePost($firstMessageId, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
 
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Sent);
 });
@@ -423,9 +423,9 @@ it('403s a hide from a non-member', function (): void {
 it('allows a seated Moderator (holding DeleteAnyMessage) to hide a post', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'mod-1', MemberRole::Moderator);
+    seatMember($channelId, 'd9f32dfe-9070-19c5-878e-32ec0319f32c', MemberRole::Moderator);
 
-    hidePost($firstMessageId, 'mod-1')
+    hidePost($firstMessageId, 'd9f32dfe-9070-19c5-878e-32ec0319f32c')
         ->assertOk()
         ->assertJsonPath('data.status', MessageStatus::Hidden->value);
 
@@ -435,9 +435,9 @@ it('allows a seated Moderator (holding DeleteAnyMessage) to hide a post', functi
 it('422s re-hiding an already-hidden post', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    hidePost($firstMessageId, 'owner-1')->assertOk();
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    hidePost($firstMessageId, 'owner-1')
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['message_id']);
 
@@ -458,10 +458,10 @@ it('restores a hidden post to its prior visible status and appends an audit row'
     // it reverts to the ACTUAL prior value, not a hardcoded 'sent'.
     ForumMessage::query()->whereKey($firstMessageId)->update(['status' => MessageStatus::Read->value]);
 
-    hidePost($firstMessageId, 'owner-1')->assertOk();
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden);
 
-    restorePost($firstMessageId, 'owner-1')
+    restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertOk()
         ->assertJsonPath('data.status', MessageStatus::Read->value);
 
@@ -479,13 +479,13 @@ it('restores a hidden post to its prior visible status and appends an audit row'
     $row = $restore->first();
     expect($row->prev_status)->toBe(MessageStatus::Hidden->value)
         ->and($row->new_status)->toBe(MessageStatus::Read->value)
-        ->and((string) $row->actor_id)->toBe('owner-1');
+        ->and((string) $row->actor_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f');
 });
 
 it('422s restoring a post that is not hidden', function (): void {
     [, $firstMessageId] = openModTopic();
 
-    restorePost($firstMessageId, 'owner-1')
+    restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['message_id']);
 
@@ -497,11 +497,11 @@ it('422s restoring a post that is not hidden', function (): void {
 it('403s a restore from a member without the DeleteAnyMessage grant', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    hidePost($firstMessageId, 'owner-1')->assertOk();
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    restorePost($firstMessageId, 'member-1')->assertStatus(403);
+    restorePost($firstMessageId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
 
     // Still hidden — the denied restore changed nothing.
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden);
@@ -514,16 +514,16 @@ it('403s a restore from a member without the DeleteAnyMessage grant', function (
 it('excludes a hidden post from a non-moderator page but includes it for a moderator', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    $reply = postModReply($channelId, 'second post', 'owner-1');
+    $reply = postModReply($channelId, 'second post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Seat a plain member (non-moderator viewer).
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    hidePost($firstMessageId, 'owner-1')->assertOk();
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Non-moderator viewer: the hidden post is gone, the visible one stays.
     $memberIds = collect(
-        flagQueueViewerPosts($slug, 'member-1'),
+        flagQueueViewerPosts($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->all();
 
     expect($memberIds)->toContain($reply)
@@ -531,7 +531,7 @@ it('excludes a hidden post from a non-moderator page but includes it for a moder
 
     // Moderator viewer: the hidden post is present alongside the visible one.
     $ownerIds = collect(
-        flagQueueViewerPosts($slug, 'owner-1'),
+        flagQueueViewerPosts($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->all();
 
     expect($ownerIds)->toContain($reply)
@@ -542,15 +542,15 @@ it('keeps cursor pagination stable across a now-hidden post for a non-moderator'
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
     // A seated, non-moderator viewer (plain member: view yes, moderate no).
-    seatMember($channelId, 'reader-1', MemberRole::Member);
+    seatMember($channelId, 'ba5041c3-9574-45fa-ac88-261a76de4983', MemberRole::Member);
 
     // Build a deterministic newest-first sequence: p1(first), p2, p3, p4.
-    $p2 = postModReply($channelId, 'post 2', 'owner-1');
-    $p3 = postModReply($channelId, 'post 3', 'owner-1');
-    $p4 = postModReply($channelId, 'post 4', 'owner-1');
+    $p2 = postModReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $p3 = postModReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $p4 = postModReply($channelId, 'post 4', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Hide a MIDDLE post (p3) so the visible set is [p4, p2, p1] newest-first.
-    hidePost($p3, 'owner-1')->assertOk();
+    hidePost($p3, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Page the non-moderator viewer 2 at a time and walk the cursor to exhaustion.
     $seen = [];
@@ -563,7 +563,7 @@ it('keeps cursor pagination stable across a now-hidden post for a non-moderator'
             $params['cursor'] = $cursor;
         }
 
-        $page = test()->getJson(modUrl('topics.show', $params), modHeaders('reader-1'))
+        $page = test()->getJson(modUrl('topics.show', $params), modHeaders('ba5041c3-9574-45fa-ac88-261a76de4983'))
             ->assertOk();
 
         foreach ((array) $page->json('posts.data') as $post) {
@@ -587,18 +587,18 @@ it('keeps cursor pagination stable across a now-hidden post for a non-moderator'
 it('lists only open flags in the topic queue for a moderator', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    $reply = postModReply($channelId, 'second post', 'owner-1');
+    $reply = postModReply($channelId, 'second post', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    seatMember($channelId, 'member-1');
-    seatMember($channelId, 'member-2');
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    seatMember($channelId, 'dc8f4435-2c64-e562-95f3-3e636b555252');
 
-    $openFlag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
-    $toResolve = flagPost($reply, 'noise', 'member-2')->assertCreated();
+    $openFlag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
+    $toResolve = flagPost($reply, 'noise', 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertCreated();
 
     // Resolve one flag directly — it must drop out of the queue.
-    resolveFlag((string) $toResolve->json('data.id'), 'owner-1')->assertNoContent();
+    resolveFlag((string) $toResolve->json('data.id'), '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
 
-    $queue = flagQueue($slug, 'owner-1')->assertOk();
+    $queue = flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v) => (string) $v)->all();
 
@@ -609,29 +609,29 @@ it('lists only open flags in the topic queue for a moderator', function (): void
 it('403s the flag queue for a non-moderator member', function (): void {
     [$channelId, , $slug] = openModTopic();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    flagQueue($slug, 'member-1')->assertStatus(403);
+    flagQueue($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
 });
 
 it('403s the flag queue for a non-member', function (): void {
     [, , $slug] = openModTopic();
 
-    flagQueue($slug, 'outsider')->assertStatus(403);
+    flagQueue($slug, 'bed945e0-718a-8762-91b2-2dd13f70586a')->assertStatus(403);
 });
 
 it('resolves a single open flag as a moderator', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
-    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $flag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flag->json('data.id');
 
-    resolveFlag($flagId, 'owner-1')->assertNoContent();
+    resolveFlag($flagId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
 
     $resolved = ForumFlag::query()->findOrFail($flagId);
     expect($resolved->resolved_at)->not->toBeNull()
-        ->and((string) $resolved->resolved_by_member_id)->toBe('owner-1');
+        ->and((string) $resolved->resolved_by_member_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // A resolve_flag audit row was appended (no status transition).
     expect(ForumModerationAction::query()
@@ -643,11 +643,11 @@ it('resolves a single open flag as a moderator', function (): void {
 it('403s resolving a flag as a non-moderator member', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
-    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $flag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flag->json('data.id');
 
-    resolveFlag($flagId, 'member-1')->assertStatus(403);
+    resolveFlag($flagId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertStatus(403);
 
     expect(ForumFlag::query()->findOrFail($flagId)->resolved_at)->toBeNull();
 });
@@ -655,13 +655,13 @@ it('403s resolving a flag as a non-moderator member', function (): void {
 it('422s resolving an already-resolved flag', function (): void {
     [$channelId, $firstMessageId] = openModTopic();
 
-    seatMember($channelId, 'member-1');
-    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $flag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flag->json('data.id');
 
-    resolveFlag($flagId, 'owner-1')->assertNoContent();
+    resolveFlag($flagId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
 
-    resolveFlag($flagId, 'owner-1')
+    resolveFlag($flagId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
         ->assertJsonValidationErrors(['flag']);
 });
@@ -669,29 +669,29 @@ it('422s resolving an already-resolved flag', function (): void {
 it('does not resurface a flag auto-resolved by a hide', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
-    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
+    $flag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flag->json('data.id');
 
     // The queue shows the open flag before the hide.
-    $before = collect(flagQueue($slug, 'owner-1')->assertOk()->json('data'))
+    $before = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
         ->pluck('id')->map(fn ($v) => (string) $v)->all();
     expect($before)->toContain($flagId);
 
     // Hiding the post auto-resolves its open flags...
-    hidePost($firstMessageId, 'owner-1')->assertOk();
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // ...so the queue no longer lists it, and it stays gone.
-    $after = collect(flagQueue($slug, 'owner-1')->assertOk()->json('data'))
+    $after = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
         ->pluck('id')->map(fn ($v) => (string) $v)->all();
 
     expect($after)->not->toContain($flagId)
         ->and(ForumFlag::query()->findOrFail($flagId)->resolved_at)->not->toBeNull();
 
     // Restoring the post does NOT re-open the resolved flag.
-    restorePost($firstMessageId, 'owner-1')->assertOk();
+    restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    $afterRestore = collect(flagQueue($slug, 'owner-1')->assertOk()->json('data'))
+    $afterRestore = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
         ->pluck('id')->map(fn ($v) => (string) $v)->all();
 
     expect($afterRestore)->not->toContain($flagId);
@@ -716,21 +716,21 @@ it('does not resurface a flag auto-resolved by a hide', function (): void {
 it('surfaces a flag on the OLDEST post even when it falls off the post-history first page', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
     // Newest-first post history is [p3, p2, p1(first)]. The first post is the OLDEST.
-    postModReply($channelId, 'post 2', 'owner-1');
-    postModReply($channelId, 'post 3', 'owner-1');
+    postModReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    postModReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Flag ONLY the oldest post — the one the old first-page-only queue would drop when
     // the first page holds fewer posts than the topic has.
-    $flag = flagPost($firstMessageId, 'spam', 'member-1')->assertCreated();
+    $flag = flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated();
     $flagId = (string) $flag->json('data.id');
 
     // Hit the queue with ?limit=1. Under the OLD code this same limit bounded the
     // post-history first page to just the NEWEST post (p3), so the oldest post's flag was
     // never in scope. Under the fix the queue is channel-scoped, so it surfaces.
-    $queue = test()->getJson(modUrl('topics.flags', ['slug' => $slug]).'?limit=1', modHeaders('owner-1'))
+    $queue = test()->getJson(modUrl('topics.flags', ['slug' => $slug]).'?limit=1', modHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v) => (string) $v)->all();
@@ -741,21 +741,21 @@ it('surfaces a flag on the OLDEST post even when it falls off the post-history f
 it('reaches open flags on posts across queue pages via the cursor (older posts included)', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
     // Three posts, oldest-first p1(first), p2, p3. Flag EVERY post so there is an open
     // flag on the oldest (p1) as well as the newer ones.
-    $p2 = postModReply($channelId, 'post 2', 'owner-1');
-    $p3 = postModReply($channelId, 'post 3', 'owner-1');
+    $p2 = postModReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $p3 = postModReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     // Flag order sets the newest-first queue order by created_at: f(p1) is oldest flag,
     // then f(p2), then f(p3). Each flagPost is a distinct instant (openModTopic/postModReply
     // advance the clock), so the (created_at, id) cursor key is total.
-    $fFirst = (string) flagPost($firstMessageId, 'a', 'member-1')->assertCreated()->json('data.id');
+    $fFirst = (string) flagPost($firstMessageId, 'a', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
     Carbon::setTestNow(now()->addSeconds(10));
-    $fP2 = (string) flagPost($p2, 'b', 'member-1')->assertCreated()->json('data.id');
+    $fP2 = (string) flagPost($p2, 'b', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
     Carbon::setTestNow(now()->addSeconds(10));
-    $fP3 = (string) flagPost($p3, 'c', 'member-1')->assertCreated()->json('data.id');
+    $fP3 = (string) flagPost($p3, 'c', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
 
     // Walk the queue one flag per page to exhaustion — every open flag, on new AND old
     // posts, must be reachable through the cursor with no skips and no duplicates.
@@ -769,7 +769,7 @@ it('reaches open flags on posts across queue pages via the cursor (older posts i
             $url .= '&cursor='.$cursor;
         }
 
-        $page = test()->getJson($url, modHeaders('owner-1'))->assertOk();
+        $page = test()->getJson($url, modHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
         foreach ((array) $page->json('data') as $row) {
             $seen[] = (string) $row['id'];
@@ -788,20 +788,20 @@ it('reaches open flags on posts across queue pages via the cursor (older posts i
 it('drops a resolved flag out of the cursor-paged queue while older open flags remain', function (): void {
     [$channelId, $firstMessageId, $slug] = openModTopic();
 
-    seatMember($channelId, 'member-1', MemberRole::Member);
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', MemberRole::Member);
 
-    $p2 = postModReply($channelId, 'post 2', 'owner-1');
-    $p3 = postModReply($channelId, 'post 3', 'owner-1');
+    $p2 = postModReply($channelId, 'post 2', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+    $p3 = postModReply($channelId, 'post 3', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
-    $fFirst = (string) flagPost($firstMessageId, 'a', 'member-1')->assertCreated()->json('data.id');
+    $fFirst = (string) flagPost($firstMessageId, 'a', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
     Carbon::setTestNow(now()->addSeconds(10));
-    $fP2 = (string) flagPost($p2, 'b', 'member-1')->assertCreated()->json('data.id');
+    $fP2 = (string) flagPost($p2, 'b', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
     Carbon::setTestNow(now()->addSeconds(10));
-    $fP3 = (string) flagPost($p3, 'c', 'member-1')->assertCreated()->json('data.id');
+    $fP3 = (string) flagPost($p3, 'c', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
 
     // Resolve the NEWEST flag (on p3) — it must drop out of the paged queue, while the
     // older open flags (including the oldest post's) stay reachable across pages.
-    resolveFlag($fP3, 'owner-1')->assertNoContent();
+    resolveFlag($fP3, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertNoContent();
 
     $seen = [];
     $cursor = null;
@@ -813,7 +813,7 @@ it('drops a resolved flag out of the cursor-paged queue while older open flags r
             $url .= '&cursor='.$cursor;
         }
 
-        $page = test()->getJson($url, modHeaders('owner-1'))->assertOk();
+        $page = test()->getJson($url, modHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertOk();
 
         foreach ((array) $page->json('data') as $row) {
             $seen[] = (string) $row['id'];

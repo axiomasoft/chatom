@@ -42,7 +42,7 @@ afterEach(function (): void {
  * Minimal Chatable test double, mirroring ChannelServiceTest: the service takes a
  * participant object (not an id) for direct() / add / remove.
  */
-function unit9bActor(string|int $id = 'actor-1', string $name = 'Alice'): Chatable
+function unit9bActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {
@@ -93,7 +93,7 @@ function registerBigintPanel(string $id = 'bigint-panel', string $strategy = 'bi
 // ---------------------------------------------------------------------------
 
 it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hides, withTrashed finds', function (): void {
-    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $id = $channel->getKey();
 
     unit9bService()->delete($channel);
@@ -114,7 +114,7 @@ it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hid
 });
 
 it('restores a soft-deleted channel back into the default scope', function (): void {
-    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $id = $channel->getKey();
 
     unit9bService()->delete($channel);
@@ -136,7 +136,7 @@ it('restores a soft-deleted channel back into the default scope', function (): v
 // ---------------------------------------------------------------------------
 
 it('seeds last_message_at on create so a message-less channel has a non-null cursor key', function (): void {
-    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
     // No message has ever landed, yet the order-key is populated by the repository.
     expect($channel->last_message_at)->not->toBeNull()
@@ -144,14 +144,14 @@ it('seeds last_message_at on create so a message-less channel has a non-null cur
 });
 
 it('cursor-paginates message-less channels created via the service without an illegal-operator error', function (): void {
-    $actor = unit9bActor('viewer');
+    $actor = unit9bActor('4b2a1529-867b-8d69-7685-b1722ccd0149');
 
     // Three channels, all created through the service (NO hand-stamped
     // last_message_at): each relies solely on the create() order-key seed.
     foreach (range(1, 3) as $i) {
         unit9bService()->create(new CreateChannelData(
             type: 'messaging',
-            createdBy: 'viewer',
+            createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149',
             name: "Room {$i}",
         ));
     }
@@ -180,9 +180,9 @@ it('cursor-paginates message-less channels created via the service without an il
 });
 
 it('lists a single message-less channel on its own (degenerate cursor page)', function (): void {
-    $actor = unit9bActor('solo');
+    $actor = unit9bActor('5653c6b1-f518-52a6-351e-c69c8452abc6');
 
-    unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: 'solo'));
+    unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '5653c6b1-f518-52a6-351e-c69c8452abc6'));
 
     $page = unit9bService()->query($actor, new QueryChannelsData(limit: 50));
 
@@ -205,7 +205,7 @@ it('persists the channel even when a ChannelCreated listener throws (event fires
     // The listener throw propagates out of create()...
     expect(fn () => unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
     )))->toThrow(RuntimeException::class, 'boom in the ChannelCreated listener');
 
     // ...but the channel is already committed: the after-commit event cannot undo it.
@@ -222,8 +222,8 @@ it('persists the channel even when a ChannelCreated listener throws (event fires
 it('rejects direct() on a bigint-keyed panel with DirectChannelsUnsupportedException', function (): void {
     registerBigintPanel('bigint-panel', 'bigint');
 
-    $a = unit9bActor('user-a');
-    $b = unit9bActor('user-b');
+    $a = unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     expect(fn () => unit9bService()->direct($a, $b, 'bigint-panel'))
         ->toThrow(DirectChannelsUnsupportedException::class);
@@ -235,15 +235,15 @@ it('rejects direct() on a bigint-keyed panel with DirectChannelsUnsupportedExcep
 it('rejects direct() on a ulid-keyed panel with DirectChannelsUnsupportedException', function (): void {
     registerBigintPanel('ulid-panel', 'ulid');
 
-    expect(fn () => unit9bService()->direct(unit9bActor('user-a'), unit9bActor('user-b'), 'ulid-panel'))
+    expect(fn () => unit9bService()->direct(unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5'), unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390'), 'ulid-panel'))
         ->toThrow(DirectChannelsUnsupportedException::class);
 
     expect(Channel::query()->count())->toBe(0);
 });
 
 it('allows direct() on the default uuid7 panel and yields exactly one channel', function (): void {
-    $a = unit9bActor('user-a');
-    $b = unit9bActor('user-b');
+    $a = unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+    $b = unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
     $channel = unit9bService()->direct($a, $b);
 
@@ -261,8 +261,8 @@ it('allows direct() on the default uuid7 panel and yields exactly one channel', 
 it('counts the creator plus the seated roster in member_count on create', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['member-2', 'member-3'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee'],
     ));
 
     // creator (Owner) + two roster members = 3.
@@ -272,8 +272,8 @@ it('counts the creator plus the seated roster in member_count on create', functi
 it('does not double-count the creator in member_count when they appear in memberIds', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['creator-1', 'member-2'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'dc8f4435-2c64-e562-95f3-3e636b555252'],
     ));
 
     // creator deduplicated against the roster = 2 distinct active members.
@@ -281,11 +281,11 @@ it('does not double-count the creator in member_count when they appear in member
 });
 
 it('increments member_count by one when a new member is added', function (): void {
-    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: 'creator-1'));
+    $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
     expect($channel->fresh()->member_count)->toBe(1);
 
-    unit9bService()->addMember($channel, unit9bActor('joiner'), MemberRole::Member);
+    unit9bService()->addMember($channel, unit9bActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'), MemberRole::Member);
 
     expect($channel->fresh()->member_count)->toBe(2);
 });
@@ -293,13 +293,13 @@ it('increments member_count by one when a new member is added', function (): voi
 it('decrements member_count by one when an active member is removed', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['leaver'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
 
-    unit9bService()->removeMember($channel, unit9bActor('leaver'));
+    unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));
 
     expect($channel->fresh()->member_count)->toBe(1);
 });
@@ -307,14 +307,14 @@ it('decrements member_count by one when an active member is removed', function (
 it('leaves member_count unchanged when an active member only changes role via addMember', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['regular'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['af37d08a-e228-a87d-c6b2-65fd1019c97d'],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
 
     // Re-seating an already-active member (a role bump) must NOT inflate the count.
-    unit9bService()->addMember($channel, unit9bActor('regular'), MemberRole::Moderator);
+    unit9bService()->addMember($channel, unit9bActor('af37d08a-e228-a87d-c6b2-65fd1019c97d'), MemberRole::Moderator);
 
     expect($channel->fresh()->member_count)->toBe(2);
 });
@@ -322,36 +322,36 @@ it('leaves member_count unchanged when an active member only changes role via ad
 it('re-increments member_count when a previously-removed member rejoins', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['rejoiner'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['ffa6ba74-2986-a942-06bc-13095549cc31'],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
 
-    unit9bService()->removeMember($channel, unit9bActor('rejoiner'));
+    unit9bService()->removeMember($channel, unit9bActor('ffa6ba74-2986-a942-06bc-13095549cc31'));
     expect($channel->fresh()->member_count)->toBe(1);
 
     // Reactivation counts again (the seat transitions inactive -> active).
-    unit9bService()->addMember($channel, unit9bActor('rejoiner'), MemberRole::Member);
+    unit9bService()->addMember($channel, unit9bActor('ffa6ba74-2986-a942-06bc-13095549cc31'), MemberRole::Member);
     expect($channel->fresh()->member_count)->toBe(2);
 });
 
 it('clamps member_count at zero: a double remove never drives it negative', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
-        createdBy: 'creator-1',
-        memberIds: ['leaver'],
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
     ));
 
     // Remove both active members down to zero.
-    unit9bService()->removeMember($channel, unit9bActor('creator-1'));
-    unit9bService()->removeMember($channel, unit9bActor('leaver'));
+    unit9bService()->removeMember($channel, unit9bActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+    unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));
 
     expect($channel->fresh()->member_count)->toBe(0);
 
     // A redundant remove of an already-left member is a no-op (memberOf returns
     // only active rows) and the counter stays clamped at zero, never negative.
-    unit9bService()->removeMember($channel, unit9bActor('leaver'));
+    unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));
 
     expect($channel->fresh()->member_count)->toBe(0)
         ->and($channel->fresh()->member_count)->toBeGreaterThanOrEqual(0);

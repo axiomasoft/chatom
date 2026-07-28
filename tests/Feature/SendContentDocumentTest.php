@@ -63,7 +63,7 @@ beforeEach(function (): void {
  * Minimal Chatable test double — the send pipeline takes a participant object,
  * not an id.
  */
-function contentSender(string|int $id = 'sender-1'): Chatable
+function contentSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -128,7 +128,7 @@ it('persists the content document and its derived plaintext body', function (): 
         'content' => [
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'hey '],
-                ['type' => 'mention', 'attrs' => ['userId' => 'alice', 'label' => '@Alice']],
+                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'label' => '@Alice']],
             ]],
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'second line'],
@@ -163,9 +163,9 @@ it('persists mention rows extracted from the content document', function (): voi
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
-                ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+                ['type' => 'mention', 'attrs' => ['userId' => '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']],
                 ['type' => 'text', 'text' => ' '],
-                ['type' => 'mention', 'attrs' => ['userId' => 'bob']],
+                ['type' => 'mention', 'attrs' => ['userId' => '9f9d51bc-70ef-21ca-5c14-f307980a29d8']],
             ]],
         ],
     ]);
@@ -185,7 +185,7 @@ it('persists mention rows extracted from the content document', function (): voi
         ->values()
         ->all();
 
-    expect($userIds)->toBe(['alice', 'bob']);
+    expect($userIds)->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 // ---------------------------------------------------------------------------
@@ -476,7 +476,7 @@ it('rolls back the send when a content array sits on a leaf inline node', functi
 });
 
 it('flattens a nested-child rejection to message_rejected at the HTTP edge', function (): void {
-    $sender = contentSender('member-1');
+    $sender = contentSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = contentChannel($sender);
 
     // The deep, nested rejection reaches the pipe (NOT the request size rule), so
@@ -500,7 +500,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
         ->assertJson(['error' => 'message_rejected'])
         ->assertJsonPath('reason', 'content_invalid:link_protocol_not_allowed:javascript');
@@ -515,7 +515,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
 // ---------------------------------------------------------------------------
 
 it('422s an oversized content payload at the HTTP edge (request validation)', function (): void {
-    $sender = contentSender('member-1');
+    $sender = contentSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = contentChannel($sender);
 
     // A small HTTP-edge byte bound the single big text node blows past, so the
@@ -534,7 +534,7 @@ it('422s an oversized content payload at the HTTP edge (request validation)', fu
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
         ->assertJsonValidationErrors(['content']);
 
@@ -542,7 +542,7 @@ it('422s an oversized content payload at the HTTP edge (request validation)', fu
 });
 
 it('lets a content payload under the HTTP-edge size bound through (201)', function (): void {
-    $sender = contentSender('member-1');
+    $sender = contentSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = contentChannel($sender);
 
     // The same bound that rejects the oversized payload above lets a small one
@@ -559,7 +559,7 @@ it('lets a content payload under the HTTP-edge size bound through (201)', functi
                 ]],
             ],
         ]],
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertCreated();
 
     expect(Message::query()->count())->toBe(1)

@@ -131,7 +131,9 @@ final class ForumTables
 
     public function createCategoriesTable(Panel $panel): void
     {
-        Schema::create(ForumCategory::TABLE, function (Blueprint $table) use ($panel): void {
+        $deferSelfReference = $this->needsDeferredSelfReference();
+
+        Schema::create(ForumCategory::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -143,16 +145,29 @@ final class ForumTables
             $table->json('config')->nullable();
             $table->timestamps();
 
-            $table->foreign('parent_id')
-                ->references('id')
-                ->on(ForumCategory::TABLE)
-                ->nullOnDelete();
+            if (! $deferSelfReference) {
+                $table->foreign('parent_id')
+                    ->references('id')
+                    ->on(ForumCategory::TABLE)
+                    ->nullOnDelete();
+            }
         });
+
+        if ($deferSelfReference) {
+            Schema::table(ForumCategory::TABLE, function (Blueprint $table): void {
+                $table->foreign('parent_id')
+                    ->references('id')
+                    ->on(ForumCategory::TABLE)
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function createTagsTable(Panel $panel): void
     {
-        Schema::create(ForumTag::TABLE, function (Blueprint $table) use ($panel): void {
+        $deferSelfReference = $this->needsDeferredSelfReference();
+
+        Schema::create(ForumTag::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -164,11 +179,37 @@ final class ForumTables
             $table->boolean('is_restricted')->default(false);
             $table->timestamps();
 
-            $table->foreign('parent_id')
-                ->references('id')
-                ->on(ForumTag::TABLE)
-                ->nullOnDelete();
+            if (! $deferSelfReference) {
+                $table->foreign('parent_id')
+                    ->references('id')
+                    ->on(ForumTag::TABLE)
+                    ->nullOnDelete();
+            }
         });
+
+        if ($deferSelfReference) {
+            Schema::table(ForumTag::TABLE, function (Blueprint $table): void {
+                $table->foreign('parent_id')
+                    ->references('id')
+                    ->on(ForumTag::TABLE)
+                    ->nullOnDelete();
+            });
+        }
+    }
+
+    /**
+     * On Postgres, `compileCreate` never inlines the primary key into the CREATE
+     * TABLE statement — it's added by a separate ALTER TABLE ADD CONSTRAINT that
+     * Blueprint queues from the column's fluent `->primary()` flag only after the
+     * closure runs, i.e. AFTER an explicit `$table->foreign()` call made inside
+     * that same closure. A self-referencing FK (parent_id -> this table's own id)
+     * would then run before the primary key exists and fail with "no unique
+     * constraint matching given keys". MySQL and SQLite both inline the primary
+     * key directly into CREATE TABLE, so they never hit this ordering hazard.
+     */
+    private function needsDeferredSelfReference(): bool
+    {
+        return Schema::getConnection()->getDriverName() === 'pgsql';
     }
 
     public function createTagGroupsTable(Panel $panel): void

@@ -54,13 +54,6 @@ final class ForumTopicController extends Controller
 {
     use ResolvesForumPanel;
 
-    /**
-     * Sentinel id used when a filter slug resolves to no category/tag: it cannot
-     * equal any real key, so the list returns an empty page rather than ignoring the
-     * filter (an unknown ?category=/?tag= must NOT silently widen the result).
-     */
-    private const NO_MATCH = '__chatom_forum_no_match__';
-
     public function __construct(
         private readonly Chatom $chatom,
         private readonly CreateTopicAction $createTopic,
@@ -449,7 +442,7 @@ final class ForumTopicController extends Controller
 
         $category = $this->categories->findBySlug($slug);
 
-        return $category !== null ? (string) $category->id : self::NO_MATCH;
+        return $category !== null ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
     }
 
     /**
@@ -466,6 +459,6 @@ final class ForumTopicController extends Controller
 
         $tag = $this->tags->findBySlug($slug);
 
-        return $tag !== null ? (string) $tag->id : self::NO_MATCH;
+        return $tag !== null ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
     }
 }

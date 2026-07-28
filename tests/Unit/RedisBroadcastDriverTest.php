@@ -55,10 +55,10 @@ it('publishes toPresence as a JSON envelope on the presence channel name', funct
     fakeRedis(
         expectedConnection: null,
         expectedChannel: 'presence-chatom.channel.ch-42',
-        expectedJson: json_encode(['event' => 'user.typing', 'data' => ['user' => 'u-1']]),
+        expectedJson: json_encode(['event' => 'user.typing', 'data' => ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']]),
     );
 
-    (new RedisBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'u-1']);
+    (new RedisBroadcastDriver)->toPresence('ch-42', 'user.typing', ['user' => 'a6048cbd-ca02-ecd4-9376-1171122c6735']);
 });
 
 it('publishes on the configured named connection', function (): void {

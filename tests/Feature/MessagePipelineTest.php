@@ -59,7 +59,7 @@ beforeEach(function (): void {
  * Minimal Chatable test double: the send pipeline takes a participant object
  * (not an id), so any model implementing the contract resolves uniformly.
  */
-function messageSender(string|int $id = 'sender-1', string $name = 'Alice'): Chatable
+function messageSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Chatable
 {
     return new class($id, $name) implements Chatable
     {
@@ -196,12 +196,12 @@ it('is idempotent on client_message_id: two sends write one row with the same id
 // ---------------------------------------------------------------------------
 
 it('rejects a non-member with NotAMemberException', function (): void {
-    $sender = messageSender('outsider');
+    $sender = messageSender('bed945e0-718a-8762-91b2-2dd13f70586a');
 
     // A channel the sender is NOT a member of.
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'someone-else',
+        'created_by' => '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc',
     ]);
 
     $data = new SendMessageData(
@@ -398,7 +398,7 @@ it('stages a message.created outbox row through the Null-driver side-effects', f
     // path (Null push driver = silent, must not throw).
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'recipient-2',
+        'user_id' => '7578fb50-0843-9df3-3709-ddc32d449b49',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

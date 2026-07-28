@@ -135,7 +135,7 @@ function gateUrl(string $name, array $parameters = []): string
  *
  * @return array{0: string, 1: string, 2: string}
  */
-function openGateTopic(string|int $authorId = 'owner-1', string $title = 'Gate Topic'): array
+function openGateTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f54155f', string $title = 'Gate Topic'): array
 {
     $created = test()->postJson(
         gateUrl('topics.store'),
@@ -250,7 +250,7 @@ function gateDocWithMentions(int $count): array
     $runs = [];
 
     for ($i = 0; $i < $count; $i++) {
-        $runs[] = ['type' => 'mention', 'attrs' => ['userId' => "mentioned-{$i}"]];
+        $runs[] = ['type' => 'mention', 'attrs' => ['userId' => fakeId("mentioned-{$i}")]];
         $runs[] = ['type' => 'text', 'text' => "hi-{$i}"];
     }
 
@@ -278,11 +278,11 @@ function gateTopicPosts(string $slug, string|int $actorId): array
 it('publishes a normal member post as Sent and lists it with the shipped default config', function (): void {
     [$channelId, , $slug] = openGateTopic();
 
-    seatGateMember($channelId, 'member-1');
+    seatGateMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // Even a post that WOULD trip a cap (many links) publishes fine: the caps are
     // null (disabled) and approval is 0 (disabled) out of the box.
-    $reply = postGateReply($channelId, 'member-1', content: gateDocWithLinks(25))
+    $reply = postGateReply($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148', content: gateDocWithLinks(25))
         ->assertCreated();
 
     $messageId = (string) $reply->json('data.id');
@@ -291,7 +291,7 @@ it('publishes a normal member post as Sent and lists it with the shipped default
     expect($message->status)->toBe(MessageStatus::Sent);
 
     // It appears in the public (non-moderator) topic list.
-    expect(gateTopicPosts($slug, 'member-1'))->toContain($messageId);
+    expect(gateTopicPosts($slug, '717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toContain($messageId);
 });
 
 // ===========================================================================
@@ -303,41 +303,41 @@ it('persists a stored trust level and reads it back through the ForumTrust servi
     $trust = app(ForumTrust::class);
 
     // A member with no row inherits the config default (100).
-    expect($trust->levelFor('nobody'))->toBe(100);
+    expect($trust->levelFor('6e854442-cd2a-940c-9e95-941dce4ad598'))->toBe(100);
 
-    $band = $store->setLevel(memberId: 'member-1', level: 3);
+    $band = $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 3);
 
     expect($band)->toBeInstanceOf(ForumMemberTrust::class)
-        ->and($band->member_id)->toBe('member-1')
+        ->and($band->member_id)->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($band->level)->toBe(3)
         ->and(ForumMemberTrust::query()->count())->toBe(1);
 
     // levelFor now returns the STORED level, overriding the default baseline.
-    expect($trust->levelFor('member-1'))->toBe(3);
+    expect($trust->levelFor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toBe(3);
 
     // isAtLeast compares against the effective level.
-    expect($trust->isAtLeast('member-1', 3))->toBeTrue()
-        ->and($trust->isAtLeast('member-1', 4))->toBeFalse()
-        ->and($trust->isAtLeast('nobody', 100))->toBeTrue()
-        ->and($trust->isAtLeast('nobody', 101))->toBeFalse();
+    expect($trust->isAtLeast('717982dd-6ff5-72fd-8e4c-2d9ceb205148', 3))->toBeTrue()
+        ->and($trust->isAtLeast('717982dd-6ff5-72fd-8e4c-2d9ceb205148', 4))->toBeFalse()
+        ->and($trust->isAtLeast('6e854442-cd2a-940c-9e95-941dce4ad598', 100))->toBeTrue()
+        ->and($trust->isAtLeast('6e854442-cd2a-940c-9e95-941dce4ad598', 101))->toBeFalse();
 });
 
 it('upserts the same single band row on a subsequent setLevel', function (): void {
     $store = app(ForumMemberTrustStoreRepository::class);
 
-    $store->setLevel(memberId: 'member-1', level: 3);
-    $store->setLevel(memberId: 'member-1', level: 42);
+    $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 3);
+    $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 42);
 
     expect(ForumMemberTrust::query()->count())->toBe(1)
-        ->and(app(ForumTrust::class)->levelFor('member-1'))->toBe(42);
+        ->and(app(ForumTrust::class)->levelFor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toBe(42);
 });
 
 it('honours a lowered config default_trust_level for an unseeded member', function (): void {
     config()->set('forum.moderation.default_trust_level', 5);
 
     // No stored row -> the (now lowered) config default is the effective level.
-    expect(app(ForumTrust::class)->levelFor('fresh-member'))->toBe(5)
-        ->and(app(ForumTrust::class)->isAtLeast('fresh-member', 10))->toBeFalse();
+    expect(app(ForumTrust::class)->levelFor('a5fb0410-eb16-fb91-68d0-b98370c7eecd'))->toBe(5)
+        ->and(app(ForumTrust::class)->isAtLeast('a5fb0410-eb16-fb91-68d0-b98370c7eecd', 10))->toBeFalse();
 });
 
 // ===========================================================================
@@ -364,13 +364,13 @@ it('422s a below-threshold member over the cap and persists nothing', function (
     [$channelId] = openGateTopic();
 
     // A member BELOW the trust threshold (stored level 0 < 10).
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
+    seatGateMember($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e');
+    setGateTrust('d5aedf56-0b92-8e28-9dc4-a76d8765bc4e', 0);
 
     $before = ForumMessage::query()->count();
 
     // Three of the capped node kind, over the cap of 2 -> rejected.
-    postGateReply($channelId, 'newbie', content: $docFn(3))
+    postGateReply($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e', content: $docFn(3))
         ->assertStatus(422)
         ->assertJson(['error' => 'message_rejected']);
 
@@ -384,11 +384,11 @@ it('lets a below-threshold member AT the cap through (boundary is inclusive)', f
 
     [$channelId] = openGateTopic();
 
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
+    seatGateMember($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e');
+    setGateTrust('d5aedf56-0b92-8e28-9dc4-a76d8765bc4e', 0);
 
     // Exactly the cap (2) is allowed — only strictly OVER the cap is rejected.
-    postGateReply($channelId, 'newbie', content: $docFn(2))->assertCreated();
+    postGateReply($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e', content: $docFn(2))->assertCreated();
 })->with('content_caps');
 
 it('never caps a member AT/ABOVE the trust threshold posting the same over-cap content', function (string $capKey, string $docFn): void {
@@ -398,21 +398,21 @@ it('never caps a member AT/ABOVE the trust threshold posting the same over-cap c
     [$channelId, , $slug] = openGateTopic();
 
     // A member with a stored level AT the threshold — never capped.
-    seatGateMember($channelId, 'trusted');
-    setGateTrust('trusted', 10);
+    seatGateMember($channelId, 'a21fda5e-a719-f17f-cf0b-a17d5d0b8a75');
+    setGateTrust('a21fda5e-a719-f17f-cf0b-a17d5d0b8a75', 10);
 
-    $trusted = postGateReply($channelId, 'trusted', content: $docFn(5))->assertCreated();
+    $trusted = postGateReply($channelId, 'a21fda5e-a719-f17f-cf0b-a17d5d0b8a75', content: $docFn(5))->assertCreated();
     $trustedId = (string) $trusted->json('data.id');
 
     // A member with NO row (default trust 100 >= 10) is likewise unaffected.
-    seatGateMember($channelId, 'default-trust');
-    $default = postGateReply($channelId, 'default-trust', content: $docFn(5))->assertCreated();
+    seatGateMember($channelId, '9c538cc3-737a-0071-5e93-9f6be1de264e');
+    $default = postGateReply($channelId, '9c538cc3-737a-0071-5e93-9f6be1de264e', content: $docFn(5))->assertCreated();
     $defaultId = (string) $default->json('data.id');
 
     expect(ForumMessage::query()->findOrFail($trustedId)->status)->toBe(MessageStatus::Sent)
         ->and(ForumMessage::query()->findOrFail($defaultId)->status)->toBe(MessageStatus::Sent);
 
-    $posts = gateTopicPosts($slug, 'trusted');
+    $posts = gateTopicPosts($slug, 'a21fda5e-a719-f17f-cf0b-a17d5d0b8a75');
     expect($posts)->toContain($trustedId)
         ->and($posts)->toContain($defaultId);
 })->with('content_caps');
@@ -448,10 +448,10 @@ it('does not cap when a cap is null even for a below-threshold member', function
 
     [$channelId] = openGateTopic();
 
-    seatGateMember($channelId, 'newbie');
-    setGateTrust('newbie', 0);
+    seatGateMember($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e');
+    setGateTrust('d5aedf56-0b92-8e28-9dc4-a76d8765bc4e', 0);
 
-    postGateReply($channelId, 'newbie', content: gateDocWithLinks(50))->assertCreated();
+    postGateReply($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e', content: gateDocWithLinks(50))->assertCreated();
 });
 
 // ===========================================================================
@@ -464,22 +464,22 @@ it('never caps a low-trust chat message with many links (gate is forum-panel onl
     config()->set('forum.moderation.content_limits.max_links', 1);
 
     // A DEFAULT-panel (chat) channel + membership; a stored trust of 0 for the sender.
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'chatter']);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'chatter',
+        'user_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
     ]);
-    setGateTrust('chatter', 0);
+    setGateTrust('bef9cf35-0a01-92ad-b592-78b4335b0ad3', 0);
 
     // A chat send over the many-links cap posts fine — the pipe early-returns for a
     // non-forum panel, so the forum gate never touches chat.
     test()->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
         ['content' => gateDocWithLinks(20)],
-        gateHeaders('chatter'),
+        gateHeaders('bef9cf35-0a01-92ad-b592-78b4335b0ad3'),
     )->assertCreated();
 
     expect(Message::query()->count())->toBe(1)

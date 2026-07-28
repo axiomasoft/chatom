@@ -62,7 +62,7 @@ beforeEach(function (): void {
 /**
  * Minimal Chatable test double — the send pipeline takes a participant object.
  */
-function attachSender(string|int $id = 'sender-1'): Chatable
+function attachSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
 {
     return new class($id) implements Chatable
     {
@@ -491,7 +491,7 @@ it('round-trips a populated meta intact', function (): void {
 // ===========================================================================
 
 it('eager-loads attachments across a history page without N+1', function (): void {
-    $sender = attachSender('member-1');
+    $sender = attachSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = attachChannel($sender);
 
     // Five messages, each carrying two attachments.
@@ -527,7 +527,7 @@ it('eager-loads attachments across a history page without N+1', function (): voi
 
     $response = $this->getJson(
         route('chatom.messages.index', ['channel' => $channel->getKey()]),
-        ['X-Chatom-Actor' => 'member-1'],
+        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertOk();
 
     // Every one of the five messages carries its two attachments in the payload...
@@ -686,7 +686,7 @@ it('does not wipe persisted attachments on an idempotent resend carrying an empt
 // ===========================================================================
 
 it('includes attachments[] on search hits', function (): void {
-    $sender = attachSender('searcher-1');
+    $sender = attachSender('f6777f75-a72a-bf7b-2ecc-e3b51f5a98d8');
     $channel = attachChannel($sender);
 
     attachService()->send(new SendMessageData(
@@ -706,7 +706,7 @@ it('includes attachments[] on search hits', function (): void {
 
     $response = $this->getJson(
         route('chatom.channels.search', ['channel' => $channel->getKey(), 'q' => 'needle']),
-        ['X-Chatom-Actor' => 'searcher-1'],
+        ['X-Chatom-Actor' => 'f6777f75-a72a-bf7b-2ecc-e3b51f5a98d8'],
     )->assertOk();
 
     $hits = $response->json('data');
