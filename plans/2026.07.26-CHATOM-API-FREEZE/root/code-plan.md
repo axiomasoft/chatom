@@ -780,3 +780,111 @@ Context). После точки невозврата класс обратимо
 
 Числа реестра работ, трассировки и срезов — на дереве bookkeeping-коммита исполнившего их
 item'а; числа о коде и о структурном диффе — на `45e14d5`.
+
+## 4. Судьба legacy-артефактов `planning/` и корневых доков
+
+Раздел производит item **P7.4**. Оформляет исполнение вердиктов P0.1
+(`research/03-planning-verdicts.md`) в физическую операцию с проверкой — СОБСТВЕННЫХ вердиктов
+по файлам не выносит (вердикт переоткрывается только через `plan-design` и новый D#). Покрывает
+26 строк вердиктов (24 файла `planning/` + `ROADMAP.md` + `CHANGELOG.md`) плюс дрейф, найденный
+в самом репозитории: журнал приложения в индексе git, ссылки `planning/` в `ROADMAP.md`,
+забракованные ADR без пометки об отмене. `RAG:— (repo-grounded: research/03-planning-verdicts.md;
+git ls-files storage → storage/logs/laravel.log; grep -c 'planning/' ROADMAP.md → 2; на 45e14d5)`
+
+### 4.1. Таблица судьбы `LEG-*`
+
+| ID | Артефакт | Вердикт-источник (P0.1) | Операция | Адресат/куда | Срез | Проверка (команда) |
+|---|---|---|---|---|---|---|
+| LEG-01 | `planning/next-roadmap.md` | переносится | migrate-to-docs | P8.1 · explanation (роадмап-хвост поставки становится частью `ROADMAP.md` как живого входа пост-freeze трека; live-e2e хвост Phase 3 уже принят `P5.5`) | SLICE-21 | `test ! -e planning/next-roadmap.md` |
+| LEG-02 | `planning/forum-package-plan.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/forum-package-plan.md` (build-спека — историческая провенанс-запись решений, реализованных в `packages/forum`) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/forum-package-plan.md && test ! -e planning/forum-package-plan.md` |
+| LEG-03 | `planning/build-retrospective.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/build-retrospective.md` (ретроспектива процесса и скиллов — провенанс принятых процессных решений) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/build-retrospective.md && test ! -e planning/build-retrospective.md` |
+| LEG-04 | `planning/chatom-build-plan.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/chatom-build-plan.md` (главный план ядра, решения D1–D15 — провенанс решений, замороженных этим планом) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/chatom-build-plan.md && test ! -e planning/chatom-build-plan.md` |
+| LEG-05 | `planning/research/forum.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/research/forum.md` (research-досье — провенанс формул ranking/Wilson, реализованных в коде) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/research/forum.md && test ! -e planning/research/forum.md` |
+| LEG-06 | `planning/ui-sdk-plan.md` | переносится | migrate-to-docs | P8.1 · explanation (архитектурное обоснование UI/SDK; wire-формат уже покрыт `P2.3`/`P2.5`, SDK-роадмап U4+ — пост-freeze трек `clients/*`, D1) | SLICE-21 | `test ! -e planning/ui-sdk-plan.md` |
+| LEG-07 | `planning/research/projection.md` | переносится | migrate-to-docs | P8.1 · explanation (Part A уже принята P0.2/P4; Part B — live-e2e харнес — принята `P5.5`) | SLICE-21 | `test ! -e planning/research/projection.md` |
+| LEG-08 | `planning/research/voice.md` | переносится | migrate-to-docs | P8.1 · explanation (research голосовых сообщений; срезы 3–6 — пост-freeze voice-трек) | SLICE-21 | `test ! -e planning/research/voice.md` |
+| LEG-09 | `planning/research/renderers.md` | переносится | migrate-to-docs | P8.1 · explanation (research кросс-платформенного рендеринга — трек `clients/*`, D1) | SLICE-21 | `test ! -e planning/research/renderers.md` |
+| LEG-10 | `planning/draft/Architecture_Chatom.md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Architecture_Chatom.md` (черновик открывал имя `ChatomIo` и таблицу `message_reads`, обе идеи отвергнуты — провенанс решения не удаляется) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Architecture_Chatom.md && test ! -e "planning/draft/Architecture_Chatom.md"` |
+| LEG-11 | `planning/draft/ChatPanel.md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/ChatPanel.md` (забракованный владельцем механизм — тот же класс провенанса, что `ADR-006`, LEG-24) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/ChatPanel.md && test ! -e "planning/draft/ChatPanel.md"` |
+| LEG-12 | `planning/draft/Contracts.md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Contracts.md` (несёт незакрытый вопрос о трейте `InteractsWithChatom`, адресован `research/04-gap-list.md` `CONTRA-8` — открытый вопрос ⇒ archive, не delete) | SLICE-21 | `test -f plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Contracts.md && test ! -e "planning/draft/Contracts.md"` |
+| LEG-13 | `planning/draft/Package Analysis.md` | выкинуть | delete | — (research по сторонним пакетам полностью заменён кодом, без открытого вопроса) | SLICE-21 | `test ! -e "planning/draft/Package Analysis.md"` |
+| LEG-14 | `planning/draft/Package Structure.md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Package Structure.md` (отвергнутое тех-слойное дерево — альтернатива доменной структуре, провенанс решения `root/adr/0001-package-structure-canon.md`) | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Package Structure.md" && test ! -e "planning/draft/Package Structure.md"` |
+| LEG-15 | `planning/draft/Roadmap.md` | выкинуть | delete | — (v0.1→v1.0 полностью shipped; невыполненные идеи thumbnail/resumable-upload уже адресованы `research/04-gap-list.md` `GAP-14`, повторной провенанс-копии не требуется) | SLICE-21 | `test ! -e "planning/draft/Roadmap.md"` |
+| LEG-16 | `planning/draft/Документация (Chatom).md` | выкинуть | delete | — (vault-заглушка карты доков предшествовала репо, полностью заменена `docs/**`) | SLICE-21 | `test ! -e "planning/draft/Документация (Chatom).md"` |
+| LEG-17 | `planning/draft/Открытые вопросы (Chatom).md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Открытые вопросы (Chatom).md` (`OQ-OSS-3`/`OQ-OSS-4` не закрыты, адресованы `research/04-gap-list.md` `OQ-planning-16`/`OQ-planning-17` — незакрытый вопрос ⇒ archive) | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/Открытые вопросы (Chatom).md" && test ! -e "planning/draft/Открытые вопросы (Chatom).md"` |
+| LEG-18 | `planning/draft/ADR/_index.md` | выкинуть | delete | — (чистый индекс, дублирует состав пяти `реализовано`-ADR без уникального содержания) | SLICE-21 | `test ! -e "planning/draft/ADR/_index.md"` |
+| LEG-19 | `planning/draft/ADR/ADR-001 Chatable Interface + Trait.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-001 Chatable Interface + Trait.md` (принятый ADR — историческая запись решения, реализованного `Contracts/Chatable.php`) | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-001 Chatable Interface + Trait.md" && test ! -e "planning/draft/ADR/ADR-001 Chatable Interface + Trait.md"` |
+| LEG-20 | `planning/draft/ADR/ADR-002 Laravel 11+ Only.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-002 Laravel 11+ Only.md` | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-002 Laravel 11+ Only.md" && test ! -e "planning/draft/ADR/ADR-002 Laravel 11+ Only.md"` |
+| LEG-21 | `planning/draft/ADR/ADR-003 Cursor-Only Pagination.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-003 Cursor-Only Pagination.md` | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-003 Cursor-Only Pagination.md" && test ! -e "planning/draft/ADR/ADR-003 Cursor-Only Pagination.md"` |
+| LEG-22 | `planning/draft/ADR/ADR-004 Manager + Pipeline.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-004 Manager + Pipeline.md` | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-004 Manager + Pipeline.md" && test ! -e "planning/draft/ADR/ADR-004 Manager + Pipeline.md"` |
+| LEG-23 | `planning/draft/ADR/ADR-005 Channel Types as Config Entities.md` | реализовано | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-005 Channel Types as Config Entities.md` | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-005 Channel Types as Config Entities.md" && test ! -e "planning/draft/ADR/ADR-005 Channel Types as Config Entities.md"` |
+| LEG-24 | `planning/draft/ADR/ADR-006 ChatPanel Registry.md` | выкинуть | archive | `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-006 ChatPanel Registry.md` (статус `proposed`, механизм забракован владельцем — провенанс отказа не удаляется; форма пометки об отмене — строка дрейфа LEG-30) | SLICE-21 | `test -f "plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/ADR-006 ChatPanel Registry.md" && test ! -e "planning/draft/ADR/ADR-006 ChatPanel Registry.md"` |
+| LEG-25 | `ROADMAP.md` | актуально | keep | — (остаётся на месте, вне `planning/`; ссылки на `planning/` внутри него правит LEG-29) | SLICE-21 | `git ls-files ROADMAP.md \| grep -c ROADMAP` |
+| LEG-26 | `CHANGELOG.md` | актуально | keep | — (остаётся на месте; канон Keep a Changelog 2.0.0, D42 — предмет `P8.3`, не этого item'а) | SLICE-21 | `git ls-files CHANGELOG.md \| grep -c CHANGELOG` |
+| LEG-27 | `storage/logs/laravel.log` | дрейф: журнал приложения в индексе git, не покрыт `.gitignore` (`git ls-files storage` → `storage/logs/laravel.log`; `grep -n 'storage' .gitignore` → пусто, на `45e14d5`) | delete | — (снимается из индекса командой `git rm --cached storage/logs/laravel.log`, файл на диске не трогается — это журнал работающего приложения) | SLICE-21 | `git ls-files storage \| wc -l` → `0` |
+| LEG-28 | `.gitignore` | дрейф: правило для `storage/logs/*.log` отсутствует (тот же факт, что LEG-27) | gitignore | `.gitignore` — добавляется строка `storage/logs/*.log` | SLICE-21 | `grep -c '^storage/logs/\*\.log$' .gitignore` → `1` |
+| LEG-29 | `ROADMAP.md` (строки 8, 23 — ссылки на `planning/`) | дрейф: две ссылки на каталог, который снимается тем же срезом (`grep -c 'planning/' ROADMAP.md` → `2` на `45e14d5`) | delete | — (ссылки удаляются/переадресуются на `docs/` в ТОМ ЖЕ срезе, что снос `planning/`; конечный адрес — предмет `P8.1`) | SLICE-21 | `grep -c 'planning/' ROADMAP.md` → `0` |
+| LEG-30 | `planning/draft/ADR/` (7 файлов: `_index.md` + `ADR-001`…`ADR-006`) | дрейф: забракованные/принятые ADR без пометки об итоговом статусе (ни один файл не несёт заголовка `Статус: …`, проверено `grep -L` на `45e14d5`) | mark-superseded | Перед переносом в архив (LEG-18…LEG-24) каждый файл получает первую строку `> Статус: <"Принят и реализован — см. root/adr/0001-package-structure-canon.md" ИЛИ "Отклонён владельцем — см. planning-audit">` | SLICE-21 | `grep -l '^> Статус:' plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/ADR/*.md plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/draft/ADR/_index.md 2>/dev/null \| wc -l` → `7` |
+
+**Почему `archive`, а не `delete`, для десяти строк.** Правило «удаление — не дефолт» (Code
+Guidance item'а): файл, несущий провенанс ПРИНЯТОГО решения (пять ADR, `forum-package-plan.md`,
+`build-retrospective.md`, `chatom-build-plan.md`, `research/forum.md`) или НЕЗАКРЫТЫЙ вопрос
+(`Contracts.md` — `CONTRA-8`; `Открытые вопросы (Chatom).md` — `OQ-planning-16/17`) либо
+провенанс ОТКЛОНЁННОГО решения, зафиксированного как таковое нигде больше (`ChatPanel.md`,
+`Architecture_Chatom.md`, `Package Structure.md`, `ADR-006`) — уходит в архив плана, а не
+удаляется: провенанс решений не удаляется («планы никогда не удаляются» — тот же принцип).
+Оставшиеся четыре строки (`Package Analysis.md`, `Roadmap.md`, `Документация (Chatom).md`,
+`ADR/_index.md`) не несут ни принятого решения, ни открытого вопроса, ни отклонённого
+решения без иной записи — их содержание либо полностью дублируется в другом провенанс-носителе,
+либо является чистой служебной структурой (индекс), поэтому уходят в `delete`.
+
+### 4.2. Правило для операции `migrate-to-docs`
+
+Строка `migrate-to-docs` несёт в колонке «Адресат/куда» РОВНО `P8.1 · <тип Diátaxis>` — ни один
+конечный путь в `docs/` здесь не назначается (карта документации целиком принадлежит `P8.1`, D40).
+Все пять строк (`LEG-01`, `LEG-06`…`LEG-09`) получили тип `explanation`: содержание — архитектурное
+обоснование и research-рационале (per-viewer projection, voice, renderers, UI-SDK, пост-freeze
+роадмап-хвост), а не обучающий путь (`tutorial`), не инструкция компетентному пользователю
+(`how-to`) и не зеркало замороженной поверхности (`reference`) — эти три типа предметно не
+подходят содержанию исходных файлов. `P8.1` вправе расщепить одну строку на несколько страниц
+разных типов при построении собственного приёмного реестра `DOC-*` — это НЕ переоткрытие
+классификации здесь, а её развёртка на уровне страниц. `RAG:✅ 2026-07-26 —
+findings/P8-rag-release-docs-2026-07-26.md F1; https://diataxis.fr/`
+
+### 4.3. Правило для операции `archive`
+
+Архив плана — `plans/2026.07.26-CHATOM-API-FREEZE/archive/planning-legacy/`, повторяющий
+относительный путь исходного файла внутри `planning/` (пример: `planning/draft/ADR/ADR-001 …` →
+`archive/planning-legacy/ADR/ADR-001 …` — префикс `draft/` не переносится буквально для ADR,
+у которых архив ОДИН, вне зависимости от исходного `draft/`, т.к. все шесть ADR-файлов образуют
+единый архивный подкаталог `ADR/`). Это НЕ удаление: git-история файла (`git log --follow`)
+остаётся доступной по НОВОМУ пути, а содержимое остаётся читаемым без раскопки истории —
+разница с `delete` ровно в том, доступно ли решение будущему читателю без `git checkout`
+старого дерева. Архив коммитится ОДНИМ механическим коммитом (правило SLICE-21 наследует общее
+правило раздела 2.4 — переезд без правки содержимого), после чего доказывается через
+`git show --stat -M` (`RISK-02`, раздел 3.1) так же, как переезд кода.
+
+### 4.4. Что остаётся как есть и почему
+
+`ROADMAP.md` и `CHANGELOG.md` — вердикт `актуально` (P0.1): оба верифицированы сверкой с кодом
+на `45e14d5` (нет FCM-драйвера, нет `error: message_rejected` reason-кода, нет partitioning —
+`ROADMAP.md` их и не заявляет реализованными; `CHANGELOG.md` описывает shipped-ядро точно).
+Дрейф Keep a Changelog `1.1.0` vs канон плана `2.0.0` (D42) — не операция над файлом, а предмет
+`P8.3` (канон применяется при следующем релизном изменении файла, не переписыванием этим планом).
+Единственная физическая правка внутри `ROADMAP.md` — снятие двух ссылок на `planning/` (LEG-29),
+файл в целом остаётся на месте.
+
+### 4.5. Сводка по операциям
+
+| Операция | Строк | Команда пересчёта |
+|---|---|---|
+| `delete` | `6` | `awk -F'\|' '/^\| LEG-/ {gsub(/^[ ]+\|[ ]+$/,"",$5); print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx delete` |
+| `archive` | `15` | `awk -F'\|' '/^\| LEG-/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx archive` |
+| `migrate-to-docs` | `5` | `awk -F'\|' '/^\| LEG-/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx migrate-to-docs` |
+| `keep` | `2` | `awk -F'\|' '/^\| LEG-/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx keep` |
+| `gitignore` | `1` | `awk -F'\|' '/^\| LEG-/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx gitignore` |
+| `mark-superseded` | `1` | `awk -F'\|' '/^\| LEG-/ {print $5}' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md \| grep -cx mark-superseded` |
+| **Всего строк** | `30` | `grep -c '^\| LEG-' plans/2026.07.26-CHATOM-API-FREEZE/root/code-plan.md` (26 вердиктов P0.1: 24 файла `planning/` + `ROADMAP.md` + `CHANGELOG.md`; + 4 строки дрейфа `LEG-27`…`LEG-30`) |
+
+Числа реестра работ, трассировки и срезов — на дереве bookkeeping-коммита исполнившего их
+item'а; числа о коде и о структурном диффе — на `45e14d5`.
