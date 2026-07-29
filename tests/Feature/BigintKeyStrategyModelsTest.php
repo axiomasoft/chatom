@@ -26,6 +26,18 @@ beforeEach(function (): void {
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });
 
+/**
+ * Without RefreshDatabase, migrate:fresh here is a REAL, uncommitted-by-transaction
+ * schema change — it outlives this test file unless undone. Restore the default
+ * (uuid7) schema so a sibling test file relying on RefreshDatabase's "already
+ * migrated" cache doesn't silently inherit bigint-typed columns.
+ */
+afterEach(function (): void {
+    config()->set('chatom.ids.default', 'uuid7');
+
+    Artisan::call('migrate:fresh', ['--database' => 'testing']);
+});
+
 it('keeps an auto-incrementing integer key on the models under bigint', function (): void {
     foreach ([Channel::class, Message::class] as $model) {
         /** @var Model $instance */

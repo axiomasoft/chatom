@@ -28,6 +28,18 @@ $allTables = [
     'webhook_deliveries',
 ];
 
+/**
+ * Without RefreshDatabase, migrate:fresh here is a REAL, uncommitted-by-transaction
+ * schema change — it outlives this test file unless undone. Restore the default
+ * (uuid7) schema afterward so a sibling test file relying on RefreshDatabase's
+ * "already migrated" cache doesn't silently inherit ulid/bigint-typed columns.
+ */
+afterEach(function (): void {
+    config()->set('chatom.ids.default', 'uuid7');
+
+    Artisan::call('migrate:fresh', ['--database' => 'testing']);
+});
+
 it('builds the full default-panel schema under an alternative id strategy', function (string $strategy) use ($allTables): void {
     config()->set('chatom.ids.default', $strategy);
 
