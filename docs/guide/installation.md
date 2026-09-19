@@ -13,7 +13,7 @@ Install chatom into an existing Laravel application with Composer, then run a si
 | Requirement | Constraint |
 | --- | --- |
 | PHP | `^8.2` |
-| Laravel | `^11.0` or `^12.0` (`illuminate/*` `^11.0\|^12.0`) |
+| Laravel | `^11.0`, `^12.0` or `^13.0` (`illuminate/*` `^11.0\|^12.0\|^13.0`) |
 | Database | **Postgres-first**; SQLite works (including `:memory:` for tests) |
 
 chatom ships no third-party runtime dependencies beyond the framework — it requires only `illuminate/console`, `illuminate/contracts`, `illuminate/database`, `illuminate/http`, `illuminate/queue` and `illuminate/support`.

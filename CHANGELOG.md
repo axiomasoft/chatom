@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Расширена верхняя граница `illuminate/*` до `^13.0` (Laravel 13) во всех
+  publishable-пакетах монорепо (`axioma-studio/chatom`, `chatom/forum`,
+  `chatom/poll`, `chatom/voice`); CI-матрица дополнена Laravel `13.*` /
+  Testbench `11.*`. SemVer: MINOR (совместимое расширение коридора поддержки).
+
 First cut of the **chatom** chat-domain core — the MIT open-core of the academici
 messaging ecosystem. A lightweight, self-hosted Laravel package for embeddable
 chat (channels, members, messages) that other products build on.
