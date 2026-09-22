@@ -1,4 +1,4 @@
 # ACTIVE
 
-**Active:** —
-**Updated:** 2026-07-28
+**Active:** 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION
+**Updated:** 2026-09-22

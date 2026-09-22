@@ -1,0 +1,196 @@
+<!-- plan-projection
+projection: status-view
+projection_version: v1
+source_scope: plan core + phases + journal
+through: 2026-09-22
+inputs_sha256: 9e3d960fa80a9a728b263a9ddeeb6401a41959d1f403f256180572bb1e56b78d
+generated_by: task plan-views status
+-->
+
+# Статус плана
+
+> Не править руками: это генерируемый вид.
+
+## 0. Meta
+
+| Поле | Значение |
+|:--|:--|
+| Version | 0.3.0 |
+| Status | ⬜ Not started |
+| Last Updated | 2026-09-22 |
+
+## 4. Phase Index & Status Board
+
+| Phase | Title | Items 🟢/всего | Status |
+|:--|:--|:--|:--|
+| P00 | Evidence baseline, promises and actual consumers | 0/5 | ⬜ Not started |
+| P01 | Product canon and load-bearing API semantics | 0/6 | ⬜ Not started |
+| P02 | Evidence infrastructure and regression baseline | 0/6 | ⬜ Not started |
+| P03 | Runtime context, compiled configuration and isolation | 0/6 | ⬜ Not started |
+| P04 | Atomic commands and durable idempotency | 0/6 | ⬜ Not started |
+| P05 | Concurrent transitions, membership and read state | 0/6 | ⬜ Not started |
+| P06 | Durable delivery, relay and event recovery | 0/6 | ⬜ Not started |
+| P07 | Coherent PHP, HTTP, event and client contract | 0/6 | ⬜ Not started |
+| P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
+| P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
+| P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
+| P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
+| P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
+
+## Phase P00
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P00.1 | Freeze repository, package and support baseline | ⬜ Not started | — |
+| P00.2 | Inventory public surfaces and promise drift | ⬜ Not started | — |
+| P00.3 | Establish release, consumer and compatibility evidence | ⬜ Not started | — |
+| P00.4 | Classify audit obligations and finding confidence | ⬜ Not started | — |
+| P00.5 | Reconcile the authoritative P00 baseline | ⬜ Not started | — |
+
+## Phase P01
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P01.1 | Build the bounded P01 evidence ledger | ⬜ Not started | — |
+| P01.2 | Freeze product language and domain boundaries | ⬜ Not started | — |
+| P01.3 | Specify operation outcomes and idempotent replay | ⬜ Not started | — |
+| P01.4 | Specify ordering, recovery and delivery semantics | ⬜ Not started | — |
+| P01.5 | Align public surfaces and reference scenarios | ⬜ Not started | — |
+| P01.6 | Reconcile the authoritative P01 canon | ⬜ Not started | — |
+
+## Phase P02
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P02.1 | Prove the support matrix in artifact-only consumer applications | ⬜ Not started | — |
+| P02.2 | Build the safe PostgreSQL concurrency and failure harness | ⬜ Not started | — |
+| P02.3 | Establish the commit-bound regression baseline | ⬜ Not started | — |
+| P02.4 | Materialize public-surface snapshots and shared contract fixtures | ⬜ Not started | — |
+| P02.5 | Prove gate sensitivity and wire a risk-based CI cadence | ⬜ Not started | — |
+| P02.6 | Reconcile the authoritative P02 evidence contract | ⬜ Not started | — |
+
+## Phase P03
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P03.1 | Compile and validate immutable runtime definitions | ⬜ Not started | — |
+| P03.2 | Make operation context explicit and protect mandatory pipeline stages | ⬜ Not started | — |
+| P03.3 | Enforce panel storage and transaction connection isolation | ⬜ Not started | — |
+| P03.4 | Preserve authorization and scope across every execution boundary | ⬜ Not started | — |
+| P03.5 | Make optional capabilities absence-safe and diagnosable | ⬜ Not started | — |
+| P03.6 | Reconcile the authoritative P03 runtime contract | ⬜ Not started | — |
+
+## Phase P04
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P04.1 | Freeze command coverage and the durable receipt contract | ⬜ Not started | — |
+| P04.2 | Build the connection-bound receipt store and savepoint conflict path | ⬜ Not started | — |
+| P04.3 | Make message send one atomic replayable outcome | ⬜ Not started | — |
+| P04.4 | Make extension actions durable and intent-sensitive | ⬜ Not started | — |
+| P04.5 | Enforce replay authorization, retention and fingerprint evolution | ⬜ Not started | — |
+| P04.6 | Reconcile the authoritative P04 command contract | ⬜ Not started | — |
+
+## Phase P05
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P05.1 | Freeze transition, ordering and read-state semantics | ⬜ Not started | — |
+| P05.2 | Linearize membership and role transitions | ⬜ Not started | — |
+| P05.3 | Establish commit-compatible message order and optimistic mutation revisions | ⬜ Not started | — |
+| P05.4 | Make reaction and pin transitions converge under races | ⬜ Not started | — |
+| P05.5 | Enforce monotonic private read state and visibility | ⬜ Not started | — |
+| P05.6 | Reconcile the authoritative P05 transition contract | ⬜ Not started | — |
+
+## Phase P06
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P06.1 | Freeze delivery, endpoint and recovery semantics | ⬜ Not started | — |
+| P06.2 | Make event intent and destination fan-out atomic and recoverable | ⬜ Not started | — |
+| P06.3 | Fence delivery attempts and own retry/DLQ recovery | ⬜ Not started | — |
+| P06.4 | Enforce endpoint audience, signing and safe egress | ⬜ Not started | — |
+| P06.5 | Provide scoped authoritative snapshot recovery | ⬜ Not started | — |
+| P06.6 | Reconcile the authoritative P06 delivery contract | ⬜ Not started | — |
+
+## Phase P07
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P07.1 | Freeze contract ownership, evolution and toolchain | ⬜ Not started | — |
+| P07.2 | Align the transport-neutral PHP public contract | ⬜ Not started | — |
+| P07.3 | Make the HTTP contract explicit and executable | ⬜ Not started | — |
+| P07.4 | Version event envelopes, audience and shared payloads | ⬜ Not started | — |
+| P07.5 | Make the TypeScript client converge on authoritative state | ⬜ Not started | — |
+| P07.6 | Reconcile the authoritative P07 public contract | ⬜ Not started | — |
+
+## Phase P08
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P08.1 | Freeze companion, data and content lifecycle ownership | ⬜ Not started | — |
+| P08.2 | Enforce forum and poll integrity under real transitions | ⬜ Not started | — |
+| P08.3 | Secure structured content, attachments and voice media | ⬜ Not started | — |
+| P08.4 | Reconcile the authoritative P08 companion contract | ⬜ Not started | — |
+
+## Phase P09
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P09.1 | Freeze package, public-surface and evolution boundaries | ⬜ Not started | — |
+| P09.2 | Materialize independently installable package artifacts | ⬜ Not started | — |
+| P09.3 | Apply selective naming and forward schema evolution | ⬜ Not started | — |
+| P09.4 | Pilot feature-first Reactions and enforce architecture boundaries | ⬜ Not started | — |
+| P09.5 | Reconcile the authoritative P09 structure contract | ⬜ Not started | — |
+
+## Phase P10
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P10.1 | Freeze the operational evidence and authority contract | ⬜ Not started | — |
+| P10.2 | Establish reproducible query and load budgets | ⬜ Not started | — |
+| P10.3 | Add bounded telemetry, audit and doctor diagnostics | ⬜ Not started | — |
+| P10.4 | Prove safe repair, redrive and recovery | ⬜ Not started | — |
+
+## Phase P11
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P11.1 | Establish executable documentation and release-truth gates | ⬜ Not started | — |
+| P11.2 | Prove clean Laravel reference consumers | ⬜ Not started | — |
+| P11.3 | Prove packed TypeScript and forum consumers | ⬜ Not started | — |
+| P11.4 | Publish supported guidance and repository governance | ⬜ Not started | — |
+
+## Phase P12
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P12.1 | Freeze the release candidate and qualification manifest | ⬜ Not started | — |
+| P12.2 | Qualify packed artifacts, public contracts and upgrade paths | ⬜ Not started | — |
+| P12.3 | Run release-bound security, failure and operational gates | ⬜ Not started | — |
+| P12.4 | Reconcile the release evidence and readiness verdict | ⬜ Not started | — |
+
+## 6. Update Log
+
+| Дата | Кто (role/model) | Что |
+|:--|:--|:--|
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · Adapted existing foundation to layout v2; assigned PLAN1; detailed P00.1-P00.5; preserved P01-P12 as gated skeletons; no product implementation. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · P00 design complete; generated state/status/decisions/P00.1 bundle and handoff receipt verified; one legacy directory-ID lint conflict retained per owner input. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · P01 design complete; detailed P01.1-P01.6 with bounded Perplexity-assisted research, primary-source gates, decision/scenario contracts and P02-P08 handoff; no product implementation. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · note сокращена; полный текст: journal.jsonl:4 |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · note сокращена; полный текст: journal.jsonl:5 |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · note сокращена; полный текст: journal.jsonl:6 |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · note сокращена; полный текст: journal.jsonl:7 |
+| 2026-09-22 | gpt-5.6-sol/xhigh | plan-design · no-op · P06 design complete: D21 semantics, atomic intent/fan-out, fenced retry/DLQ, endpoint audience/signing/SSRF, snapshot recovery and downstream reconciliation; one bounded Perplexity query, no product implementation. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · note сокращена; полный текст: journal.jsonl:9 |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · P08 design complete: D23 lifecycle ownership, forum/poll integrity, content/media security and downstream reconciliation; one bounded Perplexity query, no product implementation. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · P08 design dependency correction: P06.6 is an explicit phase prerequisite for content/media delivery-retention semantics; no product implementation. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · P09 design complete: D24 contract, independent artifacts, selective naming/migrations, Reactions pilot and reconciliation; one Perplexity query, no product implementation. Known legacy PLAN-ID lint residual retained. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-22 | gpt-5.6-sol/high | plan-audit · audit-red · Whole-plan design audit RED: 2 Blocker + 4 Major; report findings/design-audit.md; execution remains closed; return owning plan-design continuation. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-audit · local-repair · Audit bookkeeping repair: canonicalized the RED owning continuation to task:plan-design finish; findings and verdict unchanged. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-audit · audit-green · Changed-risk recheck GREEN: DA-01–DA-06 repaired; deterministic lint clean; execution opens only from the atomic tracked baseline. |
+| 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+
+## Owner Gates
+
+- —
