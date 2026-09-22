@@ -2,7 +2,7 @@
 
 > Историческое evidence исходной pre-v2 основы. Оно подтверждает связность входного комплекта до
 > адаптации P00, но не является текущим v2 lint/dispatch receipt; актуальные generated carriers —
-> `status.md`, `bundles/P00.1.json` и `findings/design-delivery-receipt.json`.
+> `status.md`, `bundles/P00.1.json` и generated `.plan-cache/design-receipt.json`.
 
 Дата: 2026-09-22. Базовый source commit: `00302acc3f5f19472789d2eaec13101b48d28e87`.
 
