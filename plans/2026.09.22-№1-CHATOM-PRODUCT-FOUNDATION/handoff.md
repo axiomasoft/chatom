@@ -1,15 +1,15 @@
-# HANDOFF — 2026-09-22 — after P12
+# HANDOFF — 2026-09-22 — after P00.2
 
-**Next:** exec-items: task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P00.1 P00.2
+**Next:** run-items: task:plan-run 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P00.3
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B00-REPO |
-| Model | implementation |
+| Batch | solo |
+| Model | frontier |
 | Thinking | high |
-| Capabilities | repository, package, support and CI evidence inventory |
+| Capabilities | external publication and consumer evidence |
 | Context | continue-root |
-| Суть | Freeze the exact repository/package/support baseline, then classify public surfaces and promise drift without changing product code. |
+| Суть | Establish release, consumer and compatibility evidence for the publishable identities, without publishing. |
 
 ```session-continuity-decision/v1
 {"evidence":["design-audit:GREEN","plan-lint:GREEN","lifecycle:scope-complete","checkpoint:bundles/P00.1.json + handoff.md"],"outcome":"continue-root","reason":"authorized-scope-complete","runnable":true,"schema_version":"session-continuity-decision/v1"}
@@ -20,9 +20,8 @@ were repaired in one bounded design pass and the changed-risk recheck is GREEN. 
 numbered plan identity, correction census, producer dependencies and lifecycle carriers now agree.
 No product implementation was changed.
 
-**Remaining:** Execute the ready B00-REPO suffix P00.1–P00.2 from generated bundles and declared
-Validation. Tag, publish and deploy remain separately authorized acts even after a future qualified
-P12 verdict.
+**Remaining:** P00.1 and P00.2 are closed. P00.3 is the next ready item: read-only release and
+consumer evidence. Tag, publish and deploy remain separately authorized acts.
 
 **Sources of truth:** `findings/design-audit.md`; `journal.jsonl`; `plan.md`;
 `findings/protocol-identity-compatibility.md`; `evidence/code-findings.md`; P00/P08/P09/P10 item

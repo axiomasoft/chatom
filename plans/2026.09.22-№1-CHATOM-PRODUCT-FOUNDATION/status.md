@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-22
-inputs_sha256: 9e3d960fa80a9a728b263a9ddeeb6401a41959d1f403f256180572bb1e56b78d
+inputs_sha256: b927fadb60bcdf2b807e652623a777ec3473084aa7d6c6ff7f3df1b4532434bb
 generated_by: task plan-views status
 -->
 
@@ -16,14 +16,14 @@ generated_by: task plan-views status
 | Поле | Значение |
 |:--|:--|
 | Version | 0.3.0 |
-| Status | ⬜ Not started |
+| Status | 🟡 In progress |
 | Last Updated | 2026-09-22 |
 
 ## 4. Phase Index & Status Board
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Evidence baseline, promises and actual consumers | 0/5 | ⬜ Not started |
+| P00 | Evidence baseline, promises and actual consumers | 2/5 | 🟡 In progress |
 | P01 | Product canon and load-bearing API semantics | 0/6 | ⬜ Not started |
 | P02 | Evidence infrastructure and regression baseline | 0/6 | ⬜ Not started |
 | P03 | Runtime context, compiled configuration and isolation | 0/6 | ⬜ Not started |
@@ -41,8 +41,8 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P00.1 | Freeze repository, package and support baseline | ⬜ Not started | — |
-| P00.2 | Inventory public surfaces and promise drift | ⬜ Not started | — |
+| P00.1 | Freeze repository, package and support baseline | 🟢 Done | 2026-09-22 |
+| P00.2 | Inventory public surfaces and promise drift | 🟢 Done | 2026-09-22 |
 | P00.3 | Establish release, consumer and compatibility evidence | ⬜ Not started | — |
 | P00.4 | Classify audit obligations and finding confidence | ⬜ Not started | — |
 | P00.5 | Reconcile the authoritative P00 baseline | ⬜ Not started | — |
@@ -190,6 +190,10 @@ generated_by: task plan-views status
 | 2026-09-22 | gpt-5.6-sol/high | plan-audit · local-repair · Audit bookkeeping repair: canonicalized the RED owning continuation to task:plan-design finish; findings and verdict unchanged. |
 | 2026-09-22 | gpt-5.6-sol/high | plan-audit · audit-green · Changed-risk recheck GREEN: DA-01–DA-06 repaired; deterministic lint clean; execution opens only from the atomic tracked baseline. |
 | 2026-09-22 | gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P00.1 baseline frozen at f87659f; Pest 4/PHP 8.2 kept as matrix drift, library floor unchanged. write-site: pre_mutation allow, pre_final allow. |
+| 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-22 | grok-4.7/high | plan-run · closed-green · P00.2 inventory and promise drift recorded from source. Snapshot gate and core-split are docs-ahead. write-site: pre_mutation allow, pre_final allow. |
 
 ## Owner Gates
 
