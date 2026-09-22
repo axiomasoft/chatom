@@ -1,10 +1,17 @@
+// swissknifeman:generated
+// Generated-by: harness agent-packs
+// Pack: laravel-package@0.2.2
+// Template: workflows/dev-loop.js
+// Edit-policy: generated-core — НЕ редактируй; расширяй через extension-point
+// Extension-points: .claude/rules/chatom-reviewer-overrides.md
+// Upgrade: harness agent-packs upgrade --pack laravel-package --target .
 export const meta = {
   name: 'chatom-dev-loop',
-  description: 'Реализует список backend-срезов chatom последовательно на ОДНОЙ ветке: для каждого среза impl (chatom-slice-builder) → tests-to-green (chatom-test-writer) → review-gate (chatom-reviewer). Уроки overnight-прогона зашиты: один branch на прогон, хард-кап срезов переживает resume, circuit-breaker. Скоуп срезов решает человек и передаёт через args.',
+  description: 'Реализует список фич Laravel-пакета chatom последовательно на ОДНОЙ ветке: для каждого среза impl (chatom-slice-builder) → tests-to-green (chatom-test-writer) → review-gate (chatom-reviewer, фокус — публичный контракт/BC, ServiceProvider register-vs-boot, publishables). Уроки overnight-прогона зашиты: один branch на прогон, хард-кап срезов переживает resume, circuit-breaker. Скоуп срезов решает человек и передаёт через args.',
   phases: [
-    { title: 'Setup', detail: 'чистое дерево + одна feature-ветка от base (НЕ per-slice ветки)' },
+    { title: 'Setup', detail: 'чистое дерево + одна feature-ветка от base (НЕ per-slice ветки) + composer/env-preflight' },
     { title: 'Build', detail: 'по срезу последовательно: impl → tests-to-green → review-gate' },
-    { title: 'Verify', detail: 'полный сюит + pint + отчёт' },
+    { title: 'Verify', detail: 'полный сюит + vendor/bin/phpstan analyse --memory-limit=1G + env()-аудит + composer validate + отчёт' },
   ],
 }
 
@@ -16,17 +23,25 @@ export const meta = {
 // исполняет, а не придумывает продуктовый объём.
 // ---------------------------------------------------------------------------
 
-// Портируемо: воркфлоу-агенты и так работают из корня проекта. Путь берём из
-// окружения с fallback на cwd — чтобы файл коммитился без machine-specific абс.пути.
-const PROJECT_DIR = (typeof process !== 'undefined' && process.env && process.env.CLAUDE_PROJECT_DIR)
-  || (typeof process !== 'undefined' && process.cwd && process.cwd())
-  || '.'
+const PROJECT_DIR = '/home/vostrikov/projects/packages/chatom'
 
 // Урок overnight-прогона: хард-кап ДОЛЖЕН пережить resume. args на resume может не
 // долететь → дефолт держим литералом В СКРИПТЕ, а не только в args.
 // Урок throttling: батч = N срезов × (impl+test+review) — большой батч множит
 // retry-поверхность под rate-limit. Дефолт 2 (не 3+); solo-fallback — дисциплина оркестратора.
 const DEFAULT_MAX = 2
+
+// Named-workflow (Workflow({name,args})) доставляет args СТРОКОЙ — SLICES резолвился бы в [],
+// давая ложный no-op «нет срезов». Guard парсит строку; битый JSON — явный log-STOP с
+// подсказкой (P3.4/findings §4/§1.3), не молчаливое падение в пустой массив.
+if (typeof args === 'string' && args.trim()) {
+  try {
+    args = JSON.parse(args)
+  } catch (e) {
+    log(`args пришёл строкой, но JSON.parse провалился (${String((e && e.message) || e).slice(0, 160)}) — запускай через scriptPath (embedded args), не named-workflow.`)
+    return { built: [], note: 'args parse failed' }
+  }
+}
 
 const BRANCH = (args && args.branch) || 'feat/dev-loop'
 const BASE = (args && args.base) || 'main'
@@ -37,17 +52,36 @@ const ALL_SLICES = (args && Array.isArray(args.slices)) ? args.slices : []
 // необязательный arg внутри агентов.
 const SLICES = ALL_SLICES.slice(0, MAX)
 
+// Пакет живёт у чужих потребителей: гейты защищают BC-обещание и границу пакета,
+// а не app-канон (нет access-layer/миграций-приложения — только то, что пакет
+// раздаёт сам). НЕ migrate:fresh/тест-БД-канон приложения — их тут нет по определению.
 const HARD_GATES = `ЖЁСТКИЕ ГЕЙТЫ chatom (не нарушать):
 - PHP/тесты ТОЛЬКО через '/usr/bin/php8.4' (vendor/bin/pest), не bare 'php'.
-- Если .env залочен хуком — не читать и не править; конфиг тестовой БД в phpunit.xml/tests/bootstrap.php (chatom_testing).
-- Тест-фреймворк проекта — pest: зеркаль стиль существующих тестов. Заводи недостающие миграции/модели по требованию среза. Статическая проверка (если настроена) — vendor/bin/phpstan analyse.
-- НЕ git push, НЕ открывать/мержить PR, НЕ release. НЕ migrate:fresh/drop по чему-либо кроме тестовой БД.
+- Тест-фреймворк проекта — pest, тестовая БД — :memory: (Orchestra Testbench, in-memory sqlite): зеркаль стиль существующих тестов. Миграции пакета — только anonymous-class ('return new class extends Migration'), обратимый 'down()', раздача через loadMigrationsFrom/publishable. Статическая проверка (если настроена) — vendor/bin/phpstan analyse --memory-limit=1G.
+- НЕ git push, НЕ открывать/мержить PR, НЕ tag/release-команды.
+- НЕ менять файлы вне пакета: workbench/testbench ('tests/', Testbench-конфиг) — единственная «приложенческая» площадка, на которой можно заводить фикстуры/стабы для тестов пакета; продуктового app-кода в репозитории пакета нет.
+- .claude/agents|workflows|hooks с generated-header НЕ редактировать — оверрайды в .claude/rules/*-overrides.md (и .claude/rules/chatom-reviewer-overrides.md для ревью).
 - Все срезы строятся на ОДНОЙ ветке ${BRANCH}. Агенты НЕ создают и не переключают ветки — коммитят в текущую и оставляют дерево чистым.
 - Работать строго внутри ${PROJECT_DIR}.`
 
 if (SLICES.length === 0) {
-  log('Нет срезов на вход (args.slices пуст) — нечего строить. Передай { branch, base, max_slices, slices: [...] }.')
+  log('Нет срезов на вход (args.slices пуст) — STOP. Передай { branch, base, max_slices, slices: [...] } через scriptPath (embedded args), не named-workflow.')
   return { built: [], note: 'no slices provided' }
+}
+
+// Урок overnight-прогона (azguard, plan-remainder): agent({schema}) может не вернуть null,
+// а БРОСИТЬ исключение ('subagent completed without calling StructuredOutput' — сабагент не
+// позвал StructuredOutput даже после подсказки). Без обёртки throw всплывал наверх и ронял
+// ВЕСЬ workflow (потерян прогресс после точки падения). safeAgent сводит throw к null —
+// дальше работает штатная деградация if(!result)/circuit-breaker, ничего не переписывая.
+async function safeAgent(prompt, opts) {
+  try {
+    return await agent(prompt, opts)
+  } catch (e) {
+    const label = (opts && opts.label) || '?'
+    log(`agent ${label} бросил исключение (${String((e && e.message) || e).slice(0, 160)}) — infra-failed, продолжаю`)
+    return null
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -55,10 +89,10 @@ phase('Setup')
 
 // Один агент устанавливает ветку: чистое дерево → ветка от base (создать или
 // переключиться). Дальше НИКТО ветки не трогает.
-await agent(
+await safeAgent(
   `В ${PROJECT_DIR} подготовь рабочую ветку и проверь окружение ДО раздачи срезов.
 1. 'git status' — если дерево грязное, останови и отчитайся (НЕ затирай чужие правки).
-2. ENV-PREFLIGHT (блокер окружения ≠ баг кода): '/usr/bin/php8.4 -v' (версия); '/usr/bin/php8.4 -r "print_r(PDO::getAvailableDrivers());"' — нужный драйвер БД присутствует; пробный 'vendor/bin/pest --filter=__preflight_nonexistent__' не падает фаталом окружения. Драйвер/версия/конфиг сломаны → ОСТАНОВИ прогон и отчитайся (chatom F3: php без рабочего pdo_sqlite всплывал лишь на первом DB-тесте).
+2. ENV-PREFLIGHT (блокер окружения ≠ баг кода): 'composer validate --strict' (composer.json/lock валидны и синхронны — иначе Testbench поставит неконсистентные зависимости); '/usr/bin/php8.4 -v' (версия); '/usr/bin/php8.4 -r "print_r(PDO::getAvailableDrivers());"' — sqlite-драйвер присутствует (Testbench держит тестовую БД :memory: in-memory на sqlite); пробный 'vendor/bin/pest --filter=__preflight_nonexistent__' (smoke) не падает фаталом окружения. Что-то из этого сломано → ОСТАНОВИ прогон и отчитайся (chatom F3: php без рабочего pdo_sqlite всплывал лишь на первом DB-тесте).
 3. Ветка: если ${BRANCH} существует — 'git checkout ${BRANCH}'. Иначе 'git checkout ${BASE}' затем 'git checkout -b ${BRANCH}'.
 4. Подтверди: окружение ок, текущая ветка = ${BRANCH}, дерево чистое, последний коммит (subject).
 НЕ push, НЕ удаляй ветки.
@@ -76,7 +110,7 @@ const SLICE_RESULT_SCHEMA = {
     id: { type: 'string' },
     status: { type: 'string', enum: ['green', 'deferred', 'failed', 'infra-failed'], description: 'green=тесты зелёные; deferred=честно не зелёный (реальный дефект); failed=агент отчитался о сбое; infra-failed=инфра-отказ (rate-limit/timeout/agent вернул null) — НЕ маскировать под deferred' },
     risk_level: { type: 'string', enum: ['LOW', 'MED', 'HIGH'], description: 'blast-radius среза (см. risk_markers)' },
-    risk_markers: { type: 'array', items: { type: 'string', enum: ['concurrency', 'transactions', 'data-integrity', 'queue-semantics', 'connectors'] }, description: 'какие классы риска затронул срез' },
+    risk_markers: { type: 'array', items: { type: 'string', enum: ['concurrency', 'transactions', 'data-integrity', 'queue-semantics', 'connectors', 'public-api'] }, description: 'какие классы риска затронул срез (public-api — новая/изменённая публичная поверхность пакета, BC/SemVer-риск)' },
     summary: { type: 'string' },
     files_changed: { type: 'array', items: { type: 'string' } },
     tests_added: { type: 'array', items: { type: 'string' } },
@@ -126,8 +160,8 @@ for (const slice of SLICES) {
     : '(это первый срез)'
 
   // 1) Реализация среза в текущую ветку (chatom-slice-builder; модель/effort — по риску среза).
-  await agent(
-    `Реализуй ОДИН backend-срез chatom в текущей ветке ${BRANCH}.
+  await safeAgent(
+    `Реализуй ОДНУ фичу Laravel-пакета chatom в текущей ветке ${BRANCH}.
 
 СРЕЗ:
 ${JSON.stringify(slice, null, 2)}
@@ -135,22 +169,22 @@ ${JSON.stringify(slice, null, 2)}
 ${priorSummary}
 
 Дополнительно к преднагруженным скиллам подгрузи и применяй: ${extraSkills}.
-Построй тонкий полный путь (route → controller/Action → DTO/Resource → policy при необходимости) по канону access-layer. Тесты НЕ пиши — их пишет следующий агент. Коммить в текущую ветку, оставь дерево чистым.
+Построй тонкий полный путь фичи: контракт в packages/*/src/Contracts/ (если фича даёт новую публичную возможность) → реализация → регистрация в ServiceProvider (bindings/mergeConfigFrom в register(), publishes/load*From/Event::listen в boot(), НИКАКОГО I/O в register()) → publishables при необходимости. Публичная поверхность — минимальна, каждое новое 'public' осознанно. Тесты НЕ пиши — их пишет следующий агент. Коммить в текущую ветку, оставь дерево чистым.
 ${HARD_GATES}`,
     { label: `impl:${slice.id}`, phase: 'Build', agentType: 'chatom-slice-builder', model: lane.model, effort: lane.effort }
   )
   log(`срез ${sliceNo}/${SLICES.length}: ${slice.id} impl-ok`)  // heartbeat: живость для supervisor/человека
 
   // 2) Тесты до зелёного (или чистая отсрочка). Test-writer ОЦЕНИВАЕТ риск и ЧЕСТНО репортит обходки.
-  const result = await agent(
+  const result = await safeAgent(
     `Ты в текущей ветке ${BRANCH} в ${PROJECT_DIR}; срез уже реализован:
 ${JSON.stringify(slice, null, 2)}
 
-Напиши тесты (pest), доказывающие acceptance_criteria, и итерируй 'vendor/bin/pest' до ЗЕЛЁНОГО.
+Напиши тесты (pest на Orchestra Testbench), доказывающие acceptance_criteria, и итерируй 'vendor/bin/pest' до ЗЕЛЁНОГО.
 - Зелено → закоммить тесты в ${BRANCH}, status='green', заполни test_output финальной строкой.
 - Не достиг зелёного честно → НЕ ослабляй тесты: оставь дерево чистым, status='deferred', объясни в summary+open_questions (реализация остаётся в ${BRANCH}).
-ОБЯЗАТЕЛЬНО заполни risk_level (LOW|MED|HIGH) и risk_markers (concurrency/transactions/data-integrity/queue-semantics/connectors) — оцени blast-radius среза; test_coverage_pct — оценку покрытия изменённого поведения.
-ЧЕСТНОСТЬ (критично): любую обходку/форс-конфиг ради зелёного (форс config(...), штамповка timestamp перед пагинацией, sibling-класс в обход final) занеси в workarounds как [POSSIBLE-DEFECT] — за обходкой почти всегда реальный баг. ShouldQueue-job: если тест зовёт handle() напрямую — занеси в open_questions «queue-семантика (release/backoff/конкурентные воркеры) не покрыта». Если для проверки внешнего факта (версия/API библиотеки, поведение пакета) движок был недоступен (perplexity-web залочен/TIMEOUT, context7 пусто) — занеси в tool_failures, НЕ угадывай: факт непроверен, нужен ПОВТОРНЫЙ ПРОХОД.
+ОБЯЗАТЕЛЬНО заполни risk_level (LOW|MED|HIGH) и risk_markers (concurrency/transactions/data-integrity/queue-semantics/connectors/public-api) — новая/изменённая публичная поверхность (контракт/фасад/config-ключ/событие) это как минимум 'public-api' и MED; test_coverage_pct — оценку покрытия изменённого поведения.
+ЧЕСТНОСТЬ (критично): любую обходку/форс-конфиг ради зелёного (форс config(...)-override, ручная регистрация биндинга в тесте вместо провайдера, sibling-класс в обход final) занеси в workarounds как [POSSIBLE-DEFECT] — за обходкой почти всегда реальный баг. Сужение типа параметра публичного метода или удалённый контракт без объявленного MAJOR-намерения — занеси в open_questions «BC-break без MAJOR-намерения». Если для проверки внешнего факта (версия/API illuminate/*, поведение зависимости) движок был недоступен (perplexity-web залочен/TIMEOUT, context7 пусто) — занеси в tool_failures, НЕ угадывай: факт непроверен, нужен ПОВТОРНЫЙ ПРОХОД.
 Дерево всегда оставляй ЧИСТЫМ. Зафиксируй допущения.
 ЗАПАСНОЙ ПУТЬ (если строгую схему возврата 5× не удаётся заполнить — не срывай прогон): последней строкой ответа выведи ровно '===SLICE-RESULT=== status=green' или '===SLICE-RESULT=== status=deferred'; коммит-дисциплина та же.
 ${HARD_GATES}`,
@@ -169,16 +203,16 @@ ${HARD_GATES}`,
       ? 'ОБХОДКИ В ТЕСТАХ (каждая — индикатор реального дефекта, разбери источник): ' + result.workarounds.join(' | ')
       : 'обходок в тестах не заявлено'
     const depth = risk === 'HIGH'
-      ? 'РЕЖИМ ADVERSARIAL (HIGH): сначала перечисли failure-modes (гонки/потерянные retry/двойная обработка/нарушенные инварианты/неверный auth/сломанный config-дефолт), затем для КАЖДОГО построй конкретный сценарий (входы + конкуренция + состояние), где дифф ломается. Свежий контекст: суди по диффу, не «полируй».'
+      ? 'РЕЖИМ ADVERSARIAL (HIGH): сначала перечисли failure-modes (гонки/потерянные retry/двойная обработка/нарушенные инварианты/неверный auth/сломанный config-дефолт/BC-break публичной поверхности), затем для КАЖДОГО построй конкретный сценарий (входы + конкуренция + состояние), где дифф ломается. Свежий контекст: суди по диффу, не «полируй».'
       : risk === 'MED'
-      ? 'РЕЖИМ MED: контракты, авторизация, целостность; conditional-чек-листы соответствующего слоя.'
-      : 'РЕЖИМ LOW: style + N+1 + очевидная корректность (spot-check).'
-    review = await agent(
+      ? 'РЕЖИМ MED: контракты/BC, ServiceProvider register-vs-boot, целостность; conditional-чек-листы соответствующего слоя.'
+      : 'РЕЖИМ LOW: style + очевидная корректность (spot-check).'
+    review = await safeAgent(
       `Read-only ревью среза "${slice.title}" в ${PROJECT_DIR}, ветка ${BRANCH}. Diff против ${BASE} ('git diff ${BASE}...${BRANCH}').
 RISK=${risk}; risk_markers: ${markers}. ${depth}
 ${workarounds}
-Проверь канон access-layer (grep ::query/::create/::where/::all/::find по контроллерам домена — пусто), корректность, авторизацию и acceptance_criteria: ${JSON.stringify(slice.acceptance_criteria)}.
-Репортить ВСЕ находки: severity ∈ {LOW,MED,HIGH,CRITICAL} + location(file:line) + failure_scenario; при сомнении — выше, сам не фильтруй (фильтрация/merge — по гейтам пакета). Прогони vendor/bin/phpstan analyse на изменённых файлах и 'vendor/bin/pest --filter=${slice.domain || ''}'. Файлы НЕ меняй, дерево чистое.
+Проверь публичный контракт/BC (packages/*/src/Contracts/** — сужение типов, удалённые/переименованные public-методы), ServiceProvider register-vs-boot (I/O вне register() — HIGH), publishables/mergeConfigFrom, 'grep -rn "env(" packages/*/src' минус config/ (не пусто → HIGH), корректность и acceptance_criteria: ${JSON.stringify(slice.acceptance_criteria)}.
+Репортить ВСЕ находки: severity ∈ {LOW,MED,HIGH,CRITICAL} + location(file:line) + failure_scenario; при сомнении — выше, сам не фильтруй (фильтрация/merge — по гейтам пакета). Прогони vendor/bin/phpstan analyse --memory-limit=1G на изменённых файлах и 'vendor/bin/pest --filter=${slice.domain || ''}'. Файлы НЕ меняй, дерево чистое.
 ${HARD_GATES}`,
       { label: `review:${slice.id}`, phase: 'Build', agentType: 'chatom-reviewer', model: rl.model, effort: rl.effort }
     )
@@ -187,7 +221,7 @@ ${HARD_GATES}`,
     consecutiveFails++
   }
 
-  results.push({ ...(result || { id: slice.id, status: 'infra-failed', risk_level: RISK(slice), summary: 'agent вернул null (терминальный infra-сбой рантайма)', assumptions: [], open_questions: [] }), review_findings: review })
+  results.push({ ...(result || { id: slice.id, status: 'infra-failed', risk_level: RISK(slice), summary: 'agent вернул null (терминальный infra-сбой рантайма ИЛИ agent() бросил исключение — см. лог safeAgent)', assumptions: [], open_questions: [] }), review_findings: review })
 
   // Fail-fast на инфра-отказ: agent() вернул null = терминальный сбой рантайма (rate-limit/
   // timeout, ретраи исчерпаны). Дальше бессмысленно — throttling сам не пройдёт от перехода
@@ -201,13 +235,15 @@ ${HARD_GATES}`,
 // ---------------------------------------------------------------------------
 phase('Verify')
 
-const verify = await agent(
+const verify = await safeAgent(
   `Финальная проверка прогона в ${PROJECT_DIR}, ветка ${BRANCH}:
 1. 'git status' — дерево чистое, текущая ветка ${BRANCH}.
-2. grep -rnE '::query\\(|::create\\(|::where\\(|::all\\(|::find\\(' по packages/*/src/Http/Controllers и packages/*/src/Actions — перечисли оставшиеся попадания (в контроллерах должно быть 0).
-3. Полный 'vendor/bin/pest' — число/статус.
-4. 'vendor/bin/pint --test' — чисто.
-Краткий итог: чист ли слой доступа, тесты (число/упало), что осталось. Файлы не меняй, не push.
+2. Полный 'vendor/bin/pest' — число/статус.
+3. 'vendor/bin/phpstan analyse --memory-limit=1G' — чисто.
+4. 'grep -rn "env(" packages/*/src' минус попадания внутри config/ — перечисли оставшиеся (должно быть 0: у потребителя с config:cache голый env() вне пакетного config/*.php вернёт null).
+5. 'composer validate --strict' — composer.json/lock консистентны.
+6. BC-проверка: команда не задана — отметь «BC-чекер не установлен, пропуск».
+Краткий итог: тесты (число/упало), vendor/bin/phpstan analyse --memory-limit=1G, env()-утечки, composer validate, BC-проверка. Файлы не меняй, не push.
 ${HARD_GATES}`,
   { label: 'final-verify', phase: 'Verify', effort: 'high' }
 )

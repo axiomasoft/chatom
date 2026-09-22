@@ -27,9 +27,25 @@ coverage/
 .claude/maind-memory.sh
 .claude/agent-pack.lock.json
 .swissknife/
+.swissknife.json.bak
+.swissknifeman/
 
-# connect-канал: скиллы приходят из реестра swissknifeman, в репо их не держим
+# connect-канал: скиллы/плагины из реестра swissknifeman — не исходники пакета
 .claude/skills/
+.agents/
+
+# Codex / Cursor: артефакты провайдеров (harness render), не коммитим
+.codex/
+.cursor/
+
+# Локальные бэкапы и одноразовые логи
+*.bak
+CLAUDE.md.bak
+.claude/.maind-feature-log.last
+.claude/run-report.env.ini
+
+# symlink на кэш плагина task@swissknifeman (packages/task/lib) — машинный путь, не коммитим
+/packages/task
 
 # --- JS / TS clients (npm workspaces under clients/) ---
 clients/**/node_modules

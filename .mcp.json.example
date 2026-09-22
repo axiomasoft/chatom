@@ -1,37 +1,32 @@
 {
   "mcpServers": {
-    "context7": {
-      "type": "http",
-      "url": "https://mcp.context7.com/mcp"
-    },
     "maind": {
-      "command": "<ABS_PATH_TO_SWISSKNIFEMAN>/packages/maind/bin/maind",
+      "command": "maind",
       "args": [
         "mcp",
         "--scope",
         "project:chatom"
       ]
     },
-    "serena": {
+    "codegraph": {
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/oraios/serena",
+        "git+https://github.com/oraios/serena@026b007bb889366283c925527e9a3bab317f66c1",
         "serena",
         "start-mcp-server",
         "--context",
         "ide-assistant",
         "--project",
-        "<ABS_PATH_TO_REPO>",
+        "<ABS_PATH_TO_PROJECT>",
         "--enable-web-dashboard",
         "false"
       ]
     },
-    "playwright": {
-      "command": "npx",
+    "perplexity": {
+      "command": "<HOME>/projects/packages/perplexity-web-mcp/start.sh",
       "args": [
-        "@playwright/mcp@latest",
-        "--headless"
+        "--pool=default"
       ]
     }
   }
