@@ -1,0 +1,114 @@
+{
+  "schema_version": "chatom-regression-baseline/v1",
+  "product_commit": "06daef90713236b67ef60731bfb73954d2353f62",
+  "scenarios": [
+    {
+      "id": "REG-N01",
+      "obligation": "N01",
+      "owner": "P04.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "fingerprint": "25P02",
+      "promotion": "Loser unique-violation re-read uses a savepoint or otherwise readable snapshot and returns replayed, not SQLSTATE 25P02. Promote this REG-N01 assertion into the default Pest suite and remove this ledger row."
+    },
+    {
+      "id": "REG-N02",
+      "obligation": "N02",
+      "owner": "P06.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "fingerprint": "dispatched-without-fanout",
+      "promotion": "Crash after claim and before fan-out leaves the outbox pending or creates destination rows. Promote REG-N02 and remove this ledger row."
+    },
+    {
+      "id": "REG-N03",
+      "obligation": "N03",
+      "owner": "P04.4",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that false is true",
+      "promotion": "A cache claim is rolled back with the domain write so a retry after exception applies the action. Promote REG-N03 and remove this ledger row."
+    },
+    {
+      "id": "REG-N04",
+      "obligation": "N04",
+      "owner": "P05.5",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that two strings are identical",
+      "promotion": "markRead is monotonic and an unknown up_to does not become the latest message. Promote REG-N04 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-001",
+      "obligation": "CH-001",
+      "owner": "P03.2",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "No message has been persisted in this send context yet.",
+      "promotion": "Nested send keeps an independent operation context. Promote REG-CH-001 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-002",
+      "obligation": "CH-002",
+      "owner": "P04.3",
+      "environment": "any",
+      "expected": "green",
+      "fingerprint": null,
+      "promotion": "Already holds for sequential same-key same-body replay (one message, one outbox). Keep the assertion; do not replace it with a weaker happy-path test."
+    },
+    {
+      "id": "REG-CH-003",
+      "obligation": "CH-003",
+      "owner": "P04.3",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that false is true",
+      "promotion": "Same key with a different intent is a conflict and writes nothing. Promote REG-CH-003 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-004",
+      "obligation": "CH-004",
+      "owner": "P03.2",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that true is false",
+      "promotion": "A pipeline override without PersistMessage is rejected before any pipe runs. Promote REG-CH-004 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-005",
+      "obligation": "CH-005",
+      "owner": "P03.3",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "DB::connection(",
+      "promotion": "SendMessagePipeline opens the transaction on the panel named connection. Promote REG-CH-005 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-006",
+      "obligation": "CH-006",
+      "owner": "P03.3",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that false is true",
+      "promotion": "Shared-table panels fail closed unless they are an explicit alias. Promote REG-CH-006 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-007",
+      "obligation": "CH-007",
+      "owner": "P05.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that 2 is identical to 1",
+      "promotion": "Concurrent rejoin leaves member_count equal to the active roster. Promote REG-CH-007 and remove this ledger row."
+    },
+    {
+      "id": "REG-CH-008",
+      "obligation": "CH-008",
+      "owner": "P05.5",
+      "environment": "any",
+      "expected": "known-red",
+      "fingerprint": "Failed asserting that two arrays are identical",
+      "promotion": "readBy uses the cursor identity, not last_read_at versus created_at. Promote REG-CH-008 and remove this ledger row."
+    }
+  ]
+}

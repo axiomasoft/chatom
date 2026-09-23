@@ -1,0 +1,138 @@
+{
+  "product_commit": "06daef90713236b67ef60731bfb73954d2353f62",
+  "reports": [
+    {
+      "id": "REG-N01",
+      "obligation": "N01",
+      "owner": "P04.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "25P02",
+      "output_tail": "result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":3,\"duration_ms\":639,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\IdempotencyReproducerTest::__pest_evaluable_it_REG_N01__unique_violation_loser_re_reads_the_winner_instead_of_25P02\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/IdempotencyReproducerTest.php\",\"line\":107,\"message\":\"Failed asserting that two strings are identical.\\n--- Expected\\n+++ Actual\\n@@ @@\\n-'replayed sqlstate=none'\\n+'failed sqlstate=25P02'\"}]}\n"
+    },
+    {
+      "id": "REG-N02",
+      "obligation": "N02",
+      "owner": "P06.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "dispatched-without-fanout",
+      "output_tail": "tests\":1,\"passed\":0,\"assertions\":4,\"duration_ms\":652,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\DeliveryReproducerTest::__pest_evaluable_it_REG_N02__crash_after_claim_and_before_fan_out_leaves_recoverable_work\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/DeliveryReproducerTest.php\",\"line\":56,\"message\":\"Failed asserting that two strings are identical.\\n--- Expected\\n+++ Actual\\n@@ @@\\n-'recoverable'\\n+'dispatched-without-fanout status=dispatched deliveries=0'\"}]}\n"
+    },
+    {
+      "id": "REG-N03",
+      "obligation": "N03",
+      "owner": "P04.4",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that false is true",
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":2,\"duration_ms\":549,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\IdempotencyReproducerTest::__pest_evaluable_it_REG_N03__rolled_back_extension_claim_does_not_short_circuit_the_retry\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/IdempotencyReproducerTest.php\",\"line\":230,\"message\":\"Failed asserting that false is true.\"}]}\n"
+    },
+    {
+      "id": "REG-N04",
+      "obligation": "N04",
+      "owner": "P05.5",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that two strings are identical",
+      "output_tail": "assed\":0,\"assertions\":1,\"duration_ms\":627,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\ReadStateReproducerTest::__pest_evaluable_it_REG_N04__markRead_is_monotonic_and_unknown_up__to_does_not_become_latest\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/ReadStateReproducerTest.php\",\"line\":121,\"message\":\"Failed asserting that two strings are identical.\\n--- Expected\\n+++ Actual\\n@@ @@\\n-'01a0cde4-4b37-7291-9bad-85496bf87342'\\n+'01a0cde4-4b36-72cd-8baf-6710b7dd1564'\"}]}\n"
+    },
+    {
+      "id": "REG-CH-001",
+      "obligation": "CH-001",
+      "owner": "P03.2",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 2,
+      "fingerprint": "No message has been persisted in this send context yet.",
+      "output_tail": "peline/SendContext.php\",\"line\":44,\"message\":\"No message has been persisted in this send context yet.\",\"trace\":[\"/home/vostrikov/projects/packages/chatom/packages/core/src/Pipeline/SendContext.php:44\",\"/home/vostrikov/projects/packages/chatom/packages/core/src/Pipeline/SendMessagePipeline.php:58\",\"/home/vostrikov/projects/packages/chatom/packages/core/src/Services/Messages/MessageService.php:61\",\"/home/vostrikov/projects/packages/chatom/tests/Regression/OperationContextReproducerTest.php:92\"]}]}\n"
+    },
+    {
+      "id": "REG-CH-002",
+      "obligation": "CH-002",
+      "owner": "P04.3",
+      "environment": "any",
+      "expected": "green",
+      "observed": "green",
+      "exit_code": 0,
+      "fingerprint": null,
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"passed\",\"tests\":1,\"passed\":1,\"assertions\":3,\"duration_ms\":577}\n"
+    },
+    {
+      "id": "REG-CH-003",
+      "obligation": "CH-003",
+      "owner": "P04.3",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that false is true",
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":1,\"duration_ms\":673,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\IdempotencyReproducerTest::__pest_evaluable_it_REG_CH_003__same_key_with_a_different_body_is_a_conflict_and_writes_nothing\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/IdempotencyReproducerTest.php\",\"line\":166,\"message\":\"Failed asserting that false is true.\"}]}\n"
+    },
+    {
+      "id": "REG-CH-004",
+      "obligation": "CH-004",
+      "owner": "P03.2",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that true is false",
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":1,\"duration_ms\":536,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\OperationContextReproducerTest::__pest_evaluable_it_REG_CH_004__pipeline_override_without_PersistMessage_is_rejected_before_the_command\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/OperationContextReproducerTest.php\",\"line\":133,\"message\":\"Failed asserting that true is false.\"}]}\n"
+    },
+    {
+      "id": "REG-CH-005",
+      "obligation": "CH-005",
+      "owner": "P03.3",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "DB::connection(",
+      "output_tail": "->get($data->panel ?? 'default');\\\\n\\n\\\\n\\n        $typePipes = $this->types->has($panel->channelTypeKey())\\\\n\\n            ? $this->types->get($panel->channelTypeKey())->extraPipes\\\\n\\n            : [];\\\\n\\n\\\\n\\n        return [\\\\n\\n            ...($panel->pipelineOverride() ?? Config::pipeline('send_message')),\\\\n\\n            ...$typePipes,\\\\n\\n            ...$panel->extraPipes(),\\\\n\\n        ];\\\\n\\n    }\\\\n\\n}\\\\n\\n' [UTF-8](length: 3141) contains \\\"DB::connection(\\\" [ASCII](length: 15).\"}]}\n"
+    },
+    {
+      "id": "REG-CH-006",
+      "obligation": "CH-006",
+      "owner": "P03.3",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that false is true",
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":1,\"duration_ms\":633,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\OperationContextReproducerTest::__pest_evaluable_it_REG_CH_006__shared_table_panels_fail_closed_instead_of_implying_isolation\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/OperationContextReproducerTest.php\",\"line\":166,\"message\":\"Failed asserting that false is true.\"}]}\n"
+    },
+    {
+      "id": "REG-CH-007",
+      "obligation": "CH-007",
+      "owner": "P05.2",
+      "environment": "pgsql",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that 2 is identical to 1",
+      "output_tail": "{\"tool\":\"pest\",\"result\":\"failed\",\"tests\":1,\"passed\":0,\"assertions\":4,\"duration_ms\":696,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\DeliveryReproducerTest::__pest_evaluable_it_REG_CH_007__concurrent_rejoin_keeps_member__count_aligned_with_the_active_roster\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/DeliveryReproducerTest.php\",\"line\":106,\"message\":\"Failed asserting that 2 is identical to 1.\"}]}\n"
+    },
+    {
+      "id": "REG-CH-008",
+      "obligation": "CH-008",
+      "owner": "P05.5",
+      "environment": "any",
+      "expected": "known-red",
+      "observed": "known-red",
+      "exit_code": 1,
+      "fingerprint": "Failed asserting that two arrays are identical",
+      "output_tail": "\":1,\"passed\":0,\"assertions\":1,\"duration_ms\":490,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Regression\\\\ReadStateReproducerTest::__pest_evaluable_it_REG_CH_008__readBy_uses_the_cursor_identity_rather_than_created__at\",\"file\":\"/home/vostrikov/projects/packages/chatom/tests/Regression/ReadStateReproducerTest.php\",\"line\":158,\"message\":\"Failed asserting that two arrays are identical.\\n--- Expected\\n+++ Actual\\n@@ @@\\n-Array &0 []\\n+Array &0 [\\n+    0 => '4ead0000-0008-4000-8000-000000000008',\\n+]\"}]}\n"
+    }
+  ],
+  "failures": 0
+}

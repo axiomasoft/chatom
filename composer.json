@@ -58,6 +58,7 @@
         "test:unit": "vendor/bin/pest --testsuite=Unit",
         "test:feature": "vendor/bin/pest --testsuite=Feature",
         "test:arch": "vendor/bin/pest --testsuite=Arch",
+        "test:regression-baseline": "bash scripts/test-regression-baseline.sh",
         "test:types": "vendor/bin/pest --type-coverage --min=98",
         "lint": "vendor/bin/pint",
         "lint:check": "vendor/bin/pint --test",

@@ -137,6 +137,74 @@ jobs:
       - name: Run tests with coverage gate (min 90% lines)
         run: vendor/bin/pest --colors=always --coverage --min=90
 
+  consumer-install:
+    name: Artifact consumer matrix (SQLite)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        row:
+          - cell-php84-l13-sqlite-core
+          - cell-php84-l13-sqlite-full
+          - cell-php84-l13-sqlite-forum
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Run consumer install row
+        env:
+          CONSUMER_ROW_ID: ${{ matrix.row }}
+        run: bash scripts/test-consumer-install.sh
+
+  consumer-install-postgres:
+    name: Artifact consumer · Postgres 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: chatom
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: chatom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chatom -d chatom_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: chatom_test
+      DB_USERNAME: chatom
+      DB_PASSWORD: secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_pgsql, pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Run Postgres consumer row
+        env:
+          CONSUMER_ROW_ID: cell-php84-l13-pgsql-core
+        run: bash scripts/test-consumer-install.sh
+
   test-postgres:
     name: PHP ${{ matrix.php }} · Laravel 12 (Postgres 16)
     runs-on: ubuntu-latest
@@ -200,3 +268,15 @@ jobs:
 
       - name: Run tests (Pest, Postgres)
         run: vendor/bin/pest --colors=always
+
+      # Repeat the harness on the existing Postgres 16 job. This is not a second
+      # workflow: CH-303 closes by extending test-postgres with real two-session
+      # races, not by adding another service.
+      - name: Re-run concurrency harness (repeatability)
+        run: vendor/bin/pest --colors=always tests/Feature/Evidence/ConcurrencyHarnessTest.php
+
+      # Commit-bound known-red catalog. Not part of default Pest: a generic xfail
+      # would stay green while the protected behaviour drifted. CH-303 still uses
+      # this existing test-postgres job rather than a second Postgres workflow.
+      - name: Commit-bound regression baseline
+        run: bash scripts/test-regression-baseline.sh

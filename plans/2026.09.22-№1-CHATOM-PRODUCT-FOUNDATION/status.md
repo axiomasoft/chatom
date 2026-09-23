@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-23
-inputs_sha256: 9fbf32ec340393cf3014d08d7ba50be4c3cfdbea87cc55b429e1070f3816c564
+inputs_sha256: 697a42c4b82645ce667859cb562cb35395707299b7a6d807bf62e24f88abbbdb
 generated_by: task plan-views status
 -->
 
@@ -23,9 +23,9 @@ generated_by: task plan-views status
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Evidence baseline, promises and actual consumers | 3/5 | 🟡 In progress |
-| P01 | Product canon and load-bearing API semantics | 0/6 | ⬜ Not started |
-| P02 | Evidence infrastructure and regression baseline | 0/6 | ⬜ Not started |
+| P00 | Evidence baseline, promises and actual consumers | 5/5 | 🟢 Done |
+| P01 | Product canon and load-bearing API semantics | 6/6 | 🟢 Done |
+| P02 | Evidence infrastructure and regression baseline | 3/6 | 🟡 In progress |
 | P03 | Runtime context, compiled configuration and isolation | 0/6 | ⬜ Not started |
 | P04 | Atomic commands and durable idempotency | 0/6 | ⬜ Not started |
 | P05 | Concurrent transitions, membership and read state | 0/6 | ⬜ Not started |
@@ -44,27 +44,27 @@ generated_by: task plan-views status
 | P00.1 | Freeze repository, package and support baseline | 🟢 Done | 2026-09-22 |
 | P00.2 | Inventory public surfaces and promise drift | 🟢 Done | 2026-09-22 |
 | P00.3 | Establish release, consumer and compatibility evidence | 🟢 Done | 2026-09-23 |
-| P00.4 | Classify audit obligations and finding confidence | ⬜ Not started | — |
-| P00.5 | Reconcile the authoritative P00 baseline | ⬜ Not started | — |
+| P00.4 | Classify audit obligations and finding confidence | 🟢 Done | 2026-09-23 |
+| P00.5 | Reconcile the authoritative P00 baseline | 🟢 Done | 2026-09-23 |
 
 ## Phase P01
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P01.1 | Build the bounded P01 evidence ledger | ⬜ Not started | — |
-| P01.2 | Freeze product language and domain boundaries | ⬜ Not started | — |
-| P01.3 | Specify operation outcomes and idempotent replay | ⬜ Not started | — |
-| P01.4 | Specify ordering, recovery and delivery semantics | ⬜ Not started | — |
-| P01.5 | Align public surfaces and reference scenarios | ⬜ Not started | — |
-| P01.6 | Reconcile the authoritative P01 canon | ⬜ Not started | — |
+| P01.1 | Build the bounded P01 evidence ledger | 🟢 Done | 2026-09-23 |
+| P01.2 | Freeze product language and domain boundaries | 🟢 Done | 2026-09-23 |
+| P01.3 | Specify operation outcomes and idempotent replay | 🟢 Done | 2026-09-23 |
+| P01.4 | Specify ordering, recovery and delivery semantics | 🟢 Done | 2026-09-23 |
+| P01.5 | Align public surfaces and reference scenarios | 🟢 Done | 2026-09-23 |
+| P01.6 | Reconcile the authoritative P01 canon | 🟢 Done | 2026-09-23 |
 
 ## Phase P02
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P02.1 | Prove the support matrix in artifact-only consumer applications | ⬜ Not started | — |
-| P02.2 | Build the safe PostgreSQL concurrency and failure harness | ⬜ Not started | — |
-| P02.3 | Establish the commit-bound regression baseline | ⬜ Not started | — |
+| P02.1 | Prove the support matrix in artifact-only consumer applications | 🟢 Done | 2026-09-23 |
+| P02.2 | Build the safe PostgreSQL concurrency and failure harness | 🟢 Done | 2026-09-23 |
+| P02.3 | Establish the commit-bound regression baseline | 🟢 Done | 2026-09-23 |
 | P02.4 | Materialize public-surface snapshots and shared contract fixtures | ⬜ Not started | — |
 | P02.5 | Prove gate sensitivity and wire a risk-based CI cadence | ⬜ Not started | — |
 | P02.6 | Reconcile the authoritative P02 evidence contract | ⬜ Not started | — |
@@ -197,6 +197,34 @@ generated_by: task plan-views status
 | 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-23 | grok-4.7/high | plan-run · closed-green · P00.3 recorded registry misses as no-public-record and left GitHub package/release lists inaccessible. Mode is migration/deprecation; private consumers stay unknown.
 write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P00.4 classified 32 CH + 25 A + 11 N + 8 C against the frozen baseline. No confirmed-runtime. C01/C05 guards recorded. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P00.5 reconciled the P00 baseline index and P01/P02 inputs. Commit f87659f; mode migration/deprecation. C06/C07/C08 owners retained. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.6/high | plan-close · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-close · closed-green · P00 closed after P00.5 GREEN baseline. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P01.1 evidence ledger Q-P01-001+ covers D01–D15 and F01–F10/F14. One Perplexity discovery; PG16/Laravel12/Matrix URLs re-read. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P01.2 froze glossary, domain boundary, and accepted D01/D04-D06. CH-202 handed to P09. No product files changed. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P01.3 specified the closed operation outcome, explicit context, and durable replay. D07–D09 accepted. N01/N03 stay confirmed-static. No product files changed.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P01.4 separated history, read, and recovery. D10–D12 accepted. No-false-read and exactly-once are not claimed. N02/N04/N08/N10 stay confirmed-static. No product files changed.
+write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P01.5 mapped the surfaces and traced UX01-UX07. D13 and D14 accepted. D15 stays a P07/P08 question. No product files changed. write-site: pre_mutation: allow · pre_final: allow. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P01.6 canon index and P02–P08 downstream contract. No product files changed. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · Inline P01 phase close after P01.6 GREEN. |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P01 closed. Canon index and downstream contract are the phase output. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P02.1 artifact consumer matrix, receipts, D03 support policy, CI consumer jobs. |
+| 2026-09-23 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-exec · closed-green · P02.2 fail-closed PostgreSQL concurrency harness, self-tests, and harness receipt. No product runtime files changed. |
+| 2026-09-23 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-exec · closed-green · P02.3 commit-bound regression baseline. Eleven known-red, CH-002 green. No product files changed. |
 
 ## Owner Gates
 

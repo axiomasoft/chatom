@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Panels\DefaultChatPanel;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\SendMessagePipeline;
+use Chatom\Services\Messages\MessageService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+    RegCh001NestedSendPipe::$armed = true;
+    RegCh001NestedSendPipe::$inner = null;
+    RegCh004RecordingPipe::$ran = false;
+});
+
+function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'OpCtx';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function opctxRegister(Panel $panel): void
+{
+    $registry = new PanelRegistry;
+    $registry->register((new DefaultChatPanel)->resolve());
+    $registry->register($panel);
+    app()->instance(PanelRegistry::class, $registry);
+}
+
+function opctxChannel(Chatable $sender): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+/**
+ * Nested send must not overwrite the outer SendContext instance. Correct: both
+ * messages exist and the outer send returns the outer body.
+ */
+it('REG-CH-001: nested send keeps an independent operation context', function (): void {
+    $panel = (new Panel)
+        ->id('nested-ctx')
+        ->channelType('messaging')
+        ->pipeline([RegCh001NestedSendPipe::class, PersistMessage::class]);
+    opctxRegister($panel);
+
+    $sender = opctxActor();
+    $channel = opctxChannel($sender);
+
+    $outer = app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'outer-nested-send',
+        panel: 'nested-ctx',
+    ));
+
+    expect($outer->body)->toBe('outer-nested-send')
+        ->and(RegCh001NestedSendPipe::$inner)->toBeInstanceOf(Message::class)
+        ->and(RegCh001NestedSendPipe::$inner?->body)->toBe('inner-nested-send')
+        ->and((string) $outer->getKey())->not->toBe((string) RegCh001NestedSendPipe::$inner?->getKey())
+        ->and(Message::query()->count())->toBe(2);
+});
+
+/**
+ * A panel may not drop mandatory persist. Correct: composition is rejected
+ * before any pipe runs and nothing is written.
+ */
+it('REG-CH-004: pipeline override without PersistMessage is rejected before the command', function (): void {
+    $panel = (new Panel)
+        ->id('no-persist')
+        ->channelType('messaging')
+        ->pipeline([RegCh004RecordingPipe::class]);
+    opctxRegister($panel);
+
+    $sender = opctxActor('a11c0110-c004-4000-8000-000000000004');
+    $channel = opctxChannel($sender);
+
+    $error = null;
+
+    try {
+        app(MessageService::class)->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $sender,
+            body: 'must-not-run',
+            panel: 'no-persist',
+        ));
+    } catch (Throwable $exception) {
+        $error = $exception;
+    }
+
+    expect(RegCh004RecordingPipe::$ran)->toBeFalse()
+        ->and($error)->not->toBeNull()
+        ->and(Message::query()->count())->toBe(0);
+});
+
+/**
+ * Atomic writes belong on the panel's named connection, not an implicit default.
+ */
+it('REG-CH-005: send transaction uses a named panel connection', function (): void {
+    $source = (string) file_get_contents(
+        (string) (new ReflectionClass(SendMessagePipeline::class))->getFileName(),
+    );
+
+    expect($source)->toContain('DB::connection(');
+});
+
+/**
+ * Two panel ids that share physical tables without an explicit alias must fail
+ * closed instead of being treated as isolated.
+ */
+it('REG-CH-006: shared-table panels fail closed instead of implying isolation', function (): void {
+    $registry = new PanelRegistry;
+    $registry->register((new DefaultChatPanel)->resolve());
+
+    $shared = (new Panel)->id('shared-crm')->channelType('messaging');
+    $rejected = false;
+
+    try {
+        $registry->register($shared);
+    } catch (Throwable) {
+        $rejected = true;
+    }
+
+    expect($rejected || $shared->hasOwnTables())->toBeTrue();
+});
+
+final class RegCh001NestedSendPipe implements MessagePipe
+{
+    public static bool $armed = true;
+
+    public static ?Message $inner = null;
+
+    public function handle(SendMessageData $data, Closure $next): mixed
+    {
+        if (self::$armed) {
+            self::$armed = false;
+            self::$inner = app(MessageService::class)->send(new SendMessageData(
+                channelId: $data->channelId,
+                sender: $data->sender,
+                body: 'inner-nested-send',
+                panel: $data->panel,
+            ));
+        }
+
+        return $next($data);
+    }
+}
+
+final class RegCh004RecordingPipe implements MessagePipe
+{
+    public static bool $ran = false;
+
+    public function handle(SendMessageData $data, Closure $next): mixed
+    {
+        self::$ran = true;
+
+        return $next($data);
+    }
+}

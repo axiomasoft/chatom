@@ -36,6 +36,8 @@
 | `decisions/` | append-only v2 decisions and generated current/archive/index views |
 | `handoff.md` | rolling semantic Next pointer |
 | `roadmap.md` | design/execution grouping; never overrides Routing or lifecycle gates |
+| `session-routing.md` | exact session groups, model choices and independent audit gates |
+| `execution-blueprints.md` | phase-specific implementation shapes and negative proof scenarios |
 | `journal.jsonl` | append-only Task lifecycle history |
 | `brief/` | durable owner request and sequencing authority |
 | `findings/P00/` | future P00 execution evidence plus design continuity carrier |

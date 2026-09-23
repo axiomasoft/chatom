@@ -8,11 +8,11 @@ use Chatom\ChatomServiceProvider;
 use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
+use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Chatom\Voice\VoiceServiceProvider;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
-use RuntimeException;
 
 abstract class TestCase extends Orchestra
 {
@@ -89,35 +89,12 @@ abstract class TestCase extends Orchestra
      */
     private function databaseConnection(): array
     {
-        if (env('DB_CONNECTION') !== 'pgsql') {
-            return [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-                'prefix' => '',
-            ];
+        $config = TestDatabaseGuard::connectionConfigFromEnvironment();
+
+        if (($config['driver'] ?? '') === 'pgsql') {
+            TestDatabaseGuard::assertSafeForDestructiveWork($config);
         }
 
-        $database = (string) env('DB_DATABASE', 'chatom_test');
-
-        // Isolation guard (test-isolation-guard): never run the destructive
-        // RefreshDatabase suite against a non-test database.
-        if (! str_ends_with($database, '_test')) {
-            throw new RuntimeException(
-                "Refusing to run tests against Postgres database [{$database}]: its name must end with _test.",
-            );
-        }
-
-        return [
-            'driver' => 'pgsql',
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => (int) env('DB_PORT', 5432),
-            'database' => $database,
-            'username' => (string) env('DB_USERNAME', 'postgres'),
-            'password' => (string) env('DB_PASSWORD', ''),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'search_path' => 'public',
-            'sslmode' => 'prefer',
-        ];
+        return $config;
     }
 }
