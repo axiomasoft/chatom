@@ -1,35 +1,31 @@
-# HANDOFF — 2026-09-23 — after P02.3
+# HANDOFF — 2026-09-23 — after P05.1
 
-**Next:** exec-items: task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P02.4
+**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P05.2 P05.3
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B02-EVIDENCE |
-| Model | Grok 4.6 |
+| Batch | B05-CORE (P05.2 P05.3) |
+| Model | Composer 2.5 / implementation |
 | Thinking | high |
-| Capabilities | public-surface snapshots and shared fixtures |
+| Capabilities | membership races, commit position, PostgreSQL harness |
 | Context | continue-root |
-| Суть | Materialize PHP/HTTP/event/TS snapshots from the P00/P01 surface, separately for caller and implementer. |
+| Суть | D20 is accepted. P05.2 and P05.3 implement it on implementation/high. |
 
 ```session-continuity-decision/v1
-{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P02/regression-baseline.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["lifecycle:scope-complete", "checkpoint:decisions/D20-commit-position.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P02.2 harness plus P02.3 commit-bound regression baseline. N01–N04 and
-CH-001–CH-008 each have one `REG-*` disposition. Eleven known-red, CH-002 green
-(sequential same-key replay). Ledger `tests/Regression/known-failures.json`. Runner
-`scripts/test-regression-baseline.sh`. Report `findings/P02/regression-baseline.md`.
-No product runtime files changed.
+**Done:** P05.1. Channel message order is a locked counter in the send transaction. Backfill stays tuple order. The read mark, seek cursor, activity feed, and recovery checkpoint stay separate.
 
-**Remaining:** P02.4 surface snapshots; P02.5 gate sensitivity; P02.6 P02 evidence close.
+**Remaining:** P05.2 linearizes membership. P05.3 assigns positions and proves the late commit. N04, N10, CH-007, and CH-008 stay open.
 
-**Sources of truth:** `findings/P02/regression-baseline.md`; `findings/P02/harness-receipt.md`;
-`tests/Regression/known-failures.json`.
+**Sources of truth:** `decisions/D20-commit-position.md`; `findings/P05/transition-contract.md`; `findings/P05/ordering-read-contract.md`; `research/P05-source-register.md`.
 
-**Open risks:** Known-red rows stay red until their owner phases promote the same `REG-*`
-assertion. N01/N02/CH-007 require PostgreSQL; sqlite is `infrastructure-red` for those ids.
+**Open risks:** The no-false-read claim is not in force until the history reader uses commit positions. Contention is unmeasured. Illuminate 11 lock SQL is unverified.
 
 **Workarounds/Deferred/Open questions:**
 
-- deferred: negative-control artifact strip automation (manual break documented in P02.5 scope)
-- open_questions: none blocking P02.4
+- deferred: lock-wait budget and retry count until P05.3 measures them
+- deferred: HTTP 412/409 mapping to P07.3
+- decided: position source commit versus backfill
+- open_questions: none blocking P05.2
