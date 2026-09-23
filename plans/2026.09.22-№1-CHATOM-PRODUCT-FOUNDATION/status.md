@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-22
-inputs_sha256: b927fadb60bcdf2b807e652623a777ec3473084aa7d6c6ff7f3df1b4532434bb
+through: 2026-09-23
+inputs_sha256: 9fbf32ec340393cf3014d08d7ba50be4c3cfdbea87cc55b429e1070f3816c564
 generated_by: task plan-views status
 -->
 
@@ -17,13 +17,13 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.3.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-22 |
+| Last Updated | 2026-09-23 |
 
 ## 4. Phase Index & Status Board
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Evidence baseline, promises and actual consumers | 2/5 | 🟡 In progress |
+| P00 | Evidence baseline, promises and actual consumers | 3/5 | 🟡 In progress |
 | P01 | Product canon and load-bearing API semantics | 0/6 | ⬜ Not started |
 | P02 | Evidence infrastructure and regression baseline | 0/6 | ⬜ Not started |
 | P03 | Runtime context, compiled configuration and isolation | 0/6 | ⬜ Not started |
@@ -43,7 +43,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00.1 | Freeze repository, package and support baseline | 🟢 Done | 2026-09-22 |
 | P00.2 | Inventory public surfaces and promise drift | 🟢 Done | 2026-09-22 |
-| P00.3 | Establish release, consumer and compatibility evidence | ⬜ Not started | — |
+| P00.3 | Establish release, consumer and compatibility evidence | 🟢 Done | 2026-09-23 |
 | P00.4 | Classify audit obligations and finding confidence | ⬜ Not started | — |
 | P00.5 | Reconcile the authoritative P00 baseline | ⬜ Not started | — |
 
@@ -194,6 +194,9 @@ generated_by: task plan-views status
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · P00.1 baseline frozen at f87659f; Pest 4/PHP 8.2 kept as matrix drift, library floor unchanged. write-site: pre_mutation allow, pre_final allow. |
 | 2026-09-22 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-22 | grok-4.7/high | plan-run · closed-green · P00.2 inventory and promise drift recorded from source. Snapshot gate and core-split are docs-ahead. write-site: pre_mutation allow, pre_final allow. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P00.3 recorded registry misses as no-public-record and left GitHub package/release lists inaccessible. Mode is migration/deprecation; private consumers stay unknown.
+write-site: pre_mutation: allow · pre_final: allow. |
 
 ## Owner Gates
 
