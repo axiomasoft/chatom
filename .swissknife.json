@@ -1,16 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/academici/swissknifeman/main/packages/skiller/schema/swissknife.schema.json",
-  "_comment": "connect-канал (bucket-granular). P6.3: явный список закрепляет ревизию бакетов (снят legacy general/oss-dev — заменены плагином core) и защищает от дрейфа назад при повторном skiller connect. php-package (Laravel-пакет чат-бота): без фронтенда/oss-dev-эссе.",
-  "buckets": [
-    "architect",
-    "devops",
-    "laravel-auth",
-    "laravel-data-layer",
+  "plugins": [
+    "core",
     "laravel-testing",
     "php",
     "php-packages",
     "quality",
-    "system"
+    "task"
   ],
   "providers": {
     "selection": {
@@ -18,6 +14,9 @@
         "enabled": true
       },
       "codex": {
+        "enabled": true
+      },
+      "cursor": {
         "enabled": true
       }
     },

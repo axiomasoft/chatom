@@ -1,0 +1,18 @@
+# Chatom
+
+- Edit this context only in `.ai/guidelines/agent-entrypoint.md`, then run
+  `bash scripts/build-agent-docs.sh`.
+- This is a Laravel package monorepo with TypeScript clients. Keep the PHP core
+  transport-agnostic and preserve the boundaries in `docs/architecture/`.
+- Put PHP package code under `packages/<name>/`, PHP tests under the existing
+  `tests/` suites, and shared or framework-specific clients under `clients/<name>/`.
+- Treat public contracts, wire formats, migrations, package dependencies, and
+  exported client APIs as SemVer surfaces.
+- Keep dependencies pointing toward the core. Feature packages may use only its
+  public contracts and declared extension points; packages do not write to tables
+  owned by another package.
+- For plan work, start at `plans/ACTIVE.md`; otherwise open only the documents
+  needed for the task.
+- Preserve unrelated worktree changes. Validate the affected scope with the
+  relevant Composer checks (`lint:check`, `analyse`, `refactor:check`, `test`)
+  and client package checks where applicable.
