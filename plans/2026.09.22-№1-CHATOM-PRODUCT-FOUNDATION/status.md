@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 3cc2b5c97f72a65bbd335d709abd0d6c8b15fbfc8b8b018553bb2bccece1b0d6
+inputs_sha256: 89d4063e992126b0c1d516862331273b0e4f2bdc03b99addb1d79caefa3099e5
 generated_by: task plan-views status
 -->
 
@@ -30,7 +30,7 @@ generated_by: task plan-views status
 | P04 | Atomic commands and durable idempotency | 6/6 | 🟢 Done |
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
 | P06 | Durable delivery, relay and event recovery | 6/6 | 🟢 Done |
-| P07 | Coherent PHP, HTTP, event and client contract | 0/6 | ⬜ Not started |
+| P07 | Coherent PHP, HTTP, event and client contract | 1/6 | 🟡 In progress |
 | P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
 | P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
@@ -117,7 +117,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P07.1 | Freeze contract ownership, evolution and toolchain | ⬜ Not started | — |
+| P07.1 | Freeze contract ownership, evolution and toolchain | 🟢 Done | 2026-09-24 |
 | P07.2 | Align the transport-neutral PHP public contract | ⬜ Not started | — |
 | P07.3 | Make the HTTP contract explicit and executable | ⬜ Not started | — |
 | P07.4 | Version event envelopes, audience and shared payloads | ⬜ Not started | — |
@@ -289,6 +289,8 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.6/high | plan-run · closed-green · P06 evidence index and downstream contract. N02 product-green; ledger REG-N02 still known-red. HMAC v1 is the live signed input. |
 | 2026-09-24 | grok-4.6/high | plan-close · in-progress · Inline P06 phase close after P06.6 GREEN. |
 | 2026-09-24 | grok-4.6/high | plan-close · closed-green · P06 closed. Delivery identities, suppression, HMAC/egress and snapshot recovery are the phase output. |
+| 2026-09-24 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-run · closed-green · D22: JSON Schema 2020-12 owns shapes; OAS 3.1.1 describes HTTP; error/event envelopes stay. No runtime. |
 
 ## Owner Gates
 

@@ -1,30 +1,30 @@
-# HANDOFF — 2026-09-24 — after P06.6
+# HANDOFF — 2026-09-24 — after P07.1
 
-**Next:** task:plan-run 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P07.1
+**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P07.2
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo (P07.1) |
-| Model | frontier / high |
+| Batch | B07-SERVER (P07.2) |
+| Model | implementation / high |
 | Thinking | high |
-| Capabilities | contract ownership research |
+| Capabilities | PHP caller/implementer contract |
 | Context | continue-root |
-| Суть | P07.1 freezes contract ownership, toolchain and D22 before any public surface change. |
+| Суть | P07.2 aligns the transport-neutral PHP public contract with D22 before HTTP mapping. |
 
 ```session-continuity-decision/v1
-{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P06/downstream-contract.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P07/contract-architecture.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P06.6 closed. P06 phase closed. Evidence index and downstream contract are the phase output.
+**Done:** P07.1 closed. D22 owns shapes via JSON Schema 2020-12; OpenAPI 3.1.1 describes HTTP; `{error, message}` and the chatom event envelope stay required.
 
-**Remaining:** P07.1. Freeze contract ownership, evolution and toolchain.
+**Remaining:** P07.2. Transport-neutral PHP caller and implementer contract.
 
-**Sources of truth:** `findings/P06/evidence-index.md`; `findings/P06/downstream-contract.md`; `decisions/D21.md`.
+**Sources of truth:** `decisions/D22.md`; `findings/P07/contract-architecture.md`; `research/P07-source-register.md`.
 
-**Open risks:** REG-N02 ledger remains known-red at pin `06daef9`; public webhook header names and recovery wire spelling belong to P07; lock-wait budget is unmeasured.
+**Open risks:** Live webhook body is still flat; list wrap is Laravel `links`/`meta`; error codes are still `class_basename`. P07.3/P07.4 own those deltas. This Grok session is frontier and must not start implementation/high P07.2.
 
 **Workarounds/Deferred/Open questions:**
 
-- deferred: lock-wait budget and retry count
-- deferred: public webhook header names and recovery route spelling to P07
-- open_questions: none blocking P07.1
+- deferred: RFC 9457 and CloudEvents as required forms
+- deferred: public webhook header names and list-wrap classification to P07.3
+- open_questions: none blocking P07.2
