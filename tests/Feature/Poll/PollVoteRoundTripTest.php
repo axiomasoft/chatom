@@ -265,9 +265,9 @@ it('tallies a single-select vote and fans the aggregate broadcast once', functio
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['data'])->toBe(['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1])
+        ->and($calls[0]['payload']['data']['data'])->toBe(['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1])
         ->and($calls[0]['payload']['data'])->not->toHaveKey('voted')
-        ->and($calls[0]['payload']['type'])->toBe('chatom.poll');
+        ->and($calls[0]['payload']['data']['type'])->toBe('chatom.poll');
 });
 
 // ===========================================================================

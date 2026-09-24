@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Broadcasting;
 
 use Chatom\ChatManager;
+use Chatom\Events\EventEnvelope;
 use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Events\Members\MemberAdded;
 use Chatom\Events\Members\MemberRemoved;
@@ -84,12 +85,19 @@ final readonly class BroadcastDomainEvents
     {
         $message = $event->message;
 
+        $messageId = (string) $message->getKey();
+        $revision = (int) $message->getAttribute('revision');
+
         $this->fanOut(
             model: $message,
             channelId: (string) $message->getAttribute('channel_id'),
             event: 'message.updated',
+            eventId: 'message.updated:'.$messageId.':'.$revision,
+            actorId: null,
+            resourceRevision: $revision,
+            channelPosition: $this->position($message),
             payload: [
-                'id' => (string) $message->getKey(),
+                'id' => $messageId,
                 'channel_id' => (string) $message->getAttribute('channel_id'),
                 'type' => $message->type->value,
                 'body' => $message->body,
@@ -102,12 +110,19 @@ final readonly class BroadcastDomainEvents
     {
         $message = $event->message;
 
+        $messageId = (string) $message->getKey();
+        $revision = (int) $message->getAttribute('revision');
+
         $this->fanOut(
             model: $message,
             channelId: (string) $message->getAttribute('channel_id'),
             event: 'message.deleted',
+            eventId: 'message.deleted:'.$messageId.':'.$revision,
+            actorId: null,
+            resourceRevision: $revision,
+            channelPosition: $this->position($message),
             payload: [
-                'id' => (string) $message->getKey(),
+                'id' => $messageId,
                 'channel_id' => (string) $message->getAttribute('channel_id'),
                 'scope' => $event->scope->value,
             ],
@@ -121,10 +136,14 @@ final readonly class BroadcastDomainEvents
 
         $userId = (string) $event->reaction->getAttribute('user_id');
 
+        $reactionId = (string) $event->reaction->getKey();
+
         $this->fanOut(
             model: $message,
             channelId: $channelId,
             event: 'reaction.added',
+            eventId: 'reaction.added:'.$reactionId,
+            actorId: $userId,
             payload: [
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
@@ -149,6 +168,8 @@ final readonly class BroadcastDomainEvents
             model: $message,
             channelId: $channelId,
             event: 'reaction.removed',
+            eventId: 'reaction.removed:'.(string) $message->getKey().':'.$userId.':'.$event->emoji,
+            actorId: $userId,
             payload: [
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
@@ -189,6 +210,9 @@ final readonly class BroadcastDomainEvents
             model: $message,
             channelId: $channelId,
             event: 'extension.updated',
+            eventId: 'extension.updated:'.$event->instanceId.':'.$event->version,
+            actorId: $event->actorId,
+            resourceRevision: $event->version,
             payload: [
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
@@ -209,6 +233,9 @@ final readonly class BroadcastDomainEvents
             model: $message,
             userId: $event->actorId,
             event: 'viewer.extension_state',
+            eventId: 'viewer.extension_state:'.$event->instanceId.':'.$event->actorId.':'.$event->version,
+            actorId: $event->actorId,
+            resourceRevision: $event->version,
             payload: [
                 'message_id' => (string) $message->getKey(),
                 'channel_id' => $channelId,
@@ -227,10 +254,15 @@ final readonly class BroadcastDomainEvents
         $channel = $event->channel;
         $member = $event->member;
 
+        $channelId = (string) $channel->getKey();
+        $userId = (string) $member->getAttribute('user_id');
+
         $this->fanOut(
             model: $channel,
-            channelId: (string) $channel->getKey(),
+            channelId: $channelId,
             event: 'member.added',
+            eventId: 'member.added:'.$channelId.':'.$userId,
+            actorId: null,
             payload: [
                 'channel_id' => (string) $channel->getKey(),
                 'user_id' => (string) $member->getAttribute('user_id'),
@@ -243,10 +275,15 @@ final readonly class BroadcastDomainEvents
     {
         $channel = $event->channel;
 
+        $channelId = (string) $channel->getKey();
+        $userId = (string) $event->userId;
+
         $this->fanOut(
             model: $channel,
-            channelId: (string) $channel->getKey(),
+            channelId: $channelId,
             event: 'member.removed',
+            eventId: 'member.removed:'.$channelId.':'.$userId,
+            actorId: null,
             payload: [
                 'channel_id' => (string) $channel->getKey(),
                 'user_id' => (string) $event->userId,
@@ -283,6 +320,8 @@ final readonly class BroadcastDomainEvents
             model: $channel,
             channelId: $channelId,
             event: 'message.read',
+            eventId: 'message.read:'.$channelId.':'.$readerId.':'.$event->lastReadMessageId,
+            actorId: $readerId,
             payload: [
                 'channel_id' => $channelId,
                 'reader_id' => $readerId,
@@ -294,6 +333,8 @@ final readonly class BroadcastDomainEvents
             model: $channel,
             userId: $readerId,
             event: 'viewer.read',
+            eventId: 'viewer.read:'.$channelId.':'.$readerId.':'.$event->lastReadMessageId,
+            actorId: $readerId,
             payload: [
                 'channel_id' => $channelId,
                 'reader_id' => $readerId,
@@ -313,16 +354,35 @@ final readonly class BroadcastDomainEvents
      *
      * @param  array<string, mixed>  $payload
      */
-    private function fanOut(Model $model, string $channelId, string $event, array $payload): void
-    {
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function fanOut(
+        Model $model,
+        string $channelId,
+        string $event,
+        string $eventId,
+        ?string $actorId,
+        array $payload,
+        ?int $resourceRevision = null,
+        ?int $channelPosition = null,
+    ): void {
         $panel = $this->panelOf($model);
         $driver = $panel->driverOverride('broadcast');
-        $payload['panel'] = $panel->getId();
+        $envelope = EventEnvelope::wrap(
+            wireKey: $event,
+            eventId: $eventId,
+            data: $payload,
+            panel: $panel->getId(),
+            actorId: $actorId,
+            resourceRevision: $resourceRevision,
+            channelPosition: $channelPosition,
+        );
 
         DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $channelId,
             event: $event,
-            payload: $payload,
+            payload: $envelope,
         ));
     }
 
@@ -337,17 +397,42 @@ final readonly class BroadcastDomainEvents
      *
      * @param  array<string, mixed>  $payload
      */
-    private function fanOutToViewer(Model $model, string $userId, string $event, array $payload): void
-    {
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function fanOutToViewer(
+        Model $model,
+        string $userId,
+        string $event,
+        string $eventId,
+        ?string $actorId,
+        array $payload,
+        ?int $resourceRevision = null,
+    ): void {
         $panel = $this->panelOf($model);
         $driver = $panel->driverOverride('broadcast');
-        $payload['panel'] = $panel->getId();
+        $envelope = EventEnvelope::wrap(
+            wireKey: $event,
+            eventId: $eventId,
+            data: $payload,
+            panel: $panel->getId(),
+            actorId: $actorId,
+            resourceRevision: $resourceRevision,
+            shared: false,
+        );
 
         DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
             userId: $userId,
             event: $event,
-            payload: $payload,
+            payload: $envelope,
         ));
+    }
+
+    private function position(Model $model): ?int
+    {
+        $position = $model->getAttribute('position');
+
+        return is_int($position) ? $position : (is_numeric($position) ? (int) $position : null);
     }
 
     /**

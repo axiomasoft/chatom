@@ -7,6 +7,7 @@ namespace Chatom\Services\Presence;
 use Chatom\ChatManager;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Presence\PresenceStore;
+use Chatom\Events\EventEnvelope;
 use Chatom\Events\Presence\TypingStarted;
 use Chatom\Events\Presence\TypingStopped;
 use Chatom\Models\Channels\Channel;
@@ -85,14 +86,27 @@ final readonly class TypingService
     {
         $panel = $this->scopes->panelFromModel($channel);
 
+        $channelId = (string) $channel->getKey();
+        $userId = (string) $actor->getChatomId();
+        $data = [
+            'channel_id' => $channelId,
+            'user_id' => $userId,
+        ];
+
+        if ($event === 'typing.started') {
+            $data['ttl_seconds'] = Config::presenceTtl('typing');
+        }
+
         $this->manager->broadcastDriver($panel->driverOverride('broadcast'))->toPresence(
-            channelId: (string) $channel->getKey(),
+            channelId: $channelId,
             event: $event,
-            payload: [
-                'channel_id' => (string) $channel->getKey(),
-                'user_id' => (string) $actor->getChatomId(),
-                'panel' => $panel->getId(),
-            ],
+            payload: EventEnvelope::wrap(
+                wireKey: $event,
+                eventId: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
+                data: $data,
+                panel: $panel->getId(),
+                actorId: $userId,
+            ),
         );
     }
 

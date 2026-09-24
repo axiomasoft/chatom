@@ -197,10 +197,10 @@ it('broadcasts message.updated with the right id, channel_id and body on edit', 
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['id'])->toBe((string) $message->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['body'])->toBe('after edit')
-        ->and($calls[0]['payload']['edited_at'])->not->toBeNull();
+        ->and($calls[0]['payload']['data']['id'])->toBe((string) $message->getKey())
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['body'])->toBe('after edit')
+        ->and($calls[0]['payload']['data']['edited_at'])->not->toBeNull();
 });
 
 // ===========================================================================
@@ -219,9 +219,9 @@ it('broadcasts message.deleted with id, channel_id and scope on delete', functio
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['id'])->toBe((string) $message->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['scope'])->toBe('everyone');
+        ->and($calls[0]['payload']['data']['id'])->toBe((string) $message->getKey())
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['scope'])->toBe('everyone');
 });
 
 // ===========================================================================
@@ -240,10 +240,10 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
+        ->and($calls[0]['payload']['data']['message_id'])->toBe((string) $message->getKey())
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
+        ->and($calls[0]['payload']['data']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
         // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
         // mutation payload now, additive — user_id is kept for existing consumers.
         ->and($calls[0]['payload']['actor_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
@@ -266,10 +266,10 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id',
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['message_id'])->toBe((string) $message->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['emoji'])->toBe('👍')
-        ->and($calls[0]['payload']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
+        ->and($calls[0]['payload']['data']['message_id'])->toBe((string) $message->getKey())
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
+        ->and($calls[0]['payload']['data']['user_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
         // Retrofit (Slice 6a cross-cutting infra): actor-tag, additive — see above.
         ->and($calls[0]['payload']['actor_id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
@@ -301,9 +301,9 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['user_id'])->toBe('5aa6311b-a467-857c-6115-cc755fde29f2')
-        ->and($calls[0]['payload']['role'])->toBe(MemberRole::Moderator->value);
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['user_id'])->toBe('5aa6311b-a467-857c-6115-cc755fde29f2')
+        ->and($calls[0]['payload']['data']['role'])->toBe(MemberRole::Moderator->value);
 });
 
 // ===========================================================================
@@ -321,8 +321,8 @@ it('broadcasts member.removed with channel_id and user_id when a member is remov
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['user_id'])->toBe('e5298c13-f338-1611-1854-672becf3331d');
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['user_id'])->toBe('e5298c13-f338-1611-1854-672becf3331d');
 });
 
 // ===========================================================================
@@ -342,9 +342,9 @@ it('broadcasts message.read on a forward read when the channel type has readEven
 
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($calls[0]['payload']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->and($calls[0]['payload']['last_read_message_id'])->toBe((string) $target->getKey());
+        ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($calls[0]['payload']['data']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->and($calls[0]['payload']['data']['last_read_message_id'])->toBe((string) $target->getKey());
 });
 
 it('does NOT broadcast message.read when the channel type has readEvents off', function (): void {
@@ -455,8 +455,8 @@ it('emits exactly one message.created on send and the subscriber never doubles i
     // message against the echoed broadcast without flicker (echo is safe).
     expect($created)->toHaveCount(1)
         ->and($created[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($created[0]['payload']['body'])->toBe('hello world')
-        ->and($created[0]['payload']['client_message_id'])->toBe('optimistic-1')
+        ->and($created[0]['payload']['data']['body'])->toBe('hello world')
+        ->and($created[0]['payload']['data']['client_message_id'])->toBe('optimistic-1')
         // Retrofit (Slice 6a cross-cutting infra): message.created carries the
         // sender as the actor-tag alongside the existing client_message_id, so the
         // optimistic reconcile keys on (actor_id, client_message_id) — one model

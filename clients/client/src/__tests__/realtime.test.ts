@@ -121,6 +121,122 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(store.typing("c")).toEqual([]);
   });
 
+  it("keeps HTTP fields when a late thin message.created arrives", () => {
+    const store = new ChatomStore();
+    store.upsertMessage({
+      id: "m1",
+      channel_id: "c",
+      sender_id: "7",
+      type: "regular",
+      status: "sent",
+      revision: 4,
+      body: "full",
+      silent: true,
+      reply_to_id: null,
+      parent_id: null,
+      reply_count: 2,
+      reaction_summary: { "👍": 1 },
+      client_message_id: "opt-1",
+      extra_data: null,
+      edited_at: null,
+      created_at: "2026-09-24T10:00:00Z",
+      updated_at: "2026-09-24T10:00:01Z",
+      extra: null,
+    });
+    applyEvent(store, "c", "message.created", {
+      event: "message.created",
+      event_id: "message.created:m1",
+      version: 1,
+      occurred_at: "2026-09-24T10:00:02Z",
+      panel: "default",
+      actor_id: "7",
+      origin: "human",
+      resource_revision: 2,
+      channel_position: 1,
+      data: {
+        id: "m1",
+        channel_id: "c",
+        sender_id: "7",
+        type: "regular",
+        body: "full",
+      },
+    });
+    const message = store.messages("c")[0];
+    expect(message?.created_at).toBe("2026-09-24T10:00:00Z");
+    expect(message?.reply_count).toBe(2);
+    expect(message?.silent).toBe(true);
+    expect(message?.revision).toBe(4);
+    applyEvent(store, "c", "message.created", {
+      event: "message.created",
+      event_id: "message.created:m1",
+      version: 1,
+      occurred_at: "2026-09-24T10:00:03Z",
+      panel: "default",
+      actor_id: "7",
+      origin: "human",
+      data: { id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "again" },
+    });
+    expect(store.messages("c")[0]?.body).toBe("full");
+  });
+
+  it("marks a channel-position gap and refuses a stale update after delete", () => {
+    const store = new ChatomStore();
+    store.upsertMessage({
+      id: "m1",
+      channel_id: "c",
+      sender_id: "7",
+      type: "regular",
+      status: "sent",
+      body: "x",
+      silent: false,
+      reply_to_id: null,
+      parent_id: null,
+      reply_count: 0,
+      reaction_summary: null,
+      client_message_id: null,
+      extra_data: null,
+      edited_at: null,
+      created_at: "2026-09-24T10:00:00Z",
+      updated_at: null,
+      extra: null,
+    });
+    applyEvent(store, "c", "message.created", {
+      event: "message.created",
+      event_id: "message.created:m0",
+      version: 1,
+      occurred_at: "2026-09-24T10:00:03Z",
+      panel: "default",
+      actor_id: "7",
+      origin: "human",
+      channel_position: 1,
+      data: { id: "m0", channel_id: "c", sender_id: "7", type: "regular", body: "older" },
+    });
+    applyEvent(store, "c", "message.deleted", {
+      event: "message.deleted",
+      event_id: "message.deleted:m1",
+      version: 1,
+      occurred_at: "2026-09-24T10:00:04Z",
+      panel: "default",
+      actor_id: null,
+      origin: "human",
+      channel_position: 4,
+      data: { id: "m1", channel_id: "c", scope: "everyone" },
+    });
+    expect(store.messages("c").some((message) => message.id === "m1")).toBe(false);
+    expect(store.recovery("c")).toBe("gap");
+    applyEvent(store, "c", "message.updated", {
+      event: "message.updated",
+      event_id: "message.updated:m1:5",
+      version: 1,
+      occurred_at: "2026-09-24T10:00:05Z",
+      panel: "default",
+      actor_id: null,
+      origin: "human",
+      data: { id: "m1", channel_id: "c", type: "regular", body: "back", edited_at: null },
+    });
+    expect(store.messages("c").some((message) => message.id === "m1")).toBe(false);
+  });
+
   it("dedups repeated message.created events", () => {
     const { store, transport } = setup();
     const payload = { id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi" };

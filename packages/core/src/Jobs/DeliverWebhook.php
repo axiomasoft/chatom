@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Jobs;
 
+use Chatom\Events\EventEnvelope;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Models\Webhooks\WebhookDelivery;
 use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Services\Webhooks\DeliveryAttempt;
@@ -146,8 +148,21 @@ final class DeliverWebhook implements ShouldQueue
             payload: $delivery->payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
+        $family = EventFamilyRegistry::findWire($delivery->event);
 
-        return (string) json_encode($projected, JSON_THROW_ON_ERROR);
+        if ($family === null || ! $family->webhook) {
+            return (string) json_encode(EventEnvelope::sharedData($projected), JSON_THROW_ON_ERROR);
+        }
+
+        $actor = $projected['actor_id'] ?? $projected['sender_id'] ?? null;
+
+        return (string) json_encode(EventEnvelope::wrap(
+            wireKey: $delivery->event,
+            eventId: (string) ($delivery->event_id ?? ''),
+            data: $projected,
+            panel: (string) ($endpoint->panel ?? 'default'),
+            actorId: is_string($actor) || is_int($actor) ? (string) $actor : null,
+        ), JSON_THROW_ON_ERROR);
     }
 
     private function send(

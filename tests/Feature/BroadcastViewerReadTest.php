@@ -190,10 +190,10 @@ it('fans BOTH message.read and viewer.read on a real cursor advance', function (
 
     expect($viewer)->toHaveCount(1)
         ->and($viewer[0]['userId'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->and($viewer[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($viewer[0]['payload']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->and($viewer[0]['payload']['last_read_message_id'])->toBe((string) $target->getKey())
-        ->and($viewer[0]['payload'])->toHaveKey('unread_count');
+        ->and($viewer[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($viewer[0]['payload']['data']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->and($viewer[0]['payload']['data']['last_read_message_id'])->toBe((string) $target->getKey())
+        ->and($viewer[0]['payload']['data'])->toHaveKey('unread_count');
 });
 
 // ===========================================================================
@@ -289,8 +289,8 @@ it('carries unread_count == ReadReceiptService::unreadCount for a partial read',
 
     expect($expected)->toBe(2)
         ->and($viewer)->toHaveCount(1)
-        ->and($viewer[0]['payload']['unread_count'])->toBe($expected)
-        ->and($viewer[0]['payload']['last_read_message_id'])->toBe((string) $seen->getKey());
+        ->and($viewer[0]['payload']['data']['unread_count'])->toBe($expected)
+        ->and($viewer[0]['payload']['data']['last_read_message_id'])->toBe((string) $seen->getKey());
 });
 
 it('carries unread_count 0 when the read reaches the latest message', function (): void {
@@ -304,7 +304,7 @@ it('carries unread_count 0 when the read reaches the latest message', function (
     $viewer = vrUserCallsFor($spy, 'viewer.read');
 
     expect($viewer)->toHaveCount(1)
-        ->and($viewer[0]['payload']['unread_count'])->toBe(0)
-        ->and($viewer[0]['payload']['unread_count'])
+        ->and($viewer[0]['payload']['data']['unread_count'])->toBe(0)
+        ->and($viewer[0]['payload']['data']['unread_count'])
         ->toBe(vrReadReceiptService()->unreadCount($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320')));
 });

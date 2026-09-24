@@ -415,11 +415,10 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
     expect($calls)->toHaveCount(1)
         ->and($calls[0]['channelId'])->toBe((string) $channel->getKey());
 
-    $payload = $calls[0]['payload'];
+    $payload = $calls[0]['payload']['data'];
 
-    // Exactly the documented payload keys — no more, no less.
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor_id', 'idempotency_key', 'panel',
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor_id', 'idempotency_key',
     ])
         ->and($payload['message_id'])->toBe((string) $message->getKey())
         ->and($payload['channel_id'])->toBe((string) $channel->getKey())
@@ -428,9 +427,10 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
         ->and($payload['version'])->toBe(1)
         ->and($payload['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($payload['idempotency_key'])->toBe('broadcast-key')
-        // the AGGREGATE data (the shared tally) — NOT a per-viewer `voted` projection
         ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
-        ->and($payload['data'])->not->toHaveKey('voted');
+        ->and($payload['data'])->not->toHaveKey('voted')
+        ->and($calls[0]['payload']['panel'])->toBe('default')
+        ->and($calls[0]['payload']['event'])->toBe('extension.updated');
 });
 
 // ===========================================================================

@@ -295,16 +295,16 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
 
     expect($viewer)->toHaveCount(1)
         ->and($viewer[0]['userId'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
-        ->and($viewer[0]['payload']['message_id'])->toBe((string) $message->getKey())
-        ->and($viewer[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($viewer[0]['payload']['instance_id'])->toBe('poll-1')
-        ->and($viewer[0]['payload']['type'])->toBe(PollServiceProvider::SLUG)
-        ->and($viewer[0]['payload']['version'])->toBe(1)
+        ->and($viewer[0]['payload']['data']['message_id'])->toBe((string) $message->getKey())
+        ->and($viewer[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($viewer[0]['payload']['data']['instance_id'])->toBe('poll-1')
+        ->and($viewer[0]['payload']['data']['type'])->toBe(PollServiceProvider::SLUG)
+        ->and($viewer[0]['payload']['data']['version'])->toBe(1)
         ->and($viewer[0]['payload']['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
-        ->and($viewer[0]['payload']['idempotency_key'])->toBe('k1')
+        ->and($viewer[0]['payload']['data']['idempotency_key'])->toBe('k1')
         // the per-viewer overlay the shared channel event omits — the SAME read-path
         // projectForViewer shape (voted:bool + option_ids), not handle()'s REST shape.
-        ->and($viewer[0]['payload']['viewer_state'])->toBe(['voted' => true, 'option_ids' => ['A']]);
+        ->and($viewer[0]['payload']['data']['viewer_state'])->toBe(['voted' => true, 'option_ids' => ['A']]);
 });
 
 // ===========================================================================
@@ -321,9 +321,9 @@ it('carries exactly the documented viewer.extension_state payload keys', functio
 
     $payload = vesUserCallsFor($this->spy, 'viewer.extension_state')[0]['payload'];
 
-    expect(array_keys($payload))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key', 'panel',
-    ]);
+    expect(array_keys($payload['data']))->toEqualCanonicalizing([
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key',
+    ])->and($payload)->toHaveKeys(['event', 'event_id', 'version', 'occurred_at', 'panel', 'actor_id', 'origin', 'data']);
 });
 
 // ===========================================================================
@@ -405,7 +405,7 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
 
     expect($viewer)->toHaveCount(2);
 
-    $carried = end($viewer)['payload']['viewer_state'];
+    $carried = end($viewer)['payload']['data']['viewer_state'];
 
     // What the handler's read-path projection returns for this exact (message,
     // instance, actor) — the { voted, option_ids } overlay.

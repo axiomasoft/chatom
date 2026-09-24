@@ -7,6 +7,7 @@ namespace Chatom\Pipeline\Pipes;
 use Chatom\ChatManager;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
+use Chatom\Events\EventEnvelope;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
@@ -49,23 +50,30 @@ final readonly class BroadcastMessage implements MessagePipe
 
     private function broadcast(SendMessageData $data, Message $message, ?string $driver, string $panelId): void
     {
+        $messageId = (string) $message->getKey();
+        $senderId = (string) $data->sender->getChatomId();
+        $revision = (int) $message->getAttribute('revision');
+        $position = $message->getAttribute('position');
+
         $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $data->channelId,
             event: 'message.created',
-            payload: [
-                'id' => (string) $message->getKey(),
-                'channel_id' => $data->channelId,
-                'sender_id' => (string) $data->sender->getChatomId(),
-                'type' => $message->type->value,
-                'body' => $message->body,
-                // The client-supplied idempotency key + the sender as the actor-tag:
-                // the optimistic sender reconciles its own pending message against this
-                // echo by (actor_id, client_message_id) — the same reconcile model the
-                // reaction/extension actor-tag uses. Additive; existing fields kept.
-                'client_message_id' => $message->client_message_id,
-                'actor_id' => (string) $data->sender->getChatomId(),
-                'panel' => $panelId,
-            ],
+            payload: EventEnvelope::wrap(
+                wireKey: 'message.created',
+                eventId: 'message.created:'.$messageId,
+                data: [
+                    'id' => $messageId,
+                    'channel_id' => $data->channelId,
+                    'sender_id' => $senderId,
+                    'type' => $message->type->value,
+                    'body' => $message->body,
+                    'client_message_id' => $message->client_message_id,
+                ],
+                panel: $panelId,
+                actorId: $senderId,
+                resourceRevision: $revision,
+                channelPosition: is_numeric($position) ? (int) $position : null,
+            ),
         );
     }
 }

@@ -139,6 +139,22 @@ export function applyEvent(
     return;
   }
 
+  const wire = unwrapEnvelope(payload);
+  if (wire.eventId !== undefined && !store.acceptEvent(wire.eventId)) {
+    return;
+  }
+  if (wire.channelPosition !== undefined) {
+    store.noteChannelPosition(channelId, wire.channelPosition);
+  }
+  if (wire.resourceRevision !== undefined) {
+    payload = { ...wire.data, revision: wire.resourceRevision };
+  } else {
+    payload = wire.data;
+  }
+  if (!isRecord(payload)) {
+    return;
+  }
+
   switch (event) {
     case "message.created":
       onMessageCreated(store, payload);
@@ -189,29 +205,36 @@ function onMessageCreated(store: ChatomStore, payload: Record<string, unknown>):
     return;
   }
   const p = payload as unknown as MessageCreatedPayload;
-
-  // Reconcile vs an optimistic placeholder. The broadcast payload is thin (no
-  // status/timestamps), so we hydrate a store-shaped Message; `reconcileMessage`
-  // is idempotent and merges on id, so a later GET/201 with full fields wins.
-  store.reconcileMessage(p.channel_id, {
+  store.mergeMessageNotice(p.channel_id, {
     id: p.id,
     channel_id: p.channel_id,
     sender_id: p.sender_id,
     type: coerceMessageType(p.type),
-    status: "sent",
-    body: p.body ?? null,
-    silent: false,
-    reply_to_id: null,
-    parent_id: null,
-    reply_count: 0,
-    reaction_summary: null,
-    client_message_id: p.client_message_id ?? null,
-    extra_data: null,
-    edited_at: null,
-    created_at: null,
-    updated_at: null,
-    extra: null,
+    ...(p.body !== undefined ? { body: p.body } : {}),
+    ...(p.client_message_id !== undefined ? { client_message_id: p.client_message_id } : {}),
+    ...(typeof payload.revision === "number" ? { revision: payload.revision } : {}),
   });
+}
+
+function unwrapEnvelope(payload: Record<string, unknown>): {
+  data: Record<string, unknown>;
+  eventId?: string;
+  resourceRevision?: number;
+  channelPosition?: number;
+} {
+  if (isString(payload.event) && isRecord(payload.data) && isString(payload.event_id)) {
+    return {
+      data: payload.data,
+      eventId: payload.event_id,
+      ...(typeof payload.resource_revision === "number"
+        ? { resourceRevision: payload.resource_revision }
+        : {}),
+      ...(typeof payload.channel_position === "number"
+        ? { channelPosition: payload.channel_position }
+        : {}),
+    };
+  }
+  return { data: payload };
 }
 
 function onMessageUpdated(store: ChatomStore, payload: Record<string, unknown>): void {
@@ -225,6 +248,7 @@ function onMessageUpdated(store: ChatomStore, payload: Record<string, unknown>):
     type: coerceMessageType(p.type),
     body: p.body ?? null,
     edited_at: typeof p.edited_at === "string" ? p.edited_at : null,
+    ...(typeof payload.revision === "number" ? { revision: payload.revision } : {}),
   });
 }
 

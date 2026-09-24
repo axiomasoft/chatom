@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatom.dev/contracts/events/envelope.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event",
+    "event_id",
+    "version",
+    "occurred_at",
+    "panel",
+    "actor_id",
+    "origin",
+    "data"
+  ],
+  "properties": {
+    "event": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "panel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "human",
+        "machine"
+      ]
+    },
+    "resource_revision": {
+      "type": "integer"
+    },
+    "channel_position": {
+      "type": "integer"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

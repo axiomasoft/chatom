@@ -118,6 +118,11 @@ export class ChatomStore {
    */
   private readonly ownActionEchoes = new Set<string>();
   private readonly ownActionEchoOrder: string[] = [];
+  private readonly seenEventIds = new Set<string>();
+  private readonly seenEventOrder: string[] = [];
+  private readonly deletedMessages = new Set<string>();
+  private readonly lastChannelPosition = new Map<string, number>();
+  private readonly recoveryByChannel = new Map<string, "current" | "gap">();
 
   constructor(initial: NormalizedState = emptyState()) {
     this.signal = createSignal(initial);
@@ -350,6 +355,115 @@ export class ChatomStore {
     });
   }
 
+  /**
+   * Apply a thin realtime notice. Present wire fields overlay an existing row.
+   * Absent fields keep the HTTP values. A tombstoned id is not resurrected.
+   */
+  mergeMessageNotice(
+    channelId: ChannelId,
+    notice: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender_id" | "type">,
+  ): void {
+    if (this.deletedMessages.has(this.messageKey(channelId, notice.id))) {
+      return;
+    }
+    this.signal.update((s) => {
+      let next = s;
+      const clientId = notice.client_message_id;
+      if (clientId !== null && clientId !== undefined) {
+        const pendingId = findByClientMessageId(next, channelId, clientId);
+        if (pendingId !== undefined && pendingId !== notice.id) {
+          next = removeMessageFrom(next, channelId, pendingId);
+        }
+      }
+      const existing = next.messages[channelId]?.[notice.id];
+      if (!existing) {
+        return insertMessage(
+          next,
+          {
+            id: notice.id,
+            channel_id: notice.channel_id,
+            sender_id: notice.sender_id,
+            type: notice.type,
+            status: "sent",
+            body: notice.body ?? null,
+            silent: false,
+            reply_to_id: null,
+            parent_id: null,
+            reply_count: 0,
+            reaction_summary: null,
+            client_message_id: notice.client_message_id ?? null,
+            extra_data: null,
+            edited_at: null,
+            created_at: null,
+            updated_at: null,
+            extra: null,
+          },
+          channelId,
+        );
+      }
+      const merged: StoredMessage = { ...existing };
+      if (notice.body !== undefined) {
+        merged.body = notice.body;
+      }
+      if (notice.type !== undefined) {
+        merged.type = notice.type;
+      }
+      if (notice.sender_id !== undefined) {
+        merged.sender_id = notice.sender_id;
+      }
+      if (notice.client_message_id !== undefined) {
+        merged.client_message_id = notice.client_message_id;
+      }
+      if (notice.revision !== undefined && (existing.revision === undefined || notice.revision >= existing.revision)) {
+        merged.revision = notice.revision;
+      }
+      return insertMessage(next, merged, channelId);
+    });
+  }
+
+  /** True when this event id was not seen before. */
+  acceptEvent(eventId: string): boolean {
+    if (this.seenEventIds.has(eventId)) {
+      return false;
+    }
+    this.seenEventIds.add(eventId);
+    this.seenEventOrder.push(eventId);
+    if (this.seenEventOrder.length > 500) {
+      const oldest = this.seenEventOrder.shift();
+      if (oldest !== undefined) {
+        this.seenEventIds.delete(oldest);
+      }
+    }
+    return true;
+  }
+
+  /**
+   * A jump in channel position is a gap. The snapshot path must replace state.
+   */
+  noteChannelPosition(channelId: ChannelId, position: number): "current" | "gap" {
+    const last = this.lastChannelPosition.get(channelId);
+    if (last !== undefined && position > last + 1) {
+      this.recoveryByChannel.set(channelId, "gap");
+    }
+    if (last === undefined || position > last) {
+      this.lastChannelPosition.set(channelId, position);
+    }
+    return this.recovery(channelId);
+  }
+
+  recovery(channelId: ChannelId): "current" | "gap" {
+    return this.recoveryByChannel.get(channelId) ?? "current";
+  }
+
+  /** Authoritative snapshot replacement clears a gap for that channel. */
+  replaceChannelMessages(channelId: ChannelId, messages: Message[]): void {
+    this.recoveryByChannel.set(channelId, "current");
+    for (const message of messages) {
+      this.deletedMessages.delete(this.messageKey(channelId, message.id));
+    }
+    this.upsertMessages(channelId, messages);
+  }
+
   /** Mark an optimistic message as failed (retryable) by its local id. */
   markMessageFailed(channelId: ChannelId, messageId: MessageId): void {
     this.signal.update((s) => {
@@ -379,11 +493,22 @@ export class ChatomStore {
     type: Message["type"];
     body: string | null;
     edited_at: string | null;
+    revision?: number;
   }): void {
+    if (this.deletedMessages.has(this.messageKey(patch.channel_id, patch.id))) {
+      return;
+    }
     this.signal.update((s) => {
       const byId = s.messages[patch.channel_id];
       const existing = byId?.[patch.id];
       if (!existing) {
+        return s;
+      }
+      if (
+        patch.revision !== undefined &&
+        existing.revision !== undefined &&
+        patch.revision < existing.revision
+      ) {
         return s;
       }
       const updated: StoredMessage = {
@@ -404,7 +529,12 @@ export class ChatomStore {
 
   /** Remove a message by id from a channel (idempotent). */
   removeMessage(channelId: ChannelId, messageId: MessageId): void {
+    this.deletedMessages.add(this.messageKey(channelId, messageId));
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
+  }
+
+  private messageKey(channelId: ChannelId, messageId: MessageId): string {
+    return `${channelId}\0${messageId}`;
   }
 
   /** Set/replace a channel's cursor state (after a history load). */
