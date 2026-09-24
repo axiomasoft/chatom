@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 8ceb84fb0b7b182c3eb72d065f2f478717b0a5a7ff3e390a6d9205af961a0130
+inputs_sha256: 96ed021c2ff44dde2cbbad5f8e0956edefd209d4ec63d6cc391541364f2461d5
 generated_by: task plan-views status
 -->
 
@@ -30,7 +30,7 @@ generated_by: task plan-views status
 | P04 | Atomic commands and durable idempotency | 6/6 | 🟢 Done |
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
 | P06 | Durable delivery, relay and event recovery | 6/6 | 🟢 Done |
-| P07 | Coherent PHP, HTTP, event and client contract | 5/6 | 🟡 In progress |
+| P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
 | P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
 | P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
@@ -122,7 +122,7 @@ generated_by: task plan-views status
 | P07.3 | Make the HTTP contract explicit and executable | 🟢 Done | 2026-09-24 |
 | P07.4 | Version event envelopes, audience and shared payloads | 🟢 Done | 2026-09-24 |
 | P07.5 | Make the TypeScript client converge on authoritative state | 🟢 Done | 2026-09-24 |
-| P07.6 | Reconcile the authoritative P07 public contract | ⬜ Not started | — |
+| P07.6 | Reconcile the authoritative P07 public contract | 🟢 Done | 2026-09-24 |
 
 ## Phase P08
 
@@ -299,6 +299,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.7/high | plan-exec · closed-green · P07.4 registered each P06 family once and wrapped broadcast and webhook bodies in the D22 envelope. Viewer fields stay off shared data. Pest event, broadcast, and poll checks passed. |
 | 2026-09-24 | grok-4.7/high | plan-exec · in-progress · — |
 | 2026-09-24 | grok-4.7/high | plan-exec · closed-green · P07.5 keeps HTTP message fields when a late thin message.created arrives, dedups event_id, tombstones deletes, and records a channel-position gap. Client test, typecheck, and build passed. |
+| 2026-09-24 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-24 | grok-4.7/high | plan-run · closed-green · Owner authorized Grok after plan-exec ECONOMY_ROUTE_OVERSHOOT. P07 evidence index and downstream contract for P08–P12. No product files. |
+| 2026-09-24 | grok-4.7/high | plan-close · in-progress · Inline P07 phase close after P07.6 GREEN. |
+| 2026-09-24 | grok-4.7/high | plan-close · closed-green · P07 closed. Public contract index and P08–P12 downstream contract are the phase output. |
 
 ## Owner Gates
 
