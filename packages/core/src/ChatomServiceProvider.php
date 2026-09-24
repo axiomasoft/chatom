@@ -25,6 +25,7 @@ use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Contracts\Recovery\RecoveryReader;
 use Chatom\Contracts\Webhooks\DnsResolver;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
@@ -55,6 +56,7 @@ use Chatom\Repositories\Mentions\EloquentMentionRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Reactions\EloquentReactionRepository;
+use Chatom\Repositories\Recovery\EloquentRecoveryReader;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Services\Webhooks\SystemDnsResolver;
 use Chatom\Support\Attachments\NullAttachmentProbe;
@@ -134,6 +136,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
         $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
         $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
+        $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an

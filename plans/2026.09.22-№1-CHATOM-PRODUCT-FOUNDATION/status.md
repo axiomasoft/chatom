@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 8d766c7e3063017b8be28517f13c1e150b87e6cd99cbb8b26f2396e4c6d870bf
+inputs_sha256: 3078f7e983ec11e6aa61763caa80e3c61700f2caadc590c43650e7d1aff202ef
 generated_by: task plan-views status
 -->
 
@@ -29,7 +29,7 @@ generated_by: task plan-views status
 | P03 | Runtime context, compiled configuration and isolation | 6/6 | 🟢 Done |
 | P04 | Atomic commands and durable idempotency | 6/6 | 🟢 Done |
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
-| P06 | Durable delivery, relay and event recovery | 4/6 | 🟡 In progress |
+| P06 | Durable delivery, relay and event recovery | 5/6 | 🟡 In progress |
 | P07 | Coherent PHP, HTTP, event and client contract | 0/6 | ⬜ Not started |
 | P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
@@ -110,7 +110,7 @@ generated_by: task plan-views status
 | P06.2 | Make event intent and destination fan-out atomic and recoverable | 🟢 Done | 2026-09-24 |
 | P06.3 | Fence delivery attempts and own retry/DLQ recovery | 🟢 Done | 2026-09-24 |
 | P06.4 | Enforce endpoint audience, signing and safe egress | 🟢 Done | 2026-09-24 |
-| P06.5 | Provide scoped authoritative snapshot recovery | ⬜ Not started | — |
+| P06.5 | Provide scoped authoritative snapshot recovery | 🟢 Done | 2026-09-24 |
 | P06.6 | Reconcile the authoritative P06 delivery contract | ⬜ Not started | — |
 
 ## Phase P07
@@ -283,6 +283,8 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Lease token fences ack. Stale completion is a no-op. Retry sweep stays the single retry owner. |
 | 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
 | 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Audience recheck suppresses before send. Versioned HMAC covers timestamp, ids, and exact bytes. Egress is DNS-injected and SSRF-negative without a socket. |
+| 2026-09-24 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.7/high | plan-exec · closed-green · Scoped snapshot replaces current rights and drops revoked state. Checkpoint, history continuation, and read mark stay distinct. |
 
 ## Owner Gates
 
