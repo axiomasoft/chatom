@@ -4,18 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Reactions;
 
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Reactions\Reaction;
-
 /**
- * The fact that an actor added an emoji reaction to a message. Carries both the
- * reaction row and the message (with its refreshed denormalised reaction_summary)
- * so realtime listeners can update counts without re-querying.
+ * Caller-public reaction.added fact (ADR-0003 / D24 NAME-REACTIONS).
  */
-final readonly class ReactionAdded
-{
-    public function __construct(
-        public Message $message,
-        public Reaction $reaction,
-    ) {}
-}
+final readonly class ReactionAdded extends \Chatom\Reactions\ReactionAdded {}

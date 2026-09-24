@@ -9,7 +9,7 @@ use Chatom\Http\Controllers\MentionController;
 use Chatom\Http\Controllers\MessageController;
 use Chatom\Http\Controllers\PinController;
 use Chatom\Http\Controllers\PresenceController;
-use Chatom\Http\Controllers\ReactionController;
+use Chatom\Reactions\Http\ReactionController;
 use Chatom\Http\Controllers\ReadReceiptController;
 use Chatom\Http\Controllers\SearchController;
 use Chatom\Http\Controllers\TypingController;

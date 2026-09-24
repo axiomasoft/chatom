@@ -25,10 +25,10 @@ These are the checkable rules the layering above reduces to. Treat them as the m
 
 | # | Invariant | How it's checked |
 | --- | --- | --- |
-| L1 | The core contains not a single `use` from a feature-package namespace | `grep` over the core's namespace imports for any feature-package namespace → expect `0` |
+| L1 | The core contains not a single `use` from a feature-package namespace | `tests/Arch/ArchitectureGatesTest.php` (scanner + core-companion mutation fixture) |
 | L2 | The core's composer requirements do not include any of chatom's own feature packages | Reading the core's `composer.json` `require` section → expect `0` self-referential entries |
-| L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | Enumerate a feature package's `use` statements into core namespaces and classify each one against the extension-point registry; any use of a non-public core class is a violation |
-| L4 | No package writes into another package's tables | Search for raw references to another package's table names outside comments, and for `Schema::table()` calls against tables it doesn't own |
+| L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | `tests/Arch/ArchitectureGatesTest.php` internal-core prefixes; allowlist is ADR-0004 |
+| L4 | No package writes into another package's tables | `tests/Arch/ArchitectureGatesTest.php` foreign-table scanner + mutation fixture |
 | L5 | Pipeline order and pipe positions are declared and do not depend on which packages happen to be installed | An architecture test asserting deterministic pipe order with two companion packages installed simultaneously |
 | L6 | The core boots and passes its own test suite with zero feature packages installed | A dedicated "core alone" Testbench bootstrap, run as its own CI job; its failure blocks release |
 | L7 | A consumer is never required to know the internal structure of any installed package — only its public surface | Documentation coverage plus facade/public-API parity review |
@@ -65,7 +65,7 @@ A silent exception to any invariant above is not permitted. An exception is only
 2. **A decision record** cross-referencing the ADR.
 3. **An explicit allowlist entry in the architecture test** — the test keeps catching every *other* violation of the same invariant; it is never simply disabled.
 
-Missing any of the three means the layering rule has been violated, not exempted.
+P09.4 records those three for the Reactions directory (ADR-0003 / D24) and for implementer-public prefixes (ADR-0004). Missing any of the three means the layering rule has been violated, not exempted.
 
 ## See also
 

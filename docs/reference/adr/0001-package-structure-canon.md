@@ -58,7 +58,7 @@ The list below is **closed**: a name that isn't in it does not appear in `src/`.
 | `Handlers/` | Implementations of registered handler contracts (extension handlers, agent handlers) | Driver-seam implementations, domain services |
 | `Testing/` | Fakes/stubs meant for **consumer** and sibling-package tests | This package's own test-suite utilities — those go in `tests/` |
 | `Support/` | Infrastructure-neutral utilities not owned by any domain (e.g. a typed config wrapper) | Domain registries, presets, value objects — those all have a domain |
-| `<Domain>/` | A cross-layer domain subsystem, under the three conditions below | A domain that fits entirely in one layer; a folder that duplicates a layer name |
+| `<Domain>/` | A cross-layer domain subsystem, under the three conditions below. The only core instance today is `Reactions/` (ADR-0003 / D24 NAME-REACTIONS) | A domain that fits entirely in one layer; a folder that duplicates a layer name; a second capability copied from the Reactions pilot without a new ADR |
 
 ### When a subsystem earns a top-level domain folder
 
@@ -67,6 +67,8 @@ All three conditions must hold simultaneously:
 1. The subsystem carries classes of **at least three different roles** (e.g. value object + validator + renderer) — split by layer it would land on at least three addresses.
 2. The subsystem stays **entirely inside one package** — otherwise the package boundary decides its address, not this canon.
 3. The subsystem has a **declared public entry point** — a contract, registry, or class named in the extension-points registry or the public-surface contract.
+
+Closed instance list in core: `Reactions/` only (P09.4 pilot, ADR-0003). Memberships, Messages, and every other capability stay technical-first until a later measured decision.
 
 ### Six recurring placement calls
 

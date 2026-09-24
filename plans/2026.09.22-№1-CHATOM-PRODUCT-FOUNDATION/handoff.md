@@ -1,31 +1,32 @@
-# HANDOFF — 2026-09-24 — after P08.3
+# HANDOFF — 2026-09-24 — after P09.4
 
-**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P08.4
+**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P09.5
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo (P08.4) |
+| Batch | solo (P09.5) |
 | Model | implementation / high |
 | Thinking | high |
-| Capabilities | evidence index |
+| Capabilities | P09 evidence index |
 | Context | continue-root |
-| Суть | P08.4 indexes D23 companion, forum/poll, and content/media receipts. |
+| Суть | P09.5 reconciles P09.1–P09.4 into one row-addressable contract for P10–P12. |
 
 ```session-continuity-decision/v1
-{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P08/content-media-lifecycle.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P09/reactions-pilot.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P08.3 closed. Upload stays private until finalize. Server MIME rejects an image spoof. A failed probe is not a public blob. Purge waits on pending or leased delivery.
+**Done:** P09.4 closed. Reactions implementation lives under `packages/core/src/Reactions/` with real subclass FQCN bridges. Architecture gates fail on injected mutations then pass. Pilot recommendation is Retain. No second capability moved.
 
-**Remaining:** P08.4. Evidence index and downstream contract for P09–P12.
+**Remaining:** P09.5. Index P09.1–P09.4 receipts, D24, artifact/naming/migration/pilot/gate evidence, and a finite P10–P12 handoff. Plan evidence only.
 
-**Sources of truth:** `decisions/D23.md`; `findings/P08/content-media-lifecycle.md`; `findings/P08/forum-poll-integrity.md`; `findings/P08/companion-lifecycle-contract.md`.
+**Sources of truth:** `findings/P09/reactions-pilot.md`; `findings/P09/architecture-gates.md`; `docs/adr/ADR-0003-reactions-feature-first-pilot.md`; `docs/adr/ADR-0004-architecture-gate-allowlists.md`; `decisions/D24.md`; `findings/P09/package-evolution-contract.md`.
 
-**Open risks:** Direct PHP `AttachmentData` with a url that is not a validated row id still persists as finalized. That window is recorded in `findings/P08/content-media-lifecycle.md`. SQLite enforces taxonomy and rule bounds in the model layer; PostgreSQL and MySQL also have the check constraints.
+**Open risks:** Forum same-value vote still toggles against COMP-ACT. Direct AttachmentData url window stays open. P08.2 forum/poll forward migrations may still be uncommitted. N09 still documents json() as jsonb. Companion classes still call engine models by their retained FQCN. P09.2 extraction remains uncommitted beside this pilot.
 
 **Workarounds/Deferred/Open questions:**
 
+- deferred: `ChannelMember` and `accepted_by_member_id` renames
+- deferred: `axioma-studio/chatom-core` and renaming forum/poll/voice
+- deferred: repository-wide feature-first layout
 - deferred: blanket jsonb migration
-- deferred: public rename of `accepted_by_member_id` (migration/deprecation)
-- deferred: closing the in-process `AttachmentData` url window
-- open_questions: none blocking P08.4
+- deferred: expanding feature-first beyond Reactions

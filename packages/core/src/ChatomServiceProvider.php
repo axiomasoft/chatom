@@ -55,7 +55,7 @@ use Chatom\Repositories\Channels\EloquentChannelRepository;
 use Chatom\Repositories\Mentions\EloquentMentionRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
-use Chatom\Repositories\Reactions\EloquentReactionRepository;
+use Chatom\Reactions\EloquentReactionRepository;
 use Chatom\Repositories\Recovery\EloquentRecoveryReader;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Services\Webhooks\SystemDnsResolver;

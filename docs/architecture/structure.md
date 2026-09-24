@@ -140,6 +140,7 @@ Each top-level directory under `src/` maps to a role, and the mapping is enforce
 | `Schema/` | Table builders and id-strategy resolution — not migration files themselves, which live under `database/migrations/` |
 | `Console/Commands/` | Artisan commands |
 | `Events/`, `Exceptions/`, `Enums/`, `Jobs/`, `Listeners/`, `Actions/` | What the name says |
+| `Reactions/` | P09.4 feature-first pilot only (ADR-0003). Public FQCNs stay as bridges under the technical folders |
 | `Testing/` | Fakes that make a contract seam's guarantee testable without the real infrastructure behind it (for example a fake attachment probe so a suite doesn't need a real `ffprobe` binary) |
 
 A directory that reflects a specific subsystem rather than a technical role — an interface's concrete implementation folder named after that one interface, say — is treated as a naming smell: accepting it would mean opening the closed directory list to one entry per seam per package, which quickly becomes unreadable. Implementations of a driver-axis contract belong under `Drivers/<Seam>/` regardless of how tempting a more specific name feels.
