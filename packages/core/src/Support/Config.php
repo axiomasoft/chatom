@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Support;
 
+use InvalidArgumentException;
+
 /**
  * Typed accessors over the chatom config tree. Models and (later) services read
  * config through these helpers instead of scattering raw config() string keys —
@@ -107,6 +109,24 @@ final class Config
     }
 
     /**
+     * Lease must outlive one HTTP attempt so a live worker is not reclaimed,
+     * and it must be a positive bound the sweeper can recover without a callback.
+     */
+    public static function webhookLeaseSeconds(): int
+    {
+        $timeout = self::webhookTimeout();
+        $lease = (int) config('chatom.webhooks.lease_seconds', $timeout + 30);
+
+        if ($timeout < 1 || $lease <= $timeout) {
+            throw new InvalidArgumentException(
+                'Webhook lease_seconds must be greater than timeout.',
+            );
+        }
+
+        return $lease;
+    }
+
+    /**
      * The total number of delivery attempts before a webhook delivery is parked
      * as dead (DLQ).
      */
@@ -150,6 +170,26 @@ final class Config
     public static function webhookRetentionDays(): int
     {
         return (int) config('chatom.webhooks.retention_days', 30);
+    }
+
+    public static function webhookReplayWindowSeconds(): int
+    {
+        return (int) config('chatom.webhooks.replay_window_seconds', 300);
+    }
+
+    public static function webhookRotationWindowSeconds(): int
+    {
+        return (int) config('chatom.webhooks.rotation_window_seconds', 86400);
+    }
+
+    public static function webhookMaxRedirects(): int
+    {
+        return (int) config('chatom.webhooks.max_redirects', 3);
+    }
+
+    public static function webhookMaxBodyBytes(): int
+    {
+        return (int) config('chatom.webhooks.max_body_bytes', 262144);
     }
 
     /**

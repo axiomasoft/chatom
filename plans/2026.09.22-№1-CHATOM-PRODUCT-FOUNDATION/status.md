@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: d593c5ac503a3bafab097636a642cd51b6d3ef943e665c25d162e6408b869db5
+inputs_sha256: 8d766c7e3063017b8be28517f13c1e150b87e6cd99cbb8b26f2396e4c6d870bf
 generated_by: task plan-views status
 -->
 
@@ -29,7 +29,7 @@ generated_by: task plan-views status
 | P03 | Runtime context, compiled configuration and isolation | 6/6 | 🟢 Done |
 | P04 | Atomic commands and durable idempotency | 6/6 | 🟢 Done |
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
-| P06 | Durable delivery, relay and event recovery | 1/6 | 🟡 In progress |
+| P06 | Durable delivery, relay and event recovery | 4/6 | 🟡 In progress |
 | P07 | Coherent PHP, HTTP, event and client contract | 0/6 | ⬜ Not started |
 | P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
@@ -107,9 +107,9 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P06.1 | Freeze delivery, endpoint and recovery semantics | 🟢 Done | 2026-09-24 |
-| P06.2 | Make event intent and destination fan-out atomic and recoverable | ⬜ Not started | — |
-| P06.3 | Fence delivery attempts and own retry/DLQ recovery | ⬜ Not started | — |
-| P06.4 | Enforce endpoint audience, signing and safe egress | ⬜ Not started | — |
+| P06.2 | Make event intent and destination fan-out atomic and recoverable | 🟢 Done | 2026-09-24 |
+| P06.3 | Fence delivery attempts and own retry/DLQ recovery | 🟢 Done | 2026-09-24 |
+| P06.4 | Enforce endpoint audience, signing and safe egress | 🟢 Done | 2026-09-24 |
 | P06.5 | Provide scoped authoritative snapshot recovery | ⬜ Not started | — |
 | P06.6 | Reconcile the authoritative P06 delivery contract | ⬜ Not started | — |
 
@@ -277,6 +277,12 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | composer-2.5/high | plan-close · closed-green · P05 closed. Concurrent transitions, commit positions, and read watermarks are the phase output. |
 | 2026-09-24 | grok-4.6/high | plan-run · in-progress · — |
 | 2026-09-24 | grok-4.6/high | plan-run · closed-green · D21 same-connection fan-out then at-least-once attempts. SKIP LOCKED is not delivery. No runtime files. N02/N07 stay open for P06.2–P06.4. |
+| 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Intent and destination rows commit together. Replay does not insert a second intent. PostgreSQL unique identity held on chatom_test. |
+| 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Lease token fences ack. Stale completion is a no-op. Retry sweep stays the single retry owner. |
+| 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Audience recheck suppresses before send. Versioned HMAC covers timestamp, ids, and exact bytes. Egress is DNS-injected and SSRF-negative without a socket. |
 
 ## Owner Gates
 

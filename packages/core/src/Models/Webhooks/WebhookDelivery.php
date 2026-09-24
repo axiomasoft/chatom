@@ -15,6 +15,9 @@ use Illuminate\Support\Carbon;
  * bookkeeping.
  *
  * @property string $endpoint_id
+ * @property string|null $event_id
+ * @property string|null $destination_revision
+ * @property string|null $failure_class
  * @property string $event
  * @property array<string, mixed> $payload
  * @property string $status

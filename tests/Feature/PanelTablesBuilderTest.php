@@ -32,6 +32,10 @@ afterEach(function () use ($prefix, $entities): void {
     foreach (array_reverse($entities) as $entity) {
         Schema::dropIfExists("{$prefix}_{$entity}");
     }
+
+    Schema::dropIfExists("{$prefix}_webhook_deliveries");
+    Schema::dropIfExists("{$prefix}_webhook_endpoints");
+    Schema::dropIfExists("{$prefix}_outbox");
 });
 
 it('creates every prefixed per-panel table for a participants panel', function (string $entity) use ($prefix): void {

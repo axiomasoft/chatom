@@ -88,7 +88,7 @@ it('fans a pending outbox row out to a subscribed active endpoint and dispatches
     // The outbox row is flipped to dispatched and stamped.
     $message->refresh();
 
-    expect($message->status)->toBe('dispatched')
+    expect($message->status)->toBe('fanned')
         ->and($message->dispatched_at)->toBeInstanceOf(Carbon::class);
 
     // A DeliverWebhook job is queued for the created delivery.
@@ -198,7 +198,7 @@ it('chatom:relay drains a pending outbox row into a delivery and a job', functio
     $this->artisan('chatom:relay')
         ->assertSuccessful();
 
-    expect($message->refresh()->status)->toBe('dispatched')
+    expect($message->refresh()->status)->toBe('fanned')
         ->and(WebhookDelivery::query()->where('status', 'pending')->count())->toBe(1);
 
     Bus::assertDispatched(DeliverWebhook::class, 1);
@@ -280,7 +280,7 @@ it('chatom:relay honours the --limit option', function (): void {
 
     // Only one of the two pending rows is drained this tick.
     expect(OutboxMessage::query()->where('status', 'pending')->count())->toBe(1)
-        ->and(OutboxMessage::query()->where('status', 'dispatched')->count())->toBe(1);
+        ->and(OutboxMessage::query()->where('status', 'fanned')->count())->toBe(1);
 
     Bus::assertDispatched(DeliverWebhook::class, 1);
 });

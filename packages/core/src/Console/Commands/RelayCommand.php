@@ -56,9 +56,13 @@ final class RelayCommand extends Command
         $deliveryClass = Config::model('webhook_delivery');
 
         $due = $deliveryClass::query()
-            ->whereIn('status', ['pending', 'failed'])
+            ->whereIn('status', ['pending', 'retryable', 'failed'])
             ->whereNotNull('next_retry_at')
             ->where('next_retry_at', '<=', now())
+            ->where(function ($query): void {
+                $query->whereNull('lease_expires_at')
+                    ->orWhere('lease_expires_at', '<=', now());
+            })
             ->get();
 
         $due->each(static function (WebhookDelivery $delivery): void {

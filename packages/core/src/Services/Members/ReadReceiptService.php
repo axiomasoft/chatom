@@ -7,12 +7,14 @@ namespace Chatom\Services\Members;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Members\MessagesRead;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\ReadWatermarkAdvanceResult;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -80,13 +82,28 @@ final readonly class ReadReceiptService
                     return ReadWatermarkAdvanceResult::rejected();
                 }
 
-                return $this->channels->advanceReadWatermark(
+                $advanced = $this->channels->advanceReadWatermark(
                     member: $member,
                     targetPosition: (int) $target->getAttribute('position'),
                     lastReadMessageId: (string) $target->getKey(),
                     readAt: now(),
                     panel: $panel,
                 );
+
+                if ($advanced->code->emitsFact() && $advanced->lastReadMessageId !== null) {
+                    DeliveryIntent::stage(
+                        panel: $this->panels->get($panel ?? 'default'),
+                        event: WebhookEvent::MessageRead,
+                        eventId: 'message.read:'.$channelId.':'.$reader->getChatomId().':'.$advanced->lastReadMessageId,
+                        payload: [
+                            'channel_id' => $channelId,
+                            'message_id' => $advanced->lastReadMessageId,
+                        ],
+                        topic: $channelId,
+                    );
+                }
+
+                return $advanced;
             },
         );
 

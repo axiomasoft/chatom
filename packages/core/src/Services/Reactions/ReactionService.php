@@ -7,6 +7,7 @@ namespace Chatom\Services\Reactions;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Enums\Reactions\ReactionTransitionCode;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Reactions\ReactionAdded;
 use Chatom\Events\Reactions\ReactionRemoved;
 use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
@@ -18,6 +19,7 @@ use Chatom\Operations\ReactionTransitionContext;
 use Chatom\Operations\ReactionTransitionResult;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -82,6 +84,20 @@ final readonly class ReactionService
                 $this->reactions->projectReactionSummary(context: $context);
             }
 
+            if ($result->code === ReactionTransitionCode::Created && $result->reaction instanceof Reaction) {
+                DeliveryIntent::stage(
+                    panel: $this->panels->get($panelId ?? 'default'),
+                    event: WebhookEvent::ReactionAdded,
+                    eventId: 'reaction.added:'.$result->reaction->getKey(),
+                    payload: [
+                        'message_id' => $messageId,
+                        'channel_id' => $channelId,
+                        'emoji' => $emoji,
+                    ],
+                    topic: $channelId,
+                );
+            }
+
             return $result;
         });
 
@@ -134,6 +150,20 @@ final readonly class ReactionService
 
             if ($result->code->writesState()) {
                 $this->reactions->projectReactionSummary(context: $context);
+            }
+
+            if ($result->code === ReactionTransitionCode::Created) {
+                DeliveryIntent::stage(
+                    panel: $this->panels->get($panelId ?? 'default'),
+                    event: WebhookEvent::ReactionRemoved,
+                    eventId: 'reaction.removed:'.$messageId.':'.$actor->getChatomId().':'.$emoji,
+                    payload: [
+                        'message_id' => $messageId,
+                        'channel_id' => $channelId,
+                        'emoji' => $emoji,
+                    ],
+                    topic: $channelId,
+                );
             }
 
             return $result;

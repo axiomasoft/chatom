@@ -6,7 +6,13 @@ namespace Chatom\Jobs;
 
 use Chatom\Models\Webhooks\WebhookDelivery;
 use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Webhooks\DeliveryAttempt;
+use Chatom\Services\Webhooks\DeliveryGate;
+use Chatom\Services\Webhooks\EgressDecision;
+use Chatom\Services\Webhooks\PayloadAudience;
 use Chatom\Services\Webhooks\WebhookDispatcher;
+use Chatom\Services\Webhooks\WebhookEgress;
+use Chatom\Services\Webhooks\WebhookSignature;
 use Chatom\Support\Config;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,27 +23,8 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Delivers one WebhookDelivery to its endpoint over signed HTTP POST — the
- * reliable webhook channel (F10), independent of realtime broadcast.
- *
- * At-least-once with exponential backoff and a dead-letter terminal state:
- *   - 2xx        → delivery 'delivered'; endpoint failure_count reset, touched.
- *   - non-2xx /
- *     transport  → attempts++, last_error recorded. If attempts are left, the
- *     exception      delivery is parked 'failed' with next_retry_at on the
- *                    configured backoff and the job returns; the relay tick
- *                    (chatom:relay) re-dispatches it once due. Otherwise it is
- *                    parked 'dead' (DLQ) and the endpoint's failure_count is
- *                    bumped — once it reaches disable_after_failures the endpoint
- *                    is auto-disabled.
- *
- * Retry has a SINGLE owner: the relay's due-retry sweep, NOT the queue. The job
- * never self-releases, so a running worker and a scheduled relay can't both
- * re-arm the same failed row (no double-POST, no attempts race). The relay is
- * required anyway to drain the outbox, so it is the natural retry heartbeat.
- *
- * Idempotent on the delivery row: a job for an already-terminal delivery
- * (delivered|dead) is a no-op, so a re-dispatch never double-delivers.
+ * Delivers one WebhookDelivery after a current-policy recheck. Policy refusal
+ * is suppressed. Transport failure stays retryable. The relay owns retries.
  */
 final class DeliverWebhook implements ShouldQueue
 {
@@ -51,6 +38,8 @@ final class DeliverWebhook implements ShouldQueue
 
     public function handle(WebhookDispatcher $dispatcher): void
     {
+        unset($dispatcher);
+
         $delivery = $this->resolveDelivery();
 
         if (! $delivery instanceof WebhookDelivery || $this->isTerminal(delivery: $delivery)) {
@@ -63,93 +52,240 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
+        $attempts = app(DeliveryAttempt::class);
+        $token = $attempts->claim(delivery: $delivery);
+
+        if ($token === null) {
+            return;
+        }
+
+        $gate = app(DeliveryGate::class);
+        $denial = $gate->denial(delivery: $delivery, endpoint: $endpoint);
+
+        if ($denial !== null) {
+            $attempts->suppress(delivery: $delivery, token: $token, reason: $denial);
+
+            return;
+        }
+
+        $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+
+        if (strlen($body) > Config::webhookMaxBodyBytes()) {
+            $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_too_large');
+
+            return;
+        }
+
+        $decision = $gate->egress(endpoint: $endpoint);
+
+        if (! $decision->allowed || $decision->url === null) {
+            $attempts->suppress(
+                delivery: $delivery,
+                token: $token,
+                reason: $decision->reason ?? 'address_denied',
+            );
+
+            return;
+        }
+
         try {
-            $response = $this->post(dispatcher: $dispatcher, delivery: $delivery, endpoint: $endpoint);
+            $response = $this->send(delivery: $delivery, endpoint: $endpoint, body: $body, decision: $decision);
         } catch (Throwable $exception) {
-            $this->recordFailure(delivery: $delivery, endpoint: $endpoint, error: $exception->getMessage());
+            $recorded = $attempts->ackFailure(
+                delivery: $delivery,
+                token: $token,
+                failureClass: 'transport',
+                error: $exception->getMessage(),
+            );
+
+            if ($recorded) {
+                $this->penalizeIfDead(delivery: $delivery, endpoint: $endpoint);
+            }
+
+            return;
+        }
+
+        if ($response instanceof EgressDecision) {
+            $attempts->suppress(
+                delivery: $delivery,
+                token: $token,
+                reason: $response->reason ?? 'redirect_denied',
+            );
 
             return;
         }
 
         if ($response->successful()) {
-            $this->recordSuccess(delivery: $delivery, endpoint: $endpoint);
+            $recorded = $attempts->ackSuccess(delivery: $delivery, token: $token);
+
+            if ($recorded) {
+                $endpoint->forceFill([
+                    'last_triggered_at' => now(),
+                    'failure_count' => 0,
+                ])->save();
+            }
 
             return;
         }
 
-        $this->recordFailure(
+        $recorded = $attempts->ackFailure(
             delivery: $delivery,
-            endpoint: $endpoint,
+            token: $token,
+            failureClass: 'http',
             error: "HTTP {$response->status()}",
         );
+
+        if ($recorded) {
+            $this->penalizeIfDead(delivery: $delivery, endpoint: $endpoint);
+        }
     }
 
-    /**
-     * POST the signed payload to the endpoint. The signature is HMAC-SHA256 over
-     * the exact JSON body the endpoint receives, so the receiver can verify it
-     * byte-for-byte with its signing_secret.
-     */
-    private function post(WebhookDispatcher $dispatcher, WebhookDelivery $delivery, WebhookEndpoint $endpoint): Response
+    private function body(WebhookDelivery $delivery, WebhookEndpoint $endpoint): string
     {
-        $body = (string) json_encode($delivery->payload);
+        $projected = app(PayloadAudience::class)->project(
+            payload: $delivery->payload,
+            allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
+        );
+
+        return (string) json_encode($projected, JSON_THROW_ON_ERROR);
+    }
+
+    private function send(
+        WebhookDelivery $delivery,
+        WebhookEndpoint $endpoint,
+        string $body,
+        EgressDecision $decision,
+    ): Response|EgressDecision {
+        $url = (string) $decision->url;
+        $host = (string) $decision->host;
+        $port = (int) $decision->port;
+        $pin = (string) $decision->pin;
+        $redirects = 0;
+        $limit = Config::webhookMaxRedirects();
+        $gate = app(DeliveryGate::class);
+
+        while (true) {
+            $response = $this->post(
+                delivery: $delivery,
+                endpoint: $endpoint,
+                body: $body,
+                url: $url,
+                host: $host,
+                port: $port,
+                pin: $pin,
+            );
+
+            if (! $this->isRedirect($response)) {
+                return $response;
+            }
+
+            $redirects++;
+
+            if ($redirects > $limit) {
+                return EgressDecision::deny('redirect_limit');
+            }
+
+            $location = $response->header('Location');
+
+            if ($location === '') {
+                return EgressDecision::deny('redirect_denied');
+            }
+
+            $next = $this->absoluteUrl(current: $url, location: $location);
+            $trusted = (bool) $endpoint->allow_private_network
+                && (string) $endpoint->delivery_scope === 'trusted_global';
+            $hop = app(WebhookEgress::class)->inspect(
+                url: $next,
+                allowPrivate: $trusted && $gate->scopeAllows($endpoint),
+            );
+
+            if (! $hop->allowed || $hop->url === null) {
+                return EgressDecision::deny($hop->reason ?? 'redirect_denied');
+            }
+
+            $url = $hop->url;
+            $host = (string) $hop->host;
+            $port = (int) $hop->port;
+            $pin = (string) $hop->pin;
+        }
+    }
+
+    private function post(
+        WebhookDelivery $delivery,
+        WebhookEndpoint $endpoint,
+        string $body,
+        string $url,
+        string $host,
+        int $port,
+        string $pin,
+    ): Response {
+        $timestamp = (string) now()->getTimestamp();
+        $keyVersion = (string) ($endpoint->secret_version ?? 1);
+        $eventId = (string) ($delivery->event_id ?? '');
+        $destination = (string) ($delivery->destination_revision ?? ($endpoint->getKey().':'.$endpoint->revision));
+        $signature = app(WebhookSignature::class)->sign(
+            secret: (string) $endpoint->signing_secret,
+            keyVersion: $keyVersion,
+            timestamp: $timestamp,
+            deliveryId: (string) $delivery->getKey(),
+            eventId: $eventId,
+            destinationRevision: $destination,
+            body: $body,
+        );
 
         return Http::timeout(Config::webhookTimeout())
+            ->withOptions([
+                'allow_redirects' => false,
+                'curl' => [
+                    CURLOPT_RESOLVE => ["{$host}:{$port}:{$pin}"],
+                ],
+            ])
             ->withHeaders([
                 'Content-Type' => 'application/json',
                 'X-Chatom-Event' => $delivery->event,
-                'X-Chatom-Signature' => $dispatcher->sign(payload: $body, secret: $endpoint->signing_secret),
+                'X-Chatom-Signature' => $signature,
+                'X-Chatom-Timestamp' => $timestamp,
+                'X-Chatom-Delivery-Id' => (string) $delivery->getKey(),
+                'X-Chatom-Event-Id' => $eventId,
+                'X-Chatom-Key-Version' => $keyVersion,
+                'X-Chatom-Destination' => $destination,
             ])
             ->withBody($body, 'application/json')
-            ->post($endpoint->url);
+            ->post($url);
     }
 
-    private function recordSuccess(WebhookDelivery $delivery, WebhookEndpoint $endpoint): void
+    private function isRedirect(Response $response): bool
     {
-        $delivery->forceFill([
-            'status' => 'delivered',
-            'attempts' => $delivery->attempts + 1,
-            'next_retry_at' => null,
-            'last_error' => null,
-        ])->save();
-
-        $endpoint->forceFill([
-            'last_triggered_at' => now(),
-            'failure_count' => 0,
-        ])->save();
+        return in_array($response->status(), [301, 302, 303, 307, 308], true);
     }
 
-    /**
-     * Account a failed attempt: bump attempts, record the error, then either
-     * arm the next retry (durable next_retry_at on backoff — the relay sweep
-     * re-dispatches it once due, the job does NOT self-release) or, once the
-     * attempt budget is spent, park the delivery dead and bump the endpoint's
-     * failure counter — auto-disabling it past the configured threshold.
-     */
-    private function recordFailure(WebhookDelivery $delivery, WebhookEndpoint $endpoint, string $error): void
+    private function absoluteUrl(string $current, string $location): string
     {
-        $attempts = $delivery->attempts + 1;
-
-        if ($attempts < Config::webhookMaxAttempts()) {
-            $backoff = Config::webhookBackoff(attempt: $attempts);
-
-            $delivery->forceFill([
-                'status' => 'failed',
-                'attempts' => $attempts,
-                'next_retry_at' => now()->addSeconds($backoff),
-                'last_error' => $error,
-            ])->save();
-
-            return;
+        if (str_starts_with($location, 'https://') || str_starts_with($location, 'http://')) {
+            return $location;
         }
 
-        $delivery->forceFill([
-            'status' => 'dead',
-            'attempts' => $attempts,
-            'next_retry_at' => null,
-            'last_error' => $error,
-        ])->save();
+        $parts = parse_url($current);
+        $origin = 'https://'.($parts['host'] ?? '');
 
-        $this->penalizeEndpoint(endpoint: $endpoint);
+        if (isset($parts['port'])) {
+            $origin .= ':'.$parts['port'];
+        }
+
+        if (str_starts_with($location, '/')) {
+            return $origin.$location;
+        }
+
+        return $origin.'/'.$location;
+    }
+
+    private function penalizeIfDead(WebhookDelivery $delivery, WebhookEndpoint $endpoint): void
+    {
+        $delivery->refresh();
+
+        if ($delivery->status === 'dead') {
+            $this->penalizeEndpoint(endpoint: $endpoint);
+        }
     }
 
     private function penalizeEndpoint(WebhookEndpoint $endpoint): void
@@ -164,7 +300,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function isTerminal(WebhookDelivery $delivery): bool
     {
-        return in_array($delivery->status, ['delivered', 'dead'], true);
+        return in_array($delivery->status, ['delivered', 'dead', 'suppressed'], true);
     }
 
     private function resolveDelivery(): ?WebhookDelivery

@@ -13,6 +13,7 @@ use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Enums\Operations\ReceiptCode;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
@@ -31,6 +32,7 @@ use Chatom\Operations\ReceiptIntent;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Support\PanelTransaction;
@@ -276,6 +278,18 @@ final readonly class ExtensionActionService
         $changed = $instance->wasChanged();
 
         if ($changed) {
+            $panelId = (string) ($message->getAttribute('panel') ?: 'default');
+            DeliveryIntent::stage(
+                panel: $this->panels->get($panelId),
+                event: WebhookEvent::ExtensionUpdated,
+                eventId: 'extension.updated:'.$instanceId.':'.($idempotencyKey ?? $actionId.':'.$version),
+                payload: [
+                    'message_id' => (string) $message->getKey(),
+                    'channel_id' => (string) $message->getAttribute('channel_id'),
+                    'instance_id' => $instanceId,
+                ],
+                topic: (string) $message->getAttribute('channel_id'),
+            );
             $this->events->dispatch(new ExtensionUpdated(
                 message: $message,
                 instanceId: $instanceId,

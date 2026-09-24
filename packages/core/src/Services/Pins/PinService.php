@@ -9,6 +9,7 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Pins\PinTransitionCode;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Pins\MessagePinned;
 use Chatom\Events\Pins\MessageUnpinned;
 use Chatom\Exceptions\ActionNotAllowedException;
@@ -22,6 +23,7 @@ use Chatom\Operations\PinTransitionContext;
 use Chatom\Operations\PinTransitionResult;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
 use Closure;
@@ -82,7 +84,19 @@ final readonly class PinService
                 return $authorized;
             }
 
-            return $this->pins->transitionPin(context: $context);
+            $result = $this->pins->transitionPin(context: $context);
+
+            if ($result->code === PinTransitionCode::Created && $result->pin instanceof Pin) {
+                DeliveryIntent::stage(
+                    panel: $this->panels->get($panel ?? 'default'),
+                    event: WebhookEvent::MessagePinned,
+                    eventId: 'message.pinned:'.$result->pin->getKey(),
+                    payload: ['message_id' => $messageId, 'channel_id' => $channelId],
+                    topic: $channelId,
+                );
+            }
+
+            return $result;
         });
 
         $channel = $this->channels->find(id: $channelId, panel: $panel);
@@ -139,7 +153,19 @@ final readonly class PinService
                 return $authorized;
             }
 
-            return $this->pins->transitionUnpin(context: $context);
+            $result = $this->pins->transitionUnpin(context: $context);
+
+            if ($result->code === PinTransitionCode::Created) {
+                DeliveryIntent::stage(
+                    panel: $this->panels->get($panel ?? 'default'),
+                    event: WebhookEvent::MessageUnpinned,
+                    eventId: 'message.unpinned:'.$messageId,
+                    payload: ['message_id' => $messageId, 'channel_id' => $channelId],
+                    topic: $channelId,
+                );
+            }
+
+            return $result;
         });
 
         $channel = $this->channels->find(id: $channelId, panel: $panel)

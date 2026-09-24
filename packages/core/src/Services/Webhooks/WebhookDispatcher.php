@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Services\Webhooks;
 
 use Chatom\Enums\Webhooks\WebhookEvent;
-use Chatom\Models\Webhooks\OutboxMessage;
-use Chatom\Support\Config;
+use Chatom\Panels\PanelRegistry;
 use Illuminate\Support\Str;
 
 /**
@@ -29,27 +28,20 @@ final class WebhookDispatcher
      *
      * @param  array<string, mixed>  $payload
      */
-    public function dispatch(WebhookEvent $event, array $payload, ?string $panel = null): void
+    public function dispatch(WebhookEvent $event, array $payload, ?string $panel = null): FanoutOutcome
     {
         $eventId = $this->eventId(event: $event, payload: $payload);
+        $panelId = $panel ?? 'default';
+        $resolved = app(PanelRegistry::class)->get($panelId);
+        $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
 
-        /** @var class-string<OutboxMessage> $outboxClass */
-        $outboxClass = Config::model('outbox');
-
-        if ($outboxClass::query()->where('event_id', $eventId)->exists()) {
-            return;
-        }
-
-        $outboxClass::query()->create([
-            'event_id' => $eventId,
-            'panel' => $panel ?? 'default',
-            'topic' => $payload['channel_id'] ?? null,
-            'event' => $event->value,
-            'payload' => $payload,
-            'available_at' => now(),
-            'status' => 'pending',
-            'attempts' => 0,
-        ]);
+        return app(EventIntentFanout::class)->stage(
+            panel: $resolved,
+            event: $event->value,
+            eventId: $eventId,
+            payload: $payload,
+            topic: $topic,
+        );
     }
 
     /**

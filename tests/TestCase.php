@@ -69,6 +69,7 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         tap($app['config'], function ($config): void {
+            $config->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
         });

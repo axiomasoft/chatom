@@ -11,6 +11,7 @@ use Chatom\Data\Channels\QueryChannelsData;
 use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Members\MembershipTransitionCode;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Channels\ChannelArchived;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Channels\ChannelUpdated;
@@ -30,6 +31,7 @@ use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
 use Closure;
 use DateTimeInterface;
@@ -103,6 +105,28 @@ final readonly class ChannelService
 
             foreach ($this->memberIdsExcept($data->memberIds, $data->createdBy) as $userId) {
                 $seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, panel: $data->panel);
+            }
+
+            $panelModel = $this->panels->get($data->panel ?? 'default');
+            DeliveryIntent::stage(
+                panel: $panelModel,
+                event: WebhookEvent::ChannelCreated,
+                eventId: 'channel.created:'.$channel->getKey(),
+                payload: ['channel_id' => (string) $channel->getKey()],
+                topic: (string) $channel->getKey(),
+            );
+
+            foreach ($seated as $member) {
+                DeliveryIntent::stage(
+                    panel: $panelModel,
+                    event: WebhookEvent::MemberAdded,
+                    eventId: 'member.added:'.$member->getKey(),
+                    payload: [
+                        'channel_id' => (string) $channel->getKey(),
+                        'member_id' => (string) $member->getKey(),
+                    ],
+                    topic: (string) $channel->getKey(),
+                );
             }
 
             return [$channel, $seated];
@@ -279,7 +303,13 @@ final readonly class ChannelService
                 return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
             }
 
-            return $this->channels->transitionMembershipAdd(context: $context, role: $role);
+            return $this->stageMembership(
+                panel: $this->panel($panel),
+                channelId: $channelId,
+                result: $this->channels->transitionMembershipAdd(context: $context, role: $role),
+                event: WebhookEvent::MemberAdded,
+                eventId: 'member.added:'.$channelId.':'.$userId,
+            );
         });
 
         return $this->finishMembershipMutation(
@@ -312,7 +342,13 @@ final readonly class ChannelService
                 return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
             }
 
-            return $this->channels->transitionMembershipRemove(context: $context);
+            return $this->stageMembership(
+                panel: $this->panel($panel),
+                channelId: $channelId,
+                result: $this->channels->transitionMembershipRemove(context: $context),
+                event: WebhookEvent::MemberRemoved,
+                eventId: 'member.removed:'.$channelId.':'.$userId,
+            );
         });
 
         $this->finishMembershipMutation(
@@ -355,10 +391,16 @@ final readonly class ChannelService
                 return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
             }
 
-            return $this->channels->transitionMembershipRole(
-                context: $context,
-                role: $role,
-                expectedRevision: $expectedRevision,
+            return $this->stageMembership(
+                panel: $this->panel($panel),
+                channelId: $channelId,
+                result: $this->channels->transitionMembershipRole(
+                    context: $context,
+                    role: $role,
+                    expectedRevision: $expectedRevision,
+                ),
+                event: WebhookEvent::MemberRoleChanged,
+                eventId: 'member.role_changed:'.$channelId.':'.$userId.':'.$expectedRevision,
             );
         });
 
@@ -483,7 +525,19 @@ final readonly class ChannelService
             }
 
             if ($operation === 'delete') {
-                return $this->channels->transitionChannelDelete($locked, $expectedRevision);
+                $deleted = $this->channels->transitionChannelDelete($locked, $expectedRevision);
+
+                if ($deleted->code === ChannelTransitionCode::Created) {
+                    DeliveryIntent::stage(
+                        panel: $panel,
+                        event: WebhookEvent::ChannelArchived,
+                        eventId: 'channel.archived:'.$channelId.':'.$expectedRevision,
+                        payload: ['channel_id' => $channelId, 'archived' => true],
+                        topic: $channelId,
+                    );
+                }
+
+                return $deleted;
             }
 
             if ($operation === 'archive' && $locked->archived_at === null) {
@@ -494,8 +548,41 @@ final readonly class ChannelService
                 $attributes = [];
             }
 
-            return $this->channels->transitionChannelUpdate($locked, $attributes, $expectedRevision);
+            $updated = $this->channels->transitionChannelUpdate($locked, $attributes, $expectedRevision);
+
+            if ($updated->code === ChannelTransitionCode::Created) {
+                $event = $operation === 'update' ? WebhookEvent::ChannelUpdated : WebhookEvent::ChannelArchived;
+                DeliveryIntent::stage(
+                    panel: $panel,
+                    event: $event,
+                    eventId: $event->value.':'.$channelId.':'.$expectedRevision,
+                    payload: ['channel_id' => $channelId],
+                    topic: $channelId,
+                );
+            }
+
+            return $updated;
         });
+    }
+
+    private function stageMembership(
+        Panel $panel,
+        string $channelId,
+        MembershipTransitionResult $result,
+        WebhookEvent $event,
+        string $eventId,
+    ): MembershipTransitionResult {
+        if ($result->code === MembershipTransitionCode::Created) {
+            DeliveryIntent::stage(
+                panel: $panel,
+                event: $event,
+                eventId: $eventId,
+                payload: ['channel_id' => $channelId],
+                topic: $channelId,
+            );
+        }
+
+        return $result;
     }
 
     private function finishChannelMutation(Channel $channel, ChannelTransitionResult $result): Channel

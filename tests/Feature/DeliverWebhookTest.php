@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Contracts\Webhooks\DnsResolver;
 use Chatom\Jobs\DeliverWebhook;
 use Chatom\Models\Webhooks\WebhookDelivery;
 use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Webhooks\DeliveryGate;
 use Chatom\Services\Webhooks\WebhookDispatcher;
+use Chatom\Services\Webhooks\WebhookEgress;
+use Chatom\Services\Webhooks\WebhookSignature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -55,8 +59,23 @@ function pendingDelivery(WebhookEndpoint $endpoint, array $attributes = []): Web
 /**
  * Resolve the delivery job and run it synchronously against the faked HTTP client.
  */
+function bindPublicDns(): void
+{
+    app()->instance(DnsResolver::class, new class implements DnsResolver
+    {
+        public function resolve(string $host): array
+        {
+            return ['93.184.216.34'];
+        }
+    });
+    app()->forgetInstance(WebhookEgress::class);
+    app()->forgetInstance(DeliveryGate::class);
+}
+
 function runDeliver(WebhookDelivery $delivery): void
 {
+    bindPublicDns();
+
     (new DeliverWebhook(deliveryId: (string) $delivery->getKey()))
         ->handle(app(WebhookDispatcher::class));
 }
@@ -77,9 +96,6 @@ it('marks the delivery delivered and sends the signed, evented POST on a 2xx', f
     $delivery->refresh();
     $endpoint->refresh();
 
-    $expectedBody = (string) json_encode($delivery->payload);
-    $expectedSignature = (new WebhookDispatcher)->sign(payload: $expectedBody, secret: 'topsecret');
-
     expect($delivery->status)->toBe('delivered')
         ->and($delivery->attempts)->toBe(1)
         ->and($delivery->next_retry_at)->toBeNull()
@@ -87,11 +103,21 @@ it('marks the delivery delivered and sends the signed, evented POST on a 2xx', f
         ->and($endpoint->failure_count)->toBe(0)
         ->and($endpoint->last_triggered_at)->toBeInstanceOf(Carbon::class);
 
-    Http::assertSent(function (Request $request) use ($expectedSignature): bool {
+    Http::assertSent(function (Request $request): bool {
+        $expected = app(WebhookSignature::class)->sign(
+            secret: 'topsecret',
+            keyVersion: $request->header('X-Chatom-Key-Version')[0],
+            timestamp: $request->header('X-Chatom-Timestamp')[0],
+            deliveryId: $request->header('X-Chatom-Delivery-Id')[0],
+            eventId: $request->header('X-Chatom-Event-Id')[0],
+            destinationRevision: $request->header('X-Chatom-Destination')[0],
+            body: $request->body(),
+        );
+
         return $request->url() === 'https://hooks.test/receive'
             && $request->method() === 'POST'
             && $request->header('X-Chatom-Event')[0] === 'message.created'
-            && $request->header('X-Chatom-Signature')[0] === $expectedSignature;
+            && $request->header('X-Chatom-Signature')[0] === $expected;
     });
 
     Http::assertSentCount(1);
@@ -107,9 +133,17 @@ it('signs the exact JSON body the endpoint receives with the endpoint secret', f
 
     Http::assertSent(function (Request $request): bool {
         $signature = $request->header('X-Chatom-Signature')[0];
+        $expected = app(WebhookSignature::class)->sign(
+            secret: 'per-endpoint-secret',
+            keyVersion: $request->header('X-Chatom-Key-Version')[0],
+            timestamp: $request->header('X-Chatom-Timestamp')[0],
+            deliveryId: $request->header('X-Chatom-Delivery-Id')[0],
+            eventId: $request->header('X-Chatom-Event-Id')[0],
+            destinationRevision: $request->header('X-Chatom-Destination')[0],
+            body: $request->body(),
+        );
 
-        // The signature is HMAC-SHA256 of the literal request body with the secret.
-        return $signature === hash_hmac('sha256', $request->body(), 'per-endpoint-secret');
+        return $signature === $expected;
     });
 });
 
@@ -128,7 +162,7 @@ it('marks the delivery failed and arms a future retry on a non-2xx', function ()
     $delivery->refresh();
     $endpoint->refresh();
 
-    expect($delivery->status)->toBe('failed')
+    expect($delivery->status)->toBe('retryable')
         ->and($delivery->attempts)->toBe(1)
         ->and($delivery->next_retry_at)->toBeInstanceOf(Carbon::class)
         ->and($delivery->next_retry_at->isFuture())->toBeTrue()
@@ -149,7 +183,7 @@ it('records the transport error message when the POST throws', function (): void
 
     $delivery->refresh();
 
-    expect($delivery->status)->toBe('failed')
+    expect($delivery->status)->toBe('retryable')
         ->and($delivery->attempts)->toBe(1)
         ->and($delivery->last_error)->toBe('connection refused')
         ->and($delivery->next_retry_at->isFuture())->toBeTrue();
@@ -196,10 +230,10 @@ it('parks the delivery dead after max_attempts and bumps the endpoint failure_co
 
     // attempts 1 and 2 fail-and-retry; attempt 3 spends the budget -> dead.
     runDeliver($delivery);
-    expect($delivery->refresh()->status)->toBe('failed');
+    expect($delivery->refresh()->status)->toBe('retryable');
 
     runDeliver($delivery);
-    expect($delivery->refresh()->status)->toBe('failed');
+    expect($delivery->refresh()->status)->toBe('retryable');
 
     runDeliver($delivery);
 

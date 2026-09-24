@@ -14,6 +14,7 @@ use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Enums\Operations\ReceiptCode;
+use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Messages\MessageDeleted;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSending;
@@ -29,6 +30,7 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendMessagePipeline;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\ExtensionChildWriter;
+use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -170,6 +172,16 @@ final readonly class MessageService
                     messageId: $messageId,
                     panel: $panel->getId(),
                 );
+                DeliveryIntent::stage(
+                    panel: $panel,
+                    event: WebhookEvent::MessageUpdated,
+                    eventId: 'message.updated:'.$messageId.':'.$outcome->message->revision,
+                    payload: [
+                        'message_id' => $messageId,
+                        'channel_id' => $channelId,
+                    ],
+                    topic: $channelId,
+                );
             }
 
             return $outcome;
@@ -219,6 +231,16 @@ final readonly class MessageService
                     resourceType: 'message',
                     resourceId: $messageId,
                     retention: 'resource_deleted',
+                );
+                DeliveryIntent::stage(
+                    panel: $panel,
+                    event: WebhookEvent::MessageDeleted,
+                    eventId: 'message.deleted:'.$messageId.':'.$expectedRevision,
+                    payload: [
+                        'message_id' => $messageId,
+                        'channel_id' => $channelId,
+                    ],
+                    topic: $channelId,
                 );
             }
 

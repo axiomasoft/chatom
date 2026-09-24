@@ -18,5 +18,11 @@ enum WebhookEvent: string
     case MemberAdded = 'member.added';
     case MemberRemoved = 'member.removed';
     case ReactionAdded = 'reaction.added';
+    case ReactionRemoved = 'reaction.removed';
     case MessageRead = 'message.read';
+    case MessagePinned = 'message.pinned';
+    case MessageUnpinned = 'message.unpinned';
+    case ChannelArchived = 'channel.archived';
+    case MemberRoleChanged = 'member.role_changed';
+    case ExtensionUpdated = 'extension.updated';
 }

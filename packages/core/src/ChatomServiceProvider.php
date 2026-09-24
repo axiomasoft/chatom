@@ -25,6 +25,7 @@ use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Contracts\Webhooks\DnsResolver;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
@@ -55,6 +56,7 @@ use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Reactions\EloquentReactionRepository;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Services\Webhooks\SystemDnsResolver;
 use Chatom\Support\Attachments\NullAttachmentProbe;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\ExtensionRegistry;
@@ -138,6 +140,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // identity pass-through so core behaviour is byte-identical; a companion
         // package (chatom/voice) binds a real probe over this default.
         $this->app->bind(AttachmentProbe::class, NullAttachmentProbe::class);
+        $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

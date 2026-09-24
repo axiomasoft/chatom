@@ -1,0 +1,209 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Services\Webhooks;
+
+use Chatom\Enums\Webhooks\DeliveryScope;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Support\Config;
+use InvalidArgumentException;
+
+/**
+ * Create, update, disable, revoke, and rotate an endpoint. Scope and URL
+ * changes bump the destination revision so older deliveries are suppressed.
+ */
+final class EndpointAudience
+{
+    public function __construct(
+        private readonly DeliveryGate $gate,
+        private readonly WebhookEgress $egress,
+    ) {}
+
+    /**
+     * @param  list<string>  $events
+     * @param  list<string>|null  $dataAllowlist
+     * @param  list<string>|null  $scopeAllowlist
+     */
+    public function create(
+        string $url,
+        array $events,
+        string $secret,
+        DeliveryScope $scope,
+        ?string $panel = null,
+        ?string $storageConnection = null,
+        ?array $dataAllowlist = null,
+        ?array $scopeAllowlist = null,
+        bool $allowPrivateNetwork = false,
+    ): WebhookEndpoint {
+        $this->assertEvents($events);
+        $this->assertSecret($secret);
+        $allowlist = $this->assertScope(
+            scope: $scope,
+            scopeAllowlist: $scopeAllowlist,
+            allowPrivateNetwork: $allowPrivateNetwork,
+        );
+        $this->assertUrl(url: $url, allowPrivate: $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal);
+
+        /** @var class-string<WebhookEndpoint> $class */
+        $class = Config::model('webhook_endpoint');
+
+        return $class::query()->create([
+            'url' => $url,
+            'events' => $events,
+            'data_allowlist' => $dataAllowlist,
+            'signing_secret' => $secret,
+            'secret_version' => 1,
+            'is_active' => true,
+            'revision' => 1,
+            'panel' => $panel ?? 'default',
+            'storage_connection' => $storageConnection,
+            'delivery_scope' => $scope->value,
+            'scope_allowlist' => $allowlist,
+            'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+            'allow_private_network' => $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes
+     */
+    public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
+    {
+        $scope = isset($changes['delivery_scope'])
+            ? DeliveryScope::from((string) $changes['delivery_scope'])
+            : DeliveryScope::from((string) ($endpoint->delivery_scope ?? DeliveryScope::Storage->value));
+        $events = $changes['events'] ?? $endpoint->events;
+        $url = isset($changes['url']) ? (string) $changes['url'] : (string) $endpoint->url;
+        $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
+            ? $changes['scope_allowlist']
+            : $endpoint->scope_allowlist;
+        $allowPrivate = array_key_exists('allow_private_network', $changes)
+            ? (bool) $changes['allow_private_network']
+            : (bool) $endpoint->allow_private_network;
+
+        if (! is_array($events)) {
+            throw new InvalidArgumentException('event_allowlist_required');
+        }
+
+        /** @var list<string> $events */
+        $this->assertEvents($events);
+        $allowlist = $this->assertScope(
+            scope: $scope,
+            scopeAllowlist: is_array($scopeAllowlist) ? $scopeAllowlist : null,
+            allowPrivateNetwork: $allowPrivate,
+        );
+        $this->assertUrl(
+            url: $url,
+            allowPrivate: $allowPrivate && $scope === DeliveryScope::TrustedGlobal,
+        );
+
+        $endpoint->forceFill([
+            'url' => $url,
+            'events' => $events,
+            'data_allowlist' => array_key_exists('data_allowlist', $changes)
+                ? $changes['data_allowlist']
+                : $endpoint->data_allowlist,
+            'delivery_scope' => $scope->value,
+            'scope_allowlist' => $allowlist,
+            'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+            'allow_private_network' => $allowPrivate && $scope === DeliveryScope::TrustedGlobal,
+            'storage_connection' => array_key_exists('storage_connection', $changes)
+                ? $changes['storage_connection']
+                : $endpoint->storage_connection,
+            'panel' => array_key_exists('panel', $changes) ? $changes['panel'] : $endpoint->panel,
+            'revision' => ((int) $endpoint->revision) + 1,
+        ])->save();
+
+        return $endpoint->refresh();
+    }
+
+    public function disable(WebhookEndpoint $endpoint): WebhookEndpoint
+    {
+        $endpoint->forceFill(['is_active' => false])->save();
+
+        return $endpoint->refresh();
+    }
+
+    public function revoke(WebhookEndpoint $endpoint): WebhookEndpoint
+    {
+        $endpoint->forceFill([
+            'is_active' => false,
+            'revoked_at' => now(),
+        ])->save();
+
+        return $endpoint->refresh();
+    }
+
+    public function rotateSecret(WebhookEndpoint $endpoint, string $secret): WebhookEndpoint
+    {
+        $this->assertSecret($secret);
+        $version = (int) ($endpoint->secret_version ?? 1);
+
+        $endpoint->forceFill([
+            'previous_signing_secret' => $endpoint->signing_secret,
+            'previous_secret_version' => $version,
+            'previous_secret_expires_at' => now()->addSeconds(Config::webhookRotationWindowSeconds()),
+            'signing_secret' => $secret,
+            'secret_version' => $version + 1,
+            'revision' => ((int) $endpoint->revision) + 1,
+        ])->save();
+
+        return $endpoint->refresh();
+    }
+
+    /**
+     * @param  list<string>  $events
+     */
+    private function assertEvents(array $events): void
+    {
+        if ($events === []) {
+            throw new InvalidArgumentException('event_allowlist_required');
+        }
+
+        foreach ($events as $event) {
+            if ($event === '') {
+                throw new InvalidArgumentException('event_allowlist_required');
+            }
+        }
+    }
+
+    private function assertSecret(string $secret): void
+    {
+        if ($secret === '') {
+            throw new InvalidArgumentException('secret_required');
+        }
+    }
+
+    /**
+     * @param  list<string>|null  $scopeAllowlist
+     * @return list<string>|null
+     */
+    private function assertScope(DeliveryScope $scope, ?array $scopeAllowlist, bool $allowPrivateNetwork): ?array
+    {
+        if ($scope !== DeliveryScope::TrustedGlobal) {
+            if ($allowPrivateNetwork) {
+                throw new InvalidArgumentException('private_network_requires_trusted_global');
+            }
+
+            return null;
+        }
+
+        $finite = $this->gate->finiteAllowlist($scopeAllowlist);
+
+        if ($finite === []) {
+            throw new InvalidArgumentException('finite_scope_required');
+        }
+
+        return $finite;
+    }
+
+    private function assertUrl(string $url, bool $allowPrivate): void
+    {
+        $decision = $this->egress->inspect(url: $url, allowPrivate: $allowPrivate);
+
+        if (! $decision->allowed) {
+            throw new InvalidArgumentException((string) $decision->reason);
+        }
+    }
+}
