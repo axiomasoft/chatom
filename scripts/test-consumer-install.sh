@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Artifact-only Laravel consumer matrix (P02.1).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MATRIX="${ROOT}/tests/Consumer/matrix.json"
+ARTIFACTS="${ROOT}/var/consumer-artifacts"
+RECEIPTS="${ROOT}/tests/Consumer/receipts"
+WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
+SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
+PACKAGE_VERSION="0.1.0"
+
+log() { printf '[consumer] %s\n' "$*"; }
+die() { log "ERROR: $*"; exit 1; }
+
+require_cmd() {
+  command -v "$1" >/dev/null 2>&1 || die "missing command: $1"
+}
+
+guard_disposable_target() {
+  local target="$1"
+  local real_root real_target
+  real_root="$(cd "$ROOT" && pwd -P)"
+  if [[ -d "$target" ]]; then
+    real_target="$(cd "$target" && pwd -P)"
+  else
+    real_target="$(cd "$(dirname "$target")" && pwd -P)/$(basename "$target")"
+  fi
+  if [[ "$real_target" == "$real_root" ]]; then
+    die "refusing to mutate the monorepo root (disposable-project guard)"
+  fi
+}
+
+guard_original_checkout() {
+  if [[ "${CONSUMER_DISPOSABLE_COPY:-}" == "1" ]]; then
+    local copy_root="${CONSUMER_COPY_ROOT:?set CONSUMER_COPY_ROOT}"
+    guard_disposable_target "$copy_root"
+    [[ "${CONSUMER_COPY_ACK:-}" == "1" ]] || die "disposable copy requires CONSUMER_COPY_ACK=1"
+    log "disposable-copy ack: target=$copy_root head=$(git -C "$ROOT" rev-parse HEAD)"
+  fi
+}
+
+stage_package_archive() {
+  local pkg_path="$1"
+  local artifact_basename="$2"
+  local staging
+  staging="$(mktemp -d)"
+  rsync -a --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "$pkg_path/" "$staging/"
+  php -r '
+    $path = $argv[1];
+    $version = $argv[2];
+    $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+    $data["version"] = $version;
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+  ' "$staging/composer.json" "$PACKAGE_VERSION"
+  mkdir -p "$ARTIFACTS"
+  (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="${artifact_basename}-${PACKAGE_VERSION}" >/dev/null)
+}
+
+build_artifacts() {
+  mkdir -p "$ARTIFACTS"
+  stage_package_archive "${ROOT}/packages/core" "axioma-studio-chatom"
+  stage_package_archive "${ROOT}/packages/forum" "chatom-forum"
+  stage_package_archive "${ROOT}/packages/poll" "chatom-poll"
+  stage_package_archive "${ROOT}/packages/voice" "chatom-voice"
+  php -r '
+    foreach (glob($argv[1]."/*.zip") as $file) {
+      echo basename($file), " ", hash_file("sha256", $file), "\n";
+    }
+  ' "$ARTIFACTS" > "${ARTIFACTS}/SHA256SUMS"
+}
+
+profile_requirements() {
+  case "$1" in
+    core-only) echo "axioma-studio/chatom" ;;
+    full-stack) echo "axioma-studio/chatom chatom/forum chatom/poll chatom/voice" ;;
+    forum) echo "axioma-studio/chatom chatom/forum" ;;
+    poll) echo "axioma-studio/chatom chatom/poll" ;;
+    voice) echo "axioma-studio/chatom chatom/voice" ;;
+    *) die "unknown profile: $1" ;;
+  esac
+}
+
+profile_providers() {
+  case "$1" in
+    core-only) echo "Chatom\\ChatomServiceProvider" ;;
+    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider" ;;
+    forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
+    poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
+    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\Voice\\VoiceServiceProvider" ;;
+    *) echo "Chatom\\ChatomServiceProvider" ;;
+  esac
+}
+
+write_receipt() {
+  local row_file="$1"
+  local app_dir="$2"
+  local status="$3"
+  php "$ROOT/scripts/consumer-receipt.php" "$row_file" "$app_dir" "$status" "$ARTIFACTS" "$RECEIPTS"
+}
+
+run_row() {
+  local row_file="$1"
+  local row_id expect profile php laravel database
+  row_id="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["id"];' "$row_file")"
+  expect="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["expect"];' "$row_file")"
+  profile="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["profile"];' "$row_file")"
+  php="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["php"];' "$row_file")"
+  laravel="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["laravel"];' "$row_file")"
+  database="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["database"];' "$row_file")"
+
+  if [[ "$expect" == "red" ]]; then
+    write_receipt "$row_file" "$ROOT" "red"
+    return 0
+  fi
+
+  if [[ "$database" == "pgsql" && "${DB_CONNECTION:-}" != "pgsql" ]]; then
+    log "skip ${row_id}: postgres not configured"
+    return 0
+  fi
+
+  local app_dir="${WORK_ROOT}/${row_id}"
+  mkdir -p "$WORK_ROOT"
+  guard_disposable_target "$app_dir"
+  log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile}"
+
+  if [[ ! -f "${app_dir}/artisan" ]]; then
+    composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction
+  fi
+
+  (
+    cd "$app_dir"
+    composer config repositories.chatom-artifact artifact "$ARTIFACTS"
+    reqs="$(profile_requirements "$profile")"
+    # shellcheck disable=SC2086
+    composer require $reqs:"$PACKAGE_VERSION" --no-interaction --with-all-dependencies
+    cp "$SMOKE_SRC" ./smoke.php
+
+    if [[ "$database" == "sqlite" ]]; then
+      export DB_CONNECTION=sqlite
+      export DB_DATABASE="${app_dir}/database/database.sqlite"
+      touch "$DB_DATABASE"
+    else
+      export DB_CONNECTION=pgsql
+      export DB_HOST="${DB_HOST:-127.0.0.1}"
+      export DB_PORT="${DB_PORT:-5432}"
+      export DB_DATABASE="${DB_DATABASE:-chatom_test}"
+      export DB_USERNAME="${DB_USERNAME:-chatom}"
+      export DB_PASSWORD="${DB_PASSWORD:-secret}"
+    fi
+
+    export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$profile")"
+    php smoke.php
+  )
+
+  write_receipt "$row_file" "$app_dir" "green"
+}
+
+main() {
+  require_cmd composer
+  require_cmd php
+  require_cmd rsync
+  guard_original_checkout
+  build_artifacts
+  mkdir -p "$RECEIPTS" "$WORK_ROOT"
+
+  php "$ROOT/scripts/consumer-matrix-rows.php" "$MATRIX" "${CONSUMER_ROW_ID:-}" | while IFS= read -r row_file; do
+    run_row "$row_file"
+  done
+
+  log "done"
+}
+
+main "$@"

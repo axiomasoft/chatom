@@ -252,6 +252,7 @@ describe("hide / restore", () => {
     const { forum, fake } = client([{ json: post }]);
 
     const result = await forum.hide("01M", {
+      revision: 3,
       reason_code: "abuse",
       note: "off-topic",
     });
@@ -259,25 +260,25 @@ describe("hide / restore", () => {
     const req = fake.last();
     expect(req.method).toBe("POST");
     expect(req.url).toBe(`${BASE}/forum/messages/01M/hide`);
-    expect(req.body).toEqual({ reason_code: "abuse", note: "off-topic" });
+    expect(req.body).toEqual({ revision: 3, reason_code: "abuse", note: "off-topic" });
     expect(result.id).toBe("01M");
   });
 
-  it("hide with no body POSTs an empty object", async () => {
+  it("hide with no reason POSTs the required revision", async () => {
     const { forum, fake } = client([{ json: { id: "01M" } }]);
-    await forum.hide("01M");
-    expect(fake.last().body).toEqual({});
+    await forum.hide("01M", { revision: 3 });
+    expect(fake.last().body).toEqual({ revision: 3 });
   });
 
-  it("restore POSTs /forum/messages/{id}/restore with no body", async () => {
+  it("restore POSTs /forum/messages/{id}/restore with a revision", async () => {
     const { forum, fake } = client([{ json: { id: "01M" } }]);
 
-    const result = await forum.restore("01M");
+    const result = await forum.restore("01M", { revision: 4 });
 
     const req = fake.last();
     expect(req.method).toBe("POST");
     expect(req.url).toBe(`${BASE}/forum/messages/01M/restore`);
-    expect(req.body).toBeUndefined();
+    expect(req.body).toEqual({ revision: 4 });
     expect(result.id).toBe("01M");
   });
 });
@@ -506,7 +507,7 @@ describe("error contract → ChatomApiError (reused transport)", () => {
     ]);
 
     const err = await forum
-      .hide("01M")
+      .hide("01M", { revision: 3 })
       .catch((e: unknown) => e as ChatomApiError);
 
     expect(err).toBeInstanceOf(ChatomApiError);

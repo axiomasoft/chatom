@@ -248,7 +248,7 @@ Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_k
 | Pin / unpin | natural key of the row | `(channel_id, message_id)` | Naturally idempotent. |
 | Join channel | natural key of the row | `(channel_id, actor_id)` | Naturally idempotent — rejoin reuses the row. |
 | Mark as read | monotonic predicate on `id` | — | Naturally idempotent; a stale ack never moves the cursor backwards. |
-| Extension action | client-supplied `idempotency_key` | `(panel, instance_id, actor_id, idempotency_key)` in a **shared** cache store | Returns the existing result within the configured TTL. |
+| Extension action | client-supplied `idempotency_key` | panel receipt key: panel, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
 | Create direct channel | `participants_hash` | `(participants_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
 | Resolve channel for host record | `(host_type, host_id)` + channel type | `(host_type, host_id, type)` | Returns the existing channel. |
 

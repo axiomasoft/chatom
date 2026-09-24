@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Drivers\BroadcastDriver;
 use Chatom\Contracts\Drivers\PushDriver;
 use Chatom\Contracts\Drivers\SearchDriver;
@@ -207,6 +208,7 @@ final class ChatManager
             name: 'database',
             factory: static fn (Container $container): SearchDriver => new DatabaseSearchDriver(
                 panels: $container->make(PanelRegistry::class),
+                capabilities: $container->make(CapabilityRegistry::class),
             ),
         );
 

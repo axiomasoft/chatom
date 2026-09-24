@@ -185,6 +185,11 @@ function flagPost(string $messageId, string $reason, string|int $actorId): TestR
 
 function hidePost(string $messageId, string|int $actorId, array $payload = []): TestResponse
 {
+    if (! array_key_exists('revision', $payload)) {
+        $revision = ForumMessage::query()->find($messageId)?->revision;
+        $payload['revision'] = is_numeric($revision) ? (int) $revision : 1;
+    }
+
     return test()->postJson(
         modUrl('messages.hide', ['id' => $messageId]),
         $payload,
@@ -192,11 +197,11 @@ function hidePost(string $messageId, string|int $actorId, array $payload = []): 
     );
 }
 
-function restorePost(string $messageId, string|int $actorId): TestResponse
+function restorePost(string $messageId, string|int $actorId, ?int $revision = null): TestResponse
 {
     return test()->postJson(
         modUrl('messages.restore', ['id' => $messageId]),
-        [],
+        ['revision' => $revision ?? (int) (ForumMessage::query()->find($messageId)?->revision ?? 1)],
         modHeaders($actorId),
     );
 }
@@ -342,6 +347,9 @@ it('422s flagging a message that does not belong to a forum topic', function ():
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
@@ -480,6 +488,18 @@ it('restores a hidden post to its prior visible status and appends an audit row'
     expect($row->prev_status)->toBe(MessageStatus::Hidden->value)
         ->and($row->new_status)->toBe(MessageStatus::Read->value)
         ->and((string) $row->actor_id)->toBe('25f2b827-1f7f-fa7e-5a33-96421f54155f');
+});
+
+it('rejects a stale restore revision without changing the post or its audit trail', function (): void {
+    [, $firstMessageId] = openModTopic();
+
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+
+    restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f', revision: 1)
+        ->assertStatus(400);
+
+    expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden)
+        ->and(ForumModerationAction::query()->where('action', ForumModerationAction::ACTION_RESTORE)->count())->toBe(0);
 });
 
 it('422s restoring a post that is not hidden', function (): void {

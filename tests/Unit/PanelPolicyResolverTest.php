@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
@@ -10,14 +11,13 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
 use Chatom\Policies\Panels\PanelPolicyResolver;
-use InvalidArgumentException;
 
 /**
  * Unit coverage for the per-panel policy override resolver (Pb): forChannel/
  * forMessage pick the panel-declared override class when the model's `panel`
  * discriminator names a registered panel that overrode the policy, otherwise the
- * default policy. An unknown panel name, a missing one, or a non-string `panel`
- * attribute all fall back to the default panel — and thus the default policy.
+ * default policy. An unknown panel name fails closed. A missing or non-string
+ * `panel` attribute names the default panel's own rows.
  *
  * The resolver does $container->make($class), so the fixtures extend the default
  * policies (readonly, as PHP requires) and are autowired with their real
@@ -112,13 +112,11 @@ it('resolves the default ChannelPolicy for a registered panel with no channel ov
         ->and($policy)->not->toBeInstanceOf(FixtureChannelPolicy::class);
 });
 
-it('resolves the default ChannelPolicy when the channel panel is not registered', function (): void {
+it('throws when the channel panel is not registered', function (): void {
     registerPolicyPanels();
 
-    $policy = policyResolver()->forChannel(channelOnPanel('ghost'));
-
-    expect($policy)->toBeInstanceOf(ChannelPolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureChannelPolicy::class);
+    expect(fn () => policyResolver()->forChannel(channelOnPanel('ghost')))
+        ->toThrow(UnknownPanelException::class, 'Unknown chatom panel [ghost].');
 });
 
 it('resolves the default ChannelPolicy when the channel panel attribute is null', function (): void {
@@ -197,13 +195,11 @@ it('resolves the default MessagePolicy for a registered panel with no message ov
         ->and($policy)->not->toBeInstanceOf(FixtureMessagePolicy::class);
 });
 
-it('resolves the default MessagePolicy when the message panel is not registered', function (): void {
+it('throws when the message panel is not registered', function (): void {
     registerPolicyPanels();
 
-    $policy = policyResolver()->forMessage(messageOnPanel('ghost'));
-
-    expect($policy)->toBeInstanceOf(MessagePolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureMessagePolicy::class);
+    expect(fn () => policyResolver()->forMessage(messageOnPanel('ghost')))
+        ->toThrow(UnknownPanelException::class, 'Unknown chatom panel [ghost].');
 });
 
 it('resolves the default MessagePolicy when the message panel attribute is null', function (): void {

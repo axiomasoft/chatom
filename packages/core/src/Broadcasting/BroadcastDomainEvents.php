@@ -14,9 +14,9 @@ use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Reactions\ReactionAdded;
 use Chatom\Events\Reactions\ReactionRemoved;
 use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Members\ReadReceiptService;
 use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Support\ScopeResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -29,9 +29,8 @@ use Illuminate\Support\Facades\DB;
  * send pipeline's BroadcastMessage pipe owns it; this covers only the mutations
  * (edit/delete, reaction add/remove, member add/remove, read cursor).
  *
- * Panel resolution mirrors PanelPolicyResolver: the model's `panel` discriminator
- * selects the panel, an unknown/missing one falls back to the default, and the
- * panel's broadcast override (panel-override ?? configured) names the driver.
+ * Panel resolution uses ScopeResolver: the model's `panel` discriminator
+ * selects the panel; an unknown name fails closed and never defaults (P03.4).
  *
  * The fan-out is wrapped in DB::afterCommit for safety (F10 parity with
  * BroadcastMessage): every dispatch already happens after the service's
@@ -55,7 +54,7 @@ final readonly class BroadcastDomainEvents
 {
     public function __construct(
         private ChatManager $manager,
-        private PanelRegistry $panels,
+        private ScopeResolver $scopes,
         private ChannelTypeRegistry $channelTypes,
         private ReadReceiptService $readReceipts,
     ) {}
@@ -67,7 +66,7 @@ final readonly class BroadcastDomainEvents
      *
      * @return array<class-string, string>
      */
-    public function subscribe(Dispatcher $events): array
+    public function subscribe(): array
     {
         return [
             MessageEdited::class => 'handleMessageEdited',
@@ -316,9 +315,11 @@ final readonly class BroadcastDomainEvents
      */
     private function fanOut(Model $model, string $channelId, string $event, array $payload): void
     {
-        $driver = $this->panelOf($model)->driverOverride('broadcast');
+        $panel = $this->panelOf($model);
+        $driver = $panel->driverOverride('broadcast');
+        $payload['panel'] = $panel->getId();
 
-        DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
+        DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $channelId,
             event: $event,
             payload: $payload,
@@ -338,9 +339,11 @@ final readonly class BroadcastDomainEvents
      */
     private function fanOutToViewer(Model $model, string $userId, string $event, array $payload): void
     {
-        $driver = $this->panelOf($model)->driverOverride('broadcast');
+        $panel = $this->panelOf($model);
+        $driver = $panel->driverOverride('broadcast');
+        $payload['panel'] = $panel->getId();
 
-        DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
+        DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
             userId: $userId,
             event: $event,
             payload: $payload,
@@ -362,18 +365,11 @@ final readonly class BroadcastDomainEvents
     }
 
     /**
-     * The panel that owns a model, by its `panel` discriminator. A non-string or
-     * unregistered value falls back to the default panel (parity with
-     * PanelPolicyResolver), so the broadcast override resolves to the right driver.
+     * The panel that owns a model, by its `panel` discriminator. Unknown names
+     * never fall back to the default panel (P03.4).
      */
     private function panelOf(Model $model): Panel
     {
-        $name = $model->getAttribute('panel');
-
-        if (! is_string($name) || ! $this->panels->has($name)) {
-            return $this->panels->default();
-        }
-
-        return $this->panels->get($name);
+        return $this->scopes->panelFromModel($model);
     }
 }

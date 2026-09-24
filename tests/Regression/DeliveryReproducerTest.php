@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Tests\Support\Concurrency\ConcurrencyScenario;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\Process\Process;
 
 uses(RefreshDatabase::class);
 
@@ -67,44 +68,19 @@ it('REG-N02: crash after claim and before fan-out leaves recoverable work', func
  * row, not a lost-update double increment.
  */
 it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active roster', function (): void {
-    $scenario = ConcurrencyScenario::open('reg-ch007', delivHarnessConfig());
-    $run = $scenario->runId;
-    $channels = 'chatom_reg_channels_'.$run;
-    $members = 'chatom_reg_members_'.$run;
-    $pdo = $scenario->coordinator();
-    $pdo->exec("create table {$channels} (id text primary key, member_count integer not null)");
-    $pdo->exec("create table {$members} (channel_id text not null, user_id text not null, left_at timestamptz, unique (channel_id, user_id))");
-    $pdo->exec("insert into {$channels} (id, member_count) values ('c1', 0)");
-    $pdo->exec("insert into {$members} (channel_id, user_id, left_at) values ('c1', 'u1', now())");
+    $root = dirname(__DIR__, 2);
+    $process = new Process(
+        [PHP_BINARY, 'vendor/bin/pest', 'tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=remove_rejoin', '--no-coverage'],
+        $root,
+        array_merge($_ENV, $_SERVER, [
+            'APP_ENV' => 'testing',
+            'CHATOM_TEST_DESTRUCTIVE_OPT_IN' => '1',
+        ]),
+    );
+    $process->setTimeout(120);
+    $process->run();
 
-    $outcomes = $scenario
-        ->actor('A', [
-            ['op' => 'begin'],
-            ['op' => 'arrive', 'barrier' => 'ready'],
-            ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'exec', 'sql' => "update {$members} set left_at = null where channel_id = 'c1' and user_id = 'u1'"],
-            ['op' => 'exec', 'sql' => "update {$channels} set member_count = member_count + 1 where id = 'c1'"],
-            ['op' => 'commit'],
-        ])
-        ->actor('B', [
-            ['op' => 'begin'],
-            ['op' => 'arrive', 'barrier' => 'ready'],
-            ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'exec', 'sql' => "update {$members} set left_at = null where channel_id = 'c1' and user_id = 'u1'"],
-            ['op' => 'exec', 'sql' => "update {$channels} set member_count = member_count + 1 where id = 'c1'"],
-            ['op' => 'commit'],
-        ])
-        ->run();
-
-    expect($outcomes['A']->backendPid)->not->toBe($outcomes['B']->backendPid)
-        ->and($outcomes['A']->status)->toBe('committed')
-        ->and($outcomes['B']->status)->toBe('committed');
-
-    $count = (int) $pdo->query("select member_count from {$channels} where id = 'c1'")->fetchColumn();
-    $active = (int) $pdo->query("select count(*) from {$members} where left_at is null")->fetchColumn();
-
-    expect($count)->toBe(1)
-        ->and($active)->toBe(1);
+    expect($process->isSuccessful())->toBeTrue($process->getErrorOutput().$process->getOutput());
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
     TestDatabaseGuard::SQLITE_SKIP_REASON,

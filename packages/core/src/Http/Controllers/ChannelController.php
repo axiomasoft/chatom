@@ -10,6 +10,7 @@ use Chatom\Data\Channels\QueryChannelsData;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Http\Requests\AddMemberRequest;
+use Chatom\Http\Requests\ChannelRevisionRequest;
 use Chatom\Http\Requests\CreateChannelRequest;
 use Chatom\Http\Requests\UpdateChannelRequest;
 use Chatom\Http\Resources\ChannelResource;
@@ -103,6 +104,8 @@ final class ChannelController extends Controller
         $updated = $this->chatom->channels()->update(
             channel: $model,
             attributes: $request->channelAttributes(),
+            actor: $this->actor($request),
+            expectedRevision: (int) $request->validated('revision'),
         );
 
         return ChannelResource::make($updated);
@@ -111,7 +114,7 @@ final class ChannelController extends Controller
     /**
      * Soft-delete a channel (write, delete-authorized).
      */
-    public function destroy(Request $request, string $channel): Response
+    public function destroy(ChannelRevisionRequest $request, string $channel): Response
     {
         $model = $this->resolveChannel($request, $channel);
 
@@ -120,7 +123,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $this->chatom->channels()->delete($model);
+        $this->chatom->channels()->delete($model, $this->actor($request), $request->expectedRevision());
 
         return response()->noContent();
     }
@@ -133,7 +136,11 @@ final class ChannelController extends Controller
         $model = $this->resolveChannel($request, $channel);
 
         $this->authorizeOrFail(
-            $this->policies->forChannel($model)->addMember($this->actor($request), $model),
+            $this->policies->forChannel($model)->addMember(
+                caller: $this->actor($request),
+                channel: $model,
+                target: new IdChatable($request->targetUserId()),
+            ),
             exception: ActionNotAllowedException::class,
         );
 
@@ -141,6 +148,7 @@ final class ChannelController extends Controller
             channel: $model,
             actor: new IdChatable($request->targetUserId()),
             role: $request->role(),
+            caller: $this->actor($request),
         );
 
         return MemberResource::make($member)
@@ -156,13 +164,18 @@ final class ChannelController extends Controller
         $model = $this->resolveChannel($request, $channel);
 
         $this->authorizeOrFail(
-            $this->policies->forChannel($model)->removeMember($this->actor($request), $model),
+            $this->policies->forChannel($model)->removeMember(
+                caller: $this->actor($request),
+                channel: $model,
+                target: new IdChatable($member),
+            ),
             exception: ActionNotAllowedException::class,
         );
 
         $this->chatom->channels()->removeMember(
             channel: $model,
             actor: new IdChatable($member),
+            caller: $this->actor($request),
         );
 
         return response()->noContent();
@@ -171,7 +184,7 @@ final class ChannelController extends Controller
     /**
      * Archive a channel (write, delete-authorized).
      */
-    public function archive(Request $request, string $channel): ChannelResource
+    public function archive(ChannelRevisionRequest $request, string $channel): ChannelResource
     {
         $model = $this->resolveChannel($request, $channel);
 
@@ -180,13 +193,13 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->chatom->channels()->archive($model));
+        return ChannelResource::make($this->chatom->channels()->archive($model, $this->actor($request), $request->expectedRevision()));
     }
 
     /**
      * Unarchive a channel (write, delete-authorized).
      */
-    public function unarchive(Request $request, string $channel): ChannelResource
+    public function unarchive(ChannelRevisionRequest $request, string $channel): ChannelResource
     {
         $model = $this->resolveChannel($request, $channel);
 
@@ -195,7 +208,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->chatom->channels()->unarchive($model));
+        return ChannelResource::make($this->chatom->channels()->unarchive($model, $this->actor($request), $request->expectedRevision()));
     }
 
     /**
@@ -206,7 +219,7 @@ final class ChannelController extends Controller
     {
         $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
         }
 

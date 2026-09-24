@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Contracts\Messages;
 
 use Chatom\Models\Messages\Message;
+use Chatom\Operations\MessageTransitionContext;
+use Chatom\Operations\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
@@ -21,8 +23,9 @@ interface MessageRepository
 {
     /**
      * Persist a new message from already-validated attributes. status is set by
-     * the pipeline ('sent' = accepted by server). Implementations stay inside
-     * the caller's transaction and dispatch no events.
+     * the pipeline ('sent' = accepted by server). Allocates the next channel
+     * position under the channel lock (D20). Implementations stay inside the
+     * caller's transaction and dispatch no events.
      *
      * @param  array<string, mixed>  $attributes
      */
@@ -34,10 +37,20 @@ interface MessageRepository
     public function find(string $id, ?string $panel = null): ?Message;
 
     /**
-     * Idempotency lookup: the existing message for a (channel, client_message_id)
-     * pair, or null. Lets a retried send return the original instead of a dupe.
+     * Look up a message including a soft-deleted row, or null when it was purged.
      */
-    public function findByClientMessageId(string $channelId, string $clientMessageId, ?string $panel = null): ?Message;
+    public function findWithTrashed(string $id, ?string $panel = null): ?Message;
+
+    /**
+     * The message for a channel and client key, optionally limited to one sender.
+     * A null sender keeps the previous channel-wide lookup.
+     */
+    public function findByClientMessageId(
+        string $channelId,
+        string $clientMessageId,
+        ?string $panel = null,
+        string|int|null $senderId = null,
+    ): ?Message;
 
     /**
      * Apply a partial update to a message and return it refreshed.
@@ -50,6 +63,29 @@ interface MessageRepository
      * Soft-delete a message (scope handling lives in the caller).
      */
     public function softDelete(Message $message): void;
+
+    /**
+     * Lock the channel and message rows for an intent-changing mutation (D20).
+     */
+    public function lockMessageTransition(
+        string $channelId,
+        string $messageId,
+        ?string $panel = null,
+    ): MessageTransitionContext;
+
+    /**
+     * Apply a guarded update when the expected revision matches (D14).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function transitionMessageUpdate(
+        MessageTransitionContext $context,
+        array $attributes,
+        int $expectedRevision,
+    ): MessageTransitionResult;
+
+    /** Soft-delete under the channel/message lock when the revision matches. */
+    public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult;
 
     /**
      * Cursor-paginated channel history, newest first (ADR-003, cursor-only).
@@ -66,14 +102,14 @@ interface MessageRepository
     public function latestInChannel(string $channelId, ?string $panel = null): ?Message;
 
     /**
-     * Count of unread messages for a reader: messages created after the reader's
-     * cursor message, excluding the reader's own messages, silent messages and
-     * soft-deleted rows (F7). A null cursor counts from the start of the channel.
+     * Count of unread messages for a reader: commit positions after the reader's
+     * private mark, excluding the reader's own messages and silent messages (F7).
+     * A null mark counts from the start of the channel.
      */
     public function countUnread(
         string $channelId,
         string|int $readerId,
-        ?string $afterMessageId,
+        ?int $afterPosition,
         ?string $panel = null,
     ): int;
 }

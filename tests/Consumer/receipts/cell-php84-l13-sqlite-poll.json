@@ -1,0 +1,20 @@
+{
+    "row_id": "cell-php84-l13-sqlite-poll",
+    "baseline": "B-PKG-php-poll",
+    "expect": "green",
+    "status": "green",
+    "observed_at": "2026-09-23T09:36:00+00:00",
+    "php_cli": "8.4.1",
+    "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
+    "artifact_sha256": {
+        "axioma-studio-chatom-0.1.0.zip": "060179e46cf153babd6c38d0a56d9a0d7589c956a6f706eac2a721a3c29c544a",
+        "chatom-forum-0.1.0.zip": "cce943ff483d25970f98774ac001e48f36b236e5ab909210052b6e87c541b09c",
+        "chatom-poll-0.1.0.zip": "fc1f307a62659d73db1d86576b850587dcec23e4926c5e5de9ccf87f0ea016ad",
+        "chatom-voice-0.1.0.zip": "c84bc153f7bbc9a2f2311b44ed59eb93d308358b624b352e1b55580c2b719f17"
+    },
+    "command": "scripts/test-consumer-install.sh",
+    "resolved": {
+        "laravel/framework": "versions : * v13.33.0",
+        "axioma-studio/chatom": "versions : * 0.1.0"
+    }
+}

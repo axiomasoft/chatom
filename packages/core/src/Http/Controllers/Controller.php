@@ -7,8 +7,10 @@ namespace Chatom\Http\Controllers;
 use Chatom\Contracts\Chatable;
 use Chatom\Exceptions\ChatomException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Http\Middleware\ResolveChatomUser;
 use Chatom\Support\Config;
+use Chatom\Support\ScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 
@@ -36,14 +38,29 @@ abstract class Controller extends BaseController
     }
 
     /**
-     * The optional panel selector carried on the request (query/body), null for
-     * the default panel.
+     * The optional panel selector carried on the request (query/body). Omitted
+     * input names the default panel; an unknown or non-string id fails closed
+     * before lookup.
      */
     protected function panel(Request $request): ?string
     {
+        if (! $request->exists('panel')) {
+            return null;
+        }
+
         $panel = $request->input('panel');
 
-        return is_string($panel) && $panel !== '' ? $panel : null;
+        if (! is_string($panel)) {
+            throw new UnknownPanelException('Unknown chatom panel.');
+        }
+
+        if ($panel === '') {
+            return null;
+        }
+
+        app(ScopeResolver::class)->requirePanel($panel);
+
+        return $panel;
     }
 
     /**

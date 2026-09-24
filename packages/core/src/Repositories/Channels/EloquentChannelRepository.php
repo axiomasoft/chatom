@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace Chatom\Repositories\Channels;
 
 use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Members\MembershipTransitionCode;
+use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Operations\ChannelTransitionResult;
+use Chatom\Operations\MembershipTransitionContext;
+use Chatom\Operations\MembershipTransitionResult;
+use Chatom\Operations\ReadWatermarkAdvanceResult;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\Config;
+use Chatom\Support\PanelTransaction;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
@@ -32,7 +41,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function create(array $attributes, ?string $panel = null): Channel
     {
         $channel = $this->channel(panel: $panel);
-        $channel->fill($attributes);
+        $channel->fill([...$attributes, 'revision' => 1]);
 
         // The list orders by (last_message_at desc, id desc) — both must be
         // non-null for cursor pagination to be stable on SQLite and PG. A fresh
@@ -59,6 +68,77 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function delete(Channel $channel): void
     {
         $channel->delete();
+    }
+
+    public function lockChannelTransition(string $channelId, ?string $panel = null): Channel
+    {
+        return $this->channel(panel: $panel)->newQuery()
+            ->withTrashed()
+            ->whereKey($channelId)
+            ->lockForUpdate()
+            ->first()
+            ?? throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+    }
+
+    /** @param array<string, mixed> $attributes */
+    public function transitionChannelUpdate(Channel $channel, array $attributes, int $expectedRevision): ChannelTransitionResult
+    {
+        if ($channel->trashed()) {
+            return ChannelTransitionResult::rejected(ChannelTransitionCode::InvalidIntent);
+        }
+
+        if ((int) $channel->revision !== $expectedRevision) {
+            return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
+        }
+
+        $channel->fill($attributes);
+
+        if (! $channel->isDirty()) {
+            return ChannelTransitionResult::unchanged($channel);
+        }
+
+        $updated = $channel->newQuery()
+            ->whereKey($channel->getKey())
+            ->where('revision', $expectedRevision)
+            ->whereNull('deleted_at')
+            ->toBase()->update([
+                ...$channel->getDirty(),
+                'revision' => $expectedRevision + 1,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated !== 1) {
+            return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
+        }
+
+        return ChannelTransitionResult::created($channel->fresh() ?? $channel);
+    }
+
+    public function transitionChannelDelete(Channel $channel, int $expectedRevision): ChannelTransitionResult
+    {
+        if ($channel->trashed()) {
+            return ChannelTransitionResult::unchanged($channel);
+        }
+
+        if ((int) $channel->revision !== $expectedRevision) {
+            return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
+        }
+
+        $updated = $channel->newQuery()
+            ->whereKey($channel->getKey())
+            ->where('revision', $expectedRevision)
+            ->whereNull('deleted_at')
+            ->update([
+                'deleted_at' => now(),
+                'revision' => $expectedRevision + 1,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated !== 1) {
+            return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
+        }
+
+        return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->find($channel->getKey()) ?? $channel);
     }
 
     public function find(string $id, ?string $panel = null): ?Channel
@@ -161,79 +241,312 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $member;
     }
 
+    public function lockMemberForReadMark(
+        string $channelId,
+        string|int $userId,
+        ?string $panel = null,
+    ): ?ChannelMember {
+        return $this->member(panel: $panel)->newQuery()
+            ->where('channel_id', $channelId)
+            ->where('user_id', $userId)
+            ->whereNull('left_at')
+            ->lockForUpdate()
+            ->first();
+    }
+
+    public function advanceReadWatermark(
+        ChannelMember $member,
+        int $targetPosition,
+        string $lastReadMessageId,
+        DateTimeInterface $readAt,
+        ?string $panel = null,
+    ): ReadWatermarkAdvanceResult {
+        $stored = $member->getAttribute('last_read_position');
+        $storedPosition = $stored === null ? null : (int) $stored;
+
+        if ($storedPosition !== null && $targetPosition <= $storedPosition) {
+            return ReadWatermarkAdvanceResult::unchanged($member);
+        }
+
+        $updated = $this->member(panel: $panel)->newQuery()
+            ->whereKey($member->getKey())
+            ->whereNull('left_at')
+            ->where(function ($query) use ($targetPosition): void {
+                $query->whereNull('last_read_position')
+                    ->orWhere('last_read_position', '<', $targetPosition);
+            })
+            ->update([
+                'last_read_position' => $targetPosition,
+                'last_read_message_id' => $lastReadMessageId,
+                'last_read_at' => $readAt,
+                'unread_count' => 0,
+                'updated_at' => now(),
+            ]);
+
+        if ($updated !== 1) {
+            $member->refresh();
+
+            return ReadWatermarkAdvanceResult::unchanged($member);
+        }
+
+        $member->refresh();
+
+        return ReadWatermarkAdvanceResult::created($member, $lastReadMessageId);
+    }
+
+    public function lockMembershipTransition(
+        string $channelId,
+        string|int $userId,
+        ?string $panel = null,
+    ): MembershipTransitionContext {
+        $channel = $this->channel(panel: $panel)->newQuery()
+            ->whereKey($channelId)
+            ->lockForUpdate()
+            ->first();
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        }
+
+        $member = $this->member(panel: $panel)->newQuery()
+            ->where('channel_id', $channelId)
+            ->where('user_id', $userId)
+            ->lockForUpdate()
+            ->first();
+
+        return new MembershipTransitionContext(
+            channel: $channel,
+            userId: $userId,
+            member: $member,
+            panel: $panel,
+        );
+    }
+
+    public function lockChannelForSend(string $channelId, ?string $panel = null): Channel
+    {
+        $channel = $this->channel(panel: $panel)->newQuery()
+            ->whereKey($channelId)
+            ->lockForUpdate()
+            ->first();
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        }
+
+        return $channel;
+    }
+
+    public function projectLastMessageIfNewer(Channel $channel, Message $message): void
+    {
+        $position = (int) $message->getAttribute('position');
+        $panel = $channel->getAttribute('panel');
+        $panelId = is_string($panel) && $panel !== '' ? $panel : 'default';
+        $lastId = $channel->getAttribute('last_message_id');
+
+        if ($lastId !== null) {
+            $resolved = $this->panels->get($panelId);
+            /** @var class-string<Message> $class */
+            $class = $resolved->model('message');
+            $last = (new $class)->newQuery()->find($lastId);
+
+            if ($last !== null && (int) $last->getAttribute('position') >= $position) {
+                return;
+            }
+        }
+
+        $channel->forceFill([
+            'last_message_id' => $message->getKey(),
+            'last_message_at' => $message->getAttribute('created_at') ?? now(),
+        ])->save();
+    }
+
+    public function transitionMembershipAdd(
+        MembershipTransitionContext $context,
+        MemberRole $role,
+        bool $bootstrap = false,
+    ): MembershipTransitionResult {
+        if (! $bootstrap && (bool) $context->channel->getAttribute('frozen')) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::Frozen);
+        }
+
+        $member = $context->member;
+        $channelId = (string) $context->channel->getKey();
+
+        if (! $member instanceof ChannelMember) {
+            $member = $this->member(panel: $context->panel)->newQuery()->create([
+                'channel_id' => $channelId,
+                'user_id' => $context->userId,
+                'channel_role' => $role,
+                'revision' => 1,
+                'joined_at' => now(),
+                'notifications' => true,
+            ]);
+            $this->projectMemberCount(context: $context);
+
+            return MembershipTransitionResult::created($member);
+        }
+
+        if ($member->left_at === null) {
+            if ($member->channel_role === $role) {
+                return MembershipTransitionResult::unchanged($member);
+            }
+
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+        }
+
+        $member->forceFill([
+            'channel_role' => $role,
+            'left_at' => null,
+            'joined_at' => now(),
+        ])->save();
+        $this->projectMemberCount(context: $context);
+
+        return MembershipTransitionResult::created($member);
+    }
+
+    public function transitionMembershipRemove(
+        MembershipTransitionContext $context,
+    ): MembershipTransitionResult {
+        if ((bool) $context->channel->getAttribute('frozen')) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::Frozen);
+        }
+
+        $member = $context->member;
+
+        if (! $member instanceof ChannelMember || $member->left_at !== null) {
+            return MembershipTransitionResult::unchanged($member);
+        }
+
+        if ($member->channel_role === MemberRole::Owner && $this->activeOwnerCount(context: $context) <= 1) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+        }
+
+        $member->forceFill(['left_at' => now()])->save();
+        $this->projectMemberCount(context: $context);
+
+        return MembershipTransitionResult::created($member);
+    }
+
+    public function transitionMembershipRole(
+        MembershipTransitionContext $context,
+        MemberRole $role,
+        int $expectedRevision,
+    ): MembershipTransitionResult {
+        if ((bool) $context->channel->getAttribute('frozen')) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::Frozen);
+        }
+
+        $member = $context->member;
+
+        if (! $member instanceof ChannelMember || $member->left_at !== null) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+        }
+
+        if ((int) $member->revision !== $expectedRevision) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::StaleRevision);
+        }
+
+        if ($member->channel_role === $role) {
+            return MembershipTransitionResult::unchanged($member);
+        }
+
+        if ($member->channel_role === MemberRole::Owner
+            && $role !== MemberRole::Owner
+            && $this->activeOwnerCount(context: $context) <= 1) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+        }
+
+        $previous = $member->channel_role;
+        $member->forceFill([
+            'channel_role' => $role,
+            'revision' => $expectedRevision + 1,
+        ])->save();
+
+        return MembershipTransitionResult::created(member: $member, previousRole: $previous);
+    }
+
+    public function transitionMembershipMute(
+        MembershipTransitionContext $context,
+        ?DateTimeInterface $until,
+    ): MembershipTransitionResult {
+        if ((bool) $context->channel->getAttribute('frozen')) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::Frozen);
+        }
+
+        $member = $context->member;
+
+        if (! $member instanceof ChannelMember || $member->left_at !== null) {
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+        }
+
+        $normalized = $until instanceof DateTimeInterface ? Carbon::instance($until) : null;
+
+        if ($member->muted_until == $normalized) {
+            return MembershipTransitionResult::unchanged($member);
+        }
+
+        $member->forceFill(['muted_until' => $normalized])->save();
+
+        return MembershipTransitionResult::created($member);
+    }
+
     public function addMember(
         string $channelId,
         string|int $userId,
         MemberRole $role,
         ?string $panel = null,
     ): ChannelMember {
-        $member = $this->member(panel: $panel)->newQuery()
-            ->where('channel_id', $channelId)
-            ->where('user_id', $userId)
-            ->first();
+        $context = $this->lockMembershipTransition(
+            channelId: $channelId,
+            userId: $userId,
+            panel: $panel,
+        );
+        $result = $this->transitionMembershipAdd(context: $context, role: $role);
 
-        if ($member === null) {
-            $member = $this->member(panel: $panel)->newQuery()->create([
-                'channel_id' => $channelId,
-                'user_id' => $userId,
-                'channel_role' => $role,
-                'joined_at' => now(),
-                'notifications' => true,
-            ]);
-
-            $this->adjustMemberCount(channelId: $channelId, delta: 1, panel: $panel);
-
-            return $member;
+        if ($result->code === MembershipTransitionCode::InvalidIntent && $context->member instanceof ChannelMember) {
+            return $context->member->fresh() ?? $context->member;
         }
 
-        // Only a previously-left member rejoining changes the active count; a
-        // role change on an already-active member leaves member_count untouched.
-        $wasInactive = $member->left_at !== null;
-
-        $member->forceFill([
-            'channel_role' => $role,
-            'left_at' => null,
-            'joined_at' => $wasInactive ? now() : $member->joined_at,
-        ])->save();
-
-        if ($wasInactive) {
-            $this->adjustMemberCount(channelId: $channelId, delta: 1, panel: $panel);
+        if (! $result->member instanceof ChannelMember) {
+            throw new NotAMemberException(
+                "Membership add for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
+            );
         }
 
-        return $member;
+        return $result->member;
     }
 
     public function removeMember(string $channelId, string|int $userId, ?string $panel = null): void
     {
-        $member = $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
-
-        // memberOf only returns active members (left_at is null), so a hit here is
-        // always an active member leaving — decrement once, idempotently.
-        if ($member === null) {
-            return;
-        }
-
-        $member->forceFill(['left_at' => now()])->save();
-
-        $this->adjustMemberCount(channelId: $channelId, delta: -1, panel: $panel);
+        $context = $this->lockMembershipTransition(
+            channelId: $channelId,
+            userId: $userId,
+            panel: $panel,
+        );
+        $this->transitionMembershipRemove(context: $context);
     }
 
     /**
-     * Keep the denormalised channels.member_count in sync with active membership.
-     * Runs inside the caller's transaction (alongside the membership write) and is
-     * clamped at zero so a stray decrement can never make the counter negative.
+     * Set channels.member_count to the authoritative active roster size under the lock.
      */
-    private function adjustMemberCount(string $channelId, int $delta, ?string $panel): void
+    private function projectMemberCount(MembershipTransitionContext $context): void
     {
-        $query = $this->channel(panel: $panel)->newQuery()->whereKey($channelId);
+        $channelId = (string) $context->channel->getKey();
+        $active = $this->member(panel: $context->panel)->newQuery()
+            ->where('channel_id', $channelId)
+            ->whereNull('left_at')
+            ->count();
 
-        if ($delta >= 0) {
-            $query->increment('member_count', $delta);
+        $context->channel->forceFill(['member_count' => $active])->save();
+    }
 
-            return;
-        }
-
-        $query->where('member_count', '>=', abs($delta))->decrement('member_count', abs($delta));
+    private function activeOwnerCount(MembershipTransitionContext $context): int
+    {
+        return $this->member(panel: $context->panel)->newQuery()
+            ->where('channel_id', $context->channel->getKey())
+            ->whereNull('left_at')
+            ->where('channel_role', MemberRole::Owner)
+            ->count();
     }
 
     public function updateMemberRole(
@@ -242,11 +555,31 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         MemberRole $role,
         ?string $panel = null,
     ): ChannelMember {
-        $member = $this->requireMember(channelId: $channelId, userId: $userId, panel: $panel);
+        $context = $this->lockMembershipTransition(
+            channelId: $channelId,
+            userId: $userId,
+            panel: $panel,
+        );
 
-        $member->forceFill(['channel_role' => $role])->save();
+        if (! $context->member instanceof ChannelMember) {
+            throw new NotAMemberException(
+                "Actor [{$userId}] is not an active member of channel [{$channelId}].",
+            );
+        }
 
-        return $member;
+        $result = $this->transitionMembershipRole(
+            context: $context,
+            role: $role,
+            expectedRevision: (int) $context->member->revision,
+        );
+
+        if (! $result->member instanceof ChannelMember) {
+            throw new NotAMemberException(
+                "Role change for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
+            );
+        }
+
+        return $result->member;
     }
 
     public function setMemberMute(
@@ -255,16 +588,25 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ?DateTimeInterface $until,
         ?string $panel = null,
     ): ChannelMember {
-        $member = $this->requireMember(channelId: $channelId, userId: $userId, panel: $panel);
+        $context = $this->lockMembershipTransition(
+            channelId: $channelId,
+            userId: $userId,
+            panel: $panel,
+        );
+        $result = $this->transitionMembershipMute(context: $context, until: $until);
 
-        $member->forceFill(['muted_until' => $until !== null ? Carbon::instance($until) : null])->save();
+        if (! $result->member instanceof ChannelMember) {
+            throw new NotAMemberException(
+                "Mute for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
+            );
+        }
 
-        return $member;
+        return $result->member;
     }
 
     public function isMember(string $channelId, string|int $userId, ?string $panel = null): bool
     {
-        return $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel) !== null;
+        return $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel) instanceof ChannelMember;
     }
 
     public function roleOf(string $channelId, string|int $userId, ?string $panel = null): ?MemberRole
@@ -282,32 +624,27 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->pluck('user_id');
     }
 
-    private function requireMember(string $channelId, string|int $userId, ?string $panel): ChannelMember
-    {
-        $member = $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
-
-        if ($member === null) {
-            throw new NotAMemberException(
-                "Actor [{$userId}] is not an active member of channel [{$channelId}].",
-            );
-        }
-
-        return $member;
-    }
-
     private function channel(?string $panel): Channel
     {
-        /** @var class-string<Channel> $class */
-        $class = $this->panels->get($panel ?? 'default')->model('channel');
+        $resolved = $this->panels->get($panel ?? 'default');
 
-        return new $class;
+        /** @var class-string<Channel> $class */
+        $class = $resolved->model('channel');
+        $channel = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $channel);
+
+        return $channel;
     }
 
     private function member(?string $panel): ChannelMember
     {
-        /** @var class-string<ChannelMember> $class */
-        $class = $this->panels->get($panel ?? 'default')->model('member');
+        $resolved = $this->panels->get($panel ?? 'default');
 
-        return new $class;
+        /** @var class-string<ChannelMember> $class */
+        $class = $resolved->model('member');
+        $member = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $member);
+
+        return $member;
     }
 }

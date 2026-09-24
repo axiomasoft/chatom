@@ -105,6 +105,7 @@ it('builds and tears down the prefixed schema through the loaded generated migra
         'attachments',
         'pins',
         'mentions',
+        'receipts',
     ];
 
     $panel = (new Panel)->id('integ')->tablePrefix('integpanel');

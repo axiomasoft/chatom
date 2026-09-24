@@ -11,9 +11,9 @@ use Chatom\Models\Messages\Message;
  * Message; the original body is intentionally not retained in core (edit history
  * is a SaaS concern — here only edited_at marks the change).
  */
-final class MessageEdited
+final readonly class MessageEdited
 {
     public function __construct(
-        public readonly Message $message,
+        public Message $message,
     ) {}
 }

@@ -7,9 +7,9 @@ namespace Chatom\Policies\Panels;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Support\ScopeResolver;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
@@ -17,7 +17,7 @@ use InvalidArgumentException;
  * Resolves the policy to use for a given channel/message: a panel may swap in its
  * own policy (custom logic on top of the channel-type grants), otherwise the
  * default policy is used (panel-override ?? global). The model's `panel`
- * discriminator selects the panel; an unknown/missing one falls back to default.
+ * discriminator selects the panel; an unknown name fails closed (P03.4).
  *
  * The override class extends the matching default policy, so the return type holds
  * covariantly. Controllers resolve the policy from the already-loaded model.
@@ -26,7 +26,7 @@ final readonly class PanelPolicyResolver
 {
     public function __construct(
         private Container $container,
-        private PanelRegistry $panels,
+        private ScopeResolver $scopes,
     ) {}
 
     public function forChannel(Channel $channel): ChannelPolicy
@@ -72,17 +72,11 @@ final readonly class PanelPolicyResolver
     }
 
     /**
-     * The panel that owns a model, by its `panel` discriminator. A non-string or
-     * unregistered value falls back to the default panel.
+     * The panel that owns a model, by its `panel` discriminator. Unknown names
+     * never fall back to `default` (P03.4).
      */
     private function panelOf(Channel|Message $model): Panel
     {
-        $name = $model->getAttribute('panel');
-
-        if (! is_string($name) || ! $this->panels->has($name)) {
-            return $this->panels->default();
-        }
-
-        return $this->panels->get($name);
+        return $this->scopes->panelFromModel($model);
     }
 }

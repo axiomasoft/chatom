@@ -8,20 +8,25 @@ use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Enums\ChannelTypes\ChannelAction;
+use Chatom\Enums\Pins\PinTransitionCode;
 use Chatom\Events\Pins\MessagePinned;
 use Chatom\Events\Pins\MessageUnpinned;
 use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\Pins\PinTransitionException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Pins\Pin;
+use Chatom\Operations\PinTransitionContext;
+use Chatom\Operations\PinTransitionResult;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\Config;
+use Chatom\Support\PanelTransaction;
+use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Pinning a message in a channel (F1). Authorization is not re-implemented here:
@@ -39,6 +44,7 @@ final readonly class PinService
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
+        private PanelRegistry $panels,
     ) {}
 
     /**
@@ -54,20 +60,48 @@ final readonly class PinService
     public function pin(Message $message, Chatable $actor): Pin
     {
         $panel = $this->panelOf($message);
-        $channel = $this->authorize(message: $message, actor: $actor, panel: $panel);
+        $channelId = (string) $message->getAttribute('channel_id');
+        $messageId = (string) $message->getKey();
 
-        $pin = DB::transaction(fn (): Pin => $this->pins->pin(
-            channelId: (string) $channel->getKey(),
-            messageId: (string) $message->getKey(),
-            pinnedBy: $actor->getChatomId(),
-            panel: $panel,
-        ));
+        $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use (
+            $channelId,
+            $messageId,
+            $actor,
+            $panel,
+        ): PinTransitionResult {
+            $context = $this->pins->lockPinTransition(
+                channelId: $channelId,
+                messageId: $messageId,
+                pinnedBy: $actor->getChatomId(),
+                panel: $panel,
+            );
 
-        if ($pin->wasRecentlyCreated) {
-            $this->events->dispatch(new MessagePinned(channel: $channel, message: $message, pin: $pin));
+            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
+
+            if ($authorized instanceof PinTransitionResult) {
+                return $authorized;
+            }
+
+            return $this->pins->transitionPin(context: $context);
+        });
+
+        $channel = $this->channels->find(id: $channelId, panel: $panel);
+
+        if (! $channel instanceof Channel) {
+            throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
         }
 
-        return $pin;
+        return $this->finishPinMutation(
+            channel: $channel,
+            message: $message,
+            actor: $actor,
+            result: $result,
+            onCreated: function (PinTransitionResult $result) use ($channel, $message): void {
+                if ($result->pin instanceof Pin) {
+                    $this->events->dispatch(new MessagePinned(channel: $channel, message: $message, pin: $result->pin));
+                }
+            },
+        );
     }
 
     /**
@@ -83,21 +117,47 @@ final readonly class PinService
     public function unpin(Message $message, Chatable $actor): void
     {
         $panel = $this->panelOf($message);
-        $channel = $this->authorize(message: $message, actor: $actor, panel: $panel);
+        $channelId = (string) $message->getAttribute('channel_id');
+        $messageId = (string) $message->getKey();
 
-        $unpinned = DB::transaction(fn (): bool => $this->pins->unpin(
-            channelId: (string) $channel->getKey(),
-            messageId: (string) $message->getKey(),
-            panel: $panel,
-        ));
+        $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use (
+            $channelId,
+            $messageId,
+            $actor,
+            $panel,
+        ): PinTransitionResult {
+            $context = $this->pins->lockPinTransition(
+                channelId: $channelId,
+                messageId: $messageId,
+                pinnedBy: $actor->getChatomId(),
+                panel: $panel,
+            );
 
-        if ($unpinned) {
-            $this->events->dispatch(new MessageUnpinned(
-                channel: $channel,
-                message: $message,
-                userId: $actor->getChatomId(),
-            ));
-        }
+            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
+
+            if ($authorized instanceof PinTransitionResult) {
+                return $authorized;
+            }
+
+            return $this->pins->transitionUnpin(context: $context);
+        });
+
+        $channel = $this->channels->find(id: $channelId, panel: $panel)
+            ?? throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
+
+        $this->finishPinRemove(
+            channel: $channel,
+            message: $message,
+            actor: $actor,
+            result: $result,
+            onCreated: function () use ($channel, $message, $actor): void {
+                $this->events->dispatch(new MessageUnpinned(
+                    channel: $channel,
+                    message: $message,
+                    userId: $actor->getChatomId(),
+                ));
+            },
+        );
     }
 
     /**
@@ -117,38 +177,107 @@ final readonly class PinService
     }
 
     /**
-     * Resolve the message's channel and enforce the PinMessage rule (membership +
-     * grant). Returns the channel so callers reuse it for the row write and event.
+     * @param  Closure(PinTransitionResult): void  $onCreated
      */
-    private function authorize(Message $message, Chatable $actor, ?string $panel): Channel
-    {
-        $channelId = (string) $message->getAttribute('channel_id');
+    private function finishPinMutation(
+        Channel $channel,
+        Message $message,
+        Chatable $actor,
+        PinTransitionResult $result,
+        Closure $onCreated,
+    ): Pin {
+        $this->assertPinOutcome(channel: $channel, message: $message, actor: $actor, result: $result);
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
-
-        if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        if ($result->code === PinTransitionCode::Created) {
+            $onCreated($result);
         }
 
-        $member = $this->authorization->memberOf(
-            channelId: $channelId,
-            userId: $actor->getChatomId(),
-            panel: $panel,
-        );
+        if (! $result->pin instanceof Pin) {
+            throw new PinTransitionException(
+                outcome: PinTransitionCode::InvalidIntent,
+                message: "Pin transition on channel [{$channel->getKey()}] finished without a pin row.",
+            );
+        }
 
-        if (! $member instanceof ChannelMember) {
-            throw new NotAMemberException("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
+        return $result->pin;
+    }
+
+    /**
+     * @param  Closure(): void  $onCreated
+     */
+    private function finishPinRemove(
+        Channel $channel,
+        Message $message,
+        Chatable $actor,
+        PinTransitionResult $result,
+        Closure $onCreated,
+    ): void {
+        $this->assertPinOutcome(channel: $channel, message: $message, actor: $actor, result: $result);
+
+        if ($result->code === PinTransitionCode::Created) {
+            $onCreated();
+        }
+    }
+
+    private function assertPinOutcome(
+        Channel $channel,
+        Message $message,
+        Chatable $actor,
+        PinTransitionResult $result,
+    ): void {
+        if ($result->code === PinTransitionCode::Unauthorized) {
+            $member = $this->authorization->memberOf(
+                channelId: (string) $channel->getKey(),
+                userId: $actor->getChatomId(),
+                panel: $this->panelOf($channel),
+            );
+
+            if (! $member instanceof ChannelMember) {
+                throw new NotAMemberException(
+                    "Actor [{$actor->getChatomId()}] is not a member of channel [{$channel->getKey()}].",
+                );
+            }
+
+            throw new ActionNotAllowedException(
+                "Actor [{$actor->getChatomId()}] may not pin messages in channel [{$channel->getKey()}].",
+            );
+        }
+
+        if ($result->code === PinTransitionCode::InvalidIntent) {
+            throw new PinTransitionException(
+                outcome: $result->code,
+                message: "Pin transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
+            );
+        }
+    }
+
+    private function authorizeAtLinearization(
+        PinTransitionContext $context,
+        Chatable $actor,
+    ): ?PinTransitionResult {
+        if (! $context->message instanceof Message) {
+            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
+        }
+
+        if ((string) $context->message->getAttribute('channel_id') !== (string) $context->channel->getKey()) {
+            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
+        }
+
+        $member = $context->member;
+
+        if (! $member instanceof ChannelMember || $member->left_at !== null) {
+            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
         }
 
         if (! $this->authorization->allows(
             member: $member,
             action: ChannelAction::PinMessage,
-            channelType: (string) $channel->getAttribute('type'),
+            channelType: (string) $context->channel->getAttribute('type'),
         )) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not pin messages in channel [{$channelId}].");
+            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
         }
 
-        return $channel;
+        return null;
     }
 
     /**

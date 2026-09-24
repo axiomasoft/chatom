@@ -12,19 +12,27 @@ use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Enums\Messages\MessageTransitionCode;
+use Chatom\Enums\Operations\ReceiptCode;
 use Chatom\Events\Messages\MessageDeleted;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSending;
 use Chatom\Events\Messages\MessageSent;
+use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Exceptions\Messages\MessageTransitionException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
+use Chatom\Operations\MessageTransitionResult;
+use Chatom\Operations\ReceiptRetention;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendMessagePipeline;
+use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\ExtensionChildWriter;
 use Chatom\Support\Config;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The single, thin orchestration point for the message lifecycle. send() is the
@@ -43,6 +51,9 @@ final readonly class MessageService
         private DocumentValidator $documentValidator,
         private PlainTextRenderer $plainTextRenderer,
         private ExtensionChildWriter $extensionChildWriter,
+        private PanelRegistry $panels,
+        private ReceiptRetention $retention,
+        private PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -58,11 +69,13 @@ final readonly class MessageService
             throw new MessageRejectedException(reason: 'cancelled');
         }
 
-        $message = $this->pipeline->send($data);
+        $result = $this->pipeline->send($data);
 
-        $this->events->dispatch(new MessageSent(message: $message, data: $data));
+        if ($result->code === ReceiptCode::Created) {
+            $this->events->dispatch(new MessageSent(message: $result->message, data: $result->data));
+        }
 
-        return $message;
+        return $result->message;
     }
 
     /**
@@ -100,8 +113,15 @@ final readonly class MessageService
      *
      * @throws MessageRejectedException
      */
-    public function edit(Message $message, EditMessageData $data): Message
+    public function edit(Message $message, EditMessageData $data, Chatable $actor): Message
     {
+        if ($data->expectedRevision === null) {
+            throw new MessageTransitionException(
+                outcome: MessageTransitionCode::InvalidIntent,
+                message: 'Message edit requires expected revision.',
+            );
+        }
+
         $document = $data->content ?? ChatomDocument::fromPlainText($data->body);
 
         $this->documentValidator->validate(document: $document);
@@ -116,19 +136,53 @@ final readonly class MessageService
             $attributes['extra_data'] = $data->extraData;
         }
 
-        $message = DB::transaction(function () use ($message, $attributes, $document): Message {
-            $message = $this->messages->update(message: $message, attributes: $attributes);
+        $panel = $this->panels->get($this->panelOf($message));
+        $channelId = (string) $message->getAttribute('channel_id');
+        $messageId = (string) $message->getKey();
 
-            $this->extensionChildWriter->reconcile(
-                document: $document,
-                messageId: (string) $message->getKey(),
-                panel: $this->panelOf($message),
+        $result = PanelTransaction::run($panel, function () use (
+            $channelId,
+            $messageId,
+            $attributes,
+            $document,
+            $data,
+            $panel,
+            $actor,
+        ): MessageTransitionResult {
+            $context = $this->messages->lockMessageTransition(
+                channelId: $channelId,
+                messageId: $messageId,
+                panel: $panel->getId(),
             );
 
-            return $message;
+            if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->update($actor, $context->message)) {
+                throw new ActionNotAllowedException("Actor may not edit message [{$messageId}].");
+            }
+            $outcome = $this->messages->transitionMessageUpdate(
+                context: $context,
+                attributes: $attributes,
+                expectedRevision: $data->expectedRevision,
+            );
+
+            if ($outcome->code === MessageTransitionCode::Created && $outcome->message instanceof Message) {
+                $this->extensionChildWriter->reconcile(
+                    document: $document,
+                    messageId: $messageId,
+                    panel: $panel->getId(),
+                );
+            }
+
+            return $outcome;
         });
 
-        $this->events->dispatch(new MessageEdited(message: $message));
+        $message = $this->finishMessageMutation(
+            message: $message,
+            result: $result,
+        );
+
+        if ($result->code === MessageTransitionCode::Created) {
+            $this->events->dispatch(new MessageEdited(message: $message));
+        }
 
         return $message;
     }
@@ -137,11 +191,65 @@ final readonly class MessageService
      * Soft-delete a message at the given scope (self-only vs everyone) and fire
      * MessageDeleted carrying the actor and scope so listeners fan out correctly.
      */
-    public function delete(Message $message, Chatable $actor, DeleteScope $scope): void
+    public function delete(Message $message, Chatable $actor, DeleteScope $scope, int $expectedRevision): void
     {
-        $this->messages->softDelete($message);
+        // Core does not store a per-viewer hide. Both scopes leave a content-free
+        // tombstone and keep the receipt so a retry cannot restore the body.
+        $panel = $this->panels->get($this->panelOf($message));
 
-        $this->events->dispatch(new MessageDeleted(message: $message, actor: $actor, scope: $scope));
+        $messageId = (string) $message->getKey();
+        $channelId = (string) $message->getAttribute('channel_id');
+
+        $result = PanelTransaction::run($panel, function () use ($messageId, $channelId, $panel, $actor, $expectedRevision): MessageTransitionResult {
+            $context = $this->messages->lockMessageTransition(
+                channelId: $channelId,
+                messageId: $messageId,
+                panel: $panel->getId(),
+            );
+
+            if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->delete($actor, $context->message)) {
+                throw new ActionNotAllowedException("Actor may not delete message [{$messageId}].");
+            }
+
+            $result = $this->messages->transitionMessageDelete($context, $expectedRevision);
+
+            if ($result->code === MessageTransitionCode::Created) {
+                $this->retention->mark(
+                    panel: $panel,
+                    resourceType: 'message',
+                    resourceId: $messageId,
+                    retention: 'resource_deleted',
+                );
+            }
+
+            return $result;
+        });
+
+        $deleted = $this->finishMessageMutation($message, $result);
+        $message->setRawAttributes($deleted->getAttributes(), true);
+
+        if ($result->code === MessageTransitionCode::Created) {
+            $this->events->dispatch(new MessageDeleted(message: $deleted, actor: $actor, scope: $scope));
+        }
+    }
+
+    /**
+     * Remove the message row. The receipt stays so the same key cannot create
+     * another message. Replay is not_found (D09); the body is not returned.
+     */
+    public function purge(Message $message): void
+    {
+        $panel = $this->panels->get($this->panelOf($message));
+
+        PanelTransaction::run($panel, function () use ($message, $panel): void {
+            $this->retention->mark(
+                panel: $panel,
+                resourceType: 'message',
+                resourceId: (string) $message->getKey(),
+                retention: 'resource_purged',
+            );
+            $message->forceDelete();
+        });
     }
 
     /**
@@ -170,5 +278,25 @@ final readonly class MessageService
         $panel = $message->getAttribute('panel');
 
         return is_string($panel) && $panel !== '' ? $panel : 'default';
+    }
+
+    private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message
+    {
+        if ($result->code === MessageTransitionCode::StaleRevision
+            || $result->code === MessageTransitionCode::InvalidIntent) {
+            throw new MessageTransitionException(
+                outcome: $result->code,
+                message: "Message [{$message->getKey()}] transition was rejected [{$result->code->value}].",
+            );
+        }
+
+        if (! $result->message instanceof Message) {
+            throw new MessageTransitionException(
+                outcome: MessageTransitionCode::InvalidIntent,
+                message: "Message [{$message->getKey()}] transition finished without a row.",
+            );
+        }
+
+        return $result->message;
     }
 }

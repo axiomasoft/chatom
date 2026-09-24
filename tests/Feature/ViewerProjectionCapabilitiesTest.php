@@ -275,13 +275,13 @@ it('adds a bounded, page-size-independent overhead for capabilities (isolated wi
     $withoutCount = $queries;
 
     // WITH channelId: the SINGLE shared memberOf() (feeds BOTH the read overlay and
-    // capabilities — not doubled), one find() for the cursor message's created_at, and
-    // one channels->find() for the channel type the capability grants key on = 3.
+    // capabilities — not doubled), and one channels->find() for the channel
+    // type the capability grants key on = 2. The read mark is stored directly.
     $queries = 0;
     $withState = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
     $withCount = $queries;
 
-    expect($withCount - $withoutCount)->toBe(3)
+    expect($withCount - $withoutCount)->toBe(2)
         // Without a channel: no capabilities. With it: present on every message.
         ->and($without[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('capabilities')
         ->and($withState[(string) $messages[0]->getKey()]['capabilities'])->toBeArray();

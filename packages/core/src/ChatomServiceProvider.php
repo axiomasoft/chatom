@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Chatom;
 
 use Chatom\Broadcasting\BroadcastDomainEvents;
+use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Configuration\ConfigurationCompiler;
+use Chatom\Configuration\RuntimeDefinitions;
+use Chatom\Console\Commands\BackfillMessagePositionsCommand;
 use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakeExtensionCommand;
 use Chatom\Console\Commands\MakePanelCommand;
@@ -17,6 +21,7 @@ use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Drivers\PushDriver;
 use Chatom\Contracts\Mentions\MentionRepository;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
@@ -32,11 +37,14 @@ use Chatom\Exceptions\Extensions\ExtensionNotInteractiveException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\Panels\UnknownPanelException;
+use Chatom\Exceptions\Pipeline\InvalidPipelineException;
 use Chatom\Exceptions\RateLimitExceededException;
 use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
 use Chatom\Http\Middleware\ResolveChatomUser;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
+use Chatom\Operations\ConnectionOperationReceiptStore;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
@@ -73,10 +81,15 @@ final class ChatomServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
 
-        $this->app->singleton(PanelRegistry::class, static fn (): PanelRegistry => PanelRegistry::fromConfig(
-            config('chatom.panels', []),
-            config('chatom.default_panel'),
-        ));
+        $this->app->singleton(
+            RuntimeDefinitions::class,
+            static fn (): RuntimeDefinitions => ConfigurationCompiler::compile(config('chatom', [])),
+        );
+
+        $this->app->singleton(
+            PanelRegistry::class,
+            static fn (Application $app): PanelRegistry => $app->make(RuntimeDefinitions::class)->panels,
+        );
 
         // The driver registry (ADR-004) is shared per app: it caches resolved
         // driver instances, so a single instance must own that cache.
@@ -89,9 +102,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // presets; the resolved registry is read-only and shared per app.
         $this->app->singleton(
             ChannelTypeRegistry::class,
-            static fn (): ChannelTypeRegistry => ChannelTypeRegistry::fromConfig(
-                config('chatom.channel_types', []),
-            ),
+            static fn (Application $app): ChannelTypeRegistry => $app->make(RuntimeDefinitions::class)->channelTypes,
         );
 
         // Extension-type definitions (ADR, Part A1) are hydrated once from the
@@ -100,9 +111,12 @@ final class ChatomServiceProvider extends ServiceProvider
         // node allowlist consulted by the DocumentValidator.
         $this->app->singleton(
             ExtensionRegistry::class,
-            static fn (): ExtensionRegistry => ExtensionRegistry::fromConfig(
-                config('chatom.extensions', []),
-            ),
+            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->extensions,
+        );
+
+        $this->app->singleton(
+            CapabilityRegistry::class,
+            static fn (Application $app): CapabilityRegistry => $app->make(RuntimeDefinitions::class)->capabilities,
         );
 
         // Zero-config resolver (no own state), bound explicitly for consistency
@@ -117,6 +131,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(PinRepository::class, EloquentPinRepository::class);
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
         $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
+        $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
 
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an
@@ -146,6 +161,8 @@ final class ChatomServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(RuntimeDefinitions::class);
+
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         $this->registerHttpStack();
@@ -173,6 +190,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 PanelMigrationsCommand::class,
                 RelayCommand::class,
                 PruneCommand::class,
+                BackfillMessagePositionsCommand::class,
             ]);
         }
     }
@@ -237,7 +255,8 @@ final class ChatomServiceProvider extends ServiceProvider
         $status = match (true) {
             $exception instanceof ChannelNotFoundException,
             $exception instanceof MessageNotFoundException,
-            $exception instanceof ExtensionInstanceNotFoundException => Response::HTTP_NOT_FOUND,
+            $exception instanceof ExtensionInstanceNotFoundException,
+            $exception instanceof UnknownPanelException => Response::HTTP_NOT_FOUND,
             $exception instanceof NotAMemberException,
             $exception instanceof ActionNotAllowedException,
             $exception instanceof ReactionNotAllowedException => Response::HTTP_FORBIDDEN,
@@ -247,7 +266,8 @@ final class ChatomServiceProvider extends ServiceProvider
             $exception instanceof AttachmentsDisabledException,
             $exception instanceof InvalidChannelTypeException,
             $exception instanceof ExtensionNotInteractiveException,
-            $exception instanceof DirectChannelsUnsupportedException => Response::HTTP_UNPROCESSABLE_ENTITY,
+            $exception instanceof DirectChannelsUnsupportedException,
+            $exception instanceof InvalidPipelineException => Response::HTTP_UNPROCESSABLE_ENTITY,
             default => Response::HTTP_BAD_REQUEST,
         };
 

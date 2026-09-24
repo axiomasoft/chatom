@@ -11,10 +11,10 @@ use Chatom\Models\Channels\Channel;
  * The $archived flag distinguishes the two directions so a single listener can
  * react to both.
  */
-final class ChannelArchived
+final readonly class ChannelArchived
 {
     public function __construct(
-        public readonly Channel $channel,
-        public readonly bool $archived = true,
+        public Channel $channel,
+        public bool $archived = true,
     ) {}
 }

@@ -9,7 +9,6 @@ use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Http\Requests\MarkReadRequest;
 use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,10 +38,16 @@ final class ReadReceiptController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
+        $upToId = $request->upToMessageId();
+        $upTo = $upToId === null
+            ? null
+            : $this->messages->find(id: $upToId, panel: $this->panel($request));
+
         $this->chatom->readReceipts()->markRead(
             channel: $model,
             reader: $actor,
-            upTo: $this->resolveUpTo($request),
+            upTo: $upTo,
+            requestedMessageId: $upToId,
         );
 
         return new JsonResponse([
@@ -68,22 +73,11 @@ final class ReadReceiptController extends Controller
         ]);
     }
 
-    private function resolveUpTo(MarkReadRequest $request): ?Message
-    {
-        $id = $request->upToMessageId();
-
-        if ($id === null) {
-            return null;
-        }
-
-        return $this->messages->find(id: $id, panel: $this->panel($request));
-    }
-
     private function resolveChannel(Request $request, string $id): Channel
     {
         $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
         }
 

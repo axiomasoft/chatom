@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
+use Chatom\Capabilities\Capability;
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;
 
@@ -30,18 +33,18 @@ final readonly class PersistAttachments implements MessagePipe
     public function __construct(
         private AttachmentStoreRepository $attachments,
         private SendContext $context,
+        private CapabilityRegistry $capabilities,
+        private PanelRegistry $panels,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
         if ($this->context->hasMessage()) {
             $message = $this->context->message();
+            $panel = $this->panels->get($data->panel ?? 'default');
+            $attachmentsEnabled = $this->capabilities->forPanel($panel->getId())->allowsWrite(Capability::Attachments);
 
-            // Guard only the WRITE on a non-empty payload: an idempotent resend
-            // carrying an empty attachments[] must NOT wipe the rows the first send
-            // persisted (storeForMessage replaces by message_id), so we skip the
-            // delete-then-reinsert when there is nothing to write.
-            if ($data->attachments !== []) {
+            if ($attachmentsEnabled && $data->attachments !== []) {
                 $this->attachments->storeForMessage(
                     messageId: (string) $message->getKey(),
                     attachments: $data->attachments,
@@ -49,11 +52,9 @@ final readonly class PersistAttachments implements MessagePipe
                 );
             }
 
-            // ALWAYS eager-load the relation (even when nothing was written) so the
-            // send response (MessageResource) exposes attachments[] the SAME way a
-            // history read-back does — the resource omits the key otherwise, and a
-            // client would otherwise see the key on history but not on send.
-            $message->load('attachments');
+            if ($attachmentsEnabled) {
+                $message->load('attachments');
+            }
         }
 
         return $next($data);

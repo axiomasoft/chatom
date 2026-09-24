@@ -1,0 +1,15 @@
+{
+  "cases": {
+    "membership_denied": {
+      "input": {
+        "error": "not_a_member",
+        "message": "Forbidden",
+        "trace_id": "drop-me"
+      },
+      "expected": {
+        "error": "not_a_member",
+        "message": "Forbidden"
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Contracts\Reactions;
 
 use Chatom\Models\Reactions\Reaction;
+use Chatom\Operations\ReactionTransitionContext;
+use Chatom\Operations\ReactionTransitionResult;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,17 +17,39 @@ use Illuminate\Support\Collection;
 interface ReactionRepository
 {
     /**
-     * Add a reaction idempotently (unique message+user+emoji): returns the
-     * existing row when the actor already reacted with this emoji, else creates it.
-     * The returned model carries `wasRecentlyCreated` so the caller can tell a real
-     * reaction from an idempotent no-op (event = state transition).
+     * Lock channel, membership, message and the reaction key in D20 order (P05.4).
+     */
+    public function lockReactionTransition(
+        string $channelId,
+        string $messageId,
+        string|int $userId,
+        string $emoji,
+        ?string $panel = null,
+    ): ReactionTransitionContext;
+
+    /**
+     * Add the emoji reaction when absent; idempotent when already present.
+     */
+    public function transitionReactionAdd(ReactionTransitionContext $context): ReactionTransitionResult;
+
+    /**
+     * Remove the emoji reaction when present; idempotent when absent.
+     */
+    public function transitionReactionRemove(ReactionTransitionContext $context): ReactionTransitionResult;
+
+    /**
+     * Recompute and persist `messages.reaction_summary` from reaction rows. The
+     * message row must already be locked on the context.
+     */
+    public function projectReactionSummary(ReactionTransitionContext $context): void;
+
+    /**
+     * @deprecated Prefer {@see transitionReactionAdd()} under {@see lockReactionTransition()}.
      */
     public function add(string $messageId, string|int $userId, string $emoji, ?string $panel = null): Reaction;
 
     /**
-     * Remove an actor's reaction with a given emoji from a message. Idempotent: a
-     * missing reaction is a no-op. Returns true when a row was actually deleted,
-     * false on a no-op, so the caller fires ReactionRemoved only on a real removal.
+     * @deprecated Prefer {@see transitionReactionRemove()} under {@see lockReactionTransition()}.
      */
     public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): bool;
 

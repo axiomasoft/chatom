@@ -18,6 +18,7 @@ final readonly class HidePostCommand
     public function __construct(
         public Message $message,
         public Chatable $actor,
+        public int $expectedRevision,
         public ?string $reasonCode = null,
         public ?string $note = null,
     ) {}

@@ -93,7 +93,7 @@ final class PinController extends Controller
     {
         $message = $this->messages->find(id: $id, panel: $this->panel($request));
 
-        if ($message === null) {
+        if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");
         }
 
@@ -108,7 +108,7 @@ final class PinController extends Controller
     {
         $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
         }
 

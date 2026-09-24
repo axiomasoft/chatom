@@ -14,7 +14,9 @@ use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
 use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Support\ChannelTypeDefinition;
 use Chatom\Support\ChannelTypeRegistry;
@@ -113,7 +115,12 @@ it('replaces the global base pipeline with the panel override, then appends type
     $panel = (new Panel)
         ->id('overridden')
         ->channelType('marked')
-        ->pipeline([OverrideMarkerA::class, PersistMessage::class])
+        ->pipeline([
+            ValidateContent::class,
+            AuthorizeSender::class,
+            OverrideMarkerA::class,
+            PersistMessage::class,
+        ])
         ->pipes([PanelMarkerPipe::class]);
 
     registerOverridePanel($panel);

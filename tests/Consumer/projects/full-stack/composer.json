@@ -1,0 +1,17 @@
+{
+    "$comment": "Fragment merged into disposable Laravel consumers by scripts/test-consumer-install.sh",
+    "require": {
+        "axioma-studio/chatom": "0.1.0",
+        "chatom/forum": "0.1.0",
+        "chatom/poll": "0.1.0",
+        "chatom/voice": "0.1.0"
+    },
+    "repositories": [
+        {
+            "type": "artifact",
+            "url": "../../../var/consumer-artifacts"
+        }
+    ],
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

@@ -11,6 +11,7 @@ use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Members\MemberAdded;
 use Chatom\Events\Members\MemberRemoved;
 use Chatom\Events\Members\MemberRoleChanged;
+use Chatom\Exceptions\Members\MembershipTransitionException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Services\Channels\ChannelService;
@@ -214,9 +215,15 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
 it('adds a member and fires MemberAdded', function (): void {
     Event::fake([MemberAdded::class]);
 
+    $owner = channelActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
-    $member = channelService()->addMember($channel, channelActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'), MemberRole::Moderator);
+    $member = channelService()->addMember(
+        channel: $channel,
+        actor: channelActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'),
+        role: MemberRole::Moderator,
+        caller: $owner,
+    );
 
     expect($member)->toBeInstanceOf(ChannelMember::class)
         ->and((string) $member->user_id)->toBe('b856b4dc-fe88-cedf-7f61-6034d4485c33')
@@ -227,6 +234,39 @@ it('adds a member and fires MemberAdded', function (): void {
         return (string) $event->member->user_id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33';
     });
 });
+
+it('does not fire MemberAdded when the same seat is added again unchanged', function (): void {
+    Event::fake([MemberAdded::class]);
+
+    $owner = channelActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $target = channelActor('b856b4dc-fe88-cedf-7f61-6034d4485c33');
+    $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+
+    channelService()->addMember(channel: $channel, actor: $target, role: MemberRole::Moderator, caller: $owner);
+
+    Event::assertDispatchedTimes(MemberAdded::class, 2);
+
+    channelService()->addMember(channel: $channel, actor: $target, role: MemberRole::Moderator, caller: $owner);
+
+    Event::assertDispatchedTimes(MemberAdded::class, 2);
+});
+
+it('rejects add with a different role for an already-active seat', function (): void {
+    $owner = channelActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $target = channelActor('b856b4dc-fe88-cedf-7f61-6034d4485c33');
+    $channel = channelService()->create(new CreateChannelData(
+        type: 'messaging',
+        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        memberIds: ['b856b4dc-fe88-cedf-7f61-6034d4485c33'],
+    ));
+
+    channelService()->addMember(
+        channel: $channel,
+        actor: $target,
+        role: MemberRole::Owner,
+        caller: $owner,
+    );
+})->throws(MembershipTransitionException::class);
 
 // ---------------------------------------------------------------------------
 // removeMember — soft (left_at) + MemberRemoved
@@ -269,7 +309,12 @@ it('updates a member role and fires MemberRoleChanged with the previous role', f
         memberIds: ['1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'],
     ));
 
-    $member = channelService()->updateRole($channel, channelActor('1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'), MemberRole::Moderator);
+    $member = channelService()->updateRole(
+        channel: $channel,
+        actor: channelActor('1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'),
+        role: MemberRole::Moderator,
+        expectedRevision: 1,
+    );
 
     expect($member->channel_role)->toBe(MemberRole::Moderator);
 
@@ -316,7 +361,7 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
 
     $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
 
-    channelService()->archive($channel);
+    channelService()->archive($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
 
     expect($channel->fresh()->archived_at)->not->toBeNull();
 
@@ -327,11 +372,11 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
 
 it('unarchives a channel (clears archived_at) and fires ChannelArchived(false)', function (): void {
     $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
-    channelService()->archive($channel);
+    channelService()->archive($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
 
     Event::fake([ChannelArchived::class]);
 
-    $unarchived = channelService()->unarchive($channel);
+    $unarchived = channelService()->unarchive($channel, channelActor((string) $channel->created_by), (int) $channel->fresh()->revision);
 
     expect($unarchived->fresh()->archived_at)->toBeNull();
 
@@ -345,7 +390,7 @@ it('excludes archived channels from query() unless includeArchived is set', func
 
     $kept = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149'));
     $archived = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149'));
-    channelService()->archive($archived);
+    channelService()->archive($archived, $actor, (int) $archived->revision);
 
     $visible = collect(channelService()->query($actor, new QueryChannelsData)->items())
         ->map(fn (Channel $channel): mixed => $channel->getKey())
@@ -369,7 +414,7 @@ it('soft-deletes a channel via delete() (deleted_at stamped, row recoverable)', 
     $channel = channelService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $key = $channel->getKey();
 
-    channelService()->delete($channel);
+    channelService()->delete($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
 
     // The default query scope hides trashed rows, but withTrashed() still finds it.
     expect(Channel::query()->whereKey($key)->exists())->toBeFalse()

@@ -11,11 +11,11 @@ use Chatom\Models\Messages\Message;
  * reaction row is gone, so this carries the message (with refreshed
  * reaction_summary), the actor id and the emoji that was removed.
  */
-final class ReactionRemoved
+final readonly class ReactionRemoved
 {
     public function __construct(
-        public readonly Message $message,
-        public readonly string|int $userId,
-        public readonly string $emoji,
+        public Message $message,
+        public string|int $userId,
+        public string $emoji,
     ) {}
 }

@@ -16,8 +16,8 @@ A **panel** is the *storage / isolation* axis (where chat data lives and which f
 
 Most chat packages give you one chat. chatom gives you a **registry of panels**, each one a fully isolated chat domain that shares the same tested core. That means:
 
-- **Embed many chats in one app** — each module's messages, members and channels live apart (own tables or a shared discriminator), so they scale and reason about independently.
-- **Per-panel storage** — a panel can opt into its own prefixed tables (`crm_chat_*`) with its own `uuid7 | ulid | bigint` key strategy, or share the default `chatom_*` schema.
+- **Embed many chats in one app** — each module's messages, members and channels live apart in dedicated tables, so they scale and reason about independently.
+- **Per-panel storage** — a panel opts into its own prefixed or mapped tables (`crm_chat_*`) with its own `uuid7 | ulid | bigint` key strategy. Sharing the default `chatom_*` tables is an explicit `aliasOf('default')`, not implied isolation.
 - **Per-panel behaviour** — feature flags, the authorization policy, the full send pipeline, infrastructure drivers, channel-type scope and ad-hoc settings can all be overridden, falling back to global config for everything you don't touch.
 - **No core patching** — every override is declarative data on a `Panel` value object; the core reads it.
 
@@ -93,7 +93,9 @@ The pipeline customization you configure **on the `Panel` itself** — `pipes()`
 | `participants(string)` / `withoutParticipants()` | participant model / disable members | app user model / enabled |
 | `channelType(string)` | default channel-type key | `messaging` |
 | `idStrategy(string)` | `uuid7\|ulid\|bigint` | `config('chatom.ids.default')` |
-| `tablePrefix(string)` | own-table prefix | `null` (shared schema) |
+| `tablePrefix(string)` | own-table prefix | `null` (default panel tables; a **second** panel must prefix/map or `aliasOf()`) |
+| `aliasOf(string)` | explicit alias of another panel's storage | `null` (this id is its own boundary) |
+| `connection(string)` | named Laravel DB connection for atomic writes | `config('database.default')` |
 | `tables(array)` | explicit entity → table map | prefix, then `chatom.table_names.*` |
 | `models(array)` | entity → model class map | `chatom.models.*` |
 | `policies(array)` | `channel\|message` → policy class | default policies |
@@ -115,26 +117,15 @@ Every entity (`channels`, `members`, `messages`, `reactions`, `attachments`, `pi
 2. **Prefix** — `tablePrefix('crm_chat')` yields `crm_chat_{base}` (e.g. `crm_chat_messages`).
 3. **Global default** — `config("chatom.table_names.{$base}")`, i.e. the shared `chatom_*` table.
 
-A panel is considered to **own its tables** (`hasOwnTables()` is true) when it has a prefix or an explicit table map. Otherwise it writes to the shared default-panel schema.
+A panel is considered to **own its tables** (`hasOwnTables()` is true) when it has a prefix or an explicit table map. The built-in `default` panel uses the shipped `chatom_*` names. A **second** panel id that resolves to those same tables **on the same connection** without `aliasOf('default')` fails at compile (`SharedStorageException`, D06). Two panels may share table *names* across distinct named connections; that is physical isolation, not shared storage. A discriminator column is not isolation. Atomic writes open `DB::connection($panel->connectionName())->transaction(...)` — never the implicit default. Global outbox/webhook rows stay on the application connection and are **not** in that atomic claim (P06).
 
-### Hybrid storage: shared by default, own tables opt-in
+### Dedicated storage, or an explicit alias
 
-This is the heart of the storage axis:
+Supported isolation is dedicated tables. Sharing one storage namespace is an explicit alias of one boundary:
 
 ::: code-group
 
-```php [Shared schema (default)]
-// No prefix, no table map → writes to the shipped chatom_* tables.
-// Rows are kept apart by a `panel` discriminator column on channels & messages.
-$panel
-    ->id('community')
-    ->channelType('messaging');
-// channels  -> chatom_channels (panel = 'community')
-// messages  -> chatom_messages (panel = 'community')
-```
-
-```php [Own tables (opt-in)]
-// A prefix (or explicit map) → fully separate physical tables.
+```php [Dedicated tables]
 $panel
     ->id('crm_tasks')
     ->tablePrefix('crm_chat')
@@ -143,23 +134,29 @@ $panel
 // messages  -> crm_chat_messages
 ```
 
+```php [Explicit alias]
+$panel
+    ->id('crm_readonly')
+    ->aliasOf('default')
+    ->channelType('messaging');
+// same tables as default; not a second isolated panel
+```
+
 :::
 
-The shared schema carries a `panel` string column (default value `'default'`, indexed, plus composite `['panel', 'type']` and `['panel', 'last_message_at']` indexes on channels) so many panels coexist in one set of tables. Panels with **own tables** need no discriminator to stay apart — the table boundary does that — but the column is still present for schema uniformity.
+The `panel` string column remains on the default schema for uniformity and for aliases of that boundary. It does not make two non-alias panel ids safe on one table set.
 
 ::: tip When to use per-panel tables (and when not)
-**Use the shared `chatom_*` schema (no prefix) when:**
-- the panel uses the same `uuid7` id strategy as the rest of your install;
-- volumes are modest and you want the simplest setup (zero extra migrations);
-- you're fine with a `panel` discriminator separating rows.
+**Use the default `chatom_*` tables** only for the `default` panel, or for an explicit `aliasOf('default')`.
 
-**Reach for own (prefixed) tables when:**
+**Reach for own (prefixed or mapped) tables when:**
+- you need a second isolated chat domain;
 - the panel needs a **different id strategy** (e.g. `bigint` or `ulid` while the default is `uuid7`) — id type is a per-table physical decision;
 - you want **independent scaling / retention / indexing**, separate backups, or to drop the whole module by dropping its tables;
 - a different **feature set** changes which tables exist (a participant-less or attachment-less panel);
 - compliance or tenancy rules demand physical separation of a module's data.
 
-Own tables cost you one generated migration per panel (plus your own follow-up migrations for custom columns). The shared schema costs nothing extra but couples the module to the default key type and table set.
+Own tables cost you one generated migration per panel (plus your own follow-up migrations for custom columns). An alias costs nothing extra and is the same boundary as its target.
 :::
 
 ## Model map and panel-aware models
@@ -252,7 +249,7 @@ base pipes  ( panel->pipelineOverride()  ??  config('chatom.pipeline.send_messag
 - `pipeline([...])` **replaces** the global base pipeline for the panel.
 - `pipes([...])` **appends** extra `MessagePipe` classes on top.
 
-A panel thus extends or rewrites the core send steps without patching the package. The whole pipeline runs inside a single DB transaction; pipes before `PersistMessage` may reject (auth, rate limit, oversized attachment), pipes after it are after-commit side effects.
+A panel thus extends or rewrites the core send steps without patching the package. The whole pipeline runs inside a single transaction on the panel's named connection; pipes before `PersistMessage` may reject (auth, rate limit, oversized attachment), pipes after it are after-commit side effects bound to that same connection.
 
 ```php
 $panel

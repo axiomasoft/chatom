@@ -8,6 +8,7 @@ use Chatom\Contracts\Mentions\MentionRepository;
 use Chatom\Models\Mentions\Mention;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\Config;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
@@ -68,9 +69,13 @@ final readonly class EloquentMentionRepository implements MentionRepository
      */
     private function query(?string $panel): Mention
     {
-        /** @var class-string<Mention> $class */
-        $class = $this->panels->get($panel ?? 'default')->model('mention');
+        $resolved = $this->panels->get($panel ?? 'default');
 
-        return new $class;
+        /** @var class-string<Mention> $class */
+        $class = $resolved->model('mention');
+        $mention = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $mention);
+
+        return $mention;
     }
 }

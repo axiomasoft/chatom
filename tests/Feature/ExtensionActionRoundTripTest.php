@@ -10,6 +10,7 @@ use Chatom\Contracts\UserResolver;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Exceptions\Operations\ReceiptConflictException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
@@ -418,7 +419,7 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
 
     // Exactly the documented payload keys — no more, no less.
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor_id', 'idempotency_key',
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor_id', 'idempotency_key', 'panel',
     ])
         ->and($payload['message_id'])->toBe((string) $message->getKey())
         ->and($payload['channel_id'])->toBe((string) $channel->getKey())
@@ -457,7 +458,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
     // on every edit). The writer now distinguishes CREATE (seed) from UPDATE (preserve
     // `data`), so an edit re-carrying cnt-a KEEPS its accumulated ['label' => 'A',
     // 'count' => 1] regardless of the resent snapshot.
-    actionService()->edit($message, new EditMessageData(body: '', content: ChatomDocument::fromArray([
+    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -475,7 +476,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
                 'data' => ['label' => 'B', 'count' => 2],
             ]],
         ],
-    ])));
+    ])), actionActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->count())->toBe(2)
         // cnt-a's accumulated `data` SURVIVES the body-only edit (state preservation).
@@ -486,7 +487,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
         ->toBe(['label' => 'B', 'count' => 2]);
 
     // Edit again to REMOVE cnt-a (keep only cnt-b): cnt-a's row is deleted.
-    actionService()->edit($message, new EditMessageData(body: '', content: ChatomDocument::fromArray([
+    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -497,14 +498,14 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
                 'data' => ['label' => 'B', 'count' => 2],
             ]],
         ],
-    ])));
+    ])), actionActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->count())->toBe(1)
         ->and(CounterExtension::query()->where('instance_id', 'cnt-a')->exists())->toBeFalse()
         ->and(CounterExtension::query()->where('instance_id', 'cnt-b')->exists())->toBeTrue();
 
     // Edit to a plain-text doc with NO extension nodes: every stateful row is pruned.
-    actionService()->edit($message, new EditMessageData(body: 'just text now'));
+    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: 'just text now'), actionActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->count())->toBe(0);
 });
@@ -590,8 +591,8 @@ it('short-circuits a retried key directly through the service without re-running
     expect($first['count'])->toBe(1)
         ->and($first['voted'])->toBeTrue();
 
-    // A retry with the same key returns the current aggregate state (the child row
-    // `data`), not the per-viewer projection — the short-circuit path.
+    // A retry with the same key returns the actor projection and does not run
+    // the handler again.
     $retry = $service->act(
         message: $message->fresh(),
         instanceId: 'cnt-1',
@@ -603,8 +604,37 @@ it('short-circuits a retried key directly through the service without re-running
     );
 
     expect($retry['count'])->toBe(1)
-        ->and($retry['voters'])->toBe(['717982dd-6ff5-72fd-8e4c-2d9ceb205148'])
+        ->and($retry['voted'])->toBeTrue()
         ->and(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
+});
+
+it('conflicts when the same key carries a different action and writes nothing new', function (): void {
+    $sender = actionActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
+    $message = sendCounterMessage($channel, $sender);
+    $service = app(ExtensionActionService::class);
+
+    $service->act(
+        message: $message,
+        instanceId: 'cnt-1',
+        actionId: 'increment',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'svc-conflict',
+        panel: 'default',
+    );
+
+    expect(fn () => $service->act(
+        message: $message->fresh() ?? $message,
+        instanceId: 'cnt-1',
+        actionId: 'other',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'svc-conflict',
+        panel: 'default',
+    ))->toThrow(ReceiptConflictException::class);
+
+    expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
 
 /**

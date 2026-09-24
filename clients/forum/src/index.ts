@@ -66,6 +66,7 @@ export type {
   AcceptAnswerInput,
   FlagPostInput,
   HidePostInput,
+  RestorePostInput,
   MarkTopicReadInput,
   SetSubscriptionInput,
   DeleteSubscriptionInput,

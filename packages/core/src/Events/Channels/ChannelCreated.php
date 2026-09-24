@@ -11,9 +11,9 @@ use Chatom\Models\Channels\Channel;
  * already been added). Side-effect listeners react to this, not to the act of
  * persisting the row.
  */
-final class ChannelCreated
+final readonly class ChannelCreated
 {
     public function __construct(
-        public readonly Channel $channel,
+        public Channel $channel,
     ) {}
 }

@@ -37,7 +37,7 @@ use Closure;
  * app-wide, preset-plus-config registry; the validator still works when none is
  * supplied (a minimal/unit context), degrading to the shape-only check.
  */
-final class ValidateContent implements MessagePipe
+final readonly class ValidateContent implements MessagePipe
 {
     private DocumentValidator $validator;
 

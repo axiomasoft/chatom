@@ -162,6 +162,7 @@ describe("ChatomStore — typing/presence & channels", () => {
       type: "group",
       name: id,
       frozen: false,
+      revision: 1,
       member_count: 0,
       settings: null,
       extra_data: null,

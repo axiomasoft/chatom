@@ -17,5 +17,6 @@ final readonly class RestorePostCommand
     public function __construct(
         public Message $message,
         public Chatable $actor,
+        public int $expectedRevision,
     ) {}
 }

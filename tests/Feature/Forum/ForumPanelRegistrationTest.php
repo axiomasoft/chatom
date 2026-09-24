@@ -94,7 +94,10 @@ it('creates the forum panel conversational tables via the migration on SQLite', 
         ->and(Schema::hasTable('forum_messages'))->toBeTrue()
         ->and(Schema::hasTable('forum_reactions'))->toBeTrue()
         ->and(Schema::hasTable('forum_attachments'))->toBeTrue()
-        ->and(Schema::hasTable('forum_mentions'))->toBeTrue();
+        ->and(Schema::hasTable('forum_mentions'))->toBeTrue()
+        ->and(Schema::hasTable('forum_receipts'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_receipts'))->toBeTrue()
+        ->and(app(PanelRegistry::class)->get('forum')->table('receipts'))->toBe('forum_receipts');
 });
 
 it('carries the canonical panel schema on the forum tables', function (): void {
@@ -134,6 +137,9 @@ it('persists a forum post round-trip through the isolated forum_* schema', funct
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',

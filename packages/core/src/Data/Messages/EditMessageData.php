@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Data\Messages;
 
 use Chatom\Content\ChatomDocument;
+use Chatom\Models\Messages\Message;
 
 /**
  * Command describing an edit to an existing message.
@@ -28,7 +29,25 @@ final readonly class EditMessageData
         public string $body,
         public ?ChatomDocument $content = null,
         public ?array $extraData = null,
+        public ?int $expectedRevision = null,
     ) {}
+
+    /**
+     * @param  array<string, mixed>|null  $extraData
+     */
+    public static function forMessage(
+        Message $message,
+        string $body,
+        ?ChatomDocument $content = null,
+        ?array $extraData = null,
+    ): self {
+        return new self(
+            body: $body,
+            content: $content,
+            extraData: $extraData,
+            expectedRevision: (int) $message->fresh()->revision,
+        );
+    }
 
     /**
      * @param  array<string, mixed>  $attributes
@@ -37,10 +56,13 @@ final readonly class EditMessageData
     {
         $content = $attributes['content'] ?? null;
 
+        $revision = $attributes['revision'] ?? $attributes['expected_revision'] ?? $attributes['expectedRevision'] ?? null;
+
         return new self(
             body: $attributes['body'],
             content: $content instanceof ChatomDocument ? $content : null,
             extraData: $attributes['extra_data'] ?? $attributes['extraData'] ?? null,
+            expectedRevision: is_numeric($revision) ? (int) $revision : null,
         );
     }
 }

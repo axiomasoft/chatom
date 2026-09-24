@@ -7,6 +7,7 @@ namespace Chatom\Poll\Handlers;
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ProjectsActionState;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Models\PollExtension;
@@ -43,7 +44,7 @@ use Illuminate\Validation\ValidationException;
  * The return is the actor's PROJECTED state { tallies, totalVotes, voted } — the
  * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
  */
-final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProjection
+final readonly class PollHandler implements ExtensionHandler, ProjectsActionState, ProvidesViewerProjection
 {
     public const ACTION_VOTE = 'vote';
 
@@ -56,6 +57,11 @@ final readonly class PollHandler implements ExtensionHandler, ProvidesViewerProj
             $this->vote(instance: $instance, actor: $actor, value: $value);
         }
 
+        return $this->projectAction(instance: $instance, actor: $actor);
+    }
+
+    public function projectAction(Model $instance, Chatable $actor): array
+    {
         return $this->projection(instance: $instance, actor: $actor);
     }
 

@@ -6,7 +6,9 @@ namespace Chatom\Schema;
 
 use Chatom\Contracts\IdStrategy;
 use Chatom\Panels\Panel;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
@@ -28,46 +30,51 @@ final class PanelTablesBuilder
     /**
      * Create every table this panel needs, in dependency order, honouring its
      * feature flags. members/reactions/attachments/pins are gated; channels,
-     * messages and mentions are always present.
+     * messages, mentions and receipts are always present.
      */
     public function createAll(Panel $panel): void
     {
+        $schema = $this->schema($panel);
         $ids = $this->ids(panel: $panel);
 
-        Schema::create($panel->table('channels'), function (Blueprint $table) use ($panel, $ids): void {
+        $schema->create($panel->table('channels'), function (Blueprint $table) use ($panel, $ids): void {
             $this->defineChannels(table: $table, panel: $panel, ids: $ids);
         });
 
         if ($panel->featureEnabled('participants')) {
-            Schema::create($panel->table('members'), function (Blueprint $table) use ($panel, $ids): void {
+            $schema->create($panel->table('members'), function (Blueprint $table) use ($panel, $ids): void {
                 $this->defineMembers(table: $table, panel: $panel, ids: $ids);
             });
         }
 
-        Schema::create($panel->table('messages'), function (Blueprint $table) use ($panel, $ids): void {
+        $schema->create($panel->table('messages'), function (Blueprint $table) use ($panel, $ids): void {
             $this->defineMessages(table: $table, panel: $panel, ids: $ids);
         });
 
         if ($panel->featureEnabled('reactions')) {
-            Schema::create($panel->table('reactions'), function (Blueprint $table) use ($panel, $ids): void {
+            $schema->create($panel->table('reactions'), function (Blueprint $table) use ($panel, $ids): void {
                 $this->defineReactions(table: $table, panel: $panel, ids: $ids);
             });
         }
 
         if ($panel->featureEnabled('attachments')) {
-            Schema::create($panel->table('attachments'), function (Blueprint $table) use ($panel, $ids): void {
+            $schema->create($panel->table('attachments'), function (Blueprint $table) use ($panel, $ids): void {
                 $this->defineAttachments(table: $table, panel: $panel, ids: $ids);
             });
         }
 
         if ($panel->featureEnabled('pins')) {
-            Schema::create($panel->table('pins'), function (Blueprint $table) use ($panel, $ids): void {
+            $schema->create($panel->table('pins'), function (Blueprint $table) use ($panel, $ids): void {
                 $this->definePins(table: $table, panel: $panel, ids: $ids);
             });
         }
 
-        Schema::create($panel->table('mentions'), function (Blueprint $table) use ($panel, $ids): void {
+        $schema->create($panel->table('mentions'), function (Blueprint $table) use ($panel, $ids): void {
             $this->defineMentions(table: $table, panel: $panel, ids: $ids);
+        });
+
+        $schema->create($panel->table('receipts'), function (Blueprint $table) use ($panel): void {
+            $this->defineReceipts(table: $table, panel: $panel);
         });
     }
 
@@ -77,13 +84,15 @@ final class PanelTablesBuilder
      */
     public function dropAll(Panel $panel): void
     {
-        Schema::dropIfExists($panel->table('mentions'));
-        Schema::dropIfExists($panel->table('pins'));
-        Schema::dropIfExists($panel->table('attachments'));
-        Schema::dropIfExists($panel->table('reactions'));
-        Schema::dropIfExists($panel->table('messages'));
-        Schema::dropIfExists($panel->table('members'));
-        Schema::dropIfExists($panel->table('channels'));
+        $schema = $this->schema($panel);
+        $schema->dropIfExists($panel->table('receipts'));
+        $schema->dropIfExists($panel->table('mentions'));
+        $schema->dropIfExists($panel->table('pins'));
+        $schema->dropIfExists($panel->table('attachments'));
+        $schema->dropIfExists($panel->table('reactions'));
+        $schema->dropIfExists($panel->table('messages'));
+        $schema->dropIfExists($panel->table('members'));
+        $schema->dropIfExists($panel->table('channels'));
     }
 
     /**
@@ -91,13 +100,13 @@ final class PanelTablesBuilder
      * migrations call these one-per-file so each file stays the canonical
      * column source for its own table while sharing these definitions with the
      * generated per-panel schema. Entity is a base key: channels|members|
-     * messages|reactions|attachments|pins|mentions.
+     * messages|reactions|attachments|pins|mentions|receipts.
      */
     public function createTable(Panel $panel, string $entity): void
     {
         $ids = $this->ids(panel: $panel);
 
-        Schema::create($panel->table($entity), function (Blueprint $table) use ($panel, $ids, $entity): void {
+        $this->schema($panel)->create($panel->table($entity), function (Blueprint $table) use ($panel, $ids, $entity): void {
             match ($entity) {
                 'channels' => $this->defineChannels(table: $table, panel: $panel, ids: $ids),
                 'members' => $this->defineMembers(table: $table, panel: $panel, ids: $ids),
@@ -106,6 +115,7 @@ final class PanelTablesBuilder
                 'attachments' => $this->defineAttachments(table: $table, panel: $panel, ids: $ids),
                 'pins' => $this->definePins(table: $table, panel: $panel, ids: $ids),
                 'mentions' => $this->defineMentions(table: $table, panel: $panel, ids: $ids),
+                'receipts' => $this->defineReceipts(table: $table, panel: $panel),
                 default => throw new InvalidArgumentException("Unknown chatom panel entity [{$entity}]."),
             };
         });
@@ -117,7 +127,7 @@ final class PanelTablesBuilder
      */
     public function dropTable(Panel $panel, string $entity): void
     {
-        Schema::dropIfExists($panel->table($entity));
+        $this->schema($panel)->dropIfExists($panel->table($entity));
     }
 
     /**
@@ -131,7 +141,7 @@ final class PanelTablesBuilder
      */
     public function createExtensionTable(Panel $panel, string $tableName): void
     {
-        Schema::create($tableName, function (Blueprint $table) use ($panel): void {
+        $this->schema($panel)->create($tableName, function (Blueprint $table) use ($panel): void {
             $this->defineExtensionTable(table: $table, panel: $panel);
         });
     }
@@ -140,8 +150,14 @@ final class PanelTablesBuilder
      * Drop a stateful-extension child table — the down() counterpart of
      * createExtensionTable().
      */
-    public function dropExtensionTable(string $tableName): void
+    public function dropExtensionTable(string $tableName, ?Panel $panel = null): void
     {
+        if ($panel instanceof Panel) {
+            $this->schema($panel)->dropIfExists($tableName);
+
+            return;
+        }
+
         Schema::dropIfExists($tableName);
     }
 
@@ -201,6 +217,51 @@ final class PanelTablesBuilder
             ->cascadeOnDelete();
     }
 
+    /**
+     * Physical PostgreSQL/SQLite name of this panel's `receipt_key` unique
+     * constraint. The store matches a unique violation to this name and to no other.
+     */
+    public function receiptKeyConstraint(Panel $panel): string
+    {
+        $name = $panel->table('receipts').'_receipt_key';
+
+        if (strlen($name) <= 63) {
+            return $name;
+        }
+
+        return 'rk_'.substr(hash('sha256', $name), 0, 16);
+    }
+
+    /**
+     * D19 receipt row. The unique key is the resolved panel, actor, operation,
+     * canonical target and caller key. The fingerprint is stored beside that key.
+     * No response body and no expires_at.
+     */
+    public function defineReceipts(Blueprint $table, Panel $panel): void
+    {
+        $table->string('panel_id');
+        $table->string('actor_namespace');
+        $table->string('actor_id');
+        $table->string('operation');
+        $table->string('target_key');
+        $table->string('client_key');
+        $table->unsignedTinyInteger('fingerprint_version');
+        $table->char('fingerprint', 64);
+        $table->enum('state', ['in_flight', 'committed', 'rolled_back']);
+        $table->enum('outcome', ['created', 'unchanged'])->nullable();
+        $table->string('resource_type')->nullable();
+        $table->string('resource_id')->nullable();
+        $table->string('delivery_intent_id')->nullable();
+        $table->enum('retention', ['active', 'resource_deleted', 'resource_purged']);
+        $table->unsignedInteger('attempt');
+        $table->timestamps();
+
+        $table->unique(
+            columns: ['panel_id', 'actor_namespace', 'actor_id', 'operation', 'target_key', 'client_key'],
+            name: $this->receiptKeyConstraint($panel),
+        );
+    }
+
     private function defineChannels(Blueprint $table, Panel $panel, IdStrategy $ids): void
     {
         $ids->key(table: $table);
@@ -214,6 +275,8 @@ final class PanelTablesBuilder
         $table->json('settings')->nullable();
         $this->extraData(table: $table, panel: $panel);
         $table->boolean('frozen')->default(false);
+        $table->unsignedInteger('revision')->default(1);
+        $table->unsignedInteger('next_message_position')->default(0);
         $ids->reference(table: $table, column: 'last_message_id', nullable: true);
         $table->timestamp('last_message_at')->nullable()->index();
         $table->unsignedInteger('member_count')->default(0);
@@ -232,11 +295,13 @@ final class PanelTablesBuilder
         $ids->actor(table: $table, column: 'user_id');
 
         $table->string('channel_role');
+        $table->unsignedInteger('revision')->default(1);
         $table->timestamp('joined_at');
         $table->timestamp('left_at')->nullable();
         $table->timestamp('muted_until')->nullable();
         $ids->reference(table: $table, column: 'last_read_message_id', nullable: true);
         $table->timestamp('last_read_at')->nullable();
+        $table->unsignedInteger('last_read_position')->nullable();
         $table->unsignedInteger('unread_count')->default(0);
         $table->boolean('notifications')->default(true);
         $table->timestamps();
@@ -255,6 +320,9 @@ final class PanelTablesBuilder
         $ids->key(table: $table);
         $this->panelDiscriminator(table: $table);
         $ids->reference(table: $table, column: 'channel_id');
+        $table->unsignedInteger('position');
+        $table->string('position_source');
+        $table->unsignedInteger('revision')->default(1);
         $ids->actor(table: $table, column: 'sender_id');
 
         $table->string('type');
@@ -275,7 +343,9 @@ final class PanelTablesBuilder
         $table->timestamps();
 
         $table->index(['channel_id', 'created_at']);
-        $table->unique(['channel_id', 'client_message_id']);
+        $table->index(['channel_id', 'position']);
+        $table->unique(['channel_id', 'position']);
+        $table->unique(['channel_id', 'sender_id', 'client_message_id']);
 
         $table->foreign('channel_id')
             ->references('id')
@@ -375,6 +445,11 @@ final class PanelTablesBuilder
         }
 
         $table->json(column: 'extra_data')->nullable();
+    }
+
+    private function schema(Panel $panel): SchemaBuilder
+    {
+        return PanelTransaction::schema($panel);
     }
 
     private function ids(Panel $panel): IdStrategy

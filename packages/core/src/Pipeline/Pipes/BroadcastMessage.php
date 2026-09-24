@@ -36,15 +36,18 @@ final readonly class BroadcastMessage implements MessagePipe
     {
         if ($this->context->hasMessage() && ! $data->silent) {
             $message = $this->context->message();
-            $broadcastDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('broadcast');
+            $panel = $this->panels->get($data->panel ?? 'default');
+            $broadcastDriver = $panel->driverOverride('broadcast');
 
-            DB::afterCommit(fn () => $this->broadcast(data: $data, message: $message, driver: $broadcastDriver));
+            DB::connection($this->context->operation->connection)->afterCommit(
+                fn () => $this->broadcast(data: $data, message: $message, driver: $broadcastDriver, panelId: $panel->getId()),
+            );
         }
 
         return $next($data);
     }
 
-    private function broadcast(SendMessageData $data, Message $message, ?string $driver): void
+    private function broadcast(SendMessageData $data, Message $message, ?string $driver, string $panelId): void
     {
         $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $data->channelId,
@@ -61,6 +64,7 @@ final readonly class BroadcastMessage implements MessagePipe
                 // reaction/extension actor-tag uses. Additive; existing fields kept.
                 'client_message_id' => $message->client_message_id,
                 'actor_id' => (string) $data->sender->getChatomId(),
+                'panel' => $panelId,
             ],
         );
     }

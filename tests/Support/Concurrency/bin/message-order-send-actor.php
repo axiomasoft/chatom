@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Exceptions\Operations\ReceiptContentionException;
+use Chatom\Models\Messages\Message;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Tests\Support\Concurrency\MessageRaceHoldPipe;
+use Chatom\Tests\TestCase;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\DB;
+
+require dirname(__DIR__, 4).'/vendor/autoload.php';
+
+if ($argc < 2 || ! is_file($argv[1])) {
+    fwrite(STDERR, "message order send actor payload is required\n");
+    exit(2);
+}
+
+/** @var array<string, mixed> $payload */
+$payload = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+
+$case = new class('message-order-send-actor') extends TestCase
+{
+    public function boot(): Application
+    {
+        return $this->createApplication();
+    }
+};
+
+$app = $case->boot();
+$app->instance('message-race-payload', $payload);
+
+try {
+    fwrite(STDOUT, json_encode(runMessageOrderSendActor($payload), JSON_THROW_ON_ERROR)."\n");
+    exit(0);
+} catch (Throwable $exception) {
+    fwrite(STDOUT, json_encode([
+        'status' => 'failed',
+        'sqlstate' => $exception instanceof ReceiptContentionException ? $exception->sqlstate : null,
+        'message' => $exception->getMessage(),
+    ], JSON_THROW_ON_ERROR)."\n");
+    exit(1);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, mixed>
+ */
+function runMessageOrderSendActor(array $payload): array
+{
+    /** @var array<string, mixed> $connection */
+    $connection = $payload['connection'];
+    config()->set('database.connections.testing', $connection);
+    config()->set('database.default', 'testing');
+    config()->set('chatom.drivers.broadcast', 'null');
+    $pipes = config('chatom.pipeline.send_message');
+    $pipes[] = MessageRaceHoldPipe::class;
+    config()->set('chatom.pipeline.send_message', $pipes);
+    DB::purge('testing');
+    DB::reconnect('testing');
+    DB::statement("set lock_timeout = '15s'");
+    DB::statement("set statement_timeout = '20s'");
+
+    $role = (string) $payload['role'];
+    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
+
+    if ($role === 'B') {
+        MessageRaceHoldPipe::waitForGate($pdo);
+    }
+
+    $sender = new class((string) $payload['sender_id']) implements Chatable
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Race';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+
+    try {
+        $message = app(MessageService::class)->send(new SendMessageData(
+            channelId: (string) $payload['channel_id'],
+            sender: $sender,
+            body: 'race-body-'.$role,
+            clientMessageId: 'race-order-'.$role,
+        ));
+    } catch (ReceiptContentionException $exception) {
+        return [
+            'status' => 'retry',
+            'sqlstate' => $exception->sqlstate,
+            'backend_pid' => $backend,
+            'message_id' => null,
+            'position' => null,
+            'message' => $exception->getMessage(),
+        ];
+    }
+
+    return [
+        'status' => 'ok',
+        'sqlstate' => null,
+        'backend_pid' => $backend,
+        'message_id' => (string) $message->getKey(),
+        'position' => (int) $message->getAttribute('position'),
+        'messages' => Message::query()->count(),
+        'message' => null,
+    ];
+}

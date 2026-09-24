@@ -7,6 +7,11 @@ namespace Chatom\Contracts\Channels;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Operations\ChannelTransitionResult;
+use Chatom\Operations\MembershipTransitionContext;
+use Chatom\Operations\MembershipTransitionResult;
+use Chatom\Operations\ReadWatermarkAdvanceResult;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
@@ -42,6 +47,19 @@ interface ChannelRepository
      */
     public function delete(Channel $channel): void;
 
+    /** Lock a channel, including a tombstone, for an intent-changing mutation. */
+    public function lockChannelTransition(string $channelId, ?string $panel = null): Channel;
+
+    /**
+     * Compare-and-swap mutable columns on an already locked channel.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function transitionChannelUpdate(Channel $channel, array $attributes, int $expectedRevision): ChannelTransitionResult;
+
+    /** Compare-and-swap a soft deletion on an already locked channel. */
+    public function transitionChannelDelete(Channel $channel, int $expectedRevision): ChannelTransitionResult;
+
     /**
      * Look up a channel by its key within a panel, or null when absent.
      */
@@ -63,8 +81,64 @@ interface ChannelRepository
     ): CursorPaginator;
 
     /**
+     * Lock the channel row and the target membership row (when present) for update.
+     * Must run inside the caller's panel transaction.
+     */
+    public function lockMembershipTransition(
+        string $channelId,
+        string|int $userId,
+        ?string $panel = null,
+    ): MembershipTransitionContext;
+
+    /**
+     * Lock the channel row for a send or message mutation. Must run inside the
+     * caller's panel transaction before the D19 receipt savepoint work.
+     */
+    public function lockChannelForSend(string $channelId, ?string $panel = null): Channel;
+
+    /**
+     * Advance last_message_id/at when the candidate has a greater position (D20).
+     */
+    public function projectLastMessageIfNewer(Channel $channel, Message $message): void;
+
+    /**
+     * Add or rejoin a seat at the named role under an already-locked context.
+     */
+    public function transitionMembershipAdd(
+        MembershipTransitionContext $context,
+        MemberRole $role,
+        bool $bootstrap = false,
+    ): MembershipTransitionResult;
+
+    /**
+     * Soft-remove an active seat under an already-locked context.
+     */
+    public function transitionMembershipRemove(
+        MembershipTransitionContext $context,
+    ): MembershipTransitionResult;
+
+    /**
+     * Change role when the expected membership revision matches (D14).
+     */
+    public function transitionMembershipRole(
+        MembershipTransitionContext $context,
+        MemberRole $role,
+        int $expectedRevision,
+    ): MembershipTransitionResult;
+
+    /**
+     * Set or clear mute under an already-locked context.
+     */
+    public function transitionMembershipMute(
+        MembershipTransitionContext $context,
+        ?DateTimeInterface $until,
+    ): MembershipTransitionResult;
+
+    /**
      * Add an actor as an active member (or reactivate a previously-left one),
      * idempotently. Returns the active membership row.
+     *
+     * @deprecated Prefer transitionMembershipAdd inside PanelTransaction via ChannelService.
      */
     public function addMember(
         string $channelId,
@@ -149,6 +223,26 @@ interface ChannelRepository
         string $lastReadMessageId,
         DateTimeInterface $readAt,
     ): ChannelMember;
+
+    /**
+     * Lock the viewer's active membership row for read.mark (no channel lock).
+     */
+    public function lockMemberForReadMark(
+        string $channelId,
+        string|int $userId,
+        ?string $panel = null,
+    ): ?ChannelMember;
+
+    /**
+     * Atomically advance last_read_position only when the candidate is greater.
+     */
+    public function advanceReadWatermark(
+        ChannelMember $member,
+        int $targetPosition,
+        string $lastReadMessageId,
+        DateTimeInterface $readAt,
+        ?string $panel = null,
+    ): ReadWatermarkAdvanceResult;
 
     /**
      * Whether an actor is an active member of a channel.

@@ -6,6 +6,16 @@ outline: [2, 3]
 
 # API snapshot & the frozen public surface
 
+::: info P02.4 implementation status (2026-09-23)
+This repository now ships an executable snapshot gate. **Implemented categories today:**
+`contracts`, `facade`, `exceptions`, `enums`, `packages`, `config`, `routes`, `commands`,
+`publish_tags`, `middleware`. **Not yet machine-guarded** (still documented-only until a
+follow-up adds extractors): `events`, `event_registry`, REST `envelope`, dedicated `errors`
+registry rows, `migrations`, `stubs`, and the catch-all `misc` bucket. Shared JSON contract
+fixtures live under `tests/Fixtures/Contracts/` with PHP (`WireNormalizer`) and TypeScript
+(`normalizeWire`) parity tests reported separately from the snapshot compare gate.
+:::
+
 chatom's public contract — described in prose across [Public surface](/reference/public-surface) and [SemVer policy](/reference/semver-policy) — is additionally backed by an **executable snapshot test**: a reflection-based scan of the codebase that captures every public element in a deterministic, canonical form and compares it against a golden file checked into the repository. A behavioral or signature change to anything covered below fails CI with a readable diff, not a silent drift.
 
 ## What is captured

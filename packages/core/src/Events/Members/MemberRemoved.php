@@ -11,10 +11,10 @@ use Chatom\Models\Channels\Channel;
  * membership row are kept (soft via left_at), so this carries the channel and the
  * actor id rather than the now-inactive ChannelMember.
  */
-final class MemberRemoved
+final readonly class MemberRemoved
 {
     public function __construct(
-        public readonly Channel $channel,
-        public readonly string|int $userId,
+        public Channel $channel,
+        public string|int $userId,
     ) {}
 }

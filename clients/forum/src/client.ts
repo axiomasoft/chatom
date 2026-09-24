@@ -48,6 +48,7 @@ import type {
   ForumTopicView,
   ForumVoteProjection,
   HidePostInput,
+  RestorePostInput,
   MarkTopicReadInput,
   SetSubscriptionInput,
   TopicSlug,
@@ -278,11 +279,12 @@ export class ForumClient {
 
   /**
    * `POST forum/messages/{id}/hide` — moderator hide (grant-gated). Optional
-   * `reason_code`/`note` feed the audit row. Returns the updated {@link ForumPost}.
+   * `revision` guards against concurrent edits. Optional `reason_code`/`note`
+   * feed the audit row. Returns the updated {@link ForumPost}.
    */
   hide(
     messageId: MessageId,
-    input: HidePostInput = {},
+    input: HidePostInput,
     options: AbortOptions = {},
   ): Promise<ForumPost> {
     return this.http.request<ForumPost>(
@@ -294,16 +296,18 @@ export class ForumClient {
 
   /**
    * `POST forum/messages/{id}/restore` — moderator restore of a hidden post
-   * (grant-gated). Reverts to the pre-hide status. Returns the updated {@link ForumPost}.
+   * (grant-gated). Requires the current revision and reverts to the pre-hide
+   * status. Returns the updated {@link ForumPost}.
    */
   restore(
     messageId: MessageId,
+    input: RestorePostInput,
     options: AbortOptions = {},
   ): Promise<ForumPost> {
     return this.http.request<ForumPost>(
       "POST",
       `/forum/messages/${enc(messageId)}/restore`,
-      { ...sig(options.signal) },
+      { body: input, ...sig(options.signal) },
     );
   }
 

@@ -27,11 +27,13 @@ final readonly class TriggerWebhooks implements MessagePipe
     {
         if ($this->context->hasMessage()) {
             $message = $this->context->message();
+            $eventId = 'message.created:'.$message->getKey();
+            $this->context->setDeliveryIntentId($eventId);
 
             $this->webhooks->dispatch(
                 event: WebhookEvent::MessageCreated,
                 payload: [
-                    'event_id' => "message.created:{$message->getKey()}",
+                    'event_id' => $eventId,
                     'message_id' => (string) $message->getKey(),
                     'channel_id' => $data->channelId,
                     'sender_id' => (string) $data->sender->getChatomId(),

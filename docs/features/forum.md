@@ -257,6 +257,8 @@ Post-hoc moderation — community flags, moderator hide/restore, and the flag qu
 | `GET forum/topics/{slug}/flags` | `topics.flags` | `DeleteAnyMessage` | The open-flag queue for a topic, cursor-paginated. |
 | `POST forum/flags/{id}/resolve` | `flags.resolve` | `DeleteAnyMessage` | Stamp the flag resolved + audit row. An already-resolved flag is `422`. `204`. |
 
+Hide and restore require a JSON `revision` field containing the revision the moderator read. A competing edit or moderation action makes that revision stale, so the post and its audit trail stay unchanged.
+
 ::: warning Pre-publish gating is default-off; approval-hold is deferred
 The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a chat message. A gate only activates when a host raises a threshold in `config('forum.moderation.*')`.
 

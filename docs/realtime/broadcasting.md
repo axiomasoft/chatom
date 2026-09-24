@@ -221,19 +221,19 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 
 | Event | Producer | Driver call | Payload keys |
 | --- | --- | --- | --- |
-| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`) |
-| `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`) |
-| `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`) |
-| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
-| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id` |
-| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key` |
-| `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role` |
-| `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id` |
-| `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id` |
-| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
-| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
-| `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id` |
-| `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id` |
+| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `panel` |
+| `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `panel` |
+| `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `panel` |
+| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `panel` |
+| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `panel` |
+| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `panel` |
+| `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `panel` |
+| `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id`, `panel` |
+| `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `panel` |
+| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `panel` |
+| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `panel` |
+| `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id`, `panel` |
+| `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id`, `panel` |
 
 ::: warning Channel id vs. message id
 `member.*` and `message.read` broadcast on the **channel's** channel (`toChannel(channelId: channel id, ...)`), where `channel_id` equals the channel key. `reaction.*` carry the affected `message_id` but still broadcast on the message's `channel_id`. All values in payloads are stringified.
@@ -288,8 +288,8 @@ Their purpose is cross-session reconciliation: they let a viewer's **other** ses
 
 | Event | Fires with | Fanned to | Carries |
 | --- | --- | --- | --- |
-| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count` |
-| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key` |
+| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `panel` |
+| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `panel` |
 
 - **`viewer.read`** carries the reader's freshly-computed `unread_count` as-of the read action. It is gated by the same `readEvents` channel-type flag and the same real cursor advance as `message.read` — re-reading the same position stays silent.
 - **`viewer.extension_state`** carries the actor's **own** projected [per-viewer state](/features/per-viewer-projection) for the instance (e.g. a poll's `voted` / `option_ids`), which the shared `extension.updated` payload deliberately omits (it carries only the shared `data` tally). It is emitted **only when the kind's handler implements `ProvidesViewerProjection`** — otherwise an honest skip: no event, no fabricated state. It is gated by the same real-transition condition as `extension.updated`.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Models\Concerns;
 
+use Chatom\Panels\PanelRegistry;
 use Chatom\Support\Config;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -84,5 +85,81 @@ trait HasChatomKey
     protected function chatomIdStrategyKey(): string
     {
         return Config::idStrategy();
+    }
+
+    /**
+     * Route Eloquent reads and writes through the compiled panel connection
+     * (CH-005). Default-panel models follow the `default` panel; per-panel
+     * subclasses declare `$chatomPanel`.
+     */
+    public function getConnectionName(): ?string
+    {
+        if (! $this->usesPanelConnection()) {
+            return parent::getConnectionName();
+        }
+
+        $panelId = $this->chatomConnectionPanelId();
+
+        if (! app()->bound(PanelRegistry::class)) {
+            return parent::getConnectionName();
+        }
+
+        $registry = app(PanelRegistry::class);
+
+        if (! $registry->has($panelId)) {
+            return parent::getConnectionName();
+        }
+
+        return $registry->get($panelId)->connectionName();
+    }
+
+    private function usesPanelConnection(): bool
+    {
+        if (property_exists($this, 'chatomPanel')) {
+            $declared = $this->chatomPanel;
+
+            if (is_string($declared) && $declared !== '') {
+                return true;
+            }
+        }
+
+        return property_exists($this, 'chatomEntity')
+            && is_string($this->chatomEntity)
+            && $this->chatomEntity !== '';
+    }
+
+    private function chatomConnectionPanelId(): string
+    {
+        if (property_exists($this, 'chatomPanel')) {
+            $declared = $this->chatomPanel;
+
+            if (is_string($declared) && $declared !== '') {
+                return $declared;
+            }
+        }
+
+        $panel = $this->attributes['panel'] ?? null;
+
+        return is_string($panel) && $panel !== '' ? $panel : 'default';
+    }
+
+    /**
+     * Related model class for this instance's panel, so eager loads and
+     * relations stay on the same storage boundary as the parent row.
+     *
+     * @return class-string
+     */
+    protected function chatomRelatedModel(string $entity): string
+    {
+        if ($this->usesPanelConnection() && app()->bound(PanelRegistry::class)) {
+            $registry = app(PanelRegistry::class);
+            $panelId = $this->chatomConnectionPanelId();
+
+            if ($registry->has($panelId)) {
+                return $registry->get($panelId)->model($entity);
+            }
+        }
+
+        return Config::model($entity);
     }
 }

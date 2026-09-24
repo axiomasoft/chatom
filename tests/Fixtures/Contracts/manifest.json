@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "fixtures": [
+    {
+      "id": "FIXTURE-MSG-01",
+      "file": "messages.json",
+      "case": "minimal_message",
+      "owner": "PS-CURSOR"
+    },
+    {
+      "id": "FIXTURE-MSG-02",
+      "file": "messages.json",
+      "case": "message_omits_null_optional",
+      "owner": "PS-CURSOR"
+    },
+    {
+      "id": "FIXTURE-ERR-01",
+      "file": "errors.json",
+      "case": "membership_denied",
+      "owner": "PS-ERRORS"
+    },
+    {
+      "id": "FIXTURE-EVT-01",
+      "file": "events.json",
+      "case": "message_sent_envelope",
+      "owner": "PS-ENVELOPE"
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "FIXTURE-NEG-01",
+      "description": "Deliberate error-code mismatch for parity self-test",
+      "file": "errors.json",
+      "case": "membership_denied",
+      "mutate": { "error": "wrong_code" }
+    }
+  ]
+}

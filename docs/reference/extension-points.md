@@ -40,6 +40,7 @@ extendable until they land with a contract and a test.
 | [Authorization policies](#authorization-policies) | Config-swappable FQCN, per panel | Channel/message authorization rules |
 | [Viewer projection](#viewer-projection) | Capability interface | Per-viewer state on a stateful extension node |
 | [Schema reuse for extension packages](#schema-reuse-for-extension-packages) | Public helper | Building a child table for a stateful extension kind |
+| [Compiled capability map](#compiled-capability-map) | `RuntimeDefinitions` snapshot | Optional read/write slots (attachments, reactions, pins, extension child storage) |
 
 ## Infrastructure drivers
 
@@ -397,6 +398,22 @@ one. `chatom:make-extension` (see [extension nodes](#extension-nodes) above)
 generates a migration built this way for you. `PanelTablesBuilder` itself is
 instantiated directly, not resolved from the container — it is not a seam you
 subclass or rebind, only a public method you call from your own migration.
+
+## Compiled capability map
+
+At boot, `ConfigurationCompiler` builds a frozen `CapabilityRegistry` alongside
+`PanelRegistry` and `ExtensionRegistry` (D05). Each panel gets a posture for
+optional slots — `attachments`, `reactions`, `pins`, and stateful extension
+child storage — as `disabled`, `enabled`, or `misconfigured`. Read paths such as
+message history and search consult `allowsRead()` before eager-loading optional
+relations; write paths such as `ValidateAttachments` fail closed when
+`allowsWrite()` is false. States come from the compiled config snapshot only,
+not from `class_exists` probes or caught missing-table queries.
+
+`ConfigurationDiagnostics::collect(RuntimeDefinitions)` exposes stable `CAP-*`
+codes (severity, scope, remediation) with no database or network I/O — the P10
+doctor consumes the same contract. Inject `CapabilityRegistry` when adding a new
+optional read/write seam so absence-safe behaviour stays centralized.
 
 ## See also
 

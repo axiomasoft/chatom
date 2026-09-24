@@ -185,6 +185,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | `name` | `sometimes, nullable, string, max:255` |
 | `settings` | `sometimes, array` |
 | `extra_data` | `sometimes, array` |
+| `revision` | `required, integer, min:1` — the channel revision returned by the last read. |
 
 **Response** `200` — the updated [Channel resource](#channel-resource).
 
@@ -196,7 +197,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.destroy` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-Soft-deletes the channel. **Response** `204 No Content`.
+**Body:** `{ "revision": 1 }`. Soft-deletes the channel. A stale revision returns `400 channel_transition`; a later HTTP delete of the tombstone returns `404 channel_not_found`. **Response** `204 No Content`.
 
 ### Archive / unarchive channel
 
@@ -206,7 +207,7 @@ Soft-deletes the channel. **Response** `204 No Content`.
 | **Route name** | `chatom.channels.archive` · `chatom.channels.unarchive` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
+**Body:** `{ "revision": 1 }`. A stale revision returns `400 channel_transition`; a repeated request does not advance the revision. **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
 
 ## Members
 
@@ -307,6 +308,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 | --- | --- | --- |
 | `body` | `required, string` | |
 | `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
+| `revision` | `required, integer, min:1` | The message revision returned by the last read. |
 
 **Response** `200` — the [Message resource](#message-resource), with `edited_at` stamped. Unknown id → `404 message_not_found`.
 
@@ -322,7 +324,8 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 
 | Param | Type | Notes |
 | --- | --- | --- |
-| `scope` | `DeleteScope` | `self` (hide only for the actor) or `everyone` (remove for all members). Defaults to `self`. |
+| `scope` | `DeleteScope` | `self` or `everyone`; defaults to `self`. Core stores a content-free tombstone for both scopes. |
+| `revision` | integer | Required expected message revision (`min:1`). |
 
 Soft-deletes the message. **Response** `204 No Content`.
 
@@ -559,6 +562,7 @@ The optional [`chatom/forum`](/features/forum) package mounts a Q&A surface unde
 | `GET forum/search` | `chatom.forum.search` | authenticated actor |
 
 The forum reuses the core [error contract](#error-contract) and [cursor pagination](#cursor-pagination) verbatim — a denied grant is `403 action_not_allowed`, an unknown topic slug `404 channel_not_found`, a belonging/validation failure `422`.
+Both `hide` and `restore` require a JSON `revision` integer from the current message.
 
 ## Resource shapes
 
@@ -572,6 +576,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "type": "group",
   "name": "Launch",
   "frozen": false,
+  "revision": 1,
   "member_count": 3,
   "settings": { },
   "extra_data": { },
@@ -608,6 +613,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "sender_id": "42",
   "type": "regular",
   "status": "sent",
+  "revision": 1,
   "body": "Hi @sam",
   "silent": false,
   "reply_to_id": null,

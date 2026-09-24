@@ -9,8 +9,8 @@ use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum post-moderation tables — the community
@@ -34,10 +34,11 @@ final class ForumModerationTables
         $this->createModerationTable(panel: $panel);
     }
 
-    public function dropModerationTables(): void
+    public function dropModerationTables(Panel $panel): void
     {
-        Schema::dropIfExists(ForumModerationAction::TABLE);
-        Schema::dropIfExists(ForumFlag::TABLE);
+        $schema = PanelTransaction::schema($panel);
+        $schema->dropIfExists(ForumModerationAction::TABLE);
+        $schema->dropIfExists(ForumFlag::TABLE);
     }
 
     /**
@@ -75,7 +76,7 @@ final class ForumModerationTables
         $table->unique(['message_id', 'flagger_member_id'], 'chatom_forum_flags_message_flagger_unique');
         $table->index(['message_id', 'resolved_at'], 'chatom_forum_flags_message_resolved_idx');
 
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (PanelTransaction::connection($panel)->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($panel->table('messages'))
@@ -116,7 +117,7 @@ final class ForumModerationTables
 
         $table->index(['message_id', 'created_at'], 'chatom_forum_moderation_message_created_idx');
 
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (PanelTransaction::connection($panel)->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($panel->table('messages'))
@@ -126,14 +127,14 @@ final class ForumModerationTables
 
     private function createFlagsTable(Panel $panel): void
     {
-        Schema::create(ForumFlag::TABLE, function (Blueprint $table) use ($panel): void {
+        PanelTransaction::schema($panel)->create(ForumFlag::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineFlags(table: $table, panel: $panel);
         });
     }
 
     private function createModerationTable(Panel $panel): void
     {
-        Schema::create(ForumModerationAction::TABLE, function (Blueprint $table) use ($panel): void {
+        PanelTransaction::schema($panel)->create(ForumModerationAction::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineModeration(table: $table, panel: $panel);
         });
     }

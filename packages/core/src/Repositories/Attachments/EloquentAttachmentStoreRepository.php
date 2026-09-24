@@ -8,6 +8,7 @@ use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 
 /**
  * Eloquent-backed attachment store, resolved panel-aware (D3/D13). The model class
@@ -68,9 +69,13 @@ final readonly class EloquentAttachmentStoreRepository implements AttachmentStor
      */
     private function query(?string $panel): Attachment
     {
-        /** @var class-string<Attachment> $class */
-        $class = $this->panels->get($panel ?? 'default')->model('attachment');
+        $resolved = $this->panels->get($panel ?? 'default');
 
-        return new $class;
+        /** @var class-string<Attachment> $class */
+        $class = $resolved->model('attachment');
+        $attachment = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $attachment);
+
+        return $attachment;
     }
 }

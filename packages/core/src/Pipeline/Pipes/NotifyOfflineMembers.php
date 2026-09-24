@@ -49,7 +49,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
             $notification = $this->notification(data: $data);
             $pushDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('push');
 
-            DB::afterCommit(fn () => $this->manager->pushDriver($pushDriver)->sendBulk(
+            DB::connection($this->context->operation->connection)->afterCommit(fn () => $this->manager->pushDriver($pushDriver)->sendBulk(
                 userIds: $recipients,
                 notification: $notification,
             ));

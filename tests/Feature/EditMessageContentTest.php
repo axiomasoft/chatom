@@ -148,7 +148,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
         ],
     ]);
 
-    $edited = editService()->edit($message, new EditMessageData(body: '', content: $document));
+    $edited = editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
 
     $fresh = $edited->fresh();
 
@@ -176,7 +176,7 @@ it('wraps a plain-string edit into a single-paragraph doc and updates both colum
 
     // No content doc => EditMessageData.content is null => edit() wraps the body
     // into a single-paragraph document (back-compat), exactly like send.
-    $edited = editService()->edit($message, new EditMessageData(body: 'just plain text'));
+    $edited = editService()->edit($message, EditMessageData::forMessage($message, body: 'just plain text'), editSender((string) $message->sender_id));
 
     $fresh = $edited->fresh();
 
@@ -206,7 +206,7 @@ it('rejects an invalid edit document and does not mutate the message', function 
     $document = ChatomDocument::fromArray(['type' => 'doc', 'content' => $content]);
 
     try {
-        editService()->edit($message, new EditMessageData(body: '', content: $document));
+        editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail("Expected MessageRejectedException [{$reason}] for an invalid edit document.");
     } catch (MessageRejectedException $e) {
         expect($e->reason())->toBe($reason);
@@ -261,7 +261,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
     ]);
 
     try {
-        editService()->edit($message, new EditMessageData(body: '', content: $document));
+        editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail('Expected MessageRejectedException for an oversized edit document.');
     } catch (MessageRejectedException $e) {
         expect($e->reason())->toBe('content_invalid:content_too_large');
@@ -306,7 +306,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
         ],
     ]);
 
-    editService()->edit($message, new EditMessageData(body: '', content: $newDocument));
+    editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $newDocument), editSender((string) $message->sender_id));
 
     $fresh = $message->fresh();
 
@@ -332,14 +332,17 @@ it('edits content + body through the real PATCH route', function (): void {
 
     $this->patchJson(
         route('chatom.messages.update', ['message' => $message->getKey()]),
-        ['content' => [
-            'type' => 'doc',
+        [
+            'revision' => (int) $message->fresh()->revision,
             'content' => [
-                ['type' => 'paragraph', 'content' => [
-                    ['type' => 'text', 'text' => 'after edit'],
-                ]],
+                'type' => 'doc',
+                'content' => [
+                    ['type' => 'paragraph', 'content' => [
+                        ['type' => 'text', 'text' => 'after edit'],
+                    ]],
+                ],
             ],
-        ]],
+        ],
         ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertOk()
         ->assertJsonPath('data.body', 'after edit')
@@ -365,14 +368,17 @@ it('422s an oversized edit content payload at the HTTP edge (request validation)
 
     $this->patchJson(
         route('chatom.messages.update', ['message' => $message->getKey()]),
-        ['content' => [
-            'type' => 'doc',
+        [
+            'revision' => (int) $message->fresh()->revision,
             'content' => [
-                ['type' => 'paragraph', 'content' => [
-                    ['type' => 'text', 'text' => str_repeat('a', 1024)],
-                ]],
+                'type' => 'doc',
+                'content' => [
+                    ['type' => 'paragraph', 'content' => [
+                        ['type' => 'text', 'text' => str_repeat('a', 1024)],
+                    ]],
+                ],
             ],
-        ]],
+        ],
         ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
     )->assertStatus(422)
         ->assertJsonValidationErrors(['content']);

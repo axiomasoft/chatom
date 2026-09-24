@@ -27,7 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        (new ForumModerationTables)->dropModerationTables();
+        (new ForumModerationTables)->dropModerationTables(panel: $this->panel());
     }
 
     private function panel(): Panel

@@ -75,7 +75,7 @@ final class AttachmentController extends Controller
     {
         $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
         }
 

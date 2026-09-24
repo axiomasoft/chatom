@@ -42,7 +42,7 @@ function registerProbePanel(?string $idStrategy = null): Panel
 }
 
 afterEach(function (): void {
-    foreach (['mentions', 'pins', 'attachments', 'reactions', 'messages', 'members', 'channels'] as $entity) {
+    foreach (['receipts', 'mentions', 'pins', 'attachments', 'reactions', 'messages', 'members', 'channels'] as $entity) {
         Schema::dropIfExists("probe_chat_{$entity}");
     }
 });

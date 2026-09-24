@@ -28,7 +28,8 @@ it('returns the same instance from every fluent setter', function (string $metho
     'withoutParticipants' => ['withoutParticipants', []],
     'channelType' => ['channelType', ['team']],
     'idStrategy' => ['idStrategy', ['ulid']],
-    'tablePrefix' => ['tablePrefix', ['crm_chat']],
+    'aliasOf' => ['aliasOf', ['default']],
+    'connection' => ['connection', ['tenant_eu']],
     'tables' => ['tables', [['messages' => 'x']]],
     'models' => ['models', [['message' => Message::class]]],
     'features' => ['features', [['threads' => true]]],
@@ -69,6 +70,20 @@ it('falls back to the global config table name with neither map nor prefix', fun
 
     expect($panel->table('messages'))->toBe('chatom_messages')
         ->and($panel->table('messages'))->toBe(config('chatom.table_names.messages'));
+});
+
+it('names a database connection and includes it in the storage fingerprint', function (): void {
+    $alpha = (new Panel)->id('alpha')->connection('tenant_a')->tablePrefix('shared');
+    $beta = (new Panel)->id('beta')->connection('tenant_b')->tablePrefix('shared');
+
+    expect($alpha->connectionName())->toBe('tenant_a')
+        ->and($beta->connectionName())->toBe('tenant_b')
+        ->and($alpha->storageFingerprint())->not->toBe($beta->storageFingerprint())
+        ->and($alpha->table('messages'))->toBe($beta->table('messages'));
+});
+
+it('falls back to database.default when no connection is named', function (): void {
+    expect((new Panel)->connectionName())->toBe((string) config('database.default'));
 });
 
 /*

@@ -30,6 +30,7 @@ final class ChannelResource extends JsonResource
             'name' => $this->name,
             'title' => $this->title,
             'frozen' => (bool) $this->frozen,
+            'revision' => (int) $this->revision,
             'member_count' => (int) $this->member_count,
             'settings' => $this->settings,
             'extra_data' => $this->getAttribute('extra_data'),

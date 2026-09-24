@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Moderation;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Chatom\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,7 +36,10 @@ use Illuminate\Support\Carbon;
  */
 final class ForumFlag extends Model
 {
-    use HasChatomKey;
+    use HasChatomKey, UsesForumPanel {
+        UsesForumPanel::getConnectionName insteadof HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+    }
 
     public const TABLE = 'chatom_forum_flags';
 

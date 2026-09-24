@@ -26,6 +26,7 @@ final class UpdateChannelRequest extends FormRequest
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'settings' => ['sometimes', 'array'],
             'extra_data' => ['sometimes', 'array'],
+            'revision' => ['required', 'integer', 'min:1'],
         ];
     }
 

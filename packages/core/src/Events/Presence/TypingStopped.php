@@ -11,10 +11,10 @@ use Chatom\Models\Channels\Channel;
  * The fact that an actor stopped typing in a channel (explicitly or by letting
  * the typing key expire). Ephemeral, broadcast-only, never stored.
  */
-final class TypingStopped
+final readonly class TypingStopped
 {
     public function __construct(
-        public readonly Channel $channel,
-        public readonly Chatable $actor,
+        public Channel $channel,
+        public Chatable $actor,
     ) {}
 }

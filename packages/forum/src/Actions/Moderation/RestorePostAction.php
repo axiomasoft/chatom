@@ -6,12 +6,17 @@ namespace Chatom\Forum\Actions\Moderation;
 
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageTransitionCode;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Messages\MessageTransitionException;
 use Chatom\Forum\Data\Moderation\RestorePostCommand;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Forum\Repositories\Moderation\ForumModerationReadRepository;
 use Chatom\Forum\Repositories\Moderation\ForumModerationStoreRepository;
+use Chatom\Forum\Services\Moderation\ForumModerationAuthorization;
 use Chatom\Models\Messages\Message;
-use Illuminate\Support\Facades\DB;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,8 +30,8 @@ use Illuminate\Validation\ValidationException;
  *
  * Idempotence / guard: restoring a post that is NOT hidden is a 422 (there is nothing to
  * restore). The restore does NOT re-open the flags the hide resolved — a resolved report
- * stays resolved; a fresh flag is a fresh report. The whole sequence runs in one
- * DB::transaction so status + audit move together.
+ * stays resolved; a fresh flag is a fresh report. The whole sequence runs in the
+ * panel transaction so status + audit move together.
  */
 final readonly class RestorePostAction
 {
@@ -34,25 +39,55 @@ final readonly class RestorePostAction
         private MessageRepository $messages,
         private ForumModerationStoreRepository $audit,
         private ForumModerationReadRepository $auditReads,
+        private ForumModerationAuthorization $authorization,
+        private PanelRegistry $panels,
     ) {}
 
     public function execute(RestorePostCommand $command): Message
     {
-        if ($this->currentStatus($command->message) !== MessageStatus::Hidden) {
-            throw ValidationException::withMessages([
-                'message_id' => ['The post is not hidden.'],
-            ]);
-        }
-
         $messageId = (string) $command->message->getKey();
+        $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
-        $restoreTo = $this->restoreTarget($messageId);
+        $panelValue = $command->message->getAttribute('panel');
+        $panel = $this->panels->get(is_string($panelValue) && $panelValue !== '' ? $panelValue : 'default');
 
-        return DB::transaction(function () use ($command, $messageId, $actorId, $restoreTo): Message {
-            $message = $this->messages->update(
-                message: $command->message,
-                attributes: ['status' => $restoreTo],
+        return PanelTransaction::run($panel, function () use ($command, $messageId, $channelId, $actorId, $panel): Message {
+            $context = $this->messages->lockMessageTransition(
+                channelId: $channelId,
+                messageId: $messageId,
+                panel: $panel->getId(),
             );
+
+            if ($context->message === null) {
+                throw new MessageTransitionException(
+                    outcome: MessageTransitionCode::InvalidIntent,
+                    message: "Restore for message [{$messageId}] has no live target.",
+                );
+            }
+
+            if (! $this->authorization->canModerate(channel: $context->channel, actor: $command->actor)) {
+                throw new ActionNotAllowedException("Actor may not restore message [{$messageId}].");
+            }
+
+            if ($this->currentStatus($context->message) !== MessageStatus::Hidden) {
+                throw ValidationException::withMessages([
+                    'message_id' => ['The post is not hidden.'],
+                ]);
+            }
+
+            $restoreTo = $this->restoreTarget($messageId);
+            $result = $this->messages->transitionMessageUpdate(
+                context: $context,
+                attributes: ['status' => $restoreTo->value],
+                expectedRevision: $command->expectedRevision,
+            );
+
+            if ($result->code !== MessageTransitionCode::Created || $result->message === null) {
+                throw new MessageTransitionException(
+                    outcome: $result->code,
+                    message: "Restore for message [{$messageId}] was rejected [{$result->code->value}].",
+                );
+            }
 
             $this->audit->record(
                 messageId: $messageId,
@@ -62,7 +97,7 @@ final readonly class RestorePostAction
                 newStatus: $restoreTo->value,
             );
 
-            return $message;
+            return $result->message;
         });
     }
 

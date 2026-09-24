@@ -87,6 +87,9 @@ function reactionMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'body' => 'react to me',

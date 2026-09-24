@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, feat/core-scaffold]
   pull_request:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -47,6 +50,25 @@ jobs:
 
       - name: Static analysis (PHPStan)
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Public API snapshot (compare only)
+        run: composer test:api-snapshot
+
+      - name: Shared contract fixtures (PHP)
+        run: composer test:contract-fixtures
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: clients/package-lock.json
+
+      - name: Shared contract fixtures and client surface (TypeScript)
+        working-directory: clients/client
+        run: |
+          npm ci
+          npm test -- --run src/__tests__/contractFixtures.test.ts src/__tests__/clientSurface.test.ts
 
   test:
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
@@ -280,3 +302,53 @@ jobs:
       # this existing test-postgres job rather than a second Postgres workflow.
       - name: Commit-bound regression baseline
         run: bash scripts/test-regression-baseline.sh
+
+  gate-sensitivity:
+    name: Gate sensitivity controls
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run controlled negative controls
+        run: bash scripts/test-quality-sensitivity.sh
+
+  quality-mutation:
+    name: Targeted mutation (scheduled / manual)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pcov
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install monorepo test dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install isolated quality tooling
+        working-directory: tools/quality
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run targeted Infection on high-risk core paths
+        working-directory: tools/quality
+        run: |
+          mkdir -p var
+          composer exec infection -- run --configuration=infection.json5 --only-covered --min-msi=0 --no-progress

@@ -26,7 +26,9 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $settings
  * @property bool $frozen
  * @property Carbon|null $last_message_at
+ * @property int $next_message_position
  * @property int $member_count
+ * @property int $revision
  * @property Carbon|null $archived_at
  * @property Carbon|null $locked_at
  * @property Carbon|null $deleted_at
@@ -94,7 +96,9 @@ class Channel extends Model
             'settings' => 'array',
             'frozen' => 'boolean',
             'last_message_at' => 'datetime',
+            'next_message_position' => 'integer',
             'member_count' => 'integer',
+            'revision' => 'integer',
             'archived_at' => 'datetime',
             'locked_at' => 'datetime',
         ];

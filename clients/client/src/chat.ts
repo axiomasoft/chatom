@@ -438,7 +438,7 @@ export class ChannelHandle {
 
   /** Edit a message (REST; store reflects the `message.updated` broadcast). */
   async edit(messageId: MessageId, body: string): Promise<Message> {
-    return this.chat.client.messages.edit(messageId, { body }, this.panelOpts());
+    return this.chat.client.messages.edit(messageId, { body, revision: this.messageRevision(messageId) }, this.panelOpts());
   }
 
   /** Delete a message (REST; store reflects the `message.deleted` broadcast). */
@@ -448,8 +448,16 @@ export class ChannelHandle {
   ): Promise<void> {
     await this.chat.client.messages.delete(
       messageId,
-      scope !== undefined ? { scope } : {},
+      { revision: this.messageRevision(messageId), ...(scope !== undefined ? { scope } : {}), ...this.panelOpts() },
     );
+  }
+
+  private messageRevision(messageId: MessageId): number {
+    const revision = this.chat.store.snapshot().messages[this.id]?.[messageId]?.revision;
+    if (revision === undefined) {
+      throw new Error(`Message ${messageId} has no revision in the channel store.`);
+    }
+    return revision;
   }
 
   /** Advance the read cursor (REST; store reflects the `message.read` broadcast). */

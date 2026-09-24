@@ -8,22 +8,34 @@ use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Members\MembershipTransitionCode;
 use Chatom\Events\Channels\ChannelArchived;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Channels\ChannelUpdated;
 use Chatom\Events\Members\MemberAdded;
 use Chatom\Events\Members\MemberRemoved;
 use Chatom\Events\Members\MemberRoleChanged;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Channels\ChannelTransitionException;
 use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
 use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
+use Chatom\Exceptions\Members\MembershipTransitionException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
+use Chatom\Operations\ChannelTransitionResult;
+use Chatom\Operations\MembershipTransitionResult;
+use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Policies\Channels\ChannelPolicy;
+use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Support\PanelTransaction;
+use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
 
@@ -57,6 +69,8 @@ final readonly class ChannelService
         private ChannelRepository $channels,
         private PanelRegistry $panels,
         private Dispatcher $events,
+        private ChannelPolicy $channelPolicy,
+        private PanelPolicyResolver $policies,
     ) {}
 
     /**
@@ -70,7 +84,7 @@ final readonly class ChannelService
         $this->assertChannelTypeAllowed($data->type, $data->panel);
 
         /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
-        $result = DB::transaction(function () use ($data): array {
+        $result = PanelTransaction::run($this->panels->get($data->panel ?? 'default'), function () use ($data): array {
             $channel = $this->channels->create(
                 attributes: [
                     'type' => $data->type,
@@ -129,35 +143,47 @@ final readonly class ChannelService
 
         $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
 
-        if ($existing !== null) {
+        if ($existing instanceof Channel) {
             return $existing;
         }
 
-        /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
-        $result = DB::transaction(function () use ($channelId, $a, $b, $panel): ?array {
+        try {
+            /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
+            $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use ($channelId, $a, $b, $panel): ?array {
+                $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
+
+                if ($existing instanceof Channel) {
+                    return null;
+                }
+
+                $channel = $this->channels->create(
+                    attributes: [
+                        'id' => $channelId,
+                        'type' => 'direct',
+                        'created_by' => $a->getChatomId(),
+                        'frozen' => true,
+                    ],
+                    panel: $panel,
+                );
+
+                $seated = [
+                    $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, panel: $panel),
+                    $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, panel: $panel),
+                ];
+
+                return [$channel, $seated];
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            // A concurrent creator may have committed the deterministic id while
+            // this transaction waited on its unique key. Read only after rollback.
             $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
 
-            if ($existing !== null) {
-                return null;
+            if (! $existing instanceof Channel) {
+                throw $exception;
             }
 
-            $channel = $this->channels->create(
-                attributes: [
-                    'id' => $channelId,
-                    'type' => 'direct',
-                    'created_by' => $a->getChatomId(),
-                    'frozen' => true,
-                ],
-                panel: $panel,
-            );
-
-            $seated = [
-                $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, panel: $panel),
-                $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, panel: $panel),
-            ];
-
-            return [$channel, $seated];
-        });
+            return $existing;
+        }
 
         // Another writer won the race inside the transaction: return the existing
         // channel without re-firing creation events.
@@ -209,11 +235,20 @@ final readonly class ChannelService
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function update(Channel $channel, array $attributes): Channel
+    public function update(Channel $channel, array $attributes, Chatable $actor, int $expectedRevision): Channel
     {
-        $channel = $this->channels->update(channel: $channel, attributes: $attributes);
+        $result = $this->channelMutation(
+            channel: $channel,
+            actor: $actor,
+            expectedRevision: $expectedRevision,
+            operation: 'update',
+            attributes: $attributes,
+        );
+        $channel = $this->finishChannelMutation($channel, $result);
 
-        $this->events->dispatch(new ChannelUpdated(channel: $channel));
+        if ($result->code === ChannelTransitionCode::Created) {
+            $this->events->dispatch(new ChannelUpdated(channel: $channel));
+        }
 
         return $channel;
     }
@@ -222,100 +257,178 @@ final readonly class ChannelService
      * Add (or reactivate) an actor as a member and fire MemberAdded after the row
      * is persisted.
      */
-    public function addMember(Channel $channel, Chatable $actor, MemberRole $role = MemberRole::Member): ChannelMember
-    {
-        $member = $this->seat(
+    public function addMember(
+        Channel $channel,
+        Chatable $actor,
+        MemberRole $role = MemberRole::Member,
+        ?Chatable $caller = null,
+    ): ChannelMember {
+        $panel = $this->panelOf($channel);
+        $caller ??= $actor;
+        $channelId = (string) $channel->getKey();
+        $userId = $actor->getChatomId();
+
+        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $role, $panel, $caller, $actor): MembershipTransitionResult {
+            $context = $this->channels->lockMembershipTransition(
+                channelId: $channelId,
+                userId: $userId,
+                panel: $panel,
+            );
+
+            if (! $this->channelPolicy->addMember(caller: $caller, channel: $context->channel, target: $actor)) {
+                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+            }
+
+            return $this->channels->transitionMembershipAdd(context: $context, role: $role);
+        });
+
+        return $this->finishMembershipMutation(
             channel: $channel,
-            userId: $actor->getChatomId(),
-            role: $role,
-            panel: $this->panelOf($channel),
+            result: $result,
+            onCreated: function (MembershipTransitionResult $result) use ($channel): void {
+                $this->events->dispatch(new MemberAdded(channel: $channel, member: $result->member));
+            },
         );
-
-        $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
-
-        return $member;
     }
 
     /**
      * Soft-remove an actor's membership (left_at) and fire MemberRemoved.
      */
-    public function removeMember(Channel $channel, Chatable $actor): void
+    public function removeMember(Channel $channel, Chatable $actor, ?Chatable $caller = null): void
     {
-        $this->channels->removeMember(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            panel: $this->panelOf($channel),
-        );
+        $panel = $this->panelOf($channel);
+        $caller ??= $actor;
+        $channelId = (string) $channel->getKey();
+        $userId = $actor->getChatomId();
 
-        $this->events->dispatch(new MemberRemoved(channel: $channel, userId: $actor->getChatomId()));
+        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $panel, $caller, $actor): MembershipTransitionResult {
+            $context = $this->channels->lockMembershipTransition(
+                channelId: $channelId,
+                userId: $userId,
+                panel: $panel,
+            );
+
+            if (! $this->channelPolicy->removeMember(caller: $caller, channel: $context->channel, target: $actor)) {
+                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+            }
+
+            return $this->channels->transitionMembershipRemove(context: $context);
+        });
+
+        $this->finishMembershipMutation(
+            channel: $channel,
+            result: $result,
+            onCreated: function (MembershipTransitionResult $result) use ($channel, $userId): void {
+                $this->events->dispatch(new MemberRemoved(channel: $channel, userId: $userId));
+            },
+        );
     }
 
     /**
      * Change an actor's role in a channel and fire MemberRoleChanged with the
      * previous role.
      */
-    public function updateRole(Channel $channel, Chatable $actor, MemberRole $role): ChannelMember
-    {
+    public function updateRole(
+        Channel $channel,
+        Chatable $actor,
+        MemberRole $role,
+        ?int $expectedRevision = null,
+        ?Chatable $caller = null,
+    ): ChannelMember {
         $panel = $this->panelOf($channel);
+        $caller ??= $actor;
+        $channelId = (string) $channel->getKey();
+        $userId = $actor->getChatomId();
 
-        $current = $this->channels->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            panel: $panel,
-        );
+        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $role, $expectedRevision, $panel, $caller, $actor): MembershipTransitionResult {
+            $context = $this->channels->lockMembershipTransition(
+                channelId: $channelId,
+                userId: $userId,
+                panel: $panel,
+            );
 
-        $previousRole = $current instanceof ChannelMember ? $current->channel_role : $role;
+            if (! $this->channelPolicy->changeMemberRole(caller: $caller, channel: $context->channel, target: $actor)) {
+                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+            }
 
-        $member = $this->channels->updateMemberRole(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            role: $role,
-            panel: $panel,
-        );
+            if ($expectedRevision === null) {
+                return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
+            }
 
-        $this->events->dispatch(new MemberRoleChanged(
+            return $this->channels->transitionMembershipRole(
+                context: $context,
+                role: $role,
+                expectedRevision: $expectedRevision,
+            );
+        });
+
+        return $this->finishMembershipMutation(
             channel: $channel,
-            member: $member,
-            previousRole: $previousRole,
-        ));
-
-        return $member;
+            result: $result,
+            onCreated: function (MembershipTransitionResult $result) use ($channel): void {
+                $this->events->dispatch(new MemberRoleChanged(
+                    channel: $channel,
+                    member: $result->member,
+                    previousRole: $result->previousRole ?? MemberRole::Member,
+                ));
+            },
+        );
     }
 
     /**
      * Mute an actor in a channel until the given time (null = indefinitely).
      */
-    public function mute(Channel $channel, Chatable $actor, ?DateTimeInterface $until = null): ChannelMember
-    {
-        return $this->channels->setMemberMute(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            until: $until,
-            panel: $this->panelOf($channel),
+    public function mute(
+        Channel $channel,
+        Chatable $actor,
+        ?DateTimeInterface $until = null,
+        ?Chatable $caller = null,
+    ): ChannelMember {
+        $panel = $this->panelOf($channel);
+        $caller ??= $actor;
+        $channelId = (string) $channel->getKey();
+        $userId = $actor->getChatomId();
+
+        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $until, $panel, $caller, $actor): MembershipTransitionResult {
+            $context = $this->channels->lockMembershipTransition(
+                channelId: $channelId,
+                userId: $userId,
+                panel: $panel,
+            );
+
+            if (! $this->channelPolicy->muteMember(caller: $caller, channel: $context->channel, target: $actor)) {
+                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+            }
+
+            return $this->channels->transitionMembershipMute(context: $context, until: $until);
+        });
+
+        return $this->finishMembershipMutation(
+            channel: $channel,
+            result: $result,
+            onCreated: static function (): void {},
         );
     }
 
     /**
      * Clear an actor's mute in a channel.
      */
-    public function unmute(Channel $channel, Chatable $actor): ChannelMember
+    public function unmute(Channel $channel, Chatable $actor, ?Chatable $caller = null): ChannelMember
     {
-        return $this->channels->setMemberMute(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            until: null,
-            panel: $this->panelOf($channel),
-        );
+        return $this->mute(channel: $channel, actor: $actor, caller: $caller);
     }
 
     /**
      * Archive a channel (soft, via archived_at) and fire ChannelArchived.
      */
-    public function archive(Channel $channel): Channel
+    public function archive(Channel $channel, Chatable $actor, int $expectedRevision): Channel
     {
-        $this->channels->archive($channel);
+        $result = $this->channelMutation($channel, $actor, $expectedRevision, 'archive');
+        $channel = $this->finishChannelMutation($channel, $result);
 
-        $this->events->dispatch(new ChannelArchived(channel: $channel, archived: true));
+        if ($result->code === ChannelTransitionCode::Created) {
+            $this->events->dispatch(new ChannelArchived(channel: $channel, archived: true));
+        }
 
         return $channel;
     }
@@ -323,11 +436,14 @@ final readonly class ChannelService
     /**
      * Unarchive a channel (clears archived_at) and fire ChannelArchived(false).
      */
-    public function unarchive(Channel $channel): Channel
+    public function unarchive(Channel $channel, Chatable $actor, int $expectedRevision): Channel
     {
-        $channel = $this->channels->update(channel: $channel, attributes: ['archived_at' => null]);
+        $result = $this->channelMutation($channel, $actor, $expectedRevision, 'unarchive');
+        $channel = $this->finishChannelMutation($channel, $result);
 
-        $this->events->dispatch(new ChannelArchived(channel: $channel, archived: false));
+        if ($result->code === ChannelTransitionCode::Created) {
+            $this->events->dispatch(new ChannelArchived(channel: $channel, archived: false));
+        }
 
         return $channel;
     }
@@ -335,9 +451,63 @@ final readonly class ChannelService
     /**
      * Soft-delete a channel.
      */
-    public function delete(Channel $channel): void
+    public function delete(Channel $channel, Chatable $actor, int $expectedRevision): void
     {
-        $this->channels->delete($channel);
+        $result = $this->channelMutation($channel, $actor, $expectedRevision, 'delete');
+        $deleted = $this->finishChannelMutation($channel, $result);
+        $channel->setRawAttributes($deleted->getAttributes(), true);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function channelMutation(
+        Channel $channel,
+        Chatable $actor,
+        int $expectedRevision,
+        string $operation,
+        array $attributes = [],
+    ): ChannelTransitionResult {
+        $panel = $this->panel($this->panelOf($channel));
+        $channelId = (string) $channel->getKey();
+
+        return PanelTransaction::run($panel, function () use ($panel, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
+            $locked = $this->channels->lockChannelTransition(channelId: $channelId, panel: $panel->getId());
+            $policy = $this->policies->forChannel($locked);
+            $allowed = $operation === 'update'
+                ? $policy->update($actor, $locked)
+                : $policy->delete($actor, $locked);
+
+            if (! $allowed) {
+                throw new ActionNotAllowedException("Actor may not {$operation} channel [{$channelId}].");
+            }
+
+            if ($operation === 'delete') {
+                return $this->channels->transitionChannelDelete($locked, $expectedRevision);
+            }
+
+            if ($operation === 'archive' && $locked->archived_at === null) {
+                $attributes = ['archived_at' => now()];
+            } elseif ($operation === 'unarchive') {
+                $attributes = ['archived_at' => null];
+            } elseif ($operation === 'archive') {
+                $attributes = [];
+            }
+
+            return $this->channels->transitionChannelUpdate($locked, $attributes, $expectedRevision);
+        });
+    }
+
+    private function finishChannelMutation(Channel $channel, ChannelTransitionResult $result): Channel
+    {
+        if ($result->code === ChannelTransitionCode::StaleRevision || $result->code === ChannelTransitionCode::InvalidIntent) {
+            throw new ChannelTransitionException(
+                outcome: $result->code,
+                message: "Channel [{$channel->getKey()}] transition was rejected [{$result->code->value}].",
+            );
+        }
+
+        return $result->channel ?? throw new RuntimeException("Channel [{$channel->getKey()}] transition finished without a row.");
     }
 
     /**
@@ -348,12 +518,60 @@ final readonly class ChannelService
      */
     private function seat(Channel $channel, string|int $userId, MemberRole $role, ?string $panel): ChannelMember
     {
-        return $this->channels->addMember(
-            channelId: (string) $channel->getKey(),
+        $channelId = (string) $channel->getKey();
+        $context = $this->channels->lockMembershipTransition(
+            channelId: $channelId,
             userId: $userId,
-            role: $role,
             panel: $panel,
         );
+        $result = $this->channels->transitionMembershipAdd(context: $context, role: $role, bootstrap: true);
+
+        if (! $result->member instanceof ChannelMember) {
+            throw new RuntimeException(
+                "Unable to seat [{$userId}] on channel [{$channelId}]: {$result->code->value}.",
+            );
+        }
+
+        return $result->member;
+    }
+
+    /**
+     * @param  Closure(MembershipTransitionResult): void  $onCreated
+     */
+    private function finishMembershipMutation(
+        Channel $channel,
+        MembershipTransitionResult $result,
+        Closure $onCreated,
+    ): ChannelMember {
+        if ($result->code === MembershipTransitionCode::Unauthorized) {
+            throw new ActionNotAllowedException(
+                "Actor may not change membership on channel [{$channel->getKey()}].",
+            );
+        }
+
+        if (in_array($result->code, [MembershipTransitionCode::InvalidIntent, MembershipTransitionCode::Frozen, MembershipTransitionCode::StaleRevision], true)) {
+            throw new MembershipTransitionException(
+                outcome: $result->code,
+                message: "Membership transition on channel [{$channel->getKey()}] was rejected [{$result->code->value}].",
+            );
+        }
+
+        if (! $result->member instanceof ChannelMember) {
+            throw new RuntimeException(
+                "Membership transition on channel [{$channel->getKey()}] finished without a member row.",
+            );
+        }
+
+        if ($result->code === MembershipTransitionCode::Created) {
+            $onCreated($result);
+        }
+
+        return $result->member;
+    }
+
+    private function panel(?string $panelId): Panel
+    {
+        return $this->panels->get($panelId ?? 'default');
     }
 
     /**

@@ -4,70 +4,251 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline;
 
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Models\Messages\Message;
+use Chatom\Enums\Operations\ReceiptCode;
+use Chatom\Exceptions\Operations\ReceiptConflictException;
+use Chatom\Exceptions\Operations\ReceiptContentionException;
+use Chatom\Exceptions\Operations\ReceiptIntentException;
+use Chatom\Exceptions\Pipeline\InvalidPipelineException;
+use Chatom\Models\Operations\OperationReceipt;
+use Chatom\Operations\ActorIdentity;
+use Chatom\Operations\MessageReplayGuard;
+use Chatom\Operations\MessageSendFingerprint;
+use Chatom\Operations\ReceiptCompletion;
+use Chatom\Operations\ReceiptIntent;
+use Chatom\Operations\ReceiptResult;
+use Chatom\Operations\SendMessageResult;
+use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
+use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\Config;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Runs a SendMessageData command through the configured send pipeline and
- * returns the persisted Message. The pipe list is composed per send:
+ * returns the persisted message with an explicit receipt outcome. The pipe list is composed per send:
  *   base pipes (panel pipeline override ?? config chatom.pipeline.send_message)
  *   + the channel type's extraPipes
  *   + the panel's extraPipes
- * The PersistMessage pipe is the boundary — pipes before it are synchronous and
- * may reject; pipes after it are side-effects on the stored message.
  *
- * Atomicity (F10): the whole pipeline runs inside a single DB::transaction, so
- * the message row (PersistMessage) and the webhook outbox row (TriggerWebhooks)
- * commit together or not at all. Pre-persist rejections (auth, rate limit,
- * oversized attachment) throw before anything is written and roll the empty
- * transaction back. The realtime/push side-effects (BroadcastMessage,
- * NotifyOfflineMembers) defer their work via DB::afterCommit, so nothing is
- * fanned out for a send that ultimately rolls back, and no slow transport runs
- * while the transaction is open.
+ * Mandatory stages (D07) are validated, authorization and persist. Class presence
+ * is checked before the transaction; a marker interface is not the proof.
  *
- * A fresh SendContext is bound per send so PersistMessage can publish the stored
- * Message to the post-boundary pipes (and back to this runner) without a
- * singleton leaking state across sends.
+ * A fresh SendContext is constructed per send and injected into pipe constructors.
+ * It is never installed on the container, so a nested send cannot overwrite it.
  */
 final readonly class SendMessagePipeline
 {
+    /**
+     * @var list<class-string>
+     */
+    public const MANDATORY_STAGES = [
+        ValidateContent::class,
+        AuthorizeSender::class,
+        PersistMessage::class,
+    ];
+
     public function __construct(
         private Container $container,
         private PanelRegistry $panels,
         private ChannelTypeRegistry $types,
+        private OperationReceiptStore $receipts,
+        private MessageRepository $messages,
+        private MessageReplayGuard $replays,
+        private ChannelRepository $channels,
     ) {}
 
-    public function send(SendMessageData $data): Message
+    public function send(SendMessageData $data): SendMessageResult
     {
-        $context = new SendContext;
-        $this->container->instance(SendContext::class, $context);
+        $classes = $this->pipeClasses(data: $data);
+        self::assertMandatoryStages($classes);
 
-        DB::transaction(function () use ($data): void {
-            $this->container->make(Pipeline::class)
-                ->send($data)
-                ->through($this->pipes(data: $data))
-                ->thenReturn();
+        $panelId = $data->panel ?? 'default';
+        $panel = $this->panels->get($panelId);
+        $connection = $panel->connectionName();
+        PanelTransaction::assertDeclared($connection);
+        $context = new SendContext(new OperationContext(
+            operationId: (string) Str::uuid(),
+            panelId: $panel->getId(),
+            connection: $connection,
+            actor: $data->sender,
+            channelId: $data->channelId,
+        ));
+        $pipes = $this->instantiate(classes: $classes, context: $context);
+        $boundary = (int) array_search(PersistMessage::class, $classes, true);
+        $authorize = $pipes[(int) array_search(AuthorizeSender::class, $classes, true)];
+        $normalized = $this->run($data, array_slice($pipes, 0, $boundary));
+
+        if (! $normalized instanceof SendMessageData) {
+            throw new InvalidPipelineException('pipeline.send_message normalization must return the send command.');
+        }
+
+        $clientKey = $normalized->clientMessageId;
+
+        if ($clientKey === null || $clientKey === '') {
+            $context->setOutcome(ReceiptCode::Created);
+            DB::connection($connection)->transaction(function () use ($normalized, $pipes, $boundary, $authorize): void {
+                $this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);
+                $this->run($normalized, [$authorize]);
+                $this->run($normalized, array_slice($pipes, $boundary));
+            });
+
+            return new SendMessageResult(
+                message: $context->message(),
+                code: ReceiptCode::Created,
+                data: $normalized,
+            );
+        }
+
+        $result = PanelTransaction::run($panel, function () use ($panel, $normalized, $clientKey, $pipes, $boundary, $context, $authorize): ReceiptResult {
+            // The channel lock must precede the receipt savepoint and the final
+            // authorization read. Membership transitions take the same lock.
+            $this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);
+
+            return $this->receipts->execute(
+                panel: $panel,
+                intent: $this->intent(data: $normalized, panel: $panel, clientKey: $clientKey),
+                work: function () use ($normalized, $pipes, $boundary, $context, $authorize): ReceiptCompletion {
+                    $this->run($normalized, [$authorize]);
+                    $context->setOutcome(ReceiptCode::Created);
+                    $this->run($normalized, array_slice($pipes, $boundary));
+
+                    return new ReceiptCompletion(
+                        outcome: ReceiptCode::Created,
+                        resourceType: 'message',
+                        resourceId: (string) $context->message()->getKey(),
+                        deliveryIntentId: $context->deliveryIntentId(),
+                    );
+                },
+            );
         });
 
-        return $context->message();
+        if ($result->code === ReceiptCode::RolledBack) {
+            $cause = $result->cause;
+
+            if (! $cause instanceof Throwable) {
+                throw new ReceiptIntentException('Rolled-back send receipt has no cause.');
+            }
+
+            throw $cause;
+        }
+
+        if ($result->code->conflicts()) {
+            throw new ReceiptConflictException($result->code);
+        }
+
+        if ($result->code === ReceiptCode::InFlight) {
+            throw new ReceiptContentionException(
+                sqlstate: '40001',
+                message: 'Send receipt is still in flight.',
+            );
+        }
+
+        if ($result->code === ReceiptCode::Created) {
+            return new SendMessageResult(
+                message: $context->message(),
+                code: ReceiptCode::Created,
+                data: $normalized,
+            );
+        }
+
+        $receipt = $result->receipt;
+
+        if (! $receipt instanceof OperationReceipt) {
+            throw new ReceiptIntentException('Committed send receipt has no message.');
+        }
+
+        $resourceId = $receipt->resource_id;
+        $message = is_string($resourceId) && $resourceId !== ''
+            ? $this->messages->findWithTrashed(id: $resourceId, panel: $panel->getId())
+            : null;
+        $visible = $this->replays->message(
+            panel: $panel,
+            actor: $normalized->sender,
+            channelId: $normalized->channelId,
+            message: $message,
+            receipt: $receipt,
+        );
+
+        $context->setMessage($visible);
+        $context->setOutcome($result->code);
+
+        return new SendMessageResult(
+            message: $visible,
+            code: $result->code,
+            data: $normalized,
+        );
+    }
+
+    private function intent(SendMessageData $data, Panel $panel, string $clientKey): ReceiptIntent
+    {
+        $actor = ActorIdentity::from($data->sender);
+
+        return new ReceiptIntent(
+            actorNamespace: $actor->namespace,
+            actorId: $actor->id,
+            operation: 'message.send',
+            targetKey: 'channel:'.$data->channelId,
+            clientKey: $clientKey,
+            fingerprint: MessageSendFingerprint::version1($data, $panel->getId()),
+        );
     }
 
     /**
-     * The ordered pipe FQCNs for this send: the base pipeline (the panel's full
-     * pipeline override when set, else the global pipeline), then the channel
-     * type's extra pipes, then the panel's extra pipes. A panel REPLACES the base
-     * list while extra pipes still append, so domain extensions extend the core
-     * steps without patching the package (F1/D2).
-     *
+     * @param  array<int, object>  $pipes
+     */
+    private function run(SendMessageData $data, array $pipes): mixed
+    {
+        return $this->container->make(Pipeline::class)
+            ->send($data)
+            ->through($pipes)
+            ->thenReturn();
+    }
+
+    /**
+     * @param  array<int, class-string>  $pipes
+     */
+    public static function assertMandatoryStages(array $pipes, string $key = 'pipeline.send_message'): void
+    {
+        $positions = [];
+
+        foreach (self::MANDATORY_STAGES as $stage) {
+            $index = array_search($stage, $pipes, true);
+
+            if ($index === false) {
+                throw new InvalidPipelineException(
+                    "{$key} must include mandatory stage [{$stage}] before the transaction opens.",
+                );
+            }
+
+            $positions[] = $index;
+        }
+
+        $ordered = $positions;
+        sort($ordered);
+
+        if ($positions !== $ordered) {
+            throw new InvalidPipelineException(
+                "{$key} must run ValidateContent, then AuthorizeSender, then PersistMessage.",
+            );
+        }
+    }
+
+    /**
      * @return array<int, class-string>
      */
-    private function pipes(SendMessageData $data): array
+    private function pipeClasses(SendMessageData $data): array
     {
         $panel = $this->panels->get($data->panel ?? 'default');
 
@@ -80,5 +261,17 @@ final readonly class SendMessagePipeline
             ...$typePipes,
             ...$panel->extraPipes(),
         ];
+    }
+
+    /**
+     * @param  array<int, class-string>  $classes
+     * @return array<int, object>
+     */
+    private function instantiate(array $classes, SendContext $context): array
+    {
+        return array_map(
+            fn (string $class): object => $this->container->make($class, ['context' => $context]),
+            $classes,
+        );
     }
 }

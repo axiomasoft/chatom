@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Support\Forum;
 
+use Chatom\Configuration\RuntimeDefinitions;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Support\ExtensionRegistry;
 
 /**
  * Test helper that RENAMES the forum's own panel to a dedicated custom name and rebuilds
@@ -16,8 +19,9 @@ use Chatom\Schema\PanelTablesBuilder;
  * 'forum' name (RefreshDatabase runs in setUp, and Pest forbids binding a second concrete
  * TestCase onto one Feature file). So a rename in the test body must, in order:
  *   1. flip config('forum.panel') to the new name,
- *   2. forget the lazily-built PanelRegistry singleton so the next resolve re-reads config
- *      and re-maps the provider's id + table map to {name}_*,
+ *   2. forget the compiled RuntimeDefinitions snapshot (and the registries it
+ *      owns) so the next resolve recompiles from config and re-maps the
+ *      provider's id + table map to {name}_*,
  *   3. physically build the renamed panel's conversational tables via PanelTablesBuilder
  *      (the exact path the 100000_create_chatom_forum_panel_tables migration takes),
  * after which the concrete per-panel models (whose chatomPanelName() reads the same config)
@@ -33,7 +37,10 @@ final class RenamesForumPanel
     {
         config()->set('forum.panel', $name);
 
+        app()->forgetInstance(RuntimeDefinitions::class);
         app()->forgetInstance(PanelRegistry::class);
+        app()->forgetInstance(ChannelTypeRegistry::class);
+        app()->forgetInstance(ExtensionRegistry::class);
 
         $registry = app(PanelRegistry::class);
 

@@ -50,7 +50,6 @@ final class ExtensionPresets
             interactive: false,
             storage: ExtensionTypeDefinition::STORAGE_ATTACHMENT,
             referencePolicy: ExtensionTypeDefinition::POLICY_SNAPSHOT,
-            handler: null,
             nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
         );
     }
@@ -68,7 +67,6 @@ final class ExtensionPresets
             interactive: false,
             storage: ExtensionTypeDefinition::STORAGE_INLINE,
             referencePolicy: ExtensionTypeDefinition::POLICY_SNAPSHOT,
-            handler: null,
             nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
         );
     }

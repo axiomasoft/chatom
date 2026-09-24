@@ -58,17 +58,51 @@ readonly class ChannelPolicy
     /**
      * Adding (or removing) members requires the AddMembers grant.
      */
-    public function addMember(Chatable $actor, Channel $channel): bool
+    public function addMember(Chatable $caller, Channel $channel, Chatable $target): bool
     {
-        return $this->allows($actor, $channel, ChannelAction::AddMembers);
+        if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
+            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+        }
+
+        return $this->allows($caller, $channel, ChannelAction::AddMembers);
     }
 
     /**
-     * Removing members requires the RemoveMembers grant.
+     * Removing members requires the RemoveMembers grant, except a member may leave
+     * their own seat.
      */
-    public function removeMember(Chatable $actor, Channel $channel): bool
+    public function removeMember(Chatable $caller, Channel $channel, Chatable $target): bool
     {
-        return $this->allows($actor, $channel, ChannelAction::RemoveMembers);
+        if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
+            return true;
+        }
+
+        return $this->allows($caller, $channel, ChannelAction::RemoveMembers);
+    }
+
+    /**
+     * Changing a member's role requires AddMembers when the caller is not the target;
+     * self role changes require an active seat.
+     */
+    public function changeMemberRole(Chatable $caller, Channel $channel, Chatable $target): bool
+    {
+        if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
+            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+        }
+
+        return $this->allows($caller, $channel, ChannelAction::AddMembers);
+    }
+
+    /**
+     * Muting requires the MuteMembers grant, except a member may mute themselves.
+     */
+    public function muteMember(Chatable $caller, Channel $channel, Chatable $target): bool
+    {
+        if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
+            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+        }
+
+        return $this->allows($caller, $channel, ChannelAction::MuteMembers);
     }
 
     /**

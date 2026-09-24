@@ -22,11 +22,11 @@ use Closure;
  * idempotent resend — where PersistMessage returned the existing message —
  * re-writes the same rows without duplicating them.
  */
-final class PersistMentions implements MessagePipe
+final readonly class PersistMentions implements MessagePipe
 {
     public function __construct(
-        private readonly MentionRepository $mentions,
-        private readonly SendContext $context,
+        private MentionRepository $mentions,
+        private SendContext $context,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed

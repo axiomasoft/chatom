@@ -20,7 +20,6 @@ use Chatom\Tests\Fixtures\Extensions\CounterExtension;
 use Chatom\Tests\Fixtures\Extensions\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -410,15 +409,13 @@ it('does not double-apply a replayed idempotency key and fires ExtensionUpdated 
         ->assertOk()
         ->assertJsonPath('data.count', 1);
 
-    // SAME key replayed: short-circuits to the current AGGREGATE (count + voters),
-    // never re-runs the handler, fires no second event.
+    // SAME key replayed: actor projection, handler not run again, no second event.
     $replay = fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
-        ->assertJsonPath('data.count', 1);
+        ->assertJsonPath('data.count', 1)
+        ->assertJsonPath('data.voted', true);
 
-    // The short-circuit returns the child-row aggregate (`voters`), not the
-    // per-viewer projection (`voted`).
-    expect($replay->json('data'))->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']]);
+    expect($replay->json('data'))->not->toHaveKey('voters');
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(1);
@@ -433,10 +430,10 @@ it('does not double-apply a replayed idempotency key and fires ExtensionUpdated 
         ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(2);
 });
 
-it('resolves the idempotency store from the configured store name (named array store)', function (): void {
-    // Point the guard at an EXPLICIT named cache store; the dedup must still hold.
+it('keeps dedup on the receipt when the configured cache store is a process-local array', function (): void {
     config()->set('cache.stores.chatom_idem', ['driver' => 'array', 'serialize' => false]);
     config()->set('chatom.idempotency.store', 'chatom_idem');
+    cache()->store('chatom_idem')->put('preclaimed', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
@@ -446,43 +443,33 @@ it('resolves the idempotency store from the configured store name (named array s
 
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
-        ->assertJsonPath('data.count', 1);
+        ->assertJsonPath('data.count', 1)
+        ->assertJsonPath('data.voted', true);
 
-    // Same key against the SAME configured store short-circuits — proof the claim
-    // landed in the configured store, not some unrelated default.
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'cfg-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('data.voted', true);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(1);
 });
 
-it('warns once when the configured idempotency store is a non-shared (array) driver', function (): void {
-    // The warn-once guard keys on the RESOLVED store NAME via a per-process static,
-    // so other tests resolving the default store would race this assertion. Point at
-    // a freshly-named array store NO other test resolves — its warn-once window is
-    // guaranteed pristine for this run.
+it('does not treat a cache entry as a completed extension action', function (): void {
     $store = 'chatom_idem_warn_'.uniqid();
     config()->set("cache.stores.{$store}", ['driver' => 'array', 'serialize' => false]);
     config()->set('chatom.idempotency.store', $store);
-
-    Log::spy();
+    cache()->store($store)->forever('ext-action-claim', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
-    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
+    $channel = fixChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
     $message = fixSendCounter($channel, $sender);
 
-    // Two distinct claims against the same non-shared store: the warning must fire
-    // exactly ONCE (once per resolved store name), never per request.
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
-        ->assertOk();
-    fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'warn-k2'], 'dc8f4435-2c64-e562-95f3-3e636b555252')
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('data.count', 1)
+        ->assertJsonPath('data.voted', true);
 
-    Log::shouldHaveReceived('warning')
-        ->withArgs(fn (string $message): bool => str_contains($message, 'non-shared cache store')
-            && str_contains($message, $store))
-        ->once();
+    expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
 
 // ===========================================================================
@@ -511,7 +498,7 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
     // Edit the message — body changes, the document STILL carries the SAME extension
     // node with its ORIGINAL initial snapshot (count 0). The accumulated `data` must
     // be PRESERVED (count stays 3), NOT reset to the snapshot.
-    fixService()->edit($message->fresh(), new EditMessageData(body: '', content: ChatomDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -522,7 +509,7 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
                 'data' => ['label' => 'Votes', 'count' => 0],
             ]],
         ],
-    ])));
+    ])), fixActor((string) $message->sender_id));
 
     $preserved = CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data');
 
@@ -542,7 +529,7 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 
     // Edit to ADD a brand-new instance cnt-2 alongside cnt-1.
-    fixService()->edit($message->fresh(), new EditMessageData(body: '', content: ChatomDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -560,7 +547,7 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
                 'data' => ['label' => 'Second', 'count' => 7],
             ]],
         ],
-    ])));
+    ])), fixActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->count())->toBe(2)
         // existing instance preserved at its accumulated state
@@ -580,7 +567,7 @@ it('DELETES an instance row when its node is removed on edit', function (): void
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->exists())->toBeTrue();
 
     // Edit to a plain-text doc with NO extension nodes: the stateful row is pruned.
-    fixService()->edit($message->fresh(), new EditMessageData(body: 'just text now'));
+    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: 'just text now'), fixActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->exists())->toBeFalse()
         ->and(CounterExtension::query()->count())->toBe(0);

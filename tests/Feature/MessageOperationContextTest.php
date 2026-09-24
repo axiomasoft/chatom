@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Exceptions\Pipeline\InvalidPipelineException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Panels\DefaultChatPanel;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
+use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\ValidateContent;
+use Chatom\Pipeline\SendContext;
+use Chatom\Services\Messages\MessageService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'OpCtx2';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function opctx2Register(Panel $panel): void
+{
+    $registry = new PanelRegistry;
+    $registry->register((new DefaultChatPanel)->resolve());
+    $registry->register($panel);
+    app()->instance(PanelRegistry::class, $registry);
+}
+
+function opctx2Channel(Chatable $sender): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+it('does not install SendContext on the container during a send', function (): void {
+    $sender = opctx2Actor();
+    $channel = opctx2Channel($sender);
+
+    app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'no-container-context',
+    ));
+
+    expect(app()->bound(SendContext::class))->toBeFalse();
+});
+
+it('rejects omitting each mandatory stage before the transaction', function (string $missing): void {
+    $stages = array_values(array_filter(
+        [ValidateContent::class, AuthorizeSender::class, PersistMessage::class],
+        fn (string $stage): bool => $stage !== $missing,
+    ));
+
+    $panel = (new Panel)
+        ->id('omit-stage')
+        ->channelType('messaging')
+        ->pipeline($stages);
+    opctx2Register($panel);
+
+    $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000003');
+    $channel = opctx2Channel($sender);
+
+    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'must-not-write',
+        panel: 'omit-stage',
+    )))->toThrow(InvalidPipelineException::class);
+
+    expect(Message::query()->count())->toBe(0);
+})->with([
+    'ValidateContent' => ValidateContent::class,
+    'AuthorizeSender' => AuthorizeSender::class,
+    'PersistMessage' => PersistMessage::class,
+]);
+
+it('rejects reordering mandatory stages before the transaction', function (): void {
+    $panel = (new Panel)
+        ->id('reordered')
+        ->channelType('messaging')
+        ->pipeline([
+            PersistMessage::class,
+            ValidateContent::class,
+            AuthorizeSender::class,
+        ]);
+    opctx2Register($panel);
+
+    $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000004');
+    $channel = opctx2Channel($sender);
+
+    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'reordered-must-not-write',
+        panel: 'reordered',
+    )))->toThrow(InvalidPipelineException::class);
+
+    expect(Message::query()->count())->toBe(0);
+});

@@ -223,7 +223,10 @@ it('fans NEITHER event when re-marking a pre-seeded held position (no transition
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
         ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->update(['last_read_message_id' => $target->getKey()]);
+        ->update([
+            'last_read_message_id' => $target->getKey(),
+            'last_read_position' => (int) $target->position,
+        ]);
 
     vrReadReceiptService()->markRead($channel, vrActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 

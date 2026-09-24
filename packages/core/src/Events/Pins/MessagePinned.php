@@ -13,11 +13,11 @@ use Chatom\Models\Pins\Pin;
  * channel and the message so realtime listeners can surface the new pin without
  * re-querying. Dispatched after the pin commits.
  */
-final class MessagePinned
+final readonly class MessagePinned
 {
     public function __construct(
-        public readonly Channel $channel,
-        public readonly Message $message,
-        public readonly Pin $pin,
+        public Channel $channel,
+        public Message $message,
+        public Pin $pin,
     ) {}
 }

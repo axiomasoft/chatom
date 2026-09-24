@@ -9,6 +9,7 @@ use Chatom\Enums\Members\MemberRole;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
 use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Channels\ChannelService;
@@ -96,7 +97,7 @@ it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hid
     $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $id = $channel->getKey();
 
-    unit9bService()->delete($channel);
+    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
 
     // The in-memory model carries the tombstone.
     expect($channel->trashed())->toBeTrue()
@@ -117,7 +118,7 @@ it('restores a soft-deleted channel back into the default scope', function (): v
     $channel = unit9bService()->create(new CreateChannelData(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     $id = $channel->getKey();
 
-    unit9bService()->delete($channel);
+    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
     expect(Channel::query()->find($id))->toBeNull();
 
     Channel::withTrashed()->find($id)->restore();
@@ -285,7 +286,12 @@ it('increments member_count by one when a new member is added', function (): voi
 
     expect($channel->fresh()->member_count)->toBe(1);
 
-    unit9bService()->addMember($channel, unit9bActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'), MemberRole::Member);
+    unit9bService()->addMember(
+        channel: $channel,
+        actor: unit9bActor('b856b4dc-fe88-cedf-7f61-6034d4485c33'),
+        role: MemberRole::Member,
+        caller: unit9bActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+    );
 
     expect($channel->fresh()->member_count)->toBe(2);
 });
@@ -304,7 +310,7 @@ it('decrements member_count by one when an active member is removed', function (
     expect($channel->fresh()->member_count)->toBe(1);
 });
 
-it('leaves member_count unchanged when an active member only changes role via addMember', function (): void {
+it('leaves member_count unchanged when an active member only changes role via updateRole', function (): void {
     $channel = unit9bService()->create(new CreateChannelData(
         type: 'messaging',
         createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
@@ -313,8 +319,17 @@ it('leaves member_count unchanged when an active member only changes role via ad
 
     expect($channel->fresh()->member_count)->toBe(2);
 
-    // Re-seating an already-active member (a role bump) must NOT inflate the count.
-    unit9bService()->addMember($channel, unit9bActor('af37d08a-e228-a87d-c6b2-65fd1019c97d'), MemberRole::Moderator);
+    $seat = ChannelMember::query()
+        ->where('channel_id', $channel->getKey())
+        ->where('user_id', 'af37d08a-e228-a87d-c6b2-65fd1019c97d')
+        ->first();
+
+    unit9bService()->updateRole(
+        channel: $channel,
+        actor: unit9bActor('af37d08a-e228-a87d-c6b2-65fd1019c97d'),
+        role: MemberRole::Moderator,
+        expectedRevision: (int) $seat->revision,
+    );
 
     expect($channel->fresh()->member_count)->toBe(2);
 });
@@ -332,7 +347,12 @@ it('re-increments member_count when a previously-removed member rejoins', functi
     expect($channel->fresh()->member_count)->toBe(1);
 
     // Reactivation counts again (the seat transitions inactive -> active).
-    unit9bService()->addMember($channel, unit9bActor('ffa6ba74-2986-a942-06bc-13095549cc31'), MemberRole::Member);
+    unit9bService()->addMember(
+        channel: $channel,
+        actor: unit9bActor('ffa6ba74-2986-a942-06bc-13095549cc31'),
+        role: MemberRole::Member,
+        caller: unit9bActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+    );
     expect($channel->fresh()->member_count)->toBe(2);
 });
 
@@ -343,16 +363,12 @@ it('clamps member_count at zero: a double remove never drives it negative', func
         memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
     ));
 
-    // Remove both active members down to zero.
-    unit9bService()->removeMember($channel, unit9bActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
     unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));
 
-    expect($channel->fresh()->member_count)->toBe(0);
+    expect($channel->fresh()->member_count)->toBe(1);
 
-    // A redundant remove of an already-left member is a no-op (memberOf returns
-    // only active rows) and the counter stays clamped at zero, never negative.
     unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));
 
-    expect($channel->fresh()->member_count)->toBe(0)
+    expect($channel->fresh()->member_count)->toBe(1)
         ->and($channel->fresh()->member_count)->toBeGreaterThanOrEqual(0);
 });

@@ -10,6 +10,8 @@ use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Closure;
 
@@ -39,14 +41,14 @@ final readonly class AuthorizeSender implements MessagePipe
             panel: $data->panel,
         );
 
-        if ($member === null) {
+        if (! $member instanceof ChannelMember) {
             throw new NotAMemberException(
                 "Sender [{$data->sender->getChatomId()}] is not a member of channel [{$data->channelId}].",
             );
         }
 
         $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
-        $channelType = $channel === null ? 'messaging' : $channel->type;
+        $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
 
         if ($this->authorization->isMuted($member)) {
             throw new MessageRejectedException(reason: 'muted');

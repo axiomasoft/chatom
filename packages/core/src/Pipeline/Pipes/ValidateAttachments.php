@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
+use Chatom\Capabilities\Capability;
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\SendMessageData;
@@ -19,15 +21,24 @@ use Closure;
  * oversized file. With no attachments it is a no-op. The allow-list and size
  * ceilings are per-panel settings (panel ?? global).
  */
-final class ValidateAttachments implements MessagePipe
+final readonly class ValidateAttachments implements MessagePipe
 {
     public function __construct(
-        private readonly PanelRegistry $panels,
+        private PanelRegistry $panels,
+        private CapabilityRegistry $capabilities,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
+        if ($data->attachments === []) {
+            return $next($data);
+        }
+
         $panel = $this->panels->get($data->panel ?? 'default');
+
+        if (! $this->capabilities->forPanel($panel->getId())->allowsWrite(Capability::Attachments)) {
+            throw new MessageRejectedException(reason: 'attachments_disabled');
+        }
 
         foreach ($data->attachments as $attachment) {
             $this->validate(attachment: $attachment, panel: $panel);

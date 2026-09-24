@@ -120,7 +120,11 @@ it('REG-N04: markRead is monotonic and unknown up_to does not become latest', fu
 
     expect((string) $member->last_read_message_id)->toBe((string) $newer->getKey());
 
-    $member->forceFill(['last_read_message_id' => null, 'last_read_at' => null])->save();
+    $member->forceFill([
+        'last_read_message_id' => null,
+        'last_read_at' => null,
+        'last_read_position' => null,
+    ])->save();
 
     $this->postJson(
         route('chatom.reads.store', ['channel' => $channel->getKey()]),

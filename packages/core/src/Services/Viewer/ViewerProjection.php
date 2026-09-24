@@ -8,7 +8,6 @@ use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
-use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Models\Channels\Channel;
@@ -45,7 +44,6 @@ final readonly class ViewerProjection
         private ExtensionRegistry $extensions,
         private Container $container,
         private ChannelRepository $channels,
-        private MessageRepository $messages,
         private SenderAuthorization $authorization,
     ) {}
 
@@ -137,22 +135,18 @@ final readonly class ViewerProjection
      * per history request, so a single memberOf() lookup resolves the cursor for the
      * entire page (O(1) in page size, at most one extra query).
      *
-     * A message is read when it is at or before the viewer's CURSOR MESSAGE
-     * (last_read_message_id) in created_at order — the SAME reference countUnread
-     * uses (it counts foreign non-silent messages with created_at > cursor.created_at),
-     * so the per-message `read` bit and unread_count partition the page identically.
-     * We deliberately do NOT compare against last_read_at: markRead() stamps that with
-     * now(), which drifts PAST later messages when a partial `upTo` is marked, and
-     * would disagree with the unread badge. A never-read viewer (null cursor) reads
-     * nothing. The viewer's OWN messages carry no meaningful "read by me" bit and are
-     * omitted (mirroring countUnread's sender exclusion), and SILENT messages are
-     * omitted too (countUnread filters them). When the viewer is not a member (null
-     * member — standalone-resource path or non-membership), the overlay is skipped.
+     * A message is read when its commit position is at or before the viewer's private
+     * mark (`last_read_position`) — the SAME reference countUnread uses, so the
+     * per-message `read` bit and unread_count partition the page identically. A
+     * never-read viewer (null mark) reads nothing. The viewer's OWN messages carry
+     * no meaningful "read by me" bit and are omitted (mirroring countUnread's sender
+     * exclusion), and SILENT messages are omitted too. When the viewer is not a
+     * member (null member — standalone-resource path or non-membership), the overlay
+     * is skipped.
      *
      * The membership cursor is resolved ONCE in forPage() and passed in (shared with
      * the capabilities projection), so query cost is a page-size-independent constant:
-     * one shared memberOf() plus, when the viewer has a cursor, one find() for the
-     * cursor message's created_at.
+     * the shared memberOf() lookup supplies the stored position directly.
      *
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
@@ -163,13 +157,8 @@ final readonly class ViewerProjection
             return [];
         }
 
-        // The read boundary is the cursor MESSAGE's created_at (countUnread's
-        // reference), not last_read_at. Null when the viewer has never read or the
-        // cursor message no longer exists -> nothing is read.
-        $cursorMessageId = $member->getAttribute('last_read_message_id');
-        $boundary = $cursorMessageId === null
-            ? null
-            : $this->messages->find(id: (string) $cursorMessageId, panel: $panel)?->getAttribute('created_at');
+        $boundaryPosition = $member->getAttribute('last_read_position');
+        $boundaryPosition = $boundaryPosition === null ? null : (int) $boundaryPosition;
 
         $readState = [];
 
@@ -181,15 +170,19 @@ final readonly class ViewerProjection
             // Silent messages never participate in read accounting (countUnread
             // filters them), so omit the per-message bit for them too — a read flag
             // on a silent message would be noise that never affects unread_count.
-            if ((bool) $message->getAttribute('silent') === true) {
+            if ((bool) $message->getAttribute('silent')) {
                 continue;
             }
 
-            $createdAt = $message->getAttribute('created_at');
+            if ($message->status->isHiddenFromStream()) {
+                continue;
+            }
 
-            $readState[$messageId] = $boundary !== null
-                && $createdAt !== null
-                && $createdAt->lessThanOrEqualTo($boundary);
+            $position = $message->getAttribute('position');
+
+            $readState[$messageId] = $boundaryPosition !== null
+                && $position !== null
+                && (int) $position <= $boundaryPosition;
         }
 
         return $readState;
@@ -289,7 +282,7 @@ final readonly class ViewerProjection
         foreach ($pairsByKind as $slug => $pairs) {
             $handler = $this->viewerHandler(slug: $slug);
 
-            if ($handler === null) {
+            if (! $handler instanceof ProvidesViewerProjection) {
                 continue;
             }
 
@@ -319,7 +312,7 @@ final readonly class ViewerProjection
         foreach ($messages as $messageId => $message) {
             $document = $this->document(message: $message);
 
-            if ($document === null) {
+            if (! $document instanceof ChatomDocument) {
                 continue;
             }
 

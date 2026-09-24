@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Operations;
+
+use Chatom\Content\ChatomDocument;
+use Chatom\Data\Messages\SendMessageData;
+
+/**
+ * Version 1 of the normalized message.send intent (D19).
+ *
+ * The client key is not part of the digest. Empty optional collections are
+ * omitted. A present null stays present. Attachments are not part of the digest:
+ * they are persisted on the created path only, and an idempotent resend may omit
+ * an empty attachments payload without changing intent. Mention order is the
+ * caller's order. The document must already be the validated canonical form.
+ */
+final readonly class MessageSendFingerprint
+{
+    public static function version1(SendMessageData $data, string $panelId): OperationFingerprint
+    {
+        $actor = ActorIdentity::from($data->sender);
+        $intent = [
+            'actor_id' => $actor->id,
+            'actor_namespace' => $actor->namespace,
+            'body' => $data->body,
+            'channel_id' => $data->channelId,
+            'panel_id' => $panelId,
+            'silent' => $data->silent,
+            'type' => $data->type->value,
+        ];
+
+        if ($data->content instanceof ChatomDocument) {
+            $intent['content'] = $data->content->toArray();
+        }
+
+        if ($data->extraData !== []) {
+            $intent['extra_data'] = $data->extraData;
+        }
+
+        if ($data->mentions !== []) {
+            $intent['mentions'] = array_map(static fn (string|int $id): string => (string) $id, $data->mentions);
+        }
+
+        if ($data->parentId !== null) {
+            $intent['parent_id'] = $data->parentId;
+        }
+
+        if ($data->replyToId !== null) {
+            $intent['reply_to_id'] = $data->replyToId;
+        }
+
+        return OperationFingerprint::version1($intent);
+    }
+}

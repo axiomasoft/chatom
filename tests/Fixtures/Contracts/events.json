@@ -1,0 +1,33 @@
+{
+  "cases": {
+    "message_sent_envelope": {
+      "input": {
+        "event": "message.sent",
+        "event_id": "01E",
+        "version": 1,
+        "occurred_at": "2026-06-01T12:00:00.000000Z",
+        "panel": "default",
+        "actor_id": 7,
+        "origin": "api",
+        "data": {
+          "message_id": "01M",
+          "channel_id": "01J"
+        },
+        "noise": true
+      },
+      "expected": {
+        "actor_id": "7",
+        "data": {
+          "channel_id": "01J",
+          "message_id": "01M"
+        },
+        "event": "message.sent",
+        "event_id": "01E",
+        "occurred_at": "2026-06-01T12:00:00Z",
+        "origin": "api",
+        "panel": "default",
+        "version": 1
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Extensions;
 
+use Chatom\Capabilities\Capability;
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Content\ChatomDocument;
 use Chatom\Data\Extensions\ResolvedExtension;
 use Chatom\Models\Messages\Message;
@@ -30,6 +32,7 @@ final readonly class MessageExtensionResolver
 {
     public function __construct(
         private ExtensionRegistry $extensions,
+        private CapabilityRegistry $capabilities,
     ) {}
 
     /**
@@ -76,7 +79,7 @@ final readonly class MessageExtensionResolver
     {
         $document = $this->document(message: $message);
 
-        if ($document === null) {
+        if (! $document instanceof ChatomDocument) {
             return [];
         }
 
@@ -85,7 +88,7 @@ final readonly class MessageExtensionResolver
         foreach ($document->extensionNodes() as $attrs) {
             $entry = $this->resolveNode(attrs: $attrs, messageKey: $key, state: $state);
 
-            if ($entry !== null) {
+            if ($entry instanceof ResolvedExtension) {
                 $resolved[] = $entry;
             }
         }
@@ -174,6 +177,10 @@ final readonly class MessageExtensionResolver
         $messageIds = $this->messageIdMap(messages: $messages);
 
         if ($messageIds === []) {
+            return [];
+        }
+
+        if (! $this->capabilities->forPanel($panel)->allowsRead(Capability::ExtensionChildStorage)) {
             return [];
         }
 

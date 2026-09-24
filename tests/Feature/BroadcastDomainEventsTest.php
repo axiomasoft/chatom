@@ -101,6 +101,9 @@ function bdeMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c
 {
     return Message::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'body' => 'original body',
@@ -188,7 +191,7 @@ it('broadcasts message.updated with the right id, channel_id and body on edit', 
     $channel = bdeChannel(memberIds: ['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
     $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'before edit']);
 
-    bdeMessageService()->edit($message, new EditMessageData(body: 'after edit'));
+    bdeMessageService()->edit($message, EditMessageData::forMessage($message, body: 'after edit'), bdeActor((string) $message->sender_id));
 
     $calls = bdeCallsFor($spy, 'message.updated');
 
@@ -210,7 +213,7 @@ it('broadcasts message.deleted with id, channel_id and scope on delete', functio
     $channel = bdeChannel(memberIds: ['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
     $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
-    bdeMessageService()->delete($message, bdeActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), DeleteScope::Everyone);
+    bdeMessageService()->delete($message, bdeActor('02bd92fa-a38a-aa6c-c0ea-75e59937a1ef'), DeleteScope::Everyone, (int) $message->revision);
 
     $calls = bdeCallsFor($spy, 'message.deleted');
 
@@ -279,8 +282,20 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel();
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'channel_role' => MemberRole::Owner,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
 
-    bdeChannelService()->addMember($channel, bdeActor('5aa6311b-a467-857c-6115-cc755fde29f2'), MemberRole::Moderator);
+    bdeChannelService()->addMember(
+        channel: $channel,
+        actor: bdeActor('5aa6311b-a467-857c-6115-cc755fde29f2'),
+        role: MemberRole::Moderator,
+        caller: bdeActor('ee243325-9b0f-e399-b40e-81d2c98a38b6'),
+    );
 
     $calls = bdeCallsFor($spy, 'member.added');
 
@@ -404,7 +419,10 @@ it('neither fires MessagesRead nor broadcasts message.read when re-marking the h
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
         ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
-        ->update(['last_read_message_id' => $target->getKey()]);
+        ->update([
+            'last_read_message_id' => $target->getKey(),
+            'last_read_position' => $target->position,
+        ]);
 
     bdeReadReceiptService()->markRead($channel, bdeActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $target);
 

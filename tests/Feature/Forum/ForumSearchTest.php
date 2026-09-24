@@ -6,6 +6,7 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
@@ -187,27 +188,37 @@ function searchReply(string $channelId, string $body, string|int $actorId): stri
 
 function searchEdit(string $messageId, string $body, string|int $actorId): TestResponse
 {
+    $revision = ForumMessage::query()->find($messageId)?->revision;
+
     return test()->patchJson(
         route('chatom.messages.update', ['message' => $messageId]),
-        ['body' => $body, 'panel' => 'forum'],
+        [
+            'body' => $body,
+            'panel' => 'forum',
+            'revision' => is_numeric($revision) ? (int) $revision : 1,
+        ],
         fsearchHeaders($actorId),
     );
 }
 
 function searchDelete(string $messageId, string|int $actorId): TestResponse
 {
+    $revision = ForumMessage::query()->find($messageId)?->revision;
+
     return test()->deleteJson(
         route('chatom.messages.destroy', ['message' => $messageId]).'?panel=forum',
-        [],
+        ['revision' => is_numeric($revision) ? (int) $revision : 1],
         fsearchHeaders($actorId),
     );
 }
 
 function hideSearchPost(string $messageId, string|int $actorId): TestResponse
 {
+    $revision = ForumMessage::query()->find($messageId)?->revision;
+
     return test()->postJson(
         fsearchUrl('messages.hide', ['id' => $messageId]),
-        [],
+        ['revision' => is_numeric($revision) ? (int) $revision : 1],
         fsearchHeaders($actorId),
     );
 }

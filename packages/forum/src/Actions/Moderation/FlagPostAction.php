@@ -8,7 +8,8 @@ use Chatom\Forum\Data\Moderation\FlagPostCommand;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Repositories\Moderation\ForumFlagStoreRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
-use Illuminate\Support\Facades\DB;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -46,7 +47,9 @@ final readonly class FlagPostAction
         $messageId = (string) $command->message->getKey();
         $flaggerId = (string) $command->flagger->getChatomId();
 
-        return DB::transaction(fn (): ForumFlag => $this->store->flag(
+        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+
+        return PanelTransaction::run($panel, fn (): ForumFlag => $this->store->flag(
             messageId: $messageId,
             flaggerMemberId: $flaggerId,
             reason: $command->reason,

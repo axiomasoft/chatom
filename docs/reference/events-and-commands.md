@@ -198,7 +198,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 | `MessagesRead` | `viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `message.read` |
 | `ExtensionUpdated` | `viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
-`message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The panel is resolved from each model's `panel` discriminator (unknown/missing falls back to the default panel), and that panel's broadcast override (`panel-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
+`message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The panel is resolved from each model's `panel` discriminator (a missing discriminator names the default panel; an unknown name fails closed) and stamped onto the payload as `panel`. That panel's broadcast override (`panel-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
 
 ## Webhook event enum
 
@@ -349,6 +349,8 @@ Reclaims settled webhook plumbing past the retention window:
 - **Webhook deliveries** in a terminal status (`delivered` or `dead`) older than the cutoff.
 
 Pending/failed work and active rows are always kept — only fully settled history is removed.
+
+Operation receipts are a separate path. `chatom:prune` does not delete them. There is no measured client-retry horizon, so in-flight, rolled-back, and committed receipts stay, including rows whose resource was deleted or purged. `idempotency.ttl` is not that horizon. Webhook `--days` does not apply to receipts.
 
 | Option | Effect |
 | --- | --- |

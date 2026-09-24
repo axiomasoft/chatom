@@ -13,11 +13,11 @@ use Chatom\Models\Messages\Message;
  * actor who deleted it and the scope (self-only vs everyone) so listeners can
  * fan out the removal to the right audience.
  */
-final class MessageDeleted
+final readonly class MessageDeleted
 {
     public function __construct(
-        public readonly Message $message,
-        public readonly Chatable $actor,
-        public readonly DeleteScope $scope,
+        public Message $message,
+        public Chatable $actor,
+        public DeleteScope $scope,
     ) {}
 }

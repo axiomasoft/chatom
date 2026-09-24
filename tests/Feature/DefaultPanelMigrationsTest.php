@@ -26,13 +26,14 @@ it('creates every default-panel table after migration', function (string $key): 
     'attachments',
     'pins',
     'mentions',
+    'receipts',
     'outbox',
     'webhook_endpoints',
     'webhook_deliveries',
 ]);
 
-it('creates exactly the ten configured default-panel tables', function (): void {
-    expect(config('chatom.table_names'))->toHaveCount(10);
+it('creates exactly the configured default-panel tables', function (): void {
+    expect(config('chatom.table_names'))->toHaveCount(11);
 });
 
 it('builds the channels table with its key columns', function (): void {
@@ -42,6 +43,7 @@ it('builds the channels table with its key columns', function (): void {
         'panel',
         'type',
         'frozen',
+        'revision',
         'extra_data',
         'last_message_id',
         'last_message_at',
@@ -79,6 +81,7 @@ it('builds the members table with its key columns', function (): void {
         'channel_id',
         'user_id',
         'channel_role',
+        'revision',
         'left_at',
         'last_read_message_id',
         'unread_count',

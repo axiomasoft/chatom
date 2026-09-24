@@ -6,6 +6,7 @@ namespace Chatom\Models\Messages;
 
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
+use Chatom\Enums\Messages\PositionSource;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomKey;
@@ -27,6 +28,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $body
  * @property MessageStatus $status
  * @property bool $silent
+ * @property int $position
+ * @property PositionSource $position_source
+ * @property int $revision
  * @property int $reply_count
  * @property string|null $client_message_id
  * @property array<string, mixed>|null $reaction_summary
@@ -53,13 +57,36 @@ class Message extends Model
         return Config::table('messages');
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (Message $message): void {
+            if ($message->getAttribute('position') !== null) {
+                return;
+            }
+
+            $channelId = $message->getAttribute('channel_id');
+
+            if ($channelId === null || $channelId === '') {
+                return;
+            }
+
+            $next = (int) static::query()
+                ->where('channel_id', $channelId)
+                ->max('position') + 1;
+
+            $message->setAttribute('position', max(1, $next));
+            $message->setAttribute('position_source', $message->getAttribute('position_source') ?? PositionSource::Commit);
+            $message->setAttribute('revision', $message->getAttribute('revision') ?? 1);
+        });
+    }
+
     /**
      * @return BelongsTo<Channel, $this>
      */
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = Config::model('channel');
+        $related = $this->chatomRelatedModel('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id');
     }
@@ -70,7 +97,7 @@ class Message extends Model
     public function replyTo(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = $this->chatomRelatedModel('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'reply_to_id');
     }
@@ -81,7 +108,7 @@ class Message extends Model
     public function reactions(): HasMany
     {
         /** @var class-string<Reaction> $related */
-        $related = Config::model('reaction');
+        $related = $this->chatomRelatedModel('reaction');
 
         return $this->hasMany(related: $related, foreignKey: 'message_id');
     }
@@ -92,7 +119,7 @@ class Message extends Model
     public function attachments(): HasMany
     {
         /** @var class-string<Attachment> $related */
-        $related = Config::model('attachment');
+        $related = $this->chatomRelatedModel('attachment');
 
         return $this->hasMany(related: $related, foreignKey: 'message_id');
     }
@@ -107,6 +134,9 @@ class Message extends Model
             'content' => 'array',
             'status' => MessageStatus::class,
             'silent' => 'boolean',
+            'position' => 'integer',
+            'position_source' => PositionSource::class,
+            'revision' => 'integer',
             'reply_count' => 'integer',
             'reaction_summary' => 'array',
             'edited_at' => 'datetime',

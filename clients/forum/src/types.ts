@@ -372,12 +372,18 @@ export interface FlagPostInput {
 }
 
 /**
- * Body of `POST forum/messages/{id}/hide` (`HidePostRequest`). Both fields optional —
- * a hide with no reason is allowed; they only feed the audit row.
+ * Body of `POST forum/messages/{id}/hide` (`HidePostRequest`). Revision is
+ * required; reason and note only feed the audit row.
  */
 export interface HidePostInput {
+  revision: number;
   reason_code?: string | null;
   note?: string | null;
+}
+
+/** Body of `POST forum/messages/{id}/restore` (`RestorePostRequest`). */
+export interface RestorePostInput {
+  revision: number;
 }
 
 /**

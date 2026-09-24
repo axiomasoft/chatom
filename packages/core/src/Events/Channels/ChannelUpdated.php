@@ -9,9 +9,9 @@ use Chatom\Models\Channels\Channel;
 /**
  * The fact that a channel's mutable attributes (name, settings, …) changed.
  */
-final class ChannelUpdated
+final readonly class ChannelUpdated
 {
     public function __construct(
-        public readonly Channel $channel,
+        public Channel $channel,
     ) {}
 }

@@ -117,6 +117,8 @@ final class MessageResource extends JsonResource
             'reply_count' => (int) $this->reply_count,
             'reaction_summary' => $this->reaction_summary,
             'client_message_id' => $this->client_message_id,
+            'position' => (int) $this->getAttribute('position'),
+            'revision' => (int) $this->getAttribute('revision'),
             'extra_data' => $this->getAttribute('extra_data'),
             'edited_at' => $this->edited_at?->toIso8601String(),
             'created_at' => $this->isoAttribute('created_at'),

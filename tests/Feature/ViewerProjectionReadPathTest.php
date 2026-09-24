@@ -207,11 +207,10 @@ function vpHistory(Channel $channel, string $actor, string $query = ''): TestRes
 
 /**
  * Plant a member's read cursor deterministically for a given moment. The overlay
- * derives `read` from the CURSOR MESSAGE's created_at (countUnread's reference), so
- * we resolve the cursor the way a real markRead would: last_read_message_id = the
- * latest channel message at or before $readAt, plus last_read_at = $readAt. Null
- * $readAt clears the cursor (a never-read member). This mirrors production state
- * (a message pointer, not a bare timestamp) so the tests exercise the real predicate.
+ * derives `read` from last_read_position (countUnread's reference), so we resolve the
+ * cursor the way a real markRead would: the latest channel message at or before
+ * $readAt sets both last_read_message_id and last_read_position. Null $readAt clears
+ * the mark (a never-read member).
  */
 function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
 {
@@ -221,18 +220,25 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
         ->firstOrFail();
 
     $cursorMessageId = null;
+    $cursorPosition = null;
 
     if ($readAt !== null) {
-        $cursorMessageId = Message::query()
+        $cursor = Message::query()
             ->where('channel_id', $channel->getKey())
             ->where('created_at', '<=', $readAt)
-            ->latest('created_at')
+            ->orderByDesc('position')
             ->orderByDesc((new Message)->getKeyName())
-            ->value((new Message)->getKeyName());
+            ->first();
+
+        if ($cursor instanceof Message) {
+            $cursorMessageId = $cursor->getKey();
+            $cursorPosition = (int) $cursor->getAttribute('position');
+        }
     }
 
     $member->forceFill([
         'last_read_message_id' => $cursorMessageId,
+        'last_read_position' => $cursorPosition,
         'last_read_at' => $readAt,
     ])->save();
 }
@@ -869,16 +875,15 @@ it('adds exactly one query to the projection hook for the read overlay (isolated
 
     // WITH channelId: a bounded, page-size-independent overhead regardless of the 4
     // msgs — the SINGLE shared memberOf() (feeds BOTH the read overlay and the slice-4
-    // capabilities projection — not doubled), one find() for the cursor message's
-    // created_at (countUnread's reference), and one channels->find() for the channel
-    // type the capabilities grant matrix keys on. Three constant queries, not per-message.
+    // capabilities projection — not doubled), and one channels->find() for the channel
+    // type the capabilities grant matrix keys on. Two constant queries, not per-message.
     $queries = 0;
     $withRead = $hook->forPage($messages, vpActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), 'default', (string) $channel->getKey());
     $with = $queries;
 
     // messages[0] at t1+1s is at/under the t1+2s cursor (read true); messages[3] at
     // t1+4s is above it (read false).
-    expect($with - $without)->toBe(3)
+    expect($with - $without)->toBe(2)
         // No read key without a channel; a read bit present for every foreign message with it.
         ->and($noRead[(string) $messages[0]->getKey()] ?? [])->not->toHaveKey('read')
         ->and($withRead[(string) $messages[0]->getKey()]['read'])->toBeTrue()

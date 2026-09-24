@@ -13,10 +13,10 @@ use Chatom\Models\Messages\Message;
  * Side-effect listeners (agents, integrations) react to this, not to the
  * cancellable MessageSending.
  */
-final class MessageSent
+final readonly class MessageSent
 {
     public function __construct(
-        public readonly Message $message,
-        public readonly SendMessageData $data,
+        public Message $message,
+        public SendMessageData $data,
     ) {}
 }

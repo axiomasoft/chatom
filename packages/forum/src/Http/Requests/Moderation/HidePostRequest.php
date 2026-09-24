@@ -25,6 +25,7 @@ final class HidePostRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'revision' => ['required', 'integer', 'min:1'],
             'reason_code' => ['sometimes', 'nullable', 'string', 'max:100'],
             'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ];
@@ -33,6 +34,11 @@ final class HidePostRequest extends FormRequest
     /**
      * The optional coded reason for the hide, or null when absent.
      */
+    public function expectedRevision(): int
+    {
+        return (int) $this->validated('revision');
+    }
+
     public function reasonCode(): ?string
     {
         $value = $this->validated('reason_code');

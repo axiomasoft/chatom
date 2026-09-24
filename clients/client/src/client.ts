@@ -86,7 +86,9 @@ export interface PanelOptions {
 
 /** Options for `messages.delete`. */
 export interface DeleteMessageOptions {
+  revision: number;
   scope?: DeleteScope;
+  panel?: string;
   signal?: AbortSignal;
 }
 
@@ -215,19 +217,21 @@ class ChannelsApi extends BaseApi {
   }
 
   /** `DELETE channels/{id}` — soft delete (`204`). */
-  async delete(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+  async delete(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<void> {
     await this.http.request<void>("DELETE", `/channels/${enc(channelId)}`, {
+      body: { revision },
       query: { panel: this.resolvePanel(options.panel) },
       ...sig(options.signal),
     });
   }
 
   /** `POST channels/{id}/archive`. */
-  archive(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+  archive(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<Channel> {
     return this.http.request<Channel>(
       "POST",
       `/channels/${enc(channelId)}/archive`,
       {
+        body: { revision },
         query: { panel: this.resolvePanel(options.panel) },
         ...sig(options.signal),
       },
@@ -235,11 +239,12 @@ class ChannelsApi extends BaseApi {
   }
 
   /** `POST channels/{id}/unarchive`. */
-  unarchive(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+  unarchive(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<Channel> {
     return this.http.request<Channel>(
       "POST",
       `/channels/${enc(channelId)}/unarchive`,
       {
+        body: { revision },
         query: { panel: this.resolvePanel(options.panel) },
         ...sig(options.signal),
       },
@@ -353,10 +358,11 @@ class MessagesApi extends BaseApi {
   /** `DELETE messages/{id}` — soft delete (`204`). `scope` defaults to `self`. */
   async delete(
     messageId: MessageId,
-    options: DeleteMessageOptions = {},
+    options: DeleteMessageOptions,
   ): Promise<void> {
     await this.http.request<void>("DELETE", `/messages/${enc(messageId)}`, {
-      query: { scope: options.scope },
+      body: { revision: options.revision, scope: options.scope },
+      query: { panel: this.resolvePanel(options.panel) },
       ...sig(options.signal),
     });
   }

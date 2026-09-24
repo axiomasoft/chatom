@@ -19,6 +19,7 @@ use Chatom\Forum\Data\Moderation\RestorePostCommand;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Moderation\FlagPostRequest;
 use Chatom\Forum\Http\Requests\Moderation\HidePostRequest;
+use Chatom\Forum\Http\Requests\Moderation\RestorePostRequest;
 use Chatom\Forum\Http\Resources\Moderation\ForumFlagResource;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Topics\ForumTopic;
@@ -111,6 +112,7 @@ final class ForumModerationController extends Controller
         $message = $this->hidePost->execute(new HidePostCommand(
             message: $message,
             actor: $actor,
+            expectedRevision: $request->expectedRevision(),
             reasonCode: $request->reasonCode(),
             note: $request->note(),
         ));
@@ -122,7 +124,7 @@ final class ForumModerationController extends Controller
      * Restore a hidden post (moderator write). Grant-gated as hide. The Action reverts
      * the status to the value it held before the hide and records an audit row.
      */
-    public function restore(Request $request, string $id): JsonResponse
+    public function restore(RestorePostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
         $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
@@ -137,6 +139,7 @@ final class ForumModerationController extends Controller
         $message = $this->restorePost->execute(new RestorePostCommand(
             message: $message,
             actor: $actor,
+            expectedRevision: $request->expectedRevision(),
         ));
 
         return MessageResource::make($message)->response();

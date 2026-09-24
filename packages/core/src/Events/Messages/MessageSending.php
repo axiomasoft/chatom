@@ -13,9 +13,9 @@ use Chatom\Data\Messages\SendMessageData;
  *
  * Carries the command DTO only — no Message exists yet.
  */
-final class MessageSending
+final readonly class MessageSending
 {
     public function __construct(
-        public readonly SendMessageData $data,
+        public SendMessageData $data,
     ) {}
 }

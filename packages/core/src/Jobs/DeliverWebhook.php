@@ -53,7 +53,7 @@ final class DeliverWebhook implements ShouldQueue
     {
         $delivery = $this->resolveDelivery();
 
-        if ($delivery === null || $this->isTerminal(delivery: $delivery)) {
+        if (! $delivery instanceof WebhookDelivery || $this->isTerminal(delivery: $delivery)) {
             return;
         }
 

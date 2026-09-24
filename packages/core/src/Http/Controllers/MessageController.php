@@ -13,6 +13,7 @@ use Chatom\Enums\Messages\MessageType;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Http\Requests\DeleteMessageRequest;
 use Chatom\Http\Requests\EditMessageRequest;
 use Chatom\Http\Requests\SendMessageRequest;
 use Chatom\Http\Resources\MessageResource;
@@ -112,7 +113,7 @@ final class MessageController extends Controller
             replyToId: $this->nullableString($request->validated('reply_to_id')),
             parentId: $this->nullableString($request->validated('parent_id')),
             attachments: array_map(
-                static fn (array $payload): AttachmentData => AttachmentData::from($payload),
+                AttachmentData::from(...),
                 $request->attachmentPayloads(),
             ),
             extraData: $request->extraDataPayload(),
@@ -145,6 +146,7 @@ final class MessageController extends Controller
         $edited = $this->chatom->messages()->edit(
             message: $model,
             data: $request->toData(),
+            actor: $this->actor($request),
         );
 
         // Expose attachments[] on the edit response the same way send/history do
@@ -161,7 +163,7 @@ final class MessageController extends Controller
     /**
      * Soft-delete a message (write, delete-authorized: own vs any).
      */
-    public function destroy(Request $request, string $message): Response
+    public function destroy(DeleteMessageRequest $request, string $message): Response
     {
         $model = $this->resolveMessage($request, $message);
 
@@ -176,6 +178,7 @@ final class MessageController extends Controller
             message: $model,
             actor: $actor,
             scope: $this->deleteScope($request),
+            expectedRevision: $request->expectedRevision(),
         );
 
         return response()->noContent();
@@ -208,7 +211,7 @@ final class MessageController extends Controller
     {
         $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
         }
 
@@ -223,7 +226,7 @@ final class MessageController extends Controller
     {
         $message = $this->messages->find(id: $id, panel: $this->panel($request));
 
-        if ($message === null) {
+        if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");
         }
 

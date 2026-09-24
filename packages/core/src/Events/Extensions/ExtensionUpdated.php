@@ -28,20 +28,20 @@ use Chatom\Models\Messages\Message;
  * one), and also null when the actor's overlay for this instance is now empty (e.g.
  * a vote toggled OFF) — signalling the client to CLEAR its overlay.
  */
-final class ExtensionUpdated
+final readonly class ExtensionUpdated
 {
     /**
      * @param  array<string, mixed>  $data  the extension's resolved state after the transition
      * @param  array<string, mixed>|null  $viewerState  the actor's own projected viewer state, when the kind supports it
      */
     public function __construct(
-        public readonly Message $message,
-        public readonly string $instanceId,
-        public readonly string $type,
-        public readonly int $version,
-        public readonly array $data,
-        public readonly string $actorId,
-        public readonly ?string $idempotencyKey = null,
-        public readonly ?array $viewerState = null,
+        public Message $message,
+        public string $instanceId,
+        public string $type,
+        public int $version,
+        public array $data,
+        public string $actorId,
+        public ?string $idempotencyKey = null,
+        public ?array $viewerState = null,
     ) {}
 }

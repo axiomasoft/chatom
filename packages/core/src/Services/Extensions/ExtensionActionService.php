@@ -8,27 +8,37 @@ use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ProjectsActionState;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Contracts\Operations\OperationReceiptStore;
+use Chatom\Enums\Operations\ReceiptCode;
 use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
 use Chatom\Exceptions\Extensions\ExtensionNotInteractiveException;
+use Chatom\Exceptions\Operations\ReceiptConflictException;
+use Chatom\Exceptions\Operations\ReceiptContentionException;
+use Chatom\Exceptions\Operations\ReceiptIntentException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
+use Chatom\Operations\ActorIdentity;
+use Chatom\Operations\ExtensionActionFingerprint;
+use Chatom\Operations\ReceiptCompletion;
+use Chatom\Operations\ReceiptIntent;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
-use Illuminate\Cache\ArrayStore;
-use Illuminate\Cache\NullStore;
-use Illuminate\Contracts\Cache\Factory as CacheFactory;
-use Illuminate\Contracts\Cache\Repository as Cache;
+use Chatom\Support\PanelTransaction;
+use Chatom\Support\ScopeResolver;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * The server-authoritative action round-trip for an INTERACTIVE extension instance
@@ -59,17 +69,12 @@ use Illuminate\Support\Facades\Log;
  * ExtensionUpdated fires and no broadcast goes out. The REST response still returns
  * the current projected state so an idempotent re-action is never an error.
  *
- * Idempotency (Part A5 / Cross-cutting infra): a processed
- * (panel, instance_id, user, idempotency_key) tuple is claimed ATOMICALLY in the
- * configured cache store via Cache::add() (review FIX 2 — a check-then-set has() then
- * put() is a race two concurrent identical POSTs both win). A RETRIED POST does NOT
- * double-apply — the add() fails, so it short-circuits to the current aggregate state
- * (the child row's `data`, the same shape the broadcast carries) without re-running
- * the handler and without re-firing ExtensionUpdated. The guard is panel-aware (the
- * panel is part of the key) and needs no migration. The store is EXPLICIT
- * (chatom.idempotency.store) — a shared driver (redis/database/memcached) is REQUIRED
- * for the cross-request guarantee in multi-worker deployments; an array/null store
- * voids it and is warned about once.
+ * Idempotency is a D19 receipt on the panel connection. The client key is the
+ * caller's idempotency key. Message, instance, extension type and schema
+ * version are the receipt target. Action and value are in the fingerprint, so
+ * a retry that changes either of them conflicts and writes nothing. A missing
+ * key is a fresh attempt and writes no receipt. Replay reauthorizes, skips the
+ * handler, and returns the actor projection. Cache does not decide completion.
  */
 final readonly class ExtensionActionService
 {
@@ -77,9 +82,12 @@ final readonly class ExtensionActionService
         private ExtensionRegistry $extensions,
         private Dispatcher $events,
         private Container $container,
-        private CacheFactory $cache,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
+        private PanelRegistry $panels,
+        private ScopeResolver $scopes,
+        private OperationReceiptStore $receipts,
+        private MessageRepository $messages,
     ) {}
 
     /**
@@ -116,49 +124,104 @@ final readonly class ExtensionActionService
         $definition = $this->interactiveDefinition(node: $node);
 
         $instance = $this->childRow(definition: $definition, messageId: (string) $message->getKey(), instanceId: $instanceId, panel: $panel);
+        $panelModel = $this->panels->get($panel);
+        PanelTransaction::assertSame($panelModel, $instance);
+        $handler = $this->handler(definition: $definition);
+        $version = $this->version(node: $node, definition: $definition);
 
-        // A retried POST (same actor + idempotency_key on the same instance) must not
-        // double-apply: claim the key ATOMICALLY (Cache::add) — if it was already
-        // claimed, short-circuit to the current projected state without re-running the
-        // handler or re-firing the event (the at-most-once-per-window guarantee).
-        if (! $this->claim(panel: $panel, instanceId: $instanceId, actor: $actor, idempotencyKey: $idempotencyKey)) {
-            return $this->projectedState(instance: $instance);
+        if ($idempotencyKey === null || $idempotencyKey === '') {
+            return PanelTransaction::run($panelModel, fn (): array => $this->apply(
+                handler: $handler,
+                message: $message,
+                instance: $instance,
+                definition: $definition,
+                instanceId: $instanceId,
+                actionId: $actionId,
+                value: $value,
+                actor: $actor,
+                version: $version,
+                idempotencyKey: null,
+            )[0]);
         }
 
-        $handler = $this->handler(definition: $definition);
-
-        // Bind the PANEL-CORRECT message (resolved above through the panel-aware
-        // repository) onto the instance as its `message` relation, so a handler that
-        // reads the frozen node config from the message (e.g. PollHandler::config)
-        // never re-resolves it through the child row's panel-blind belongsTo — which
-        // would miss a per-panel message (forum_messages) and read empty config.
-        $instance->setRelation('message', $message);
-
-        [$state, $changed] = DB::transaction(function () use ($handler, $actionId, $value, $instance, $actor): array {
-            $state = $handler->handle(actionId: $actionId, value: $value, instance: $instance, actor: $actor);
-
-            return [$state, $instance->wasChanged()];
-        });
-
-        if ($changed) {
-            $this->events->dispatch(new ExtensionUpdated(
+        $produced = null;
+        $result = $this->receipts->execute(
+            panel: $panelModel,
+            intent: $this->intent(
+                panelId: $panel,
+                actor: $actor,
                 message: $message,
                 instanceId: $instanceId,
-                type: $definition->slug,
-                version: $this->version(node: $node, definition: $definition),
-                data: $this->resolvedData(instance: $instance),
-                actorId: (string) $actor->getChatomId(),
-                idempotencyKey: $idempotencyKey,
-                viewerState: $this->viewerState(
+                extension: $definition->slug,
+                version: $version,
+                actionId: $actionId,
+                value: $value,
+                clientKey: $idempotencyKey,
+            ),
+            work: function () use (&$produced, $handler, $message, $instance, $definition, $instanceId, $actionId, $value, $actor, $version, $idempotencyKey): ReceiptCompletion {
+                [$state, $changed] = $this->apply(
                     handler: $handler,
-                    messageId: (string) $message->getKey(),
+                    message: $message,
+                    instance: $instance,
+                    definition: $definition,
                     instanceId: $instanceId,
-                    actorId: (string) $actor->getChatomId(),
-                ),
-            ));
+                    actionId: $actionId,
+                    value: $value,
+                    actor: $actor,
+                    version: $version,
+                    idempotencyKey: $idempotencyKey,
+                );
+                $produced = $state;
+
+                return new ReceiptCompletion(
+                    outcome: $changed ? ReceiptCode::Created : ReceiptCode::Unchanged,
+                    resourceType: 'extension_instance',
+                    resourceId: $instanceId,
+                    deliveryIntentId: $changed
+                        ? 'extension.updated:'.$message->getKey().':'.$instanceId.':'.$idempotencyKey
+                        : null,
+                );
+            },
+        );
+
+        if ($result->code === ReceiptCode::RolledBack) {
+            $cause = $result->cause;
+
+            if (! $cause instanceof Throwable) {
+                throw new ReceiptIntentException('Rolled-back extension receipt has no cause.');
+            }
+
+            throw $cause;
         }
 
-        return $state;
+        if ($result->code->conflicts()) {
+            throw new ReceiptConflictException($result->code);
+        }
+
+        if ($result->code === ReceiptCode::InFlight) {
+            throw new ReceiptContentionException(
+                sqlstate: '40001',
+                message: 'Extension receipt is still in flight.',
+            );
+        }
+
+        if ($result->ranDomainWork()) {
+            if (! is_array($produced)) {
+                throw new ReceiptIntentException('Extension receipt finished without an actor result.');
+            }
+
+            return $produced;
+        }
+
+        $this->authorize(message: $message, actor: $actor, panel: $panel);
+
+        $current = $this->messages->findWithTrashed(id: (string) $message->getKey(), panel: $panel);
+
+        if (! $current instanceof Message || $current->trashed()) {
+            throw new ExtensionInstanceNotFoundException('Extension instance is not available.');
+        }
+
+        return $this->replayProjection(handler: $handler, message: $current, instance: $instance, actor: $actor);
     }
 
     /**
@@ -191,6 +254,93 @@ final readonly class ExtensionActionService
         if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
             throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
         }
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: bool}
+     */
+    private function apply(
+        ExtensionHandler $handler,
+        Message $message,
+        Model $instance,
+        ExtensionTypeDefinition $definition,
+        string $instanceId,
+        string $actionId,
+        mixed $value,
+        Chatable $actor,
+        int $version,
+        ?string $idempotencyKey,
+    ): array {
+        $instance->setRelation('message', $message);
+        $state = $handler->handle(actionId: $actionId, value: $value, instance: $instance, actor: $actor);
+        $changed = $instance->wasChanged();
+
+        if ($changed) {
+            $this->events->dispatch(new ExtensionUpdated(
+                message: $message,
+                instanceId: $instanceId,
+                type: $definition->slug,
+                version: $version,
+                data: $this->resolvedData(instance: $instance),
+                actorId: (string) $actor->getChatomId(),
+                idempotencyKey: $idempotencyKey,
+                viewerState: $this->viewerState(
+                    handler: $handler,
+                    messageId: (string) $message->getKey(),
+                    instanceId: $instanceId,
+                    actorId: (string) $actor->getChatomId(),
+                ),
+            ));
+        }
+
+        return [$state, $changed];
+    }
+
+    private function intent(
+        string $panelId,
+        Chatable $actor,
+        Message $message,
+        string $instanceId,
+        string $extension,
+        int $version,
+        string $actionId,
+        mixed $value,
+        string $clientKey,
+    ): ReceiptIntent {
+        $identity = ActorIdentity::from($actor);
+
+        return new ReceiptIntent(
+            actorNamespace: $identity->namespace,
+            actorId: $identity->id,
+            operation: 'extension.act',
+            targetKey: 'message:'.$message->getKey().':instance:'.$instanceId.':type:'.$extension.':v:'.$version,
+            clientKey: $clientKey,
+            fingerprint: ExtensionActionFingerprint::version1(
+                panelId: $panelId,
+                actor: $actor,
+                messageId: (string) $message->getKey(),
+                instanceId: $instanceId,
+                extension: $extension,
+                version: $version,
+                actionId: $actionId,
+                value: $value,
+            ),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Chatable $actor): array
+    {
+        if (! $handler instanceof ProjectsActionState) {
+            throw new ReceiptIntentException('Committed extension receipt has no actor projection.');
+        }
+
+        $current = $instance->fresh() ?? $instance;
+        $current->setRelation('message', $message);
+
+        return $handler->projectAction(instance: $current, actor: $actor);
     }
 
     /**
@@ -336,130 +486,14 @@ final readonly class ExtensionActionService
 
     /**
      * The concrete panel name for the child-row lookup: the request selector, then
-     * the message discriminator, then the default panel.
+     * the message discriminator. Unknown names never fall back to default (P03.4).
      */
     private function panelOf(Message $message, ?string $panel): string
     {
         if (is_string($panel) && $panel !== '') {
-            return $panel;
+            return $this->scopes->requirePanel($panel);
         }
 
-        $discriminator = $message->getAttribute('panel');
-
-        return is_string($discriminator) && $discriminator !== '' ? $discriminator : 'default';
-    }
-
-    /**
-     * The state returned on an idempotent short-circuit (a retried action): the
-     * current child-row `data` — the same aggregate shape the broadcast carries, so a
-     * retry sees the already-applied result without re-running the handler.
-     *
-     * @return array<string, mixed>
-     */
-    private function projectedState(Model $instance): array
-    {
-        return $this->resolvedData(instance: $instance->fresh() ?? $instance);
-    }
-
-    /**
-     * Atomically claim this (panel, instance_id, user, idempotency_key) action for the
-     * TTL window. Returns true when THIS call won the claim (proceed with the handler);
-     * false when the key was already claimed (a retry/in-flight duplicate → short-
-     * circuit). Cache::add() is the atomic check-then-set the race-prone has()+put()
-     * was not. A null/empty key disables the guard (no dedup is possible without a
-     * key) — the FormRequest requires it on the HTTP path, so this only relaxes a
-     * direct service call.
-     */
-    private function claim(string $panel, string $instanceId, Chatable $actor, ?string $idempotencyKey): bool
-    {
-        if ($idempotencyKey === null || $idempotencyKey === '') {
-            return true;
-        }
-
-        return $this->store()->add(
-            $this->idempotencyKey(
-                panel: $panel,
-                instanceId: $instanceId,
-                actor: $actor,
-                idempotencyKey: $idempotencyKey,
-            ),
-            true,
-            $this->ttl(),
-        );
-    }
-
-    /**
-     * The EXPLICIT cache store the idempotency guard resolves (chatom.idempotency.store;
-     * null = the application default). A non-shared driver (array/null) gives no cross-
-     * request guarantee, so warn once per resolved store — in production a shared store
-     * (redis/database/memcached) is required.
-     */
-    private function store(): Cache
-    {
-        /** @var string|null $name */
-        $name = config('chatom.idempotency.store');
-
-        $store = $this->cache->store($name);
-
-        $this->warnIfNonShared(name: $name, store: $store);
-
-        return $store;
-    }
-
-    /**
-     * Warn ONCE per resolved store name when the configured idempotency store is a
-     * per-process driver (array/null): the atomic add only spans the current process,
-     * so the cross-request dedup guarantee is void in any multi-worker deployment.
-     */
-    private function warnIfNonShared(?string $name, Cache $store): void
-    {
-        /** @var array<string, true> $warned */
-        static $warned = [];
-
-        $underlying = $store->getStore();
-
-        if (! $underlying instanceof ArrayStore && ! $underlying instanceof NullStore) {
-            return;
-        }
-
-        $key = $name ?? '__default__';
-
-        if (isset($warned[$key])) {
-            return;
-        }
-
-        $warned[$key] = true;
-
-        $driver = $underlying::class;
-
-        Log::warning(
-            'chatom: the interactive-extension idempotency guard resolved a non-shared cache store '
-            ."[{$key}] ({$driver}). The at-most-once-per-window guarantee is VOID across "
-            .'workers/requests — configure chatom.idempotency.store to a shared driver (redis|database|memcached).',
-        );
-    }
-
-    /**
-     * How long a claimed idempotency key is remembered (chatom.idempotency.ttl,
-     * seconds). A retry inside this window short-circuits to the current state; the
-     * window matches the optimistic-UI reconcile horizon.
-     */
-    private function ttl(): int
-    {
-        $ttl = config('chatom.idempotency.ttl', 600);
-
-        return is_numeric($ttl) ? (int) $ttl : 600;
-    }
-
-    private function idempotencyKey(string $panel, string $instanceId, Chatable $actor, string $idempotencyKey): string
-    {
-        return implode(':', [
-            'chatom',
-            'ext-action',
-            $panel,
-            $instanceId,
-            (string) $actor->getChatomId(),
-            $idempotencyKey,
-        ]);
+        return $this->scopes->panelIdFromModel($message);
     }
 }

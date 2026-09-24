@@ -1,5 +1,6 @@
 {
     "preset": "laravel",
+    "exclude": ["vendor.broken-source", "var", "tests/Arch/__snapshots__"],
     "rules": {
         "blank_line_before_statement": {
             "statements": [

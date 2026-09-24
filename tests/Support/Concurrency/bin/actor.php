@@ -145,7 +145,10 @@ function commit(PDO $work, bool &$inTxn, string &$status): void
 {
     $work->commit();
     $inTxn = false;
-    $status = 'committed';
+
+    if ($status !== 'replayed') {
+        $status = 'committed';
+    }
 }
 
 function rollback(PDO $work, bool &$inTxn, string &$status): void
@@ -157,15 +160,19 @@ function rollback(PDO $work, bool &$inTxn, string &$status): void
 
 function insertOrReplay(PDO $work, array $step, string &$status): void
 {
+    $work->exec('SAVEPOINT chatom_receipt');
+
     try {
         $work->exec((string) $step['insert']);
+        $work->exec('RELEASE SAVEPOINT chatom_receipt');
     } catch (PDOException $exception) {
         if ((string) $exception->getCode() !== '23505') {
             throw $exception;
         }
 
-        // PersistMessage::racedDuplicate re-reads in the same aborted transaction.
+        $work->exec('ROLLBACK TO SAVEPOINT chatom_receipt');
         $work->query((string) $step['select'])->fetch(PDO::FETCH_ASSOC);
+        $work->exec('RELEASE SAVEPOINT chatom_receipt');
         $status = 'replayed';
     }
 }

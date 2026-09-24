@@ -282,7 +282,7 @@ it('403s the owner editing their message on a panel whose MessagePolicy tightens
 
     $this->patchJson(
         overrideUrl('messages.update', ['message' => $message->getKey(), 'panel' => 'strict']),
-        ['body' => 'edited'],
+        ['body' => 'edited', 'revision' => (int) $message->fresh()->revision],
         overrideHeaders('40e4f843-43db-52b4-6146-28f98abcc391'),
     )->assertStatus(403);
 
@@ -311,7 +311,7 @@ it('lets the owner edit their message on the default panel (parity)', function (
 
     $this->patchJson(
         overrideUrl('messages.update', ['message' => $message->getKey()]),
-        ['body' => 'edited'],
+        ['body' => 'edited', 'revision' => (int) $message->fresh()->revision],
         overrideHeaders('40e4f843-43db-52b4-6146-28f98abcc391'),
     )->assertOk()
         ->assertJsonPath('data.body', 'edited');

@@ -17,10 +17,12 @@ use Illuminate\Support\Carbon;
  * denormalised unread counter.
  *
  * @property MemberRole $channel_role
+ * @property int $revision
  * @property Carbon $joined_at
  * @property Carbon|null $left_at
  * @property Carbon|null $muted_until
  * @property Carbon|null $last_read_at
+ * @property int|null $last_read_position
  * @property int $unread_count
  * @property bool $notifications
  *
@@ -61,10 +63,12 @@ class ChannelMember extends Model
     {
         return [
             'channel_role' => MemberRole::class,
+            'revision' => 'integer',
             'joined_at' => 'datetime',
             'left_at' => 'datetime',
             'muted_until' => 'datetime',
             'last_read_at' => 'datetime',
+            'last_read_position' => 'integer',
             'unread_count' => 'integer',
             'notifications' => 'boolean',
         ];

@@ -12,10 +12,10 @@ use Chatom\Models\Reactions\Reaction;
  * reaction row and the message (with its refreshed denormalised reaction_summary)
  * so realtime listeners can update counts without re-querying.
  */
-final class ReactionAdded
+final readonly class ReactionAdded
 {
     public function __construct(
-        public readonly Message $message,
-        public readonly Reaction $reaction,
+        public Message $message,
+        public Reaction $reaction,
     ) {}
 }

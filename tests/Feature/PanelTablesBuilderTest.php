@@ -23,6 +23,7 @@ $entities = [
     'attachments',
     'pins',
     'mentions',
+    'receipts',
 ];
 
 afterEach(function () use ($prefix, $entities): void {
@@ -47,6 +48,7 @@ it('creates every prefixed per-panel table for a participants panel', function (
     'attachments',
     'pins',
     'mentions',
+    'receipts',
 ]);
 
 it('omits the members table when participants are disabled', function () use ($prefix): void {

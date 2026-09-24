@@ -181,6 +181,7 @@ export interface ChatomDocument {
 /** Mirror of `ChannelResource`. */
 export interface Channel {
   id: ChannelId;
+  revision: number;
   type: string;
   name: string | null;
   frozen: boolean;
@@ -254,6 +255,8 @@ export interface Message {
   sender_id: UserId;
   type: MessageType;
   status: MessageStatus;
+  /** Current mutation revision; send it with revision-guarded edits and moderation. */
+  revision?: number;
   /**
    * The server-derived plaintext projection of {@link content} — text nodes +
    * mention display text, `\n\n` between blocks. Used for search, push previews
@@ -355,6 +358,7 @@ export interface CreateChannelInput {
 
 /** Body of `PATCH channels/{id}` (`UpdateChannelRequest`). */
 export interface UpdateChannelInput {
+  revision: number;
   name?: string | null;
   settings?: Record<string, unknown>;
   extra_data?: Record<string, unknown>;
@@ -392,6 +396,7 @@ export interface SendMessageInput {
 /** Body of `PATCH messages/{id}` (`EditMessageRequest`). */
 export interface EditMessageInput {
   body: string;
+  revision: number;
   extra_data?: Record<string, unknown> | null;
 }
 

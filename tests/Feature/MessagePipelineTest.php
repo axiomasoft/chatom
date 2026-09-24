@@ -467,7 +467,7 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
 
     expect($message->edited_at)->toBeNull();
 
-    $edited = messageService()->edit($message, new EditMessageData(body: 'updated body'));
+    $edited = messageService()->edit($message, EditMessageData::forMessage($message, body: 'updated body'), $sender);
 
     expect($edited->body)->toBe('updated body')
         ->and($edited->edited_at)->toBeInstanceOf(Carbon::class)
@@ -494,7 +494,7 @@ it('soft-deletes a message and fires MessageDeleted carrying the actor and scope
         body: 'delete me',
     ));
 
-    messageService()->delete($message, $sender, DeleteScope::Everyone);
+    messageService()->delete($message, $sender, DeleteScope::Everyone, (int) $message->revision);
 
     $trashed = Message::withTrashed()->whereKey($message->getKey())->first();
 

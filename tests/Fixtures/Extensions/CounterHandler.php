@@ -7,6 +7,7 @@ namespace Chatom\Tests\Fixtures\Extensions;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ExtensionHandler;
+use Chatom\Contracts\Extensions\ProjectsActionState;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\NotAMemberException;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Model;
  * be an active member of the instance's channel AND hold the InteractWithExtension
  * grant, resolved through the same SenderAuthorization the send/reaction paths use.
  */
-final readonly class CounterHandler implements ExtensionHandler
+final readonly class CounterHandler implements ExtensionHandler, ProjectsActionState
 {
     public function __construct(
         private ChannelRepository $channels,
@@ -49,6 +50,11 @@ final readonly class CounterHandler implements ExtensionHandler
             $this->increment(instance: $instance, actor: $actor);
         }
 
+        return $this->projectAction(instance: $instance, actor: $actor);
+    }
+
+    public function projectAction(Model $instance, Chatable $actor): array
+    {
         return $this->projection(instance: $instance, actor: $actor);
     }
 

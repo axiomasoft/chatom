@@ -27,3 +27,30 @@ it('rolls every default-panel table back via down() then rebuilds via fresh', fu
     expect(Schema::hasTable($channels))->toBeTrue()
         ->and(Schema::hasTable($deliveries))->toBeTrue();
 });
+
+it('rolls the receipt migration back without dropping messages', function (): void {
+    $receipts = config('chatom.table_names.receipts');
+    $messages = config('chatom.table_names.messages');
+
+    Artisan::call('migrate:fresh', ['--database' => 'testing']);
+
+    expect(Schema::hasTable($receipts))->toBeTrue()
+        ->and(Schema::hasTable($messages))->toBeTrue();
+
+    $migration = require dirname(__DIR__, 2).'/packages/core/database/migrations/2024_01_01_000012_create_chatom_receipts_table.php';
+    $migration->down();
+
+    expect(Schema::hasTable($receipts))->toBeFalse()
+        ->and(Schema::hasTable($messages))->toBeTrue()
+        ->and(collect(Schema::getIndexes($messages))->contains(
+            fn (array $index): bool => ($index['unique'] ?? false) === true
+                && in_array('client_message_id', $index['columns'], true),
+        ))->toBeTrue();
+
+    $migration->up();
+
+    expect(Schema::hasTable($receipts))->toBeTrue()
+        ->and(Schema::hasTable($messages))->toBeTrue();
+
+    Artisan::call('migrate:fresh', ['--database' => 'testing']);
+});

@@ -11,16 +11,18 @@ use Chatom\Events\Members\MessagesRead;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
+use Chatom\Operations\ReadWatermarkAdvanceResult;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
  * Read-state as a cursor, NOT a row per message (F7). A member carries one
- * last_read_message_id / last_read_at pointer plus a denormalised unread_count;
- * marking read advances the pointer and resets the counter — there is no per-
- * recipient fan-out and no detailed-reads table. Unread is computed on demand
- * from the cursor, excluding the reader's own messages, silent messages and
- * soft-deleted rows.
+ * last_read_position / last_read_message_id / last_read_at pointer plus a
+ * denormalised unread_count; marking read advances the watermark atomically and
+ * resets the counter. Unread and readBy compare commit positions (D20), never
+ * wall-clock timestamps.
  */
 final readonly class ReadReceiptService
 {
@@ -28,61 +30,79 @@ final readonly class ReadReceiptService
         private ChannelRepository $channels,
         private MessageRepository $messages,
         private Dispatcher $events,
+        private PanelRegistry $panels,
     ) {}
 
     /**
-     * Advance a reader's cursor to a message (default: the channel's latest) and
-     * reset their unread counter, then fire MessagesRead. A no-op when the reader
-     * is not an active member or the channel has no messages.
+     * Advance a reader's watermark to a message (default: the channel's latest) and
+     * reset their unread counter, then fire MessagesRead only on a real advance.
      *
-     * MessagesRead is a state-transition fact, not a request: it fires ONLY when
-     * the cursor actually moves forward (parity with PresenceService). Re-marking
-     * the position the member already holds advances nothing and stays silent, so
-     * realtime listeners and read-receipt fan-out never see a spurious read.
+     * When {@see $requestedMessageId} is set but {@see $upTo} is null, the target is
+     * treated as unknown and the mark is rejected without substituting the latest.
      */
-    public function markRead(Channel $channel, Chatable $reader, ?Message $upTo = null): void
-    {
+    public function markRead(
+        Channel $channel,
+        Chatable $reader,
+        ?Message $upTo = null,
+        ?string $requestedMessageId = null,
+    ): void {
         $panel = $this->panelOf($channel);
         $channelId = (string) $channel->getKey();
 
-        $member = $this->channels->memberOf(
-            channelId: $channelId,
-            userId: $reader->getChatomId(),
-            panel: $panel,
-        );
-
-        if ($member === null) {
+        if ($requestedMessageId !== null && ! $upTo instanceof Message) {
             return;
         }
 
-        $target = $upTo ?? $this->messages->latestInChannel(channelId: $channelId, panel: $panel);
+        $result = PanelTransaction::run(
+            $this->panels->get($panel ?? 'default'),
+            function () use ($reader, $upTo, $panel, $channelId): ReadWatermarkAdvanceResult {
+                $member = $this->channels->lockMemberForReadMark(
+                    channelId: $channelId,
+                    userId: $reader->getChatomId(),
+                    panel: $panel,
+                );
 
-        if ($target === null) {
-            return;
-        }
+                if (! $member instanceof ChannelMember) {
+                    return ReadWatermarkAdvanceResult::rejected();
+                }
 
-        $lastReadMessageId = (string) $target->getKey();
-        $advanced = $this->cursorMessageId($member) !== $lastReadMessageId;
+                // A caller may hold a model loaded before a concurrent delete or
+                // moderation transition. Resolve its current state on this panel.
+                $target = $upTo instanceof Message
+                    ? $this->messages->find(id: (string) $upTo->getKey(), panel: $panel)
+                    : $this->messages->latestInChannel(channelId: $channelId, panel: $panel);
 
-        $this->channels->markMemberRead(
-            member: $member,
-            lastReadMessageId: $lastReadMessageId,
-            readAt: now(),
+                if (! $target instanceof Message) {
+                    return ReadWatermarkAdvanceResult::rejected();
+                }
+
+                if (! $this->isReadableTarget($target, $channelId)) {
+                    return ReadWatermarkAdvanceResult::rejected();
+                }
+
+                return $this->channels->advanceReadWatermark(
+                    member: $member,
+                    targetPosition: (int) $target->getAttribute('position'),
+                    lastReadMessageId: (string) $target->getKey(),
+                    readAt: now(),
+                    panel: $panel,
+                );
+            },
         );
 
-        if ($advanced) {
+        if ($result->code->emitsFact() && $result->lastReadMessageId !== null) {
             $this->events->dispatch(new MessagesRead(
                 channel: $channel,
                 reader: $reader,
-                lastReadMessageId: $lastReadMessageId,
+                lastReadMessageId: $result->lastReadMessageId,
             ));
         }
     }
 
     /**
-     * Unread message count for an actor in a channel, computed from their cursor
-     * (F7): messages after last_read_message_id, excluding their own, silent and
-     * deleted messages. Zero when the actor is not an active member.
+     * Unread message count for an actor in a channel, computed from their private
+     * mark (F7): commit positions after last_read_position, excluding their own,
+     * silent and soft-deleted messages. Zero when the actor is not an active member.
      */
     public function unreadCount(Channel $channel, Chatable $actor): int
     {
@@ -95,21 +115,21 @@ final readonly class ReadReceiptService
             panel: $panel,
         );
 
-        if ($member === null) {
+        if (! $member instanceof ChannelMember) {
             return 0;
         }
 
         return $this->messages->countUnread(
             channelId: $channelId,
             readerId: $actor->getChatomId(),
-            afterMessageId: $this->cursorMessageId($member),
+            afterPosition: $this->cursorPosition($member),
             panel: $panel,
         );
     }
 
     /**
      * Total unread across every channel the actor is an active member of, summed
-     * from each channel's cursor.
+     * from each channel's private mark.
      */
     public function totalUnread(Chatable $actor, ?string $panel = null): int
     {
@@ -117,55 +137,55 @@ final readonly class ReadReceiptService
             ->sum(fn (ChannelMember $member): int => $this->messages->countUnread(
                 channelId: (string) $member->getAttribute('channel_id'),
                 readerId: $actor->getChatomId(),
-                afterMessageId: $this->cursorMessageId($member),
+                afterPosition: $this->cursorPosition($member),
                 panel: $panel,
             ));
     }
 
     /**
-     * The active members who have read a message — those whose cursor reached at
-     * or past it (last_read_at >= the message's created_at). Derived from member
-     * cursors, never a detailed-reads table (F7).
-     *
-     * For very large channels this is an aggregate over active members; callers
-     * that need a bounded list should page the active-member set themselves. The
-     * sender is excluded.
+     * Active members who have read a message — those whose watermark reached at
+     * or past its commit position. The sender is excluded.
      *
      * @return Collection<int, ChannelMember>
      */
     public function readBy(Message $message): Collection
     {
+        if ($message->trashed() || $message->status->isHiddenFromStream()) {
+            return collect();
+        }
+
         $channelId = (string) $message->getAttribute('channel_id');
         $panel = $message->getAttribute('panel');
         $panel = is_string($panel) ? $panel : null;
-
-        $createdAt = $message->getAttribute('created_at');
+        $messagePosition = (int) $message->getAttribute('position');
         $senderId = (string) $message->getAttribute('sender_id');
 
         return $this->channels->activeMembers(channelId: $channelId, panel: $panel)
             ->reject(fn (ChannelMember $member): bool => (string) $member->getAttribute('user_id') === $senderId)
-            ->filter(function (ChannelMember $member) use ($createdAt): bool {
-                $lastReadAt = $member->last_read_at;
+            ->filter(function (ChannelMember $member) use ($messagePosition): bool {
+                $position = $this->cursorPosition($member);
 
-                return $lastReadAt !== null && $lastReadAt->greaterThanOrEqualTo($createdAt);
+                return $position !== null && $position >= $messagePosition;
             })
             ->values();
     }
 
-    /**
-     * The reader's cursor message id, or null when they have not read anything.
-     */
-    private function cursorMessageId(ChannelMember $member): ?string
+    private function isReadableTarget(Message $message, string $channelId): bool
     {
-        $cursor = $member->getAttribute('last_read_message_id');
+        if ($message->trashed() || $message->status->isHiddenFromStream()) {
+            return false;
+        }
 
-        return $cursor !== null ? (string) $cursor : null;
+        return (string) $message->getAttribute('channel_id') === $channelId;
     }
 
-    /**
-     * The panel a channel lives on, read from its discriminator column (null for
-     * the default panel).
-     */
+    private function cursorPosition(ChannelMember $member): ?int
+    {
+        $position = $member->getAttribute('last_read_position');
+
+        return $position === null ? null : (int) $position;
+    }
+
     private function panelOf(Channel $channel): ?string
     {
         $panel = $channel->getAttribute('panel');

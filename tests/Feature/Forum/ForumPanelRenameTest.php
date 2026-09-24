@@ -89,6 +89,9 @@ it('builds the renamed panel schema and persists a post round-trip into communit
 
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',

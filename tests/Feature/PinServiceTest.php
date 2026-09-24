@@ -86,8 +86,13 @@ function pinServiceChannel(string $type = 'messaging', array $members = ['72122c
 
 function pinServiceMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', string $body = 'pin me'): Message
 {
+    $position = (int) Message::query()->where('channel_id', $channel->getKey())->max('position') + 1;
+
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
+        'position' => max(1, $position),
+        'position_source' => 'backfill',
+        'revision' => 1,
         'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,

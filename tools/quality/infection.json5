@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json.schemastore.org/json5",
+    "source": {
+        "directories": [
+            "../../packages/core/src/Services/ChannelTypes",
+            "../../packages/core/src/Pipeline/Pipes",
+            "../../packages/core/src/Http/Resources",
+            "../../packages/core/src/Services/Extensions"
+        ]
+    },
+    "logs": {
+        "text": "var/infection.log",
+        "summary": "var/infection-summary.log"
+    },
+    "minMsi": 0,
+    "minCoveredMsi": 0,
+    "threads": "auto",
+    "bootstrap": "../../vendor/autoload.php",
+    "testFramework": "pest",
+    "testFrameworkOptions": "run --testsuite=Unit,Feature",
+    "mutators": {
+        "@default": true
+    }
+}

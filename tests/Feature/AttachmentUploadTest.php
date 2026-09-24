@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Capabilities\CapabilityCompiler;
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Attachments\AttachmentType;
@@ -11,6 +13,7 @@ use Chatom\Models\Members\ChannelMember;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\ExtensionRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -148,6 +151,14 @@ function attachmentRegisterDefaultPanel(callable $mutate): void
     $registry->register($mutate((new DefaultChatPanel)->resolve()));
 
     app()->instance(PanelRegistry::class, $registry);
+    app()->instance(
+        CapabilityRegistry::class,
+        CapabilityCompiler::compile(
+            panels: $registry,
+            extensions: app(ExtensionRegistry::class),
+            config: config('chatom', []),
+        ),
+    );
 }
 
 // ===========================================================================

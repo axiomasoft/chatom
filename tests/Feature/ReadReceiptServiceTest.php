@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
@@ -158,6 +159,28 @@ it('is a no-op when the channel has no messages', function (): void {
     Event::assertNotDispatched(MessagesRead::class);
 });
 
+it('does not rewind the watermark when marking an older message after a newer one', function (): void {
+    Event::fake([MessagesRead::class]);
+
+    $channel = rrChannel();
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
+
+    Carbon::setTestNow('2026-06-29 12:00:00');
+    $older = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'older']);
+    Carbon::setTestNow(now()->addSecond());
+    $newer = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'newer']);
+
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $newer);
+    readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'), $older);
+
+    $member->refresh();
+
+    expect((string) $member->last_read_message_id)->toBe((string) $newer->getKey())
+        ->and($member->last_read_position)->toBe((int) $newer->position);
+
+    Event::assertDispatchedTimes(MessagesRead::class, 1);
+});
+
 it('does NOT fire MessagesRead when re-marking the position the cursor already holds', function (): void {
     Event::fake([MessagesRead::class]);
 
@@ -165,7 +188,10 @@ it('does NOT fire MessagesRead when re-marking the position the cursor already h
     $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     $target = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'only']);
-    $member->forceFill(['last_read_message_id' => $target->getKey()])->save();
+    $member->forceFill([
+        'last_read_message_id' => $target->getKey(),
+        'last_read_position' => (int) $target->position,
+    ])->save();
 
     // The cursor already sits on this message: re-marking advances nothing, so the
     // read fact (and any realtime fan-out) must stay silent — event = transition.
@@ -229,6 +255,49 @@ it('excludes soft-deleted messages from the unread count', function (): void {
     $deleted->delete();
 
     expect(readReceiptService()->unreadCount($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320')))->toBe(1);
+});
+
+it('excludes moderation-hidden messages from history, unread and read targets', function (): void {
+    Event::fake([MessagesRead::class]);
+
+    $channel = rrChannel();
+    $readerId = '1de9b0a3-0075-ae8c-303e-b420c103c320';
+    $member = rrMember($channel, $readerId);
+    $senderId = '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef';
+    $visible = rrMessage($channel, $senderId, ['body' => 'visible']);
+    $pending = rrMessage($channel, $senderId, ['body' => 'pending', 'status' => MessageStatus::Pending]);
+    $hidden = rrMessage($channel, $senderId, ['body' => 'hidden', 'status' => MessageStatus::Hidden]);
+
+    expect(readReceiptService()->unreadCount($channel, readReceiptActor($readerId)))->toBe(1);
+    expect(app(MessageRepository::class)
+        ->getHistory((string) $channel->getKey())->pluck('id')->all())->toBe([$visible->getKey()]);
+
+    readReceiptService()->markRead($channel, readReceiptActor($readerId), $hidden);
+    readReceiptService()->markRead($channel, readReceiptActor($readerId), $pending);
+    expect($member->fresh()->last_read_position)->toBeNull();
+
+    readReceiptService()->markRead($channel, readReceiptActor($readerId));
+    expect($member->fresh()->last_read_position)->toBe((int) $visible->position);
+    Event::assertDispatchedTimes(MessagesRead::class, 1);
+
+    $later = rrMessage($channel, $senderId, ['body' => 'later']);
+    readReceiptService()->markRead($channel, readReceiptActor($readerId), $later);
+    expect(readReceiptService()->readBy($hidden))->toBeEmpty();
+});
+
+it('rejects a read target deleted after the caller loaded it', function (): void {
+    Event::fake([MessagesRead::class]);
+
+    $channel = rrChannel();
+    $readerId = '1de9b0a3-0075-ae8c-303e-b420c103c320';
+    $member = rrMember($channel, $readerId);
+    $target = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+    $target->newQuery()->whereKey($target->getKey())->delete();
+
+    readReceiptService()->markRead($channel, readReceiptActor($readerId), $target);
+
+    expect($member->fresh()->last_read_position)->toBeNull();
+    Event::assertNotDispatched(MessagesRead::class);
 });
 
 it('counts only messages created after the cursor', function (): void {

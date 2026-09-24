@@ -12,11 +12,11 @@ use Chatom\Models\Messages\Message;
  * this carries the channel, the message and the actor id. Dispatched after the
  * unpin commits.
  */
-final class MessageUnpinned
+final readonly class MessageUnpinned
 {
     public function __construct(
-        public readonly Channel $channel,
-        public readonly Message $message,
-        public readonly string|int $userId,
+        public Channel $channel,
+        public Message $message,
+        public string|int $userId,
     ) {}
 }

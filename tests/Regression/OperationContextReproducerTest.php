@@ -2,17 +2,23 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\ConfigurationCompiler;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Exceptions\Configuration\SharedStorageException;
+use Chatom\Exceptions\Pipeline\InvalidPipelineException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
+use Chatom\Panels\ChatPanelProvider;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
 use Chatom\Pipeline\Pipes\PersistMessage;
+use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Pipeline\SendMessagePipeline;
 use Chatom\Services\Messages\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,7 +89,12 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
     $panel = (new Panel)
         ->id('nested-ctx')
         ->channelType('messaging')
-        ->pipeline([RegCh001NestedSendPipe::class, PersistMessage::class]);
+        ->pipeline([
+            ValidateContent::class,
+            AuthorizeSender::class,
+            RegCh001NestedSendPipe::class,
+            PersistMessage::class,
+        ]);
     opctxRegister($panel);
 
     $sender = opctxActor();
@@ -131,7 +142,7 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
     }
 
     expect(RegCh004RecordingPipe::$ran)->toBeFalse()
-        ->and($error)->not->toBeNull()
+        ->and($error)->toBeInstanceOf(InvalidPipelineException::class)
         ->and(Message::query()->count())->toBe(0);
 });
 
@@ -148,22 +159,15 @@ it('REG-CH-005: send transaction uses a named panel connection', function (): vo
 
 /**
  * Two panel ids that share physical tables without an explicit alias must fail
- * closed instead of being treated as isolated.
+ * closed instead of being treated as isolated (D06, compile-time).
  */
 it('REG-CH-006: shared-table panels fail closed instead of implying isolation', function (): void {
-    $registry = new PanelRegistry;
-    $registry->register((new DefaultChatPanel)->resolve());
+    $config = config('chatom');
+    $config['panels'] = [RegCh006SharedPanelProvider::class];
+    $config['default_panel'] = DefaultChatPanel::class;
 
-    $shared = (new Panel)->id('shared-crm')->channelType('messaging');
-    $rejected = false;
-
-    try {
-        $registry->register($shared);
-    } catch (Throwable) {
-        $rejected = true;
-    }
-
-    expect($rejected || $shared->hasOwnTables())->toBeTrue();
+    expect(fn () => ConfigurationCompiler::compile($config))
+        ->toThrow(SharedStorageException::class);
 });
 
 final class RegCh001NestedSendPipe implements MessagePipe
@@ -197,5 +201,13 @@ final class RegCh004RecordingPipe implements MessagePipe
         self::$ran = true;
 
         return $next($data);
+    }
+}
+
+final class RegCh006SharedPanelProvider extends ChatPanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel->id('shared-crm')->channelType('messaging');
     }
 }

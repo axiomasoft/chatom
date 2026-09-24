@@ -9,10 +9,13 @@ use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
+use Chatom\Panels\Panel;
 use Chatom\Support\ChannelTypeDefinition;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\Config;
+use Chatom\Support\ScopeResolver;
 use Closure;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -26,13 +29,13 @@ use Illuminate\Support\Facades\RateLimiter;
  * client_message_id is NOT a new attempt, so it must pass through without
  * tripping slow mode (PersistMessage then short-circuits to the original row).
  */
-final class EnforceRateLimit implements MessagePipe
+final readonly class EnforceRateLimit implements MessagePipe
 {
     public function __construct(
-        private readonly ChannelRepository $channels,
-        private readonly ChannelTypeRegistry $types,
-        private readonly MessageRepository $messages,
-        private readonly PanelRegistry $panels,
+        private ChannelRepository $channels,
+        private ChannelTypeRegistry $types,
+        private MessageRepository $messages,
+        private ScopeResolver $scopes,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -42,15 +45,15 @@ final class EnforceRateLimit implements MessagePipe
         }
 
         $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
-        $channelType = $channel === null ? 'messaging' : $channel->type;
-        $panel = $this->panels->get($data->panel ?? 'default');
-        $slowMode = (int) ($panel->settingValue('slow_mode', null) ?? $this->definition($channelType)->slowModeSeconds);
+        $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
+        $panel = $this->scopes->panel($data->panel);
+        $slowMode = (int) ($panel->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
 
         if ($slowMode <= 0) {
             return $next($data);
         }
 
-        $key = $this->key(data: $data);
+        $key = $this->key(data: $data, panel: $panel);
 
         if (RateLimiter::tooManyAttempts(key: $key, maxAttempts: 1)) {
             throw new RateLimitExceededException(retryAfter: RateLimiter::availableIn(key: $key));
@@ -76,14 +79,18 @@ final class EnforceRateLimit implements MessagePipe
             channelId: $data->channelId,
             clientMessageId: $data->clientMessageId,
             panel: $data->panel,
-        ) !== null;
+            senderId: $data->sender->getChatomId(),
+        ) instanceof Message;
     }
 
-    private function key(SendMessageData $data): string
+    private function key(SendMessageData $data, Panel $panel): string
     {
-        $panel = $data->panel ?? 'default';
-
-        return "chatom:slowmode:{$panel}:{$data->channelId}:{$data->sender->getChatomId()}";
+        return $this->scopes->cacheKey(
+            'slowmode',
+            $panel->getId(),
+            $data->channelId,
+            (string) $data->sender->getChatomId(),
+        );
     }
 
     private function definition(string $channelType): ChannelTypeDefinition

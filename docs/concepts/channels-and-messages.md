@@ -144,7 +144,7 @@ Because the id is a UUIDv5 hash, the target panel **must** use a uuid id strateg
 | `thread_root_id` | reference, nullable | The root of the thread this message belongs to. |
 | `reply_count` | unsigned int, default `0` | Denormalised count of replies, cast to integer. |
 | `quoted_message_id` | reference, nullable | A quoted/forwarded message. |
-| `client_message_id` | string, nullable | **Idempotency key** supplied by the client. Unique per `(channel_id, client_message_id)`. |
+| `client_message_id` | string, nullable | Client key for send idempotency. Unique per `(channel_id, sender_id, client_message_id)`. The receipt key also includes the panel and actor. |
 | `reaction_summary` | JSON, nullable | Denormalised emoji→count map, refreshed on reaction writes. Cast to `array`. |
 | `extra_data` | JSONB, nullable | Consumer escape hatch (mutable `ArrayObject`). |
 | `edited_at` | timestamp, nullable | Stamped by `edit()`; null means never edited. |
@@ -172,13 +172,11 @@ $message->attachments(); // HasMany<Attachment>
 
 ### `client_message_id` idempotency
 
-When the client supplies a `client_message_id`, a `unique(channel_id, client_message_id)` index guarantees that the same logical message is stored exactly once, no matter how many times a flaky network makes the client retry. The send pipeline leans on this in three places:
+When the client supplies a `client_message_id`, the send is one panel receipt. The receipt key is the panel, the actor, `message.send`, the channel target, and that client key. The fingerprint is version 1 of the normalized intent and is not part of the key. The same key and fingerprint return the committed message. A different fingerprint or fingerprint version conflicts and writes nothing. Another actor using the same client key is a different receipt.
 
-1. **`EnforceRateLimit`** treats a resend of an already-persisted `client_message_id` as *not* a new attempt, so a safe retry never trips slow mode.
-2. **`PersistMessage`** does a pre-insert `SELECT`: if the message already exists for that key, it short-circuits and returns the original row (the fast path).
-3. Under a real concurrent race where two sends both miss that `SELECT`, the loser trips the unique index, catches the violation and re-reads the winner's row — so a duplicate is never surfaced and the send never 500s.
+A retry checks current membership before it returns a body. A removed member gets the same membership denial as a new send, and the message stays. A soft-deleted message is returned as a content-free frame: the id remains, the body does not, and the retry does not restore the text. After a purge the receipt stays and the retry is not found; it does not create another message. There is no receipt TTL. `idempotency.ttl` does not free the key.
 
-The net effect: **send is idempotent**. A retried send is a no-op that returns the original message.
+The messages table also has a unique `(channel_id, sender_id, client_message_id)` index. That index is not the receipt.
 
 ## The send pipeline
 

@@ -1,0 +1,31 @@
+{
+    "name": "chatom/quality-tools",
+    "description": "Isolated mutation and quality tooling (P02.5). Does not change package runtime constraints.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "infection/infection": "^0.31",
+        "axioma-studio/chatom": "@dev"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/*",
+            "options": {
+                "versions": {
+                    "axioma-studio/chatom": "0.1.0"
+                }
+            }
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    }
+}

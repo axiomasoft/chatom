@@ -72,6 +72,26 @@ describe("channels.create", () => {
   });
 });
 
+describe("channel revision mutations", () => {
+  it("sends the observed revision with update, archive, unarchive and delete", async () => {
+    const { chat, fake } = client([
+      { json: { id: "01J", revision: 2 } },
+      { json: { id: "01J", revision: 3 } },
+      { json: { id: "01J", revision: 4 } },
+      { status: 204 },
+    ]);
+
+    await chat.channels.update("01J", { revision: 1, name: "After" });
+    expect(fake.last().body).toEqual({ revision: 1, name: "After" });
+    await chat.channels.archive("01J", 2);
+    expect(fake.last().body).toEqual({ revision: 2 });
+    await chat.channels.unarchive("01J", 3);
+    expect(fake.last().body).toEqual({ revision: 3 });
+    await chat.channels.delete("01J", 4);
+    expect(fake.last().body).toEqual({ revision: 4 });
+  });
+});
+
 describe("messages.send", () => {
   it("POSTs to /channels/{id}/messages with the body and parses the resource", async () => {
     const message = { id: "01M", channel_id: "01J", body: "Hi" };
@@ -270,13 +290,13 @@ describe("204 endpoints", () => {
     const { chat, fake } = client([{ status: 204 }]);
 
     await expect(
-      chat.messages.delete("01M", { scope: "everyone" }),
+      chat.messages.delete("01M", { scope: "everyone", revision: 3 }),
     ).resolves.toBeUndefined();
 
     const url = new URL(fake.last().url);
     expect(fake.last().method).toBe("DELETE");
     expect(url.pathname).toBe("/api/v1/chatom/messages/01M");
-    expect(url.searchParams.get("scope")).toBe("everyone");
+    expect(fake.last().body).toEqual({ scope: "everyone", revision: 3 });
   });
 
   it("typing.start hits the right path with 204", async () => {
@@ -314,7 +334,7 @@ describe("error contract → ChatomApiError", () => {
     ]);
 
     const err = await chat.messages
-      .edit("01M", { body: "x" })
+      .edit("01M", { body: "x", revision: 1 })
       .catch((e: unknown) => e as ChatomApiError);
 
     expect((err as ChatomApiError).status).toBe(404);

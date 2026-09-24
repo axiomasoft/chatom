@@ -20,14 +20,14 @@ use Illuminate\Support\Facades\Redis;
  * `presence-` prefixes) so the two broadcast drivers are interchangeable behind
  * the same Echo client.
  */
-final class RedisBroadcastDriver implements BroadcastDriver
+final readonly class RedisBroadcastDriver implements BroadcastDriver
 {
     private const CHANNEL_PREFIX = 'chatom.channel.';
 
     private const USER_PREFIX = 'chatom.user.';
 
     public function __construct(
-        private readonly ?string $connection = null,
+        private ?string $connection = null,
     ) {}
 
     public function toChannel(string $channelId, string $event, array $payload): void

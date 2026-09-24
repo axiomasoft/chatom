@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Drivers\Search;
 
+use Chatom\Capabilities\Capability;
+use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Drivers\SearchDriver;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
@@ -33,6 +35,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
 {
     public function __construct(
         private PanelRegistry $panels,
+        private CapabilityRegistry $capabilities,
     ) {}
 
     public function indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void
@@ -58,12 +61,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $model = $this->message();
         $pattern = '%'.$this->escapeLike(value: $trimmed).'%';
 
-        /** @var Collection<int, Message> $results */
-        $results = $model->newQuery()
-            // Eager-load attachments so search hits carry attachments[] like every
-            // other MessageResource path (history/send/edit); without this the
-            // resource silently drops attachments from search results (N+1-free).
-            ->with('attachments')
+        $query = $model->newQuery()
             ->where('channel_id', $channelId)
             ->whereNotNull('body')
             // An explicit ESCAPE clause is mandatory: without it SQLite and
@@ -79,8 +77,14 @@ final readonly class DatabaseSearchDriver implements SearchDriver
             )
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())
-            ->limit($limit)
-            ->get();
+            ->limit($limit);
+
+        if ($this->capabilities->forPanel('default')->allowsRead(Capability::Attachments)) {
+            $query->with('attachments');
+        }
+
+        /** @var Collection<int, Message> $results */
+        $results = $query->get();
 
         return $results;
     }

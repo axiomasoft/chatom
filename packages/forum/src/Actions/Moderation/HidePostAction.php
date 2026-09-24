@@ -6,13 +6,18 @@ namespace Chatom\Forum\Actions\Moderation;
 
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageTransitionCode;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Messages\MessageTransitionException;
 use Chatom\Forum\Data\Moderation\HidePostCommand;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Forum\Repositories\Moderation\ForumFlagStoreRepository;
 use Chatom\Forum\Repositories\Moderation\ForumModerationStoreRepository;
+use Chatom\Forum\Services\Moderation\ForumModerationAuthorization;
 use Chatom\Models\Messages\Message;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,7 +36,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Idempotence: hiding an already-hidden post is rejected with a 422 (there is nothing to
  * hide and re-hiding would corrupt the restore target by recording prev='hidden'). The
- * whole sequence runs in one DB::transaction so status + audit + flag-resolution move
+ * whole sequence runs in the panel transaction so status + audit + flag-resolution move
  * together.
  */
 final readonly class HidePostAction
@@ -40,45 +45,91 @@ final readonly class HidePostAction
         private MessageRepository $messages,
         private ForumModerationStoreRepository $audit,
         private ForumFlagStoreRepository $flags,
+        private PanelRegistry $panels,
+        private ForumModerationAuthorization $authorization,
     ) {}
 
     public function execute(HidePostCommand $command): Message
     {
-        $prevStatus = $this->currentStatus($command->message);
-
-        if ($prevStatus === MessageStatus::Hidden) {
-            throw ValidationException::withMessages([
-                'message_id' => ['The post is already hidden.'],
-            ]);
-        }
-
         $messageId = (string) $command->message->getKey();
+        $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
+        $panel = $this->panels->get($this->panelOf($command->message));
 
-        return DB::transaction(function () use ($command, $messageId, $actorId, $prevStatus): Message {
-            $message = $this->messages->update(
-                message: $command->message,
-                attributes: ['status' => MessageStatus::Hidden],
-            );
-
-            $this->audit->record(
+        return PanelTransaction::run($panel, function () use (
+            $command,
+            $channelId,
+            $messageId,
+            $actorId,
+            $panel,
+        ): Message {
+            $context = $this->messages->lockMessageTransition(
+                channelId: $channelId,
                 messageId: $messageId,
-                action: ForumModerationAction::ACTION_HIDE,
-                actorId: $actorId,
-                prevStatus: $prevStatus->value,
-                newStatus: MessageStatus::Hidden->value,
-                reasonCode: $command->reasonCode,
-                note: $command->note,
+                panel: $panel->getId(),
             );
 
-            $this->flags->resolveAllForMessage(
-                messageId: $messageId,
-                resolverMemberId: $actorId,
-                resolvedAt: Carbon::now(),
+            if ($context->message === null) {
+                throw new MessageTransitionException(
+                    outcome: MessageTransitionCode::InvalidIntent,
+                    message: "Hide for message [{$messageId}] has no live target.",
+                );
+            }
+
+            if (! $this->authorization->canModerate(channel: $context->channel, actor: $command->actor)) {
+                throw new ActionNotAllowedException("Actor may not hide message [{$messageId}].");
+            }
+
+            $prevStatus = $this->currentStatus($context->message);
+
+            if ($prevStatus === MessageStatus::Hidden) {
+                throw ValidationException::withMessages([
+                    'message_id' => ['The post is already hidden.'],
+                ]);
+            }
+
+            $result = $this->messages->transitionMessageUpdate(
+                context: $context,
+                attributes: ['status' => MessageStatus::Hidden->value],
+                expectedRevision: $command->expectedRevision,
             );
 
-            return $message;
+            if ($result->code === MessageTransitionCode::StaleRevision
+                || $result->code === MessageTransitionCode::InvalidIntent) {
+                throw new MessageTransitionException(
+                    outcome: $result->code,
+                    message: "Hide for message [{$messageId}] was rejected [{$result->code->value}].",
+                );
+            }
+
+            if ($result->message === null) {
+                throw new MessageTransitionException(
+                    outcome: MessageTransitionCode::InvalidIntent,
+                    message: "Hide for message [{$messageId}] finished without a row.",
+                );
+            }
+
+            if ($result->code === MessageTransitionCode::Created) {
+                $this->audit->record(
+                    messageId: $messageId,
+                    action: ForumModerationAction::ACTION_HIDE,
+                    actorId: $actorId,
+                    prevStatus: $prevStatus->value,
+                    newStatus: MessageStatus::Hidden->value,
+                    reasonCode: $command->reasonCode,
+                    note: $command->note,
+                );
+
+                $this->flags->resolveAllForMessage(
+                    messageId: $messageId,
+                    resolverMemberId: $actorId,
+                    resolvedAt: Carbon::now(),
+                );
+            }
+
+            return $result->message;
         });
+
     }
 
     /**
@@ -94,5 +145,12 @@ final readonly class HidePostAction
         }
 
         return MessageStatus::tryFrom(is_string($status) ? $status : '') ?? MessageStatus::Sent;
+    }
+
+    private function panelOf(Message $message): string
+    {
+        $panel = $message->getAttribute('panel');
+
+        return is_string($panel) && $panel !== '' ? $panel : 'default';
     }
 }

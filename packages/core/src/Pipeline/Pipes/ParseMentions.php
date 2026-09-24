@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
+use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Closure;
@@ -26,7 +27,7 @@ final class ParseMentions implements MessagePipe
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
-        $parsed = $data->content !== null
+        $parsed = $data->content instanceof ChatomDocument
             ? $data->content->mentionUserIds()
             : $this->fromBody(body: $data->body);
 

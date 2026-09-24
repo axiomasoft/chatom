@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Panels;
 
+use Chatom\Configuration\ConfigurationCompiler;
 use Chatom\Exceptions\Panels\UnknownPanelException;
 
 /**
  * The central registry of resolved panels (F6): one place that owns every Panel
  * value object keyed by its id. Providers (FQCN from config) are resolved into
  * panels here; consumers look a panel up by name. Held as a container singleton;
- * config hydration happens via fromConfig().
+ * compiled hydration happens via ConfigurationCompiler (fromConfig() is the
+ * public adapter over that compiler).
  */
 final class PanelRegistry
 {
@@ -38,15 +40,11 @@ final class PanelRegistry
      */
     public static function fromConfig(array $providerClasses, string $defaultClass): self
     {
-        $registry = new self;
+        $config = config('chatom', []);
+        $config['panels'] = $providerClasses;
+        $config['default_panel'] = $defaultClass;
 
-        $registry->registerProvider(new $defaultClass);
-
-        foreach ($providerClasses as $providerClass) {
-            $registry->registerProvider(new $providerClass);
-        }
-
-        return $registry;
+        return ConfigurationCompiler::compile($config)->panels;
     }
 
     public function get(string $name): Panel

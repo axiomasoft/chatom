@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline;
 
+use Chatom\Enums\Operations\ReceiptCode;
 use Chatom\Models\Messages\Message;
 use RuntimeException;
 
@@ -14,11 +15,20 @@ use RuntimeException;
  * is recorded here by PersistMessage so the side-effect pipes after the boundary
  * (Broadcast / Webhooks / Notify) and the MessageService can read it.
  *
- * One instance per send (bound fresh by the runner), never a singleton.
+ * One instance per send, constructed by the runner and injected into pipe
+ * constructors. Never a container singleton or `instance()` binding (D07).
  */
 final class SendContext
 {
     private ?Message $message = null;
+
+    private ?ReceiptCode $outcome = null;
+
+    private ?string $deliveryIntentId = null;
+
+    public function __construct(
+        public readonly OperationContext $operation,
+    ) {}
 
     public function setMessage(Message $message): void
     {
@@ -42,5 +52,26 @@ final class SendContext
     {
         return $this->message
             ?? throw new RuntimeException('No message has been persisted in this send context yet.');
+    }
+
+    public function setOutcome(ReceiptCode $outcome): void
+    {
+        $this->outcome = $outcome;
+    }
+
+    public function outcome(): ReceiptCode
+    {
+        return $this->outcome
+            ?? throw new RuntimeException('No send outcome has been recorded in this send context yet.');
+    }
+
+    public function setDeliveryIntentId(string $deliveryIntentId): void
+    {
+        $this->deliveryIntentId = $deliveryIntentId;
+    }
+
+    public function deliveryIntentId(): ?string
+    {
+        return $this->deliveryIntentId;
     }
 }

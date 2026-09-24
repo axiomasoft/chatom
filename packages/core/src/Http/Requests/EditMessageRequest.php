@@ -34,6 +34,7 @@ final class EditMessageRequest extends FormRequest
             'content' => ['required_without:body', 'nullable', 'array', $this->contentSizeRule()],
             'body' => ['required_without:content', 'nullable', 'string'],
             'extra_data' => ['sometimes', 'nullable', 'array'],
+            'revision' => ['required', 'integer', 'min:1'],
         ];
     }
 
@@ -46,6 +47,7 @@ final class EditMessageRequest extends FormRequest
             body: $this->plainBody(),
             content: $this->contentDocument(),
             extraData: $extra,
+            expectedRevision: (int) $this->validated('revision'),
         );
     }
 

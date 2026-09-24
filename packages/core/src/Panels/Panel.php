@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Panels;
 
+use Chatom\Exceptions\Configuration\FrozenDefinitionException;
+
 /**
  * A panel value object built fluently (Filament-style mutable builder, NOT
  * readonly): it carries one embedding's table map, model map, feature flags and
  * id strategy. A panel is the storage/isolation axis (D2/D3), strictly separate
  * from a channel type (the behaviour axis). Unset values fall back to the global
  * chatom config, so a panel only declares what it overrides.
+ *
+ * Compiler input stays mutable. `materialize()` returns a frozen clone whose
+ * table/model/id-strategy getters no longer read live config (D05).
  */
 final class Panel
 {
@@ -42,10 +47,14 @@ final class Panel
         private array $driverMap = [],
         private ?array $allowedChannelTypes = null,
         private ?string $resource = null,
+        private ?string $aliasOf = null,
+        private ?string $connection = null,
+        private bool $frozen = false,
     ) {}
 
     public function id(string $id): self
     {
+        $this->assertMutable();
         $this->id = $id;
 
         return $this;
@@ -53,6 +62,7 @@ final class Panel
 
     public function host(string $model): self
     {
+        $this->assertMutable();
         $this->hostModel = $model;
 
         return $this;
@@ -60,6 +70,7 @@ final class Panel
 
     public function participants(string $model): self
     {
+        $this->assertMutable();
         $this->hasParticipants = true;
         $this->participantModel = $model;
 
@@ -68,6 +79,7 @@ final class Panel
 
     public function withoutParticipants(): self
     {
+        $this->assertMutable();
         $this->hasParticipants = false;
         $this->participantModel = null;
 
@@ -76,6 +88,7 @@ final class Panel
 
     public function channelType(string $type): self
     {
+        $this->assertMutable();
         $this->channelType = $type;
 
         return $this;
@@ -83,6 +96,7 @@ final class Panel
 
     public function idStrategy(string $strategy): self
     {
+        $this->assertMutable();
         $this->idStrategy = $strategy;
 
         return $this;
@@ -90,7 +104,32 @@ final class Panel
 
     public function tablePrefix(string $prefix): self
     {
+        $this->assertMutable();
         $this->tablePrefix = $prefix;
+
+        return $this;
+    }
+
+    /**
+     * Declare this panel id as an explicit alias of another panel's storage
+     * boundary (D06). Implicit sharing of tables is rejected at compile time.
+     */
+    public function aliasOf(string $panelId): self
+    {
+        $this->assertMutable();
+        $this->aliasOf = $panelId;
+
+        return $this;
+    }
+
+    /**
+     * Name the Laravel database connection this panel's atomic writes use.
+     * Unset builders fall back to `database.default`; frozen copies never do.
+     */
+    public function connection(string $name): self
+    {
+        $this->assertMutable();
+        $this->connection = $name;
 
         return $this;
     }
@@ -100,6 +139,7 @@ final class Panel
      */
     public function tables(array $map): self
     {
+        $this->assertMutable();
         $this->tableMap = $map;
 
         return $this;
@@ -110,6 +150,7 @@ final class Panel
      */
     public function models(array $map): self
     {
+        $this->assertMutable();
         $this->modelMap = $map;
 
         return $this;
@@ -124,6 +165,7 @@ final class Panel
      */
     public function policies(array $map): self
     {
+        $this->assertMutable();
         $this->policyMap = $map;
 
         return $this;
@@ -137,6 +179,7 @@ final class Panel
      */
     public function driver(string $kind, string $name): self
     {
+        $this->assertMutable();
         $this->driverMap[$kind] = $name;
 
         return $this;
@@ -147,6 +190,7 @@ final class Panel
      */
     public function drivers(array $map): self
     {
+        $this->assertMutable();
         $this->driverMap = [...$this->driverMap, ...$map];
 
         return $this;
@@ -161,6 +205,7 @@ final class Panel
      */
     public function channelTypes(array $keys): self
     {
+        $this->assertMutable();
         $this->allowedChannelTypes = $keys;
 
         return $this;
@@ -171,6 +216,7 @@ final class Panel
      */
     public function features(array $flags): self
     {
+        $this->assertMutable();
         $this->features = $flags;
 
         return $this;
@@ -178,6 +224,7 @@ final class Panel
 
     public function feature(string $name, bool $on = true): self
     {
+        $this->assertMutable();
         $this->features[$name] = $on;
 
         return $this;
@@ -188,6 +235,7 @@ final class Panel
      */
     public function pipes(array $pipes): self
     {
+        $this->assertMutable();
         $this->extraPipes = $pipes;
 
         return $this;
@@ -201,6 +249,7 @@ final class Panel
      */
     public function pipeline(array $pipes): self
     {
+        $this->assertMutable();
         $this->pipelineOverride = $pipes;
 
         return $this;
@@ -208,6 +257,7 @@ final class Panel
 
     public function setting(string $key, mixed $value): self
     {
+        $this->assertMutable();
         $this->settings[$key] = $value;
 
         return $this;
@@ -218,6 +268,7 @@ final class Panel
      */
     public function settings(array $values): self
     {
+        $this->assertMutable();
         $this->settings = [...$this->settings, ...$values];
 
         return $this;
@@ -225,6 +276,7 @@ final class Panel
 
     public function resource(string $resource): self
     {
+        $this->assertMutable();
         $this->resource = $resource;
 
         return $this;
@@ -256,24 +308,46 @@ final class Panel
     /**
      * Resolve a physical table name for a base entity key: explicit map wins,
      * then a panel prefix ("{prefix}_{base}"), else the global default table.
+     * Frozen copies never read live config.
      */
     public function table(string $base): string
     {
-        return $this->tableMap[$base]
-            ?? ($this->tablePrefix !== null
-                ? "{$this->tablePrefix}_{$base}"
-                : config("chatom.table_names.{$base}"));
+        if (array_key_exists($base, $this->tableMap)) {
+            return $this->tableMap[$base];
+        }
+
+        if ($this->tablePrefix !== null) {
+            return "{$this->tablePrefix}_{$base}";
+        }
+
+        if ($this->frozen) {
+            throw new FrozenDefinitionException(
+                "Compiled panel [{$this->id}] has no table for [{$base}].",
+            );
+        }
+
+        return config("chatom.table_names.{$base}");
     }
 
     /**
      * Resolve the model class bound to an entity key: panel map wins, else the
-     * global default model (swappable per D3).
+     * global default model (swappable per D3). Frozen copies never read live config.
      *
      * @return class-string
      */
     public function model(string $entity): string
     {
-        return $this->modelMap[$entity] ?? config("chatom.models.{$entity}");
+        if (array_key_exists($entity, $this->modelMap)) {
+            return $this->modelMap[$entity];
+        }
+
+        if ($this->frozen) {
+            throw new FrozenDefinitionException(
+                "Compiled panel [{$this->id}] has no model for [{$entity}].",
+            );
+        }
+
+        return config("chatom.models.{$entity}");
     }
 
     /**
@@ -317,11 +391,134 @@ final class Panel
 
     /**
      * The id strategy key for this panel (uuid7|ulid|bigint), falling back to
-     * the global default.
+     * the global default. Frozen copies never read live config.
      */
     public function idStrategyKey(): string
     {
-        return $this->idStrategy ?? config('chatom.ids.default');
+        if ($this->idStrategy !== null) {
+            return $this->idStrategy;
+        }
+
+        if ($this->frozen) {
+            throw new FrozenDefinitionException(
+                "Compiled panel [{$this->id}] has no id strategy.",
+            );
+        }
+
+        return config('chatom.ids.default');
+    }
+
+    public function aliasOfId(): ?string
+    {
+        return $this->aliasOf;
+    }
+
+    /**
+     * The named connection for this panel's storage boundary. Frozen copies
+     * never read live `database.default`.
+     */
+    public function connectionName(): string
+    {
+        if ($this->connection !== null) {
+            return $this->connection;
+        }
+
+        if ($this->frozen) {
+            throw new FrozenDefinitionException(
+                "Compiled panel [{$this->id}] has no database connection.",
+            );
+        }
+
+        return (string) config('database.default');
+    }
+
+    /**
+     * Compiled connection + conversation tables. Aliases must match this
+     * identity; independent panels may not.
+     */
+    public function storage(): PanelStorage
+    {
+        return new PanelStorage(
+            connection: $this->connectionName(),
+            channels: $this->table('channels'),
+            members: $this->table('members'),
+            messages: $this->table('messages'),
+        );
+    }
+
+    public function isFrozen(): bool
+    {
+        return $this->frozen;
+    }
+
+    /**
+     * Physical storage identity used to detect implicit shared tables (D06).
+     * Includes the named connection so two dedicated databases with overlapping
+     * table names remain independent.
+     */
+    public function storageFingerprint(): string
+    {
+        return $this->storage()->fingerprint();
+    }
+
+    /**
+     * Return a frozen clone with table/model/id-strategy values resolved from the
+     * compiled config maps so later config() mutation cannot change the snapshot.
+     *
+     * @param  array<string, string>  $tableNames
+     * @param  array<string, class-string>  $models
+     */
+    public function materialize(
+        array $tableNames,
+        array $models,
+        string $defaultIdStrategy,
+        string $defaultConnection,
+    ): self {
+        $copy = clone $this;
+        $copy->frozen = false;
+
+        foreach ($tableNames as $key => $name) {
+            if (array_key_exists($key, $copy->tableMap)) {
+                continue;
+            }
+
+            if ($copy->tablePrefix !== null) {
+                $copy->tableMap[$key] = "{$copy->tablePrefix}_{$key}";
+
+                continue;
+            }
+
+            // A panel that already owns its channels table must not inherit the
+            // default receipt table when the global map gains `receipts` (D19).
+            $channels = $copy->tableMap['channels'] ?? null;
+
+            if ($key === 'receipts' && is_string($channels) && str_ends_with($channels, '_channels')) {
+                $copy->tableMap[$key] = substr($channels, 0, -strlen('_channels')).'_receipts';
+
+                continue;
+            }
+
+            $copy->tableMap[$key] = $name;
+        }
+
+        foreach ($models as $key => $class) {
+            $copy->modelMap[$key] ??= $class;
+        }
+
+        $copy->idStrategy ??= $defaultIdStrategy;
+        $copy->connection ??= $defaultConnection;
+        $copy->frozen = true;
+
+        return $copy;
+    }
+
+    private function assertMutable(): void
+    {
+        if ($this->frozen) {
+            throw new FrozenDefinitionException(
+                "Compiled panel [{$this->id}] is frozen and cannot be mutated.",
+            );
+        }
     }
 
     /**

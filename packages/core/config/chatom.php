@@ -6,6 +6,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;
 use Chatom\Models\Messages\Message;
+use Chatom\Models\Operations\OperationReceipt;
 use Chatom\Models\Pins\Pin;
 use Chatom\Models\Reactions\Reaction;
 use Chatom\Models\Webhooks\OutboxMessage;
@@ -70,6 +71,7 @@ return [
         'attachments' => 'chatom_attachments',
         'pins' => 'chatom_pins',
         'mentions' => 'chatom_mentions',
+        'receipts' => 'chatom_receipts',
         'outbox' => 'chatom_outbox',
         'webhook_endpoints' => 'chatom_webhook_endpoints',
         'webhook_deliveries' => 'chatom_webhook_deliveries',
@@ -90,6 +92,7 @@ return [
         'attachment' => Attachment::class,
         'pin' => Pin::class,
         'mention' => Mention::class,
+        'receipt' => OperationReceipt::class,
         'outbox' => OutboxMessage::class,
         'webhook_endpoint' => WebhookEndpoint::class,
         'webhook_delivery' => WebhookDelivery::class,
@@ -147,6 +150,9 @@ return [
     |--------------------------------------------------------------------------
     | Panels — list of ChatPanelProvider FQCN (config-cache safe)
     |--------------------------------------------------------------------------
+    | Compiled at boot by ConfigurationCompiler into an immutable
+    | RuntimeDefinitions snapshot. Closures are forbidden here: they cannot
+    | survive `php artisan config:cache`.
     */
     'panels' => [],
 
@@ -398,22 +404,18 @@ return [
     |--------------------------------------------------------------------------
     | Interactive-extension action idempotency (Slice 6a, Part A5)
     |--------------------------------------------------------------------------
-    | The server-authoritative action round-trip dedups a retried POST on the
-    | (panel, instance_id, user, idempotency_key) tuple so a retry short-circuits
-    | to the current aggregate instead of double-applying a non-idempotent handler.
-    | The guard is an ATOMIC Cache::add() (check-then-set is a race), so two
-    | concurrent identical POSTs cannot both pass.
+    | The action round-trip dedups a retried POST with a panel receipt. The client
+    | key is the caller's idempotency key. The receipt target is the message,
+    | instance, extension type and schema version. Action and value are in the
+    | fingerprint: the same key with a different action or value conflicts and
+    | writes nothing. Replay returns the actor projection and does not run the
+    | handler again. Cache does not record completion.
     |
-    | store: the cache store the guard resolves (Cache::store(name)). null uses the
-    |   application's DEFAULT store.
-    |   HARD REQUIREMENT: in any multi-worker / multi-request deployment the store
-    |   MUST be a SHARED driver (redis | database | memcached). A per-process driver
-    |   (array | null) gives NO cross-request guarantee — the atomic add only spans
-    |   the current process, so a retry on another worker WILL re-apply the handler.
-    |   The service logs a warning once per resolved non-shared store; treat it as a
-    |   misconfiguration in production.
-    | ttl: seconds a processed key is remembered. A retry inside this window short-
-    |   circuits; the window matches the optimistic-UI reconcile horizon.
+    | store and ttl remain in config for hosts that still set them. They are not
+    | the completion authority and they are not receipt retention. A committed
+    | key stays for the life of the panel storage boundary (D19). Fingerprint
+    | version 1 is the only supported algorithm; config does not rewrite a
+    | stored digest.
     */
     'idempotency' => [
         'store' => env('CHATOM_IDEMPOTENCY_STORE'),

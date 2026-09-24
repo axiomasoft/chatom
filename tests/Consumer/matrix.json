@@ -1,0 +1,99 @@
+{
+  "$schema": "urn:chatom:consumer-matrix:v1",
+  "schema_version": "1.0.0",
+  "pairwise_rationale": "Covers the P00 floor (PHP 8.2 × Laravel 11), an upper Laravel 12 seam, the current lock profile (PHP 8.4 × Laravel 13), SQLite and PostgreSQL database profiles, core-only and full-stack discovery, and each companion with artifact-backed core. Monorepo Pest 4 / PHP 8.2 CI drift is recorded as an explicit red tooling row, not as a runtime floor change.",
+  "rows": [
+    {
+      "id": "cell-php82-l11-sqlite-core",
+      "baseline": "B-SUPPORT-php-8.2",
+      "php": "8.2",
+      "laravel": "11.*",
+      "database": "sqlite",
+      "profile": "core-only",
+      "resolution_mode": "lower",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php83-l12-sqlite-core",
+      "baseline": "B-SUPPORT-laravel-12",
+      "php": "8.3",
+      "laravel": "12.*",
+      "database": "sqlite",
+      "profile": "core-only",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-core",
+      "baseline": "B-SUPPORT-laravel-13",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "core-only",
+      "resolution_mode": "upper",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-pgsql-core",
+      "baseline": "B-SUPPORT-db-postgresql",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "pgsql",
+      "profile": "core-only",
+      "resolution_mode": "upper",
+      "expect": "green",
+      "requires_service": "postgres"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-full",
+      "baseline": "B-SUPPORT-laravel-13",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "full-stack",
+      "resolution_mode": "upper",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-forum",
+      "baseline": "B-PKG-php-forum",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "forum",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-poll",
+      "baseline": "B-PKG-php-poll",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "poll",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-voice",
+      "baseline": "B-PKG-php-voice",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "voice",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-monorepo-php82-pest-lock",
+      "baseline": "B-FINDING-N05",
+      "php": "8.2",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "monorepo-dev-graph",
+      "resolution_mode": "documented-red",
+      "expect": "red",
+      "note": "Root composer dev graph (Pest 4 / PHPUnit 12) requires PHP ^8.3; library manifests remain ^8.2."
+    }
+  ]
+}

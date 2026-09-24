@@ -127,7 +127,7 @@ final class ExtensionRegistry
      */
     private static function withSlug(array $config, string $slug): array
     {
-        $config['slug'] = $config['slug'] ?? $slug;
+        $config['slug'] ??= $slug;
 
         return $config;
     }

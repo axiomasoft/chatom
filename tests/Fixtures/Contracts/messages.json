@@ -1,0 +1,33 @@
+{
+  "cases": {
+    "minimal_message": {
+      "input": {
+        "id": 42,
+        "channel_id": "01JCHANNEL",
+        "body": "hello",
+        "created_at": "2026-01-15T10:30:00+03:00",
+        "unknown_field": "drop-me"
+      },
+      "expected": {
+        "body": "hello",
+        "channel_id": "01JCHANNEL",
+        "created_at": "2026-01-15T07:30:00Z",
+        "id": "42"
+      }
+    },
+    "message_omits_null_optional": {
+      "input": {
+        "id": "01M",
+        "channel_id": "01J",
+        "body": "x",
+        "edited_at": null,
+        "deleted_at": null
+      },
+      "expected": {
+        "body": "x",
+        "channel_id": "01J",
+        "id": "01M"
+      }
+    }
+  }
+}

@@ -17,10 +17,10 @@ use Closure;
  * over-long send. The empty-message guard now lives in ValidateContent; this pipe
  * is the per-panel length ceiling (panel ?? global) measured on the plaintext.
  */
-final class NormalizeContent implements MessagePipe
+final readonly class NormalizeContent implements MessagePipe
 {
     public function __construct(
-        private readonly PanelRegistry $panels,
+        private PanelRegistry $panels,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed

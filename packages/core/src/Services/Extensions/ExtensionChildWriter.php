@@ -48,7 +48,7 @@ final readonly class ExtensionChildWriter
         foreach ($document->extensionNodes() as $attrs) {
             $definition = $this->statefulDefinition(attrs: $attrs);
 
-            if ($definition === null) {
+            if (! $definition instanceof ExtensionTypeDefinition) {
                 continue;
             }
 

@@ -98,7 +98,7 @@ The core interactive-extension endpoint (`ExtensionActionController`). It resolv
 | --- | --- | --- |
 | `action_id` | `required, string, max:64` | `vote` for a poll ballot. |
 | `value` | `nullable` | The chosen **option id** — a **string** (single-select) or an **array** of ids (multiselect). Never a positional index. |
-| `idempotency_key` | `required, string, max:128` | A client-supplied key so a retried action never double-applies; the actor's optimistic UI reconciles its own echo by it. |
+| `idempotency_key` | `required, string, max:128` | A client-supplied key so a retried action never double-applies. The retry is a panel receipt, not a cache TTL. It rechecks membership and does not run the handler again. |
 
 ```json
 // single-select                       // multiselect

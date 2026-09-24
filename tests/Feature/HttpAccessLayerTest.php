@@ -431,7 +431,7 @@ it('updates a channel for a privileged actor: 200', function (): void {
 
     $this->patchJson(
         chatomUrl('channels.update', ['channel' => $channel->getKey()]),
-        ['name' => 'After'],
+        ['name' => 'After', 'revision' => (int) $channel->fresh()->revision],
         actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertOk()
         ->assertJsonPath('data.name', 'After');
@@ -439,12 +439,25 @@ it('updates a channel for a privileged actor: 200', function (): void {
     expect($channel->fresh()->name)->toBe('After');
 });
 
+it('requires a channel revision and rejects a stale channel update', function (): void {
+    $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: $actor, name: 'Before'));
+    $url = chatomUrl('channels.update', ['channel' => $channel->getKey()]);
+
+    $this->patchJson($url, ['name' => 'No revision'], actingHeaders($actor))
+        ->assertStatus(422)->assertJsonValidationErrors(['revision']);
+    $this->patchJson($url, ['name' => 'Stale', 'revision' => 2], actingHeaders($actor))
+        ->assertStatus(400)->assertJsonPath('error', 'channel_transition');
+
+    expect($channel->fresh()->name)->toBe('Before');
+});
+
 it('403s a channel update for a plain member without the grant', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', role: MemberRole::Member);
 
     $this->patchJson(
         chatomUrl('channels.update', ['channel' => $channel->getKey()]),
-        ['name' => 'Nope'],
+        ['name' => 'Nope', 'revision' => (int) $channel->fresh()->revision],
         actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403);
 });
@@ -453,7 +466,7 @@ it('soft-deletes a channel for the owner', function (): void {
     $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
     $key = $channel->getKey();
 
-    $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+    $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertNoContent();
 
     expect(Channel::query()->whereKey($key)->exists())->toBeFalse()
@@ -496,13 +509,13 @@ it('adds and removes a member through the channel members routes', function (): 
 it('archives and unarchives a channel for the owner', function (): void {
     $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
-    $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+    $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey());
 
     expect($channel->fresh()->archived_at)->not->toBeNull();
 
-    $this->postJson(chatomUrl('channels.unarchive', ['channel' => $channel->getKey()]), [], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+    $this->postJson(chatomUrl('channels.unarchive', ['channel' => $channel->getKey()]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
 
     expect($channel->fresh()->archived_at)->toBeNull();
@@ -731,7 +744,7 @@ it('does not leak internal columns in the ChannelResource', function (): void {
     )->json('data');
 
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'id', 'type', 'name', 'title', 'frozen', 'member_count', 'settings',
+        'id', 'type', 'name', 'title', 'frozen', 'revision', 'member_count', 'settings',
         'extra_data', 'last_message_at', 'archived_at', 'locked_at', 'created_at', 'updated_at',
     ]);
 

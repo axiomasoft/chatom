@@ -322,7 +322,7 @@ it('carries exactly the documented viewer.extension_state payload keys', functio
     $payload = vesUserCallsFor($this->spy, 'viewer.extension_state')[0]['payload'];
 
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key',
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key', 'panel',
     ]);
 });
 

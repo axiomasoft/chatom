@@ -464,7 +464,7 @@ final class DocumentValidator
      */
     private function validateAgainstRegistry(string $slug, array $attrs): void
     {
-        if ($this->extensions === null || $this->extensions->isEmpty()) {
+        if (! $this->extensions instanceof ExtensionRegistry || $this->extensions->isEmpty()) {
             return;
         }
 

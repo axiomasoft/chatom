@@ -30,13 +30,13 @@ A complete inventory of the keys chatom (and its companion packages) publish und
 
 | Key | Type | Default | Per-panel | Purpose |
 | --- | --- | --- | --- | --- |
-| `table_names.*` (10 entries) | map string→string | `chatom_channels` … `chatom_webhook_deliveries` | yes — `Panel::tables()` | Table names read by migrations and models for the default panel's shared schema. |
+| `table_names.*` (11 entries) | map string→string | `chatom_channels` … `chatom_webhook_deliveries` | yes — `Panel::tables()` | Table names for the **default** panel, including `chatom_receipts`. A second panel must use dedicated tables, a distinct `Panel::connection()`, or `aliasOf('default')`; implicit sharing on the same connection is rejected at compile (D06). |
 
 ### `models` — swappable Eloquent models
 
 | Key | Type | Default | Per-panel | Purpose |
 | --- | --- | --- | --- | --- |
-| `models.*` (10 entries) | map string→class-string | core model FQCNs | yes — `Panel::models()` | Model class each entity resolves through; extend and swap without forking the package. |
+| `models.*` (11 entries) | map string→class-string | core model FQCNs | yes — `Panel::models()` | Model class each entity resolves through; extend and swap without forking the package. |
 
 ### `ids` — primary-key strategy
 
@@ -131,8 +131,8 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 
 | Key | Type | Default | Env | Per-panel | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `idempotency.store` | `?string` | `null` → default cache store | `CHATOM_IDEMPOTENCY_STORE` | no | Cache store used for idempotency keys. Must be a store shared across all app instances. |
-| `idempotency.ttl` | int (seconds) | `600` | `CHATOM_IDEMPOTENCY_TTL` | no | Window during which a repeated request with the same idempotency key is deduplicated. |
+| `idempotency.store` | `?string` | `null` → default cache store | `CHATOM_IDEMPOTENCY_STORE` | no | Legacy cache store key. It is not the completion authority for `message.send` or `extension.act`. |
+| `idempotency.ttl` | int (seconds) | `600` | `CHATOM_IDEMPOTENCY_TTL` | no | Legacy host setting. It does not expire a receipt, free a client key, or change a stored fingerprint. Receipt retention has no TTL. |
 
 ## Companion-package config
 
@@ -213,6 +213,14 @@ Per-panel overridability is a property of the *reader*, not the key — a `Panel
 ::: warning Panel-only settings must be declared, not merely readable
 `Panel::settingValue($key, $default)` falls back to `config("chatom.{$key}")` when the panel has no override — which means it will silently resolve *any* string, declared or not. Only rely on the closed list above; don't invent a panel setting key that has no matching global config entry unless you intend it to read `null` by design.
 :::
+
+## Compilation and freeze
+
+`config/chatom.php` is compiler **input**. At boot, `ConfigurationCompiler` validates the array and publishes one `RuntimeDefinitions` snapshot (panel / channel-type / extension registries plus a SHA-256 digest). Core top-level keys are closed; a key such as `acme.widget` is an open namespaced extension bag. Closures are forbidden — they cannot survive `php artisan config:cache`. Compilation does not open a database; schema/connectivity checks belong to a later doctor path.
+
+After freeze, mutating a compiled `Panel` throws `FrozenDefinitionException`. Changing `config()` later does not rewrite the snapshot; that is a new configuration generation.
+
+`Panel::aliasOf($id)` names an explicit shared storage boundary. Two panel ids that resolve to the same `connection` + `channels`/`members`/`messages` tables without an alias fail closed (`SharedStorageException`). Distinct named connections with the same table names are independent.
 
 ## See also
 

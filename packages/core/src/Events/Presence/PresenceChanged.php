@@ -11,10 +11,10 @@ use Chatom\Contracts\Chatable;
  * Ephemeral: presence lives in the PresenceStore (TTL), never the database. The
  * $online flag distinguishes the two directions.
  */
-final class PresenceChanged
+final readonly class PresenceChanged
 {
     public function __construct(
-        public readonly Chatable $actor,
-        public readonly bool $online,
+        public Chatable $actor,
+        public bool $online,
     ) {}
 }

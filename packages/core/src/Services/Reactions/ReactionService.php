@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Reactions;
 
-use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Enums\Reactions\ReactionTransitionCode;
 use Chatom\Events\Reactions\ReactionAdded;
 use Chatom\Events\Reactions\ReactionRemoved;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
+use Chatom\Exceptions\Reactions\ReactionTransitionException;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Reactions\Reaction;
+use Chatom\Operations\ReactionTransitionContext;
+use Chatom\Operations\ReactionTransitionResult;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Support\PanelTransaction;
+use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Reactions with a denormalised summary on the message. Authorization is NOT
@@ -31,10 +34,9 @@ final readonly class ReactionService
 {
     public function __construct(
         private ReactionRepository $reactions,
-        private MessageRepository $messages,
-        private ChannelRepository $channels,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
+        private PanelRegistry $panels,
     ) {}
 
     /**
@@ -49,28 +51,50 @@ final readonly class ReactionService
      */
     public function add(Message $message, Chatable $actor, string $emoji): Reaction
     {
-        $panel = $this->panelOf($message);
+        $panelId = $this->panelOf($message);
+        $channelId = (string) $message->getAttribute('channel_id');
+        $messageId = (string) $message->getKey();
 
-        $this->authorize(message: $message, actor: $actor, panel: $panel);
-
-        $reaction = DB::transaction(function () use ($message, $actor, $emoji, $panel): Reaction {
-            $reaction = $this->reactions->add(
-                messageId: (string) $message->getKey(),
+        $result = PanelTransaction::run($this->panels->get($panelId ?? 'default'), function () use (
+            $channelId,
+            $messageId,
+            $actor,
+            $emoji,
+            $panelId,
+        ): ReactionTransitionResult {
+            $context = $this->reactions->lockReactionTransition(
+                channelId: $channelId,
+                messageId: $messageId,
                 userId: $actor->getChatomId(),
                 emoji: $emoji,
-                panel: $panel,
+                panel: $panelId,
             );
 
-            $this->refreshSummary(message: $message, panel: $panel);
+            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
 
-            return $reaction;
+            if ($authorized instanceof ReactionTransitionResult) {
+                return $authorized;
+            }
+
+            $result = $this->reactions->transitionReactionAdd(context: $context);
+
+            if ($result->code->writesState()) {
+                $this->reactions->projectReactionSummary(context: $context);
+            }
+
+            return $result;
         });
 
-        if ($reaction->wasRecentlyCreated) {
-            $this->events->dispatch(new ReactionAdded(message: $message, reaction: $reaction));
-        }
-
-        return $reaction;
+        return $this->finishReactionMutation(
+            message: $message,
+            actor: $actor,
+            result: $result,
+            onCreated: function (ReactionTransitionResult $result) use ($message): void {
+                if ($result->reaction instanceof Reaction) {
+                    $this->events->dispatch(new ReactionAdded(message: $message, reaction: $result->reaction));
+                }
+            },
+        );
     }
 
     /**
@@ -81,28 +105,52 @@ final readonly class ReactionService
      */
     public function remove(Message $message, Chatable $actor, string $emoji): void
     {
-        $panel = $this->panelOf($message);
+        $panelId = $this->panelOf($message);
+        $channelId = (string) $message->getAttribute('channel_id');
+        $messageId = (string) $message->getKey();
 
-        $removed = DB::transaction(function () use ($message, $actor, $emoji, $panel): bool {
-            $removed = $this->reactions->remove(
-                messageId: (string) $message->getKey(),
+        $result = PanelTransaction::run($this->panels->get($panelId ?? 'default'), function () use (
+            $channelId,
+            $messageId,
+            $actor,
+            $emoji,
+            $panelId,
+        ): ReactionTransitionResult {
+            $context = $this->reactions->lockReactionTransition(
+                channelId: $channelId,
+                messageId: $messageId,
                 userId: $actor->getChatomId(),
                 emoji: $emoji,
-                panel: $panel,
+                panel: $panelId,
             );
 
-            $this->refreshSummary(message: $message, panel: $panel);
+            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
 
-            return $removed;
+            if ($authorized instanceof ReactionTransitionResult) {
+                return $authorized;
+            }
+
+            $result = $this->reactions->transitionReactionRemove(context: $context);
+
+            if ($result->code->writesState()) {
+                $this->reactions->projectReactionSummary(context: $context);
+            }
+
+            return $result;
         });
 
-        if ($removed) {
-            $this->events->dispatch(new ReactionRemoved(
-                message: $message,
-                userId: $actor->getChatomId(),
-                emoji: $emoji,
-            ));
-        }
+        $this->finishReactionRemove(
+            message: $message,
+            actor: $actor,
+            result: $result,
+            onCreated: function () use ($message, $actor, $emoji): void {
+                $this->events->dispatch(new ReactionRemoved(
+                    message: $message,
+                    userId: $actor->getChatomId(),
+                    emoji: $emoji,
+                ));
+            },
+        );
     }
 
     /**
@@ -118,7 +166,7 @@ final readonly class ReactionService
 
         $counts = $this->reactions->summaryFor(messageId: $messageId, panel: $panel);
 
-        $mine = $for !== null
+        $mine = $for instanceof Chatable
             ? $this->reactions->forMessage(messageId: $messageId, panel: $panel)
                 ->where('user_id', $for->getChatomId())
                 ->pluck('emoji')
@@ -132,47 +180,94 @@ final readonly class ReactionService
     }
 
     /**
-     * Enforce the reaction rule via SenderAuthorization::canReact (flag + grant),
-     * resolving the actor's membership and the channel's type first.
+     * @param  Closure(ReactionTransitionResult): void  $onCreated
      */
-    private function authorize(Message $message, Chatable $actor, ?string $panel): void
-    {
-        $channelId = (string) $message->getAttribute('channel_id');
+    private function finishReactionMutation(
+        Message $message,
+        Chatable $actor,
+        ReactionTransitionResult $result,
+        Closure $onCreated,
+    ): Reaction {
+        $this->assertReactionOutcome(message: $message, actor: $actor, result: $result);
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
-
-        if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        if ($result->code === ReactionTransitionCode::Created) {
+            $onCreated($result);
         }
 
-        $member = $this->authorization->memberOf(
-            channelId: $channelId,
-            userId: $actor->getChatomId(),
-            panel: $panel,
-        );
-
-        if (! $member instanceof ChannelMember) {
-            throw new ReactionNotAllowedException("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
+        if (! $result->reaction instanceof Reaction) {
+            throw new ReactionTransitionException(
+                outcome: ReactionTransitionCode::InvalidIntent,
+                message: "Reaction transition on message [{$message->getKey()}] finished without a reaction row.",
+            );
         }
 
-        if (! $this->authorization->canReact(member: $member, channelType: (string) $channel->getAttribute('type'))) {
-            throw new ReactionNotAllowedException("Actor [{$actor->getChatomId()}] may not react in channel [{$channelId}].");
+        return $result->reaction;
+    }
+
+    /**
+     * @param  Closure(): void  $onCreated
+     */
+    private function finishReactionRemove(
+        Message $message,
+        Chatable $actor,
+        ReactionTransitionResult $result,
+        Closure $onCreated,
+    ): void {
+        $this->assertReactionOutcome(message: $message, actor: $actor, result: $result);
+
+        if ($result->code === ReactionTransitionCode::Created) {
+            $onCreated();
+        }
+    }
+
+    private function assertReactionOutcome(
+        Message $message,
+        Chatable $actor,
+        ReactionTransitionResult $result,
+    ): void {
+        if ($result->code === ReactionTransitionCode::Unauthorized) {
+            throw new ReactionNotAllowedException(
+                "Actor [{$actor->getChatomId()}] may not react on message [{$message->getKey()}].",
+            );
+        }
+
+        if ($result->code === ReactionTransitionCode::InvalidIntent) {
+            throw new ReactionTransitionException(
+                outcome: $result->code,
+                message: "Reaction transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
+            );
         }
     }
 
     /**
-     * Recompute and persist the message's denormalised reaction_summary (emoji =>
-     * count) from the reaction rows, so reads never aggregate. Runs inside the
-     * caller's transaction.
+     * Enforce the reaction rule under the held locks via SenderAuthorization::canReact.
      */
-    private function refreshSummary(Message $message, ?string $panel): void
-    {
-        $summary = $this->reactions->summaryFor(messageId: (string) $message->getKey(), panel: $panel);
+    private function authorizeAtLinearization(
+        ReactionTransitionContext $context,
+        Chatable $actor,
+    ): ?ReactionTransitionResult {
+        if (! $context->message instanceof Message) {
+            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
+        }
 
-        $this->messages->update(
-            message: $message,
-            attributes: ['reaction_summary' => $summary === [] ? null : $summary],
-        );
+        if ((string) $context->message->getAttribute('channel_id') !== (string) $context->channel->getKey()) {
+            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
+        }
+
+        $member = $context->member;
+
+        if (! $member instanceof ChannelMember || $member->left_at !== null) {
+            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
+        }
+
+        if (! $this->authorization->canReact(
+            member: $member,
+            channelType: (string) $context->channel->getAttribute('type'),
+        )) {
+            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
+        }
+
+        return null;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pipeline\Pipes;
 
+use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Pipeline\SendContext;
@@ -38,7 +39,7 @@ final readonly class AttachExtensions implements MessagePipe
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
-        if ($this->context->hasMessage() && $data->content !== null) {
+        if ($this->context->hasMessage() && $data->content instanceof ChatomDocument) {
             $this->childWriter->persist(
                 document: $data->content,
                 messageId: (string) $this->context->message()->getKey(),

@@ -11,18 +11,18 @@ use Chatom\Events\Presence\TypingStarted;
 use Chatom\Events\Presence\TypingStopped;
 use Chatom\Models\Channels\Channel;
 use Chatom\Support\Config;
+use Chatom\Support\ScopeResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
  * Typing indicators, EPHEMERAL by design (F10): state is a short-TTL key in the
  * PresenceStore (Redis/Cache/Array), never the database. start/stop touch/forget
- * the key and broadcast over the configured BroadcastDriver (Null = silent), so
- * typing never persists and never fans out through the message tables.
+ * the key and broadcast over the channel's panel BroadcastDriver (Null = silent),
+ * so typing never persists and never fans out through the message tables.
  *
- * Key shape: "typing:{channelId}:{userId}". A live key means "still typing"; it
- * self-expires after the typing TTL, so a dropped client stops typing without an
- * explicit stop.
+ * Key shape: "typing:{digest}:{panelId}:{channelId}:{userId}". Overlapping
+ * channel ids on two panels never share a live typing key (P03.4).
  */
 final readonly class TypingService
 {
@@ -30,6 +30,7 @@ final readonly class TypingService
         private PresenceStore $presence,
         private ChatManager $manager,
         private Dispatcher $events,
+        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -69,7 +70,7 @@ final readonly class TypingService
      */
     public function typingIn(Channel $channel): Collection
     {
-        $prefix = "typing:{$channel->getKey()}:";
+        $prefix = $this->prefix($channel);
 
         return collect($this->presence->keys("{$prefix}*"))
             ->map(fn (string $key): string => substr($key, strlen($prefix)))
@@ -77,30 +78,33 @@ final readonly class TypingService
     }
 
     /**
-     * Broadcast a typing event on the channel's presence channel over the default
-     * broadcast driver.
-     *
-     * Unlike the send pipeline (BroadcastMessage), this deliberately resolves the
-     * driver WITHOUT a panel-level override: typing's public API carries no panel
-     * context, so there is no panel to read driverOverride('broadcast') from. The
-     * default driver is used by design — parity with the override-deferral note on
-     * Panel::driverOverride() (search/storage). Wiring a panel-aware typing
-     * broadcast is deferred until the typing API gains a panel selector.
+     * Broadcast a typing event on the channel's presence channel over the panel's
+     * broadcast driver (panel-override ?? configured).
      */
     private function broadcast(Channel $channel, Chatable $actor, string $event): void
     {
-        $this->manager->broadcastDriver()->toPresence(
+        $panel = $this->scopes->panelFromModel($channel);
+
+        $this->manager->broadcastDriver($panel->driverOverride('broadcast'))->toPresence(
             channelId: (string) $channel->getKey(),
             event: $event,
             payload: [
                 'channel_id' => (string) $channel->getKey(),
                 'user_id' => (string) $actor->getChatomId(),
+                'panel' => $panel->getId(),
             ],
         );
     }
 
     private function key(Channel $channel, Chatable $actor): string
     {
-        return "typing:{$channel->getKey()}:{$actor->getChatomId()}";
+        return $this->prefix($channel).$actor->getChatomId();
+    }
+
+    private function prefix(Channel $channel): string
+    {
+        $panelId = $this->scopes->panelIdFromModel($channel);
+
+        return "typing:{$this->scopes->digest()}:{$panelId}:{$channel->getKey()}:";
     }
 }
