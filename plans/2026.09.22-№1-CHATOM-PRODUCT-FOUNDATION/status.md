@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 96ed021c2ff44dde2cbbad5f8e0956edefd209d4ec63d6cc391541364f2461d5
+inputs_sha256: 40a63b2f73195c9ab43db93686200fc95676e74bb39812daa8e9a1cc766fb688
 generated_by: task plan-views status
 -->
 
@@ -31,7 +31,7 @@ generated_by: task plan-views status
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
 | P06 | Durable delivery, relay and event recovery | 6/6 | 🟢 Done |
 | P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
-| P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
+| P08 | Companion integrity and content lifecycle | 1/4 | 🟡 In progress |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
 | P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
 | P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
@@ -128,7 +128,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P08.1 | Freeze companion, data and content lifecycle ownership | ⬜ Not started | — |
+| P08.1 | Freeze companion, data and content lifecycle ownership | 🟢 Done | 2026-09-24 |
 | P08.2 | Enforce forum and poll integrity under real transitions | ⬜ Not started | — |
 | P08.3 | Secure structured content, attachments and voice media | ⬜ Not started | — |
 | P08.4 | Reconcile the authoritative P08 companion contract | ⬜ Not started | — |
@@ -303,6 +303,8 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.7/high | plan-run · closed-green · Owner authorized Grok after plan-exec ECONOMY_ROUTE_OVERSHOOT. P07 evidence index and downstream contract for P08–P12. No product files. |
 | 2026-09-24 | grok-4.7/high | plan-close · in-progress · Inline P07 phase close after P07.6 GREEN. |
 | 2026-09-24 | grok-4.7/high | plan-close · closed-green · P07 closed. Public contract index and P08–P12 downstream contract are the phase output. |
+| 2026-09-24 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-24 | grok-4.7/high | plan-run · closed-green · D23 freezes companion ownership, JSON fidelity, and media purge against P06. No product code. |
 
 ## Owner Gates
 

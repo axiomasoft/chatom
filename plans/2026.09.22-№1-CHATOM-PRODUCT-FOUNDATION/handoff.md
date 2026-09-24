@@ -1,30 +1,30 @@
-# HANDOFF — 2026-09-24 — after P07.6
+# HANDOFF — 2026-09-24 — after P08.1
 
-**Next:** task:plan-run 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P08.1
+**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P08.2
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo (P08.1) |
-| Model | frontier / high |
+| Batch | solo (P08.2) |
+| Model | implementation / high |
 | Thinking | high |
-| Capabilities | companion ownership decision |
+| Capabilities | forum and poll schema races |
 | Context | continue-root |
-| Суть | P08.1 records companion ownership before migrations or runtime edits. |
+| Суть | P08.2 applies D23 to forum and poll integrity under PostgreSQL transitions. |
 
 ```session-continuity-decision/v1
-{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P07/evidence-index.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["lifecycle:scope-complete", "checkpoint:decisions/D23.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P07.6 closed. The evidence index and downstream contract name one PHP, HTTP, event, and TypeScript contract for P08–P12.
+**Done:** P08.1 closed. D23 freezes companion ownership, one channel/message identity, JSON fidelity, and the media purge split.
 
-**Remaining:** P08.1. Companion ownership, compatibility, data lifecycle, and external-content trust.
+**Remaining:** P08.2. Forward forum/poll schema and concurrent transitions.
 
-**Sources of truth:** `findings/P07/evidence-index.md`; `findings/P07/downstream-contract.md`; `decisions/D22.md`.
+**Sources of truth:** `decisions/D23.md`; `findings/P08/companion-lifecycle-contract.md`; `findings/P08/feature-matrix.md`.
 
-**Open risks:** Package-wide `composer analyse` remains red on older P06 webhook files. Flat event payloads remain accepted by the client as a migration window.
+**Open risks:** Live upload still returns url/type/size. Forum tables still use fixed names until P08.2 fail-fast. Package-wide analyse residue from P06 stays outside this item.
 
 **Workarounds/Deferred/Open questions:**
 
-- deferred: RFC 9457 and CloudEvents as required forms
-- deferred: removal of Laravel `links` / raw Laravel cursors (P09)
-- open_questions: none blocking P08.1
+- deferred: blanket jsonb migration
+- deferred: public rename of `accepted_by_member_id` (migration/deprecation)
+- open_questions: none blocking P08.2
