@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Panels\Panel;
+use Chatom\Schema\AttachmentLifecycleSchema;
+use Illuminate\Database\Migrations\Migration;
+
+/**
+ * Media lifecycle columns for attachments already created by the published
+ * 2024_01_01_000005 migration. Does not edit that file.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        (new AttachmentLifecycleSchema)->apply(panel: $this->panel());
+    }
+
+    public function down(): void
+    {
+        // Forward-only. Dropping the columns would strand staged rows.
+    }
+
+    private function panel(): Panel
+    {
+        return (new Panel)->id('default');
+    }
+};

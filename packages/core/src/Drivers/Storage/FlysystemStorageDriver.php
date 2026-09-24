@@ -76,11 +76,7 @@ final class FlysystemStorageDriver implements StorageDriver
      */
     private function fileName(UploadedFile $file): string
     {
-        $extension = $file->getClientOriginalExtension();
-
-        $name = (string) Str::uuid();
-
-        return $extension === '' ? $name : "{$name}.{$extension}";
+        return (string) Str::uuid();
     }
 
     /**

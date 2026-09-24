@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Models\Attachments;
 
 use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Attachments\MediaState;
 use Chatom\Models\Concerns\HasChatomKey;
 use Chatom\Models\Messages\Message;
 use Chatom\Support\Config;
@@ -20,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $size_bytes
  * @property string|null $name
  * @property array<string, mixed>|null $meta
+ * @property MediaState $state
+ * @property string|null $storage_key
+ * @property string|null $actor_namespace
+ * @property string|null $actor_id
+ * @property string|null $message_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
@@ -27,7 +33,18 @@ class Attachment extends Model
 {
     use HasChatomKey;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'message_id',
+        'type',
+        'url',
+        'size_bytes',
+        'name',
+        'meta',
+        'state',
+        'storage_key',
+        'actor_namespace',
+        'actor_id',
+    ];
 
     /**
      * Base entity key for per-panel subclasses (D13). Unused on the default
@@ -60,6 +77,7 @@ class Attachment extends Model
             'type' => AttachmentType::class,
             'size_bytes' => 'integer',
             'meta' => 'array',
+            'state' => MediaState::class,
         ];
     }
 }

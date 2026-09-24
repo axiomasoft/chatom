@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Messages;
 
+use Chatom\ChatManager;
 use Chatom\Content\ChatomDocument;
 use Chatom\Content\DocumentValidator;
 use Chatom\Content\PlainTextRenderer;
@@ -11,6 +12,7 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Enums\Operations\ReceiptCode;
@@ -26,6 +28,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\MessageTransitionResult;
 use Chatom\Operations\ReceiptRetention;
+use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendMessagePipeline;
 use Chatom\Policies\Panels\PanelPolicyResolver;
@@ -181,6 +184,8 @@ final readonly class MessageService
                         'channel_id' => $channelId,
                     ],
                     topic: $channelId,
+                    resourceRevision: (int) $outcome->message->revision,
+                    channelPosition: (int) $outcome->message->position,
                 );
             }
 
@@ -241,6 +246,8 @@ final readonly class MessageService
                         'channel_id' => $channelId,
                     ],
                     topic: $channelId,
+                    resourceRevision: $expectedRevision + 1,
+                    channelPosition: (int) $context->message->position,
                 );
             }
 
@@ -263,15 +270,68 @@ final readonly class MessageService
     {
         $panel = $this->panels->get($this->panelOf($message));
 
-        PanelTransaction::run($panel, function () use ($message, $panel): void {
+        $messageId = (string) $message->getKey();
+
+        if ($this->deliveryBlocksPurge(panel: $panel, messageId: $messageId)) {
+            throw new MessageRejectedException(reason: 'attachment_purge_blocked');
+        }
+
+        PanelTransaction::run($panel, function () use ($message, $panel, $messageId): void {
+            $this->deleteAttachmentBlobs(message: $message, panel: $panel);
             $this->retention->mark(
                 panel: $panel,
                 resourceType: 'message',
-                resourceId: (string) $message->getKey(),
+                resourceId: $messageId,
                 retention: 'resource_purged',
             );
             $message->forceDelete();
         });
+    }
+
+    private function deliveryBlocksPurge(Panel $panel, string $messageId): bool
+    {
+        $table = $panel->table('webhook_deliveries');
+        $connection = PanelTransaction::connection($panel);
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return false;
+        }
+
+        $payloads = $connection->table($table)
+            ->whereIn('status', ['pending', 'leased'])
+            ->pluck('payload');
+
+        foreach ($payloads as $payload) {
+            $decoded = is_string($payload) ? json_decode($payload, true) : $payload;
+
+            if (! is_array($decoded)) {
+                continue;
+            }
+
+            if (($decoded['message_id'] ?? null) === $messageId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function deleteAttachmentBlobs(Message $message, Panel $panel): void
+    {
+        $message->loadMissing('attachments');
+        $driver = app(ChatManager::class)->storageDriver($panel->driverOverride('storage'));
+
+        foreach ($message->attachments as $attachment) {
+            if ($attachment->state === MediaState::Deleted) {
+                continue;
+            }
+
+            $locator = $attachment->storage_key ?: $attachment->url;
+
+            if ($locator !== '') {
+                $driver->delete($locator);
+            }
+        }
     }
 
     /**

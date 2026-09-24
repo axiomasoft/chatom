@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-24
-inputs_sha256: 40a63b2f73195c9ab43db93686200fc95676e74bb39812daa8e9a1cc766fb688
+inputs_sha256: 4fa6b6522c8b16d16fe554f7bfed4a5f186733222cb72c9b6216474884755a6b
 generated_by: task plan-views status
 -->
 
@@ -31,7 +31,7 @@ generated_by: task plan-views status
 | P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
 | P06 | Durable delivery, relay and event recovery | 6/6 | 🟢 Done |
 | P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
-| P08 | Companion integrity and content lifecycle | 1/4 | 🟡 In progress |
+| P08 | Companion integrity and content lifecycle | 3/4 | 🟡 In progress |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
 | P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
 | P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
@@ -129,8 +129,8 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P08.1 | Freeze companion, data and content lifecycle ownership | 🟢 Done | 2026-09-24 |
-| P08.2 | Enforce forum and poll integrity under real transitions | ⬜ Not started | — |
-| P08.3 | Secure structured content, attachments and voice media | ⬜ Not started | — |
+| P08.2 | Enforce forum and poll integrity under real transitions | 🟢 Done | 2026-09-24 |
+| P08.3 | Secure structured content, attachments and voice media | 🟢 Done | 2026-09-24 |
 | P08.4 | Reconcile the authoritative P08 companion contract | ⬜ Not started | — |
 
 ## Phase P09
@@ -305,6 +305,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.7/high | plan-close · closed-green · P07 closed. Public contract index and P08–P12 downstream contract are the phase output. |
 | 2026-09-24 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-24 | grok-4.7/high | plan-run · closed-green · D23 freezes companion ownership, JSON fidelity, and media purge against P06. No product code. |
+| 2026-09-24 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.7/high | plan-exec · closed-green · Forum/poll integrity: forward constraints, locked accept/vote/close, exact rank cursor. Pest 286 passed. |
+| 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Staging upload hides the disk url until finalize. Server MIME rejects image spoof. Probe failure stays failed. Purge waits on pending or leased delivery. |
 
 ## Owner Gates
 

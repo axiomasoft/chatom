@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 use Chatom\Capabilities\CapabilityCompiler;
 use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Attachments\AttachmentService;
 use Chatom\Support\ExtensionRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -183,25 +187,27 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
     $payload = $response->json('data');
 
     expect($payload['type'])->toBe('image')
-        ->and($payload['url'])->toBeString()->not->toBe('')
+        ->and($payload['state'])->toBe('validated')
+        ->and($payload['url'])->toBe($payload['id'])
         ->and($payload['size_bytes'])->toBeInt()->toBeGreaterThan(0);
 
-    // The driver really stored the bytes: the returned url reverses to a path that
-    // exists on the faked disk (mirrors FlysystemStorageDriverTest).
-    $path = Str::after($payload['url'], rtrim($this->disk->url(''), '/').'/');
+    $stored = Attachment::query()->findOrFail($payload['id']);
+    $path = Str::after($stored->storage_key, rtrim($this->disk->url(''), '/').'/');
     $this->disk->assertExists($path);
+    expect(Message::query()->count())->toBe(0);
 });
 
 it('stores the binary under a panel- and channel-namespaced prefix', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $url = $this->postJson(
+    $id = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
-    )->json('data.url');
+    )->json('data.id');
 
-    $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
+    $stored = Attachment::query()->findOrFail($id);
+    $path = Str::after((string) $stored->storage_key, rtrim($this->disk->url(''), '/').'/');
 
     // pathFor(): chatom/{panel}/{channel}/{uuid.ext} — default panel, this channel.
     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
@@ -212,13 +218,13 @@ it('stores the binary under a panel- and channel-namespaced prefix', function ()
 // ===========================================================================
 
 dataset('attachment_mime_to_type', [
-    'image/jpeg -> image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
-    'video/* -> video' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'video'],
-    'audio/* -> voice' => [fn () => UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'voice'],
-    'application/pdf -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
+    'image bytes -> image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
+    'non-image bytes labeled video -> document' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'document'],
+    'non-audio bytes labeled audio -> document' => [fn () => UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'document'],
+    'pdf-labeled bytes -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
 ]);
 
-it('infers the AttachmentType from the file MIME', function (callable $file, string $expectedType): void {
+it('infers the AttachmentType from server-identified bytes', function (callable $file, string $expectedType): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
@@ -277,14 +283,14 @@ it('413s a file over the per-type size ceiling', function (): void {
     // A per-type ceiling (no 'default' key) keeps the FormRequest max: rule off
     // (it reads only max_size.default), so the over-limit file reaches the service
     // and is rejected there with AttachmentTooLargeException -> 413.
-    config()->set('chatom.attachments.max_size', ['image' => 1024]);
+    config()->set('chatom.attachments.max_size', ['image' => 1]);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $response = $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         // 2 KiB image: well over the 1024-byte image ceiling.
-        ['file' => UploadedFile::fake()->create('big.jpg', 2, 'image/jpeg')],
+        ['file' => UploadedFile::fake()->image('big.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     );
 
@@ -299,10 +305,9 @@ it('accepts a file under the per-type ceiling (boundary control)', function (): 
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    // ~1 KiB image, comfortably under the 5 KiB ceiling.
     $this->postJson(
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
-        ['file' => UploadedFile::fake()->create('small.jpg', 1, 'image/jpeg')],
+        ['file' => UploadedFile::fake()->image('small.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertCreated()
         ->assertJsonPath('data.type', 'image');
@@ -392,4 +397,42 @@ it('401s the upload route when no actor can be resolved', function (): void {
         ->assertJson(['error' => 'unauthenticated']);
 
     expect($this->disk->allFiles())->toBe([]);
+});
+
+it('rejects a client image MIME when the bytes are not an image', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->create('p.jpg', 4, 'image/jpeg')],
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertStatus(422);
+
+    expect($this->disk->allFiles())->toBe([])
+        ->and(Attachment::query()->count())->toBe(0);
+});
+
+it('keeps a failed voice probe off the public response', function (): void {
+    app()->forgetInstance(AttachmentService::class);
+    app()->instance(AttachmentProbe::class, new class implements AttachmentProbe
+    {
+        public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+        {
+            throw new RuntimeException('probe failed');
+        }
+    });
+
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+
+    $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+    )->assertStatus(422);
+
+    $row = Attachment::query()->first();
+
+    expect($row)->not->toBeNull()
+        ->and($row->state->value)->toBe('failed')
+        ->and($row->message_id)->toBeNull();
 });

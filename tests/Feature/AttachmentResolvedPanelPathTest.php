@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
@@ -116,7 +116,7 @@ it('produces the byte-identical default-panel prefix', function (): void {
 
     $data = $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'default');
 
-    expect($data)->toBeInstanceOf(AttachmentData::class)
+    expect($data)->toBeInstanceOf(Attachment::class)
         ->and($data->type)->toBe(AttachmentType::Image)
         ->and($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });

@@ -48,6 +48,7 @@ final class AttachmentController extends Controller
             channel: $model,
             file: $request->file('file'),
             panel: $this->panel($request),
+            actor: $this->actor($request),
         );
 
         return AttachmentResource::make($attachment)

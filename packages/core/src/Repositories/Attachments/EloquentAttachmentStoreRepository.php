@@ -6,6 +6,7 @@ namespace Chatom\Repositories\Attachments;
 
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Data\Attachments\AttachmentData;
+use Chatom\Enums\Attachments\MediaState;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\PanelTransaction;
@@ -32,15 +33,41 @@ final readonly class EloquentAttachmentStoreRepository implements AttachmentStor
     {
         $model = $this->query(panel: $panel);
 
-        // Idempotent replace: an idempotent resend (PersistMessage returned the
-        // already-stored message) re-runs this pipe on the SAME message_id — clear
-        // the message's rows first so the resend never doubles them. An empty list
-        // then simply leaves the message with no attachments.
-        $model->newQuery()->where('message_id', $messageId)->delete();
+        if ($attachments === []) {
+            $model->newQuery()->where('message_id', $messageId)->delete();
+
+            return;
+        }
+
+        $kept = [];
 
         foreach ($attachments as $attachment) {
-            $model->newQuery()->create($this->row(messageId: $messageId, attachment: $attachment));
+            $staged = $model->newQuery()
+                ->whereKey($attachment->url)
+                ->where('state', MediaState::Validated->value)
+                ->whereNull('message_id')
+                ->first();
+
+            if ($staged instanceof Attachment) {
+                $staged->fill([
+                    'message_id' => $messageId,
+                    'state' => MediaState::Finalized,
+                    'url' => $staged->storage_key ?? $staged->url,
+                ]);
+                $staged->save();
+                $kept[] = (string) $staged->getKey();
+
+                continue;
+            }
+
+            $created = $model->newQuery()->create($this->row(messageId: $messageId, attachment: $attachment));
+            $kept[] = (string) $created->getKey();
         }
+
+        $model->newQuery()
+            ->where('message_id', $messageId)
+            ->whereNotIn($model->getKeyName(), $kept)
+            ->delete();
     }
 
     /**
@@ -59,6 +86,7 @@ final readonly class EloquentAttachmentStoreRepository implements AttachmentStor
             'size_bytes' => $attachment->sizeBytes,
             'name' => $attachment->name,
             'meta' => $attachment->meta === [] ? null : $attachment->meta,
+            'state' => MediaState::Finalized,
         ];
     }
 
