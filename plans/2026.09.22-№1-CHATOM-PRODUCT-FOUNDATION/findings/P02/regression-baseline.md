@@ -25,22 +25,24 @@ one scenario; both must make the runner red.
 
 | REG-* | Obligation | Owner | Env | Disposition | Fingerprint / note |
 |:--|:--|:--|:--|:--|:--|
-| REG-N01 | N01 | P04.2 | pgsql | known-red | `25P02` after unique-violation SELECT in the aborted txn |
+| REG-N01 | N01 | P04.2 | pgsql | **green** | loser re-reads only after `ROLLBACK TO SAVEPOINT chatom_receipt`; product proof is the receipt store race |
 | REG-N02 | N02 | P06.2 | pgsql | known-red | `dispatched-without-fanout` after SIGKILL at the claim/fan-out barrier |
-| REG-N03 | N03 | P04.4 | any | known-red | cache claim survives handler rollback; retry does not apply |
+| REG-N03 | N03 | P04.4 | any | **green** | rolled-back extension receipt retries the handler |
 | REG-N04 | N04 | P05.5 | any | known-red | older `markRead` rewinds the cursor; unknown `up_to` is later |
-| REG-CH-001 | CH-001 | P03.2 | any | known-red | nested send overwrites container `SendContext` |
+| REG-CH-001 | CH-001 | P03.2 | any | **green** | nested send keeps an independent operation context |
 | REG-CH-002 | CH-002 | P04.3 | any | **green** | sequential same-key same-body: one message, one outbox |
-| REG-CH-003 | CH-003 | P04.3 | any | known-red | different body under the same key is silently replayed |
-| REG-CH-004 | CH-004 | P03.2 | any | known-red | override without `PersistMessage` still runs pipes |
-| REG-CH-005 | CH-005 | P03.3 | any | known-red | `SendMessagePipeline` uses `DB::transaction()` with no named connection |
-| REG-CH-006 | CH-006 | P03.3 | any | known-red | second shared-table panel registers instead of failing closed |
-| REG-CH-007 | CH-007 | P05.2 | pgsql | known-red | concurrent rejoin double-increments `member_count` |
+| REG-CH-003 | CH-003 | P04.3 | any | **green** | same key, different body throws and writes nothing |
+| REG-CH-004 | CH-004 | P03.2 | any | **green** | override without PersistMessage is rejected before any pipe |
+| REG-CH-005 | CH-005 | P03.3 | any | **green** | `SendMessagePipeline` opens `DB::connection($panel)` |
+| REG-CH-006 | CH-006 | P03.1 | any | **green** | second shared-table panel fails closed at compile unless `aliasOf()` |
+| REG-CH-007 | CH-007 | P05.2 | pgsql | **green** | P05.2 membership linearization; `PostgresMembershipTransitionRaceTest` (`remove_rejoin`) |
 | REG-CH-008 | CH-008 | P05.5 | any | known-red | `readBy` uses `last_read_at` vs `created_at`, not the cursor id |
 
 CH-002 is green, not a silent xfail: sequential replay already satisfies “no second
-message or outbox row”. Concurrent unique-violation remains N01. The runner treats an
-unexpected pass of a known-red as `UNEXPECTED_PASS` until the ledger row is promoted.
+message or outbox row”. Concurrent unique-violation remains N01. REG-CH-006 is green
+as of P03.1: implicit shared-table panels fail at compile; P03.3 promoted REG-CH-005:
+named-connection transactions and overlapping IDs on two connections. The runner treats an unexpected pass of a known-red as
+`UNEXPECTED_PASS` until the ledger row is promoted.
 
 ## Concurrency / crash proof
 

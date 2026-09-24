@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-23
-inputs_sha256: 697a42c4b82645ce667859cb562cb35395707299b7a6d807bf62e24f88abbbdb
+through: 2026-09-24
+inputs_sha256: d593c5ac503a3bafab097636a642cd51b6d3ef943e665c25d162e6408b869db5
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.3.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-23 |
+| Last Updated | 2026-09-24 |
 
 ## 4. Phase Index & Status Board
 
@@ -25,11 +25,11 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00 | Evidence baseline, promises and actual consumers | 5/5 | 🟢 Done |
 | P01 | Product canon and load-bearing API semantics | 6/6 | 🟢 Done |
-| P02 | Evidence infrastructure and regression baseline | 3/6 | 🟡 In progress |
-| P03 | Runtime context, compiled configuration and isolation | 0/6 | ⬜ Not started |
-| P04 | Atomic commands and durable idempotency | 0/6 | ⬜ Not started |
-| P05 | Concurrent transitions, membership and read state | 0/6 | ⬜ Not started |
-| P06 | Durable delivery, relay and event recovery | 0/6 | ⬜ Not started |
+| P02 | Evidence infrastructure and regression baseline | 6/6 | 🟢 Done |
+| P03 | Runtime context, compiled configuration and isolation | 6/6 | 🟢 Done |
+| P04 | Atomic commands and durable idempotency | 6/6 | 🟢 Done |
+| P05 | Concurrent transitions, membership and read state | 6/6 | 🟢 Done |
+| P06 | Durable delivery, relay and event recovery | 1/6 | 🟡 In progress |
 | P07 | Coherent PHP, HTTP, event and client contract | 0/6 | ⬜ Not started |
 | P08 | Companion integrity and content lifecycle | 0/4 | ⬜ Not started |
 | P09 | Package boundaries, naming and safe structural evolution | 0/5 | ⬜ Not started |
@@ -65,48 +65,48 @@ generated_by: task plan-views status
 | P02.1 | Prove the support matrix in artifact-only consumer applications | 🟢 Done | 2026-09-23 |
 | P02.2 | Build the safe PostgreSQL concurrency and failure harness | 🟢 Done | 2026-09-23 |
 | P02.3 | Establish the commit-bound regression baseline | 🟢 Done | 2026-09-23 |
-| P02.4 | Materialize public-surface snapshots and shared contract fixtures | ⬜ Not started | — |
-| P02.5 | Prove gate sensitivity and wire a risk-based CI cadence | ⬜ Not started | — |
-| P02.6 | Reconcile the authoritative P02 evidence contract | ⬜ Not started | — |
+| P02.4 | Materialize public-surface snapshots and shared contract fixtures | 🟢 Done | 2026-09-23 |
+| P02.5 | Prove gate sensitivity and wire a risk-based CI cadence | 🟢 Done | 2026-09-23 |
+| P02.6 | Reconcile the authoritative P02 evidence contract | 🟢 Done | 2026-09-23 |
 
 ## Phase P03
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P03.1 | Compile and validate immutable runtime definitions | ⬜ Not started | — |
-| P03.2 | Make operation context explicit and protect mandatory pipeline stages | ⬜ Not started | — |
-| P03.3 | Enforce panel storage and transaction connection isolation | ⬜ Not started | — |
-| P03.4 | Preserve authorization and scope across every execution boundary | ⬜ Not started | — |
-| P03.5 | Make optional capabilities absence-safe and diagnosable | ⬜ Not started | — |
-| P03.6 | Reconcile the authoritative P03 runtime contract | ⬜ Not started | — |
+| P03.1 | Compile and validate immutable runtime definitions | 🟢 Done | 2026-09-23 |
+| P03.2 | Make operation context explicit and protect mandatory pipeline stages | 🟢 Done | 2026-09-23 |
+| P03.3 | Enforce panel storage and transaction connection isolation | 🟢 Done | 2026-09-23 |
+| P03.4 | Preserve authorization and scope across every execution boundary | 🟢 Done | 2026-09-23 |
+| P03.5 | Make optional capabilities absence-safe and diagnosable | 🟢 Done | 2026-09-23 |
+| P03.6 | Reconcile the authoritative P03 runtime contract | 🟢 Done | 2026-09-23 |
 
 ## Phase P04
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P04.1 | Freeze command coverage and the durable receipt contract | ⬜ Not started | — |
-| P04.2 | Build the connection-bound receipt store and savepoint conflict path | ⬜ Not started | — |
-| P04.3 | Make message send one atomic replayable outcome | ⬜ Not started | — |
-| P04.4 | Make extension actions durable and intent-sensitive | ⬜ Not started | — |
-| P04.5 | Enforce replay authorization, retention and fingerprint evolution | ⬜ Not started | — |
-| P04.6 | Reconcile the authoritative P04 command contract | ⬜ Not started | — |
+| P04.1 | Freeze command coverage and the durable receipt contract | 🟢 Done | 2026-09-23 |
+| P04.2 | Build the connection-bound receipt store and savepoint conflict path | 🟢 Done | 2026-09-23 |
+| P04.3 | Make message send one atomic replayable outcome | 🟢 Done | 2026-09-23 |
+| P04.4 | Make extension actions durable and intent-sensitive | 🟢 Done | 2026-09-23 |
+| P04.5 | Enforce replay authorization, retention and fingerprint evolution | 🟢 Done | 2026-09-23 |
+| P04.6 | Reconcile the authoritative P04 command contract | 🟢 Done | 2026-09-23 |
 
 ## Phase P05
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P05.1 | Freeze transition, ordering and read-state semantics | ⬜ Not started | — |
-| P05.2 | Linearize membership and role transitions | ⬜ Not started | — |
-| P05.3 | Establish commit-compatible message order and optimistic mutation revisions | ⬜ Not started | — |
-| P05.4 | Make reaction and pin transitions converge under races | ⬜ Not started | — |
-| P05.5 | Enforce monotonic private read state and visibility | ⬜ Not started | — |
-| P05.6 | Reconcile the authoritative P05 transition contract | ⬜ Not started | — |
+| P05.1 | Freeze transition, ordering and read-state semantics | 🟢 Done | 2026-09-23 |
+| P05.2 | Linearize membership and role transitions | 🟢 Done | 2026-09-24 |
+| P05.3 | Establish commit-compatible message order and optimistic mutation revisions | 🟢 Done | 2026-09-24 |
+| P05.4 | Make reaction and pin transitions converge under races | 🟢 Done | 2026-09-24 |
+| P05.5 | Enforce monotonic private read state and visibility | 🟢 Done | 2026-09-24 |
+| P05.6 | Reconcile the authoritative P05 transition contract | 🟢 Done | 2026-09-24 |
 
 ## Phase P06
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P06.1 | Freeze delivery, endpoint and recovery semantics | ⬜ Not started | — |
+| P06.1 | Freeze delivery, endpoint and recovery semantics | 🟢 Done | 2026-09-24 |
 | P06.2 | Make event intent and destination fan-out atomic and recoverable | ⬜ Not started | — |
 | P06.3 | Fence delivery attempts and own retry/DLQ recovery | ⬜ Not started | — |
 | P06.4 | Enforce endpoint audience, signing and safe egress | ⬜ Not started | — |
@@ -225,6 +225,58 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-23 | grok-4.7/high | plan-exec · closed-green · P02.2 fail-closed PostgreSQL concurrency harness, self-tests, and harness receipt. No product runtime files changed. |
 | 2026-09-23 | grok-4.7/high | plan-exec · in-progress · — |
 | 2026-09-23 | grok-4.7/high | plan-exec · closed-green · P02.3 commit-bound regression baseline. Eleven known-red, CH-002 green. No product files changed. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P02.4 PHP/TS surface snapshots, shared contract fixtures, compare/update commands, api-snapshot docs. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P02.5 gate sensitivity script, package-direction gate, isolated Infection tooling, CI cadence documented. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P02.6 evidence index and downstream contract; contradiction scan clean. |
+| 2026-09-23 | composer-2.5/high | plan-close · in-progress · Inline P02 phase close after P02.6 GREEN. |
+| 2026-09-23 | composer-2.5/high | plan-close · closed-green · P02 closed. Evidence index and downstream contract are the phase output. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P03.1 ConfigurationCompiler + RuntimeDefinitions; REG-CH-006 green; frozen panel clones; D05/D06 docs. |
+| 2026-09-23 | grok-4.6/high | plan-run · in-progress · P03.2 start in B03-RUNTIME after P03.1 close. |
+| 2026-09-23 | grok-4.6/high | plan-run · closed-green · P03.2 OperationContext + injected SendContext; mandatory ValidateContent/AuthorizeSender/PersistMessage; REG-CH-001 and REG-CH-004 green. |
+| 2026-09-23 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-exec · closed-green · P03.3 named-connection isolation; PanelTransaction runner; REG-CH-005 green; overlapping IDs on two connections; D06 storage identity includes connection. |
+| 2026-09-23 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-23 | grok-4.6/high | plan-exec · closed-green · P03.4 authorization/scope: ScopeResolver fail-closed unknown panels; HTTP/PHP parity; cache/typing keys include digest+panel; ScopeIdentity + ReauthorizeScopedWork rehydrate and re-authorize; broadcast stamps panel; A08/A20/UX03 receipt. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P03.5 CapabilityCompiler + CapabilityRegistry; read/write guards; ConfigurationDiagnostics CAP-*; N11 core-only history; extension-points docs. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P03.6 evidence-index and downstream runtime contract for P04–P12; no product code changes. |
+| 2026-09-23 | composer-2.5/high | plan-close · in-progress · Inline P03 phase close after P03.6 GREEN. |
+| 2026-09-23 | composer-2.5/high | plan-close · closed-green · P03 closed. Compiled definitions, operation context, storage isolation, scope, capabilities and downstream contract are the phase output. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · P04.1 froze D19 receipt coverage. No product code. N01 and N03 stay confirmed-static. |
+| 2026-09-23 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-exec · closed-green · P04.2 receipt store is on the panel write connection. Claim and domain work use nested savepoints. REG-N01 is green. N03 stays known-red. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · message.send claims one receipt outcome. REG-CH-002 and REG-CH-003 are green; N03 stays known-red. Owner authorized Composer 2.5: cli-config has no effort selector and fast=false stays off the fast model. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · extension.act claims a receipt. Replay returns the actor projection. REG-N03 is green. PostgreSQL race leaves one increment and one receipt. Owner authorized Composer 2.5; cli-config has no effort selector. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · Replay rechecks membership. Purge is not_found and keeps the key. Prune does not delete receipts. Fingerprint version 1 stays comparable. Owner authorized Composer 2.5; cli-config has no effort selector. |
+| 2026-09-23 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-23 | composer-2.5/high | plan-exec · closed-green · P04 evidence index and downstream contract. Keyed edit, channel, role and forum commands stay specified. N02 and N04 stay outside P04. Purge is not_found. Owner authorized Composer 2.5; cli-config has no effort selector. |
+| 2026-09-23 | composer-2.5/high | plan-close · in-progress · Inline P04 phase close after P04.6 GREEN. |
+| 2026-09-23 | composer-2.5/high | plan-close · closed-green · P04 closed. Replay authorization, receipt retention and the downstream contract are the phase output. |
+| 2026-09-23 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-23 | grok-4.7/high | plan-run · closed-green · D20 commit position per channel. Backfill stays tuple order. N04/N10/CH-007/CH-008 stay open for P05.2–P05.5. No runtime files. |
+| 2026-09-24 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-24 | composer-2.5/high | plan-exec · closed-green · P05.2 linearized membership under channel lock; CH-007 GREEN on PostgreSQL harness; SQLite sequential proofs. |
+| 2026-09-24 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-24 | composer-2.5/high | plan-exec · closed-green · P05.3 commit positions and revision CAS; N10/A10 GREEN on PostgreSQL harness; history reads position. |
+| 2026-09-24 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-24 | composer-2.5/high | plan-exec · closed-green · P05.4 linearized reaction/pin transitions under D20 lock order; summary projection converges; events on created only. |
+| 2026-09-24 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-24 | composer-2.5/high | plan-exec · closed-green · P05.5 private read watermark on last_read_position; REG-N04 and REG-CH-008 green; readBy and unread use commit positions. |
+| 2026-09-24 | composer-2.5/high | plan-exec · in-progress · — |
+| 2026-09-24 | composer-2.5/high | plan-exec · closed-green · P05 evidence index and downstream contract for P06–P12. |
+| 2026-09-24 | composer-2.5/high | plan-close · in-progress · Inline P05 phase close after P05.6 GREEN. |
+| 2026-09-24 | composer-2.5/high | plan-close · closed-green · P05 closed. Concurrent transitions, commit positions, and read watermarks are the phase output. |
+| 2026-09-24 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-24 | grok-4.6/high | plan-run · closed-green · D21 same-connection fan-out then at-least-once attempts. SKIP LOCKED is not delivery. No runtime files. N02/N07 stay open for P06.2–P06.4. |
 
 ## Owner Gates
 

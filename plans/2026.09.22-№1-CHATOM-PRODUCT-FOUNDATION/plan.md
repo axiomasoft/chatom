@@ -16,6 +16,7 @@
 | Related Packages | `axioma-studio/chatom`, `chatom/forum`, `chatom/poll`, `chatom/voice`, `@chatom/*`; root CI/docs/tooling |
 | Execution Mode | design-all P00–P12 → independent whole-plan design audit → execute; no item is runnable before a GREEN design-audit receipt |
 | Target Operator Classes | implementation/high for bounded evidence or implementation; frontier/high for product semantics, security, compatibility and whole-plan audit |
+| Exact execution models and audit schedule | `session-routing.md` (current statuses still come from generated item state) |
 | Approval Owner | repository owner |
 | Home | repo:chatom |
 | visibility | private |
@@ -40,7 +41,8 @@ runtime behaviour or external adoption has already been verified.
 The owner-mandated lifecycle is: detail P00–P12 one phase at a time; perform one independent
 whole-plan design audit and repair blocking findings; only then begin execution. P00–P12 are
 detailed, DA-01–DA-06 are repaired, and the bounded changed-risk recheck is GREEN. The first
-execution successor is P00.1 after this candidate is committed as the durable baseline.
+execution successor was P00.1 after that candidate became the durable baseline; P00.1–P00.3
+have since closed, and the current successor is P00.4 according to generated state.
 
 ## 2. Execution Rules
 
@@ -69,11 +71,21 @@ execution successor is P00.1 after this candidate is committed as the durable ba
   with a recommended default. Routine evidence classification and implementation choices proceed.
 - After each design invocation, reconcile stable carriers, generated views, the runnable bundle,
   handoff and delivery receipt. After each future execution item, use the normal v2 closure loop.
+- Every executor reads the matching section of `execution-blueprints.md` through its phase context;
+  the examples are implementation guidance, while accepted D-records and item Validation govern.
+- `session-routing.md` names exact models, grouped sessions and independent audit gates. Its
+  current-status note is advisory; generated item state decides what remains runnable.
+- The next group after a scheduled audit reads its `findings/execution-audits/Axx.md` receipt.
+  An unresolved Major/Blocker in that receipt blocks the dependent group even if item states are
+  terminal; routine fixes return to the owning item and receive a changed-risk recheck.
 
 ## 3. Routing
 
 Routing covers every detailed item. These routes do not override the lifecycle gate requiring
 complete design plus a GREEN whole-plan audit before execution.
+The class/effort column below is the original risk class; exact model and session grouping now live
+in `session-routing.md`. A session may close several items sequentially without merging their
+individual lifecycle records, validation or review requirements.
 
 | Batch | Items | Model class/effort | Exec | Review | Почему |
 |:--|:--|:--|:--|:--|:--|

@@ -1,12 +1,17 @@
 # Roadmap исполнения — 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION
 
-**Обновлён:** 2026-09-22 · **Соответствует plan.md:** migration version 0.3.0
+**Обновлён:** 2026-09-23 · **Соответствует plan.md:** migration version 0.3.0
+
+Точный выбор Composer 2.5 Standard / Grok 4.6 / Grok 4.7 / Sol, объединение
+пунктов по сессиям и независимые аудиты находятся в [сессионном маршруте](session-routing.md).
+Таблица ниже сохраняет item-level dependencies и исходные классы риска; для
+запуска использовать сессионный маршрут и текущий generated state.
 
 ## Правило группировки
 
 - P00–P12 are detailed; the independent whole-plan design audit and its bounded remediation are
-  complete with a GREEN changed-risk recheck. Execution starts at P00.1 after the plan baseline
-  commit; tag, publish and deploy remain separately authorized acts.
+  complete with a GREEN changed-risk recheck. P00.1–P00.3 are already terminal; the next open
+  item is P00.4 as of 2026-09-23. Tag, publish and deploy remain separate acts.
 - Execution grouping comes from `plan.md` Routing. Recommended batches admit a ready subset after
   dependency checks; `solo` preserves its external/public compatibility boundary.
 - Item lifecycle and validation remain separate inside a batch; groups never cross phase close,
@@ -16,7 +21,7 @@
 
 | Item | Batch | Запуск | Model class/Effort | Гейт владельца | Примечание |
 |:--|:--|:--|:--|:--|:--|
-| P00.1 | B00-REPO | plan-exec series | implementation/high | lifecycle: whole design + audit GREEN | Repository/support baseline; first resolvable execution bundle. |
+| P00.1 | B00-REPO | plan-exec series | implementation/high | lifecycle: whole design + audit GREEN | Repository/support baseline; closed. |
 | P00.2 | B00-REPO | ↑ | implementation/high | lifecycle: whole design + audit GREEN | Consumes P00.1 outputs and shared repository context. |
 | P00.3 | solo | plan-run | frontier/high | lifecycle: whole design + audit GREEN | External read-only release/consumer evidence and compatibility mode. |
 | P00.4 | B00-SYNTHESIS | plan-run series | frontier/high | lifecycle: whole design + audit GREEN | Full CH/A/N/C classification. |
@@ -88,13 +93,14 @@
 
 ## Готовые launch-block'и групп
 
-The first execution action is:
+The next execution action, subject to current generated state, is:
 
 ```text
-task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P00.1 P00.2
+task:plan-run 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P00.4 P00.5
 ```
 
-P00.1–P00.2 remain evidence-only and must use their generated bundles and declared Validation.
+Группа содержит два последовательных lifecycle action: P00.5 стартует после
+закрытия P00.4. Оба пункта остаются evidence-only.
 
 ## Гейты владельца (сводно)
 
