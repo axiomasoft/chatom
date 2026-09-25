@@ -1,10 +1,11 @@
 ---
 title: Installation
+release_truth: mixed
 ---
 
 # Installation
 
-Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Chatable`](#step-3-make-your-user-chatable-headless-identity) contract on your actor model.
+Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Chatable`](#step-3-make-your-user-chatable-headless-identity) contract on your actor model. Current versus illustrative claims: [Release truth](/reference/release-truth).
 
 [[toc]]
 
@@ -24,7 +25,7 @@ The schema is built portably (`$table->json(...)` for the `settings`, `reaction_
 
 ## Step 1 — Require the package
 
-```sh
+```sh chatom-claim=INST-ENGINE-REQUIRE
 composer require axioma-studio/chatom
 ```
 
@@ -90,7 +91,7 @@ chatom calls `loadMigrationsFrom(...)` on its own migration directory in `boot()
 
 chatom does not own authentication or a users table. Any model that should send or receive messages implements the `Chatom\Contracts\Chatable` contract:
 
-```php
+```php chatom-claim=EXT-CHATABLE-SNIPPET class=illustrative
 namespace App\Models;
 
 use Chatom\Contracts\Chatable;

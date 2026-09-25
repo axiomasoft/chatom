@@ -58,5 +58,12 @@ else
   log "GATE-DB-GUARD skipped (TestDatabaseGuardTest absent or env blocked)"
 fi
 
+# GATE-DOCS — current-claim gate detects broken link / stale symbol / bad command / target-as-current
+if php "$ROOT/scripts/docs-claim-gate.php" negative >/dev/null; then
+  log "GATE-DOCS negative controls redden on purpose"
+else
+  fail "GATE-DOCS negative controls did not fail closed"
+fi
+
 log "artifact=$ARTIFACT receipt written to plans finding gate-sensitivity.md"
 printf 'last_run=%s\ncommit=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git -C "$ROOT" rev-parse HEAD)" > "$ARTIFACT/last-run.env"

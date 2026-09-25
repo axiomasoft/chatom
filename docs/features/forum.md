@@ -14,7 +14,7 @@ It runs on its **own [panel](/concepts/panels)**, so its channels, messages and 
 
 ## Installing the package
 
-```bash
+```sh chatom-claim=INST-FORUM-REQUIRE
 composer require chatom/forum
 ```
 

@@ -57,6 +57,24 @@ jobs:
       - name: Shared contract fixtures (PHP)
         run: composer test:contract-fixtures
 
+      - name: Setup Node (docs)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Docs claim gate
+        run: |
+          php scripts/docs-claim-gate.php
+          php scripts/docs-claim-gate.php negative
+
+      - name: Docs build
+        working-directory: docs
+        run: |
+          npm ci
+          npm run docs:build
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:

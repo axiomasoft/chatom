@@ -1,5 +1,6 @@
 ---
 title: Introduction
+release_truth: mixed
 ---
 
 # Introduction

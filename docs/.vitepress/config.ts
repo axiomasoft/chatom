@@ -77,6 +77,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Extension points', link: '/reference/extension-points' },
       { text: 'Scale contract', link: '/reference/scale-contract' },
       { text: 'SemVer policy', link: '/reference/semver-policy' },
+      { text: 'Release truth', link: '/reference/release-truth' },
       { text: 'ADR-0001: Package structure canon', link: '/reference/adr/0001-package-structure-canon' },
       { text: 'ADR-0002: Partitioning & upgrade path', link: '/reference/adr/0002-partitioning-and-upgrade-path' },
     ],

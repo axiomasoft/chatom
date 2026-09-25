@@ -1,0 +1,56 @@
+---
+title: Release truth
+description: Which documentation claims are current packed-artifact guarantees, and which are illustrative, target or historical.
+release_truth: current
+---
+
+# Release truth
+
+Documentation is a projection of product truth. A **current** claim is true of a
+named packed Composer or npm artifact. A path repository, an npm workspace link
+and a generated HTML snapshot are not that proof.
+
+[[toc]]
+
+## Classes
+
+| Class | Meaning |
+| --- | --- |
+| **current** | Exact packed artifact, fixture and observable assertion. The docs claim gate runs it. |
+| **illustrative** | Intentionally partial example. Never executed as a guarantee. Unmarked fences are illustrative. |
+| **experimental** | Present, not a release guarantee. |
+| **target** | Intended architecture, not available in the current release. |
+| **historical** | Superseded spelling or layout. Kept so upgrades can find it. |
+
+The executable inventory is `tests/Consumers/Docs/claim-manifest.json`. Public
+export inputs for generated API reference are
+`tests/Consumers/Docs/api-reference-inputs.json` (P07 snapshot + package
+exports, not a source glob).
+
+## Packed install names that are current
+
+```sh chatom-claim=INST-ENGINE-REQUIRE
+composer require axioma-studio/chatom
+```
+
+```sh chatom-claim=INST-FULL-REQUIRE
+composer require axioma-studio/chatom-full
+```
+
+`axioma-studio/chatom-core` is not an install name. Forum, poll and voice keep
+`chatom/forum`, `chatom/poll` and `chatom/voice`.
+
+## Operator commands that are current on the engine artifact
+
+`chatom:doctor`, `chatom:repair` and `chatom:restore-rehearse` are engine
+commands. Repair is dry-run until `--apply`. `chatom:relay` is a delivery-package
+command and is not a core-only current claim.
+
+## What a failing current claim does
+
+The gate turns RED and the behaviour returns to its owning phase (P07 wire,
+P09 packages, P10 operations). Prose is not allowed to relabel a missing
+behaviour as current.
+
+See [Installation](/guide/installation), [Package structure](/architecture/structure)
+and [P09 naming](/upgrade/p09-naming).

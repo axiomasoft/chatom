@@ -10,22 +10,24 @@ chatom ships as a monorepo of independently publishable Packagist packages. This
 
 ## Package composition
 
-The monorepo is a single git repository. Its root `composer.json` is never published to Packagist — it exists only for local development (path repositories, shared dev dependencies). Only the packages under `packages/*` are published, each through its own read-only split repository.
+The monorepo is a single git repository. Its root `composer.json` exists for local development (path repositories and shared dev dependencies). Installable artifacts are built from `packages/*`; publishing split repositories is a separate release step.
 
-**Naming rule.** The bare vendor name doubles as the "batteries-included" install: `axioma-studio/chatom` is the metapackage — what you type first, and what should give you a working chat, not a bare engine. The engine itself is `axioma-studio/chatom-core`; every other layer is `axioma-studio/chatom-<domain>`. Every package in the monorepo shares one vendor, `axioma-studio`.
+**Actual install (D24).** The engine that exists is `axioma-studio/chatom` (`Chatom\`, `packages/core`). It is not a metapackage, and `axioma-studio/chatom-core` is not a package. Batteries-included install is the new metapackage `axioma-studio/chatom-full`. Forum, poll, and voice keep the Composer names `chatom/forum`, `chatom/poll`, and `chatom/voice`.
 
 | Package | Role | Namespace | Requires |
 | --- | --- | --- | --- |
-| `axioma-studio/chatom` | Metapackage ("batteries included") | — (`type: metapackage`, carries no code) | `chatom-core`, `chatom-delivery`, `chatom-attachments`, `chatom-presence`, all pinned to the same version |
-| `axioma-studio/chatom-core` | Engine | `Chatom\` | `php`, `illuminate/*` — and nothing else |
-| `axioma-studio/chatom-delivery` | Feature (realtime + webhooks) | `Chatom\Delivery\` | `chatom-core` |
-| `axioma-studio/chatom-attachments` | Feature | `Chatom\Attachments\` | `chatom-core` |
-| `axioma-studio/chatom-presence` | Feature | `Chatom\Presence\` | `chatom-core` |
-| `axioma-studio/chatom-search` | Feature | `Chatom\Search\` | `chatom-core` |
-| `axioma-studio/chatom-push` | Feature | `Chatom\Push\` | `chatom-core` |
-| `axioma-studio/chatom-forum` | Feature (domain) | `Chatom\Forum\` | `chatom-core` |
-| `axioma-studio/chatom-poll` | Extension | `Chatom\Poll\` | `chatom-core` |
-| `axioma-studio/chatom-voice` | Extension | `Chatom\Voice\` | `chatom-core`, `chatom-attachments` |
+| `axioma-studio/chatom` | Engine | `Chatom\` | `php`, `illuminate/*` — and nothing else |
+| `axioma-studio/chatom-full` | Metapackage ("batteries included") | none | engine + delivery + attachments + presence at `self.version` |
+| `axioma-studio/chatom-delivery` | Companion | `Chatom\Delivery\` | engine `^0.1` |
+| `axioma-studio/chatom-attachments` | Companion | `Chatom\Attachments\` | engine `^0.1` |
+| `axioma-studio/chatom-presence` | Companion | `Chatom\Presence\` | engine `^0.1` |
+| `axioma-studio/chatom-search` | Companion, not in the metapackage | `Chatom\Search\` | engine `^0.1`; `suggest` on the engine |
+| `axioma-studio/chatom-push` | Companion, not in the metapackage | `Chatom\Push\` | engine `^0.1`; `suggest` on the engine |
+| `chatom/forum` | Companion | `Chatom\Forum\` | engine `^0.1` |
+| `chatom/poll` | Companion | `Chatom\Poll\` | engine `^0.1` |
+| `chatom/voice` | Companion | `Chatom\Voice\` | engine `^0.1` and `axioma-studio/chatom-attachments` |
+
+The table that named `axioma-studio/chatom` as an empty metapackage and `axioma-studio/chatom-core` as the engine is rejected for this compatibility window.
 
 ::: tip Why the delivery package is called "delivery," not "webhooks"
 The package carries two independent mechanisms with different delivery guarantees: at-least-once webhook delivery through a transactional outbox, and fire-and-forget realtime broadcasting issued right after the database commit. A name built around only one of the two would mislead whoever is looking for the other.
@@ -35,11 +37,10 @@ The package carries two independent mechanisms with different delivery guarantee
 
 ```json
 {
-    "name": "axioma-studio/chatom",
+    "name": "axioma-studio/chatom-full",
     "type": "metapackage",
     "require": {
-        "php": "^8.2",
-        "axioma-studio/chatom-core": "self.version",
+        "axioma-studio/chatom": "self.version",
         "axioma-studio/chatom-delivery": "self.version",
         "axioma-studio/chatom-attachments": "self.version",
         "axioma-studio/chatom-presence": "self.version"
@@ -47,48 +48,50 @@ The package carries two independent mechanisms with different delivery guarantee
 }
 ```
 
-A `type: metapackage` carries no files and no autoloader — it exists purely to require its four constituents at a matching version. It intentionally does **not** use composer's `replace`: `replace` would declare that the metapackage *contains* the code of its constituents, which would break the normal "install the batteries-included bundle, then add search on top" flow. `self.version` on every requirement keeps versions from drifting apart — you cannot end up with `chatom-forum` at one version and the core at another.
+A `type: metapackage` carries no files and no autoloader — it exists purely to require its four constituents at a matching version. It intentionally does **not** use composer's `replace`: `replace` would declare that the metapackage *contains* the code of its constituents, which would break the normal "install the batteries-included bundle, then add search on top" flow. The metapackage uses `self.version`; independently installed companions currently require the engine at `^0.1`.
 
 **Why search and push are excluded from the metapackage.** Search defaults to a null driver in the core and only becomes useful with an external engine — that's a deliberate choice by the consumer, not a default. Push has zero real drivers in the monorepo today; shipping it by default would promise working notifications that don't exist. Both remain `suggest` entries on the core instead.
 
 ### Two install paths, both observable
 
-```bash
-# Batteries included: core + delivery + attachments + presence
+```sh chatom-claim=INST-ENGINE-REQUIRE
+# Bare engine only. Null drivers. No queue, disk, Redis, or search engine.
 composer require axioma-studio/chatom
+```
 
-# Bare engine only
-composer require axioma-studio/chatom-core
+```sh chatom-claim=INST-FULL-REQUIRE
+# Batteries included: engine + delivery + attachments + presence
+composer require axioma-studio/chatom-full
 ```
 
 Installing the bare engine leaves `chatom.drivers.*` resolved entirely to infrastructure-free implementations (a null broadcast/storage/push/search driver, an array-backed presence store); the "comments on an entity" scenario — create a channel, send, read the feed, react, mention — works end to end with zero queues, file disks, Redis or external search engines. This is the shape [`core-boundary.md`](./core-boundary) calls the L0 profile.
 
 ## The composer graph
 
-Dependencies point strictly downward: metapackage → core and layers; layer → core; extension package → core (and, where the domain needs it, a neighboring layer); core → nothing.
+Dependencies point toward the engine: the metapackage requires the engine and three companions; companions require the engine, and voice also requires attachments.
 
 ```
-axioma-studio/chatom  (metapackage)
-├── axioma-studio/chatom-core        ← php + illuminate/* and nothing else
-├── axioma-studio/chatom-delivery    → chatom-core
-├── axioma-studio/chatom-attachments → chatom-core
-└── axioma-studio/chatom-presence    → chatom-core
+axioma-studio/chatom-full  (metapackage)
+├── axioma-studio/chatom             ← engine: php + illuminate/*
+├── axioma-studio/chatom-delivery    → axioma-studio/chatom
+├── axioma-studio/chatom-attachments → axioma-studio/chatom
+└── axioma-studio/chatom-presence    → axioma-studio/chatom
 
 installed separately, outside the metapackage:
-    axioma-studio/chatom-search      → chatom-core
-    axioma-studio/chatom-push        → chatom-core
-    axioma-studio/chatom-forum       → chatom-core
-    axioma-studio/chatom-poll        → chatom-core
-    axioma-studio/chatom-voice       → chatom-core + chatom-attachments
+    axioma-studio/chatom-search      → axioma-studio/chatom
+    axioma-studio/chatom-push        → axioma-studio/chatom
+    chatom/forum                     → axioma-studio/chatom
+    chatom/poll                      → axioma-studio/chatom
+    chatom/voice                     → axioma-studio/chatom + axioma-studio/chatom-attachments
 ```
 
-All packages are versioned in **lockstep** — one version number across the whole monorepo, `self.version` constraints on every internal edge, one release tag driving a split-workflow publish to every package's mirror. A package with no changes still gets a new tag; this is the price of guaranteeing that `chatom-forum` version X can never be paired with core version Y.
+The new `chatom-full` metapackage keeps its four constituents at `self.version`. Other companions currently use `^0.1` constraints. Release tagging and split publication are handled by the release phase.
 
 **Cross-package edges, and why each is a `require` or a `suggest`:**
 
 | Edge | Form | Why |
 | --- | --- | --- |
-| `chatom-voice` → `chatom-attachments` | `require` | Voice's service provider binds the attachment-probe contract to a concrete ffprobe-based implementation; that contract lives in the attachments package, so voice cannot function without it |
+| `chatom/voice` → `axioma-studio/chatom-attachments` | `require` | Voice needs the attachment storage lifecycle; its probe contract remains in the engine |
 | `chatom-push` → presence | `suggest` (not `require`) | The push pipe reads the presence-store contract, which is a driver axis that stays in the *core* — push depends on the core, not on the presence package. Without the presence package, the axis simply resolves to the core's array-backed store |
 | `chatom-presence` → broadcast | `suggest` (not `require`) | The typing service publishes through the broadcast-driver contract, which also stays in the core; the real driver is supplied by `chatom-delivery`. Without it, typing indicators resolve to the null broadcast driver and simply don't broadcast — the package still installs and works |
 
@@ -96,21 +99,21 @@ The core's own `require` is limited to `php` and `illuminate/*`, and nothing els
 
 ## Namespace scheme
 
-Each package's root PHP namespace is declared via PSR-4 and points at its own `src/`; the nested namespace mirrors the path under `src/` exactly.
+Each package declares its root PHP namespace through PSR-4. Extracted packages also map legacy `Chatom\` names from `moved/` during the compatibility window.
 
 | Package | Root namespace | Code directory |
 | --- | --- | --- |
-| `chatom-core` | `Chatom\` | `packages/core/src` |
-| `chatom-delivery` | `Chatom\Delivery\` | `packages/delivery/src` |
-| `chatom-attachments` | `Chatom\Attachments\` | `packages/attachments/src` |
-| `chatom-presence` | `Chatom\Presence\` | `packages/presence/src` |
-| `chatom-search` | `Chatom\Search\` | `packages/search/src` |
-| `chatom-push` | `Chatom\Push\` | `packages/push/src` |
-| `chatom-forum` | `Chatom\Forum\` | `packages/forum/src` |
-| `chatom-poll` | `Chatom\Poll\` | `packages/poll/src` |
-| `chatom-voice` | `Chatom\Voice\` | `packages/voice/src` |
+| `axioma-studio/chatom` | `Chatom\` | `packages/core/src` |
+| `axioma-studio/chatom-delivery` | `Chatom\Delivery\` | `packages/delivery/src` |
+| `axioma-studio/chatom-attachments` | `Chatom\Attachments\` | `packages/attachments/src` |
+| `axioma-studio/chatom-presence` | `Chatom\Presence\` | `packages/presence/src` |
+| `axioma-studio/chatom-search` | `Chatom\Search\` | `packages/search/src` |
+| `axioma-studio/chatom-push` | `Chatom\Push\` | `packages/push/src` |
+| `chatom/forum` | `Chatom\Forum\` | `packages/forum/src` |
+| `chatom/poll` | `Chatom\Poll\` | `packages/poll/src` |
+| `chatom/voice` | `Chatom\Voice\` | `packages/voice/src` |
 
-Each package's test suite lives alongside its own code (`packages/<pkg>/tests`, autoloaded under `Chatom[\<Pkg>]\Tests\`) rather than in a single shared top-level `tests/` directory. A package's own suite is what a third-party contributor sees when they open its split-off mirror; a package that reaches Packagist without a single test attached to it cannot be trusted by anyone who forks it. It also gives the "core alone" bootstrap (see [Core boundary](./core-boundary)) somewhere to live as its own isolated test bootstrap.
+The current integration and architecture suites live under the monorepo's top-level `tests/`. Packed consumer tests run from disposable Laravel applications so root autoload and development dependencies cannot mask missing package edges.
 
 ### Naming the nested namespace
 
@@ -140,7 +143,7 @@ Each top-level directory under `src/` maps to a role, and the mapping is enforce
 | `Schema/` | Table builders and id-strategy resolution — not migration files themselves, which live under `database/migrations/` |
 | `Console/Commands/` | Artisan commands |
 | `Events/`, `Exceptions/`, `Enums/`, `Jobs/`, `Listeners/`, `Actions/` | What the name says |
-| `Reactions/` | P09.4 feature-first pilot only (ADR-0003). Public FQCNs stay as bridges under the technical folders |
+| `Reactions/` | P09.4 feature-first pilot only (ADR-0003). Public FQCNs stay as bridges under the technical folders | A second capability folder copied from this pilot |
 | `Testing/` | Fakes that make a contract seam's guarantee testable without the real infrastructure behind it (for example a fake attachment probe so a suite doesn't need a real `ffprobe` binary) |
 
 A directory that reflects a specific subsystem rather than a technical role — an interface's concrete implementation folder named after that one interface, say — is treated as a naming smell: accepting it would mean opening the closed directory list to one entry per seam per package, which quickly becomes unreadable. Implementations of a driver-axis contract belong under `Drivers/<Seam>/` regardless of how tempting a more specific name feels.
@@ -149,7 +152,7 @@ A value object with real behaviour (not just data) belongs in its own domain sub
 
 ## Publishables and the install command
 
-**Publish tags** follow one rule: **the tag name comes from the package, the command name comes from the product.** A tag is `<package-name-without-vendor>-<resource>` (`chatom-core-config`, `chatom-forum-config`), kebab-case, resource drawn from a closed list (`config`, `migrations`, `views`, `translations`, `assets`). This is deliberately asymmetric with command naming, because `vendor:publish --tag=` is one flat, global namespace shared by every installed package (a collision with someone else's `forum-config` tag is not otherwise resolved), while artisan commands are read as a hierarchical, human-scannable group.
+**Publish tags** are owned by the package that publishes the resource. The engine currently uses `chatom-config` and `chatom-migrations`; extracted packages use tags such as `chatom-delivery-migrations` and `chatom-attachments-migrations`.
 
 A package only gets a `-config` publish tag if it owns its **own root config key and file**. A package that only merges a subtree into someone else's root key (for example `chatom.presence.*` from inside the presence package) does not get a publishable file of its own — publishing it would make Laravel treat the fragment as its own root config key, which no longer matches where the code actually reads it. Overriding such a key is done by editing your own published `config/chatom.php`, which wins in the merge.
 

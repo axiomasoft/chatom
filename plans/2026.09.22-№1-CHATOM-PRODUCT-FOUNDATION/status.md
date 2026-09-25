@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-25
-inputs_sha256: 53d3e5feb028d906a1259cf3ef8b3221cd03d1aec1efde2d685b7724ed5b8266
+inputs_sha256: b69b8e8208c833c044f498b2748fdbd0b0dc892b8bd8435bdeacf895a420db43
 generated_by: task plan-views status
 -->
 
@@ -34,7 +34,7 @@ generated_by: task plan-views status
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
 | P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
 | P10 | Performance, observability and operations | 4/4 | 🟢 Done |
-| P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
+| P11 | Developer experience, reference consumers and documentation | 1/4 | 🟡 In progress |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
 
 ## Phase P00
@@ -156,7 +156,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P11.1 | Establish executable documentation and release-truth gates | ⬜ Not started | — |
+| P11.1 | Establish executable documentation and release-truth gates | 🟢 Done | 2026-09-25 |
 | P11.2 | Prove clean Laravel reference consumers | ⬜ Not started | — |
 | P11.3 | Prove packed TypeScript and forum consumers | ⬜ Not started | — |
 | P11.4 | Publish supported guidance and repository governance | ⬜ Not started | — |
@@ -335,6 +335,8 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-25 | grok-4.6/high | plan-exec · closed-green · Scoped chatom:repair / chatom:redrive / chatom:restore-rehearse. Catch-up rebuilds; verify-only position/revision/receipt/attempt. D21 redrive same identity. Restore inventories a disposable connection only. |
 | 2026-09-25 | grok-4.6/high | plan-close · in-progress · Inline P10 phase close after P10.4 GREEN. |
 | 2026-09-25 | grok-4.6/high | plan-close · closed-green · P10 closed. Query/load series, doctor/telemetry, repair/redrive/restore evidence and P11/P12 downstream contract are the phase output. |
+| 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.7/high | plan-run · closed-green · Executable docs claim gate. Current claims bind packed receipts. Target/historical cannot enter the current suite. Relay-as-core and core attachment/outbox migration tables stay RED for P11.4/P09. Owner authorized grok overshoot via plan-run. |
 
 ## Owner Gates
 
