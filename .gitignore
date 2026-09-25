@@ -40,6 +40,11 @@ vendor.broken-source
 .codex/
 .cursor/
 
+.ai/route-evidence-tmp.json
+
+# Docs hygiene
+/docs/.claude/
+
 # Локальные бэкапы и одноразовые логи
 *.bak
 CLAUDE.md.bak

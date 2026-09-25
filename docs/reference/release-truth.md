@@ -43,8 +43,13 @@ composer require axioma-studio/chatom-full
 ## Operator commands that are current on the engine artifact
 
 `chatom:doctor`, `chatom:repair` and `chatom:restore-rehearse` are engine
-commands. Repair is dry-run until `--apply`. `chatom:relay` is a delivery-package
-command and is not a core-only current claim.
+commands **in the P10 worktree snapshot**. Repair is dry-run until `--apply`.
+The P11.2 packed comments zip did not register `doctor`. `chatom:relay` is a
+delivery-package command and is not a core-only current claim.
+
+Cookbooks: [Diagnosis](/guide/diagnosis), [Recovery](/guide/recovery),
+[Retry](/guide/retry-and-reconnect), [Privacy](/guide/privacy),
+[Packed extraction](/upgrade/packed-extraction).
 
 ## What a failing current claim does
 

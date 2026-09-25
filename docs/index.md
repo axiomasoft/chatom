@@ -34,9 +34,9 @@ features:
     linkText: Broadcasting guide
   - icon: 📡
     title: Webhooks & transactional outbox
-    details: At-least-once delivery with an outbox, HMAC-SHA256 signing, exponential backoff, a dead-letter queue and endpoint auto-disable — driven by chatom:relay and chatom:prune.
+    details: At-least-once delivery with an outbox lives in the delivery companion (axioma-studio/chatom-delivery), not in a core-only install. The historical operator page still describes relay.
     link: /realtime/webhooks
-    linkText: Webhooks & outbox
+    linkText: Webhooks (historical)
   - icon: 🪪
     title: Headless identity
     details: No bundled users table. Plug in your own model via Chatable and a UserResolver, plus an agnostic agent / bot seam (ChatAgent, AgentHandler) for automated participants.

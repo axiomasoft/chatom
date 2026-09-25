@@ -210,7 +210,7 @@ The map of key → implementation lives in `config('chatom.ids.strategies')` and
 | `attachments` | on | no `attachments` table |
 | `pins` | on | no `pins` table |
 | `reads` | on | read-state behaviour gated off |
-| `extra_data` | on | no `extra_data` jsonb column on channels/messages |
+| `extra_data` | on | no `extra_data` json column on channels/messages |
 | `threads` | off | — |
 | `mixed_participants` | off | — |
 

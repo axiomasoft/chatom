@@ -1,7 +1,7 @@
 # P11.1 claim manifest
 
 Human projection of `tests/Consumers/Docs/claim-manifest.json`
-(sha256 `dad3f7e458fa7747bcd28954cb67abafc542ddecc232a506527f2d931c1ee0e9`).
+(sha256 `a6e858cfdc7594c7ac606bdb6758bdba518c8a1f0385291d4ae2c4efe2b61035`).
 API-reference inputs: `tests/Consumers/Docs/api-reference-inputs.json`
 (sha256 `29f0677d2ee6284cb6bb412b6556b0b12e185e442e476af6895df9ac1b9ac253`).
 
@@ -39,8 +39,8 @@ not the proof.
 
 | ID | Owner | Returns to | Reason |
 |:--|:--|:--|:--|
-| `DOC-CORE-MIGRATION-TABLES` | P11.4 | P09 | Install docs still list attachments/outbox/webhook tables as core default-panel migrations |
-| `DOC-RELAY-CORE-OPERATOR` | P11.4 | P09 | Webhook operator guide still presents `chatom:relay` as a core command |
+| `DOC-CORE-MIGRATION-TABLES` | P11.4 | P09 | Current install prose lists engine tables only. Packed P09 cells may still ship companion tables |
+| `DOC-RELAY-CORE-OPERATOR` | P11.4 | P09 | Webhooks page is historical; packed engine zip may still disagree |
 
 ## UX01–UX07
 
@@ -51,5 +51,5 @@ not the proof.
 | UX03 | P11.2 P11.3 | P03 isolation, P08 downstream |
 | UX04 | P11.3 | P08 forum/poll integrity |
 | UX05 | P11.2 | P09 `public-internal-map.md` |
-| UX06 | P11.4 | P06/P10 downstream + repair-recovery evidence (cookbook only) |
-| UX07 | P11.4 P12 | P09 upgrade matrix, `docs/upgrade/p09-naming.md` |
+| UX06 | P11.4 | P06/P10 + `docs/guide/diagnosis.md` / `recovery.md` |
+| UX07 | P11.4 P12 | P09 upgrade matrix, `docs/upgrade/p09-naming.md`, `docs/upgrade/packed-extraction.md` |

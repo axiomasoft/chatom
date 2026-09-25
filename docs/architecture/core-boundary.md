@@ -8,6 +8,8 @@ outline: [2, 3]
 
 chatom's core is deliberately small. This page explains which modules live in the core package, which live in optional companion packages, and the reasoning that assigns each one — so that when you're deciding where a new class or a customization belongs, you can apply the same tests the package itself was built with.
 
+**Actual versus target.** The engine package is `axioma-studio/chatom` in `packages/core`. Delivery, attachments, presence, search, and push are separate packages. The engine keeps the five driver contracts and their infrastructure-free defaults, caller-public FQCNs, and the send-pipeline anchors. Real drivers, owned tables, routes, and the relay command live in the companion that D24 names. `axioma-studio/chatom-core` is not an install name.
+
 ## The three possible addresses
 
 Every module of the domain gets exactly one address:

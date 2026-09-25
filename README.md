@@ -1,29 +1,29 @@
 # chatom
 
-Embeddable, transport-agnostic Laravel chat domain core — **panels, channels, members and messages** — that other products build on. MIT, self-hosted, headless.
+Embeddable, transport-agnostic Laravel chat **engine** — panels, channels, members and messages. MIT, self-hosted, headless.
 
-- **Panels** — isolated chat modules: many independent chats in one app, each with its own table map, model map, id strategy, feature flags, channel type and per-panel overrides (policy, pipeline, drivers).
-- **Swappable drivers** — Broadcast, Storage, Search, Push and Presence are interfaces; run on the bundled defaults or plug in your own without patching the core.
-- **Realtime** — after-commit, panel-aware broadcasting plus a transactional webhook outbox (HMAC-SHA256, retries, dead-letter, auto-disable).
-- **Headless identity** — no bundled users table; plug your model in via `Chatable` + a `UserResolver`, with an agnostic agent/bot seam.
-- **REST API out of the box** — thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
+Current Composer names: `axioma-studio/chatom` (engine), `axioma-studio/chatom-full` (engine + delivery + attachments + presence). Forum/poll/voice stay `chatom/forum`, `chatom/poll`, `chatom/voice`. `axioma-studio/chatom-core` is not an install name.
+
+Path-repository clones and npm workspaces are not release proof. Packed consumers: P11.2 Laravel comments, P11.3 `@chatom/client` + `@chatom/forum` tarballs. See [Release truth](docs/reference/release-truth.md).
 
 ## Documentation
 
-Full documentation lives in [`docs/`](docs/) (VitePress) — start at [`docs/guide/introduction.md`](docs/guide/introduction.md).
+VitePress sources live in [`docs/`](docs/). Start at [introduction](docs/guide/introduction.md), then [installation](docs/guide/installation.md) and the [glossary](docs/guide/glossary.md).
 
-It covers the guide (installation, configuration, quick start), core concepts (channels & messages, members/roles/grants, panels), features (reactions/pins/mentions, attachments & search, read receipts/typing/presence), realtime (broadcasting, webhooks & outbox), the reference (drivers, REST API, events & console commands) and advanced extension points.
+Generated public exports: [PHP](docs/reference/php-exports.md), [TypeScript](docs/reference/ts-exports.md).
+
+Operator cookbooks: [diagnosis](docs/guide/diagnosis.md), [recovery](docs/guide/recovery.md), [retry/reconnect](docs/guide/retry-and-reconnect.md), [privacy](docs/guide/privacy.md), [upgrade](docs/upgrade/packed-extraction.md).
 
 ### Run the docs locally
 
 ```bash
 cd docs
 npm install
-npm run docs:dev      # dev server with hot reload
-# npm run docs:build  # production build into .vitepress/dist
-# npm run docs:preview
+npm run docs:dev
 ```
 
-## License
+## Governance
 
-MIT. See [`composer.json`](composer.json).
+[LICENSE](LICENSE) (MIT) · [SECURITY](SECURITY.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SUPPORT](SUPPORT.md) · [UPGRADING](UPGRADING.md) · [CODE OF CONDUCT](CODE_OF_CONDUCT.md)
+
+This repository is not published to Packagist/npm by this documentation set. Tags and release notes are a later release step.

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-25
-inputs_sha256: dbfd249d8d6d095b95cf1e882d5c2c5827be2438f5d17c5a241246c979b147b3
+inputs_sha256: cff66f53758f220f38945586dc45d9092dc1a722bb7c1c6030d8f50462ff50eb
 generated_by: task plan-views status
 -->
 
@@ -34,7 +34,7 @@ generated_by: task plan-views status
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
 | P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
 | P10 | Performance, observability and operations | 4/4 | 🟢 Done |
-| P11 | Developer experience, reference consumers and documentation | 3/4 | 🟡 In progress |
+| P11 | Developer experience, reference consumers and documentation | 4/4 | 🟢 Done |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
 
 ## Phase P00
@@ -159,7 +159,7 @@ generated_by: task plan-views status
 | P11.1 | Establish executable documentation and release-truth gates | 🟢 Done | 2026-09-25 |
 | P11.2 | Prove clean Laravel reference consumers | 🟢 Done | 2026-09-25 |
 | P11.3 | Prove packed TypeScript and forum consumers | 🟢 Done | 2026-09-25 |
-| P11.4 | Publish supported guidance and repository governance | ⬜ Not started | — |
+| P11.4 | Publish supported guidance and repository governance | 🟢 Done | 2026-09-25 |
 
 ## Phase P12
 
@@ -341,6 +341,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-25 | grok-4.7/high | plan-run · closed-green · Packed Laravel comments: create-project + Composer zip, UX01/03/05 green. Live zip digest differs from committed P09 cell. Doctor absent from P09 zip. Owner waived grok overshoot. |
 | 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-25 | grok-4.7/high | plan-run · closed-green · Packed @chatom/client+forum npm tarballs. UX02 retry/reconnect/gap/revoke, UX03 store isolation, UX04 ForumClient mock HTTP. Vue subpath not packed UX04 proof. Owner waived grok overshoot. |
+| 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.7/high | plan-run · closed-green · P11.4 published evidenced docs/governance. RED DOC-CORE-MIGRATION-TABLES and DOC-RELAY-CORE-OPERATOR remain P09 packed-identity. Owner waived grok overshoot. |
+| 2026-09-25 | grok-4.7/high | plan-close · in-progress · Inline P11 phase close after P11.4 GREEN. |
+| 2026-09-25 | grok-4.7/high | plan-close · closed-green · P11 closed. Claim gate, packed consumers, generated exports, cookbooks, governance and P12 downstream contract are the phase output. |
 
 ## Owner Gates
 

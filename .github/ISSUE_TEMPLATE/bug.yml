@@ -1,0 +1,31 @@
+name: Bug report
+description: A current packed-install or API claim does not match observed behaviour.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Path-repository and npm workspace installs are not release proof.
+        Name the packed artifact or receipt when the bug is about a current claim.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected (cite a docs claim id if you have one)
+    validations:
+      required: true
+  - type: input
+    id: artifact
+    attributes:
+      label: Packed artifact or receipt path (if any)
+      placeholder: tests/Consumer/receipts/cell-php84-l13-sqlite-core.json
+  - type: textarea
+    id: doctor
+    attributes:
+      label: chatom:doctor --format=json (redact secrets; skip if the artifact has no doctor)

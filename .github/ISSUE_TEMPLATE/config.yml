@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/axioma-studio/chatom/blob/main/docs/guide/introduction.md
+    about: Read current vs illustrative claims before filing an install bug.
+  - name: Security
+    url: https://github.com/axioma-studio/chatom/security/advisories/new
+    about: Private vulnerability reports. Do not file public issues for unfixed secrets.

@@ -194,7 +194,7 @@ Two tables, both keyed by the panel's [id strategy](/concepts/panels) so the key
 
 ### `chatom_poll_extensions` — the instance child row
 
-Built by **core's** `PanelTablesBuilder::createExtensionTable` (the migration is a one-liner), so the column shape never drifts from the shared stateful-extension schema: `instance_id`, a `message_id` FK (cascade), a smallint `version`, the aggregate `data` `jsonb`, the cold `source_type`/`source_id` pointer, and the `(panel, message_id, instance_id)` idempotency unique. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
+Built by **core's** `PanelTablesBuilder::createExtensionTable` (the migration is a one-liner), so the column shape never drifts from the shared stateful-extension schema: `instance_id`, a `message_id` FK (cascade), a smallint `version`, the aggregate `data` `json` (Laravel `$table->json()`, PostgreSQL `json` not `jsonb`), the cold `source_type`/`source_id` pointer, and the `(panel, message_id, instance_id)` idempotency unique. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
 
 ### `chatom_poll_votes` — the per-ballot table
 

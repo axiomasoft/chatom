@@ -8,6 +8,8 @@ outline: [2, 3]
 
 chatom's architecture is layered, and the layering is meant to be a checkable rule, not just a diagram. This page names what each layer is allowed to know about the layers around it, which mechanisms are legitimate ways to reach across a package boundary, and which forms of coupling are forbidden outright.
 
+**Actual versus target.** "Core" in the rules below is the engine package `axioma-studio/chatom`. Companions require that engine and do not require each other, except `chatom/voice`, which requires `axioma-studio/chatom-attachments`. The engine does not require a companion. Search and push are `suggest` entries, not part of `axioma-studio/chatom-full`.
+
 ## Layers and what each is allowed to know
 
 | Layer | Allowed to know | Not allowed to know |

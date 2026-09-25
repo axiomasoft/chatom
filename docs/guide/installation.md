@@ -13,14 +13,14 @@ Install chatom into an existing Laravel application with Composer, then run a si
 
 | Requirement | Constraint |
 | --- | --- |
-| PHP | `^8.2` |
+| PHP | `^8.3` |
 | Laravel | `^11.0`, `^12.0` or `^13.0` (`illuminate/*` `^11.0\|^12.0\|^13.0`) |
 | Database | **Postgres-first**; SQLite works (including `:memory:` for tests) |
 
 chatom ships no third-party runtime dependencies beyond the framework — it requires only `illuminate/console`, `illuminate/contracts`, `illuminate/database`, `illuminate/http`, `illuminate/queue` and `illuminate/support`.
 
 ::: tip Database choice
-The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `jsonb` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the recommended production target; SQLite is fully supported and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
+The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the recommended production target; SQLite is fully supported and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
 :::
 
 ## Step 1 — Require the package
@@ -40,7 +40,7 @@ php artisan chatom:install
 `chatom:install` is the friendly first-run command. It performs four steps, in order:
 
 1. **Publishes the config** — the `chatom-config` tag copies `config/chatom.php` into your app.
-2. **Publishes the base migrations** — the `chatom-migrations` tag copies the ten default-panel migrations into `database/migrations/`.
+2. **Publishes the base migrations** — the `chatom-migrations` tag copies the **engine** default-panel migrations into `database/migrations/`.
 3. **Asks for the primary-key strategy** — `uuid7`, `ulid`, or `bigint` (see [Primary-key strategy](#primary-key-strategy)). The choice is written to your `.env` as `CHATOM_ID_STRATEGY=...` (idempotently — an existing line is replaced in place, otherwise appended; if `.env` is missing it just tells you the line to add).
 4. **Runs the migrations** — prompts `Run migrations now?` (default **yes**). Decline to defer, and run `php artisan migrate` yourself when ready.
 
@@ -179,7 +179,7 @@ If you call the domain services directly (e.g. `Chatom::messages()->send(...)`) 
 | Tag | Publishes | Destination |
 | --- | --- | --- |
 | `chatom-config` | `config/chatom.php` | `config/chatom.php` |
-| `chatom-migrations` | the ten default-panel migrations | `database/migrations/` |
+| `chatom-migrations` | engine default-panel migrations | `database/migrations/` |
 
 ```sh
 # Config only
@@ -192,7 +192,9 @@ php artisan vendor:publish --tag=chatom-migrations
 php artisan vendor:publish --tag=chatom-config --force
 ```
 
-The published migrations create the default-panel tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_attachments`, `chatom_pins`, `chatom_mentions`, `chatom_outbox`, `chatom_webhook_endpoints`, and `chatom_webhook_deliveries`. All table names are configurable in `config/chatom.php` under `table_names.*`.
+The published **engine** migrations create the default-panel core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
+
+`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` are **not** engine-owned (D24). They belong to `axioma-studio/chatom-attachments` and `axioma-studio/chatom-delivery`. A packed P09 engine cell may still disagree until extraction cells are rerun — that row stays RED (`DOC-CORE-MIGRATION-TABLES`).
 
 ## Primary-key strategy
 
@@ -227,5 +229,7 @@ php artisan migrate:status
 
 - [Configuration](./configuration) — routes, drivers, presence, pagination, webhooks and the full config reference.
 - [Quick start](./quick-start) — create a channel and send your first message.
+- [Glossary](./glossary) — Panel, Actor, Membership, Viewer.
+- [Diagnosis](./diagnosis) / [Recovery](./recovery) — `chatom:doctor` and dry-run repair.
 - [Panels](/concepts/panels) — embed isolated chat modules with `php artisan chatom:make-panel` and `php artisan chatom:panel:migrations`.
 - [REST API reference](/reference/rest-api) — the bundled HTTP surface and the `chatom.user` middleware.

@@ -1,0 +1,40 @@
+{
+  "schema_version": "chatom-governance-inventory/v1",
+  "present": [
+    "LICENSE",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "SUPPORT.md",
+    "UPGRADING.md",
+    "CODE_OF_CONDUCT.md",
+    "README.md",
+    "CHANGELOG.md",
+    ".gitignore",
+    ".gitattributes",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md"
+  ],
+  "omitted": [
+    {
+      "path": "CLA.md",
+      "reason": "P11.4 scope excludes CLA/DCO legal commitment."
+    },
+    {
+      "path": "DCO",
+      "reason": "P11.4 scope excludes DCO. GitHub pull requests are the contribution record."
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "reason": "Not a product or install claim."
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "reason": "Single public maintainer; GitHub default ownership is enough."
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "reason": "Dependency publication cadence is P12."
+    }
+  ]
+}

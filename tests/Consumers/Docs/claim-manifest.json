@@ -6,13 +6,61 @@
       "path": "docs/guide/installation.md",
       "class": "mixed",
       "kinds": ["install", "config", "extension"],
-      "notes": "Engine Composer name is current. Listing attachments/outbox/webhook tables as default-panel core migrations is not a current engine claim."
+      "notes": "Engine Composer name is current. Companion attachments/outbox/webhook tables are not engine-owned; packed P09 cells may still disagree (RED DOC-CORE-MIGRATION-TABLES)."
     },
     {
       "path": "docs/guide/introduction.md",
       "class": "mixed",
       "kinds": ["install", "API"],
       "notes": "Product overview. Relay/outbox bullets describe the delivery companion, not a core-only install."
+    },
+    {
+      "path": "docs/guide/glossary.md",
+      "class": "current",
+      "kinds": ["API"],
+      "notes": "CH-201 nouns and ADR index. JSON vs JSONB."
+    },
+    {
+      "path": "docs/guide/diagnosis.md",
+      "class": "mixed",
+      "kinds": ["recovery"],
+      "notes": "chatom:doctor cookbook. Packed P09 zip used in P11.2 lacked the command."
+    },
+    {
+      "path": "docs/guide/recovery.md",
+      "class": "mixed",
+      "kinds": ["recovery"],
+      "notes": "Dry-run repair/redrive/restore. Mutation is --apply."
+    },
+    {
+      "path": "docs/guide/retry-and-reconnect.md",
+      "class": "mixed",
+      "kinds": ["retry"],
+      "notes": "UX02 cookbook bound to the P11.3 npm-pack receipt."
+    },
+    {
+      "path": "docs/guide/privacy.md",
+      "class": "mixed",
+      "kinds": ["recovery"],
+      "notes": "P06/P08/P10 retention and redaction limits. No new SLA."
+    },
+    {
+      "path": "docs/upgrade/packed-extraction.md",
+      "class": "mixed",
+      "kinds": ["upgrade"],
+      "notes": "UX07. Source/target 0.1.0. No generic run-migrations claim."
+    },
+    {
+      "path": "docs/reference/php-exports.md",
+      "class": "current",
+      "kinds": ["API"],
+      "notes": "Generated from api-reference-inputs.json."
+    },
+    {
+      "path": "docs/reference/ts-exports.md",
+      "class": "current",
+      "kinds": ["API"],
+      "notes": "Generated from api-reference-inputs.json."
     },
     {
       "path": "docs/guide/quick-start.md",
@@ -66,7 +114,7 @@
       "path": "docs/realtime/webhooks.md",
       "class": "historical",
       "kinds": ["retry", "recovery"],
-      "notes": "Relay/outbox live in axioma-studio/chatom-delivery. Page still reads as a core operator guide."
+      "notes": "Marked historical. chatom:relay is a delivery-package command. Packed engine zip may still disagree (RED DOC-RELAY-CORE-OPERATOR)."
     },
     {
       "path": "docs/reference/events-and-commands.md",
@@ -201,7 +249,7 @@
       "id": "REC-DOCTOR",
       "class": "current",
       "kind": "recovery",
-      "page": "docs/reference/data-model.md",
+      "page": "docs/guide/diagnosis.md",
       "artifact": {
         "package": "axioma-studio/chatom",
         "archive": "axioma-studio-chatom-0.1.0.zip",
@@ -216,7 +264,7 @@
       "id": "REC-REPAIR-DRY",
       "class": "current",
       "kind": "recovery",
-      "page": "docs/reference/release-truth.md",
+      "page": "docs/guide/recovery.md",
       "artifact": {
         "package": "axioma-studio/chatom",
         "archive": "axioma-studio-chatom-0.1.0.zip",
@@ -293,14 +341,14 @@
       "owner": "P11.4",
       "returns_to": "P09",
       "page": "docs/guide/installation.md",
-      "reason": "Install docs still list chatom_attachments, chatom_outbox, chatom_webhook_endpoints and chatom_webhook_deliveries as default-panel core migrations. Packed engine-only install does not own those tables (D24 / P09.2)."
+      "reason": "Current install prose lists engine tables only. Packed P09 engine zip/cell may still ship attachments/outbox/webhook tables until extraction cells are rerun (D24 / P09.2)."
     },
     {
       "id": "DOC-RELAY-CORE-OPERATOR",
       "owner": "P11.4",
       "returns_to": "P09",
       "page": "docs/realtime/webhooks.md",
-      "reason": "Webhook operator guide presents chatom:relay as a core artisan command. Packed identity is axioma-studio/chatom-delivery."
+      "reason": "Webhook operator guide is marked historical and labels chatom:relay as axioma-studio/chatom-delivery. Packed engine zip may still disagree until P09 cells rerun."
     }
   ],
   "ux_map": [
@@ -337,13 +385,13 @@
     {
       "id": "UX06",
       "destination": "P11.4",
-      "evidence": ["findings/P10/downstream-contract.md", "findings/P06/downstream-contract.md", "findings/P10/repair-recovery-evidence.md"],
+      "evidence": ["findings/P10/downstream-contract.md", "findings/P06/downstream-contract.md", "findings/P10/repair-recovery-evidence.md", "docs/guide/diagnosis.md", "docs/guide/recovery.md"],
       "notes": "Cookbook only. Crash/recovery already proven by P06/P10; this item does not invent operator steps."
     },
     {
       "id": "UX07",
       "destination": "P11.4 P12",
-      "evidence": ["findings/P09/downstream-contract.md#UPGRADE-MATRIX", "docs/upgrade/p09-naming.md"],
+      "evidence": ["findings/P09/downstream-contract.md#UPGRADE-MATRIX", "docs/upgrade/p09-naming.md", "docs/upgrade/packed-extraction.md"],
       "notes": "Version-anchored upgrade and restore rehearsal. Packed upgrade cells stay P09 evidence until P12."
     }
   ]

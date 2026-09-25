@@ -1,8 +1,19 @@
 ---
 title: Webhooks & the outbox
+release_truth: historical
 ---
 
 # Webhooks & the outbox
+
+::: warning Historical / delivery companion
+This page describes outbox relay as it was written when delivery still lived in the engine tree. **Current packed identity:** `chatom:relay` belongs to `axioma-studio/chatom-delivery`, not to a core-only `axioma-studio/chatom` install (RED `DOC-RELAY-CORE-OPERATOR`, claim `REL-RELAY-AS-CORE` class=target). Do not copy these commands onto an engine-only [installation](/guide/installation) as current.
+
+Operator diagnosis and dry-run repair for the engine are [Diagnosis](/guide/diagnosis) and [Recovery](/guide/recovery).
+:::
+
+```sh chatom-claim=REL-RELAY-AS-CORE class=target
+php artisan chatom:relay
+```
 
 Chatom delivers domain events to your HTTP endpoints reliably: every event is first written to a **transactional outbox** in the same database transaction as the message that produced it, then drained and delivered by a single relay process with at-least-once semantics, exponential backoff, a dead-letter state and automatic endpoint disabling. This page covers the full path — from the outbox write, through `chatom:relay`, to signature verification on your receiver and `chatom:prune` retention.
 

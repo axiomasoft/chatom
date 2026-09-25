@@ -17,8 +17,13 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Introduction', link: '/guide/introduction' },
       { text: 'Installation', link: '/guide/installation' },
+      { text: 'Glossary', link: '/guide/glossary' },
       { text: 'Configuration', link: '/guide/configuration' },
       { text: 'Quick start', link: '/guide/quick-start' },
+      { text: 'Diagnosis', link: '/guide/diagnosis' },
+      { text: 'Recovery', link: '/guide/recovery' },
+      { text: 'Retry and reconnect', link: '/guide/retry-and-reconnect' },
+      { text: 'Privacy', link: '/guide/privacy' },
     ],
   },
   {
@@ -48,7 +53,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Realtime broadcasting', link: '/realtime/broadcasting' },
-      { text: 'Webhooks & the outbox', link: '/realtime/webhooks' },
+      { text: 'Webhooks & the outbox (historical)', link: '/realtime/webhooks' },
     ],
   },
   {
@@ -78,8 +83,20 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Scale contract', link: '/reference/scale-contract' },
       { text: 'SemVer policy', link: '/reference/semver-policy' },
       { text: 'Release truth', link: '/reference/release-truth' },
+      { text: 'PHP public exports', link: '/reference/php-exports' },
+      { text: 'TypeScript public exports', link: '/reference/ts-exports' },
       { text: 'ADR-0001: Package structure canon', link: '/reference/adr/0001-package-structure-canon' },
       { text: 'ADR-0002: Partitioning & upgrade path', link: '/reference/adr/0002-partitioning-and-upgrade-path' },
+    ],
+  },
+  {
+    text: 'Upgrade',
+    collapsed: false,
+    items: [
+      { text: 'P09 naming', link: '/upgrade/p09-naming' },
+      { text: 'Packed extraction', link: '/upgrade/packed-extraction' },
+      { text: 'P08 forum connection', link: '/upgrade/p08-forum-connection' },
+      { text: 'P08 attachment staging', link: '/upgrade/p08-attachment-staging' },
     ],
   },
   {

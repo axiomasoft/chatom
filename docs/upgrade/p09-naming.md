@@ -15,4 +15,4 @@ This note is a **current** upgrade claim: [Release truth](/reference/release-tru
 | NAME-CORE | `axioma-studio/chatom` |
 | NAME-LAYOUT | technical-first tree, except the later Reactions pilot |
 
-There is no forward data migration and no `down()`. Upgrade is a code deploy of the same names.
+There is no forward data migration and no `down()`. Upgrade is a code deploy of the same names. Version-anchored extraction steps: [Packed extraction](./packed-extraction).

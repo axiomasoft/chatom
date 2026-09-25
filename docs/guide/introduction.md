@@ -19,7 +19,7 @@ chatom owns the **chat domain** and nothing more. It models the things every cha
 - **Attachments & search** — an upload endpoint behind a `StorageDriver`, and channel-scoped full-text search over message bodies behind a swappable `SearchDriver` (Database driver by default).
 - **Read receipts, typing & presence** — a cursor-based read state plus ephemeral typing / online presence through a `PresenceStore` (Redis / Cache / Array — never the database).
 - **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and panel-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
-- **Webhooks backed by a transactional outbox** — at-least-once delivery, HMAC-SHA256 signing, exponential backoff, a dead-letter queue and endpoint auto-disable, driven by the `chatom:relay` and `chatom:prune` commands.
+- **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axioma-studio/chatom-delivery`**, driven by `chatom:relay` (not a core-only current command). See the [historical webhooks page](/realtime/webhooks) and RED `DOC-RELAY-CORE-OPERATOR`.
 - **Headless identity** — no bundled users table; you plug in your own model via the `Chatable` contract and a `UserResolver`, with an agnostic agent / bot seam (`ChatAgent`, `AgentHandler`) for automated participants.
 - **REST API out of the box** — 28 routes with thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
 
@@ -75,13 +75,14 @@ Because the contracts are shared, code written against chatom's services keeps w
 
 ## Requirements
 
-- **PHP** 8.2 · 8.3 · 8.4
-- **Laravel** 11 · 12
-- A relational database — **PostgreSQL-first**, portable (SQLite for tests, MySQL supported)
+- **PHP** 8.3 · 8.4
+- **Laravel** 11 · 12 · 13
+- A relational database — **PostgreSQL-first**, with SQLite support
 
 ## Next steps
 
 - [Installation](./installation) — install the package, run `chatom:install`, choose an id strategy.
+- [Glossary](./glossary) — canonical nouns (CH-201).
 - [Configuration](./configuration) — drivers, tables, models, features, pipeline and webhooks.
 - [Quick start](./quick-start) — create a channel, send a message, wire up realtime.
 - [Channels & messages](/concepts/channels-and-messages) — the core domain model.
