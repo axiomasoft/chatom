@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-25
-inputs_sha256: b69b8e8208c833c044f498b2748fdbd0b0dc892b8bd8435bdeacf895a420db43
+inputs_sha256: dbfd249d8d6d095b95cf1e882d5c2c5827be2438f5d17c5a241246c979b147b3
 generated_by: task plan-views status
 -->
 
@@ -34,7 +34,7 @@ generated_by: task plan-views status
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
 | P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
 | P10 | Performance, observability and operations | 4/4 | 🟢 Done |
-| P11 | Developer experience, reference consumers and documentation | 1/4 | 🟡 In progress |
+| P11 | Developer experience, reference consumers and documentation | 3/4 | 🟡 In progress |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
 
 ## Phase P00
@@ -157,8 +157,8 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P11.1 | Establish executable documentation and release-truth gates | 🟢 Done | 2026-09-25 |
-| P11.2 | Prove clean Laravel reference consumers | ⬜ Not started | — |
-| P11.3 | Prove packed TypeScript and forum consumers | ⬜ Not started | — |
+| P11.2 | Prove clean Laravel reference consumers | 🟢 Done | 2026-09-25 |
+| P11.3 | Prove packed TypeScript and forum consumers | 🟢 Done | 2026-09-25 |
 | P11.4 | Publish supported guidance and repository governance | ⬜ Not started | — |
 
 ## Phase P12
@@ -337,6 +337,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-25 | grok-4.6/high | plan-close · closed-green · P10 closed. Query/load series, doctor/telemetry, repair/redrive/restore evidence and P11/P12 downstream contract are the phase output. |
 | 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-25 | grok-4.7/high | plan-run · closed-green · Executable docs claim gate. Current claims bind packed receipts. Target/historical cannot enter the current suite. Relay-as-core and core attachment/outbox migration tables stay RED for P11.4/P09. Owner authorized grok overshoot via plan-run. |
+| 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.7/high | plan-run · closed-green · Packed Laravel comments: create-project + Composer zip, UX01/03/05 green. Live zip digest differs from committed P09 cell. Doctor absent from P09 zip. Owner waived grok overshoot. |
+| 2026-09-25 | grok-4.7/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.7/high | plan-run · closed-green · Packed @chatom/client+forum npm tarballs. UX02 retry/reconnect/gap/revoke, UX03 store isolation, UX04 ForumClient mock HTTP. Vue subpath not packed UX04 proof. Owner waived grok overshoot. |
 
 ## Owner Gates
 

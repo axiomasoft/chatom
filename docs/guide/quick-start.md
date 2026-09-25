@@ -41,7 +41,7 @@ final class User extends Model implements Chatable
 That is the whole contract — three methods. From here on, every chatom call that needs an actor takes a `Chatable` object (not a bare id), so participants of any model resolve uniformly.
 
 ::: tip Channel types
-`create()` takes a `type` string — a key into the channel-type registry. The examples below use `'group'`; use whatever types you have registered, or the built-in `direct` type via [`channels()->direct()`](#bonus-direct-1-1-channels). See [Channel types & grants](/concepts/channels-and-messages#the-type-discriminator).
+`create()` takes a `type` string — a key into the channel-type registry. The examples below use `'messaging'`; use whatever types you have registered, or the built-in `direct` type via [`channels()->direct()`](#bonus-direct-1-1-channels). See [Channel types & grants](/concepts/channels-and-messages#the-type-discriminator). The built-in presets are `messaging`, `team`, and `support` — there is no `group` type.
 :::
 
 ## 1. Create a channel
@@ -57,7 +57,7 @@ use Chatom\Data\Channels\CreateChannelData;
 $alice = User::find(1);
 
 $channel = Chatom::channels()->create(new CreateChannelData(
-    type: 'group',
+    type: 'messaging',
     createdBy: $alice->getChatomId(),
     name: 'Launch team',
     memberIds: [],            // extra initial members, beyond the creator
@@ -73,7 +73,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
   -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{
-    "type": "group",
+    "type": "messaging",
     "name": "Launch team",
     "member_ids": []
   }'
@@ -83,7 +83,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 {
   "data": {
     "id": "0190f0c2-1a2b-7c3d-9e4f-aa11bb22cc33",
-    "type": "group",
+    "type": "messaging",
     "name": "Launch team",
     "frozen": false,
     "member_count": 1,
@@ -374,7 +374,7 @@ $bob   = User::find(2);
 
 // 1. create
 $channel = Chatom::channels()->create(new CreateChannelData(
-    type: 'group',
+    type: 'messaging',
     createdBy: $alice->getChatomId(),
     name: 'Launch team',
 ));

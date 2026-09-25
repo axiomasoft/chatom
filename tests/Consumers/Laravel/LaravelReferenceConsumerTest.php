@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+test('the packed Laravel comments receipt is green and bound to the P09 core cell', function (): void {
+    $root = dirname(__DIR__, 3);
+    $receiptFile = $root.'/tests/Consumers/Laravel/receipts/laravel-comments-php84-l13-sqlite.json';
+    $p09File = $root.'/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json';
+
+    expect($receiptFile)->toBeFile();
+    expect($p09File)->toBeFile();
+
+    $receipt = json_decode((string) file_get_contents($receiptFile), true, 512, JSON_THROW_ON_ERROR);
+    $p09 = json_decode((string) file_get_contents($p09File), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($receipt['status'])->toBe('green')
+        ->and($receipt['expect'])->toBe('green')
+        ->and($receipt['p09_cell'])->toBe('cell-php84-l13-sqlite-core')
+        ->and($receipt['artifact_sha256']['axioma-studio-chatom-0.1.0.zip'])->toBeString()->toHaveLength(64)
+        ->and($receipt['p09_core_sha256'])->toBe($p09['artifact_sha256']['axioma-studio-chatom-0.1.0.zip'])
+        ->and($receipt['report']['optional_absent']['no_delivery_provider'])->toBeTrue()
+        ->and($receipt['report']['ux01']['php_send'])->toBeTrue()
+        ->and($receipt['report']['ux01']['http_send'])->toBeTrue()
+        ->and($receipt['report']['ux03']['http_isolated'])->toBeTrue()
+        ->and($receipt['report']['ux03']['cache_keys_distinct'])->toBeTrue()
+        ->and($receipt['report']['ux05']['pipe'])->toBe('blocked_comment')
+        ->and($receipt['report']['install']['engine_dist'])->toBe('zip')
+        ->and($receipt['report']['install']['config_cached'])->toBeTrue()
+        ->and($receipt['report']['install']['routes_cached'])->toBeTrue();
+});

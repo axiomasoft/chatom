@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+test('the TypeScript and forum examples import packed package names', function (): void {
+    $root = dirname(__DIR__, 3);
+    $scenario = $root.'/examples/typescript-chat/scenarios.mjs';
+    $chatReadme = $root.'/examples/typescript-chat/README.md';
+    $forumReadme = $root.'/examples/forum/README.md';
+
+    expect($scenario)->toBeFile();
+    expect($chatReadme)->toBeFile();
+    expect($forumReadme)->toBeFile();
+
+    $code = (string) file_get_contents($scenario);
+
+    expect($code)->toContain('import("@chatom/client")')
+        ->and($code)->toContain('import("@chatom/forum")')
+        ->and($code)->toContain('require("@chatom/client")')
+        ->and($code)->toContain('require("@chatom/forum")')
+        ->and($code)->not->toContain('../clients/client/src')
+        ->and($code)->not->toContain('file:../clients');
+
+    $chat = (string) file_get_contents($chatReadme);
+    $forum = (string) file_get_contents($forumReadme);
+
+    expect($chat)->toContain('npm pack')
+        ->and($chat)->toContain('@chatom/client')
+        ->and($forum)->toContain('npm pack')
+        ->and($forum)->toContain('@chatom/forum');
+});

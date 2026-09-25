@@ -59,6 +59,8 @@
         "test:feature": "vendor/bin/pest --testsuite=Feature",
         "test:arch": "vendor/bin/pest --testsuite=Arch",
         "test:docs-claims": "php scripts/docs-claim-gate.php",
+        "test:laravel-consumer": "bash scripts/test-laravel-reference-consumer.sh",
+        "test:typescript-consumer": "bash scripts/test-typescript-reference-consumer.sh",
         "test:api-snapshot": "vendor/bin/pest tests/Arch/PublicApiSnapshotTest.php",
         "test:api-snapshot:update": "bash scripts/update-api-snapshot.sh",
         "test:contract-fixtures": "vendor/bin/pest tests/Feature/ContractFixtureParityTest.php",

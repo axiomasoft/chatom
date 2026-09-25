@@ -1,0 +1,44 @@
+{
+    "row_id": "typescript-forum-npm-pack",
+    "status": "green",
+    "expect": "green",
+    "observed_at": "2026-09-25T09:28:32+00:00",
+    "node": "v24.5.0",
+    "npm": "11.6.2",
+    "command": "scripts/test-typescript-reference-consumer.sh",
+    "artifact_sha256": {
+        "chatom-client-0.0.0.tgz": "248cd3afdaf5f366c2ef6ea3deadfa8d372f578bda33417506320cc231ab240f",
+        "chatom-forum-0.0.0.tgz": "e1613e557102b0747464122addd48aeba39ad4d304b334114fba0fdd02ee410f"
+    },
+    "report": {
+        "exports": {
+            "esm_chatom_client": true,
+            "cjs_chatom_client": true,
+            "esm_chatom_forum": true,
+            "cjs_chatom_forum": true,
+            "default_forum_panel": "forum"
+        },
+        "ux02": {
+            "reconnect_recovered": true,
+            "optimistic_send": true,
+            "retry": true,
+            "revoked_cleared": true,
+            "gap_observed": true,
+            "two_devices": true
+        },
+        "ux03": {
+            "store_isolated": true,
+            "shared_channel_id": "shared"
+        },
+        "ux04": {
+            "category": true,
+            "topic": true,
+            "reply": true,
+            "vote": true,
+            "accepted_answer": true,
+            "moderation": true,
+            "panel": "forum",
+            "server_evidence": "tests/Feature/Forum"
+        }
+    }
+}
