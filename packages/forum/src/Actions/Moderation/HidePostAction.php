@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Moderation;
 
+use Chatom\Contracts\Audit\AuditRecorder;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Audit\AuditRecord;
+use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Exceptions\ActionNotAllowedException;
@@ -47,6 +50,7 @@ final readonly class HidePostAction
         private ForumFlagStoreRepository $flags,
         private PanelRegistry $panels,
         private ForumModerationAuthorization $authorization,
+        private AuditRecorder $recorder,
     ) {}
 
     public function execute(HidePostCommand $command): Message
@@ -56,7 +60,7 @@ final readonly class HidePostAction
         $actorId = (string) $command->actor->getChatomId();
         $panel = $this->panels->get($this->panelOf($command->message));
 
-        return PanelTransaction::run($panel, function () use (
+        $message = PanelTransaction::run($panel, function () use (
             $command,
             $channelId,
             $messageId,
@@ -130,6 +134,19 @@ final readonly class HidePostAction
             return $result->message;
         });
 
+        $this->recorder->record(AuditRecord::forActor(
+            action: AuditAction::Moderate,
+            actor: $command->actor,
+            target: [
+                'channel_id' => $channelId,
+                'message_id' => $messageId,
+                'action' => 'hide',
+                'reason_code' => $command->reasonCode ?? '',
+            ],
+            outcome: 'created',
+        ));
+
+        return $message;
     }
 
     /**

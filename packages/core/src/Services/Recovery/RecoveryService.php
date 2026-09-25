@@ -8,6 +8,7 @@ use Chatom\Contracts\Recovery\RecoveryReader;
 use Chatom\Data\Recovery\RecoveryRequest;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\OperationContext;
+use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -33,6 +34,7 @@ final class RecoveryService
     public function __construct(
         private readonly RecoveryReader $reader,
         private readonly Container $container,
+        private readonly Signals $signals,
     ) {}
 
     /**
@@ -62,10 +64,16 @@ final class RecoveryService
         }
 
         if ($read['active_member'] !== true) {
+            $this->signals->recoveryFail(outcome: 'unauthorized');
+
             return $this->clear($context, $request, 'not_member');
         }
 
         $verdict = $this->checkpointVerdict($request->presentedCheckpoint, $context);
+
+        if ($verdict === 'version_mismatch' || $verdict === 'expired') {
+            $this->signals->recoveryFail(outcome: $verdict);
+        }
 
         return [
             'disposition' => 'replace',

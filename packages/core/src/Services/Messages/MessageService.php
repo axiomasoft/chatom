@@ -24,6 +24,7 @@ use Chatom\Events\Messages\MessageSent;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\Messages\MessageTransitionException;
+use Chatom\Exceptions\Operations\ReceiptConflictException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\MessageTransitionResult;
@@ -36,6 +37,7 @@ use Chatom\Services\Extensions\ExtensionChildWriter;
 use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
+use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
@@ -59,6 +61,7 @@ final readonly class MessageService
         private PanelRegistry $panels,
         private ReceiptRetention $retention,
         private PanelPolicyResolver $policies,
+        private Signals $signals,
     ) {}
 
     /**
@@ -71,10 +74,20 @@ final readonly class MessageService
     public function send(SendMessageData $data): Message
     {
         if ($this->vetoed(new MessageSending(data: $data))) {
+            $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
+
             throw new MessageRejectedException(reason: 'cancelled');
         }
 
-        $result = $this->pipeline->send($data);
+        try {
+            $result = $this->pipeline->send($data);
+        } catch (ReceiptConflictException $exception) {
+            $this->signals->sendOutcome(operation: 'message.send', outcome: 'conflict');
+
+            throw $exception;
+        }
+
+        $this->signals->sendOutcome(operation: 'message.send', outcome: $result->code->value);
 
         if ($result->code === ReceiptCode::Created) {
             $this->events->dispatch(new MessageSent(message: $result->message, data: $result->data));

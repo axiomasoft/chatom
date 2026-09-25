@@ -72,6 +72,8 @@ final class ArchitectureGateScanner
         'Chatom\\Reactions\\',
         'Chatom\\Configuration\\',
         'Chatom\\Diagnostics\\',
+        'Chatom\\Telemetry\\',
+        'Chatom\\Audit\\',
     ];
 
     /**
@@ -80,7 +82,7 @@ final class ArchitectureGateScanner
     public const OWNED_TABLES = [
         'core' => [
             'chatom_channels', 'chatom_members', 'chatom_messages', 'chatom_reactions',
-            'chatom_mentions', 'chatom_pins', 'chatom_receipts',
+            'chatom_mentions', 'chatom_pins', 'chatom_receipts', 'chatom_audit_records',
         ],
         'forum' => [
             'chatom_forum_topics', 'chatom_forum_categories', 'chatom_forum_tags',

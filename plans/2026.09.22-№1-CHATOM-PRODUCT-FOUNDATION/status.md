@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-25
-inputs_sha256: aa7df475880f7f0eaf3918389efb7e82bfaff005c30050740b60fa4dcd5a2625
+inputs_sha256: 46d4cf1264d9c104c03e448413de3a14425f7ee071069bb8588d03f53fc191f3
 generated_by: task plan-views status
 -->
 
@@ -33,7 +33,7 @@ generated_by: task plan-views status
 | P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
 | P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
-| P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
+| P10 | Performance, observability and operations | 3/4 | 🟡 In progress |
 | P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
 
@@ -147,9 +147,9 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | Freeze the operational evidence and authority contract | ⬜ Not started | — |
-| P10.2 | Establish reproducible query and load budgets | ⬜ Not started | — |
-| P10.3 | Add bounded telemetry, audit and doctor diagnostics | ⬜ Not started | — |
+| P10.1 | Freeze the operational evidence and authority contract | 🟢 Done | 2026-09-25 |
+| P10.2 | Establish reproducible query and load budgets | 🟢 Done | 2026-09-25 |
+| P10.3 | Add bounded telemetry, audit and doctor diagnostics | 🟢 Done | 2026-09-25 |
 | P10.4 | Prove safe repair, redrive and recovery | ⬜ Not started | — |
 
 ## Phase P11
@@ -325,6 +325,12 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-25 | grok-4.6/high | plan-run · closed-green · Owner authorized Grok as plan-run. P09 index splits HEAD 9afdff5 (Reactions) from uncommitted extraction; missing companion cells not hidden. No product files. |
 | 2026-09-25 | grok-4.6/high | plan-close · in-progress · Inline P09 phase close after P09.5 GREEN. |
 | 2026-09-25 | grok-4.6/high | plan-close · closed-green · P09 closed. Structure index and P10–P12 downstream contract are the phase output. |
+| 2026-09-25 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.6/high | plan-run · closed-green · Owner authorized Grok as plan-run. D25 freezes evidence classes, L0/L1/L2, archived LOAD/LG dispositions, signal allow/deny and repair authority. No product files. |
+| 2026-09-25 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-25 | grok-4.6/high | plan-exec · closed-green · CH-107 exists/join; DS-CI-CORE query counts, PG EXPLAIN, two-session contention. No millisecond SLO invented. Formula ceilings ceil(median x 1.5) for query counts only. |
+| 2026-09-25 | grok-4.7/high | plan-exec · in-progress · — |
+| 2026-09-25 | grok-4.7/high | plan-exec · closed-green · Bounded SIG-*/AUD-*/DOC-* seam: no-op telemetry default, A24 table, read-only chatom:doctor. Cardinality/redaction/zero-write evidence recorded. No repair/redrive. |
 
 ## Owner Gates
 

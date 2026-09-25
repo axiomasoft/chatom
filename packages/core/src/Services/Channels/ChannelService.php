@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Channels;
 
+use Chatom\Audit\Audits;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Members\MembershipTransitionCode;
@@ -25,6 +27,7 @@ use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\Members\MembershipTransitionException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
+use Chatom\Operations\ActorIdentity;
 use Chatom\Operations\ChannelTransitionResult;
 use Chatom\Operations\MembershipTransitionResult;
 use Chatom\Panels\Panel;
@@ -73,6 +76,7 @@ final readonly class ChannelService
         private Dispatcher $events,
         private ChannelPolicy $channelPolicy,
         private PanelPolicyResolver $policies,
+        private Audits $audits,
     ) {}
 
     /**
@@ -351,6 +355,17 @@ final readonly class ChannelService
             );
         });
 
+        $this->audits->record(
+            action: AuditAction::Remove,
+            actor: ActorIdentity::from($caller),
+            target: [
+                'channel_id' => $channelId,
+                'member_id' => $userId,
+                'action' => 'remove',
+            ],
+            outcome: $result->code->value,
+        );
+
         $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
@@ -403,6 +418,20 @@ final readonly class ChannelService
                 eventId: 'member.role_changed:'.$channelId.':'.$userId.':'.$expectedRevision,
             );
         });
+
+        $this->audits->record(
+            action: AuditAction::Role,
+            actor: ActorIdentity::from($caller),
+            target: [
+                'channel_id' => $channelId,
+                'member_id' => $userId,
+                'role' => $role->value,
+                'previous_role' => $result->previousRole instanceof MemberRole
+                    ? $result->previousRole->value
+                    : '',
+            ],
+            outcome: $result->code->value,
+        );
 
         return $this->finishMembershipMutation(
             channel: $channel,
@@ -496,6 +525,15 @@ final readonly class ChannelService
     public function delete(Channel $channel, Chatable $actor, int $expectedRevision): void
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'delete');
+        $this->audits->record(
+            action: AuditAction::Remove,
+            actor: ActorIdentity::from($actor),
+            target: [
+                'channel_id' => (string) $channel->getKey(),
+                'action' => 'delete',
+            ],
+            outcome: $result->code->value,
+        );
         $deleted = $this->finishChannelMutation($channel, $result);
         $channel->setRawAttributes($deleted->getAttributes(), true);
     }

@@ -313,6 +313,7 @@ final class PanelTablesBuilder
 
         $table->unique(['channel_id', 'user_id']);
         $table->index(['user_id', 'left_at']);
+        $table->index(['channel_id', 'id'], $panel->table('members').'_roster_idx');
 
         $table->foreign('channel_id')
             ->references('id')
@@ -530,6 +531,96 @@ final class PanelTablesBuilder
                     ->cascadeOnDelete();
             });
         }
+    }
+
+    /**
+     * Physical tables this compiled panel must have after createAll().
+     *
+     * @return list<string>
+     */
+    public function expectedTables(Panel $panel): array
+    {
+        $tables = [
+            $panel->table('channels'),
+            $panel->table('messages'),
+            $panel->table('mentions'),
+            $panel->table('receipts'),
+            $panel->table('outbox'),
+            $panel->table('webhook_endpoints'),
+            $panel->table('webhook_deliveries'),
+        ];
+
+        if ($panel->featureEnabled('participants')) {
+            $tables[] = $panel->table('members');
+        }
+
+        if ($panel->featureEnabled('reactions')) {
+            $tables[] = $panel->table('reactions');
+        }
+
+        if ($panel->featureEnabled('attachments')) {
+            $tables[] = $panel->table('attachments');
+        }
+
+        if ($panel->featureEnabled('pins')) {
+            $tables[] = $panel->table('pins');
+        }
+
+        return $tables;
+    }
+
+    /**
+     * QRY-* index owners the doctor checks. Companion indexes are skipped when
+     * their tables are absent.
+     *
+     * @return list<array{table: string, columns: list<string>, query: string, name?: string}>
+     */
+    public function operationalIndexes(Panel $panel): array
+    {
+        $indexes = [
+            [
+                'table' => $panel->table('messages'),
+                'columns' => ['channel_id', 'position'],
+                'query' => 'QRY-HISTORY-FIRST',
+            ],
+            [
+                'table' => $panel->table('outbox'),
+                'columns' => ['status', 'available_at'],
+                'query' => 'QRY-OUTBOX-DUE',
+            ],
+        ];
+
+        if ($panel->featureEnabled('participants')) {
+            $indexes[] = [
+                'table' => $panel->table('members'),
+                'columns' => ['user_id', 'left_at'],
+                'query' => 'QRY-CHANNEL-LIST',
+            ];
+            $indexes[] = [
+                'table' => $panel->table('members'),
+                'columns' => ['channel_id', 'id'],
+                'name' => $panel->table('members').'_roster_idx',
+                'query' => 'QRY-MEMBERSHIP',
+            ];
+        }
+
+        if ($panel->featureEnabled('reactions')) {
+            $indexes[] = [
+                'table' => $panel->table('reactions'),
+                'columns' => ['message_id', 'user_id', 'emoji'],
+                'query' => 'QRY-REACTION',
+            ];
+        }
+
+        if ($panel->featureEnabled('pins')) {
+            $indexes[] = [
+                'table' => $panel->table('pins'),
+                'columns' => ['channel_id', 'message_id'],
+                'query' => 'QRY-PIN',
+            ];
+        }
+
+        return $indexes;
     }
 
     private function schema(Panel $panel): SchemaBuilder

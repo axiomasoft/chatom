@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
+use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
@@ -15,6 +16,7 @@ use Chatom\Forum\Models\Panel\ForumMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -845,6 +847,29 @@ it('drops a resolved flag out of the cursor-paged queue while older open flags r
     expect($seen)->toBe([$fP2, $fFirst])
         ->and($seen)->not->toContain($fP3)
         ->and($seen)->toContain($fFirst);
+});
+
+it('records a privacy-safe A24 moderate row without the hide note', function (): void {
+    [, $firstMessageId] = openModTopic();
+
+    hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f', [
+        'reason_code' => 'abuse',
+        'note' => 'gone-private-note',
+    ])->assertOk();
+
+    $rows = DB::table('chatom_audit_records')->get();
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]->action)->toBe(AuditAction::Moderate->value);
+
+    $target = is_string($rows[0]->target)
+        ? json_decode($rows[0]->target, true, 512, JSON_THROW_ON_ERROR)
+        : (array) $rows[0]->target;
+
+    expect($target['action'])->toBe('hide')
+        ->and($target['reason_code'])->toBe('abuse')
+        ->and($target['message_id'])->toBe($firstMessageId)
+        ->and(json_encode($rows[0]))->not->toContain('gone-private-note');
 });
 
 // ---------------------------------------------------------------------------

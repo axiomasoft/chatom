@@ -29,6 +29,7 @@ use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
+use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,7 @@ final readonly class SendMessagePipeline
         private MessageRepository $messages,
         private MessageReplayGuard $replays,
         private ChannelRepository $channels,
+        private Signals $signals,
     ) {}
 
     public function send(SendMessageData $data): SendMessageResult
@@ -103,6 +105,8 @@ final readonly class SendMessagePipeline
                 $this->run($normalized, [$authorize]);
                 $this->run($normalized, array_slice($pipes, $boundary));
             });
+
+            $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
             return new SendMessageResult(
                 message: $context->message(),
@@ -145,6 +149,8 @@ final readonly class SendMessagePipeline
         }
 
         if ($result->code->conflicts()) {
+            $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
+
             throw new ReceiptConflictException($result->code);
         }
 
@@ -156,6 +162,8 @@ final readonly class SendMessagePipeline
         }
 
         if ($result->code === ReceiptCode::Created) {
+            $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
+
             return new SendMessageResult(
                 message: $context->message(),
                 code: ReceiptCode::Created,
@@ -183,6 +191,7 @@ final readonly class SendMessagePipeline
 
         $context->setMessage($visible);
         $context->setOutcome($result->code);
+        $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
         return new SendMessageResult(
             message: $visible,

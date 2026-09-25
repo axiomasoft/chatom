@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Moderation;
 
+use Chatom\Contracts\Audit\AuditRecorder;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Audit\AuditRecord;
+use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Exceptions\ActionNotAllowedException;
@@ -41,6 +44,7 @@ final readonly class RestorePostAction
         private ForumModerationReadRepository $auditReads,
         private ForumModerationAuthorization $authorization,
         private PanelRegistry $panels,
+        private AuditRecorder $recorder,
     ) {}
 
     public function execute(RestorePostCommand $command): Message
@@ -51,7 +55,7 @@ final readonly class RestorePostAction
         $panelValue = $command->message->getAttribute('panel');
         $panel = $this->panels->get(is_string($panelValue) && $panelValue !== '' ? $panelValue : 'default');
 
-        return PanelTransaction::run($panel, function () use ($command, $messageId, $channelId, $actorId, $panel): Message {
+        $message = PanelTransaction::run($panel, function () use ($command, $messageId, $channelId, $actorId, $panel): Message {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
@@ -99,6 +103,19 @@ final readonly class RestorePostAction
 
             return $result->message;
         });
+
+        $this->recorder->record(AuditRecord::forActor(
+            action: AuditAction::Moderate,
+            actor: $command->actor,
+            target: [
+                'channel_id' => $channelId,
+                'message_id' => $messageId,
+                'action' => 'restore',
+            ],
+            outcome: 'created',
+        ));
+
+        return $message;
     }
 
     /**

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Enums\Telemetry;
+
+/**
+ * Closed signal catalog (D25 SIG-*). Metric labels are the allow list per case.
+ *
+ * @api
+ */
+enum SignalName: string
+{
+    case SendOutcome = 'SIG-SEND-OUTCOME';
+    case OutboxAge = 'SIG-OUTBOX-AGE';
+    case DeliveryAttempt = 'SIG-DELIVERY-ATTEMPT';
+    case Dlq = 'SIG-DLQ';
+    case ProjDrift = 'SIG-PROJ-DRIFT';
+    case RecoveryFail = 'SIG-RECOVERY-FAIL';
+    case Corr = 'SIG-CORR';
+
+    public function unit(): string
+    {
+        return match ($this) {
+            self::OutboxAge => 'seconds',
+            self::Corr => 'n/a',
+            default => 'count',
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function allowedLabels(): array
+    {
+        return match ($this) {
+            self::SendOutcome => ['operation', 'outcome'],
+            self::OutboxAge => ['outcome'],
+            self::DeliveryAttempt => ['outcome', 'failure_class'],
+            self::Dlq => ['failure_class'],
+            self::ProjDrift => ['projection'],
+            self::RecoveryFail => ['outcome'],
+            self::Corr => [],
+        };
+    }
+
+    public function isMetric(): bool
+    {
+        return $this !== self::Corr;
+    }
+}

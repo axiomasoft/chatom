@@ -17,6 +17,11 @@ return array (
     array (
       0 => 'storeForMessage(string $messageId, array $attachments, ?string $panel = null): void',
     ),
+    'Chatom\\Contracts\\Audit\\AuditRecorder' => 
+    array (
+      0 => 'record(\\Chatom\\Data\\Audit\\AuditRecord $record): void',
+      1 => 'recorded(): array',
+    ),
     'Chatom\\Contracts\\Channels\\ChannelRepository' => 
     array (
       0 => 'activeMembers(string $channelId, ?string $panel = null): \\Illuminate\\Support\\Collection',
@@ -167,6 +172,12 @@ return array (
       7 => 'transitionReactionAdd(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
       8 => 'transitionReactionRemove(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
     ),
+    'Chatom\\Contracts\\Telemetry\\SignalRecorder' => 
+    array (
+      0 => 'count(\\Chatom\\Enums\\Telemetry\\SignalName $signal, int $value, array $labels = []): void',
+      1 => 'gauge(\\Chatom\\Enums\\Telemetry\\SignalName $signal, float $value, array $labels = []): void',
+      2 => 'trace(string $name, array $fields = []): void',
+    ),
     'Chatom\\Contracts\\UserResolver' => 
     array (
       0 => 'resolveById(int|string $id): ?\\Chatom\\Contracts\\Chatable',
@@ -232,6 +243,15 @@ return array (
       1 => 'document',
       2 => 'voice',
       3 => 'video',
+    ),
+    'Chatom\\Enums\\Audit\\AuditAction' => 
+    array (
+      0 => 'AUD-ROLE',
+      1 => 'AUD-REMOVE',
+      2 => 'AUD-MODERATE',
+      3 => 'AUD-ENDPOINT',
+      4 => 'AUD-REPAIR',
+      5 => 'AUD-REDRIVE',
     ),
     'Chatom\\Enums\\ChannelTypes\\ChannelAction' => 
     array (
@@ -336,6 +356,55 @@ return array (
       1 => 'unchanged',
       2 => 'invalid_intent',
       3 => 'unauthorized',
+    ),
+    'Chatom\\Enums\\Telemetry\\MetricOperation' => 
+    array (
+      0 => 'message.send',
+      1 => 'extension.act',
+      2 => 'other',
+    ),
+    'Chatom\\Enums\\Telemetry\\MetricOutcome' => 
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'replayed',
+      3 => 'conflict',
+      4 => 'rejected',
+      5 => 'delivered',
+      6 => 'retryable',
+      7 => 'dead',
+      8 => 'suppressed',
+      9 => 'version_mismatch',
+      10 => 'expired',
+      11 => 'unauthorized',
+      12 => 'drift',
+      13 => 'ok',
+    ),
+    'Chatom\\Enums\\Telemetry\\ProjectionCode' => 
+    array (
+      0 => 'PRJ-POSITION',
+      1 => 'PRJ-REVISION',
+      2 => 'PRJ-UNREAD',
+      3 => 'PRJ-PUBLIC-READ',
+      4 => 'PRJ-REACTION',
+      5 => 'PRJ-MEMBER-COUNT',
+      6 => 'PRJ-ACTIVITY',
+      7 => 'PRJ-FORUM-VOTE',
+      8 => 'PRJ-FORUM-RANK',
+      9 => 'PRJ-FORUM-SEARCH',
+      10 => 'PRJ-POLL-TALLY',
+      11 => 'PRJ-RECEIPT',
+      12 => 'PRJ-ATTEMPT',
+    ),
+    'Chatom\\Enums\\Telemetry\\SignalName' => 
+    array (
+      0 => 'SIG-SEND-OUTCOME',
+      1 => 'SIG-OUTBOX-AGE',
+      2 => 'SIG-DELIVERY-ATTEMPT',
+      3 => 'SIG-DLQ',
+      4 => 'SIG-PROJ-DRIFT',
+      5 => 'SIG-RECOVERY-FAIL',
+      6 => 'SIG-CORR',
     ),
     'Chatom\\Enums\\Webhooks\\WebhookEvent' => 
     array (
@@ -516,6 +585,8 @@ return array (
     'chatom.models.receipt' => 'Chatom\\Models\\Operations\\OperationReceipt',
     'chatom.models.webhook_delivery' => 'Chatom\\Models\\Webhooks\\WebhookDelivery',
     'chatom.models.webhook_endpoint' => 'Chatom\\Models\\Webhooks\\WebhookEndpoint',
+    'chatom.operations.audit_recorder' => 'Chatom\\Audit\\DatabaseAuditRecorder',
+    'chatom.operations.signal_recorder' => 'Chatom\\Telemetry\\NullSignalRecorder',
     'chatom.pagination.default_limit' => 50,
     'chatom.pagination.max_limit' => 100,
     'chatom.panels' => 
@@ -859,35 +930,40 @@ return array (
     ),
     1 => 
     array (
+      'name' => 'chatom:doctor',
+      'signature' => 'chatom:doctor [options]',
+    ),
+    2 => 
+    array (
       'name' => 'chatom:forum:rerank',
       'signature' => 'chatom:forum:rerank [options]',
     ),
-    2 => 
+    3 => 
     array (
       'name' => 'chatom:install',
       'signature' => 'chatom:install [options]',
     ),
-    3 => 
+    4 => 
     array (
       'name' => 'chatom:make-extension',
       'signature' => 'chatom:make-extension [options] [--] <slug>',
     ),
-    4 => 
+    5 => 
     array (
       'name' => 'chatom:make-panel',
       'signature' => 'chatom:make-panel [options] [--] <name>',
     ),
-    5 => 
+    6 => 
     array (
       'name' => 'chatom:panel:migrations',
       'signature' => 'chatom:panel:migrations [options] [--] <name>',
     ),
-    6 => 
+    7 => 
     array (
       'name' => 'chatom:prune',
       'signature' => 'chatom:prune [options]',
     ),
-    7 => 
+    8 => 
     array (
       'name' => 'chatom:relay',
       'signature' => 'chatom:relay [options]',

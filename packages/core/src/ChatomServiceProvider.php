@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Audit\Audits;
+use Chatom\Audit\DatabaseAuditRecorder;
 use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Configuration\ConfigurationCompiler;
 use Chatom\Configuration\RuntimeDefinitions;
 use Chatom\Console\Commands\BackfillMessagePositionsCommand;
+use Chatom\Console\Commands\DoctorCommand;
 use Chatom\Console\Commands\InstallCommand;
 use Chatom\Console\Commands\MakeExtensionCommand;
 use Chatom\Console\Commands\MakePanelCommand;
@@ -17,6 +20,7 @@ use Chatom\Console\Commands\PruneCommand;
 use Chatom\Console\Commands\RelayCommand;
 use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
+use Chatom\Contracts\Audit\AuditRecorder;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Drivers\PushDriver;
 use Chatom\Contracts\Mentions\MentionRepository;
@@ -26,6 +30,7 @@ use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Contracts\Recovery\RecoveryReader;
+use Chatom\Contracts\Telemetry\SignalRecorder;
 use Chatom\Contracts\Webhooks\DnsResolver;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
@@ -62,8 +67,11 @@ use Chatom\Services\Webhooks\SystemDnsResolver;
 use Chatom\Support\Attachments\NullAttachmentProbe;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\ExtensionRegistry;
+use Chatom\Telemetry\NullSignalRecorder;
+use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -138,6 +146,28 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
         $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
 
+        $this->app->singleton(
+            SignalRecorder::class,
+            static function (Application $app): SignalRecorder {
+                $class = $app->make('config')->get('chatom.operations.signal_recorder', NullSignalRecorder::class);
+
+                return $app->make(is_string($class) && $class !== '' ? $class : NullSignalRecorder::class);
+            },
+        );
+        $this->app->singleton(
+            AuditRecorder::class,
+            static function (Application $app): AuditRecorder {
+                $class = $app->make('config')->get('chatom.operations.audit_recorder', DatabaseAuditRecorder::class);
+
+                return $app->make(is_string($class) && $class !== '' ? $class : DatabaseAuditRecorder::class);
+            },
+        );
+        $this->app->when(DatabaseAuditRecorder::class)
+            ->needs(ConnectionInterface::class)
+            ->give(static fn (Application $app) => $app->make('db')->connection());
+        $this->app->singleton(Signals::class);
+        $this->app->singleton(Audits::class);
+
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an
         // identity pass-through so core behaviour is byte-identical; a companion
@@ -196,6 +226,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 PanelMigrationsCommand::class,
                 RelayCommand::class,
                 PruneCommand::class,
+                DoctorCommand::class,
                 BackfillMessagePositionsCommand::class,
             ]);
         }

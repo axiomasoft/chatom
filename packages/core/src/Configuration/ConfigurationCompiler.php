@@ -52,6 +52,7 @@ final class ConfigurationCompiler
         'channel_types',
         'extensions',
         'idempotency',
+        'operations',
     ];
 
     /**

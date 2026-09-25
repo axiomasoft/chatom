@@ -37,6 +37,7 @@ use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Support\PanelTransaction;
 use Chatom\Support\ScopeResolver;
+use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
@@ -90,6 +91,7 @@ final readonly class ExtensionActionService
         private ScopeResolver $scopes,
         private OperationReceiptStore $receipts,
         private MessageRepository $messages,
+        private Signals $signals,
     ) {}
 
     /**
@@ -119,7 +121,13 @@ final readonly class ExtensionActionService
         // SAFETY NET (FIX 1): authorize against the channel BEFORE resolving the
         // instance, so a non-member / ungranted / muted actor cannot distinguish a
         // real instance from an unknown or render-only one — they get a uniform 403.
-        $this->authorize(message: $message, actor: $actor, panel: $panel);
+        try {
+            $this->authorize(message: $message, actor: $actor, panel: $panel);
+        } catch (ActionNotAllowedException $exception) {
+            $this->signals->sendOutcome(operation: 'extension.act', outcome: 'rejected');
+
+            throw $exception;
+        }
 
         $node = $this->node(message: $message, instanceId: $instanceId);
 
@@ -132,7 +140,7 @@ final readonly class ExtensionActionService
         $version = $this->version(node: $node, definition: $definition);
 
         if ($idempotencyKey === null || $idempotencyKey === '') {
-            return PanelTransaction::run($panelModel, fn (): array => $this->apply(
+            $produced = PanelTransaction::run($panelModel, fn (): array => $this->apply(
                 handler: $handler,
                 message: $message,
                 instance: $instance,
@@ -143,7 +151,13 @@ final readonly class ExtensionActionService
                 actor: $actor,
                 version: $version,
                 idempotencyKey: null,
-            )[0]);
+            ));
+            $this->signals->sendOutcome(
+                operation: 'extension.act',
+                outcome: $produced[1] ? 'created' : 'unchanged',
+            );
+
+            return $produced[0];
         }
 
         $produced = null;
@@ -197,6 +211,8 @@ final readonly class ExtensionActionService
         }
 
         if ($result->code->conflicts()) {
+            $this->signals->sendOutcome(operation: 'extension.act', outcome: 'conflict');
+
             throw new ReceiptConflictException($result->code);
         }
 
@@ -212,6 +228,8 @@ final readonly class ExtensionActionService
                 throw new ReceiptIntentException('Extension receipt finished without an actor result.');
             }
 
+            $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
+
             return $produced;
         }
 
@@ -222,6 +240,8 @@ final readonly class ExtensionActionService
         if (! $current instanceof Message || $current->trashed()) {
             throw new ExtensionInstanceNotFoundException('Extension instance is not available.');
         }
+
+        $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
 
         return $this->replayProjection(handler: $handler, message: $current, instance: $instance, actor: $actor);
     }

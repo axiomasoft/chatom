@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Topics;
 
+use Chatom\Contracts\Audit\AuditRecorder;
+use Chatom\Data\Audit\AuditRecord;
+use Chatom\Enums\Audit\AuditAction;
 use Chatom\Forum\Data\Topics\AcceptAnswerCommand;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository;
@@ -32,17 +35,32 @@ final readonly class AcceptAnswerAction
 {
     public function __construct(
         private ForumTopicStoreRepository $store,
+        private AuditRecorder $recorder,
     ) {}
 
     public function execute(AcceptAnswerCommand $command): ForumTopic
     {
         $this->assertBelongsToTopic($command);
 
-        return DB::transaction(fn (): ForumTopic => $this->store->acceptAnswer(
+        $topic = DB::transaction(fn (): ForumTopic => $this->store->acceptAnswer(
             topic: $command->topic,
             messageId: (string) $command->message->getKey(),
             acceptorId: $command->acceptor->getChatomId(),
         ));
+
+        $this->recorder->record(AuditRecord::forActor(
+            action: AuditAction::Moderate,
+            actor: $command->acceptor,
+            target: [
+                'channel_id' => (string) $command->topic->getKey(),
+                'topic_id' => (string) $command->topic->getKey(),
+                'message_id' => (string) $command->message->getKey(),
+                'action' => 'accept',
+            ],
+            outcome: 'created',
+        ));
+
+        return $topic;
     }
 
     /**

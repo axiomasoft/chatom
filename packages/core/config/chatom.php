@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Audit\DatabaseAuditRecorder;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
@@ -30,6 +31,7 @@ use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
+use Chatom\Telemetry\NullSignalRecorder;
 
 return [
 
@@ -425,6 +427,18 @@ return [
     'idempotency' => [
         'store' => env('CHATOM_IDEMPOTENCY_STORE'),
         'ttl' => env('CHATOM_IDEMPOTENCY_TTL', 600),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Operations — telemetry and A24 audit recorders (D25)
+    |--------------------------------------------------------------------------
+    | Config-cache safe FQCN swap. The core default signal recorder is no-op;
+    | audit persists privacy-safe rows on the application connection.
+    */
+    'operations' => [
+        'signal_recorder' => NullSignalRecorder::class,
+        'audit_recorder' => DatabaseAuditRecorder::class,
     ],
 
 ];
