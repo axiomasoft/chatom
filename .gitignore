@@ -63,6 +63,9 @@ CLAUDE.md.bak
 packages/**/home/
 **/consumer-artifacts-probe/
 
+# Task plan session cache (regenerated per invocation)
+**/.plan-cache/
+
 clients/**/node_modules
 clients/**/dist
 clients/node_modules

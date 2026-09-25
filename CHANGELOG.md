@@ -5,9 +5,9 @@ All notable changes to `axioma-studio/chatom` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.0] — candidate, not tagged
+## [0.5.0] — 2026-09-25
 
-Pre-1.0 candidate frozen in `dist/p12.1`. This section is not a registry release and does not mark `1.0.0` or general availability. Verdict: `blocked` pending owner disposition (`findings/P12/release-readiness.md`).
+Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `scripts/freeze-p12-candidate.sh` into `dist/p12.1` (archives are gitignored). This tag is not a Packagist/npm publication and does not mark `1.0.0` or general availability (`plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/release-readiness.md`).
 
 ### Breaking
 
