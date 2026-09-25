@@ -22,7 +22,11 @@ final readonly class ActorIdentity
 
     public static function from(Chatable $actor): self
     {
-        $namespace = $actor instanceof Model ? $actor->getMorphClass() : $actor::class;
+        // PHP includes a NUL byte in anonymous-class names. PostgreSQL text
+        // cannot store that byte, so encode it before persisting an identity.
+        $namespace = $actor instanceof Model
+            ? $actor->getMorphClass()
+            : str_replace("\0", '\\0', $actor::class);
         $id = (string) $actor->getChatomId();
 
         if ($namespace === '' || $id === '') {

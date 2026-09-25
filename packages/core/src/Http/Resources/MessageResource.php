@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources;
 
 use Chatom\Data\Extensions\ResolvedExtension;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
+use Chatom\Http\Resources\Concerns\SendsRevisionTag;
 use Chatom\Models\Messages\Message;
 use Chatom\Services\Extensions\MessageExtensionResolver;
 use Illuminate\Http\Request;
@@ -28,7 +30,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class MessageResource extends JsonResource
 {
+    use CollectsCursorPages;
     use FormatsTimestamps;
+    use SendsRevisionTag;
 
     /**
      * Panel-hook extras (ChatPanelProvider::presentMessage), merged into the
@@ -112,8 +116,8 @@ final class MessageResource extends JsonResource
             'extensions' => ExtensionResource::collection($this->resolvedExtensionsFor()),
             'body' => $this->body,
             'silent' => (bool) $this->silent,
-            'reply_to_id' => $this->getAttribute('reply_to_id'),
-            'parent_id' => $this->getAttribute('parent_id'),
+            'reply_to_id' => $this->stringId('reply_to_id'),
+            'parent_id' => $this->stringId('parent_id'),
             'reply_count' => (int) $this->reply_count,
             'reaction_summary' => $this->reaction_summary,
             'client_message_id' => $this->client_message_id,

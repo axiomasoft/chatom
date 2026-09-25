@@ -24,4 +24,14 @@ trait FormatsTimestamps
 
         return $value instanceof Carbon ? $value->toIso8601String() : null;
     }
+
+    protected function stringId(string $key): ?string
+    {
+        /** @var Model $model */
+        $model = $this->resource;
+
+        $value = $model->getAttribute($key);
+
+        return $value === null || $value === '' ? null : (string) $value;
+    }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
+use Chatom\Http\Resources\Concerns\SendsRevisionTag;
 use Chatom\Models\Channels\Channel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,7 +19,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ChannelResource extends JsonResource
 {
+    use CollectsCursorPages;
     use FormatsTimestamps;
+    use SendsRevisionTag;
 
     /**
      * @return array<string, mixed>

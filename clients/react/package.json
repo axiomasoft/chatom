@@ -1,6 +1,6 @@
 {
   "name": "@chatom/react",
-  "version": "0.0.0",
+  "version": "0.5.0",
   "description": "React 18/19 adapter for the chatom UI-SDK — hooks + base components over @chatom/client.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@chatom/voice",
-  "version": "0.0.0",
+  "version": "0.5.0",
   "description": "Voice-message extension renderer for chatom — a render-only Vue player over @chatom/vue for the chatom.voice extension node (Slice 2b).",
   "license": "MIT",
   "type": "module",

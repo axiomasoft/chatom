@@ -10,6 +10,7 @@ import {
   FakeTransport,
   type FetchLike,
   type Message,
+  type RecoverySnapshot,
 } from "@chatom/client";
 
 export const BASE = "https://app.test/api/v1/chatom";
@@ -59,6 +60,7 @@ export function serverMessage(
     sender_id: "42",
     type: "regular",
     status: "sent",
+    revision: 1,
     body: "hi",
     silent: false,
     reply_to_id: null,
@@ -81,6 +83,55 @@ export function page(data: Message[], nextCursor: string | null = null) {
     data,
     links: { first: null, last: null, prev: null, next: nextCursor },
     meta: { path: "", per_page: 50, next_cursor: nextCursor, prev_cursor: null },
+  };
+}
+
+/** The authorized first-page replacement returned by channel recovery. */
+export function recovery(
+  messages: Message[],
+  nextCursor: string | null = null,
+  channelId: string = messages[0]?.channel_id ?? "c",
+): RecoverySnapshot {
+  return {
+    disposition: "replace",
+    reason: null,
+    schema: 1,
+    checkpoint_verdict: "issued",
+    checkpoint: `checkpoint-${channelId}`,
+    replacement: ["channel", "members", "messages", "reactions", "pins", "extensions", "viewer"],
+    history_continuation: nextCursor,
+    history_cursor: nextCursor,
+    viewer: { last_read_position: null },
+    channel: { ...channelRecord(channelId), revision: 1 } as RecoverySnapshot["channel"],
+    members: [],
+    removed_member_ids: [],
+    messages: messages.map((message, index) => ({
+      id: message.id,
+      channel_id: channelId,
+      sender_id: message.sender_id,
+      type: message.type,
+      status: message.status,
+      position: messages.length - index,
+      revision: message.revision ?? 1,
+      visible: true,
+      deleted: false,
+      body: message.body,
+      content: message.content ?? null,
+      created_at: message.created_at,
+      updated_at: message.updated_at,
+      edited_at: message.edited_at,
+      silent: message.silent,
+      reply_to_id: message.reply_to_id,
+      parent_id: message.parent_id,
+      reply_count: message.reply_count,
+      client_message_id: message.client_message_id,
+      extra_data: message.extra_data,
+    })),
+    reactions: [],
+    pins: [],
+    extensions: [],
+    high_position: messages.length,
+    core_only: true,
   };
 }
 

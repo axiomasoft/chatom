@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Models\Channels\Channel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Schema\ChatomSchema;
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Tests\Support\Concurrency\MessageRaceHoldPipe;
@@ -13,6 +12,7 @@ use Chatom\Tests\Support\Database\IsolatedPanelDatabase;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
 
 afterEach(function (): void {
@@ -31,20 +31,6 @@ it('orders concurrent sends by commit position even when the later-started id co
     $panel = (new Panel)->id('default')->connection('message_order_race');
     (new PanelTablesBuilder)->createAll($panel);
     app(PanelRegistry::class)->register($panel);
-    Schema::connection('message_order_race')->create((string) config('chatom.table_names.outbox'), function (Blueprint $table): void {
-        ChatomSchema::key(table: $table);
-        $table->string('event_id')->unique();
-        ChatomSchema::panel(table: $table);
-        $table->string('topic')->nullable();
-        $table->string('event');
-        $table->json('payload');
-        $table->timestamp('available_at');
-        $table->timestamp('dispatched_at')->nullable();
-        $table->unsignedInteger('attempts')->default(0);
-        $table->string('status')->default('pending');
-        $table->timestamps();
-        $table->index(['status', 'available_at']);
-    });
     Schema::connection('message_order_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });

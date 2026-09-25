@@ -127,10 +127,10 @@ final readonly class ForumTopicReadRepository
 
         match ($sort) {
             ForumFeedSort::Hot => $query
-                ->orderByDesc("{$topics}.hot_score")
+                ->orderByDesc("{$topics}.hot_rank_key")
                 ->orderByDesc("{$topics}.channel_id"),
             ForumFeedSort::Top => $query
-                ->orderByDesc("{$topics}.top_score")
+                ->orderByDesc("{$topics}.top_rank_key")
                 ->orderByDesc("{$topics}.channel_id"),
             ForumFeedSort::Latest => $query
                 ->orderByDesc("{$topics}.updated_at")

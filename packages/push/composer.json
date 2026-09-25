@@ -1,0 +1,24 @@
+{
+    "name": "axioma-studio/chatom-push",
+    "description": "Push companion slot for chatom. The engine keeps the null push driver.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "axioma-studio/chatom": "^0.5",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Push\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Push\\PushServiceProvider"
+            ]
+        }
+    }
+}

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 use Chatom\Audit\DatabaseAuditRecorder;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;
@@ -10,9 +9,6 @@ use Chatom\Models\Messages\Message;
 use Chatom\Models\Operations\OperationReceipt;
 use Chatom\Models\Pins\Pin;
 use Chatom\Models\Reactions\Reaction;
-use Chatom\Models\Webhooks\OutboxMessage;
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Pipeline\Pipes\ApplyContentFilters;
 use Chatom\Pipeline\Pipes\AttachExtensions;
@@ -91,13 +87,13 @@ return [
         'member' => ChannelMember::class,
         'message' => Message::class,
         'reaction' => Reaction::class,
-        'attachment' => Attachment::class,
+        'attachment' => 'Chatom\\Models\\Attachments\\Attachment',
         'pin' => Pin::class,
         'mention' => Mention::class,
         'receipt' => OperationReceipt::class,
-        'outbox' => OutboxMessage::class,
-        'webhook_endpoint' => WebhookEndpoint::class,
-        'webhook_delivery' => WebhookDelivery::class,
+        'outbox' => 'Chatom\\Models\\Webhooks\\OutboxMessage',
+        'webhook_endpoint' => 'Chatom\\Models\\Webhooks\\WebhookEndpoint',
+        'webhook_delivery' => 'Chatom\\Models\\Webhooks\\WebhookDelivery',
     ],
 
     /*
@@ -121,11 +117,11 @@ return [
     |--------------------------------------------------------------------------
     */
     'drivers' => [
-        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis|null (Unit 10 ships echo)
-        'storage' => env('CHATOM_STORAGE', 'flysystem'),    // flysystem|null
-        'push' => env('CHATOM_PUSH', 'null'),               // null|...
-        'search' => env('CHATOM_SEARCH', 'database'),       // database|null
-        'presence' => env('CHATOM_PRESENCE', 'cache'),      // cache|array
+        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis from chatom-delivery, else null
+        'storage' => env('CHATOM_STORAGE', 'null'),         // flysystem from chatom-attachments, else null
+        'push' => env('CHATOM_PUSH', 'null'),               // null until a push driver is extended
+        'search' => env('CHATOM_SEARCH', 'null'),           // database from chatom-search, else null
+        'presence' => env('CHATOM_PRESENCE', 'array'),      // cache|redis from chatom-presence, else array
     ],
 
     /*

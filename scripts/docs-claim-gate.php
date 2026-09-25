@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/package-source-hash.php';
+
 /**
  * P11.1 executable documentation / release-truth gate.
  *
@@ -524,12 +526,46 @@ function chatomDocsCheckUxMap(array $manifest): array
 }
 
 /**
+ * @return list<string>
+ */
+function chatomDocsCheckPackedConsistency(string $root): array
+{
+    $packed = chatomDocsLoadJson($root.'/tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json');
+    $consumer = chatomDocsLoadJson($root.'/tests/Consumers/P12/receipts/laravel-comments-php84-l13-sqlite.json');
+    $candidate = chatomDocsLoadJson($root.'/plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/candidate-manifest.json');
+    $archive = 'axioma-studio-chatom-0.5.0.zip';
+    $packedHash = $packed['artifact_sha256'][$archive] ?? null;
+    $consumerHash = $consumer['artifact_sha256'][$archive] ?? null;
+    $sourceHash = chatomPackageSourceHash($root.'/packages/core');
+    $candidatePackage = null;
+
+    foreach ($candidate['packages'] ?? [] as $package) {
+        if (($package['name'] ?? null) === 'axioma-studio/chatom') {
+            $candidatePackage = $package;
+
+            break;
+        }
+    }
+
+    if (($packed['status'] ?? null) !== 'green' || ($consumer['status'] ?? null) !== 'green'
+        || ($packed['candidate_version'] ?? null) !== '0.5.0'
+        || ($consumer['candidate_version'] ?? null) !== '0.5.0'
+        || ! is_string($packedHash) || $packedHash === '' || $packedHash !== $consumerHash
+        || ($candidatePackage['digest'] ?? null) !== $packedHash
+        || ($candidatePackage['source_sha256'] ?? null) !== $sourceHash) {
+        return ['packed P12 core, Laravel consumer, candidate manifest and current source describe different candidate bytes'];
+    }
+
+    return [];
+}
+
+/**
  * @param  array<string, mixed>  $manifest
  * @return list<string>
  */
 function chatomDocsCheckFinding(string $root, array $manifest): array
 {
-    $path = $root.'/plans/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P11/claim-manifest.md';
+    $path = $root.'/plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P11/claim-manifest.md';
 
     if (! is_file($path)) {
         return ['missing findings/P11/claim-manifest.md'];
@@ -598,6 +634,7 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckFences($root, $manifest, $fences, $inputs),
         chatomDocsCheckLinks($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
+        chatomDocsCheckPackedConsistency($root),
         chatomDocsCheckUxMap($manifest),
         $docsOverride === null ? chatomDocsCheckFinding($root, $manifest) : [],
     );

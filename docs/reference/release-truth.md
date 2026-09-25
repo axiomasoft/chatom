@@ -43,9 +43,10 @@ composer require axioma-studio/chatom-full
 ## Operator commands that are current on the engine artifact
 
 `chatom:doctor`, `chatom:repair` and `chatom:restore-rehearse` are engine
-commands **in the P10 worktree snapshot**. Repair is dry-run until `--apply`.
-The P11.2 packed comments zip did not register `doctor`. `chatom:relay` is a
-delivery-package command and is not a core-only current claim.
+commands in the current packed core. The P12 core smoke checks doctor and repair
+registration, and the packed comments consumer uses the same `0.5.0` archive bytes.
+Repair is dry-run until `--apply`. `chatom:relay` is supplied by the delivery
+package.
 
 Cookbooks: [Diagnosis](/guide/diagnosis), [Recovery](/guide/recovery),
 [Retry](/guide/retry-and-reconnect), [Privacy](/guide/privacy),

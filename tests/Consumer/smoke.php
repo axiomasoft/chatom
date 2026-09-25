@@ -7,7 +7,16 @@ declare(strict_types=1);
  * Executed inside a disposable Laravel application (not the monorepo testbench).
  */
 
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Channels\ChannelService;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 $root = __DIR__;
@@ -44,7 +53,61 @@ if ($app->make('config')->get('chatom') === null) {
     exit(1);
 }
 
-$kernel->call('migrate', ['--force' => true, '--no-interaction' => true]);
+foreach (['chatom:doctor', 'chatom:repair'] as $command) {
+    if (! array_key_exists($command, Artisan::all())) {
+        fwrite(STDERR, "smoke: missing core command {$command}\n");
+        exit(1);
+    }
+}
+
+if ($kernel->call('migrate', ['--force' => true, '--no-interaction' => true]) !== 0) {
+    fwrite(STDERR, "smoke: migrations failed\n");
+    exit(1);
+}
+
+// Exercise an optional event through the packed core. Boot alone would not
+// catch a core service still referring to a class moved to chatom-delivery.
+if (! isset($loaded['Chatom\\Delivery\\DeliveryServiceProvider'])) {
+    OutboundIntent::stage(
+        panel: $app->make(PanelRegistry::class)->get('default'),
+        event: WebhookEvent::MessageCreated,
+        eventId: 'consumer-smoke:event',
+        payload: ['channel_id' => 'consumer-smoke'],
+        topic: 'consumer-smoke',
+    );
+
+    if (! isset($loaded['Chatom\\Attachments\\AttachmentsServiceProvider'])) {
+        $actor = new class implements Chatable
+        {
+            public function getChatomId(): string
+            {
+                return '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+            }
+
+            public function getChatomName(): string
+            {
+                return 'Core actor';
+            }
+
+            public function getChatomAvatar(): ?string
+            {
+                return null;
+            }
+        };
+
+        $channel = $app->make(ChannelService::class)->create(new CreateChannelData(
+            type: 'messaging',
+            createdBy: $actor->getChatomId(),
+        ));
+        $messages = $app->make(MessageService::class);
+        $message = $messages->send(new SendMessageData(
+            channelId: (string) $channel->getKey(),
+            sender: $actor,
+            body: 'core only',
+        ));
+        $messages->purge($message);
+    }
+}
 
 $routes = Route::getRoutes();
 $prefix = (string) $app->make('config')->get('chatom.route.prefix', 'api/chatom');

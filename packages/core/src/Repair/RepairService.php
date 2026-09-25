@@ -67,6 +67,10 @@ final readonly class RepairService
             return $this->refuse($scope, $preview, 'digest_mismatch');
         }
 
+        if ($scope->checkpoint !== null && ! in_array($scope->checkpoint, $scope->canonicalIds(), true)) {
+            return $this->refuse($scope, $preview, 'unknown_checkpoint');
+        }
+
         if ($preview->reason === 'wrong_panel') {
             return $this->refuse($scope, $preview, 'wrong_panel');
         }

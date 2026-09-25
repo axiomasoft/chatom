@@ -94,3 +94,73 @@ it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
     }
 });
+
+it('rejects oversized ffprobe output before decoding it', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $binary = $directory.'/ffprobe';
+    file_put_contents($binary, "#!/bin/sh\n/usr/bin/head -c 70000 /dev/zero\n");
+    chmod($binary, 0755);
+    $originalPath = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory.':'.$originalPath);
+        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+
+        expect(fn () => (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []))
+            ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
+    } finally {
+        putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+        @unlink($binary);
+        @rmdir($directory);
+    }
+});
+
+it('fails a stalled ffprobe at the configured bounded timeout', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $binary = $directory.'/ffprobe';
+    file_put_contents($binary, "#!/bin/sh\nsleep 2\n");
+    chmod($binary, 0755);
+    $originalPath = getenv('PATH');
+    config()->set('voice.probe.timeout_seconds', 0.1);
+
+    try {
+        putenv('PATH='.$directory.':'.$originalPath);
+        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+
+        expect(fn () => (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []))
+            ->toThrow(MediaProbeUnavailableException::class);
+    } finally {
+        putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+        @unlink($binary);
+        @rmdir($directory);
+    }
+});
+
+it('keeps the measured duration but omits an oversized waveform', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $ffprobe = $directory.'/ffprobe';
+    $ffmpeg = $directory.'/ffmpeg';
+    file_put_contents($ffprobe, "#!/bin/sh\nprintf '{\"format\":{\"duration\":\"1.0\"}}'\n");
+    file_put_contents($ffmpeg, "#!/bin/sh\n/usr/bin/head -c 50000 /dev/zero\n");
+    chmod($ffprobe, 0755);
+    chmod($ffmpeg, 0755);
+    $originalPath = getenv('PATH');
+    config()->set('voice.waveform.max_seconds', 1);
+
+    try {
+        putenv('PATH='.$directory.':'.$originalPath);
+        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+        $meta = (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []);
+
+        expect($meta['duration_ms'])->toBe(1000)
+            ->and($meta)->not->toHaveKey('waveform_peaks');
+    } finally {
+        putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+        @unlink($ffprobe);
+        @unlink($ffmpeg);
+        @rmdir($directory);
+    }
+});

@@ -1,6 +1,6 @@
 {
   "name": "@chatom/poll",
-  "version": "0.0.0",
+  "version": "0.5.0",
   "description": "Poll extension renderer for chatom — a thin Vue renderer over @chatom/vue for the chatom.poll extension node (Slice 7c).",
   "license": "MIT",
   "type": "module",

@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
+use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Adds the two forum-facing columns to the FORUM panel's channels table, mirroring
@@ -26,7 +27,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table($this->table(), function (Blueprint $table): void {
+        PanelTransaction::schema($this->panel())->table($this->table(), function (Blueprint $table): void {
             $table->string('title')->nullable()->after('name');
             $table->timestamp('locked_at')->nullable()->after('archived_at');
         });
@@ -34,15 +35,18 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table($this->table(), function (Blueprint $table): void {
+        PanelTransaction::schema($this->panel())->table($this->table(), function (Blueprint $table): void {
             $table->dropColumn(['title', 'locked_at']);
         });
     }
 
     private function table(): string
     {
-        return app(PanelRegistry::class)
-            ->get((string) config('forum.panel', 'forum'))
-            ->table('channels');
+        return $this->panel()->table('channels');
+    }
+
+    private function panel(): Panel
+    {
+        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
     }
 };

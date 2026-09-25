@@ -24,4 +24,12 @@ final class ForumPanelMisconfiguredException extends ChatomException
             .'from the default chat messenger; sharing the default panel is not supported in v1.',
         );
     }
+
+    public static function sharedCompanionTable(string $panelId, string $otherId, string $table): self
+    {
+        return new self(
+            "Panel [{$panelId}] would share forum companion table [{$table}] on the same connection as [{$otherId}]. "
+            .'Dedicated panels fail closed; an alias of one storage namespace or a distinct connection is required.',
+        );
+    }
 }

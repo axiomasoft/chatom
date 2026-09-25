@@ -11,10 +11,10 @@ use Chatom\Enums\Telemetry\SignalName;
 /**
  * Thin helper around the optional recorder. Callers never pass deny labels.
  */
-final class Signals
+final readonly class Signals
 {
     public function __construct(
-        private readonly SignalRecorder $recorder,
+        private SignalRecorder $recorder,
     ) {}
 
     public function sendOutcome(string $operation, string $outcome): void

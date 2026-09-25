@@ -16,12 +16,12 @@ use Illuminate\Support\Str;
  * Durable A24 trail on the application connection. Target keys are allow-listed;
  * bodies, secrets, and viewer projections never persist.
  */
-final class DatabaseAuditRecorder implements AuditRecorder
+final readonly class DatabaseAuditRecorder implements AuditRecorder
 {
     /**
      * @var list<string>
      */
-    private const TARGET_KEYS = [
+    private const array TARGET_KEYS = [
         'channel_id',
         'message_id',
         'member_id',
@@ -42,8 +42,8 @@ final class DatabaseAuditRecorder implements AuditRecorder
     ];
 
     public function __construct(
-        private readonly ConnectionInterface $connection,
-        private readonly string $table = 'chatom_audit_records',
+        private ConnectionInterface $connection,
+        private string $table = 'chatom_audit_records',
     ) {}
 
     public function record(AuditRecord $record): void

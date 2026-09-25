@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use Chatom\Enums\Errors\ErrorCode;
+use Chatom\Enums\Messages\MessageTransitionCode;
+use Chatom\Enums\Operations\ReceiptCode;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\ChatomException;
+use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Exceptions\Messages\MessageTransitionException;
 use Chatom\Exceptions\NotAMemberException;
+use Chatom\Exceptions\Operations\ReceiptConflictException;
 use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Exceptions\RateLimitExceededException;
 
@@ -77,4 +83,26 @@ it('roots ChatomException at RuntimeException', function (): void {
 
     expect($exception)->toBeInstanceOf(RuntimeException::class)
         ->and($exception)->toBeInstanceOf(Throwable::class);
+});
+
+it('keeps a stable error code independent of the exception class basename', function (): void {
+    $exception = new MessageNotFoundException('gone');
+
+    expect($exception->errorCode())->toBe(ErrorCode::MessageNotFound)
+        ->and($exception->errorCode()->value)->toBe('message_not_found')
+        ->and($exception->errorCode()->value)->not->toBe('message_not_found_exception')
+        ->and(class_basename($exception))->toBe('MessageNotFoundException');
+});
+
+it('maps transition and receipt rejections to product codes, not class names', function (): void {
+    $stale = new MessageTransitionException(
+        outcome: MessageTransitionCode::StaleRevision,
+        message: 'stale',
+    );
+    $conflict = new ReceiptConflictException(ReceiptCode::FingerprintMismatch);
+
+    expect($stale->errorCode())->toBe(ErrorCode::StaleRevision)
+        ->and($stale->errorCode()->value)->toBe('stale_revision')
+        ->and($conflict->errorCode())->toBe(ErrorCode::FingerprintMismatch)
+        ->and($conflict->errorCode()->value)->toBe('fingerprint_mismatch');
 });

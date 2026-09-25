@@ -10,7 +10,7 @@ import {
   flush,
   makeChat,
   makeFetch,
-  page,
+  recovery,
   serverMessage,
 } from "./helpers.js";
 import ChatProvider from "../components/ChatProvider.vue";
@@ -220,6 +220,7 @@ describe("MessageItem actions", () => {
     const { chat } = makeChat(fetch, { userId: "42" });
 
     const message = serverMessage({ id: "m1", sender_id: "42", body: "before" });
+    chat.store.upsertMessages("c", [message]);
     const wrapper = mount(withChat(chat, () => h(MessageItem, { message, own: true })));
     await nextTick();
 
@@ -244,6 +245,7 @@ describe("MessageItem actions", () => {
     const { chat } = makeChat(fetch, { userId: "42" });
 
     const message = serverMessage({ id: "m1", sender_id: "42", body: "bye" });
+    chat.store.upsertMessages("c", [message]);
     const wrapper = mount(withChat(chat, () => h(MessageItem, { message, own: true })));
     await nextTick();
 
@@ -253,7 +255,7 @@ describe("MessageItem actions", () => {
 
     const del = calls.find((c) => c.method === "DELETE" && c.url.includes("/messages/m1"));
     expect(del).toBeDefined();
-    expect(new URL(del!.url).searchParams.get("scope")).toBe("self");
+    expect(JSON.parse(String(del!.body))).toEqual({ revision: 1, scope: "self" });
   });
 });
 
@@ -271,7 +273,7 @@ describe("component-override registry", () => {
     });
 
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
+      { json: recovery([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
@@ -301,7 +303,7 @@ describe("component-override registry", () => {
     });
 
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
+      { json: recovery([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
@@ -353,7 +355,7 @@ describe("component-override registry", () => {
     });
 
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", body: "custom-row-body" })]) },
+      { json: recovery([serverMessage({ id: "m1", body: "custom-row-body" })]) },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 

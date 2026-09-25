@@ -119,9 +119,14 @@ export function bindChannelRealtime(
   store: ChatomStore,
   transport: ChatomTransport,
   channelId: ChannelId,
+  onNotice?: (event: string, payload: unknown) => void,
 ): Unsubscribe {
   return transport.subscribe(channelName(channelId), (event, payload) => {
-    applyEvent(store, channelId, event, payload);
+    if (onNotice) {
+      onNotice(event, payload);
+    } else {
+      applyEvent(store, channelId, event, payload);
+    }
   });
 }
 
@@ -246,8 +251,10 @@ function onMessageUpdated(store: ChatomStore, payload: Record<string, unknown>):
     id: p.id,
     channel_id: p.channel_id,
     type: coerceMessageType(p.type),
-    body: p.body ?? null,
-    edited_at: typeof p.edited_at === "string" ? p.edited_at : null,
+    ...(Object.hasOwn(payload, "body") ? { body: p.body ?? null } : {}),
+    ...(Object.hasOwn(payload, "edited_at")
+      ? { edited_at: typeof p.edited_at === "string" ? p.edited_at : null }
+      : {}),
     ...(typeof payload.revision === "number" ? { revision: payload.revision } : {}),
   });
 }
@@ -257,7 +264,7 @@ function onMessageDeleted(store: ChatomStore, payload: Record<string, unknown>):
     return;
   }
   const p = payload as unknown as MessageDeletedPayload;
-  store.removeMessage(p.channel_id, p.id);
+  store.removeMessage(p.channel_id, p.id, typeof payload.revision === "number" ? payload.revision : undefined);
 }
 
 function onReaction(

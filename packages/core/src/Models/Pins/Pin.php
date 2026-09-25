@@ -37,7 +37,7 @@ class Pin extends Model
 
     public function getTable(): string
     {
-        return Config::table('pins');
+        return $this->table ?? Config::table('pins');
     }
 
     /**

@@ -9,6 +9,7 @@ import {
   makeChat,
   makeFetch,
   page,
+  recovery,
   serverMessage,
 } from "./helpers.js";
 import { useChatom } from "../composables/useChatom.js";
@@ -29,7 +30,7 @@ function withChat(chat: unknown, inner: () => unknown) {
 describe("MessageList", () => {
   it("renders store messages and shows a new message on a realtime event", async () => {
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", body: "first" })]) },
+      { json: recovery([serverMessage({ id: "m1", body: "first" })]) },
     ]);
     const { chat, transport } = makeChat(fetch, { userId: "42" });
 
@@ -46,6 +47,8 @@ describe("MessageList", () => {
       sender_id: "99",
       type: "regular",
       body: "live-arrival",
+      resource_revision: 1,
+      channel_position: 2,
     });
     await nextTick();
 
@@ -61,7 +64,7 @@ describe("MessageList (U4a styling)", () => {
     // grouped-flag on the second consecutive own row.
     const { fetch } = makeFetch([
       {
-        json: page([
+        json: recovery([
           // newest-first (the store keeps this order; the list reverses it)
           serverMessage({
             id: "m3",
@@ -116,7 +119,7 @@ describe("MessageList (U4a styling)", () => {
 describe("MessageInput", () => {
   it("sends optimistically — a pending message appears immediately", async () => {
     const { fetch } = makeFetch([
-      { json: page([]) }, // empty history for the list
+      { json: recovery([]) }, // empty snapshot for the list
       { status: 201, json: serverMessage({ id: "server-1", client_message_id: "cmid-1", body: "hello" }) },
     ]);
     const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });

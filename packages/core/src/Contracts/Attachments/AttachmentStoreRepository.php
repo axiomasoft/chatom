@@ -18,17 +18,9 @@ use Chatom\Data\Attachments\AttachmentData;
 interface AttachmentStoreRepository
 {
     /**
-     * Persist the attachment rows for a just-sent message: one row per
-     * AttachmentData the client attached, linked by message_id. Idempotent — a
-     * retried send (where PersistMessage returned the already-stored message)
-     * replaces the message's rows rather than duplicating them — and a no-op for an
-     * empty list. Opens no transaction (the send pipeline already wraps it).
-     *
-     * NOTE: each AttachmentData.meta is persisted AS-IS. It was validated and
-     * enriched at upload time (AttachmentProbe populated e.g. meta.duration_ms
-     * while the raw temp file was still probeable); it is NOT re-probed or
-     * re-verified at send. Server-verified tamper-resistance of the referenced
-     * binary is a deferred follow-up (planning/next-roadmap.md, Phase 2).
+     * Legacy contract retained for implementers. Secure send paths use
+     * FinalizesValidatedAttachments with actor and channel context; this method
+     * must fail closed for nonempty input if such context is unavailable.
      *
      * @param  array<int, AttachmentData>  $attachments
      */

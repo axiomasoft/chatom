@@ -41,13 +41,14 @@ it('stores an uploaded file on the configured disk and returns its url locator',
     $this->disk->assertExists($path);
 });
 
-it('keeps the original extension on the stored object', function (): void {
+it('uses an opaque stored name independent of the uploaded filename', function (): void {
     $url = (new FlysystemStorageDriver)->store(
         UploadedFile::fake()->create('photo.png', 4),
         'attachments',
     );
 
-    expect($url)->toEndWith('.png');
+    expect(Str::isUuid(basename($url)))->toBeTrue()
+        ->and($url)->not->toContain('photo.png');
 });
 
 it('deletes a stored file by its url locator', function (): void {

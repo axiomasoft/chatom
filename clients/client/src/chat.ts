@@ -43,7 +43,6 @@ import {
 import { applyEvent, bindChannelRealtime } from "./realtime.js";
 import {
   BackoffScheduler,
-  reconcileChannelAfterReconnect,
   retryOptimistic,
   sendOptimistic,
   type BackoffOptions,
@@ -76,7 +75,7 @@ export interface ChatomChatOptions {
   store?: ChatomStore;
   /** Override the optimistic id factory (tests). */
   generateId?: ClientMessageIdFactory;
-  /** History page size for first load + reconnect reconcile. */
+  /** Bounded recovery window and explicit history page size. */
   pageSize?: number;
 }
 
@@ -114,6 +113,9 @@ export class ChatomChat {
   /** Channels we hold a live realtime subscription for → its teardown. */
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
   private readonly lifecycleSubs: Unsubscribe[] = [];
+  private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
+  private readonly recoveryBuffers = new Map<ChannelId, Array<{ event: string; payload: unknown }>>();
+  private readonly checkpoints = new Map<ChannelId, string>();
 
   constructor(options: ChatomChatOptions) {
     this.client = options.client;
@@ -137,9 +139,7 @@ export class ChatomChat {
   }
 
   /**
-   * Open the transport and arm reconnect reconciliation. On every reconnect the
-   * freshest history page of each watched channel is reloaded and merged, so a
-   * gap in the socket never leaves the store stale.
+   * Open the transport and arm authoritative recovery for watched channels.
    */
   connect(): void {
     this.lifecycleSubs.push(
@@ -157,6 +157,8 @@ export class ChatomChat {
       unsub();
     }
     this.channelSubs.clear();
+    this.recoveryBuffers.clear();
+    this.recoveryRequests.clear();
     for (const unsub of this.lifecycleSubs) {
       unsub();
     }
@@ -208,7 +210,19 @@ export class ChatomChat {
     }
     this.channelSubs.set(
       channelId,
-      bindChannelRealtime(this.store, this.transport, channelId),
+      bindChannelRealtime(this.store, this.transport, channelId, (event, payload) => {
+        const buffer = this.recoveryBuffers.get(channelId);
+        if (buffer) {
+          buffer.push({ event, payload });
+          return;
+        }
+        applyEvent(this.store, channelId, event, payload);
+        if (this.store.recovery(channelId) === "gap") {
+          void this.recoverChannel(channelId).catch(() => {
+            // The gap flag remains set so the next reconnect or notice retries.
+          });
+        }
+      }),
     );
   }
 
@@ -235,20 +249,68 @@ export class ChatomChat {
     };
   }
 
-  /** Reload + merge the freshest page for every watched channel. */
+  /** Replace each watched channel from a membership-checked snapshot. */
   private async reconcileAllWatched(): Promise<void> {
     const channelIds = [...this.channelSubs.keys()];
     await Promise.all(
       channelIds.map((channelId) =>
-        reconcileChannelAfterReconnect(this.client, this.store, channelId, {
-          limit: this.pageSize,
-          ...(this.panel !== undefined ? { panel: this.panel } : {}),
-        }).catch(() => {
+        this.recoverChannel(channelId).catch(() => {
           // Best-effort: a failed reconcile must not break others.
         }),
       ),
     );
   }
+
+  /** @internal Subscribe first, then buffer notices while fetching replacement. */
+  recoverChannel(channelId: ChannelId): Promise<void> {
+    const current = this.recoveryRequests.get(channelId);
+    if (current) return current;
+    const buffer: Array<{ event: string; payload: unknown }> = [];
+    this.recoveryBuffers.set(channelId, buffer);
+    let completed = false;
+    const request = (async () => {
+      const snapshot = await this.client.channels.recover(channelId, {
+        limit: this.pageSize,
+        ...(this.panel !== undefined ? { panel: this.panel } : {}),
+        ...(this.checkpoints.has(channelId) ? { checkpoint: this.checkpoints.get(channelId)! } : {}),
+      });
+      this.checkpoints.set(channelId, snapshot.checkpoint);
+      this.store.replaceRecoverySnapshot(channelId, snapshot);
+      this.recoveryBuffers.delete(channelId);
+      if (snapshot.disposition === "clear") {
+        this.releaseChannelSubscription(channelId);
+        return;
+      }
+      let needsRefresh = false;
+      for (const notice of buffer) {
+        if (unorderedDurableNotice(notice.event, notice.payload)) {
+          needsRefresh = true;
+          continue;
+        }
+        applyEvent(this.store, channelId, notice.event, notice.payload);
+      }
+      if (needsRefresh) this.store.requireRecovery(channelId);
+      completed = true;
+    })();
+    this.recoveryRequests.set(channelId, request);
+    void request.finally(() => {
+      this.recoveryBuffers.delete(channelId);
+      this.recoveryRequests.delete(channelId);
+      if (completed && this.store.recovery(channelId) === "gap" && this.channelSubs.has(channelId)) {
+        void this.recoverChannel(channelId).catch(() => {});
+      }
+    }).catch(() => {});
+    return request;
+  }
+}
+
+function unorderedDurableNotice(event: string, payload: unknown): boolean {
+  if (!/^(reaction\.|member\.|message\.|extension\.|channel\.)/.test(event)) {
+    return false;
+  }
+  if (typeof payload !== "object" || payload === null) return true;
+  const envelope = payload as Record<string, unknown>;
+  return typeof envelope.resource_revision !== "number" && typeof envelope.channel_position !== "number";
 }
 
 /**
@@ -287,15 +349,19 @@ export class ChannelHandle {
   }
 
   /**
-   * Load the first history page, subscribe to realtime, and return the messages
-   * signal plus an unsubscribe that releases the realtime subscription.
+   * Subscribe, buffer live notices, install a snapshot, then replay newer notices.
    */
   async watch(): Promise<{
     messages: ReadableSignal<readonly StoredMessage[]>;
     unsubscribe: Unsubscribe;
   }> {
     this.chat.ensureChannelSubscription(this.id);
-    await this.loadFirstPage();
+    try {
+      await this.chat.recoverChannel(this.id);
+    } catch (error) {
+      this.chat.releaseChannelSubscription(this.id);
+      throw error;
+    }
     return {
       messages: this.messages,
       unsubscribe: () => this.chat.releaseChannelSubscription(this.id),

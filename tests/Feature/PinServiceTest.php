@@ -204,9 +204,9 @@ it('throws ChannelNotFoundException when the message channel is gone', function 
     $message = pinServiceMessage($channel);
 
     // Detach the message from any resolvable channel.
-    $message->forceFill(['channel_id' => '45c2c0eb-874e-898b-af90-283628e62c09'])->save();
+    $message->forceFill(['channel_id' => '45c2c0eb-874e-898b-af90-283628e62c09']);
 
-    pinService()->pin($message->fresh(), pinServiceActor('72122ce9-6bfe-c66e-2396-d2e25225d70a'));
+    pinService()->pin($message, pinServiceActor('72122ce9-6bfe-c66e-2396-d2e25225d70a'));
 })->throws(ChannelNotFoundException::class);
 
 // ---------------------------------------------------------------------------

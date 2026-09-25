@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * Validates a mark-read request. An optional up_to message id advances the
  * cursor to a specific message; absent, the channel's latest is used.
  */
-final class MarkReadRequest extends FormRequest
+final class MarkReadRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

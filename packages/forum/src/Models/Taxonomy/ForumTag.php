@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Forum\Models\Taxonomy;
 
 use Chatom\Forum\Enums\Taxonomy\ForumTagType;
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
+use Chatom\Forum\Services\Taxonomy\ForumTaxonomyGraph;
 use Chatom\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +36,10 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTag extends Model
 {
-    use HasChatomKey;
+    use HasChatomKey, UsesForumPanel {
+        UsesForumPanel::getConnectionName insteadof HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+    }
 
     public const TABLE = 'chatom_forum_tags';
 
@@ -55,6 +60,17 @@ final class ForumTag extends Model
     public function getTable(): string
     {
         return self::TABLE;
+    }
+
+    protected static function booted(): void
+    {
+        self::saving(function (self $tag): void {
+            app(ForumTaxonomyGraph::class)->assertParent(
+                table: self::TABLE,
+                id: $tag->getKey() !== null ? (string) $tag->getKey() : null,
+                parentId: $tag->parent_id !== null ? (string) $tag->parent_id : null,
+            );
+        });
     }
 
     /**

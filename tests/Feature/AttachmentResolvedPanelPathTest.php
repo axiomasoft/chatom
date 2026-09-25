@@ -3,16 +3,21 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Drivers\AddressableStorageDriver;
 use Chatom\Contracts\Drivers\StorageDriver;
 use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Members\MemberRole;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Attachments\AttachmentService;
 use Chatom\Support\Attachments\NullAttachmentProbe;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -29,16 +34,16 @@ use Illuminate\Http\UploadedFile;
  *
  * A real persisted Channel supplies the {channelId} tail of the prefix.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 /**
  * A StorageDriver that records the path it was asked to store under and returns
  * a deterministic locator, so a test can assert on the path prefix without a
  * real filesystem.
  */
-function capturingStorageDriver(): StorageDriver
+function capturingStorageDriver(): AddressableStorageDriver
 {
-    return new class implements StorageDriver
+    return new class implements AddressableStorageDriver
     {
         public ?string $capturedPath = null;
 
@@ -49,6 +54,16 @@ function capturingStorageDriver(): StorageDriver
             return "memory://{$path}/".$file->getClientOriginalName();
         }
 
+        public function locator(string $key): string
+        {
+            return 'memory://'.$key;
+        }
+
+        public function storeAt(UploadedFile $file, string $key): void
+        {
+            $this->capturedPath = dirname($key);
+        }
+
         public function delete(string $url): bool
         {
             return true;
@@ -57,6 +72,27 @@ function capturingStorageDriver(): StorageDriver
         public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
         {
             return $url;
+        }
+    };
+}
+
+function pathActor(): Chatable
+{
+    return new class implements Chatable
+    {
+        public function getChatomId(): string
+        {
+            return '01970524-0000-7000-8000-000000000093';
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Path test actor';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
         }
     };
 }
@@ -89,6 +125,7 @@ function attachmentServiceWith(array $panelsByLookupKey): array
         manager: $manager,
         panels: $registry,
         probe: new NullAttachmentProbe,
+        policies: app(PanelPolicyResolver::class),
     );
 
     return [$service, $driver];
@@ -96,11 +133,20 @@ function attachmentServiceWith(array $panelsByLookupKey): array
 
 function attachmentChannel(): Channel
 {
-    return Channel::query()->create([
+    $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
         'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => '01970524-0000-7000-8000-000000000093',
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+    ]);
+
+    return $channel;
 }
 
 // ===========================================================================
@@ -114,7 +160,7 @@ it('produces the byte-identical default-panel prefix', function (): void {
 
     $channel = attachmentChannel();
 
-    $data = $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'default');
+    $data = $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'default', pathActor());
 
     expect($data)->toBeInstanceOf(Attachment::class)
         ->and($data->type)->toBe(AttachmentType::Image)
@@ -128,7 +174,7 @@ it('produces the default prefix when no panel is passed (null -> default)', func
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'));
+    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), actor: pathActor());
 
     expect($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });
@@ -147,7 +193,7 @@ it('segments by the RESOLVED canonical id, not the raw request string', function
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'Marketing Panel');
+    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'Marketing Panel', pathActor());
 
     // The stored segment reflects the RESOLVED panel's canonical id.
     expect($driver->capturedPath)->toBe("chatom/sales/{$channel->getKey()}")
@@ -162,7 +208,7 @@ it('slugs a mixed-case/whitespace canonical id via panelSegment', function (): v
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'whatever-raw');
+    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'whatever-raw', pathActor());
 
     expect($driver->capturedPath)->toBe("chatom/sales-team-eu/{$channel->getKey()}");
 });
@@ -179,7 +225,7 @@ it('maps an empty canonical id to the default segment (guard preserved)', functi
 
     $channel = attachmentChannel();
 
-    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'blank');
+    $service->upload($channel, UploadedFile::fake()->image('p.jpg'), 'blank', pathActor());
 
     expect($driver->capturedPath)->toBe("chatom/default/{$channel->getKey()}");
 });

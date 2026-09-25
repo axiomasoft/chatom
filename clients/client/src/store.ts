@@ -19,6 +19,7 @@ import type {
   Message,
   MessageExtension,
   MessageId,
+  RecoverySnapshot,
   UserId,
 } from "./types.js";
 import {
@@ -74,6 +75,9 @@ export interface NormalizedState {
   presence: Record<ChannelId, UserId[]>;
   /** History cursor state per channel. */
   cursors: Record<ChannelId, ChannelCursor>;
+  /** Authoritative pin and viewer state from the last recovery snapshot. */
+  pins?: Record<ChannelId, MessageId[]>;
+  viewerReadPositions?: Record<ChannelId, number | null>;
 }
 
 function emptyState(): NormalizedState {
@@ -86,6 +90,8 @@ function emptyState(): NormalizedState {
     typing: {},
     presence: {},
     cursors: {},
+    pins: {},
+    viewerReadPositions: {},
   };
 }
 
@@ -280,9 +286,6 @@ export class ChatomStore {
   /** Remove a channel and all of its scoped state. */
   removeChannel(channelId: ChannelId): void {
     this.signal.update((s) => {
-      if (s.channels[channelId] === undefined) {
-        return s;
-      }
       const { [channelId]: _drop, ...channels } = s.channels;
       return {
         ...s,
@@ -294,6 +297,8 @@ export class ChatomStore {
         typing: omit(s.typing, channelId),
         presence: omit(s.presence, channelId),
         cursors: omit(s.cursors, channelId),
+        pins: omit(s.pins ?? {}, channelId),
+        viewerReadPositions: omit(s.viewerReadPositions ?? {}, channelId),
       };
     });
   }
@@ -376,6 +381,13 @@ export class ChatomStore {
         }
       }
       const existing = next.messages[channelId]?.[notice.id];
+      if (
+        existing?.revision !== undefined &&
+        notice.revision !== undefined &&
+        notice.revision <= existing.revision
+      ) {
+        return next;
+      }
       if (!existing) {
         return insertMessage(
           next,
@@ -455,13 +467,86 @@ export class ChatomStore {
     return this.recoveryByChannel.get(channelId) ?? "current";
   }
 
+  /** Request another authoritative read for an unordered durable notice. */
+  requireRecovery(channelId: ChannelId): void {
+    this.recoveryByChannel.set(channelId, "gap");
+  }
+
   /** Authoritative snapshot replacement clears a gap for that channel. */
   replaceChannelMessages(channelId: ChannelId, messages: Message[]): void {
     this.recoveryByChannel.set(channelId, "current");
+    this.lastChannelPosition.delete(channelId);
     for (const message of messages) {
       this.deletedMessages.delete(this.messageKey(channelId, message.id));
     }
-    this.upsertMessages(channelId, messages);
+    this.signal.update((state) => {
+      let next: NormalizedState = {
+        ...state,
+        messages: { ...state.messages, [channelId]: {} },
+        messageIds: { ...state.messageIds, [channelId]: [] },
+      };
+      for (const message of messages) {
+        next = insertMessage(next, toStored(message), channelId);
+      }
+      return next;
+    });
+  }
+
+  /** Replace the complete bounded channel projection after an authorized snapshot. */
+  replaceRecoverySnapshot(channelId: ChannelId, snapshot: RecoverySnapshot): void {
+    if (snapshot.disposition === "clear" || snapshot.channel === null) {
+      this.removeChannel(channelId);
+      this.lastChannelPosition.delete(channelId);
+      this.recoveryByChannel.set(channelId, "current");
+      return;
+    }
+    if (snapshot.channel.id !== channelId) {
+      throw new Error("Recovery snapshot channel mismatch.");
+    }
+    const channel = snapshot.channel;
+    const reactionCounts = new Map<string, Record<string, number>>();
+    for (const reaction of snapshot.reactions) {
+      const counts = reactionCounts.get(reaction.message_id) ?? {};
+      counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
+      reactionCounts.set(reaction.message_id, counts);
+    }
+    const byId: Record<MessageId, StoredMessage> = {};
+    const ids: MessageId[] = [];
+    for (const row of snapshot.messages) {
+      if (!row.visible || row.deleted) {
+        this.deletedMessages.add(this.messageKey(channelId, row.id));
+        continue;
+      }
+      this.deletedMessages.delete(this.messageKey(channelId, row.id));
+      byId[row.id] = {
+        id: row.id, channel_id: channelId, sender_id: row.sender_id,
+        type: row.type, status: row.status === "pending" || row.status === "hidden" ? "sent" : row.status, revision: row.revision,
+        body: row.body, content: row.content, silent: row.silent,
+        reply_to_id: row.reply_to_id, parent_id: row.parent_id, reply_count: row.reply_count,
+        reaction_summary: reactionCounts.get(row.id) ?? null,
+        client_message_id: row.client_message_id, extra_data: row.extra_data,
+        edited_at: row.edited_at, created_at: row.created_at,
+        updated_at: row.updated_at, extra: null,
+      };
+      ids.push(row.id);
+    }
+    const members: Record<UserId, ChannelMember> = {};
+    for (const member of snapshot.members) {
+      members[member.user_id] = member;
+    }
+    this.signal.update((state) => ({
+      ...state,
+      channels: { ...state.channels, [channelId]: channel },
+      channelIds: state.channelIds.includes(channelId) ? state.channelIds : [...state.channelIds, channelId],
+      messages: { ...state.messages, [channelId]: byId },
+      messageIds: { ...state.messageIds, [channelId]: ids },
+      members: { ...state.members, [channelId]: members },
+      pins: { ...state.pins, [channelId]: snapshot.pins.map((pin) => pin.message_id) },
+      viewerReadPositions: { ...state.viewerReadPositions, [channelId]: snapshot.viewer.last_read_position },
+      cursors: { ...state.cursors, [channelId]: { nextCursor: snapshot.history_cursor, hasMore: snapshot.history_cursor !== null, loaded: true } },
+    }));
+    this.lastChannelPosition.set(channelId, snapshot.high_position);
+    this.recoveryByChannel.set(channelId, "current");
   }
 
   /** Mark an optimistic message as failed (retryable) by its local id. */
@@ -491,12 +576,16 @@ export class ChatomStore {
     id: MessageId;
     channel_id: ChannelId;
     type: Message["type"];
-    body: string | null;
-    edited_at: string | null;
+    body?: string | null;
+    edited_at?: string | null;
     revision?: number;
   }): void {
     if (this.deletedMessages.has(this.messageKey(patch.channel_id, patch.id))) {
       return;
+    }
+    const previousRevision = this.signal.get().messages[patch.channel_id]?.[patch.id]?.revision;
+    if (previousRevision !== undefined && patch.revision !== undefined && patch.revision > previousRevision + 1) {
+      this.recoveryByChannel.set(patch.channel_id, "gap");
     }
     this.signal.update((s) => {
       const byId = s.messages[patch.channel_id];
@@ -507,15 +596,16 @@ export class ChatomStore {
       if (
         patch.revision !== undefined &&
         existing.revision !== undefined &&
-        patch.revision < existing.revision
+        patch.revision <= existing.revision
       ) {
         return s;
       }
       const updated: StoredMessage = {
         ...existing,
         type: patch.type,
-        body: patch.body,
-        edited_at: patch.edited_at,
+        ...(patch.body !== undefined ? { body: patch.body } : {}),
+        ...(patch.edited_at !== undefined ? { edited_at: patch.edited_at } : {}),
+        ...(patch.revision !== undefined ? { revision: patch.revision } : {}),
       };
       return {
         ...s,
@@ -528,7 +618,12 @@ export class ChatomStore {
   }
 
   /** Remove a message by id from a channel (idempotent). */
-  removeMessage(channelId: ChannelId, messageId: MessageId): void {
+  removeMessage(channelId: ChannelId, messageId: MessageId, revision?: number): void {
+    const previousRevision = this.signal.get().messages[channelId]?.[messageId]?.revision;
+    if (previousRevision !== undefined && revision !== undefined) {
+      if (revision <= previousRevision) return;
+      if (revision > previousRevision + 1) this.recoveryByChannel.set(channelId, "gap");
+    }
     this.deletedMessages.add(this.messageKey(channelId, messageId));
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
   }

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Http\Requests;
 
 use Chatom\Enums\Members\MemberRole;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
 /**
  * Validates adding a member to a channel: the target actor id and their initial
  * role.
  */
-final class AddMemberRequest extends FormRequest
+final class AddMemberRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

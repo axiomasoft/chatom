@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatom.dev/contracts/pin.json",
+  "title": "Pin",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "channel_id",
+    "message_id",
+    "pinned_by",
+    "pinned_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": true,
+    "pinned_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pinned_at": {
+      "type": "string"
+    }
+  }
+}

@@ -61,6 +61,13 @@ final class ArchitectureGateScanner
         'Chatom\\ChatomServiceProvider',
     ];
 
+    /** @var list<string> */
+    public const IMPLEMENTER_PUBLIC_CLASSES = [
+        'Chatom\\Operations\\ActorIdentity',
+        'Chatom\\Audit\\Audits',
+        'Chatom\\Telemetry\\Signals',
+    ];
+
     /**
      * Internal core prefixes companions must not import.
      *
@@ -154,7 +161,8 @@ final class ArchitectureGateScanner
             }
 
             foreach ($matches[1] as $fqcn) {
-                if (self::hasPrefix($fqcn, self::IMPLEMENTER_PUBLIC_PREFIXES)) {
+                if (self::hasPrefix($fqcn, self::IMPLEMENTER_PUBLIC_PREFIXES)
+                    || in_array($fqcn, self::IMPLEMENTER_PUBLIC_CLASSES, true)) {
                     continue;
                 }
 

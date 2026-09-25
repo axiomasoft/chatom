@@ -10,7 +10,6 @@ use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum vote tables — the dedicated up/down vote
@@ -35,8 +34,8 @@ final class ForumVoteTables
 
     public function dropVoteTables(): void
     {
-        Schema::dropIfExists(ForumMessageVoteStat::TABLE);
-        Schema::dropIfExists(ForumMessageVote::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumMessageVoteStat::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumMessageVote::TABLE);
     }
 
     /**
@@ -71,7 +70,7 @@ final class ForumVoteTables
 
         // FK to the FORUM panel's messages table (forum_messages), resolved from the
         // panel — never the default-panel Config::table('messages') (chatom_messages).
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($panel->table('messages'))
@@ -110,7 +109,7 @@ final class ForumVoteTables
 
         // FK to the FORUM panel's messages table (forum_messages), resolved from the
         // panel — never the default-panel Config::table('messages') (chatom_messages).
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($panel->table('messages'))
@@ -120,14 +119,14 @@ final class ForumVoteTables
 
     private function createVotesTable(Panel $panel): void
     {
-        Schema::create(ForumMessageVote::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumMessageVote::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineVotes(table: $table, panel: $panel);
         });
     }
 
     private function createVoteStatsTable(Panel $panel): void
     {
-        Schema::create(ForumMessageVoteStat::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumMessageVoteStat::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineVoteStats(table: $table, panel: $panel);
         });
     }

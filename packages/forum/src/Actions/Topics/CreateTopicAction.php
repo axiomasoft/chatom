@@ -16,11 +16,12 @@ use Chatom\Forum\Repositories\Taxonomy\ForumTagReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumTopicTagStoreRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Taxonomy\ForumTagRuleValidator;
 use Chatom\Forum\Services\Topics\ForumTopicAuthorization;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -58,6 +59,7 @@ final readonly class CreateTopicAction
         private ForumTopicTagStoreRepository $topicTags,
         private ForumTagRuleValidator $ruleValidator,
         private ForumTopicAuthorization $authorization,
+        private ForumCompanionContext $context,
     ) {}
 
     public function execute(CreateTopicCommand $command): ForumTopic
@@ -101,11 +103,11 @@ final readonly class CreateTopicAction
      */
     private function open(CreateTopicCommand $command, string $slug, ?ForumCategory $category, Collection $tags): ForumTopic
     {
-        return DB::transaction(function () use ($command, $slug, $category, $tags): ForumTopic {
+        return PanelTransaction::run($this->context->panel(), function () use ($command, $slug, $category, $tags): ForumTopic {
             $channel = $this->chatom->channels()->create(new CreateChannelData(
                 type: 'forum_topic',
                 createdBy: $command->author->getChatomId(),
-                panel: $command->panel,
+                panel: $command->panel ?? $this->context->panel()->getId(),
                 name: $command->title,
                 title: $command->title,
             ));
@@ -127,7 +129,7 @@ final readonly class CreateTopicAction
                 sender: $command->author,
                 body: $command->body,
                 content: $command->content,
-                panel: $command->panel,
+                panel: $command->panel ?? $this->context->panel()->getId(),
             ));
 
             return $this->store->update(

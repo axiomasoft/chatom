@@ -1,6 +1,6 @@
 {
   "name": "@chatom/forum",
-  "version": "0.0.0",
+  "version": "0.5.0",
   "description": "Framework-agnostic TypeScript client for the chatom/forum REST surface (topics, votes, moderation, subscriptions, taxonomy, search) — a focused add-on over @chatom/client. Ships an optional Vue UI layer under the \"@chatom/forum/vue\" subpath.",
   "license": "MIT",
   "type": "module",

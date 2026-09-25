@@ -57,3 +57,23 @@ it('fails early when the lease does not outlive the HTTP timeout', function (): 
 
     expect(fn () => Config::webhookLeaseSeconds())->toThrow(InvalidArgumentException::class);
 });
+
+it('reclaims an expired lease and refuses a retry before its due time', function (): void {
+    $delivery = attemptDelivery();
+    $attempts = app(DeliveryAttempt::class);
+    $first = $attempts->claim(delivery: $delivery);
+
+    expect($first)->not->toBeNull()
+        ->and($attempts->claim(delivery: $delivery->refresh()))->toBeNull();
+
+    $delivery->forceFill(['lease_expires_at' => now()->subSecond()])->save();
+    $second = $attempts->claim(delivery: $delivery->refresh());
+
+    expect($second)->not->toBeNull()
+        ->and($second)->not->toBe($first)
+        ->and($attempts->ackSuccess(delivery: $delivery, token: (string) $first))->toBeFalse();
+
+    expect($attempts->ackFailure(delivery: $delivery->refresh(), token: (string) $second, failureClass: 'http', error: 'HTTP 503'))->toBeTrue()
+        ->and($delivery->refresh()->status)->toBe('retryable')
+        ->and($attempts->claim(delivery: $delivery))->toBeNull();
+});

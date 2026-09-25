@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Pins\PinRepository;
+use Chatom\Contracts\Reactions\ReactionRepository;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Forum\Data\Search\ForumSearchQuery;
+use Chatom\Forum\Enums\Search\ForumSearchSort;
+use Chatom\Forum\Repositories\Search\ForumSearchReadRepository;
+use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Poll\Handlers\PollHandler;
+use Chatom\Services\Messages\SearchService;
+use Chatom\Services\Viewer\ViewerProjection;
+use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
+use Chatom\Tests\Support\Performance\EnvironmentManifest;
+use Chatom\Tests\Support\Performance\QueryBudget;
+use Chatom\Tests\Support\Performance\QueryProbe;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+    $this->dataset = new PerformanceDataset;
+    $this->dataset->seed();
+    $this->manifest = EnvironmentManifest::capture(PerformanceDataset::ID);
+});
+
+it('pins the environment manifest for every QRY-* number', function (): void {
+    expect($this->manifest['dataset'])->toBe(PerformanceDataset::ID)
+        ->and($this->manifest['driver'])->toBeIn(['sqlite', 'pgsql'])
+        ->and($this->manifest['id_strategy'])->toBeIn(['uuid7', 'ulid', 'bigint'])
+        ->and($this->manifest['package_profile'])->toBe('chatom-full-testbench');
+});
+
+it('keeps QRY-CHANNEL-LIST on an exists membership predicate without plucking ids (CH-107)', function (): void {
+    $dataset = $this->dataset;
+    $trace = QueryProbe::capture(function () use ($dataset): void {
+        $dataset->channels()->paginateForUser(
+            userId: PerformanceDataset::ACTOR,
+            limit: PerformanceDataset::PAGE,
+        );
+    });
+
+    $bindings = $trace->selects()[0]['bindings'] ?? [];
+
+    expect($trace->count())->toBeLessThanOrEqual(2)
+        ->and($trace->sqlBlob())->toContain('exists')
+        ->and(count($bindings))->toBeLessThan(PerformanceDataset::CHANNEL_COUNT);
+});
+
+it('keeps QRY-CHANNEL-LIST query count independent of membership cardinality', function (): void {
+    $small = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
+        userId: PerformanceDataset::ACTOR,
+        limit: 10,
+    ))->count();
+
+    for ($i = 0; $i < 20; $i++) {
+        $channel = Channel::query()->create([
+            'type' => 'messaging',
+            'created_by' => PerformanceDataset::ACTOR,
+            'last_message_at' => now()->addMinutes($i),
+        ]);
+        ChannelMember::query()->create([
+            'channel_id' => $channel->getKey(),
+            'user_id' => PerformanceDataset::ACTOR,
+            'channel_role' => MemberRole::Member,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+    }
+
+    $large = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
+        userId: PerformanceDataset::ACTOR,
+        limit: 10,
+    ))->count();
+
+    expect($large)->toBe($small);
+});
+
+it('keeps QRY-HISTORY-FIRST query count independent of channel depth', function (): void {
+    $first = QueryProbe::capture(fn () => $this->dataset->messages()->getHistory(
+        channelId: (string) $this->dataset->hotChannel->getKey(),
+        limit: PerformanceDataset::PAGE,
+    ))->count();
+
+    $deep = QueryProbe::capture(function (): void {
+        $page = $this->dataset->messages()->getHistory(
+            channelId: (string) $this->dataset->hotChannel->getKey(),
+            limit: PerformanceDataset::PAGE,
+        );
+        $this->dataset->messages()->getHistory(
+            channelId: (string) $this->dataset->hotChannel->getKey(),
+            cursor: $page->nextCursor()?->encode(),
+            limit: PerformanceDataset::PAGE,
+        );
+    });
+
+    expect($first)->toBeLessThanOrEqual(3)
+        ->and($deep->count())->toBeLessThanOrEqual($first * 2);
+});
+
+it('computes QRY-UNREAD in one statement regardless of membership count', function (): void {
+    $trace = QueryProbe::capture(fn () => $this->dataset->channels()->totalUnreadForUser(
+        userId: PerformanceDataset::ACTOR,
+    ));
+
+    expect($trace->count())->toBe(1)
+        ->and($trace->sqlBlob())->toContain('join');
+});
+
+it('pages QRY-MEMBERSHIP without loading the whole roster (CH-107)', function (): void {
+    $trace = QueryProbe::capture(fn () => $this->dataset->channels()->paginateMembers(
+        channelId: (string) $this->dataset->rosterChannel->getKey(),
+        limit: PerformanceDataset::PAGE,
+    ));
+
+    $page = $this->dataset->channels()->paginateMembers(
+        channelId: (string) $this->dataset->rosterChannel->getKey(),
+        limit: PerformanceDataset::PAGE,
+    );
+
+    expect($trace->count())->toBeLessThanOrEqual(2)
+        ->and($page->count())->toBe(PerformanceDataset::PAGE)
+        ->and($page->count())->toBeLessThan(PerformanceDataset::MEMBER_COUNT);
+});
+
+it('batches QRY-REACTION own-reactions for a history page', function (): void {
+    $ids = Message::query()
+        ->where('channel_id', $this->dataset->hotChannel->getKey())
+        ->orderByDesc('position')
+        ->limit(PerformanceDataset::PAGE)
+        ->pluck('id')
+        ->all();
+
+    $trace = QueryProbe::capture(fn () => app(ReactionRepository::class)->ownReactionsForViewer(
+        messageIds: $ids,
+        userId: PerformanceDataset::ACTOR,
+    ));
+
+    expect($trace->count())->toBe(1);
+});
+
+it('pages QRY-PIN without a per-pin query', function (): void {
+    $trace = QueryProbe::capture(fn () => app(PinRepository::class)->paginateForChannel(
+        channelId: (string) $this->dataset->hotChannel->getKey(),
+        limit: PerformanceDataset::PAGE,
+    ));
+
+    expect($trace->count())->toBeLessThanOrEqual(3);
+});
+
+it('keeps QRY-EXT-VIEWER query count flat as the page grows (A15)', function (): void {
+    $viewer = new class implements Chatable
+    {
+        public function getChatomId(): string
+        {
+            return PerformanceDataset::ACTOR;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Perf';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+
+    $messages = Message::query()
+        ->where('channel_id', $this->dataset->hotChannel->getKey())
+        ->orderByDesc('position')
+        ->limit(8)
+        ->get();
+
+    $small = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
+        messages: $messages->take(2),
+        viewer: $viewer,
+        panel: 'default',
+        channelId: (string) $this->dataset->hotChannel->getKey(),
+    ))->count();
+    $large = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
+        messages: $messages,
+        viewer: $viewer,
+        panel: 'default',
+        channelId: (string) $this->dataset->hotChannel->getKey(),
+    ))->count();
+
+    expect($large)->toBe($small)
+        ->and($small)->toBeLessThanOrEqual(6);
+});
+
+it('batches QRY-POLL-VIEWER for the page instances (A15)', function (): void {
+    $handler = app(PollHandler::class);
+    $trace = QueryProbe::capture(fn () => $handler->projectForViewer(
+        viewerId: PerformanceDataset::ACTOR,
+        instances: [[
+            'messageId' => fakeId('perf-msg-0'),
+            'instanceId' => 'perf-poll',
+        ]],
+    ));
+
+    expect($trace->count())->toBe(1);
+});
+
+it('orders QRY-FORUM-FEED by rank key plus channel_id', function (): void {
+    $trace = QueryProbe::capture(fn () => app(ForumTopicReadRepository::class)->list(
+        sort: PerformanceDataset::forumSort(),
+        limit: PerformanceDataset::PAGE,
+    ));
+
+    expect($trace->count())->toBeLessThanOrEqual(3)
+        ->and($trace->sqlBlob())->toContain('hot_rank_key');
+});
+
+it('runs QRY-FORUM-SEARCH as one bounded document query', function (): void {
+    $query = new ForumSearchQuery(
+        term: 'needle',
+        categoryId: null,
+        tagId: null,
+        authorId: null,
+        solved: null,
+        sort: ForumSearchSort::Recent,
+        includeHidden: false,
+        channelIds: null,
+    );
+
+    $trace = QueryProbe::capture(fn () => app(ForumSearchReadRepository::class)->paginate(
+        query: $query,
+        cursor: null,
+        limit: PerformanceDataset::PAGE,
+    ));
+
+    expect($trace->count())->toBeLessThanOrEqual(3);
+});
+
+it('claims QRY-OUTBOX-DUE with a single due-row read', function (): void {
+    $trace = QueryProbe::capture(function (): void {
+        DB::table('chatom_outbox')
+            ->whereIn('status', ['pending', 'open'])
+            ->where('available_at', '<=', now())
+            ->orderBy('available_at')
+            ->limit(20)
+            ->get();
+    });
+
+    expect($trace->count())->toBe(1);
+});
+
+it('runs channel search (QRY-ID-STRATEGY uses the suite id strategy)', function (): void {
+    $channel = $this->dataset->hotChannel;
+    $trace = QueryProbe::capture(fn () => app(SearchService::class)->search(
+        channel: $channel,
+        query: 'needle',
+        limit: 20,
+    ));
+
+    expect($trace->count())->toBeLessThanOrEqual(2)
+        ->and($this->manifest['id_strategy'])->toBeIn(['uuid7', 'ulid', 'bigint']);
+});
+
+it('derives a query-count ceiling from a repeated series (median × 1.5)', function (): void {
+    $samples = [];
+
+    for ($i = 0; $i < 5; $i++) {
+        $samples[] = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
+            userId: PerformanceDataset::ACTOR,
+            limit: PerformanceDataset::PAGE,
+        ))->count();
+    }
+
+    $ceiling = QueryBudget::ceiling($samples);
+
+    expect($ceiling)->toBeGreaterThanOrEqual(max($samples))
+        ->and(max($samples))->toBeLessThanOrEqual($ceiling);
+});

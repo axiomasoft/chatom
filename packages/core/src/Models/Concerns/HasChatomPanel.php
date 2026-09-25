@@ -91,6 +91,16 @@ trait HasChatomPanel
         return $this->chatomPanel()->table($this->chatomEntityKey());
     }
 
+    /** Route the model's queries to the same connection as its panel table. */
+    public function getConnectionName(): ?string
+    {
+        if ($this->chatomPanelName() === '') {
+            return parent::getConnectionName();
+        }
+
+        return $this->chatomPanel()->connectionName();
+    }
+
     /**
      * Resolve the key strategy from the declared panel (D6/D13) so the per-panel
      * model uses the panel's uuid7|ulid|bigint, not the global default. Falls

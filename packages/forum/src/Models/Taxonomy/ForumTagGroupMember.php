@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Taxonomy;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ForumTagGroupMember extends Model
 {
+    use UsesForumPanel;
+
     public const TABLE = 'chatom_forum_tag_group_members';
 
     public $incrementing = false;

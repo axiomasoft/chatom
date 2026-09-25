@@ -37,7 +37,7 @@ it('resolves the array presence store by explicit name', function (): void {
 });
 
 it('resolves the cache presence store by explicit name', function (): void {
-    expect(makeChatManager()->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
+    expect(app(ChatManager::class)->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
 });
 
 it('caches a resolved driver and returns the same instance for the same type+name', function (): void {
@@ -47,7 +47,7 @@ it('caches a resolved driver and returns the same instance for the same type+nam
 });
 
 it('caches each type+name pair independently', function (): void {
-    $manager = makeChatManager();
+    $manager = app(ChatManager::class);
 
     $array = $manager->presenceStore('array');
     $cache = $manager->presenceStore('cache');
@@ -111,7 +111,7 @@ it('resolves the configured driver name when none is passed explicitly', functio
 it('prefers an explicit name over the configured driver', function (): void {
     config()->set('chatom.drivers.presence', 'array');
 
-    expect(makeChatManager()->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
+    expect(app(ChatManager::class)->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
 });
 
 it('falls back to the configured presence store when no name is passed', function (): void {

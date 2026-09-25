@@ -33,12 +33,21 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 
     $enabled = CapabilityCompiler::forPanel(
         panelId: 'e',
-        panel: (new Panel)->id('e'),
+        panel: (new Panel)->id('e')->feature('attachments', true),
         extensions: $extensions,
         config: capabilityMatrixConfig(),
     );
 
     expect($enabled->state(Capability::Attachments))->toBe(CapabilityState::Enabled);
+
+    $defaultOff = CapabilityCompiler::forPanel(
+        panelId: 'core',
+        panel: (new Panel)->id('core')->feature('attachments', false),
+        extensions: $extensions,
+        config: capabilityMatrixConfig(),
+    );
+
+    expect($defaultOff->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
 
     $registry = new PanelRegistry;
     $registry->register((new Panel)->id('bad')->feature('attachments', true));

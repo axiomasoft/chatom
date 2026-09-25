@@ -28,6 +28,9 @@ Redrive does not mint a second `event_id` and does not unsend HTTP bytes.
 
 Restore rehearsal is not production cutover (P12).
 
-## Packed-artifact limitation
+## Packed command ownership
 
-`chatom:repair` / `redrive` / `restore-rehearse` are P10 engine commands. The P11.2 packed zip used for comments did not register `doctor`; do not assume every P09 cell lists these commands until those cells are rerun.
+`chatom:repair` and `chatom:restore-rehearse` are engine commands.
+`chatom:redrive` is registered by `axioma-studio/chatom-delivery`.
+The current P09 core smoke verifies repair and doctor command registration;
+the P11.2 comments consumer uses the same core archive.

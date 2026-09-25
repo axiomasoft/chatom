@@ -1,6 +1,6 @@
 {
   "name": "@chatom/widget",
-  "version": "0.0.0",
+  "version": "0.5.0",
   "description": "Embeddable chatom chat widget as a framework-agnostic Web Component (Custom Element + Shadow DOM). Drop a <script> + <chatom-widget> on any page.",
   "license": "MIT",
   "type": "module",

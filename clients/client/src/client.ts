@@ -34,6 +34,7 @@ import type {
   Pin,
   Reaction,
   ReactionInput,
+  RecoverySnapshot,
   SendMessageInput,
   UnreadState,
   UpdateChannelInput,
@@ -169,6 +170,18 @@ abstract class BaseApi {
 // ---------------------------------------------------------------------------
 
 class ChannelsApi extends BaseApi {
+  /** Authoritative bounded replacement after reconnect or a position gap. */
+  recover(channelId: ChannelId, options: PageOptions & { checkpoint?: string } = {}): Promise<RecoverySnapshot> {
+    return this.http.request<RecoverySnapshot>("GET", `/channels/${enc(channelId)}/recovery`, {
+      query: {
+        limit: options.limit,
+        checkpoint: options.checkpoint,
+        panel: this.resolvePanel(options.panel),
+      },
+      ...sig(options.signal),
+    });
+  }
+
   /** `GET channels` — cursor-paginated channels the actor belongs to. */
   list(options: ListChannelsOptions = {}): Promise<CursorPage<Channel>> {
     return this.http.request<CursorPage<Channel>>("GET", "/channels", {

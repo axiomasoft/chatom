@@ -6,6 +6,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Media probe
+    |--------------------------------------------------------------------------
+    |
+    | The probe timeout may be lowered per installation; the implementation
+    | never allows it above 15 seconds and rejects oversized ffprobe output.
+    |
+    */
+
+    'probe' => [
+        'timeout_seconds' => 15,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Waveform envelope
     |--------------------------------------------------------------------------
     |
@@ -24,8 +38,8 @@ return [
         | Passed to ffmpeg as `-t`: ffmpeg decodes faster than realtime, so without
         | it a small, highly-compressed but hours-long upload would emit an unbounded
         | PCM stream that OOMs the synchronous upload worker. Peaks cover at most the
-        | first `max_seconds` of an over-long clip (acceptable degradation). Set at or
-        | above your longest allowed voice note (research target: a 2–5 min cap).
+        | first `max_seconds` of an over-long clip (acceptable degradation). Values
+        | above 300 are capped to the hard limit; choose a lower value if needed.
         */
         'max_seconds' => 300,
     ],

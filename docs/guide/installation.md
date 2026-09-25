@@ -194,7 +194,7 @@ php artisan vendor:publish --tag=chatom-config --force
 
 The published **engine** migrations create the default-panel core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
 
-`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` are **not** engine-owned (D24). They belong to `axioma-studio/chatom-attachments` and `axioma-studio/chatom-delivery`. A packed P09 engine cell may still disagree until extraction cells are rerun — that row stays RED (`DOC-CORE-MIGRATION-TABLES`).
+`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axioma-studio/chatom-attachments` and `axioma-studio/chatom-delivery`. The current packed engine cell contains only engine migrations; the companion cells install their own tables.
 
 ## Primary-key strategy
 

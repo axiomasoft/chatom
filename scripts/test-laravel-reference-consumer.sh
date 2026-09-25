@@ -20,14 +20,11 @@ require_cmd() {
 }
 
 stage_engine_zip() {
-  if [[ -f "${ARTIFACTS}/${CORE_ZIP}" ]]; then
-    return 0
-  fi
   require_cmd rsync
   log "staging ${CORE_ZIP} from packages/core"
   local staging
   staging="$(mktemp -d "${WORK_ROOT}/stage-core.XXXXXX")"
-  rsync -a --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "${ROOT}/packages/core/" "$staging/"
+  rsync -a --prune-empty-dirs --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "${ROOT}/packages/core/" "$staging/"
   php -r '
     $path = $argv[1];
     $version = $argv[2];
@@ -35,6 +32,7 @@ stage_engine_zip() {
     $data["version"] = $version;
     file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
   ' "$staging/composer.json" "$PACKAGE_VERSION"
+  touch -t 202001010000 "$staging/composer.json"
   mkdir -p "$ARTIFACTS"
   (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="axioma-studio-chatom-${PACKAGE_VERSION}" >/dev/null)
 }

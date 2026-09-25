@@ -6,7 +6,7 @@
       "path": "docs/guide/installation.md",
       "class": "mixed",
       "kinds": ["install", "config", "extension"],
-      "notes": "Engine Composer name is current. Companion attachments/outbox/webhook tables are not engine-owned; packed P09 cells may still disagree (RED DOC-CORE-MIGRATION-TABLES)."
+      "notes": "Engine Composer name is current. Current packed core has no attachment or delivery migrations."
     },
     {
       "path": "docs/guide/introduction.md",
@@ -24,7 +24,7 @@
       "path": "docs/guide/diagnosis.md",
       "class": "mixed",
       "kinds": ["recovery"],
-      "notes": "chatom:doctor cookbook. Packed P09 zip used in P11.2 lacked the command."
+      "notes": "chatom:doctor is present in the current packed P09 core and P11.2 comments consumer."
     },
     {
       "path": "docs/guide/recovery.md",
@@ -112,9 +112,9 @@
     },
     {
       "path": "docs/realtime/webhooks.md",
-      "class": "historical",
+      "class": "current",
       "kinds": ["retry", "recovery"],
-      "notes": "Marked historical. chatom:relay is a delivery-package command. Packed engine zip may still disagree (RED DOC-RELAY-CORE-OPERATOR)."
+      "notes": "Current delivery-package operator guide. chatom:relay is absent from core-only."
     },
     {
       "path": "docs/reference/events-and-commands.md",
@@ -137,8 +137,8 @@
       "page": "docs/guide/installation.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/engine-require.md",
       "assertion": "composer-package-name",
@@ -151,8 +151,8 @@
       "page": "docs/architecture/structure.md",
       "artifact": {
         "package": "axioma-studio/chatom-full",
-        "archive": "axioma-studio-chatom-full-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json"
+        "archive": "axioma-studio-chatom-full-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-batteries.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/full-require.md",
       "assertion": "composer-package-name",
@@ -165,8 +165,8 @@
       "page": "docs/features/forum.md",
       "artifact": {
         "package": "chatom/forum",
-        "archive": "chatom-forum-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json"
+        "archive": "chatom-forum-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-forum.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/forum-require.md",
       "assertion": "composer-package-name",
@@ -179,8 +179,8 @@
       "page": "docs/guide/installation.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "provider-discovered",
@@ -193,8 +193,8 @@
       "page": "docs/guide/installation.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-contract-methods",
@@ -208,8 +208,8 @@
       "page": "docs/reference/public-surface.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-facade-methods",
@@ -223,8 +223,8 @@
       "page": "docs/reference/rest-wire.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/resources/contracts/json-schema/error.json",
       "assertion": "error-schema-required",
@@ -237,8 +237,8 @@
       "page": "docs/reference/events-wire.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/src/Enums/Webhooks/WebhookEvent.php",
       "assertion": "webhook-event-wire-key",
@@ -252,8 +252,8 @@
       "page": "docs/guide/diagnosis.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-command",
@@ -267,8 +267,8 @@
       "page": "docs/guide/recovery.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/src/Console/Commands/RepairCommand.php",
       "assertion": "repair-dry-run-default",
@@ -282,8 +282,8 @@
       "page": "docs/upgrade/p09-naming.md",
       "artifact": {
         "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.1.0.zip",
-        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
+        "archive": "axioma-studio-chatom-0.5.0.zip",
+        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "docs/upgrade/p09-naming.md",
       "assertion": "naming-retain-doc",
@@ -324,7 +324,7 @@
     },
     {
       "id": "REL-RELAY-AS-CORE",
-      "class": "target",
+      "class": "historical",
       "kind": "retry",
       "page": "docs/realtime/webhooks.md",
       "artifact": null,
@@ -332,23 +332,23 @@
       "assertion": null,
       "command": "chatom:relay",
       "symbols": [],
-      "notes": "Relay is a delivery-package command. Not a current engine-only guarantee. Operator cookbook is P11.4."
+      "notes": "The old relay-as-core assumption is rejected. Relay belongs to the delivery package."
     }
   ],
-  "red": [
+  "resolved": [
     {
       "id": "DOC-CORE-MIGRATION-TABLES",
       "owner": "P11.4",
       "returns_to": "P09",
       "page": "docs/guide/installation.md",
-      "reason": "Current install prose lists engine tables only. Packed P09 engine zip/cell may still ship attachments/outbox/webhook tables until extraction cells are rerun (D24 / P09.2)."
+      "reason": "Current packed core contains only engine migrations; attachment and delivery tables are in their owning companion archives."
     },
     {
       "id": "DOC-RELAY-CORE-OPERATOR",
       "owner": "P11.4",
       "returns_to": "P09",
       "page": "docs/realtime/webhooks.md",
-      "reason": "Webhook operator guide is marked historical and labels chatom:relay as axioma-studio/chatom-delivery. Packed engine zip may still disagree until P09 cells rerun."
+      "reason": "Current packed core has no chatom:relay; the delivery companion owns the command and the current operator guide names it."
     }
   ],
   "ux_map": [

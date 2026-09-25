@@ -221,9 +221,9 @@ it('routes the broadcast fan-out into the spy driver named by the panel override
     expect($spy->channelCalls)->toHaveCount(1)
         ->and($spy->channelCalls[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($spy->channelCalls[0]['event'])->toBe('message.created')
-        ->and($spy->channelCalls[0]['payload']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($spy->channelCalls[0]['payload']['sender_id'])->toBe((string) $sender->getChatomId())
-        ->and($spy->channelCalls[0]['payload']['body'])->toBe('broadcast me');
+        ->and($spy->channelCalls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
+        ->and($spy->channelCalls[0]['payload']['data']['sender_id'])->toBe((string) $sender->getChatomId())
+        ->and($spy->channelCalls[0]['payload']['data']['body'])->toBe('broadcast me');
 });
 
 it('does NOT route the broadcast into the spy on the default panel (parity)', function (): void {

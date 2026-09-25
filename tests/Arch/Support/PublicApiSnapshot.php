@@ -154,6 +154,12 @@ final class PublicApiSnapshot
     {
         $packages = [
             ['composer' => dirname(__DIR__, 3).'/packages/core/composer.json', 'provider' => 'Chatom\\ChatomServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/full/composer.json', 'provider' => ''],
+            ['composer' => dirname(__DIR__, 3).'/packages/delivery/composer.json', 'provider' => 'Chatom\\Delivery\\DeliveryServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/attachments/composer.json', 'provider' => 'Chatom\\Attachments\\AttachmentsServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/presence/composer.json', 'provider' => 'Chatom\\Presence\\Package\\PresenceServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/search/composer.json', 'provider' => 'Chatom\\Search\\SearchServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/push/composer.json', 'provider' => 'Chatom\\Push\\PushServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/forum/composer.json', 'provider' => 'Chatom\\Forum\\ForumServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/poll/composer.json', 'provider' => 'Chatom\\Poll\\PollServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/voice/composer.json', 'provider' => 'Chatom\\Voice\\VoiceServiceProvider'],

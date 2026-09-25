@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Services\Taxonomy;
+
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
+use Chatom\Support\PanelTransaction;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Rejects a taxonomy parent that is the node itself or that closes a cycle.
+ * Database checks catch the self-row; this walk catches a longer loop.
+ */
+final class ForumTaxonomyGraph
+{
+    public function assertParent(string $table, ?string $id, ?string $parentId): void
+    {
+        if ($parentId === null || $parentId === '') {
+            return;
+        }
+
+        if ($id !== null && $id !== '' && $parentId === $id) {
+            throw ValidationException::withMessages([
+                'parent_id' => ['A taxonomy node cannot parent itself.'],
+            ]);
+        }
+
+        $seen = [];
+
+        if ($id !== null && $id !== '') {
+            $seen[$id] = true;
+        }
+
+        $current = $parentId;
+
+        while ($current !== null && $current !== '') {
+            if (isset($seen[$current])) {
+                throw ValidationException::withMessages([
+                    'parent_id' => ['A taxonomy parent would close a cycle.'],
+                ]);
+            }
+
+            $seen[$current] = true;
+            $next = PanelTransaction::connection(app(ForumCompanionContext::class)->panel())
+                ->table($table)->where('id', $current)->value('parent_id');
+            $current = $next === null ? null : (string) $next;
+        }
+    }
+}

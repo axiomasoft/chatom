@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatom.dev/contracts/mention.json",
+  "title": "Mention",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "message_id",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": true,
+    "created_at": {
+      "type": "string"
+    }
+  }
+}

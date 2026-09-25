@@ -208,6 +208,50 @@ export interface ChannelMember {
   last_read_message_id: MessageId | null;
 }
 
+/** Bounded authoritative channel replacement returned by the recovery route. */
+export interface RecoverySnapshot {
+  disposition: "replace" | "clear";
+  reason: string | null;
+  schema: number;
+  checkpoint_verdict: string;
+  checkpoint: string;
+  replacement: string[];
+  history_continuation: string | null;
+  /** HTTP history cursor; distinct from the recovery checkpoint. */
+  history_cursor: string | null;
+  viewer: { last_read_position: number | null };
+  channel: Channel | null;
+  members: Array<ChannelMember & { revision: number }>;
+  removed_member_ids: UserId[];
+  messages: Array<{
+    id: MessageId;
+    channel_id: ChannelId;
+    sender_id: UserId;
+    type: MessageType;
+    status: MessageStatus | "pending" | "hidden";
+    position: number;
+    revision: number;
+    visible: boolean;
+    deleted: boolean;
+    body: string | null;
+    content: ChatomDocument | null;
+    created_at: string | null;
+    updated_at: string | null;
+    edited_at: string | null;
+    silent: boolean;
+    reply_to_id: MessageId | null;
+    parent_id: MessageId | null;
+    reply_count: number;
+    client_message_id: string | null;
+    extra_data: Record<string, unknown> | null;
+  }>;
+  reactions: Array<{ id: string; message_id: MessageId; user_id: UserId; emoji: string }>;
+  pins: Array<{ id: string; message_id: MessageId }>;
+  extensions: Array<{ message_id: MessageId; revision: number; content: ChatomDocument }>;
+  high_position: number;
+  core_only: boolean;
+}
+
 /** Alias — the core calls the membership a "member". */
 export type Member = ChannelMember;
 

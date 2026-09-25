@@ -5,8 +5,7 @@
  * LOCALLY (through the `applyVoteProjection` seam of {@link useForumTopic}) so the
  * arrows + score move instantly, then POSTs and RECONCILES from the authoritative
  * {@link ForumVoteProjection} the server returns. On failure it rolls back to the
- * pre-vote projection. Toggling the same direction again clears the vote (value 0),
- * mirroring the usual up/down affordance.
+ * pre-vote projection. The value names the desired ballot; `0` explicitly clears it.
  *
  * The composable is patch-oriented (it never re-fetches): pass the seam that owns
  * the post list — `useForumTopic().applyVoteProjection` — so one vote re-renders
@@ -35,8 +34,8 @@ export interface UseForumVote {
   /** The error from the most recent vote, if it failed (after rollback). */
   error: Readonly<Ref<unknown>>;
   /**
-   * Cast (`1`/`-1`) or clear (`0`) the actor's vote on a post. Re-casting the same
-   * direction clears it (toggle). Optimistically patches the post, then reconciles
+   * Cast (`1`/`-1`) or clear (`0`) the actor's vote on a post. Optimistically patches
+   * the post, then reconciles
    * from the server projection; rolls back on error. Resolves the reconciled
    * projection (or the rolled-back one on failure).
    */
@@ -61,16 +60,13 @@ export function createForumVote(
     value: ForumVoteValue,
   ): Promise<ForumVoteProjection> {
     const before = snapshot(post);
-    // Toggle: re-casting the same direction clears the vote.
-    const target: ForumVoteValue = before.myVote === value ? 0 : value;
-
-    const optimistic = project(before, target);
+    const optimistic = project(before, value);
     apply(post.id, optimistic);
 
     pending.value = true;
     error.value = null;
     try {
-      const reconciled = await client.vote(post.id, target);
+      const reconciled = await client.vote(post.id, value);
       apply(post.id, reconciled);
       return reconciled;
     } catch (err: unknown) {

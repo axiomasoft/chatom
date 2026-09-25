@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Taxonomy;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Chatom\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * One taxonomy constraint a category places on a tag-group: whether a tag from the
@@ -32,7 +34,10 @@ use Illuminate\Support\Carbon;
  */
 final class ForumCategoryTagRule extends Model
 {
-    use HasChatomKey;
+    use HasChatomKey, UsesForumPanel {
+        UsesForumPanel::getConnectionName insteadof HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+    }
 
     public const TABLE = 'chatom_forum_category_tag_rules';
 
@@ -52,6 +57,20 @@ final class ForumCategoryTagRule extends Model
     public function getTable(): string
     {
         return self::TABLE;
+    }
+
+    protected static function booted(): void
+    {
+        self::saving(function (self $rule): void {
+            $min = $rule->min_count;
+            $max = $rule->max_count;
+
+            if (($min !== null && $min < 0) || ($max !== null && $max < 0) || ($min !== null && $max !== null && $max < $min)) {
+                throw ValidationException::withMessages([
+                    'min_count' => ['Tag-rule bounds must be non-negative and max_count must be at least min_count.'],
+                ]);
+            }
+        });
     }
 
     /**

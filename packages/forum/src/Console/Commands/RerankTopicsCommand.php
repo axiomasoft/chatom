@@ -6,11 +6,12 @@ namespace Chatom\Forum\Console\Commands;
 
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Ranking\ForumRankingReadRepository;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Ranking\RecomputeTopicScoresService;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The recompute DRIVER for the topic feed ranking (plan §ranking). It is the SINGLE
@@ -42,13 +43,14 @@ final class RerankTopicsCommand extends Command
     public function handle(
         ForumRankingReadRepository $reads,
         RecomputeTopicScoresService $recompute,
+        ForumCompanionContext $context,
     ): int {
         $chunk = $this->chunkSize();
         $scoredAt = Carbon::now();
         $total = 0;
 
         while (true) {
-            $rescored = DB::transaction(function () use ($reads, $recompute, $chunk, $scoredAt): int {
+            $rescored = PanelTransaction::run($context->panel(), function () use ($reads, $recompute, $chunk, $scoredAt): int {
                 /** @var Collection<int, ForumTopic> $topics */
                 $topics = $reads->lockDirtyChunk(limit: $chunk);
 

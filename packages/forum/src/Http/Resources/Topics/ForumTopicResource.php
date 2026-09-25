@@ -9,6 +9,7 @@ use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use LogicException;
 
 /**
  * The API shape of a forum topic. Read-only transformation of an already-loaded
@@ -56,6 +57,12 @@ final class ForumTopicResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $topic = $this->resource;
+
+        if (! $topic instanceof ForumTopic) {
+            throw new LogicException('ForumTopicResource requires a ForumTopic.');
+        }
+
         return [
             'channel_id' => (string) $this->channel_id,
             'slug' => $this->slug,
@@ -71,6 +78,9 @@ final class ForumTopicResource extends JsonResource
             'category_id' => $this->category_id,
             'hot_score' => $this->hot_score,
             'top_score' => $this->top_score,
+            'hot_rank_key' => (string) $topic->hot_rank_key,
+            'top_rank_key' => (string) $topic->top_rank_key,
+            'ranking_mode' => 'live',
             'needs_rerank' => (bool) $this->needs_rerank,
             'score_updated_at' => $this->score_updated_at?->toIso8601String(),
             'seo_meta' => $this->seo_meta,

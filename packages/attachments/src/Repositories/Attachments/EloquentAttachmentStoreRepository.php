@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Repositories\Attachments;
+
+use Chatom\Contracts\Attachments\FinalizesValidatedAttachments;
+use Chatom\Contracts\Chatable;
+use Chatom\Enums\Attachments\MediaState;
+use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Models\Attachments\Attachment;
+use Chatom\Operations\ActorIdentity;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
+use Illuminate\Support\Str;
+
+/**
+ * Eloquent-backed attachment store, resolved panel-aware (D3/D13). The model class
+ * comes from the panel's model map (a per-panel subclass on its own attachments
+ * table, or the shared default Attachment on chatom_attachments), so rows always
+ * land in the right schema. Opens no transactions and dispatches no events — the
+ * write runs inside the send pipeline's surrounding transaction.
+ *
+ * Attachments are keyed by message_id alone: the attachments table is per-panel
+ * (PanelTablesBuilder creates it under the panel's own table map) and carries no
+ * panel discriminator column — the panel is encoded in the physical table, exactly
+ * like messages and channels.
+ */
+final readonly class EloquentAttachmentStoreRepository implements FinalizesValidatedAttachments
+{
+    public function __construct(
+        private PanelRegistry $panels,
+    ) {}
+
+    public function storeForMessage(string $messageId, array $attachments, ?string $panel = null): void
+    {
+        if ($attachments !== []) {
+            throw new MessageRejectedException(reason: 'attachment_owner_required');
+        }
+    }
+
+    public function finalizeForMessage(
+        string $messageId,
+        array $attachments,
+        Chatable $actor,
+        string $channelId,
+        ?string $panel = null,
+    ): void {
+        $model = $this->query(panel: $panel);
+
+        if ($attachments === []) {
+            $model->newQuery()->where('message_id', $messageId)->delete();
+
+            return;
+        }
+
+        if ($channelId === '') {
+            throw new MessageRejectedException(reason: 'attachment_owner_required');
+        }
+
+        $identity = ActorIdentity::from($actor);
+        $strategy = $this->panels->get($panel ?? 'default')->idStrategyKey();
+        $kept = [];
+
+        foreach ($attachments as $attachment) {
+            if (! $this->validToken($attachment->url, $strategy)) {
+                throw new MessageRejectedException(reason: 'attachment_not_validated');
+            }
+
+            $staged = $model->newQuery()
+                ->whereKey($attachment->url)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $staged instanceof Attachment
+                || $staged->channel_id !== $channelId
+                || $staged->actor_namespace !== $identity->namespace
+                || $staged->actor_id !== $identity->id
+                || $staged->type !== $attachment->type
+                || $staged->size_bytes !== $attachment->sizeBytes
+                || ! is_string($staged->storage_key)
+                || $staged->storage_key === ''
+                || ($staged->state !== MediaState::Validated
+                    && ! ($staged->state === MediaState::Finalized && $staged->message_id === $messageId))) {
+                throw new MessageRejectedException(reason: 'attachment_not_validated');
+            }
+
+            if ($staged->state === MediaState::Validated) {
+                $staged->fill([
+                    'message_id' => $messageId,
+                    'state' => MediaState::Finalized,
+                    'url' => $staged->storage_key,
+                ]);
+                $staged->save();
+            }
+
+            $kept[] = (string) $staged->getKey();
+        }
+
+        $model->newQuery()
+            ->where('message_id', $messageId)
+            ->whereNotIn($model->getKeyName(), $kept)
+            ->delete();
+    }
+
+    private function validToken(string $token, string $strategy): bool
+    {
+        return match ($strategy) {
+            'uuid7' => Str::isUuid($token),
+            'ulid' => Str::isUlid($token),
+            'bigint' => ctype_digit($token)
+                && strlen($token) <= 19
+                && (strlen($token) < 19 || strcmp($token, '9223372036854775807') <= 0),
+            default => false,
+        };
+    }
+
+    /**
+     * A fresh model instance of the panel's bound attachment class. Resolving the
+     * class through the panel registry (not a hardcoded ::class) is what makes every
+     * operation honour the per-panel table/model map (D3/D13).
+     */
+    private function query(?string $panel): Attachment
+    {
+        $resolved = $this->panels->get($panel ?? 'default');
+
+        /** @var class-string<Attachment> $class */
+        $class = $resolved->model('attachment');
+        $attachment = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $attachment);
+
+        return $attachment;
+    }
+}

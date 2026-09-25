@@ -269,7 +269,11 @@ it('applies the generated child-table schema on SQLite via up()/down()', functio
     $registry->register($panel);
     app()->instance(PanelRegistry::class, $registry);
 
-    (new PanelTablesBuilder)->createAll($panel);
+    $createdBase = ! Schema::hasTable($panel->table('channels'));
+
+    if ($createdBase) {
+        (new PanelTablesBuilder)->createAll($panel);
+    }
 
     try {
         (new PanelTablesBuilder)->createExtensionTable(panel: $panel, tableName: $tableName);
@@ -282,7 +286,10 @@ it('applies the generated child-table schema on SQLite via up()/down()', functio
         expect(Schema::hasTable($tableName))->toBeFalse();
     } finally {
         Schema::dropIfExists($tableName);
-        (new PanelTablesBuilder)->dropAll($panel);
+
+        if ($createdBase) {
+            (new PanelTablesBuilder)->dropAll($panel);
+        }
     }
 });
 

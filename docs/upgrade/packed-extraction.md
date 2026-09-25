@@ -12,11 +12,11 @@ UX07 cookbook. Proof is P09 `UPGRADE-MATRIX` (`scripts/test-consumer-upgrade.sh`
 
 | Role | Identity |
 | --- | --- |
-| Source | Packed engine `axioma-studio/chatom` **0.1.0** as a pre-extraction core archive (P09 cell `cell-php84-l13-sqlite-core`, digest `e9ec16c5…` on that cell) |
-| Target | Engine `axioma-studio/chatom` **0.1.0** plus companions that own moved tables (`axioma-studio/chatom-attachments`, `axioma-studio/chatom-delivery`, …) at **0.1.0** |
+| Source | Packed engine `axioma-studio/chatom` **0.1.0** from legacy commit `bf1710d70ec221d29238fe91e82c3dfeea0ca37a` |
+| Target | Engine `axioma-studio/chatom` **0.1.1** plus companions that own extracted tables (`axioma-studio/chatom-attachments`, `axioma-studio/chatom-delivery`) at **0.1.1** in the upgrade runner |
 | Batteries | `axioma-studio/chatom-full` **0.1.0** = engine + delivery + attachments + presence. Search and push stay separate |
 
-The P11.2 comments zip digest `b6373658…` **does not equal** the committed P09 cell (`p09_core_match: false`). Do not mix those hashes in one upgrade story.
+The current P09 core cell and P11.2 comments consumer use the same archive digest. The upgrade runner builds separate source and target archives from the named commits; its receipts identify those bytes independently.
 
 ## Prerequisites
 
@@ -38,8 +38,8 @@ The P11.2 comments zip digest `b6373658…` **does not equal** the committed P09
 ## Post-checks
 
 1. `php artisan migrate:status` — no unexpected pending names.
-2. `php artisan chatom:doctor --format=json` when that command exists on the installed artifact (P11.2 packed zip lacked it).
+2. `php artisan chatom:doctor --format=json` on the target installation.
 3. Application smoke: send/history on the upgraded panel (P11.2 UX01 pattern).
 4. Naming: [P09 naming](./p09-naming) — `ChannelMember`, `accepted_by_member_id`, `chatom/forum` stay.
 
-RED: install guides that still treat attachments/outbox/webhook tables as default-panel **engine** migrations, and webhook pages that treat `chatom:relay` as a core-only command, return to P09 (`DOC-CORE-MIGRATION-TABLES`, `DOC-RELAY-CORE-OPERATOR`).
+The engine archive contains no attachment or delivery migrations; `chatom:relay` is supplied by the delivery package. The upgrade receipts must be regenerated from release candidate bytes before publication.

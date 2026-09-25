@@ -21,13 +21,18 @@ use Chatom\Enums\Messages\MessageType;
 final readonly class SendMessageData
 {
     /**
+     * @var list<string>
+     */
+    public array $mentions;
+
+    /**
      * @param  string  $body  plaintext: the caller's plain-string body on input,
      *                        and the document's derived plaintext after ValidateContent
      * @param  ChatomDocument|null  $content  the canonical document; null on a
      *                                        plain-string send (wrapped by the pipeline)
      * @param  array<int, AttachmentData>  $attachments
      * @param  array<string, mixed>  $extraData
-     * @param  array<int, string|int>  $mentions  durable mention targets (Chatable ids)
+     * @param  array<int, string|int>  $mentions  durable mention targets (Chatable ids); stored as strings
      */
     public function __construct(
         public string $channelId,
@@ -41,9 +46,14 @@ final readonly class SendMessageData
         public array $attachments = [],
         public array $extraData = [],
         public ?string $clientMessageId = null,
-        public array $mentions = [],
+        array $mentions = [],
         public bool $silent = false,
-    ) {}
+    ) {
+        $this->mentions = array_values(array_map(
+            static fn (string|int $id): string => (string) $id,
+            $mentions,
+        ));
+    }
 
     /**
      * An immutable copy with the given fields overridden. Pipes that enrich the

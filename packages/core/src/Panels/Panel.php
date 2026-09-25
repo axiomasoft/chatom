@@ -230,6 +230,11 @@ final class Panel
         return $this;
     }
 
+    public function featureIsSet(string $name): bool
+    {
+        return array_key_exists($name, $this->features);
+    }
+
     /**
      * @param  array<int, class-string>  $pipes  extra MessagePipe classes
      */

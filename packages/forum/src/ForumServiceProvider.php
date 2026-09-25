@@ -17,6 +17,8 @@ use Chatom\Forum\Pipeline\Pipes\ContentLimitsPipe;
 use Chatom\Forum\Repair\ForumRankRebuilder;
 use Chatom\Forum\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Repair\ForumVoteRebuilder;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
+use Chatom\Panels\PanelRegistry;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -57,6 +59,16 @@ final class ForumServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->booted(function (): void {
+            if (! $this->app->bound(PanelRegistry::class)) {
+                return;
+            }
+
+            app(ForumCompanionContext::class)->assertSingleContext(
+                app(PanelRegistry::class)->all(),
+            );
+        });
+
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 

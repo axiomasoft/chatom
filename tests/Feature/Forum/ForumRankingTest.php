@@ -11,9 +11,11 @@ use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
+use Chatom\Forum\Services\Ranking\ForumRankKey;
 use Chatom\Forum\Services\Ranking\HotScore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 
@@ -198,6 +200,8 @@ function setScores(string $channelId, float $hot, float $top): void
     ForumTopic::query()->whereKey($channelId)->update([
         'hot_score' => $hot,
         'top_score' => $top,
+        'hot_rank_key' => ForumRankKey::fromFloat($hot),
+        'top_rank_key' => ForumRankKey::fromFloat($top),
         'needs_rerank' => false,
     ]);
 }
@@ -462,6 +466,19 @@ it('orders ?sort=hot by hot_score desc and cursor-paginates stably (limit=1)', f
             ->assertOk()->json('data'),
     )->pluck('slug')->all();
     expect($single)->toBe($expected);
+
+    $firstPage = test()->getJson(rankUrl('topics.index').'?sort=hot&limit=1', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+        ->assertOk();
+    $boundary = $firstPage->json('data.0.hot_rank_key');
+    $cursor = Cursor::fromEncoded((string) $firstPage->json('meta.next_cursor'));
+    $rankParameters = array_filter(
+        $cursor->toArray(),
+        static fn (mixed $value, string $key): bool => str_ends_with($key, 'hot_rank_key'),
+        ARRAY_FILTER_USE_BOTH,
+    );
+    expect($firstPage->json('data.0.ranking_mode'))->toBe('live')
+        ->and(array_values($rankParameters))->toBe([$boundary])
+        ->and($boundary)->toBe(ForumRankKey::fromFloat(30.0));
 
     // Cursor pagination with limit=1 across 3 pages: every topic exactly once, no
     // skip, no duplicate — the failure mode that broke the old ?sort=best.

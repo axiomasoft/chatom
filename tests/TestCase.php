@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Tests;
 
+use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Delivery\DeliveryServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
+use Chatom\Presence\Package\PresenceServiceProvider;
+use Chatom\Push\PushServiceProvider;
+use Chatom\Search\SearchServiceProvider;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Chatom\Voice\VoiceServiceProvider;
@@ -52,6 +57,11 @@ abstract class TestCase extends Orchestra
     {
         return [
             ChatomServiceProvider::class,
+            DeliveryServiceProvider::class,
+            AttachmentsServiceProvider::class,
+            PresenceServiceProvider::class,
+            SearchServiceProvider::class,
+            PushServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
             VoiceServiceProvider::class,
@@ -72,6 +82,19 @@ abstract class TestCase extends Orchestra
             $config->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
+
+            if (getenv('CHATOM_TEST_FORUM_CONNECTION') === 'forum_testing') {
+                $forumDatabase = getenv('CHATOM_TEST_FORUM_DATABASE');
+                $forumConnection = $this->databaseConnection();
+
+                if (is_string($forumDatabase) && $forumDatabase !== '') {
+                    $forumConnection['database'] = $forumDatabase;
+                }
+
+                TestDatabaseGuard::assertSafeForDestructiveWork($forumConnection);
+                $config->set('database.connections.forum_testing', $forumConnection);
+                $config->set('forum.connection', 'forum_testing');
+            }
         });
 
         // VoiceServiceProvider binds the real FfprobeAttachmentProbe app-wide, which

@@ -270,8 +270,14 @@ describe("PollRenderer (chatom.poll) — voting", () => {
 
     const wrapper = mountPoll(chat, pollDoc(config));
 
+    // Let the watch request settle before sending the foreign broadcast. The
+    // generic fake GET is intentionally not a recovery snapshot.
+    await flushAll();
+    chat.ensureChannelSubscription(CHANNEL);
+
     // A foreign actor votes sushi → the aggregate moves to sushi 2, total 3.
     transport.emit(channelName(CHANNEL), "extension.updated", {
+      channel_position: 1,
       message_id: MESSAGE,
       channel_id: CHANNEL,
       instance_id: INSTANCE,

@@ -164,7 +164,7 @@ final class ForumModerationController extends Controller
 
         $flags = $this->flags->openQueue(
             channelId: (string) $channel->getKey(),
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', (string) $channel->getKey())),
             limit: $this->paginationLimit($request) ?? 50,
         );
 

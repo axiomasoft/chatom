@@ -34,9 +34,9 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendMessagePipeline;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\ExtensionChildWriter;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -188,7 +188,7 @@ final readonly class MessageService
                     messageId: $messageId,
                     panel: $panel->getId(),
                 );
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $panel,
                     event: WebhookEvent::MessageUpdated,
                     eventId: 'message.updated:'.$messageId.':'.$outcome->message->revision,
@@ -250,7 +250,7 @@ final readonly class MessageService
                     resourceId: $messageId,
                     retention: 'resource_deleted',
                 );
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $panel,
                     event: WebhookEvent::MessageDeleted,
                     eventId: 'message.deleted:'.$messageId.':'.$expectedRevision,
@@ -331,19 +331,43 @@ final readonly class MessageService
 
     private function deleteAttachmentBlobs(Message $message, Panel $panel): void
     {
+        $connection = PanelTransaction::connection($panel);
+        $table = $panel->table('attachments');
+
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return;
+        }
+
+        $attachmentModel = $panel->model('attachment');
+
+        if (! class_exists($attachmentModel)) {
+            // A core-only install has no attachment model or storage driver. A
+            // leftover attachment table from an earlier install must retain its
+            // rows and bytes until the owning package is available to purge them.
+            if ($connection->table($table)->where('message_id', (string) $message->getKey())->exists()) {
+                throw new MessageRejectedException(reason: 'attachment_purge_blocked');
+            }
+
+            return;
+        }
+
         $message->loadMissing('attachments');
-        $driver = app(ChatManager::class)->storageDriver($panel->driverOverride('storage'));
 
         foreach ($message->attachments as $attachment) {
-            if ($attachment->state === MediaState::Deleted) {
-                continue;
+            if ($attachment->state !== MediaState::Deleted) {
+                $locator = $attachment->storage_key ?: $attachment->url;
+
+                if ($locator !== '') {
+                    $name = $attachment->storage_driver ?: $panel->driverOverride('storage');
+                    $driver = app(ChatManager::class)->storageDriver($name);
+
+                    if (! $driver->delete($locator)) {
+                        throw new MessageRejectedException(reason: 'attachment_delete_failed');
+                    }
+                }
             }
 
-            $locator = $attachment->storage_key ?: $attachment->url;
-
-            if ($locator !== '') {
-                $driver->delete($locator);
-            }
+            $attachment->delete();
         }
     }
 

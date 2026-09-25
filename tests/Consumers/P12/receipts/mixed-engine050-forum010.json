@@ -1,0 +1,9 @@
+{
+    "row_id": "mixed-engine050-forum010",
+    "status": "green",
+    "expect": "red-install-or-green-reject",
+    "reason": "composer failed closed on mixed 0.5.0 engine + 0.1.0 forum",
+    "observed_at": "2026-09-25T13:53:12+00:00",
+    "candidate_version": "0.5.0",
+    "command": "scripts/p12-qualify-packed.sh"
+}

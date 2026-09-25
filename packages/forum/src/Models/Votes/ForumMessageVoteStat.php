@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Votes;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -33,6 +34,8 @@ use Illuminate\Support\Carbon;
  */
 final class ForumMessageVoteStat extends Model
 {
+    use UsesForumPanel;
+
     public const TABLE = 'chatom_forum_message_vote_stats';
 
     protected $primaryKey = 'message_id';

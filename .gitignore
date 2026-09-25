@@ -12,6 +12,7 @@ coverage/
 .env.*
 !.env.example
 vendor.broken-source
+dist/
 
 # --- Machine-specific / ecosystem (mAInd swissknifeman) — НЕ коммитим ---
 # Несут абсолютные локальные пути (бинарь maind, путь проекта в Serena) или
@@ -54,7 +55,14 @@ CLAUDE.md.bak
 # symlink на кэш плагина task@swissknifeman (packages/task/lib) — машинный путь, не коммитим
 /packages/task
 
-# --- JS / TS clients (npm workspaces under clients/) ---
+# --- P12 candidate archives (binaries; digests live in findings/P12) ---
+/dist/p12.1/**/*.zip
+/dist/p12.1/**/*.tgz
+
+# --- Accidental machine-local trees (never package source) ---
+packages/**/home/
+**/consumer-artifacts-probe/
+
 clients/**/node_modules
 clients/**/dist
 clients/node_modules

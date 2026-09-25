@@ -8,8 +8,8 @@ use Chatom\Contracts\Chatable;
 use Chatom\Exceptions\ChatomException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Exceptions\Panels\UnknownPanelException;
+use Chatom\Http\Contract\PaginationQuery;
 use Chatom\Http\Middleware\ResolveChatomUser;
-use Chatom\Support\Config;
 use Chatom\Support\ScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
@@ -86,19 +86,18 @@ abstract class Controller extends BaseController
 
     protected function paginationLimit(Request $request): ?int
     {
-        $limit = $request->input('limit');
-
-        if (! is_numeric($limit)) {
-            return null;
-        }
-
-        return min((int) $limit, Config::paginationMax());
+        return PaginationQuery::limit($request);
     }
 
-    protected function cursor(Request $request): ?string
+    protected function cursor(Request $request, string $scope): ?string
     {
-        $cursor = $request->input('cursor');
+        PaginationQuery::bindScope($request, $scope);
 
-        return is_string($cursor) && $cursor !== '' ? $cursor : null;
+        return PaginationQuery::cursor($request, $scope);
+    }
+
+    protected function listScope(Request $request, string $feed, string $subject): string
+    {
+        return $feed.':'.($this->panel($request) ?? 'default').':'.$subject;
     }
 }

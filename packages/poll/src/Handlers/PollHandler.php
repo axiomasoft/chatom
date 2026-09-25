@@ -48,16 +48,26 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
 {
     public const ACTION_VOTE = 'vote';
 
+    public const ACTION_CLOSE = 'close';
+
     /**
      * @return array<string, mixed> the actor's projected state after the action
      */
     public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
     {
-        if ($actionId === self::ACTION_VOTE) {
-            $this->vote(instance: $instance, actor: $actor, value: $value);
+        $locked = $this->lockInstance($instance);
+
+        if ($actionId === self::ACTION_CLOSE) {
+            $this->close(instance: $locked);
+
+            return $this->projectAction(instance: $locked, actor: $actor);
         }
 
-        return $this->projectAction(instance: $instance, actor: $actor);
+        if ($actionId === self::ACTION_VOTE) {
+            $this->vote(instance: $locked, actor: $actor, value: $value);
+        }
+
+        return $this->projectAction(instance: $locked, actor: $actor);
     }
 
     public function projectAction(Model $instance, Chatable $actor): array
@@ -170,8 +180,33 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * frozen document node, NOT the instance `data` — the instance `data` is strictly
      * the aggregate { tallies, totalVotes }, the broadcast shape.
      */
+    private function lockInstance(Model $instance): Model
+    {
+        $locked = $instance->newQuery()->whereKey($instance->getKey())->lockForUpdate()->first();
+
+        if ($locked instanceof Model) {
+            $instance->setAttribute('data', $locked->getAttribute('data'));
+        }
+
+        return $instance;
+    }
+
+    private function close(Model $instance): void
+    {
+        $data = $this->data(instance: $instance);
+        $data['closed'] = true;
+        $instance->setAttribute('data', $data);
+        $instance->save();
+    }
+
     private function vote(Model $instance, Chatable $actor, mixed $value): void
     {
+        if (($this->data(instance: $instance)['closed'] ?? false) === true) {
+            throw ValidationException::withMessages([
+                'value' => ['This poll is closed.'],
+            ]);
+        }
+
         $config = $this->config(instance: $instance);
         $chosen = $this->normalizeChosen(value: $value, config: $config);
 
@@ -265,8 +300,11 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function refreshAggregate(Model $instance, PollData $config): void
     {
         $aggregate = $this->computeAggregate(instance: $instance, config: $config);
-
         $current = $this->data(instance: $instance);
+
+        if (($current['closed'] ?? false) === true) {
+            $aggregate['closed'] = true;
+        }
 
         if ($current === $aggregate) {
             return;
@@ -330,6 +368,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             'instanceId' => (string) $instance->getAttribute('instance_id'),
             'tallies' => $aggregate['tallies'],
             'totalVotes' => $aggregate['totalVotes'],
+            'closed' => ($this->data(instance: $instance)['closed'] ?? false) === true,
             'voted' => $this->projectVoted(own: $own, allowMultiselect: $config->allowMultiselect),
         ];
     }

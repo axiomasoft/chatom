@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * Validates an extension action payload (Slice 6a). The actor and the target come
  * from the resolved request attribute and the route ({message}/{instance}); only
@@ -14,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * `idempotency_key` so a retried action never double-applies (the server dedups on
  * it; the optimistic UI reconciles its own echo by it).
  */
-final class ExtensionActionRequest extends FormRequest
+final class ExtensionActionRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

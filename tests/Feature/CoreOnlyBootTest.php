@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Feature;
+
+use Chatom\ChatomServiceProvider;
+use Chatom\Tests\TestCase;
+
+class CoreOnlyBootTest extends TestCase
+{
+    protected function getPackageProviders($app): array
+    {
+        return [ChatomServiceProvider::class];
+    }
+
+    public function test_engine_boots_without_companion_routes_or_real_drivers(): void
+    {
+        $uris = collect($this->app->make('router')->getRoutes())
+            ->map(static fn ($route): string => $route->uri())
+            ->all();
+
+        $this->assertNotContains('api/v1/chatom/channels/{channel}/search', $uris);
+        $this->assertNotContains('api/v1/chatom/channels/{channel}/attachments', $uris);
+        $this->assertNotContains('api/v1/chatom/presence/heartbeat', $uris);
+        $this->assertSame('null', config('chatom.drivers.search'));
+        $this->assertSame('null', config('chatom.drivers.storage'));
+        $this->assertSame('array', config('chatom.drivers.presence'));
+        $this->assertSame('null', config('chatom.drivers.broadcast'));
+        $this->assertSame('null', config('chatom.drivers.push'));
+        $this->assertNotContains('chatom:relay', array_keys($this->app->make('Illuminate\Contracts\Console\Kernel')->all()));
+    }
+}

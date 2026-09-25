@@ -94,7 +94,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
+        php: ['8.3', '8.4']
         laravel: ['11.*', '12.*', '13.*']
         include:
           - laravel: '11.*'
@@ -138,7 +138,7 @@ jobs:
           composer show orchestra/testbench | grep -E '^(name|versions)'
 
       - name: Run tests (Pest, SQLite in-memory)
-        run: vendor/bin/pest --colors=always
+        run: php -d memory_limit=1G vendor/bin/pest --colors=always
 
   coverage:
     name: Code coverage gate
@@ -175,7 +175,7 @@ jobs:
       # floor is set a few points below that (not at it) so a trivial dip
       # doesn't flake the gate, while a real regression still fails it.
       - name: Run tests with coverage gate (min 90% lines)
-        run: vendor/bin/pest --colors=always --coverage --min=90
+        run: php -d memory_limit=1G vendor/bin/pest --colors=always --coverage --min=90
 
   consumer-install:
     name: Artifact consumer matrix (SQLite)
@@ -187,6 +187,15 @@ jobs:
           - cell-php84-l13-sqlite-core
           - cell-php84-l13-sqlite-full
           - cell-php84-l13-sqlite-forum
+          - cell-php84-l13-sqlite-poll
+          - cell-php84-l13-sqlite-voice
+          - cell-php84-l13-sqlite-batteries
+          - cell-php84-l13-sqlite-delivery
+          - cell-php84-l13-sqlite-attachments
+          - cell-php84-l13-sqlite-presence
+          - cell-php84-l13-sqlite-search
+          - cell-php84-l13-sqlite-push
+          - cell-php84-l13-sqlite-forum-poll
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -203,6 +212,78 @@ jobs:
         env:
           CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
+
+  consumer-install-floor:
+    name: Artifact consumer · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - row: cell-php83-l11-sqlite-core
+            php: '8.3'
+            laravel: '11'
+          - row: cell-php83-l12-sqlite-core
+            php: '8.3'
+            laravel: '12'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Run consumer install row
+        env:
+          CONSUMER_ROW_ID: ${{ matrix.row }}
+        run: bash scripts/test-consumer-install.sh
+
+  consumer-upgrade:
+    name: Artifact consumer · populated extraction upgrade · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            laravel: '11'
+            id_strategy: uuid7
+          - php: '8.3'
+            laravel: '12'
+            id_strategy: uuid7
+          - php: '8.4'
+            laravel: '13'
+            id_strategy: uuid7
+          - php: '8.4'
+            laravel: '13'
+            id_strategy: ulid
+          - php: '8.4'
+            laravel: '13'
+            id_strategy: bigint
+    steps:
+      - name: Checkout with legacy core history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Upgrade populated old core to extracted packages
+        env:
+          CHATOM_UPGRADE_LARAVEL: ${{ matrix.laravel }}
+          CHATOM_UPGRADE_ID_STRATEGY: ${{ matrix.id_strategy }}
+        run: bash scripts/test-consumer-upgrade.sh
 
   consumer-install-postgres:
     name: Artifact consumer · Postgres 16
@@ -245,6 +326,13 @@ jobs:
           CONSUMER_ROW_ID: cell-php84-l13-pgsql-core
         run: bash scripts/test-consumer-install.sh
 
+      - name: Upgrade populated packed core on PostgreSQL for every ID strategy
+        run: |
+          for strategy in uuid7 ulid bigint; do
+            database="chatom_upgrade_${strategy}_test"
+            PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" "$database"
+            CHATOM_UPGRADE_DB=pgsql CHATOM_UPGRADE_ID_STRATEGY="$strategy" DB_DATABASE="$database" bash scripts/test-consumer-upgrade.sh
+          done
 
   laravel-reference-consumer:
     name: Packed Laravel comments consumer
@@ -314,7 +402,7 @@ jobs:
         run: vendor/bin/pest --colors=always tests/Consumers/TypeScript
 
   test-postgres:
-    name: PHP ${{ matrix.php }} · Laravel 12 (Postgres 16)
+    name: PHP ${{ matrix.php }} · locked Laravel (Postgres 16)
     runs-on: ubuntu-latest
     # The suite runs against a real Postgres 16 service: tests/TestCase reads
     # DB_CONNECTION=pgsql from this job's env and wires the `testing` connection
@@ -375,7 +463,16 @@ jobs:
           esac
 
       - name: Run tests (Pest, Postgres)
-        run: vendor/bin/pest --colors=always
+        run: php -d memory_limit=1G vendor/bin/pest --colors=always
+
+      - name: Create isolated forum test database
+        run: PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" chatom_forum_test
+
+      - name: Prove named forum connection, lock contention and populated upgrade
+        env:
+          CHATOM_TEST_FORUM_CONNECTION: forum_testing
+          CHATOM_TEST_FORUM_DATABASE: chatom_forum_test
+        run: php -d memory_limit=1G vendor/bin/pest tests/Feature/Forum/ForumNamedPostgresTest.php
 
       # Repeat the harness on the existing Postgres 16 job. This is not a second
       # workflow: CH-303 closes by extending test-postgres with real two-session

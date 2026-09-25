@@ -1,0 +1,146 @@
+{
+  "row_id": "ux06-php84-l13-sqlite-operations",
+  "candidate_version": "0.5.0",
+  "status": "green",
+  "profile": "core+delivery",
+  "database": "sqlite",
+  "apply": false,
+  "artifact_sha256": {
+    "axioma-studio-chatom-0.5.0.zip": "b8a323f736cf2c928458ef9660d19bdeacc48532da96bc0b74592a3059034817",
+    "axioma-studio-chatom-delivery-0.5.0.zip": "e9c9afeeaff25a1ab819e21d004dc2ac7002b870f29eb3df6714a14eeecde84e"
+  },
+  "commands": {
+    "chatom:doctor": {
+      "exit": 0,
+      "body": {
+        "ok": true,
+        "panel": "default",
+        "generated_at": "2026-09-25T13:54:02+00:00",
+        "findings": [
+          {
+            "code": "CAP-ATT-010",
+            "severity": "info",
+            "slice": "DOC-CONFIG",
+            "message": "Capability [attachments] is disabled for panel [default]; read paths must not touch its storage.",
+            "remediation": "Enable the panel feature and provision schema before relying on this capability."
+          },
+          {
+            "code": "CAP-EXT-010",
+            "severity": "info",
+            "slice": "DOC-CONFIG",
+            "message": "Capability [extension_child_storage] is disabled for panel [default]; read paths must not touch its storage.",
+            "remediation": "Enable the panel feature and provision schema before relying on this capability."
+          },
+          {
+            "code": "DOC-CONNECT-010",
+            "severity": "info",
+            "slice": "DOC-CONNECT",
+            "message": "Panel [default] uses the application default connection.",
+            "remediation": "Declare a dedicated connection when isolating panel storage (STORE-001)."
+          },
+          {
+            "code": "DOC-WORKER-010",
+            "severity": "info",
+            "slice": "DOC-WORKER",
+            "message": "chatom:relay is not on the scheduler (L0 does not require a relay tick).",
+            "remediation": "Schedule chatom:relay when L2 delivery is compiled."
+          }
+        ],
+        "slices": {
+          "DOC-CONFIG": {
+            "capability_rows": 2,
+            "panel": "default"
+          },
+          "DOC-CONNECT": {
+            "connection": "sqlite",
+            "default": "sqlite"
+          },
+          "DOC-SCHEMA": {
+            "expected": [
+              "chatom_channels",
+              "chatom_messages",
+              "chatom_mentions",
+              "chatom_receipts",
+              "chatom_outbox",
+              "chatom_webhook_endpoints",
+              "chatom_webhook_deliveries",
+              "chatom_members",
+              "chatom_reactions",
+              "chatom_pins"
+            ],
+            "missing": []
+          },
+          "DOC-INDEX": {
+            "missing_queries": []
+          },
+          "DOC-BACKLOG": {
+            "due": 0,
+            "leased": 0,
+            "dead": 0,
+            "suppressed": 0,
+            "outbox_age_seconds": 0
+          },
+          "DOC-DRIFT": {
+            "projection": "PRJ-MEMBER-COUNT",
+            "drifted_channels": 0,
+            "status": "ok"
+          },
+          "DOC-WORKER": {
+            "timeout": 10,
+            "lease_seconds": 40,
+            "scheduled": [],
+            "panel": "default"
+          }
+        }
+      },
+      "stderr_excerpt": "",
+      "secret_markers": []
+    },
+    "chatom:repair": {
+      "exit": 0,
+      "body": {
+        "schema": "chatom-repair-manifest/v1",
+        "projection": "PRJ-MEMBER-COUNT",
+        "panel": "default",
+        "count": 0,
+        "drifted": 0,
+        "digest": "530fc5b4b8fa1c12fb26e02bdd74d44fb4e2edb36daf93972e485bda62d505ff",
+        "checkpoint": null,
+        "outcome": "dry-run",
+        "reason": null,
+        "ids": [],
+        "extra": []
+      },
+      "stderr_excerpt": "",
+      "secret_markers": []
+    },
+    "chatom:redrive": {
+      "exit": 0,
+      "body": {
+        "schema": "chatom-redrive-manifest/v1",
+        "count": 0,
+        "rows": [],
+        "outcome": "dry-run"
+      },
+      "stderr_excerpt": "",
+      "secret_markers": []
+    },
+    "chatom:restore-rehearse-same-connection": {
+      "exit": 1,
+      "body": "ERROR restore_not_disposable.",
+      "stderr_excerpt": "",
+      "secret_markers": []
+    },
+    "chatom:restore-rehearse": {
+      "exit": 0,
+      "body": {
+        "connection": "restore_probe",
+        "tables": []
+      },
+      "stderr_excerpt": "",
+      "secret_markers": []
+    }
+  },
+  "app_dir": "/home/vostrikov/projects/packages/chatom/var/consumer-work/ux06-php84-l13-sqlite-operations.ZCs1ju",
+  "command": "scripts/p12-qualify-operations.sh"
+}

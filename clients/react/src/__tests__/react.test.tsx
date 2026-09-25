@@ -9,6 +9,7 @@ import {
   makeChat,
   makeFetch,
   page,
+  recovery,
   serverMessage,
 } from "./helpers.js";
 import { ChatomProvider, useChatom } from "../context.js";
@@ -47,7 +48,7 @@ describe("ChatomProvider / useChatom", () => {
 describe("MessageList", () => {
   it("renders store messages and shows a new message on a realtime event", async () => {
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", body: "first" })]) },
+      { json: recovery([serverMessage({ id: "m1", body: "first" })]) },
     ]);
     const { chat, transport } = makeChat(fetch, { userId: "42" });
 
@@ -66,6 +67,8 @@ describe("MessageList", () => {
         sender_id: "99",
         type: "regular",
         body: "live-arrival",
+        resource_revision: 1,
+        channel_position: 2,
       });
     });
 
@@ -80,7 +83,7 @@ describe("MessageList", () => {
   it("aligns own messages right, groups same-author runs, inserts a date divider", async () => {
     const { fetch } = makeFetch([
       {
-        json: page([
+        json: recovery([
           serverMessage({
             id: "m3",
             sender_id: "99",
@@ -145,7 +148,7 @@ describe("MessageInput", () => {
       call += 1;
       if (call === 1) {
         // GET history → empty page.
-        return new Response(JSON.stringify(page([])), {
+        return new Response(JSON.stringify(recovery([])), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });

@@ -42,8 +42,7 @@ final class ForumVoteController extends Controller
     /**
      * Cast (or clear) the acting voter's up/down vote on a post and return the
      * per-viewer projection { myVote, score, up_count, down_count } — the optimistic-UI
-     * truth. value=+1/-1 sets or switches the vote; value=0 (or re-sending the same
-     * value) clears it.
+     * truth. value=+1/-1 sets or switches the vote; value=0 clears it.
      */
     public function store(CastVoteRequest $request, string $id): JsonResponse
     {

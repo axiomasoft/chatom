@@ -549,6 +549,7 @@ class MockDb {
       this.channels.push({
         channel: {
           id: channelId,
+          revision: 1,
           type: seed.members.length > 2 ? "group" : "direct",
           name: seed.name,
           frozen: false,

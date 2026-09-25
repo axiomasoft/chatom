@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Repositories\Ranking;
 
 use Chatom\Forum\Models\Topics\ForumTopic;
+use Chatom\Forum\Services\Ranking\ForumRankKey;
 use Illuminate\Support\Carbon;
 
 /**
@@ -50,6 +51,8 @@ final readonly class ForumRankingStoreRepository
             ->update([
                 'hot_score' => $hotScore,
                 'top_score' => $topScore,
+                'hot_rank_key' => ForumRankKey::fromFloat($hotScore),
+                'top_rank_key' => ForumRankKey::fromFloat($topScore),
                 'score_updated_at' => $scoredAt,
                 'needs_rerank' => false,
             ]);

@@ -212,23 +212,24 @@ it('switches a vote from up to down keeping exactly one row and flipping counter
 });
 
 // ===========================================================================
-// AC3 — toggle-off: re-sending the SAME value clears; value=0 clears
+// AC3 — desired ballot: re-sending the same value is unchanged; value=0 clears
 // ===========================================================================
 
-it('toggles a vote off when the same value is re-sent', function (): void {
+it('keeps a vote when the same desired value is re-sent', function (): void {
     [, $messageId] = openVotedTopic();
 
     castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+    ForumMessageVoteStat::query()->whereKey($messageId)->update(['needs_rerank' => false]);
 
-    // Re-sending +1 clears the ballot (the button is a pure toggle).
-    $cleared = castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+    $repeated = castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
-    expect(ForumMessageVote::query()->count())->toBe(0);
+    expect(ForumMessageVote::query()->count())->toBe(1);
+    expect(ForumMessageVoteStat::query()->findOrFail($messageId)->needs_rerank)->toBeFalse();
 
-    $cleared->assertJsonPath('vote.myVote', 0)
-        ->assertJsonPath('vote.up_count', 0)
+    $repeated->assertJsonPath('vote.myVote', 1)
+        ->assertJsonPath('vote.up_count', 1)
         ->assertJsonPath('vote.down_count', 0)
-        ->assertJsonPath('vote.score', 0);
+        ->assertJsonPath('vote.score', 1);
 });
 
 it('clears a vote when value=0 is sent', function (): void {
@@ -440,13 +441,12 @@ it('404s a vote on an unknown message', function (): void {
 it('guarantees one ballot per voter via the composite primary key', function (): void {
     [, $messageId] = openVotedTopic();
 
-    // Two casts of the SAME direction by the same voter never create two rows: the
-    // first inserts, the second (toggle-off) deletes — never a second insert.
+    // Two casts of the same direction keep one ballot and its tally.
     castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
     expect(ForumMessageVote::query()->count())->toBe(1);
 
     castVote($messageId, ForumMessageVote::UP, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
-    expect(ForumMessageVote::query()->count())->toBe(0);
+    expect(ForumMessageVote::query()->count())->toBe(1);
 
     // A second insert path is structurally impossible: the table's primary key is the
     // composite (message_id, member_id), so a duplicate ballot collides and updates.

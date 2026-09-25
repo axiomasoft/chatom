@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatom.dev/contracts/message.json",
+  "title": "Message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "channel_id",
+    "sender_id",
+    "type",
+    "status",
+    "body",
+    "silent",
+    "reply_count",
+    "position",
+    "revision",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sender_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "regular",
+        "system",
+        "ephemeral",
+        "error",
+        "deleted"
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "content": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "attachments": {
+      "type": "array"
+    },
+    "extensions": {
+      "type": "array"
+    },
+    "body": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "silent": {
+      "type": "boolean"
+    },
+    "reply_to_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reply_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reaction_summary": true,
+    "client_message_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "position": {
+      "type": "integer"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "extra_data": true,
+    "edited_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "viewer_state": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "extra": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

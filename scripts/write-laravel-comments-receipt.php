@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/package-source-hash.php';
+
 $root = $argv[1] ?? '';
 $app = $argv[2] ?? '';
 $reportFile = $argv[3] ?? '';
@@ -16,17 +18,25 @@ if ($root === '' || $app === '' || $reportFile === '' || $p09File === '' || $out
 
 $p09 = json_decode((string) file_get_contents($p09File), true, 512, JSON_THROW_ON_ERROR);
 $report = json_decode((string) file_get_contents($reportFile), true, 512, JSON_THROW_ON_ERROR);
-$artifactHashes = [];
-foreach (glob($artifacts.'/*.zip') ?: [] as $zip) {
-    $artifactHashes[basename($zip)] = hash_file('sha256', $zip);
-}
-
 $core = 'axioma-studio-chatom-0.1.0.zip';
+$corePath = $artifacts.'/'.$core;
+$artifactHashes = is_file($corePath) ? [$core => hash_file('sha256', $corePath)] : [];
 $p09Core = $p09['artifact_sha256'][$core] ?? null;
 $liveCore = $artifactHashes[$core] ?? null;
+$sourceHash = chatomPackageSourceHash($root.'/packages/core');
 
 if (! is_string($liveCore) || $liveCore === '') {
     fwrite(STDERR, "missing {$core} in artifacts\n");
+    exit(1);
+}
+
+if ($liveCore !== $p09Core) {
+    fwrite(STDERR, "P11 core archive differs from the packed P09 core receipt; rerun the P09 core cell\n");
+    exit(1);
+}
+
+if ($sourceHash !== ($p09['source_sha256']['axioma-studio/chatom'] ?? null)) {
+    fwrite(STDERR, "P11 core source differs from the packed P09 core receipt; rerun the P09 core cell\n");
     exit(1);
 }
 
@@ -45,6 +55,7 @@ $receipt = [
     'php_cli' => PHP_VERSION,
     'composer' => $run('composer --version 2>/dev/null'),
     'artifact_sha256' => $artifactHashes,
+    'source_sha256' => ['axioma-studio/chatom' => $sourceHash],
     'p09_cell' => 'cell-php84-l13-sqlite-core',
     'p09_core_sha256' => $p09Core,
     'p09_core_match' => $liveCore === $p09Core,

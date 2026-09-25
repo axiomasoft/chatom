@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Models\Pins\Pin;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,6 +18,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class PinResource extends JsonResource
 {
+    use CollectsCursorPages;
+
     /**
      * @return array<string, mixed>
      */

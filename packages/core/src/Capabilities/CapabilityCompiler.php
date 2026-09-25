@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Capabilities;
 
 use Chatom\Exceptions\Configuration\InvalidConfigurationException;
+use Chatom\Models\Attachments\Attachment;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\ExtensionRegistry;
@@ -87,6 +88,13 @@ final class CapabilityCompiler
     {
         if (! $panel->featureEnabled('attachments')) {
             return CapabilityState::Disabled;
+        }
+
+        $models = is_array($config['models'] ?? null) ? $config['models'] : [];
+        $class = $models['attachment'] ?? null;
+
+        if ($class === Attachment::class && ! class_exists($class)) {
+            return CapabilityState::Absent;
         }
 
         return self::modelConfigured(modelKey: 'attachment', config: $config)

@@ -22,7 +22,7 @@ use Chatom\Presence\RedisPresenceStore;
  */
 function makeRealChatManager(): ChatManager
 {
-    return new ChatManager(app());
+    return app(ChatManager::class);
 }
 
 it('resolves the echo broadcast driver by explicit name', function (): void {

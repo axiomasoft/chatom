@@ -47,9 +47,7 @@ function coreOnlyRegisterPanel(Panel $panel): void
 
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
-    foreach (array_reverse(['mentions', 'messages', 'channels']) as $entity) {
-        Schema::dropIfExists("{$prefix}_{$entity}");
-    }
+    (new PanelTablesBuilder)->dropAll((new Panel)->id('coreonly')->tablePrefix($prefix));
 });
 
 it('serves nonempty history without querying a missing attachments table (N11)', function (): void {

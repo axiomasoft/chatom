@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 /**
  * Validates a create-channel payload. The creator is the resolved actor (request
  * attribute), not a body field, so it cannot be spoofed.
  */
-final class CreateChannelRequest extends FormRequest
+final class CreateChannelRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

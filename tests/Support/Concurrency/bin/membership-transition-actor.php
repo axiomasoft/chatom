@@ -152,6 +152,8 @@ function runRemove(ChannelService $service, $channel, Chatable $target, bool $ho
         return MembershipTransitionCode::Created->value;
     } catch (MembershipTransitionException $exception) {
         return $exception->outcome->value;
+    } catch (ActionNotAllowedException) {
+        return MembershipTransitionCode::Unauthorized->value;
     }
 }
 
@@ -194,6 +196,8 @@ function runLastOwner(ChannelService $service, $channel, Chatable $owner, bool $
         return MembershipTransitionCode::Created->value;
     } catch (MembershipTransitionException $exception) {
         return $exception->outcome->value;
+    } catch (ActionNotAllowedException) {
+        return MembershipTransitionCode::Unauthorized->value;
     }
 }
 

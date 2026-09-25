@@ -45,7 +45,7 @@ stage_package_archive() {
   local artifact_basename="$2"
   local staging
   staging="$(mktemp -d)"
-  rsync -a --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "$pkg_path/" "$staging/"
+  rsync -a --prune-empty-dirs --exclude '.git' --exclude 'vendor' --exclude 'node_modules' "$pkg_path/" "$staging/"
   php -r '
     $path = $argv[1];
     $version = $argv[2];
@@ -53,6 +53,7 @@ stage_package_archive() {
     $data["version"] = $version;
     file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
   ' "$staging/composer.json" "$PACKAGE_VERSION"
+  touch -t 202001010000 "$staging/composer.json"
   mkdir -p "$ARTIFACTS"
   (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="${artifact_basename}-${PACKAGE_VERSION}" >/dev/null)
 }
@@ -60,6 +61,12 @@ stage_package_archive() {
 build_artifacts() {
   mkdir -p "$ARTIFACTS"
   stage_package_archive "${ROOT}/packages/core" "axioma-studio-chatom"
+  stage_package_archive "${ROOT}/packages/full" "axioma-studio-chatom-full"
+  stage_package_archive "${ROOT}/packages/delivery" "axioma-studio-chatom-delivery"
+  stage_package_archive "${ROOT}/packages/attachments" "axioma-studio-chatom-attachments"
+  stage_package_archive "${ROOT}/packages/presence" "axioma-studio-chatom-presence"
+  stage_package_archive "${ROOT}/packages/search" "axioma-studio-chatom-search"
+  stage_package_archive "${ROOT}/packages/push" "axioma-studio-chatom-push"
   stage_package_archive "${ROOT}/packages/forum" "chatom-forum"
   stage_package_archive "${ROOT}/packages/poll" "chatom-poll"
   stage_package_archive "${ROOT}/packages/voice" "chatom-voice"
@@ -73,6 +80,13 @@ build_artifacts() {
 profile_requirements() {
   case "$1" in
     core-only) echo "axioma-studio/chatom" ;;
+    batteries) echo "axioma-studio/chatom-full" ;;
+    delivery) echo "axioma-studio/chatom-delivery" ;;
+    attachments) echo "axioma-studio/chatom-attachments" ;;
+    presence) echo "axioma-studio/chatom-presence" ;;
+    search) echo "axioma-studio/chatom-search" ;;
+    push) echo "axioma-studio/chatom-push" ;;
+    forum-poll) echo "axioma-studio/chatom chatom/forum chatom/poll" ;;
     full-stack) echo "axioma-studio/chatom chatom/forum chatom/poll chatom/voice" ;;
     forum) echo "axioma-studio/chatom chatom/forum" ;;
     poll) echo "axioma-studio/chatom chatom/poll" ;;
@@ -84,10 +98,17 @@ profile_requirements() {
 profile_providers() {
   case "$1" in
     core-only) echo "Chatom\\ChatomServiceProvider" ;;
-    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider" ;;
+    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\Package\\PresenceServiceProvider" ;;
+    delivery) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider" ;;
+    attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\Package\\PresenceServiceProvider" ;;
+    search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;
+    push) echo "Chatom\\ChatomServiceProvider,Chatom\\Push\\PushServiceProvider" ;;
+    forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
+    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
     poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
-    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\Voice\\VoiceServiceProvider" ;;
+    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     *) echo "Chatom\\ChatomServiceProvider" ;;
   esac
 }
@@ -114,19 +135,24 @@ run_row() {
     return 0
   fi
 
+  local actual_php
+  actual_php="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')"
+  if [[ "$actual_php" != "$php" ]]; then
+    die "${row_id} requires PHP ${php}, but the active CLI is PHP ${actual_php}; refusing a false green receipt"
+  fi
+
   if [[ "$database" == "pgsql" && "${DB_CONNECTION:-}" != "pgsql" ]]; then
     log "skip ${row_id}: postgres not configured"
     return 0
   fi
 
-  local app_dir="${WORK_ROOT}/${row_id}"
   mkdir -p "$WORK_ROOT"
+  local app_dir
+  app_dir="$(mktemp -d "${WORK_ROOT}/${row_id}.XXXXXX")"
   guard_disposable_target "$app_dir"
   log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile}"
 
-  if [[ ! -f "${app_dir}/artisan" ]]; then
-    composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction
-  fi
+  composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction
 
   (
     cd "$app_dir"
@@ -150,6 +176,7 @@ run_row() {
     fi
 
     export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$profile")"
+    php artisan config:cache --no-interaction
     php smoke.php
   )
 

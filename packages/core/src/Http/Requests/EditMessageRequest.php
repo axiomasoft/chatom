@@ -6,9 +6,9 @@ namespace Chatom\Http\Requests;
 
 use Chatom\Content\ChatomDocument;
 use Chatom\Data\Messages\EditMessageData;
+use Chatom\Http\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Support\Config;
 use Closure;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validates a message-edit payload and maps it to the EditMessageData command.
@@ -18,8 +18,10 @@ use Illuminate\Foundation\Http\FormRequest;
  * or a plain `body` string (back-compat, wrapped into a single-paragraph
  * document). At least one of `content` or `body` must be present.
  */
-final class EditMessageRequest extends FormRequest
+final class EditMessageRequest extends ChatomFormRequest
 {
+    use ReadsExpectedRevision;
+
     public function authorize(): bool
     {
         return true;
@@ -47,7 +49,7 @@ final class EditMessageRequest extends FormRequest
             body: $this->plainBody(),
             content: $this->contentDocument(),
             extraData: $extra,
-            expectedRevision: (int) $this->validated('revision'),
+            expectedRevision: $this->expectedRevision(),
         );
     }
 

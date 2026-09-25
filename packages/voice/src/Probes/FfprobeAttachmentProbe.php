@@ -8,9 +8,10 @@ use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Voice\Exceptions\MediaProbeUnavailableException;
 use Illuminate\Http\UploadedFile;
-use Symfony\Component\Process\Exception\ExceptionInterface;
+use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
+use Throwable;
 
 /**
  * Server-authoritative media probe for voice attachments (chatom/voice). It shells
@@ -42,6 +43,10 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      * How long a single ffprobe/ffmpeg invocation may run before it is failed.
      */
     private const TIMEOUT_SECONDS = 15.0;
+
+    private const MAX_PROBE_OUTPUT_BYTES = 65536;
+
+    private const MAX_WAVEFORM_SECONDS = 300;
 
     /**
      * The bump this waveform format carries in meta, so a future re-encode of the
@@ -103,11 +108,19 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             '-of', 'json',
             $path,
         ]);
-        $process->setTimeout(self::TIMEOUT_SECONDS);
+        $process->setTimeout($this->timeoutSeconds());
+
+        $outputBytes = 0;
 
         try {
-            $process->run();
-        } catch (ExceptionInterface $exception) {
+            $process->run(static function (string $type, string $buffer) use (&$outputBytes): void {
+                $outputBytes += strlen($buffer);
+
+                if ($outputBytes > self::MAX_PROBE_OUTPUT_BYTES) {
+                    throw new RuntimeException('probe output exceeded its byte limit');
+                }
+            });
+        } catch (Throwable $exception) {
             throw MediaProbeUnavailableException::probeFailed(reason: $exception->getMessage());
         }
 
@@ -188,7 +201,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         // decoded seconds deterministically regardless of container/compression;
         // peaks then cover at most the first max_seconds of the note (acceptable
         // degradation for an over-long clip; the wall-clock timeout is a backstop).
-        $maxSeconds = max(1, (int) config('voice.waveform.max_seconds', 300));
+        $maxSeconds = min(self::MAX_WAVEFORM_SECONDS, max(1, (int) config('voice.waveform.max_seconds', 300)));
 
         $process = new Process([
             $binary,
@@ -199,11 +212,20 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             '-f', 's16le',
             '-',
         ]);
-        $process->setTimeout(self::TIMEOUT_SECONDS);
+        $process->setTimeout($this->timeoutSeconds());
+
+        $outputBytes = 0;
+        $maxOutputBytes = $maxSeconds * self::WAVEFORM_SAMPLE_RATE * 2 + 8192;
 
         try {
-            $process->run();
-        } catch (ExceptionInterface) {
+            $process->run(static function (string $type, string $buffer) use (&$outputBytes, $maxOutputBytes): void {
+                $outputBytes += strlen($buffer);
+
+                if ($outputBytes > $maxOutputBytes) {
+                    throw new RuntimeException('waveform output exceeded its byte limit');
+                }
+            });
+        } catch (Throwable) {
             return [];
         }
 
@@ -270,5 +292,10 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         }
 
         return $peaks;
+    }
+
+    private function timeoutSeconds(): float
+    {
+        return max(0.05, min(self::TIMEOUT_SECONDS, (float) config('voice.probe.timeout_seconds', self::TIMEOUT_SECONDS)));
     }
 }

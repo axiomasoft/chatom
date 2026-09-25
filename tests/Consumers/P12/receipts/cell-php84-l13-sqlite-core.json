@@ -1,0 +1,27 @@
+{
+    "row_id": "cell-php84-l13-sqlite-core",
+    "status": "green",
+    "expect": "green",
+    "php_cli": "8.4.26",
+    "laravel": "13.*",
+    "database": "sqlite",
+    "profile": "core-only",
+    "resolved_engine": "versions : * 0.5.0",
+    "artifact_sha256": {
+        "axioma-studio-chatom-0.5.0.zip": "b8a323f736cf2c928458ef9660d19bdeacc48532da96bc0b74592a3059034817",
+        "axioma-studio-chatom-attachments-0.5.0.zip": "7244c235568171924a31501534e8b0b24187d0cd520634e6a959da54846008e2",
+        "axioma-studio-chatom-delivery-0.5.0.zip": "e9c9afeeaff25a1ab819e21d004dc2ac7002b870f29eb3df6714a14eeecde84e",
+        "axioma-studio-chatom-full-0.5.0.zip": "81904d9e6dcfd5b3faf7921e6f9c43c9782600955a723411356bcdb3cda21e8f",
+        "axioma-studio-chatom-presence-0.5.0.zip": "0ef562179f6f385707720fbed0c564bd6c9eab5c6de0db9e380247d7a97da788",
+        "axioma-studio-chatom-push-0.5.0.zip": "1dc476675d2398c52c05598a9ee5253c2de481d46bdb70deb71df3d237cdc771",
+        "axioma-studio-chatom-search-0.5.0.zip": "977dd024cc0c6ffd0f51ca7409e5d4adf9b6b630b7187aa9b527de9334c2d341",
+        "chatom-forum-0.5.0.zip": "798fe9866bf698c6b2ef7e6f253b35595f973070de33a20eb38c3b2331f25792",
+        "chatom-poll-0.5.0.zip": "4f63a8eaeac51cae2ed97783b4f43eb7bf03eae467ebe3b3889e0b8917b31f09",
+        "chatom-voice-0.5.0.zip": "920242b806b07808a0cf972cc1fa029b232094f16c24f82f4b69301344fdca6d"
+    },
+    "install_root": "/home/vostrikov/projects/packages/chatom/var/consumer-work/cell-php84-l13-sqlite-core.xUnFad",
+    "path_or_vcs": false,
+    "observed_at": "2026-09-25T13:50:40+00:00",
+    "candidate_version": "0.5.0",
+    "command": "scripts/p12-qualify-packed.sh"
+}

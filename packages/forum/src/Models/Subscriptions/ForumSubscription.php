@@ -6,6 +6,7 @@ namespace Chatom\Forum\Models\Subscriptions;
 
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Chatom\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +37,10 @@ use Illuminate\Support\Carbon;
  */
 final class ForumSubscription extends Model
 {
-    use HasChatomKey;
+    use HasChatomKey, UsesForumPanel {
+        UsesForumPanel::getConnectionName insteadof HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+    }
 
     public const TABLE = 'chatom_forum_subscriptions';
 

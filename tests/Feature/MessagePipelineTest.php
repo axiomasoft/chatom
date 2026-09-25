@@ -416,7 +416,7 @@ it('stages a message.created outbox row through the Null-driver side-effects', f
         ->and($outbox->event)->toBe('message.created')
         ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}")
         ->and($outbox->topic)->toBe((string) $channel->getKey())
-        ->and($outbox->status)->toBe('pending')
+        ->and($outbox->status)->toBe('settled')
         ->and($outbox->payload['message_id'])->toBe((string) $message->getKey());
 });
 

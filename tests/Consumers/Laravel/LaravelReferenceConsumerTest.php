@@ -18,6 +18,8 @@ test('the packed Laravel comments receipt is green and bound to the P09 core cel
         ->and($receipt['p09_cell'])->toBe('cell-php84-l13-sqlite-core')
         ->and($receipt['artifact_sha256']['axioma-studio-chatom-0.1.0.zip'])->toBeString()->toHaveLength(64)
         ->and($receipt['p09_core_sha256'])->toBe($p09['artifact_sha256']['axioma-studio-chatom-0.1.0.zip'])
+        ->and($receipt['p09_core_match'])->toBeTrue()
+        ->and($receipt['source_sha256']['axioma-studio/chatom'])->toBe($p09['source_sha256']['axioma-studio/chatom'])
         ->and($receipt['report']['optional_absent']['no_delivery_provider'])->toBeTrue()
         ->and($receipt['report']['ux01']['php_send'])->toBeTrue()
         ->and($receipt['report']['ux01']['http_send'])->toBeTrue()

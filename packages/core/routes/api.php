@@ -2,17 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Controllers\AttachmentController;
 use Chatom\Http\Controllers\ChannelController;
 use Chatom\Http\Controllers\ExtensionActionController;
 use Chatom\Http\Controllers\MentionController;
 use Chatom\Http\Controllers\MessageController;
 use Chatom\Http\Controllers\PinController;
-use Chatom\Http\Controllers\PresenceController;
-use Chatom\Reactions\Http\ReactionController;
 use Chatom\Http\Controllers\ReadReceiptController;
-use Chatom\Http\Controllers\SearchController;
-use Chatom\Http\Controllers\TypingController;
+use Chatom\Http\Controllers\RecoveryController;
+use Chatom\Reactions\Http\ReactionController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 
@@ -31,9 +28,6 @@ Route::prefix(Config::routePrefix())
     ->middleware([...Config::routeMiddleware(), 'chatom.user'])
     ->name('chatom.')
     ->group(function (): void {
-        // Presence (ephemeral)
-        Route::post('presence/heartbeat', [PresenceController::class, 'heartbeat'])->name('presence.heartbeat');
-
         // Channels
         Route::get('channels', [ChannelController::class, 'index'])->name('channels.index');
         Route::post('channels', [ChannelController::class, 'store'])->name('channels.store');
@@ -49,15 +43,10 @@ Route::prefix(Config::routePrefix())
 
         // Messages
         Route::get('channels/{channel}/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::get('channels/{channel}/recovery', [RecoveryController::class, 'show'])->name('channels.recovery');
         Route::post('channels/{channel}/messages', [MessageController::class, 'store'])->name('messages.store');
         Route::patch('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
         Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
-
-        // Search (channel-scoped message search)
-        Route::get('channels/{channel}/search', [SearchController::class, 'index'])->name('channels.search');
-
-        // Attachments (upload a binary, then reference it in attachments[])
-        Route::post('channels/{channel}/attachments', [AttachmentController::class, 'store'])->name('channels.attachments');
 
         // Mentions (per-actor inbox)
         Route::get('mentions', [MentionController::class, 'index'])->name('mentions.index');
@@ -78,10 +67,4 @@ Route::prefix(Config::routePrefix())
         Route::post('channels/{channel}/read', [ReadReceiptController::class, 'store'])->name('reads.store');
         Route::get('channels/{channel}/unread', [ReadReceiptController::class, 'unread'])->name('reads.unread');
 
-        // Typing (ephemeral)
-        Route::post('channels/{channel}/typing/start', [TypingController::class, 'start'])->name('typing.start');
-        Route::post('channels/{channel}/typing/stop', [TypingController::class, 'stop'])->name('typing.stop');
-
-        // Presence in a channel
-        Route::get('channels/{channel}/online', [PresenceController::class, 'online'])->name('presence.online');
     });

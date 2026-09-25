@@ -8,8 +8,9 @@ use Chatom\Forum\Data\Ranking\TopicSignal;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\PanelTransaction;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Read side of the topic ranking recompute: gathers, for a batch of topic channels,
@@ -140,7 +141,7 @@ final readonly class ForumRankingReadRepository
      */
     private function replyCountByChannel(array $channelIds): array
     {
-        $rows = DB::table($this->panelTable('messages'))
+        $rows = $this->panelConnection()->table($this->panelTable('messages'))
             ->whereIn('channel_id', $channelIds)
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
@@ -167,5 +168,10 @@ final readonly class ForumRankingReadRepository
         return app(PanelRegistry::class)
             ->get((string) config('forum.panel', 'forum'))
             ->table($entity);
+    }
+
+    private function panelConnection(): Connection
+    {
+        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('forum.panel', 'forum')));
     }
 }

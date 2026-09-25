@@ -20,6 +20,7 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Support\ChannelTypeDefinition;
 use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Tests\Support\StagedAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
@@ -224,7 +225,7 @@ it('accepts an attachment at or under the panel attachments.max_size override (b
         body: 'see attachment',
         panel: 'tiny',
         attachments: [
-            new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 1024),
+            StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, $channel, 'tiny'),
         ],
     ));
 
@@ -315,7 +316,7 @@ it('accepts a type inside the panel attachments.allowed_types allow-list', funct
         body: 'see attachment',
         panel: 'images-only',
         attachments: [
-            new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 10),
+            StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, $channel, 'images-only'),
         ],
     ));
 

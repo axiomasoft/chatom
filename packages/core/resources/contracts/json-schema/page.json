@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatom.dev/contracts/page.json",
+  "title": "CursorPage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data",
+    "meta"
+  ],
+  "properties": {
+    "data": {
+      "type": "array"
+    },
+    "links": {
+      "type": "object"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "cursor",
+        "per_page"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prev_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "per_page": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

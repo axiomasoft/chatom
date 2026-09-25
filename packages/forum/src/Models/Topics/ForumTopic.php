@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Topics;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
@@ -39,6 +40,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $category_id
  * @property float $hot_score
  * @property float $top_score
+ * @property string $hot_rank_key
+ * @property string $top_rank_key
  * @property bool $needs_rerank
  * @property Carbon|null $score_updated_at
  * @property array<string, mixed>|null $seo_meta
@@ -49,7 +52,10 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTopic extends Model
 {
-    use HasChatomKey;
+    use HasChatomKey, UsesForumPanel {
+        UsesForumPanel::getConnectionName insteadof HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+    }
 
     public const TABLE = 'chatom_forum_topics';
 
@@ -82,6 +88,8 @@ final class ForumTopic extends Model
         'category_id',
         'hot_score',
         'top_score',
+        'hot_rank_key',
+        'top_rank_key',
         'needs_rerank',
         'score_updated_at',
         'seo_meta',

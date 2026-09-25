@@ -267,7 +267,7 @@ it('sends the first post THROUGH the send pipeline, staging the outbox row', fun
     expect($outbox)->not->toBeNull()
         ->and($outbox->event_id)->toBe("message.created:{$messageId}")
         ->and($outbox->payload['message_id'])->toBe((string) $messageId)
-        ->and($outbox->status)->toBe('pending');
+        ->and($outbox->status)->toBe('settled');
 });
 
 it('rolls back the channel AND the topic row when the first-post send fails mid-open', function (): void {

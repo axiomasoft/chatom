@@ -9,8 +9,6 @@ use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum search projection table
@@ -41,7 +39,7 @@ final class ForumSearchTables
 {
     public function createSearchTable(Panel $panel): void
     {
-        Schema::create(ForumSearchDocument::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumSearchDocument::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineSearchDocument(table: $table, panel: $panel);
         });
 
@@ -52,7 +50,7 @@ final class ForumSearchTables
 
     public function dropSearchTable(): void
     {
-        Schema::dropIfExists(ForumSearchDocument::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumSearchDocument::TABLE);
     }
 
     /**
@@ -98,7 +96,7 @@ final class ForumSearchTables
         // panel — never the default-panel Config::table('messages'). SQLite cannot
         // reference the panel-bound table out of band, so the relation is app-enforced
         // there (the projection listener only ever writes for a real post).
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($panel->table('messages'))
@@ -119,18 +117,18 @@ final class ForumSearchTables
      */
     private function addPostgresFullTextIndex(Panel $panel): void
     {
-        if (Schema::getConnection()->getDriverName() !== 'pgsql') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'pgsql') {
             return;
         }
 
         $table = ForumSearchDocument::TABLE;
 
-        DB::statement(
+        ForumSchemaConnection::connection()->statement(
             "ALTER TABLE {$table} ADD COLUMN search_vector tsvector "
             ."GENERATED ALWAYS AS (to_tsvector('simple', coalesce(body_text, ''))) STORED",
         );
 
-        DB::statement(
+        ForumSchemaConnection::connection()->statement(
             "CREATE INDEX chatom_forum_search_vector_idx ON {$table} USING GIN (search_vector)",
         );
     }

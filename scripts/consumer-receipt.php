@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/package-source-hash.php';
+
 $rowFile = $argv[1] ?? '';
 $appDir = $argv[2] ?? '';
 $status = $argv[3] ?? '';
@@ -28,6 +30,9 @@ $receipt = [
     'php_cli' => PHP_VERSION,
     'composer' => trim((string) shell_exec('composer --version 2>/dev/null')),
     'artifact_sha256' => $artifactHashes,
+    'source_sha256' => [
+        'axioma-studio/chatom' => chatomPackageSourceHash(dirname(__DIR__).'/packages/core'),
+    ],
     'command' => 'scripts/test-consumer-install.sh',
 ];
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities;
 
+use Chatom\Exceptions\Capabilities\CapabilityAbsentException;
 use Chatom\Exceptions\Configuration\InvalidConfigurationException;
 
 /**
@@ -39,5 +40,22 @@ final readonly class CapabilityRegistry
     public function all(): array
     {
         return $this->panels;
+    }
+
+    /**
+     * Fail closed when a caller asks to use a capability that this generation
+     * does not offer. Disabled features keep their specific exceptions at the
+     * owning service; Absent/Misconfigured never become a missing-class or
+     * accidental query failure.
+     */
+    public function requireEnabled(string $panelId, Capability $capability): void
+    {
+        $state = $this->forPanel($panelId)->state($capability);
+
+        if ($state->allowsWrite()) {
+            return;
+        }
+
+        throw new CapabilityAbsentException(capability: $capability, state: $state);
     }
 }

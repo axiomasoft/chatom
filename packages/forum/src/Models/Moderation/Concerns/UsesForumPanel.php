@@ -6,21 +6,29 @@ namespace Chatom\Forum\Models\Moderation\Concerns;
 
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Support\Config;
 
 trait UsesForumPanel
 {
     public function getConnectionName(): ?string
     {
-        return $this->forumPanel()->connectionName();
+        return $this->forumPanel()?->connectionName() ?? parent::getConnectionName();
     }
 
     protected function chatomIdStrategyKey(): string
     {
-        return $this->forumPanel()->idStrategyKey();
+        return $this->forumPanel()?->idStrategyKey() ?? Config::idStrategy();
     }
 
-    private function forumPanel(): Panel
+    private function forumPanel(): ?Panel
     {
-        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        if (! app()->bound(PanelRegistry::class)) {
+            return null;
+        }
+
+        $registry = app(PanelRegistry::class);
+        $id = (string) config('forum.panel', 'forum');
+
+        return $registry->has($id) ? $registry->get($id) : null;
     }
 }

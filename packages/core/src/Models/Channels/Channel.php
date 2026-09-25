@@ -51,7 +51,7 @@ class Channel extends Model
 
     public function getTable(): string
     {
-        return Config::table('channels');
+        return $this->table ?? Config::table('channels');
     }
 
     /**

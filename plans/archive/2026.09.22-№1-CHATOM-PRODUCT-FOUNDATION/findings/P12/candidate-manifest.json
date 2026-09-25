@@ -1,0 +1,667 @@
+{
+    "schema_version": "chatom-p12-candidate-manifest/v1",
+    "candidate_version": "0.5.0",
+    "version_decision": {
+        "target": "0.5.0",
+        "justification": "Plan pre-1.0 0.5.x line. Packagist and npm returned HTTP 404 for every releasable name. git ls-remote --tags origin is empty. Composer ^0.1 cannot satisfy 0.5.0, so lockstep constraints were raised to ^0.5 before freeze. Not 1.0.0.",
+        "historical": {
+            "php_archives": "0.1.0",
+            "npm_tarballs": "0.0.0"
+        },
+        "published": "none-probed-404"
+    },
+    "identity": {
+        "git_head": "5975bf4dd1929af60f47dd6fe8540bde813e576c",
+        "worktree_dirty_paths": 410,
+        "note": "P09 extraction remains in the dirty worktree. Candidate bytes are dist/p12.1, not HEAD alone and not Packagist/npm."
+    },
+    "tools": {
+        "php": "8.4.1",
+        "freeze": "scripts/freeze-p12-candidate.sh",
+        "gate": "scripts/p12-candidate-gate.php"
+    },
+    "support": {
+        "php": "^8.3",
+        "laravel": "^11|^12|^13",
+        "lower_cells": [
+            "php8.3-laravel11-sqlite",
+            "php8.3-laravel12-sqlite"
+        ],
+        "upper_cells": [
+            "php8.4-laravel13-sqlite",
+            "php8.4-laravel13-pgsql"
+        ],
+        "id_strategies": [
+            "uuid7",
+            "ulid",
+            "bigint"
+        ],
+        "node": ">=18",
+        "mysql": "unsupported"
+    },
+    "provenance": {
+        "sbom": "absent",
+        "attestation": "absent",
+        "signing": "not-applicable",
+        "reason": "P12.1 freezes local archives only. Publication, tags and external signing are out of scope. Absence is not proof of supply-chain review."
+    },
+    "packages": [
+        {
+            "name": "axioma-studio/chatom",
+            "ecosystem": "php",
+            "kind": "engine",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-0.5.0.zip",
+            "digest": "b8a323f736cf2c928458ef9660d19bdeacc48532da96bc0b74592a3059034817",
+            "bytes": 374519,
+            "listing_sha256": "4f70c30e65774813411827140b700f2336c634f9f8a031115b9118575151bb95",
+            "source_dir": "packages/core",
+            "source_sha256": "a0dfd900a9d4df1ca72b42ca8d15bb778c6fb819e4fe4a53dd47dc925864ae2b",
+            "public_surface": "Chatom\\ChatomServiceProvider; P07 api-surface snapshot; chatom:doctor, chatom:repair, chatom:restore-rehearse",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P09.2",
+                "P09.5",
+                "P10.4",
+                "P11.2",
+                "P11.4"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-full",
+            "ecosystem": "php",
+            "kind": "metapackage",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-full-0.5.0.zip",
+            "digest": "81904d9e6dcfd5b3faf7921e6f9c43c9782600955a723411356bcdb3cda21e8f",
+            "bytes": 327,
+            "listing_sha256": "e0e670d5fb5aeaef21a3432d62a3e12df5d2c0fc65119a2dcaa8a35dbf685d64",
+            "source_dir": "packages/full",
+            "source_sha256": "32d760f4634fea3583ac2149e62b928387cf8fbb54d0de8b7f74b1a715e2f5dd",
+            "public_surface": "requires engine+delivery+attachments+presence at self.version",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P09.1",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-delivery",
+            "ecosystem": "php",
+            "kind": "companion",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-delivery-0.5.0.zip",
+            "digest": "e9c9afeeaff25a1ab819e21d004dc2ac7002b870f29eb3df6714a14eeecde84e",
+            "bytes": 38112,
+            "listing_sha256": "7d4736262859499187f95c9aa39cf7d526ea4090ef64ade923b34e39de768559",
+            "source_dir": "packages/delivery",
+            "source_sha256": "b862ad27e1d1a841ca8667c304c98482cd2468dfd02d3c8513f87ba8de2dd21c",
+            "public_surface": "Chatom\\Delivery\\DeliveryServiceProvider; chatom:relay; webhook/outbox",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P06.6",
+                "P09.2",
+                "P10.4",
+                "P11.4"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-attachments",
+            "ecosystem": "php",
+            "kind": "companion",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-attachments-0.5.0.zip",
+            "digest": "7244c235568171924a31501534e8b0b24187d0cd520634e6a959da54846008e2",
+            "bytes": 14457,
+            "listing_sha256": "0b540d3e7fc726583a06c5762423398443aef3ea9f5c54c4994f198e4ad080eb",
+            "source_dir": "packages/attachments",
+            "source_sha256": "552acc043ebad7e8994d7acf03d3305771ff30febab7fd8cbbd83b3551ae0d31",
+            "public_surface": "Chatom\\Attachments\\AttachmentsServiceProvider; chatom_attachments table",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P08.4",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-presence",
+            "ecosystem": "php",
+            "kind": "companion",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-presence-0.5.0.zip",
+            "digest": "0ef562179f6f385707720fbed0c564bd6c9eab5c6de0db9e380247d7a97da788",
+            "bytes": 6617,
+            "listing_sha256": "0682054f38975073afb297afec58f5475e0189ac15624e450f41f9ef58eea9bd",
+            "source_dir": "packages/presence",
+            "source_sha256": "be5a8bab34d15121e82595c727fedd7887459cf5c13eb4c3034666e54307443d",
+            "public_surface": "Chatom\\Presence\\Package\\PresenceServiceProvider",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P09.2"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-search",
+            "ecosystem": "php",
+            "kind": "companion",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-search-0.5.0.zip",
+            "digest": "977dd024cc0c6ffd0f51ca7409e5d4adf9b6b630b7187aa9b527de9334c2d341",
+            "bytes": 6078,
+            "listing_sha256": "6864e51132c914f650ed06a439e7bddfc63ed81ba78e18fd7549a40588b66c26",
+            "source_dir": "packages/search",
+            "source_sha256": "e775e1d6b8ce5b1bbb660209f2a4d61fc9c1e56c9b5ace78814acad2fc674123",
+            "public_surface": "Chatom\\Search\\SearchServiceProvider; optional, not in metapackage",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P09.1",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "axioma-studio/chatom-push",
+            "ecosystem": "php",
+            "kind": "companion",
+            "version": "0.5.0",
+            "artifact": "php/axioma-studio-chatom-push-0.5.0.zip",
+            "digest": "1dc476675d2398c52c05598a9ee5253c2de481d46bdb70deb71df3d237cdc771",
+            "bytes": 790,
+            "listing_sha256": "b776b4cfaf7aadbb5feba5bd50189cd5b11eeebcfe6ab707f41014018f20377e",
+            "source_dir": "packages/push",
+            "source_sha256": "91fee52314d14ae636859ee06e5c6f31f445b2c9265dc64c81516249939bf328",
+            "public_surface": "Chatom\\Push\\PushServiceProvider; optional, not in metapackage",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P09.1",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "chatom/forum",
+            "ecosystem": "php",
+            "kind": "extension",
+            "version": "0.5.0",
+            "artifact": "php/chatom-forum-0.5.0.zip",
+            "digest": "798fe9866bf698c6b2ef7e6f253b35595f973070de33a20eb38c3b2331f25792",
+            "bytes": 188629,
+            "listing_sha256": "90cdc5d76b7d8570570adc724e4cf60cf2ff6b550c1622d90b4b16779cde41e3",
+            "source_dir": "packages/forum",
+            "source_sha256": "0d41ff075ac3e381741c684446b71aa0733ec7c8c18677284241939d99a82bcf",
+            "public_surface": "Chatom\\Forum\\ForumServiceProvider",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P08.4",
+                "P09.2",
+                "P11.3"
+            ]
+        },
+        {
+            "name": "chatom/poll",
+            "ecosystem": "php",
+            "kind": "extension",
+            "version": "0.5.0",
+            "artifact": "php/chatom-poll-0.5.0.zip",
+            "digest": "4f63a8eaeac51cae2ed97783b4f43eb7bf03eae467ebe3b3889e0b8917b31f09",
+            "bytes": 18443,
+            "listing_sha256": "c125bad3a7dbe529295bf3c186c747a0ac6e2b0f10de1715a9da0363c5ade724",
+            "source_dir": "packages/poll",
+            "source_sha256": "5dac449cc2dd3d162c93e41a81af1c457ae33193e07e998e0369b9cc12e2f5dc",
+            "public_surface": "Chatom\\Poll\\PollServiceProvider",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P08.4",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "chatom/voice",
+            "ecosystem": "php",
+            "kind": "extension",
+            "version": "0.5.0",
+            "artifact": "php/chatom-voice-0.5.0.zip",
+            "digest": "920242b806b07808a0cf972cc1fa029b232094f16c24f82f4b69301344fdca6d",
+            "bytes": 10124,
+            "listing_sha256": "92eff39245e096580a2aaf4f921879f7992e00fd57708b017bba8eb62b18da43",
+            "source_dir": "packages/voice",
+            "source_sha256": "bfd65c049ae36318bddca5ddde8dfd60c1574607ca36f965d84700e936cb030a",
+            "public_surface": "Chatom\\Voice\\VoiceServiceProvider; requires attachments",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P08.4",
+                "P09.2"
+            ]
+        },
+        {
+            "name": "@chatom/client",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-client-0.5.0.tgz",
+            "digest": "1333153a0b3f87b7660a7ad74f6c07f92080cbf779f8d780e73b49423489cb05",
+            "bytes": 165150,
+            "listing_sha256": "476ae711ce0ad2b9862282ec0b109f3f7cbf0f79e6dbac8664a41cd290b7a84a",
+            "source_dir": "clients/client",
+            "source_sha256": "faabf2a5125da093d95f335c90861fa566ec6342b6b067a178c7cabe3b26027c",
+            "public_surface": "exports . (ESM+CJS+types)",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6",
+                "P11.3"
+            ]
+        },
+        {
+            "name": "@chatom/vue",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-vue-0.5.0.tgz",
+            "digest": "27405c9ba766940f2f5da10c40dcc6df5a27272be7131fc6f0041e08fe6e3690",
+            "bytes": 123533,
+            "listing_sha256": "72e359d8afb1b24b200efc4be1d1e99681c13ecd5a9ea11b7758c2ca13428df9",
+            "source_dir": "clients/vue",
+            "source_sha256": "4e29e8263d29e6511104c2fd6c1a69de841cd2f5ea1c6ef62708da165725cdf7",
+            "public_surface": "exports . /style.css /theme.css /theme/*.css from dist",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6",
+                "P11.3"
+            ]
+        },
+        {
+            "name": "@chatom/forum",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-forum-0.5.0.tgz",
+            "digest": "d4278027d55d2745989ad2b23b29a9f3cbc5be671b4a20a34fc1d192cb1f06d0",
+            "bytes": 63211,
+            "listing_sha256": "a22d9db90c15431eb419bde6f38e4babe3eb331fd6338da0334e1925b2e29143",
+            "source_dir": "clients/forum",
+            "source_sha256": "6a6fd03f5617870b5b6f85c688b4b5c64e74a241393fa5f15f37be9112335891",
+            "public_surface": "exports . (ESM+CJS); ./vue is optional and not P11.3 UX04 packed proof",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P11.3"
+            ]
+        },
+        {
+            "name": "@chatom/react",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-react-0.5.0.tgz",
+            "digest": "13f416908e42321bbeeeb7249451aeb483e7d90dabef1fad472912cfd6e310e6",
+            "bytes": 37673,
+            "listing_sha256": "25290eed4a4852801574b6e12c0c4f8dd3ec541ae43f1305e01702c04355f370",
+            "source_dir": "clients/react",
+            "source_sha256": "ed4c9ca2334581c593eea6419cb94c089fec59e931d999676d308f2f4dbdf9dd",
+            "public_surface": "exports .",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6"
+            ]
+        },
+        {
+            "name": "@chatom/poll",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-poll-0.5.0.tgz",
+            "digest": "b15b49024f8953ffe030189ca0364e3d43cc1fbedffbdf1205cb464a9fe7847d",
+            "bytes": 11305,
+            "listing_sha256": "c30838ae82e532e9a0c2bb048317c3268fb69e90a41baf263a47d3d167078b3a",
+            "source_dir": "clients/poll",
+            "source_sha256": "53ee7fb65e1054679c16f95edfd431fc57166a000f32b266aa696516d6fbf398",
+            "public_surface": "exports . /style.css",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6"
+            ]
+        },
+        {
+            "name": "@chatom/voice",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-voice-0.5.0.tgz",
+            "digest": "15471978109e2f085b4058a8d2fa27d823be733ffacce7ebaa75084ba13a3267",
+            "bytes": 11667,
+            "listing_sha256": "4e49a03b0143751b24dd52dbf05f926d2313d049034a4616b2c10fd7efb211c1",
+            "source_dir": "clients/voice",
+            "source_sha256": "cdcbe44086585d861c71c9e62947b0abd878597269309a6c99ed87cbea8d880d",
+            "public_surface": "exports . /style.css",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6"
+            ]
+        },
+        {
+            "name": "@chatom/widget",
+            "ecosystem": "npm",
+            "kind": "client",
+            "version": "0.5.0",
+            "artifact": "npm/chatom-widget-0.5.0.tgz",
+            "digest": "df3198f62af0c5691b81b6b9cca9c439f7f1ff9f866918136b9982a170abab1f",
+            "bytes": 588408,
+            "listing_sha256": "5b058d484afd3e3bc8c8fbbaca5f1814bcda749546bcffccd09a7915cc2547f0",
+            "source_dir": "clients/widget",
+            "source_sha256": "f4a749c34f41ff8b3e5bdaa7e736f5b578f03d07a9e4c6de8730fc8b44dcc6cb",
+            "public_surface": "Custom Element bundle; freeze rewrites workspace * deps to 0.5.0",
+            "support": {
+                "php": "^8.3",
+                "laravel": "^11|^12|^13",
+                "lower_cells": [
+                    "php8.3-laravel11-sqlite",
+                    "php8.3-laravel12-sqlite"
+                ],
+                "upper_cells": [
+                    "php8.4-laravel13-sqlite",
+                    "php8.4-laravel13-pgsql"
+                ],
+                "id_strategies": [
+                    "uuid7",
+                    "ulid",
+                    "bigint"
+                ],
+                "node": ">=18",
+                "mysql": "unsupported"
+            },
+            "owning_evidence": [
+                "P07.6"
+            ]
+        }
+    ],
+    "historical_receipts": {
+        "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json": "0.1.0 PHP archives; not the 0.5.0 candidate",
+        "tests/Consumers/Laravel/receipts/laravel-comments-php84-l13-sqlite.json": "0.1.0 engine zip",
+        "tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json": "0.0.0 npm tarballs"
+    }
+}

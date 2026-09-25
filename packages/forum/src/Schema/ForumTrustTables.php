@@ -9,7 +9,6 @@ use Chatom\Forum\Models\Moderation\ForumMemberTrust;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum trust-band table
@@ -29,14 +28,14 @@ final class ForumTrustTables
 {
     public function createTrustTables(Panel $panel): void
     {
-        Schema::create(ForumMemberTrust::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumMemberTrust::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineMemberTrust(table: $table, panel: $panel);
         });
     }
 
     public function dropTrustTables(): void
     {
-        Schema::dropIfExists(ForumMemberTrust::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumMemberTrust::TABLE);
     }
 
     /**

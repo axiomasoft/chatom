@@ -19,8 +19,8 @@ use Chatom\Operations\ReactionTransitionContext;
 use Chatom\Operations\ReactionTransitionResult;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -87,7 +87,7 @@ readonly class ReactionService
             }
 
             if ($result->code === ReactionTransitionCode::Created && $result->reaction instanceof Reaction) {
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $this->panels->get($panelId ?? 'default'),
                     event: WebhookEvent::ReactionAdded,
                     eventId: 'reaction.added:'.$result->reaction->getKey(),
@@ -155,7 +155,7 @@ readonly class ReactionService
             }
 
             if ($result->code === ReactionTransitionCode::Created) {
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $this->panels->get($panelId ?? 'default'),
                     event: WebhookEvent::ReactionRemoved,
                     eventId: 'reaction.removed:'.$messageId.':'.$actor->getChatomId().':'.$emoji,

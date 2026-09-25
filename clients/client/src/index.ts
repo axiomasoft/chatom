@@ -49,6 +49,7 @@ export type {
   // resources
   Channel,
   ChannelMember,
+  RecoverySnapshot,
   Member,
   Message,
   Reaction,

@@ -3,24 +3,18 @@
     "baseline": "B-SUPPORT-laravel-13",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-09-25T09:19:50+00:00",
+    "observed_at": "2026-09-25T10:58:20+00:00",
     "php_cli": "8.4.1",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axioma-studio-chatom-0.1.0.zip": "b6373658cd6d603f5981f06dc02f82337da0bdeae7a32a6c27f551071895daf1",
-        "axioma-studio-chatom-attachments-0.1.0.zip": "78e0cb96e9f1184e98399ac330be70c5ab2ca7d77ed02a3f18ece453f16d11ab",
-        "axioma-studio-chatom-delivery-0.1.0.zip": "664a560d1cf4199560c6e513bb6b007e45223e47ff603a968783f0010b0384b4",
-        "axioma-studio-chatom-full-0.1.0.zip": "d68095a58a69249dfbf55d928328eb8cb8b88aba805bbc017f303819cc8eeb7b",
-        "axioma-studio-chatom-presence-0.1.0.zip": "27ef5292cbdba13ee54e7c43e18f92c93f762e45ff4e2cba90648dabdb98c86b",
-        "axioma-studio-chatom-push-0.1.0.zip": "5e12cab3eba1f48573873ce2caca0f3610c33e099542acbb6b77196ea941328c",
-        "axioma-studio-chatom-search-0.1.0.zip": "567137aaf8a83679dbc63183ea6085a3d813b30cdc29d9876352e13ff3f8139c",
-        "chatom-forum-0.1.0.zip": "56f45a7bdba33d5abe9b799714a69efca4acdee2ab856075cee58a09a659a66b",
-        "chatom-poll-0.1.0.zip": "ddc27e473b8e7eeeb6172eb1da554f73a9eb1ac4e5dde8ae54201e10545a7b6c",
-        "chatom-voice-0.1.0.zip": "1b8cb3df85107152a8b16e5fd726f4a4e52420ce5dd6afed87ae0818daacce91"
+        "axioma-studio-chatom-0.1.0.zip": "06525a200c9d86a54c62d036b2d436c89af50df4c96ec5fc5706589d9a2320bd"
+    },
+    "source_sha256": {
+        "axioma-studio/chatom": "f9907368369d28555c1c18a926ca088eeb69c63ec0044890b41db4111fec72eb"
     },
     "p09_cell": "cell-php84-l13-sqlite-core",
-    "p09_core_sha256": "e9ec16c5d7d7b15ec0613ae5702bcdb989badc90d87784dc358920c6e91b5d1b",
-    "p09_core_match": false,
+    "p09_core_sha256": "06525a200c9d86a54c62d036b2d436c89af50df4c96ec5fc5706589d9a2320bd",
+    "p09_core_match": true,
     "command": "scripts/test-laravel-reference-consumer.sh",
     "resolved": {
         "laravel/framework": "versions : * v13.33.0",
@@ -34,7 +28,7 @@
             "no_delivery_provider": true
         },
         "ux01": {
-            "channel_id": "01a0d7dc-0799-71a9-ba81-6470cbb53c53",
+            "channel_id": "01a0d837-5584-70fa-b684-aced13ed35a2",
             "php_send": true,
             "http_send": true,
             "history": 2

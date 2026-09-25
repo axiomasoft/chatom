@@ -1,12 +1,12 @@
 {
   "$schema": "urn:chatom:consumer-matrix:v1",
   "schema_version": "1.0.0",
-  "pairwise_rationale": "Covers the P00 floor (PHP 8.2 × Laravel 11), an upper Laravel 12 seam, the current lock profile (PHP 8.4 × Laravel 13), SQLite and PostgreSQL database profiles, core-only and full-stack discovery, and each companion with artifact-backed core. Monorepo Pest 4 / PHP 8.2 CI drift is recorded as an explicit red tooling row, not as a runtime floor change.",
+  "pairwise_rationale": "Covers the owner-updated floor (PHP 8.3 × Laravel 11), a Laravel 12 seam (PHP 8.3), the current lock profile (PHP 8.4 × Laravel 13), SQLite and PostgreSQL database profiles, core-only and full-stack discovery, and each companion with artifact-backed core. Historical PHP 8.2 receipts remain archived but are outside the supported matrix.",
   "rows": [
     {
-      "id": "cell-php82-l11-sqlite-core",
-      "baseline": "B-SUPPORT-php-8.2",
-      "php": "8.2",
+      "id": "cell-php83-l11-sqlite-core",
+      "baseline": "D03-owner-update-2026-09-25",
+      "php": "8.3",
       "laravel": "11.*",
       "database": "sqlite",
       "profile": "core-only",
@@ -85,15 +85,74 @@
       "expect": "green"
     },
     {
-      "id": "cell-monorepo-php82-pest-lock",
-      "baseline": "B-FINDING-N05",
-      "php": "8.2",
+      "id": "cell-php84-l13-sqlite-batteries",
+      "baseline": "B-PKG-php-full",
+      "php": "8.4",
       "laravel": "13.*",
       "database": "sqlite",
-      "profile": "monorepo-dev-graph",
-      "resolution_mode": "documented-red",
-      "expect": "red",
-      "note": "Root composer dev graph (Pest 4 / PHPUnit 12) requires PHP ^8.3; library manifests remain ^8.2."
+      "profile": "batteries",
+      "resolution_mode": "upper",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-delivery",
+      "baseline": "B-PKG-php-delivery",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "delivery",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-attachments",
+      "baseline": "B-PKG-php-attachments",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "attachments",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-presence",
+      "baseline": "B-PKG-php-presence",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "presence",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-search",
+      "baseline": "B-PKG-php-search",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "search",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-push",
+      "baseline": "B-PKG-php-push",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "push",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-forum-poll",
+      "baseline": "B-PKG-php-forum-poll",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "forum-poll",
+      "resolution_mode": "pairwise",
+      "expect": "green"
     }
   ]
 }

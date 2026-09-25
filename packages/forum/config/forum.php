@@ -28,6 +28,10 @@ return [
     */
     'panel' => 'forum',
 
+    // Optional named Laravel connection for both forum core tables and sidecars.
+    // Null follows database.default.
+    'connection' => null,
+
     /*
     | The channel type name this package owns and registers on
     | chatom.channel_types. Kept here so other forum code references one constant.

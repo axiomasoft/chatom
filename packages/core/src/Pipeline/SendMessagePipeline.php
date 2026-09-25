@@ -54,7 +54,7 @@ final readonly class SendMessagePipeline
     /**
      * @var list<class-string>
      */
-    public const MANDATORY_STAGES = [
+    public const array MANDATORY_STAGES = [
         ValidateContent::class,
         AuthorizeSender::class,
         PersistMessage::class,

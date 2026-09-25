@@ -61,7 +61,8 @@ function canAcceptPost(post: ForumPost): boolean {
 }
 
 function onVote(post: ForumPost, value: ForumVoteValue): void {
-  void vote(post, value);
+  const desired = post.viewer_state?.vote?.myVote === value ? 0 : value;
+  void vote(post, desired);
 }
 
 function onAccept(post: ForumPost): void {

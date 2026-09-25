@@ -15,13 +15,13 @@ use Illuminate\Contracts\Container\Container;
  * One transport-neutral snapshot. It does not paginate history, move the
  * private read mark, or promise replay from a checkpoint.
  */
-final class RecoveryService
+final readonly class RecoveryService
 {
-    public const SCHEMA = 1;
+    public const int SCHEMA = 1;
 
-    public const FRESH_SECONDS = 900;
+    public const int FRESH_SECONDS = 900;
 
-    public const REPLACEMENT = [
+    public const array REPLACEMENT = [
         'channel',
         'members',
         'messages',
@@ -32,9 +32,9 @@ final class RecoveryService
     ];
 
     public function __construct(
-        private readonly RecoveryReader $reader,
-        private readonly Container $container,
-        private readonly Signals $signals,
+        private RecoveryReader $reader,
+        private Container $container,
+        private Signals $signals,
     ) {}
 
     /**
@@ -58,9 +58,7 @@ final class RecoveryService
         );
 
         if ($read['found'] !== true) {
-            $reason = $context->panelId !== 'default' ? 'cross_panel' : 'not_found';
-
-            return $this->clear($context, $request, $reason);
+            return $this->clear($context, $request, 'not_found');
         }
 
         if ($read['active_member'] !== true) {

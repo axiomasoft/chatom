@@ -191,6 +191,18 @@ function seedMembershipRace(
     }
 
     $race->statement('create table if not exists membership_race_gate (id integer primary key)');
+    $race->statement(<<<'SQL'
+        create table if not exists chatom_audit_records (
+            id uuid primary key,
+            action varchar(255) not null,
+            actor_namespace varchar(255) not null,
+            actor_id varchar(255) not null,
+            target json not null,
+            outcome varchar(255) not null,
+            correlation_id varchar(255) null,
+            occurred_at timestamp not null
+        )
+        SQL);
 }
 
 /**

@@ -31,7 +31,7 @@ final class ConfigurationCompiler
      *
      * @var list<string>
      */
-    public const CORE_KEYS = [
+    public const array CORE_KEYS = [
         'route',
         'user',
         'table_names',
@@ -58,7 +58,7 @@ final class ConfigurationCompiler
     /**
      * @param  array<string, mixed>  $config
      */
-    public static function compile(array $config): RuntimeDefinitions
+    public static function compile(array $config, bool $attachmentsInstalled = true): RuntimeDefinitions
     {
         self::assertCoreKeys($config);
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
@@ -81,6 +81,11 @@ final class ConfigurationCompiler
         }
 
         foreach ($models as $key => $class) {
+            if (in_array($key, ['attachment', 'outbox', 'webhook_endpoint', 'webhook_delivery'], true)
+                && ! class_exists($class)) {
+                continue;
+            }
+
             self::assertExistingClass($class, "models.{$key}");
         }
 
@@ -111,6 +116,7 @@ final class ConfigurationCompiler
             models: $models,
             defaultIdStrategy: $defaultIdStrategy,
             channelTypes: $channelTypes,
+            attachmentsInstalled: $attachmentsInstalled,
         );
 
         $capabilities = CapabilityCompiler::compile(
@@ -174,6 +180,7 @@ final class ConfigurationCompiler
         array $models,
         string $defaultIdStrategy,
         ChannelTypeRegistry $channelTypes,
+        bool $attachmentsInstalled,
     ): PanelRegistry {
         $defaultClass = $config['default_panel'] ?? null;
 
@@ -222,6 +229,10 @@ final class ConfigurationCompiler
         $frozen = [];
 
         foreach ($builders as $id => $builder) {
+            if (! $attachmentsInstalled && ! $builder->featureIsSet('attachments')) {
+                $builder->feature('attachments', false);
+            }
+
             $prefix = $builder->tablePrefixValue();
 
             if ($prefix !== null) {

@@ -4,7 +4,7 @@ import { ChatomClient } from "../client.js";
 import { ChatomChat, createChatomChat } from "../chat.js";
 import { FakeTransport, channelName } from "../transport.js";
 import { makeFetch } from "./helpers.js";
-import type { Message } from "../types.js";
+import type { Message, RecoverySnapshot } from "../types.js";
 
 const BASE = "https://app.test/api/v1/chatom";
 
@@ -38,9 +38,40 @@ function page(data: Message[], nextCursor: string | null = null) {
   };
 }
 
+function recovery(messages: Message[], disposition: "replace" | "clear" = "replace"): RecoverySnapshot {
+  return {
+    disposition, reason: disposition === "clear" ? "not_member" : null,
+    schema: 1, checkpoint_verdict: "issued", checkpoint: "checkpoint-1",
+    replacement: ["channel", "members", "messages", "reactions", "pins", "extensions", "viewer"],
+    history_continuation: null, viewer: { last_read_position: null },
+    history_cursor: null,
+    channel: disposition === "clear" ? null : { id: "c", type: "messaging", name: null, revision: 1, frozen: false, member_count: 0, settings: null, extra_data: null, last_message_at: null, archived_at: null, created_at: null, updated_at: null },
+    members: [], removed_member_ids: [],
+    messages: messages.map((m, index) => ({
+      id: m.id, channel_id: "c", sender_id: m.sender_id, type: m.type,
+      status: m.status, position: messages.length - index, revision: m.revision ?? 1,
+      visible: true, deleted: false, body: m.body, content: m.content ?? null,
+      created_at: m.created_at, updated_at: m.updated_at, edited_at: m.edited_at,
+      silent: m.silent, reply_to_id: m.reply_to_id, parent_id: m.parent_id,
+      reply_count: m.reply_count, client_message_id: m.client_message_id,
+      extra_data: m.extra_data,
+    })),
+    reactions: [], pins: [], extensions: [], high_position: messages.length,
+    core_only: true,
+  };
+}
+
 describe("ChatomChat — watch + live receive", () => {
   it("loads the first page and receives a live message via the transport", async () => {
-    const fake = makeFetch([{ json: page([serverMessage({ id: "m1" })]) }]);
+    const snapshot = recovery([serverMessage({ id: "m1" })]);
+    if (snapshot.channel) {
+      snapshot.channel.frozen = true;
+      snapshot.channel.settings = { topic: "important" };
+    }
+    snapshot.members = [{ channel_id: "c", user_id: "42", role: "owner", revision: 2,
+      unread_count: 3, notifications: false, joined_at: "2026-06-30T09:00:00Z",
+      left_at: null, muted_until: null, last_read_at: null, last_read_message_id: null }];
+    const fake = makeFetch([{ json: snapshot }]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const transport = new FakeTransport();
     const chat = new ChatomChat({ client, transport, userId: "42" });
@@ -49,6 +80,9 @@ describe("ChatomChat — watch + live receive", () => {
     const ch = chat.channel("c");
     const { messages } = await ch.watch();
     expect(messages.get().map((m) => m.id)).toEqual(["m1"]);
+    expect(chat.store.channel("c")?.settings).toEqual({ topic: "important" });
+    expect(chat.store.channel("c")?.frozen).toBe(true);
+    expect(ch.members()[0]?.notifications).toBe(false);
 
     // A peer's message arrives over the socket.
     transport.emit(channelName("c"), "message.created", {
@@ -61,7 +95,7 @@ describe("ChatomChat — watch + live receive", () => {
 describe("ChatomChat — optimistic send + broadcast dedup", () => {
   it("send shows pending, then dedups when its own broadcast echoes back", async () => {
     const fake = makeFetch([
-      { json: page([]) }, // watch: empty history
+      { json: recovery([]) }, // watch: empty authoritative snapshot
       { status: 201, json: serverMessage({ id: "server-1", client_message_id: "cmid-1" }) },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
@@ -105,7 +139,7 @@ describe("ChatomChat — optimistic send + broadcast dedup", () => {
 describe("ChatomChat — loadMore cursor paging", () => {
   it("stitches an older page onto the history via the cursor", async () => {
     const fake = makeFetch([
-      { json: page([serverMessage({ id: "m3", created_at: "2026-06-30T10:03:00.000Z" })], "CURSOR2") },
+      { json: { ...recovery([serverMessage({ id: "m3", created_at: "2026-06-30T10:03:00.000Z" })]), history_cursor: "CURSOR2", history_continuation: "2" } },
       { json: page([
           serverMessage({ id: "m2", created_at: "2026-06-30T10:02:00.000Z" }),
           serverMessage({ id: "m1", created_at: "2026-06-30T10:01:00.000Z" }),
@@ -137,9 +171,9 @@ describe("ChatomChat — loadMore cursor paging", () => {
 describe("ChatomChat — reconnect reconcile", () => {
   it("reloads the freshest page on reconnect, recovering messages missed in the gap", async () => {
     const fake = makeFetch([
-      { json: page([serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" })]) },
+      { json: recovery([serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" })]) },
       // reconcile fetch after reconnect: m2 was broadcast during the disconnect
-      { json: page([
+      { json: recovery([
           serverMessage({ id: "m2", created_at: "2026-06-30T10:01:00.000Z" }),
           serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" }),
         ]) },
@@ -162,6 +196,102 @@ describe("ChatomChat — reconnect reconcile", () => {
 
     expect(ch.messages.get().map((m) => m.id)).toEqual(["m2", "m1"]);
     expect(fake.calls).toHaveLength(2);
+    expect(fake.last().url).toContain("/channels/c/recovery");
+  });
+
+  it("clears channel data when recovery reports revoked membership", async () => {
+    const fake = makeFetch([
+      { json: recovery([serverMessage({ id: "private" })]) },
+      { json: recovery([], "clear") },
+    ]);
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), transport });
+    chat.connect();
+    const handle = chat.channel("c");
+    await handle.watch();
+    transport.drop();
+    transport.restore();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(handle.messages.get()).toEqual([]);
+    expect(chat.store.channel("c")).toBeUndefined();
+  });
+
+  it("replaces stale rows after a position gap and replays notices buffered during the snapshot", async () => {
+    let finishRecovery: ((response: Response) => void) | undefined;
+    let recoveryCalls = 0;
+    const fake = makeFetch([{ json: recovery([serverMessage({ id: "stale" })]) }]);
+    const fetch: typeof fake.fetch = (url, init) => {
+      if (url.includes("/recovery")) {
+        recoveryCalls += 1;
+        if (recoveryCalls > 1) {
+          return new Promise<Response>((resolve) => { finishRecovery = resolve; });
+        }
+      }
+      return fake.fetch(url, init);
+    };
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch }), transport });
+    chat.connect();
+    const handle = chat.channel("c");
+    await handle.watch();
+    transport.emit(channelName("c"), "message.created", {
+      event: "message.created", event_id: "one", channel_position: 1,
+      resource_revision: 1,
+      data: { id: "one", channel_id: "c", sender_id: "42", type: "regular", body: "one" },
+    });
+    transport.emit(channelName("c"), "message.created", {
+      event: "message.created", event_id: "three", channel_position: 3,
+      resource_revision: 1,
+      data: { id: "three", channel_id: "c", sender_id: "42", type: "regular", body: "three" },
+    });
+    expect(chat.store.recovery("c")).toBe("gap");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(finishRecovery).toBeTypeOf("function");
+    transport.emit(channelName("c"), "message.created", {
+      event: "message.created", event_id: "four", channel_position: 4,
+      resource_revision: 1,
+      data: { id: "four", channel_id: "c", sender_id: "42", type: "regular", body: "four" },
+    });
+    finishRecovery?.(new Response(JSON.stringify({ ...recovery([
+      serverMessage({ id: "three", body: "three", revision: 1 }),
+      serverMessage({ id: "one", body: "one", revision: 1 }),
+    ]), high_position: 3 }), { headers: { "Content-Type": "application/json" } }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(handle.messages.get().map((m) => m.id)).toEqual(["four", "three", "one"]);
+    expect(chat.store.recovery("c")).toBe("current");
+  });
+
+  it("refreshes again for an unordered reaction arriving during a snapshot", async () => {
+    let finishSecond: ((response: Response) => void) | undefined;
+    let recoveryCalls = 0;
+    const m = serverMessage({ id: "m1" });
+    const authoritative = recovery([m]);
+    authoritative.reactions = [{ id: "r1", message_id: "m1", user_id: "99", emoji: "👍" }];
+    const fake = makeFetch([{ json: recovery([m]) }, { json: authoritative }]);
+    const fetch: typeof fake.fetch = (url, init) => {
+      if (url.includes("/recovery")) {
+        recoveryCalls += 1;
+        if (recoveryCalls === 2) return new Promise<Response>((resolve) => { finishSecond = resolve; });
+      }
+      return fake.fetch(url, init);
+    };
+    const transport = new FakeTransport();
+    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch }), transport });
+    chat.connect();
+    const handle = chat.channel("c");
+    await handle.watch();
+    transport.drop();
+    transport.restore();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(finishSecond).toBeTypeOf("function");
+    transport.emit(channelName("c"), "reaction.added", {
+      event: "reaction.added", event_id: "r1",
+      data: { message_id: "m1", channel_id: "c", user_id: "99", emoji: "👍" },
+    });
+    finishSecond?.(new Response(JSON.stringify(recovery([m])), { headers: { "Content-Type": "application/json" } }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(recoveryCalls).toBe(3);
+    expect(handle.messages.get()[0]?.reaction_summary).toEqual({ "👍": 1 });
   });
 });
 

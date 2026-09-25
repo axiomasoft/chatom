@@ -16,7 +16,7 @@ import {
   flush,
   makeChat,
   makeFetch,
-  page,
+  recovery,
   serverMessage,
 } from "./helpers.js";
 import ChatProvider from "../components/ChatProvider.vue";
@@ -28,8 +28,8 @@ import ChatomWidget from "../widget/ChatomWidget.vue";
 function widgetFetch() {
   return makeFetch([
     { json: channelPage([channelRecord("a", "Alpha"), channelRecord("b", "Beta")]) },
-    { json: page([serverMessage({ id: "m1", channel_id: "a", body: "hi from alpha" })]) },
-    { json: page([serverMessage({ id: "m2", channel_id: "b", body: "hi from beta" })]) },
+    { json: recovery([serverMessage({ id: "m1", channel_id: "a", body: "hi from alpha" })]) },
+    { json: recovery([serverMessage({ id: "m2", channel_id: "b", body: "hi from beta" })]) },
   ]);
 }
 
@@ -269,7 +269,7 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
 describe("ChatWindow — polite live region announces incoming messages", () => {
   it("a peer's new message updates the aria-live region; own sends do not", async () => {
     const { fetch } = makeFetch([
-      { json: page([serverMessage({ id: "m1", channel_id: "a", sender_id: "u-me", body: "hi" })]) },
+      { json: recovery([serverMessage({ id: "m1", channel_id: "a", sender_id: "u-me", body: "hi" })]) },
     ]);
     const { chat, transport } = makeChat(fetch, { userId: "u-me" });
 
@@ -303,6 +303,8 @@ describe("ChatWindow — polite live region announces incoming messages", () => 
       sender_id: "u-anna",
       type: "regular",
       body: "ping",
+      resource_revision: 1,
+      channel_position: 2,
     });
     await nextTick();
     expect(live.text()).toContain("Anna");

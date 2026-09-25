@@ -17,6 +17,7 @@ use Chatom\Models\Messages\Message;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Tests\Support\StagedAttachment;
 use Chatom\Voice\Data\VoiceData;
 use Chatom\Voice\VoiceServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -260,13 +261,13 @@ it('persists a message whose content carries a valid chatom.voice node and reads
         body: '',
         content: $document,
         attachments: [
-            new AttachmentData(
+            StagedAttachment::forSend(new AttachmentData(
                 type: AttachmentType::Voice,
                 url: 'https://example.test/note.ogg',
                 sizeBytes: 4096,
                 name: 'note.ogg',
                 meta: ['duration_ms' => 18342],
-            ),
+            ), $sender, $channel),
         ],
     ));
 

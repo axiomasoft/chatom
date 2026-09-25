@@ -498,7 +498,7 @@ it('rejects a stale restore revision without changing the post or its audit trai
     hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f', revision: 1)
-        ->assertStatus(400);
+        ->assertStatus(412);
 
     expect(ForumMessage::query()->findOrFail($firstMessageId)->status)->toBe(MessageStatus::Hidden)
         ->and(ForumModerationAction::query()->where('action', ForumModerationAction::ACTION_RESTORE)->count())->toBe(0);

@@ -10,7 +10,6 @@ use Chatom\Forum\Models\Subscriptions\ForumSubscription;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum read-tracking + subscription tables — the
@@ -37,8 +36,8 @@ final class ForumReadStateTables
 
     public function dropReadStateTables(): void
     {
-        Schema::dropIfExists(ForumSubscription::TABLE);
-        Schema::dropIfExists(ForumTopicUserState::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumSubscription::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTopicUserState::TABLE);
     }
 
     /**
@@ -77,7 +76,7 @@ final class ForumReadStateTables
 
         // FK to the FORUM panel's channels table (forum_channels), resolved from the
         // panel — never the default-panel Config::table('channels') (chatom_channels).
-        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('channel_id')
                 ->references('id')
                 ->on($panel->table('channels'))
@@ -118,14 +117,14 @@ final class ForumReadStateTables
 
     private function createTopicUserStateTable(Panel $panel): void
     {
-        Schema::create(ForumTopicUserState::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumTopicUserState::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineTopicUserState(table: $table, panel: $panel);
         });
     }
 
     private function createSubscriptionsTable(Panel $panel): void
     {
-        Schema::create(ForumSubscription::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumSubscription::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineSubscriptions(table: $table, panel: $panel);
         });
     }

@@ -53,6 +53,7 @@ type PanelOptions from ./client.js
 type Pin from ./types.js
 type Reaction from ./types.js
 type ReactionInput from ./types.js
+type RecoverySnapshot from ./types.js
 type SearchOptions from ./client.js
 type SendMessageInput from ./types.js
 type UnreadState from ./types.js

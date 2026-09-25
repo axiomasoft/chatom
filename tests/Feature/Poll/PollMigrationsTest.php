@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -46,12 +49,23 @@ it('applies the chatom_poll_votes ballots table on SQLite', function (): void {
 });
 
 it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_id) constraint', function (): void {
-    // A real PollExtension row, so poll_instance_id satisfies its FK to the instance.
-    $sender = pollActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
-    $channel = pollChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
-    sendPollMessage($channel, $sender);
-
-    $instance = PollExtension::query()->where('instance_id', 'poll-1')->firstOrFail();
+    // Seed the FK parents locally; this schema test does not need the send path.
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => $actorId]);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => $actorId,
+        'type' => 'regular',
+        'status' => 'sent',
+        'body' => 'poll schema fixture',
+    ]);
+    $instance = PollExtension::query()->create([
+        'panel' => 'default',
+        'instance_id' => 'poll-1',
+        'message_id' => $message->getKey(),
+        'version' => 1,
+        'data' => [],
+    ]);
 
     // The first ballot is accepted.
     PollVote::query()->create([
@@ -63,11 +77,11 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // An IDENTICAL (poll, voter, option) ballot is rejected at the DB layer — the
     // unique constraint is what lets single-select replace and multiselect toggle
     // without ever accumulating duplicate rows.
-    expect(fn () => PollVote::query()->create([
+    expect(fn () => DB::transaction(fn () => PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
         'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
-    ]))->toThrow(QueryException::class);
+    ])))->toThrow(QueryException::class);
 
     // A different option by the same voter is a distinct, allowed ballot.
     PollVote::query()->create([

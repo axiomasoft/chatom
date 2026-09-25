@@ -147,6 +147,30 @@ it('signs the exact JSON body the endpoint receives with the endpoint secret', f
     });
 });
 
+it('puts resource revision and channel position in the envelope, outside allowlisted data', function (): void {
+    Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
+    $endpoint = webhookEndpoint(['data_allowlist' => ['message_id', 'channel_id']]);
+    $delivery = pendingDelivery($endpoint, [
+        'payload' => [
+            'message_id' => 'm-1',
+            'channel_id' => 'c-1',
+            '__resource_revision' => 4,
+            '__channel_position' => 7,
+        ],
+    ]);
+
+    runDeliver($delivery);
+
+    Http::assertSent(function (Request $request): bool {
+        $body = json_decode($request->body(), true, 512, JSON_THROW_ON_ERROR);
+
+        return $body['resource_revision'] === 4
+            && $body['channel_position'] === 7
+            && ! array_key_exists('__resource_revision', $body['data'])
+            && ! array_key_exists('__channel_position', $body['data']);
+    });
+});
+
 // ---------------------------------------------------------------------------
 // non-2xx — failed, attempts++, next_retry_at in the future, last_error
 // ---------------------------------------------------------------------------
@@ -207,6 +231,7 @@ it('uses the configured backoff schedule for next_retry_at', function (): void {
         expect($delivery->refresh()->next_retry_at->format('Y-m-d H:i:s'))
             ->toBe(now()->addSeconds(10)->format('Y-m-d H:i:s'));
 
+        Carbon::setTestNow($delivery->next_retry_at);
         runDeliver($delivery);
 
         // Second failed attempt (attempt #2) uses backoff[1] = 30s.
@@ -232,9 +257,11 @@ it('parks the delivery dead after max_attempts and bumps the endpoint failure_co
     runDeliver($delivery);
     expect($delivery->refresh()->status)->toBe('retryable');
 
+    Carbon::setTestNow($delivery->next_retry_at);
     runDeliver($delivery);
     expect($delivery->refresh()->status)->toBe('retryable');
 
+    Carbon::setTestNow($delivery->next_retry_at);
     runDeliver($delivery);
 
     $delivery->refresh();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Chatom\Models\Mentions\Mention;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class MentionResource extends JsonResource
 {
+    use CollectsCursorPages;
     use FormatsTimestamps;
 
     /**

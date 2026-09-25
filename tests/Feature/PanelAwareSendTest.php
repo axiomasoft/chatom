@@ -16,6 +16,7 @@ use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Services\Messages\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -25,8 +26,8 @@ use Illuminate\Support\Facades\Schema;
  * and PersistMessage all land in crm_chat_* via the panel model map (D3/D13),
  * while the row never appears in the shared default chatom_messages.
  *
- * RefreshDatabase still builds the default chatom_* schema (the global outbox is
- * not per-panel and lives there); the prefixed panel tables are created on top.
+ * RefreshDatabase still builds the default chatom_* schema; the prefixed panel
+ * tables, including its durable outbox, are created on top.
  */
 uses(RefreshDatabase::class);
 
@@ -110,12 +111,13 @@ it('sends a message into the panel-prefixed messages table, not the default one'
         // ...and NOT in the shared default-panel messages table.
         ->and(Message::query()->where('channel_id', $channel->getKey())->exists())->toBeFalse();
 
-    // The webhook outbox is global (not per-panel) and records the panel name.
-    $outbox = OutboxMessage::query()->where('event', 'message.created')->first();
+    // The webhook intent shares the panel storage boundary with the message.
+    $outbox = DB::table($this->panel->table('outbox'))->where('event', 'message.created')->first();
 
     expect($outbox)->not->toBeNull()
         ->and($outbox->panel)->toBe('crm')
-        ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}");
+        ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}")
+        ->and(OutboxMessage::query()->where('event_id', $outbox->event_id)->exists())->toBeFalse();
 });
 
 /**

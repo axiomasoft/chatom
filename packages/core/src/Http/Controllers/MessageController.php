@@ -16,6 +16,7 @@ use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Http\Requests\DeleteMessageRequest;
 use Chatom\Http\Requests\EditMessageRequest;
 use Chatom\Http\Requests\SendMessageRequest;
+use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
@@ -24,7 +25,6 @@ use Chatom\Services\Extensions\MessageExtensionResolver;
 use Chatom\Services\Viewer\ViewerProjection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\CursorPaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -48,7 +48,7 @@ final class MessageController extends Controller
     /**
      * Cursor-paginated channel history (read, view-authorized).
      */
-    public function index(Request $request, string $channel): AnonymousResourceCollection
+    public function index(Request $request, string $channel): CursorResourceCollection
     {
         $model = $this->resolveChannel($request, $channel);
 
@@ -59,7 +59,7 @@ final class MessageController extends Controller
         /** @var CursorPaginator<int, Message> $history */
         $history = $this->chatom->messages()->history(
             channel: $model,
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'messages', (string) $model->getKey())),
             limit: $this->paginationLimit($request),
         );
 

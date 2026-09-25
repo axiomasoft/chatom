@@ -32,11 +32,11 @@ use Chatom\Operations\ReceiptIntent;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Support\PanelTransaction;
 use Chatom\Support\ScopeResolver;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -299,7 +299,7 @@ final readonly class ExtensionActionService
 
         if ($changed) {
             $panelId = (string) ($message->getAttribute('panel') ?: 'default');
-            DeliveryIntent::stage(
+            OutboundIntent::stage(
                 panel: $this->panels->get($panelId),
                 event: WebhookEvent::ExtensionUpdated,
                 eventId: 'extension.updated:'.$instanceId.':'.($idempotencyKey ?? $actionId.':'.$version),
@@ -309,6 +309,7 @@ final readonly class ExtensionActionService
                     'instance_id' => $instanceId,
                 ],
                 topic: (string) $message->getAttribute('channel_id'),
+                resourceRevision: $version,
             );
             $this->events->dispatch(new ExtensionUpdated(
                 message: $message,

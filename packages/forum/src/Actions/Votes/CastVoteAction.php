@@ -8,11 +8,13 @@ use Chatom\Forum\Data\Votes\CastVoteCommand;
 use Chatom\Forum\Data\Votes\ForumVoteProjection;
 use Chatom\Forum\Data\Votes\ForumVoteTally;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
+use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Forum\Repositories\Ranking\ForumRankingStoreRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteReadRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteStoreRepository;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Votes\WilsonScore;
-use Illuminate\Support\Facades\DB;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,9 +24,7 @@ use Illuminate\Validation\ValidationException;
  * Vote semantics (kept deliberately simple and consistent):
  *   - value = +1 / -1 : SET or SWITCH the voter's ballot to that direction.
  *   - value = 0       : CLEAR the ballot (toggle-off).
- *   - re-sending the SAME value the voter already holds : CLEARS it (toggle-off), so
- *     tapping the up arrow twice removes the up-vote. This makes the vote button a
- *     pure toggle and keeps the rule "one stable vote per user, tap again to undo".
+ *   - re-sending the SAME value is unchanged, so a retried request cannot undo a vote.
  *
  * Race-safety: the ballot is set via updateOrCreate keyed on the unique
  * (message_id, member_id) pair (NEVER a read-then-write that can double-count), so a
@@ -32,7 +32,7 @@ use Illuminate\Validation\ValidationException;
  * vote rows in the SAME transaction (not incremented), so counters cannot drift.
  *
  * The whole sequence — ballot write + tally recompute + stats upsert — is one
- * DB::transaction; a failure rolls the ballot and the aggregate back together.
+ * transaction on the forum panel's connection; a failure rolls both back.
  */
 final readonly class CastVoteAction
 {
@@ -41,16 +41,31 @@ final readonly class CastVoteAction
         private ForumVoteReadRepository $reads,
         private WilsonScore $wilson,
         private ForumRankingStoreRepository $ranking,
+        private ForumCompanionContext $context,
     ) {}
 
     public function execute(CastVoteCommand $command): ForumVoteProjection
     {
+        PanelTransaction::assertSame(panel: $this->context->panel(), model: $command->message);
         $value = $this->normalizeValue($command->value);
         $messageId = (string) $command->message->getKey();
         $memberId = (string) $command->voter->getChatomId();
         $channelId = (string) $command->message->getAttribute('channel_id');
 
-        return DB::transaction(function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
+        return PanelTransaction::run($this->context->panel(), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
+            ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
+            ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
+
+            $current = $this->reads->myVote(messageId: $messageId, memberId: $memberId);
+
+            if ($current === $value) {
+                return $this->project(
+                    tally: $this->reads->tally($messageId),
+                    messageId: $messageId,
+                    memberId: $memberId,
+                );
+            }
+
             $this->writeBallot(messageId: $messageId, memberId: $memberId, value: $value);
 
             $tally = $this->reads->tally($messageId);
@@ -75,23 +90,12 @@ final readonly class CastVoteAction
     }
 
     /**
-     * Apply the vote to the ballot row. value=0, or re-sending the value the voter
-     * already holds, clears the ballot (toggle-off); +1/-1 sets or switches it. The
-     * current-vote read is INSIDE the transaction so the toggle decision is consistent
-     * with the row it then writes/deletes.
+     * Apply the desired ballot. value=0 clears it; +1/-1 sets or switches it. The
+     * desired-state check is inside the transaction after locking the stat row.
      */
     private function writeBallot(string $messageId, string $memberId, int $value): void
     {
         if ($value === ForumMessageVote::CLEAR) {
-            $this->store->clearVote(messageId: $messageId, memberId: $memberId);
-
-            return;
-        }
-
-        $current = $this->reads->myVote(messageId: $messageId, memberId: $memberId);
-
-        if ($current === $value) {
-            // Re-sending the same direction toggles the vote off.
             $this->store->clearVote(messageId: $messageId, memberId: $memberId);
 
             return;

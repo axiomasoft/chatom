@@ -65,7 +65,7 @@ final class ForumSearchController extends Controller
 
         $results = $this->search->search(
             query: $query,
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-search', 'results')),
             limit: $this->paginationLimit($request) ?? 20,
         );
 

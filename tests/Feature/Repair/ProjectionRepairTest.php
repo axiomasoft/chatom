@@ -172,6 +172,24 @@ it('resumes member_count from a checkpoint and refuses verify-only position', fu
         ->and($position->reason)->toBe('verify_only');
 });
 
+it('refuses a resume checkpoint outside the approved range', function (): void {
+    $channel = repairMessagingChannel(['aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa']);
+    DB::table('chatom_channels')->where('id', $channel->getKey())->update(['member_count' => 99]);
+    $id = (string) $channel->getKey();
+    $preview = repairService()->dryRun(repairScope(ProjectionCode::MemberCount, [$id]));
+
+    $result = repairService()->apply(repairScope(
+        ProjectionCode::MemberCount,
+        [$id],
+        $preview->digest,
+        'not-in-range',
+    ));
+
+    expect($result->outcome)->toBe(RepairOutcome::Refused)
+        ->and($result->reason)->toBe('unknown_checkpoint')
+        ->and((int) DB::table('chatom_channels')->where('id', $id)->value('member_count'))->toBe(99);
+});
+
 it('rebuilds reaction, activity, unread and public-read without moving the mark', function (): void {
     $reader = '11111111-1111-7111-8111-111111111111';
     $sender = '22222222-2222-7222-8222-222222222222';

@@ -13,7 +13,7 @@ final class Redactor
     /**
      * @var list<string>
      */
-    private const DENY_KEYS = [
+    private const array DENY_KEYS = [
         'body',
         'content',
         'document',
@@ -35,7 +35,7 @@ final class Redactor
         'userinfo',
     ];
 
-    private const PLACEHOLDER = '[redacted]';
+    private const string PLACEHOLDER = '[redacted]';
 
     /**
      * @param  array<string, mixed>  $fields

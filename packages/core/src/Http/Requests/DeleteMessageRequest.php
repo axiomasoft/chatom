@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\Concerns\ReadsExpectedRevision;
 
 /** Requires the observed message revision for a delete transition. */
-final class DeleteMessageRequest extends FormRequest
+final class DeleteMessageRequest extends ChatomFormRequest
 {
+    use ReadsExpectedRevision;
+
     public function authorize(): bool
     {
         return true;
@@ -21,10 +23,5 @@ final class DeleteMessageRequest extends FormRequest
             'revision' => ['required', 'integer', 'min:1'],
             'scope' => ['sometimes', 'string', 'in:self,everyone'],
         ];
-    }
-
-    public function expectedRevision(): int
-    {
-        return (int) $this->validated('revision');
     }
 }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Controllers;
 
+use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\MentionResource;
 use Chatom\Services\Mentions\MentionService;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * Thin HTTP entry for the mentions-inbox (F2): the acting Chatable's own
@@ -25,11 +25,11 @@ final class MentionController extends Controller
     /**
      * Cursor-paginated mentions of the acting Chatable, newest first (read).
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): CursorResourceCollection
     {
         $mentions = $this->mentions->forActor(
             actor: $this->actor($request),
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'mentions', (string) $this->actor($request)->getChatomId())),
             limit: $this->paginationLimit($request),
             panel: $this->panel($request),
         );

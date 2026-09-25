@@ -45,7 +45,7 @@ final class EventFamilyRegistry
      */
     public static function unknownDisposition(string $wireKey): string
     {
-        return self::findWire($wireKey) === null ? 'ignore' : 'fail_closed';
+        return self::findWire($wireKey) instanceof EventFamily ? 'fail_closed' : 'ignore';
     }
 
     /**

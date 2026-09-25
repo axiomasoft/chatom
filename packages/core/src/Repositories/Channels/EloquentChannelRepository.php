@@ -8,6 +8,8 @@ use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Members\MembershipTransitionCode;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\PositionSource;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Models\Channels\Channel;
@@ -22,6 +24,7 @@ use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -156,15 +159,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     ): CursorPaginator {
         $limit = min($limit, Config::paginationMax());
 
-        $channelIds = $this->member(panel: $panel)->newQuery()
-            ->where('user_id', $userId)
-            ->whereNull('left_at')
-            ->pluck('channel_id');
-
         $channel = $this->channel(panel: $panel);
 
-        $query = $channel->newQuery()
-            ->whereIn($channel->getKeyName(), $channelIds)
+        $query = $channel->newQuery();
+        $this->restrictToMemberChannels(query: $query, userId: $userId, panel: $panel);
+        $query
             ->when($type !== null, fn ($q) => $q->where('type', $type))
             ->when(! $includeArchived, fn ($q) => $q->whereNull('archived_at'))
             ->orderByDesc('last_message_at')
@@ -174,6 +173,50 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             perPage: $limit,
             cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
         );
+    }
+
+    public function paginateMembers(
+        string $channelId,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $panel = null,
+    ): CursorPaginator {
+        $limit = min($limit, Config::paginationMax());
+        $model = $this->member(panel: $panel);
+
+        return $model->newQuery()
+            ->where('channel_id', $channelId)
+            ->whereNull('left_at')
+            ->orderBy($model->getKeyName())
+            ->cursorPaginate(
+                perPage: $limit,
+                cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+            );
+    }
+
+    public function totalUnreadForUser(string|int $userId, ?string $panel = null): int
+    {
+        $member = $this->member(panel: $panel);
+        $message = $this->message(panel: $panel);
+        $membersTable = $member->getTable();
+        $messagesTable = $message->getTable();
+
+        return (int) $message->getConnection()->table($messagesTable)
+            ->join($membersTable, function ($join) use ($membersTable, $messagesTable, $userId): void {
+                $join->on("{$membersTable}.channel_id", '=', "{$messagesTable}.channel_id")
+                    ->where("{$membersTable}.user_id", '=', $userId)
+                    ->whereNull("{$membersTable}.left_at");
+            })
+            ->where("{$messagesTable}.sender_id", '!=', $userId)
+            ->where("{$messagesTable}.silent", false)
+            ->whereNotIn("{$messagesTable}.status", [MessageStatus::Pending->value, MessageStatus::Hidden->value])
+            ->where("{$messagesTable}.position_source", PositionSource::Commit->value)
+            ->whereNull("{$messagesTable}.deleted_at")
+            ->where(function ($query) use ($membersTable, $messagesTable): void {
+                $query->whereNull("{$membersTable}.last_read_position")
+                    ->orWhereColumn("{$messagesTable}.position", '>', "{$membersTable}.last_read_position");
+            })
+            ->count();
     }
 
     public function findDirectChannel(string $channelId, ?string $panel = null): ?Channel
@@ -186,13 +229,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function getForUser(string|int $userId, ?string $panel = null): Collection
     {
-        $channelIds = $this->member(panel: $panel)->newQuery()
-            ->where('user_id', $userId)
-            ->whereNull('left_at')
-            ->pluck('channel_id');
+        $channel = $this->channel(panel: $panel);
+        $query = $channel->newQuery();
+        $this->restrictToMemberChannels(query: $query, userId: $userId, panel: $panel);
 
-        return $this->channel(panel: $panel)->newQuery()
-            ->whereIn($this->channel(panel: $panel)->getKeyName(), $channelIds)
+        return $query
             ->orderByDesc('last_message_at')
             ->get();
     }
@@ -624,6 +665,29 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->pluck('user_id');
     }
 
+    /**
+     * Restrict a channel query to rows the actor currently occupies without
+     * plucking membership ids into PHP (CH-107).
+     *
+     * @param  Builder<Channel>  $query
+     */
+    private function restrictToMemberChannels(Builder $query, string|int $userId, ?string $panel): void
+    {
+        $channel = $this->channel(panel: $panel);
+        $member = $this->member(panel: $panel);
+        $channelsTable = $channel->getTable();
+        $membersTable = $member->getTable();
+        $key = $channel->getKeyName();
+
+        $query->whereExists(function ($sub) use ($channelsTable, $membersTable, $key, $userId): void {
+            $sub->selectRaw('1')
+                ->from($membersTable)
+                ->whereColumn("{$membersTable}.channel_id", "{$channelsTable}.{$key}")
+                ->where("{$membersTable}.user_id", $userId)
+                ->whereNull("{$membersTable}.left_at");
+        });
+    }
+
     private function channel(?string $panel): Channel
     {
         $resolved = $this->panels->get($panel ?? 'default');
@@ -646,5 +710,17 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         PanelTransaction::assertSame(panel: $resolved, model: $member);
 
         return $member;
+    }
+
+    private function message(?string $panel): Message
+    {
+        $resolved = $this->panels->get($panel ?? 'default');
+
+        /** @var class-string<Message> $class */
+        $class = $resolved->model('message');
+        $message = new $class;
+        PanelTransaction::assertSame(panel: $resolved, model: $message);
+
+        return $message;
     }
 }

@@ -23,9 +23,9 @@ use Chatom\Operations\PinTransitionContext;
 use Chatom\Operations\PinTransitionResult;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -87,7 +87,7 @@ final readonly class PinService
             $result = $this->pins->transitionPin(context: $context);
 
             if ($result->code === PinTransitionCode::Created && $result->pin instanceof Pin) {
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $this->panels->get($panel ?? 'default'),
                     event: WebhookEvent::MessagePinned,
                     eventId: 'message.pinned:'.$result->pin->getKey(),
@@ -156,7 +156,7 @@ final readonly class PinService
             $result = $this->pins->transitionUnpin(context: $context);
 
             if ($result->code === PinTransitionCode::Created) {
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $this->panels->get($panel ?? 'default'),
                     event: WebhookEvent::MessageUnpinned,
                     eventId: 'message.unpinned:'.$messageId,

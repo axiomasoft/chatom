@@ -447,7 +447,7 @@ it('requires a channel revision and rejects a stale channel update', function ()
     $this->patchJson($url, ['name' => 'No revision'], actingHeaders($actor))
         ->assertStatus(422)->assertJsonValidationErrors(['revision']);
     $this->patchJson($url, ['name' => 'Stale', 'revision' => 2], actingHeaders($actor))
-        ->assertStatus(400)->assertJsonPath('error', 'channel_transition');
+        ->assertStatus(412)->assertJsonPath('error', 'stale_revision');
 
     expect($channel->fresh()->name)->toBe('Before');
 });

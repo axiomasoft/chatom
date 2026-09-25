@@ -87,6 +87,59 @@ describe("ChatomStore — messages", () => {
     expect(m?.edited_at).toBe("2026-06-30T12:00:00.000Z");
   });
 
+  it("keeps the latest revision when edits and creates arrive out of order", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", revision: 1, body: "first" }));
+    store.applyMessageEdited({
+      id: "a", channel_id: "c", type: "regular", body: "third", edited_at: null, revision: 3,
+    });
+    store.applyMessageEdited({
+      id: "a", channel_id: "c", type: "regular", body: "second", edited_at: null, revision: 2,
+    });
+    store.mergeMessageNotice("c", {
+      id: "a", channel_id: "c", sender_id: "1", type: "regular", body: "first", revision: 1,
+    });
+
+    expect(store.messages("c")[0]?.body).toBe("third");
+    expect(store.messages("c")[0]?.revision).toBe(3);
+  });
+
+  it("marks a revision jump for recovery and ignores an older delete", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", revision: 1, body: "first" }));
+    store.applyMessageEdited({ id: "a", channel_id: "c", type: "regular", body: "third", revision: 3 });
+    expect(store.recovery("c")).toBe("gap");
+    store.removeMessage("c", "a", 2);
+    expect(store.messages("c")[0]?.body).toBe("third");
+  });
+
+  it("retains HTTP fields omitted from a thin edit", () => {
+    const store = new ChatomStore();
+    store.upsertMessage(msg({ id: "a", channel_id: "c", revision: 1, body: "full" }));
+    store.applyMessageEdited({ id: "a", channel_id: "c", type: "regular", revision: 2 });
+
+    expect(store.messages("c")[0]?.body).toBe("full");
+    expect(store.messages("c")[0]?.revision).toBe(2);
+  });
+
+  it("replaces a channel's message window and preserves deleted identities", () => {
+    const store = new ChatomStore();
+    store.upsertMessages("c", [msg({ id: "stale", channel_id: "c" }), msg({ id: "old", channel_id: "c" })]);
+    store.removeMessage("c", "old");
+    store.noteChannelPosition("c", 1);
+    store.noteChannelPosition("c", 4);
+    expect(store.recovery("c")).toBe("gap");
+
+    store.replaceChannelMessages("c", [msg({ id: "fresh", channel_id: "c", revision: 2 })]);
+
+    expect(store.messages("c").map((message) => message.id)).toEqual(["fresh"]);
+    expect(store.recovery("c")).toBe("current");
+    store.mergeMessageNotice("c", {
+      id: "old", channel_id: "c", sender_id: "1", type: "regular", body: "new", revision: 3,
+    });
+    expect(store.messages("c").map((message) => message.id)).not.toContain("old");
+  });
+
   it("removes a message on delete (idempotent)", () => {
     const store = new ChatomStore();
     store.upsertMessage(msg({ id: "a", channel_id: "c" }));

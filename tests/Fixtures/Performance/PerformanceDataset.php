@@ -1,0 +1,290 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Fixtures\Performance;
+
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Enums\Messages\PositionSource;
+use Chatom\Forum\Enums\Ranking\ForumFeedSort;
+use Chatom\Forum\Models\Panel\ForumChannel;
+use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Panel\ForumMessage;
+use Chatom\Forum\Models\Search\ForumSearchDocument;
+use Chatom\Forum\Models\Topics\ForumTopic;
+use Chatom\Forum\Services\Ranking\ForumRankKey;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Pins\Pin;
+use Chatom\Models\Reactions\Reaction;
+use Chatom\Poll\Handlers\PollHandler;
+use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\PollVote;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Deterministic CI-scale shapes for P10.2. Cardinality is named; these are not
+ * production SLOs and are not a 10M-row laptop stand-in.
+ */
+final class PerformanceDataset
+{
+    public const ID = 'DS-CI-CORE';
+
+    public const ACTOR = 'aa010000-0000-4000-8000-000000000001';
+
+    public const PEER = 'aa010000-0000-4000-8000-000000000002';
+
+    public const CHANNEL_COUNT = 40;
+
+    public const HISTORY_COUNT = 120;
+
+    public const MEMBER_COUNT = 80;
+
+    public const FORUM_TOPIC_COUNT = 40;
+
+    public const PIN_COUNT = 12;
+
+    public const OUTBOX_COUNT = 40;
+
+    public const PAGE = 20;
+
+    public Channel $hotChannel;
+
+    public Channel $rosterChannel;
+
+    public Message $hotLatest;
+
+    public function seed(): void
+    {
+        $now = Carbon::parse('2026-09-25 12:00:00');
+        Carbon::setTestNow($now);
+
+        $this->hotChannel = $this->makeChannel(suffix: 'hot', at: $now);
+        $this->rosterChannel = $this->makeChannel(suffix: 'roster', at: $now);
+        $this->seat(channel: $this->hotChannel, userId: self::ACTOR, role: MemberRole::Owner);
+        $this->seat(channel: $this->rosterChannel, userId: self::ACTOR, role: MemberRole::Owner);
+
+        for ($i = 0; $i < self::CHANNEL_COUNT; $i++) {
+            $channel = $this->makeChannel(suffix: 'list-'.$i, at: $now->copy()->addSeconds($i));
+            $this->seat(channel: $channel, userId: self::ACTOR, role: MemberRole::Member);
+        }
+
+        $this->hotLatest = $this->insertMessages(
+            channel: $this->hotChannel,
+            count: self::HISTORY_COUNT,
+            senderId: self::PEER,
+        );
+
+        for ($i = 0; $i < self::MEMBER_COUNT; $i++) {
+            $this->seat(
+                channel: $this->rosterChannel,
+                userId: fakeId('perf-member-'.$i),
+                role: MemberRole::Member,
+            );
+        }
+
+        $this->seedPins();
+        $this->seedReactionsAndPoll();
+        $this->seedForum();
+        $this->seedOutbox();
+    }
+
+    public function channels(): ChannelRepository
+    {
+        return app(ChannelRepository::class);
+    }
+
+    public function messages(): MessageRepository
+    {
+        return app(MessageRepository::class);
+    }
+
+    public function pollHandler(): PollHandler
+    {
+        return app(PollHandler::class);
+    }
+
+    private function makeChannel(string $suffix, Carbon $at): Channel
+    {
+        return Channel::query()->create([
+            'id' => fakeId('perf-channel-'.$suffix),
+            'type' => 'messaging',
+            'created_by' => self::ACTOR,
+            'last_message_at' => $at,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
+    }
+
+    private function seat(Channel $channel, string $userId, MemberRole $role): ChannelMember
+    {
+        return ChannelMember::query()->create([
+            'channel_id' => $channel->getKey(),
+            'user_id' => $userId,
+            'channel_role' => $role,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+    }
+
+    private function insertMessages(Channel $channel, int $count, string $senderId): Message
+    {
+        $channelId = (string) $channel->getKey();
+        $now = now();
+        $rows = [];
+        $lastId = fakeId('perf-msg-'.($count - 1));
+
+        for ($i = 0; $i < $count; $i++) {
+            $rows[] = [
+                'id' => fakeId('perf-msg-'.$i),
+                'panel' => 'default',
+                'channel_id' => $channelId,
+                'position' => $i + 1,
+                'position_source' => PositionSource::Commit->value,
+                'revision' => 1,
+                'sender_id' => $senderId,
+                'type' => MessageType::Regular->value,
+                'body' => 'needle body '.$i,
+                'status' => MessageStatus::Sent->value,
+                'silent' => false,
+                'reply_count' => 0,
+                'created_at' => $now->copy()->addSeconds($i),
+                'updated_at' => $now->copy()->addSeconds($i),
+            ];
+        }
+
+        foreach (array_chunk($rows, 100) as $chunk) {
+            DB::table((new Message)->getTable())->insert($chunk);
+        }
+
+        $channel->forceFill([
+            'last_message_id' => $lastId,
+            'last_message_at' => $now->copy()->addSeconds($count - 1),
+            'next_message_position' => $count,
+        ])->save();
+
+        return Message::query()->findOrFail($lastId);
+    }
+
+    private function seedPins(): void
+    {
+        $channelId = (string) $this->hotChannel->getKey();
+
+        for ($i = 0; $i < self::PIN_COUNT; $i++) {
+            Pin::query()->create([
+                'channel_id' => $channelId,
+                'message_id' => fakeId('perf-msg-'.$i),
+                'pinned_by' => self::ACTOR,
+                'pinned_at' => now()->addSeconds($i),
+            ]);
+        }
+    }
+
+    private function seedReactionsAndPoll(): void
+    {
+        $messageId = fakeId('perf-msg-0');
+
+        Reaction::query()->create([
+            'message_id' => $messageId,
+            'user_id' => self::ACTOR,
+            'emoji' => '👍',
+        ]);
+
+        $instance = PollExtension::query()->create([
+            'panel' => 'default',
+            'instance_id' => 'perf-poll',
+            'message_id' => $messageId,
+            'version' => 1,
+            'data' => ['tallies' => ['A' => 1], 'totalVotes' => 1],
+        ]);
+
+        PollVote::query()->create([
+            'poll_instance_id' => $instance->getKey(),
+            'user_id' => self::ACTOR,
+            'option_id' => 'A',
+        ]);
+    }
+
+    private function seedForum(): void
+    {
+        $now = now();
+
+        for ($i = 0; $i < self::FORUM_TOPIC_COUNT; $i++) {
+            $channel = ForumChannel::query()->create([
+                'id' => fakeId('perf-forum-ch-'.$i),
+                'type' => 'forum_topic',
+                'created_by' => self::ACTOR,
+                'last_message_at' => $now->copy()->addSeconds($i),
+            ]);
+            ForumMember::query()->create([
+                'channel_id' => $channel->getKey(),
+                'user_id' => self::ACTOR,
+                'channel_role' => MemberRole::Owner,
+                'joined_at' => $now,
+                'notifications' => true,
+            ]);
+            $message = ForumMessage::query()->create([
+                'id' => fakeId('perf-forum-msg-'.$i),
+                'channel_id' => $channel->getKey(),
+                'sender_id' => self::ACTOR,
+                'type' => MessageType::Regular->value,
+                'status' => MessageStatus::Sent->value,
+                'body' => 'forum needle '.$i,
+                'position' => 1,
+                'position_source' => PositionSource::Commit->value,
+            ]);
+            $score = (float) (self::FORUM_TOPIC_COUNT - $i);
+            ForumTopic::query()->create([
+                'channel_id' => $channel->getKey(),
+                'slug' => 'perf-topic-'.$i,
+                'first_message_id' => $message->getKey(),
+                'forum_mode' => 'flat',
+                'hot_score' => $score,
+                'top_score' => $score,
+                'hot_rank_key' => ForumRankKey::fromFloat($score),
+                'top_rank_key' => ForumRankKey::fromFloat($score),
+            ]);
+            ForumSearchDocument::query()->create([
+                'message_id' => $message->getKey(),
+                'channel_id' => $channel->getKey(),
+                'author_id' => self::ACTOR,
+                'body_text' => 'forum needle '.$i,
+                'created_at' => $now->copy()->addSeconds($i),
+            ]);
+        }
+    }
+
+    private function seedOutbox(): void
+    {
+        $now = now();
+        $rows = [];
+
+        for ($i = 0; $i < self::OUTBOX_COUNT; $i++) {
+            $rows[] = [
+                'id' => fakeId('perf-outbox-'.$i),
+                'event_id' => 'perf-event-'.$i,
+                'panel' => 'default',
+                'event' => 'message.sent',
+                'payload' => json_encode(['i' => $i], JSON_THROW_ON_ERROR),
+                'available_at' => $now->copy()->subMinute(),
+                'status' => 'open',
+                'attempts' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        DB::table('chatom_outbox')->insert($rows);
+    }
+
+    public static function forumSort(): ForumFeedSort
+    {
+        return ForumFeedSort::Hot;
+    }
+}

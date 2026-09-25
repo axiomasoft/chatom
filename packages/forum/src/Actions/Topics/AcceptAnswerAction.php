@@ -8,9 +8,12 @@ use Chatom\Contracts\Audit\AuditRecorder;
 use Chatom\Data\Audit\AuditRecord;
 use Chatom\Enums\Audit\AuditAction;
 use Chatom\Forum\Data\Topics\AcceptAnswerCommand;
+use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository;
-use Illuminate\Support\Facades\DB;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
+use Chatom\Models\Messages\Message;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -29,24 +32,40 @@ use Illuminate\Validation\ValidationException;
  * message as this topic's answer.
  *
  * The whole sequence — belonging check + pointer stamp + needs_rerank flag — runs in
- * one DB::transaction so the pointer and the re-rank flag move together.
+ * one forum-panel transaction so the pointer and the re-rank flag move together.
  */
 final readonly class AcceptAnswerAction
 {
     public function __construct(
         private ForumTopicStoreRepository $store,
+        private ForumCompanionContext $context,
         private AuditRecorder $recorder,
     ) {}
 
     public function execute(AcceptAnswerCommand $command): ForumTopic
     {
-        $this->assertBelongsToTopic($command);
+        PanelTransaction::assertSame(panel: $this->context->panel(), model: $command->message);
 
-        $topic = DB::transaction(fn (): ForumTopic => $this->store->acceptAnswer(
-            topic: $command->topic,
-            messageId: (string) $command->message->getKey(),
-            acceptorId: $command->acceptor->getChatomId(),
-        ));
+        $topic = PanelTransaction::run($this->context->panel(), function () use ($command): ForumTopic {
+            $topic = ForumTopic::query()
+                ->whereKey($command->topic->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $message = $command->message->newQuery()
+                ->whereKey($command->message->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->assertBelongsToTopic(topic: $topic, message: $message);
+            $this->assertActorKey($topic, $command->acceptor->getChatomId());
+
+            return $this->store->acceptAnswer(
+                topic: $topic,
+                messageId: (string) $message->getKey(),
+                acceptorId: $command->acceptor->getChatomId(),
+            );
+        });
 
         $this->recorder->record(AuditRecord::forActor(
             action: AuditAction::Moderate,
@@ -70,14 +89,34 @@ final readonly class AcceptAnswerAction
      *
      * @throws ValidationException
      */
-    private function assertBelongsToTopic(AcceptAnswerCommand $command): void
+    private function assertBelongsToTopic(ForumTopic $topic, Message $message): void
     {
-        $topicChannelId = (string) $command->topic->getKey();
-        $messageChannelId = (string) $command->message->getAttribute('channel_id');
+        $topicChannelId = (string) $topic->getKey();
+        $messageChannelId = (string) $message->getAttribute('channel_id');
 
         if ($messageChannelId !== $topicChannelId) {
             throw ValidationException::withMessages([
                 'message_id' => ['The post does not belong to this topic.'],
+            ]);
+        }
+    }
+
+    /**
+     * The stored acceptor is the Chatable key. A channel-membership row id is a
+     * different identity and is rejected (D23 DATA-ACTOR).
+     */
+    private function assertActorKey(ForumTopic $topic, string|int $acceptorId): void
+    {
+        $member = ForumMember::query()->whereKey((string) $acceptorId)->first();
+
+        if ($member === null) {
+            return;
+        }
+
+        if ((string) $member->getAttribute('channel_id') === (string) $topic->getKey()
+            && (string) $member->getAttribute('user_id') !== (string) $acceptorId) {
+            throw ValidationException::withMessages([
+                'accepted_by_member_id' => ['The acceptor must be an actor key, not a membership row id.'],
             ]);
         }
     }

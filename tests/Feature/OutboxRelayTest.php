@@ -239,6 +239,27 @@ it('chatom:relay re-dispatches a due failed retry but skips a not-yet-due one', 
     Bus::assertDispatched(DeliverWebhook::class, 1);
 });
 
+it('chatom:relay wakes an expired lease left by a crashed worker', function (): void {
+    Bus::fake();
+    $endpoint = relayEndpoint();
+    $delivery = WebhookDelivery::query()->create([
+        'endpoint_id' => $endpoint->getKey(),
+        'event' => 'message.created',
+        'payload' => ['message_id' => 'm-crashed'],
+        'status' => 'leased',
+        'attempts' => 0,
+        'lease_token' => 'abandoned',
+        'lease_expires_at' => now()->subSecond(),
+        'next_retry_at' => now()->addHour(),
+    ]);
+
+    $this->artisan('chatom:relay')->assertSuccessful();
+
+    Bus::assertDispatched(DeliverWebhook::class, function (DeliverWebhook $job) use ($delivery): bool {
+        return (new ReflectionProperty($job, 'deliveryId'))->getValue($job) === (string) $delivery->getKey();
+    });
+});
+
 it('chatom:relay does not re-dispatch terminal deliveries', function (): void {
     Bus::fake();
 

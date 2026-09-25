@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 use Chatom\Capabilities\CapabilityCompiler;
 use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\ChatManager;
 use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Drivers\StorageDriver;
 use Chatom\Contracts\UserResolver;
 use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Members\MemberRole;
+use Chatom\Exceptions\NotAMemberException;
 use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
@@ -18,9 +22,11 @@ use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Attachments\AttachmentService;
 use Chatom\Support\ExtensionRegistry;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -41,7 +47,7 @@ use Illuminate\Support\Str;
  * The default storage driver is 'flysystem', so each test fakes the configured
  * attachments disk (chatom.attachments.disk) — no real bytes leave the test.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 // ---------------------------------------------------------------------------
 // Test actor wiring — a header-driven UserResolver bound via config
@@ -97,6 +103,12 @@ beforeEach(function (): void {
     // disk so the upload writes to an in-memory disk, never a real filesystem.
     config()->set('chatom.attachments.disk', 'attachments-test');
     $this->disk = Storage::fake('attachments-test');
+});
+
+afterEach(function (): void {
+    // DatabaseMigrations runs the package rollback after this hook. Restore the
+    // configured forum panel if a test narrowed the registry to default only.
+    app()->forgetInstance(PanelRegistry::class);
 });
 
 // ---------------------------------------------------------------------------
@@ -211,6 +223,49 @@ it('stores the binary under a panel- and channel-namespaced prefix', function ()
 
     // pathFor(): chatom/{panel}/{channel}/{uuid.ext} — default panel, this channel.
     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
+});
+
+it('keeps hostile filenames out of storage paths and never overwrites another upload', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $service = app(AttachmentService::class);
+    $files = [];
+
+    try {
+        foreach (['first', 'second'] as $bytes) {
+            $path = tempnam(sys_get_temp_dir(), 'chatom-upload-');
+            file_put_contents($path, $bytes);
+            $files[] = $path;
+        }
+
+        $first = $service->upload(
+            $channel,
+            new UploadedFile($files[0], '../../same.txt', 'text/plain', null, true),
+            actor: attachmentActor($actorId),
+        );
+        $second = $service->upload(
+            $channel,
+            new UploadedFile($files[1], '../../same.txt', 'text/plain', null, true),
+            actor: attachmentActor($actorId),
+        );
+
+        $prefix = rtrim($this->disk->url(''), '/').'/';
+        $firstPath = Str::after((string) $first->storage_key, $prefix);
+        $secondPath = Str::after((string) $second->storage_key, $prefix);
+
+        expect($first->name)->toBe('same.txt')
+            ->and($second->name)->toBe('same.txt')
+            ->and($firstPath)->toStartWith("chatom/default/{$channel->getKey()}/")
+            ->and($secondPath)->toStartWith("chatom/default/{$channel->getKey()}/")
+            ->and($firstPath)->not->toBe($secondPath)
+            ->and($firstPath)->not->toContain('..')
+            ->and($this->disk->get($firstPath))->toBe('first')
+            ->and($this->disk->get($secondPath))->toBe('second');
+    } finally {
+        foreach ($files as $path) {
+            @unlink($path);
+        }
+    }
 });
 
 // ===========================================================================
@@ -433,6 +488,149 @@ it('keeps a failed voice probe off the public response', function (): void {
     $row = Attachment::query()->first();
 
     expect($row)->not->toBeNull()
-        ->and($row->state->value)->toBe('failed')
-        ->and($row->message_id)->toBeNull();
+        ->and($row->state->value)->toBe('deleted')
+        ->and($row->message_id)->toBeNull()
+        ->and($this->disk->allFiles())->toBe([]);
+});
+
+it('rejects an unstaged attachment URL on the HTTP send path', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+
+    $this->postJson(
+        route('chatom.messages.store', ['channel' => $channel->getKey()]),
+        [
+            'body' => 'untrusted URL',
+            'attachments' => [[
+                'type' => 'image',
+                'url' => 'https://untrusted.test/p.png',
+                'size_bytes' => 1,
+            ]],
+        ],
+        attachmentHeaders($actorId),
+    )->assertStatus(422)
+        ->assertJson(['reason' => 'attachment_not_validated']);
+
+    expect(Message::query()->count())->toBe(0);
+});
+
+it('sweeps a blob left after a process stops between storage and validation', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $row = Attachment::query()->create([
+        'message_id' => null,
+        'channel_id' => (string) $channel->getKey(),
+        'type' => AttachmentType::Image,
+        'url' => 'staging',
+        'size_bytes' => 4,
+        'state' => MediaState::Staging,
+        'storage_driver' => 'flysystem',
+    ]);
+    $key = "chatom/default/{$channel->getKey()}/{$row->getKey()}";
+    $row->fill(['url' => (string) $row->getKey(), 'storage_key' => $this->disk->url($key)]);
+    $row->save();
+    $this->disk->put($key, 'blob');
+    $this->disk->assertExists($key);
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0);
+
+    $this->disk->assertMissing($key);
+    expect($row->fresh()->state)->toBe(MediaState::Deleted);
+});
+
+it('reclaims unused validated uploads only when an expiry policy is supplied', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $key = "chatom/default/{$channel->getKey()}/unused";
+    $this->disk->put($key, 'blob');
+    $row = Attachment::query()->create([
+        'channel_id' => (string) $channel->getKey(),
+        'type' => AttachmentType::Image,
+        'url' => 'unused-token',
+        'size_bytes' => 4,
+        'state' => MediaState::Validated,
+        'storage_key' => $this->disk->url($key),
+        'storage_driver' => 'flysystem',
+    ]);
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0)
+        ->and($row->fresh()->state)->toBe(MediaState::Validated);
+    $this->disk->assertExists($key);
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0, '--validated-minutes' => 0]))->toBe(0)
+        ->and($row->fresh()->state)->toBe(MediaState::Deleted);
+    $this->disk->assertMissing($key);
+});
+
+it('retains an unfinished row when blob deletion fails and retries it later', function (): void {
+    $driver = new class implements StorageDriver
+    {
+        public int $deletes = 0;
+
+        public function store(UploadedFile $file, string $path): string
+        {
+            return 'memory://unused';
+        }
+
+        public function delete(string $url): bool
+        {
+            return ++$this->deletes > 1;
+        }
+
+        public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
+        {
+            return $url;
+        }
+    };
+    app(ChatManager::class)->extend('storage', 'retry-cleanup', fn () => $driver);
+
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $row = Attachment::query()->create([
+        'message_id' => null,
+        'channel_id' => (string) $channel->getKey(),
+        'type' => AttachmentType::Image,
+        'url' => 'staging',
+        'size_bytes' => 4,
+        'state' => MediaState::Failed,
+        'storage_key' => 'memory://orphan',
+        'storage_driver' => 'retry-cleanup',
+    ]);
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(1)
+        ->and($row->fresh()->state)->toBe(MediaState::Failed);
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0)
+        ->and($row->fresh()->state)->toBe(MediaState::Deleted)
+        ->and($driver->deletes)->toBe(2);
+});
+
+it('refuses an upload inside a database transaction before any bytes are written', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $connection = DB::connection('testing');
+    $connection->beginTransaction();
+
+    try {
+        $this->postJson(
+            attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+            ['file' => UploadedFile::fake()->image('inside.png')],
+            attachmentHeaders($actorId),
+        )->assertStatus(422)
+            ->assertJson(['reason' => 'attachment_upload_in_transaction']);
+    } finally {
+        $connection->rollBack();
+    }
+
+    expect($this->disk->allFiles())->toBe([])
+        ->and(Attachment::query()->count())->toBe(0);
+});
+
+it('applies channel membership to direct PHP uploads as well as HTTP uploads', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+
+    expect(fn () => app(AttachmentService::class)->upload(
+        $channel,
+        UploadedFile::fake()->image('outsider.png'),
+        actor: attachmentActor('819d33f2-58ad-419c-b05e-dd0c2f6ecc75'),
+    ))->toThrow(NotAMemberException::class);
+
+    expect($this->disk->allFiles())->toBe([])
+        ->and(Attachment::query()->count())->toBe(0);
 });

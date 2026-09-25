@@ -1,0 +1,24 @@
+{
+    "name": "axioma-studio/chatom-presence",
+    "description": "Cache and Redis presence stores for chatom. The engine keeps the in-memory default.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "axioma-studio/chatom": "^0.5",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chatom\\Presence\\Package\\PresenceServiceProvider"
+            ]
+        }
+    }
+}

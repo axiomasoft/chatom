@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Panels\Panel;
-use Chatom\Schema\ChatomSchema;
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Tests\Support\Database\IsolatedPanelDatabase;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
@@ -24,20 +23,6 @@ it('gives one session the message and the other a replay without a second intent
 
     $panel = (new Panel)->id('default')->connection('message_race');
     (new PanelTablesBuilder)->createAll($panel);
-    Schema::connection('message_race')->create((string) config('chatom.table_names.outbox'), function (Blueprint $table): void {
-        ChatomSchema::key(table: $table);
-        $table->string('event_id')->unique();
-        ChatomSchema::panel(table: $table);
-        $table->string('topic')->nullable();
-        $table->string('event');
-        $table->json('payload');
-        $table->timestamp('available_at');
-        $table->timestamp('dispatched_at')->nullable();
-        $table->unsignedInteger('attempts')->default(0);
-        $table->string('status')->default('pending');
-        $table->timestamps();
-        $table->index(['status', 'available_at']);
-    });
     Schema::connection('message_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });

@@ -13,10 +13,10 @@ use DateTimeImmutable;
 /**
  * Convenience factory for A24 rows. Audit is recorded after the domain commit.
  */
-final class Audits
+final readonly class Audits
 {
     public function __construct(
-        private readonly AuditRecorder $recorder,
+        private AuditRecorder $recorder,
     ) {}
 
     /**

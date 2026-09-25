@@ -22,14 +22,14 @@ use Throwable;
  * Read-only operator doctor (D25 E-DOCTOR). Zero writes. Secrets stay out of
  * findings. CAP-* rows from ConfigurationDiagnostics are the config slice.
  */
-final class DoctorReportBuilder
+final readonly class DoctorReportBuilder
 {
     public function __construct(
-        private readonly PanelRegistry $panels,
-        private readonly RuntimeDefinitions $definitions,
-        private readonly PanelTablesBuilder $tables,
-        private readonly Signals $signals,
-        private readonly Repository $config,
+        private PanelRegistry $panels,
+        private RuntimeDefinitions $definitions,
+        private PanelTablesBuilder $tables,
+        private Signals $signals,
+        private Repository $config,
     ) {}
 
     public function build(?string $panelId = null): DoctorReport
@@ -41,12 +41,34 @@ final class DoctorReportBuilder
         foreach ([
             'DOC-CONFIG' => $this->configSlice(...),
             'DOC-CONNECT' => $this->connectSlice(...),
+        ] as $code => $slice) {
+            [$sliceFindings, $payload] = $slice($panel);
+            $findings = [...$findings, ...$sliceFindings];
+            $slices[$code] = $payload;
+        }
+
+        $connectionFailed = false;
+
+        foreach ($findings as $finding) {
+            if ($finding->code === 'DOC-CONNECT-001') {
+                $connectionFailed = true;
+
+                break;
+            }
+        }
+
+        foreach ([
             'DOC-SCHEMA' => $this->schemaSlice(...),
             'DOC-INDEX' => $this->indexSlice(...),
             'DOC-BACKLOG' => $this->backlogSlice(...),
             'DOC-DRIFT' => $this->driftSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
         ] as $code => $slice) {
+            if ($connectionFailed && $code !== 'DOC-WORKER') {
+                $slices[$code] = ['status' => 'skipped_connection_failed'];
+
+                continue;
+            }
             [$sliceFindings, $payload] = $slice($panel);
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
@@ -251,7 +273,7 @@ final class DoctorReportBuilder
                 ->min('available_at');
 
             if (is_string($oldest) && $oldest !== '') {
-                $age = (float) $now->diffInSeconds($oldest);
+                $age = $now->diffInSeconds($oldest);
             }
         }
 

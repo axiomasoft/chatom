@@ -8,13 +8,13 @@ use Chatom\Chatom;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\PinResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -70,7 +70,7 @@ final class PinController extends Controller
      * Cursor-paginated pins of a channel (read, view-authorized). Listing pins only
      * requires the actor to be able to view the channel.
      */
-    public function index(Request $request, string $channel): AnonymousResourceCollection
+    public function index(Request $request, string $channel): CursorResourceCollection
     {
         $model = $this->resolveChannel($request, $channel);
 
@@ -78,7 +78,7 @@ final class PinController extends Controller
 
         $pins = $this->chatom->pins()->pinsFor(
             channel: $model,
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'pins', (string) $model->getKey())),
             limit: $this->paginationLimit($request),
         );
 

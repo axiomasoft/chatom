@@ -14,6 +14,7 @@ use Chatom\Http\Requests\ChannelRevisionRequest;
 use Chatom\Http\Requests\CreateChannelRequest;
 use Chatom\Http\Requests\UpdateChannelRequest;
 use Chatom\Http\Resources\ChannelResource;
+use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\MemberResource;
 use Chatom\Http\UserResolution\IdChatable;
 use Chatom\Models\Channels\Channel;
@@ -21,7 +22,6 @@ use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Support\Config;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -41,7 +41,7 @@ final class ChannelController extends Controller
     /**
      * Cursor-paginated channels the actor belongs to (read).
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): CursorResourceCollection
     {
         $channels = $this->chatom->channels()->query(
             actor: $this->actor($request),
@@ -49,7 +49,7 @@ final class ChannelController extends Controller
                 type: is_string($request->input('type')) ? $request->input('type') : null,
                 panel: $this->panel($request),
                 includeArchived: $request->boolean('include_archived'),
-                cursor: $this->cursor($request),
+                cursor: $this->cursor($request, $this->listScope($request, 'channels', (string) $this->actor($request)->getChatomId())),
                 limit: $this->paginationLimit($request) ?? Config::paginationDefault(),
             ),
         );
@@ -105,7 +105,7 @@ final class ChannelController extends Controller
             channel: $model,
             attributes: $request->channelAttributes(),
             actor: $this->actor($request),
-            expectedRevision: (int) $request->validated('revision'),
+            expectedRevision: $request->expectedRevision(),
         );
 
         return ChannelResource::make($updated);

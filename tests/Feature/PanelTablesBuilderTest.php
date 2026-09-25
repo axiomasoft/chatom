@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Panels\Panel;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -49,7 +50,6 @@ it('creates every prefixed per-panel table for a participants panel', function (
     'members',
     'messages',
     'reactions',
-    'attachments',
     'pins',
     'mentions',
     'receipts',
@@ -142,7 +142,7 @@ it('omits extra_data when the panel disables the extra_data feature', function (
 });
 
 it('drops every prefixed table via dropAll', function () use ($prefix, $entities): void {
-    $panel = (new Panel)->id('probe')->tablePrefix($prefix);
+    $panel = (new Panel)->id('probe')->tablePrefix($prefix)->feature('attachments', true);
 
     $builder = new PanelTablesBuilder;
     $builder->createAll($panel);
@@ -160,7 +160,7 @@ it('drops every prefixed table via dropAll', function () use ($prefix, $entities
 });
 
 it('builds the full prefixed schema under the ulid id strategy', function () use ($prefix, $entities): void {
-    $panel = (new Panel)->id('probe')->tablePrefix($prefix)->idStrategy('ulid');
+    $panel = (new Panel)->id('probe')->tablePrefix($prefix)->idStrategy('ulid')->feature('attachments', true);
 
     (new PanelTablesBuilder)->createAll($panel);
 
@@ -169,11 +169,12 @@ it('builds the full prefixed schema under the ulid id strategy', function () use
     }
 
     // The key column resolves to a string type for ulid keys.
-    expect(Schema::getColumnType("{$prefix}_channels", 'id'))->toBe('varchar');
+    expect(Schema::getColumnType("{$prefix}_channels", 'id'))
+        ->toBe(TestDatabaseGuard::isPostgresProfile() ? 'bpchar' : 'varchar');
 });
 
 it('builds the full prefixed schema under the bigint id strategy with integer keys', function () use ($prefix, $entities): void {
-    $panel = (new Panel)->id('probe')->tablePrefix($prefix)->idStrategy('bigint');
+    $panel = (new Panel)->id('probe')->tablePrefix($prefix)->idStrategy('bigint')->feature('attachments', true);
 
     (new PanelTablesBuilder)->createAll($panel);
 
@@ -182,6 +183,7 @@ it('builds the full prefixed schema under the bigint id strategy with integer ke
     }
 
     // The bigint strategy uses $table->id(), an unsigned-bigint primary key.
-    expect(Schema::getColumnType("{$prefix}_channels", 'id'))->toBe('integer')
+    expect(Schema::getColumnType("{$prefix}_channels", 'id'))
+        ->toBe(TestDatabaseGuard::isPostgresProfile() ? 'int8' : 'integer')
         ->and(Schema::hasColumn("{$prefix}_messages", 'channel_id'))->toBeTrue();
 });

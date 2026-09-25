@@ -1,0 +1,12 @@
+{
+    "name": "axioma-studio/chatom-full",
+    "description": "Batteries-included chatom install: engine, delivery, attachments, and presence.",
+    "type": "metapackage",
+    "license": "MIT",
+    "require": {
+        "axioma-studio/chatom": "self.version",
+        "axioma-studio/chatom-delivery": "self.version",
+        "axioma-studio/chatom-attachments": "self.version",
+        "axioma-studio/chatom-presence": "self.version"
+    }
+}

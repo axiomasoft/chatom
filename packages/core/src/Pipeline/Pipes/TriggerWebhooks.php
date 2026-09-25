@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Pipeline\Pipes;
 
 use Chatom\Contracts\Messages\MessagePipe;
+use Chatom\Contracts\Webhooks\OutboundEventSink;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Pipeline\SendContext;
-use Chatom\Services\Webhooks\WebhookDispatcher;
 use Closure;
 
 /**
@@ -19,7 +19,7 @@ use Closure;
 final readonly class TriggerWebhooks implements MessagePipe
 {
     public function __construct(
-        private WebhookDispatcher $webhooks,
+        private OutboundEventSink $webhooks,
         private SendContext $context,
     ) {}
 
@@ -39,6 +39,8 @@ final readonly class TriggerWebhooks implements MessagePipe
                     'sender_id' => (string) $data->sender->getChatomId(),
                     'type' => $message->type->value,
                     'body' => $message->body,
+                    '__resource_revision' => (int) $message->getAttribute('revision'),
+                    '__channel_position' => (int) $message->getAttribute('position'),
                 ],
                 panel: $data->panel,
             );

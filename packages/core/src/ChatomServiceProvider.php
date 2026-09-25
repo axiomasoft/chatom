@@ -6,7 +6,6 @@ namespace Chatom;
 
 use Chatom\Audit\Audits;
 use Chatom\Audit\DatabaseAuditRecorder;
-use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Configuration\ConfigurationCompiler;
 use Chatom\Configuration\RuntimeDefinitions;
@@ -17,8 +16,6 @@ use Chatom\Console\Commands\MakeExtensionCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Console\Commands\PruneCommand;
-use Chatom\Console\Commands\RedriveCommand;
-use Chatom\Console\Commands\RelayCommand;
 use Chatom\Console\Commands\RepairCommand;
 use Chatom\Console\Commands\RestoreRehearseCommand;
 use Chatom\Contracts\Attachments\AttachmentProbe;
@@ -34,24 +31,12 @@ use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Contracts\Recovery\RecoveryReader;
 use Chatom\Contracts\Telemetry\SignalRecorder;
-use Chatom\Contracts\Webhooks\DnsResolver;
+use Chatom\Contracts\Webhooks\OutboundEventSink;
 use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
-use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\ChatomException;
-use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
-use Chatom\Exceptions\Extensions\ExtensionNotInteractiveException;
-use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Exceptions\Panels\UnknownPanelException;
-use Chatom\Exceptions\Pipeline\InvalidPipelineException;
 use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
+use Chatom\Http\Contract\ErrorStatus;
 use Chatom\Http\Middleware\ResolveChatomUser;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
@@ -67,17 +52,17 @@ use Chatom\Repair\PublicReadRebuilder;
 use Chatom\Repair\ReactionRebuilder;
 use Chatom\Repair\UnreadRebuilder;
 use Chatom\Repair\VerifyOnlyRebuilder;
-use Chatom\Repositories\Attachments\EloquentAttachmentStoreRepository;
 use Chatom\Repositories\Channels\EloquentChannelRepository;
 use Chatom\Repositories\Mentions\EloquentMentionRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Recovery\EloquentRecoveryReader;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Services\Webhooks\SystemDnsResolver;
 use Chatom\Support\Attachments\NullAttachmentProbe;
+use Chatom\Support\Attachments\NullAttachmentStoreRepository;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\ExtensionRegistry;
+use Chatom\Support\Webhooks\NullOutboundEventSink;
 use Chatom\Telemetry\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -86,7 +71,6 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -106,7 +90,10 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             RuntimeDefinitions::class,
-            static fn (): RuntimeDefinitions => ConfigurationCompiler::compile(config('chatom', [])),
+            static fn (): RuntimeDefinitions => ConfigurationCompiler::compile(
+                config: config('chatom', []),
+                attachmentsInstalled: config('chatom-attachments.installed', false) === true,
+            ),
         );
 
         $this->app->singleton(
@@ -153,7 +140,8 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
         $this->app->bind(PinRepository::class, EloquentPinRepository::class);
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
-        $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
+        $this->app->bind(AttachmentStoreRepository::class, NullAttachmentStoreRepository::class);
+        $this->app->bind(OutboundEventSink::class, NullOutboundEventSink::class);
         $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
         $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
 
@@ -184,7 +172,6 @@ final class ChatomServiceProvider extends ServiceProvider
         // identity pass-through so core behaviour is byte-identical; a companion
         // package (chatom/voice) binds a real probe over this default.
         $this->app->bind(AttachmentProbe::class, NullAttachmentProbe::class);
-        $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and
@@ -221,8 +208,6 @@ final class ChatomServiceProvider extends ServiceProvider
         // Bridge the post-commit domain facts (edit/delete, reaction add/remove,
         // member add/remove, read cursor) to the realtime transport. message.created
         // is owned by the send pipeline's BroadcastMessage pipe, not this subscriber.
-        Event::subscribe(BroadcastDomainEvents::class);
-
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),
@@ -237,12 +222,10 @@ final class ChatomServiceProvider extends ServiceProvider
                 MakeExtensionCommand::class,
                 MakePanelCommand::class,
                 PanelMigrationsCommand::class,
-                RelayCommand::class,
                 PruneCommand::class,
                 DoctorCommand::class,
                 BackfillMessagePositionsCommand::class,
                 RepairCommand::class,
-                RedriveCommand::class,
                 RestoreRehearseCommand::class,
             ]);
         }
@@ -323,7 +306,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 }
 
                 $handler->renderable(static function (ChatomException $exception, Request $request): ?Response {
-                    if (! $request->expectsJson() && ! $request->is('api/*')) {
+                    if (! self::isChatomHttp($request)) {
                         return null;
                     }
 
@@ -334,59 +317,36 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Build the JSON error response for a chatom exception, status-mapped by type.
+     * Package routes own package errors regardless of mount prefix or Accept
+     * variant. Foreign Laravel routes are never intercepted.
+     */
+    private static function isChatomHttp(Request $request): bool
+    {
+        $name = $request->route()?->getName();
+
+        return is_string($name) && str_starts_with($name, 'chatom.');
+    }
+
+    /**
+     * Build the JSON error response for a chatom exception, status-mapped by code.
      */
     private static function renderChatomException(ChatomException $exception): JsonResponse
     {
-        $status = match (true) {
-            $exception instanceof ChannelNotFoundException,
-            $exception instanceof MessageNotFoundException,
-            $exception instanceof ExtensionInstanceNotFoundException,
-            $exception instanceof UnknownPanelException => Response::HTTP_NOT_FOUND,
-            $exception instanceof NotAMemberException,
-            $exception instanceof ActionNotAllowedException,
-            $exception instanceof ReactionNotAllowedException => Response::HTTP_FORBIDDEN,
-            $exception instanceof RateLimitExceededException => Response::HTTP_TOO_MANY_REQUESTS,
-            $exception instanceof AttachmentTooLargeException => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-            $exception instanceof MessageRejectedException,
-            $exception instanceof AttachmentsDisabledException,
-            $exception instanceof InvalidChannelTypeException,
-            $exception instanceof ExtensionNotInteractiveException,
-            $exception instanceof DirectChannelsUnsupportedException,
-            $exception instanceof InvalidPipelineException => Response::HTTP_UNPROCESSABLE_ENTITY,
-            default => Response::HTTP_BAD_REQUEST,
-        };
-
         $data = [
-            'error' => self::errorCode($exception),
+            'error' => $exception->errorCode()->value,
             'message' => $exception->getMessage(),
         ];
 
-        // A rejected send carries a precise machine-readable reason (too_many_links,
-        // muted, attachment_type_not_allowed, …) that the generic `error` code
-        // (message_rejected) flattens away. Surface it as a distinct `reason` field
-        // so a client can branch on the specific cause — additive, non-breaking.
         if ($exception instanceof MessageRejectedException) {
             $data['reason'] = $exception->reason();
         }
 
-        $response = new JsonResponse(data: $data, status: $status);
+        $response = new JsonResponse(data: $data, status: ErrorStatus::http($exception->errorCode()));
 
         if ($exception instanceof RateLimitExceededException) {
             $response->headers->set('Retry-After', (string) $exception->retryAfter());
         }
 
         return $response;
-    }
-
-    /**
-     * A machine-readable error code (snake_case of the exception base name).
-     */
-    private static function errorCode(ChatomException $exception): string
-    {
-        $base = class_basename($exception);
-        $base = preg_replace('/Exception$/', '', $base) ?? $base;
-
-        return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $base));
     }
 }

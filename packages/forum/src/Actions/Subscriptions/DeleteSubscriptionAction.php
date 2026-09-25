@@ -6,7 +6,8 @@ namespace Chatom\Forum\Actions\Subscriptions;
 
 use Chatom\Forum\Data\Subscriptions\DeleteSubscriptionCommand;
 use Chatom\Forum\Repositories\Subscriptions\ForumSubscriptionStoreRepository;
-use Illuminate\Support\Facades\DB;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
+use Chatom\Support\PanelTransaction;
 
 /**
  * Deletes a subscriber's watch on a forum target. Idempotent: deleting an absent
@@ -18,6 +19,7 @@ final readonly class DeleteSubscriptionAction
 {
     public function __construct(
         private ForumSubscriptionStoreRepository $store,
+        private ForumCompanionContext $context,
     ) {}
 
     /**
@@ -27,7 +29,7 @@ final readonly class DeleteSubscriptionAction
     {
         $memberId = (string) $command->subscriber->getChatomId();
 
-        return DB::transaction(fn (): bool => $this->store->delete(
+        return PanelTransaction::run($this->context->panel(), fn (): bool => $this->store->delete(
             memberId: $memberId,
             targetType: $command->targetType,
             targetId: $command->targetId,

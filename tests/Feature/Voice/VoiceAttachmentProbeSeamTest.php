@@ -11,7 +11,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Support\Attachments\NullAttachmentProbe;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\Storage;
  * The suite base (Chatom\Tests\TestCase) binds FakeAttachmentProbe app-wide; the
  * NullAttachmentProbe case re-binds the core default to prove the un-enriched path.
  */
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 function probeActor(string|int $id): Chatable
 {
@@ -109,6 +109,16 @@ function probeUpload(Channel $channel, UploadedFile $file, string|int $actorId)
     );
 }
 
+function probeAudioFile(): UploadedFile
+{
+    $samples = str_repeat("\x80", 8);
+    $wave = 'RIFF'.pack('V', 36 + strlen($samples)).'WAVEfmt '
+        .pack('VvvVVvv', 16, 1, 1, 8000, 8000, 1, 8)
+        .'data'.pack('V', strlen($samples)).$samples;
+
+    return UploadedFile::fake()->createWithContent('note.wav', $wave);
+}
+
 // ===========================================================================
 // 1. default NullAttachmentProbe — meta stays empty (core is byte-identical)
 // ===========================================================================
@@ -119,7 +129,7 @@ it('leaves meta empty on an audio upload under the default NullAttachmentProbe',
 
     $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+    probeUpload($channel, probeAudioFile(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
         ->assertJsonPath('data.meta', []);
@@ -135,9 +145,9 @@ it('enriches an audio upload with meta.duration_ms under the FakeAttachmentProbe
 
     $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+    probeUpload($channel, probeAudioFile(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
-        // audio/* → AttachmentType::Voice, so the fake fills the canned duration_ms.
+        // WAV bytes → AttachmentType::Voice, so the fake fills the canned duration_ms.
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
         ->assertJsonPath('data.meta.duration_ms', FakeAttachmentProbe::DURATION_MS);
 });
@@ -145,7 +155,7 @@ it('enriches an audio upload with meta.duration_ms under the FakeAttachmentProbe
 it('surfaces the probed duration_ms through the AttachmentResource meta shape', function (): void {
     $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $meta = probeUpload($channel, UploadedFile::fake()->create('voice.mp3', 8, 'audio/mpeg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+    $meta = probeUpload($channel, probeAudioFile(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->json('data.meta');
 
@@ -169,7 +179,7 @@ it('enriches an audio upload with the waveform peak envelope under the FakeAttac
 
     $channel = probeChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
-    $response = probeUpload($channel, UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+    $response = probeUpload($channel, probeAudioFile(), '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.type', AttachmentType::Voice->value)
         ->assertJsonPath('data.meta.duration_ms', FakeAttachmentProbe::DURATION_MS)
@@ -208,5 +218,5 @@ it('leaves a non-audio upload meta untouched even under the FakeAttachmentProbe'
 })->with([
     'image/jpeg → image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
     'application/pdf → document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
-    'video/mp4 → video' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'video'],
+    'video label on non-video bytes → document' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'document'],
 ]);

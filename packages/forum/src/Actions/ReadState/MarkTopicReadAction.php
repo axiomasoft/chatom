@@ -8,8 +8,9 @@ use Chatom\Forum\Data\ReadState\MarkTopicReadCommand;
 use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Repositories\ReadState\ForumReadStateReadRepository;
 use Chatom\Forum\Repositories\ReadState\ForumReadStateStoreRepository;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
+use Chatom\Support\PanelTransaction;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,6 +33,7 @@ final readonly class MarkTopicReadAction
     public function __construct(
         private ForumReadStateReadRepository $reads,
         private ForumReadStateStoreRepository $store,
+        private ForumCompanionContext $context,
     ) {}
 
     public function execute(MarkTopicReadCommand $command): ForumTopicUserState
@@ -43,7 +45,7 @@ final readonly class MarkTopicReadAction
 
         $now = Carbon::now();
 
-        return DB::transaction(fn (): ForumTopicUserState => $this->store->advanceWatermark(
+        return PanelTransaction::run($this->context->panel(), fn (): ForumTopicUserState => $this->store->advanceWatermark(
             memberId: $memberId,
             channelId: $channelId,
             postNumber: $postNumber,

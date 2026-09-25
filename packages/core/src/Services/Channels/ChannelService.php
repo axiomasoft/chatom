@@ -34,8 +34,8 @@ use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Panels\PanelPolicyResolver;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -62,13 +62,13 @@ final readonly class ChannelService
      * Namespace for the deterministic direct-channel UUIDv5 (D15). A fixed
      * namespace makes the hash stable across processes and deployments.
      */
-    private const DIRECT_NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
+    private const string DIRECT_NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
 
     /**
      * The id-strategy keys for which deterministic direct-channel ids are valid
      * (D15): only the uuid family has a key column that can store a UUIDv5 hash.
      */
-    private const DIRECT_ID_STRATEGIES = ['uuid7'];
+    private const array DIRECT_ID_STRATEGIES = ['uuid7'];
 
     public function __construct(
         private ChannelRepository $channels,
@@ -112,16 +112,17 @@ final readonly class ChannelService
             }
 
             $panelModel = $this->panels->get($data->panel ?? 'default');
-            DeliveryIntent::stage(
+            OutboundIntent::stage(
                 panel: $panelModel,
                 event: WebhookEvent::ChannelCreated,
                 eventId: 'channel.created:'.$channel->getKey(),
                 payload: ['channel_id' => (string) $channel->getKey()],
                 topic: (string) $channel->getKey(),
+                resourceRevision: (int) $channel->revision,
             );
 
             foreach ($seated as $member) {
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $panelModel,
                     event: WebhookEvent::MemberAdded,
                     eventId: 'member.added:'.$member->getKey(),
@@ -130,6 +131,7 @@ final readonly class ChannelService
                         'member_id' => (string) $member->getKey(),
                     ],
                     topic: (string) $channel->getKey(),
+                    resourceRevision: (int) $member->revision,
                 );
             }
 
@@ -566,12 +568,13 @@ final readonly class ChannelService
                 $deleted = $this->channels->transitionChannelDelete($locked, $expectedRevision);
 
                 if ($deleted->code === ChannelTransitionCode::Created) {
-                    DeliveryIntent::stage(
+                    OutboundIntent::stage(
                         panel: $panel,
                         event: WebhookEvent::ChannelArchived,
                         eventId: 'channel.archived:'.$channelId.':'.$expectedRevision,
                         payload: ['channel_id' => $channelId, 'archived' => true],
                         topic: $channelId,
+                        resourceRevision: $expectedRevision + 1,
                     );
                 }
 
@@ -590,12 +593,13 @@ final readonly class ChannelService
 
             if ($updated->code === ChannelTransitionCode::Created) {
                 $event = $operation === 'update' ? WebhookEvent::ChannelUpdated : WebhookEvent::ChannelArchived;
-                DeliveryIntent::stage(
+                OutboundIntent::stage(
                     panel: $panel,
                     event: $event,
                     eventId: $event->value.':'.$channelId.':'.$expectedRevision,
                     payload: ['channel_id' => $channelId],
                     topic: $channelId,
+                    resourceRevision: $expectedRevision + 1,
                 );
             }
 
@@ -611,12 +615,13 @@ final readonly class ChannelService
         string $eventId,
     ): MembershipTransitionResult {
         if ($result->code === MembershipTransitionCode::Created) {
-            DeliveryIntent::stage(
+            OutboundIntent::stage(
                 panel: $panel,
                 event: $event,
                 eventId: $eventId,
                 payload: ['channel_id' => $channelId],
                 topic: $channelId,
+                resourceRevision: $result->member instanceof ChannelMember ? (int) $result->member->revision : null,
             );
         }
 

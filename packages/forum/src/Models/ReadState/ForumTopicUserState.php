@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\ReadState;
 
+use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -37,6 +38,8 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTopicUserState extends Model
 {
+    use UsesForumPanel;
+
     public const TABLE = 'chatom_forum_topic_user_state';
 
     public $incrementing = false;

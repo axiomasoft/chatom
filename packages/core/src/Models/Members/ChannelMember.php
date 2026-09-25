@@ -42,7 +42,7 @@ class ChannelMember extends Model
 
     public function getTable(): string
     {
-        return Config::table('members');
+        return $this->table ?? Config::table('members');
     }
 
     /**

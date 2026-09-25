@@ -10,6 +10,8 @@ use Chatom\Exceptions\Configuration\UnknownPanelConnectionException;
 use Chatom\Exceptions\Storage\MixedConnectionException;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
+use Chatom\Forum\Models\Panel\ForumChannel;
+use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Forum\Schema\ForumModerationTables;
 use Chatom\Models\Attachments\Attachment;
@@ -45,6 +47,20 @@ it('keeps forum moderation and flag rows in the forum panel transaction', functi
         ->and((new ForumModerationAction)->getConnectionName())->toBe('panel_forum')
         ->and(Schema::connection('panel_forum')->hasTable(ForumFlag::TABLE))->toBeTrue()
         ->and(Schema::connection('panel_forum')->hasTable(ForumModerationAction::TABLE))->toBeTrue();
+
+    ForumChannel::query()->create([
+        'id' => 'cccccccc-cccc-7ccc-cccc-cccccccccccc',
+        'type' => 'forum_topic',
+        'created_by' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+    ]);
+    ForumMessage::query()->create([
+        'id' => 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
+        'channel_id' => 'cccccccc-cccc-7ccc-cccc-cccccccccccc',
+        'sender_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+        'type' => 'regular',
+        'status' => 'sent',
+        'body' => 'moderation fixture',
+    ]);
 
     try {
         PanelTransaction::run($panel, function (): void {

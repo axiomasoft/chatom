@@ -54,7 +54,7 @@ class Message extends Model
 
     public function getTable(): string
     {
-        return Config::table('messages');
+        return $this->table ?? Config::table('messages');
     }
 
     protected static function booted(): void

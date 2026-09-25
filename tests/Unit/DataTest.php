@@ -92,7 +92,7 @@ it('keeps every explicit value passed to SendMessageData', function (): void {
         ->and($data->attachments)->toBe([$attachment])
         ->and($data->extraData)->toBe(['k' => 'v'])
         ->and($data->clientMessageId)->toBe('client-uuid')
-        ->and($data->mentions)->toBe(['u-2', 5])
+        ->and($data->mentions)->toBe(['u-2', '5'])
         ->and($data->silent)->toBeTrue();
 });
 

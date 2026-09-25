@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\Concerns\ReadsExpectedRevision;
 
 /**
  * Validates a partial channel update. Only the mutable presentation attributes
  * are accepted; structural columns (type, id, ownership) are not editable here.
  */
-final class UpdateChannelRequest extends FormRequest
+final class UpdateChannelRequest extends ChatomFormRequest
 {
+    use ReadsExpectedRevision;
+
     public function authorize(): bool
     {
         return true;

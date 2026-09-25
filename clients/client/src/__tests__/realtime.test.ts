@@ -44,6 +44,23 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(store.messages("c")[0]?.edited_at).toBe("2026-06-30T12:00:00+00:00");
   });
 
+  it("a thin message.updated envelope keeps the existing body", () => {
+    const { store, transport } = setup();
+    transport.emit(channelName("c"), "message.created", {
+      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "full",
+    });
+    transport.emit(channelName("c"), "message.updated", {
+      event: "message.updated",
+      event_id: "message.updated:m1:2",
+      version: 1,
+      resource_revision: 2,
+      data: { id: "m1", channel_id: "c", type: "regular" },
+    });
+
+    expect(store.messages("c")[0]?.body).toBe("full");
+    expect(store.messages("c")[0]?.revision).toBe(2);
+  });
+
   it("message.deleted removes a message", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {

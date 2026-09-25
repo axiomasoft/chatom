@@ -14,8 +14,8 @@ use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\ReadWatermarkAdvanceResult;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
+use Chatom\Support\Webhooks\OutboundIntent;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
@@ -91,7 +91,7 @@ final readonly class ReadReceiptService
                 );
 
                 if ($advanced->code->emitsFact() && $advanced->lastReadMessageId !== null) {
-                    DeliveryIntent::stage(
+                    OutboundIntent::stage(
                         panel: $this->panels->get($panel ?? 'default'),
                         event: WebhookEvent::MessageRead,
                         eventId: 'message.read:'.$channelId.':'.$reader->getChatomId().':'.$advanced->lastReadMessageId,
@@ -150,13 +150,10 @@ final readonly class ReadReceiptService
      */
     public function totalUnread(Chatable $actor, ?string $panel = null): int
     {
-        return $this->channels->membershipsOf(userId: $actor->getChatomId(), panel: $panel)
-            ->sum(fn (ChannelMember $member): int => $this->messages->countUnread(
-                channelId: (string) $member->getAttribute('channel_id'),
-                readerId: $actor->getChatomId(),
-                afterPosition: $this->cursorPosition($member),
-                panel: $panel,
-            ));
+        return $this->channels->totalUnreadForUser(
+            userId: $actor->getChatomId(),
+            panel: $panel,
+        );
     }
 
     /**

@@ -6,6 +6,8 @@ use Chatom\Contracts\Chatable;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Channels\ChannelService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -107,6 +109,19 @@ it('flags a lease that does not outlive timeout', function (): void {
 
     expect($payload['ok'])->toBeFalse()
         ->and($codes)->toContain('DOC-WORKER-001');
+});
+
+it('reports a missing panel connection in JSON without crashing the remaining diagnostics', function (): void {
+    app(PanelRegistry::class)->register((new Panel)->id('broken')->connection('not_declared'));
+
+    expect(Artisan::call('chatom:doctor', ['--panel' => 'broken', '--format' => 'json']))->toBe(1);
+
+    $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($payload['ok'])->toBeFalse()
+        ->and(array_column($payload['findings'], 'code'))->toContain('DOC-CONNECT-001')
+        ->and($payload['slices']['DOC-SCHEMA']['status'])->toBe('skipped_connection_failed')
+        ->and($payload['slices']['DOC-WORKER'])->toHaveKey('timeout');
 });
 
 it('detects member_count drift without printing row ids', function (): void {

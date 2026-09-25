@@ -24,8 +24,11 @@ php artisan chatom:doctor --format=json --panel=default
 
 Slices: `DOC-CONFIG`, `DOC-CONNECT`, `DOC-SCHEMA`, `DOC-INDEX`, `DOC-BACKLOG`, `DOC-DRIFT`, `DOC-WORKER`. Drift is not repair. Repair is [Recovery](./recovery).
 
-## Packed-artifact limitation
+## Packed command evidence
 
-The P11.2 Laravel comments receipt used a live engine zip whose command list is `install`, `make-panel`, `panel:migrations`, `prune`, `backfill-message-positions` — **not** `doctor`. Treat `REC-DOCTOR` as a worktree/P10 snapshot claim until P09 reruns packed cells that register `chatom:doctor`. See [Release truth](/reference/release-truth).
+The current P09 core smoke checks that `chatom:doctor` is registered, and
+the P11.2 comments consumer installs the same core archive. If the panel
+connection fails, doctor reports `DOC-CONNECT-001` and skips database slices
+while keeping JSON output and config/worker diagnostics. See [Release truth](/reference/release-truth).
 
 Do not paste doctor JSON that contains seeded fixture content into issues.

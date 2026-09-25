@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Resources\Concerns;
+
+use Chatom\Http\Contract\EntityTag;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Strong ETag from the entity revision the caller must echo as If-Match.
+ */
+trait SendsRevisionTag
+{
+    public function withResponse(Request $request, Response $response): void
+    {
+        $revision = $this->resource->getAttribute('revision');
+
+        if (is_numeric($revision)) {
+            $response->headers->set('ETag', EntityTag::format((int) $revision));
+        }
+    }
+}

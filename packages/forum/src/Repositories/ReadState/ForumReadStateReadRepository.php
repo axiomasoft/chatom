@@ -9,7 +9,8 @@ use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
 use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Models\Subscriptions\ForumSubscription;
 use Chatom\Panels\PanelRegistry;
-use Illuminate\Support\Facades\DB;
+use Chatom\Support\PanelTransaction;
+use Illuminate\Database\Connection;
 
 /**
  * Read side of the forum read-state store: resolving a post's ordinal within a topic,
@@ -37,7 +38,7 @@ final readonly class ForumReadStateReadRepository
     {
         $messages = $this->panelTable('messages');
 
-        $target = DB::table($messages)
+        $target = $this->panelConnection()->table($messages)
             ->where('id', $messageId)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
@@ -49,7 +50,7 @@ final readonly class ForumReadStateReadRepository
 
         // Ordinal = count of visible posts at or before the target in flat order.
         // The (created_at, id) tuple comparison matches the render sort and is stable.
-        $ordinal = DB::table($messages)
+        $ordinal = $this->panelConnection()->table($messages)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
             ->where(function ($query) use ($target): void {
@@ -70,7 +71,7 @@ final readonly class ForumReadStateReadRepository
      */
     public function latestPostNumber(string $channelId): int
     {
-        return DB::table($this->panelTable('messages'))
+        return $this->panelConnection()->table($this->panelTable('messages'))
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
             ->count();
@@ -92,7 +93,7 @@ final readonly class ForumReadStateReadRepository
             return [];
         }
 
-        $rows = DB::table($this->panelTable('messages'))
+        $rows = $this->panelConnection()->table($this->panelTable('messages'))
             ->whereIn('channel_id', $channelIds)
             ->whereNull('deleted_at')
             ->groupBy('channel_id')
@@ -196,5 +197,10 @@ final readonly class ForumReadStateReadRepository
         return app(PanelRegistry::class)
             ->get((string) config('forum.panel', 'forum'))
             ->table($entity);
+    }
+
+    private function panelConnection(): Connection
+    {
+        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('forum.panel', 'forum')));
     }
 }

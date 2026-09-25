@@ -99,7 +99,7 @@ The core's own `require` is limited to `php` and `illuminate/*`, and nothing els
 
 ## Namespace scheme
 
-Each package declares its root PHP namespace through PSR-4. Extracted packages also map legacy `Chatom\` names from `moved/` during the compatibility window.
+The four extracted companions map `Chatom\\` to `src/`, so relocated classes keep their public FQCNs at namespace-matching paths. Other packages retain the narrower namespace maps declared in their Composer manifests.
 
 | Package | Root namespace | Code directory |
 | --- | --- | --- |

@@ -7,8 +7,9 @@ namespace Chatom\Forum\Actions\Subscriptions;
 use Chatom\Forum\Data\Subscriptions\SetSubscriptionCommand;
 use Chatom\Forum\Models\Subscriptions\ForumSubscription;
 use Chatom\Forum\Repositories\Subscriptions\ForumSubscriptionStoreRepository;
+use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Subscriptions\ForumSubscriptionTargetValidator;
-use Illuminate\Support\Facades\DB;
+use Chatom\Support\PanelTransaction;
 
 /**
  * Creates or updates a subscriber's watch on a forum target (topic|category|tag) to a
@@ -26,6 +27,7 @@ final readonly class SetSubscriptionAction
     public function __construct(
         private ForumSubscriptionTargetValidator $validator,
         private ForumSubscriptionStoreRepository $store,
+        private ForumCompanionContext $context,
     ) {}
 
     public function execute(SetSubscriptionCommand $command, ?string $panel): ForumSubscription
@@ -39,7 +41,7 @@ final readonly class SetSubscriptionAction
 
         $memberId = (string) $command->subscriber->getChatomId();
 
-        return DB::transaction(fn (): ForumSubscription => $this->store->upsert(
+        return PanelTransaction::run($this->context->panel(), fn (): ForumSubscription => $this->store->upsert(
             memberId: $memberId,
             targetType: $command->targetType,
             targetId: $command->targetId,

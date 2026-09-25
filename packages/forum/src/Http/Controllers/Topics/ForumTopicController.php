@@ -86,7 +86,7 @@ final class ForumTopicController extends Controller
             categoryId: $this->categoryIdFromQuery($request),
             tagId: $this->tagIdFromQuery($request),
             sort: $this->sortFromQuery($request),
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-topics', 'index')),
             limit: $this->paginationLimit($request),
         );
 
@@ -330,7 +330,7 @@ final class ForumTopicController extends Controller
         return $this->posts->history(
             channelId: (string) $channel->getKey(),
             includeHidden: $includeHidden,
-            cursor: $this->cursor($request),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', (string) $channel->getKey())),
             limit: $this->paginationLimit($request) ?? 50,
             panel: $this->panel($request),
         );

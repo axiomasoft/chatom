@@ -7,8 +7,10 @@ namespace Chatom\Pipeline\Pipes;
 use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
+use Chatom\Contracts\Attachments\FinalizesValidatedAttachments;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendContext;
 use Closure;
@@ -20,13 +22,8 @@ use Closure;
  * together with their message, never as a deferred afterCommit side-effect, and a
  * rejected send (rolled back before the boundary) leaves no orphan rows.
  *
- * ValidateAttachments has already checked each AttachmentData against the panel's
- * type/size limits before the boundary, so this pipe only writes them. Each
- * attachment's meta is persisted AS-IS — it was validated and enriched at UPLOAD
- * time (AttachmentProbe populated e.g. duration_ms while the raw temp file was
- * still probeable); it is NOT re-probed or re-verified here. storeForMessage is
- * idempotent on message_id, so an idempotent resend — where PersistMessage
- * returned the existing message — re-writes the same rows without duplicating them.
+ * The store resolves each token against a server-validated upload owned by the
+ * sender and channel. Client metadata cannot create or alter a stored blob row.
  */
 final readonly class PersistAttachments implements MessagePipe
 {
@@ -45,9 +42,15 @@ final readonly class PersistAttachments implements MessagePipe
             $attachmentsEnabled = $this->capabilities->forPanel($panel->getId())->allowsWrite(Capability::Attachments);
 
             if ($attachmentsEnabled && $data->attachments !== []) {
-                $this->attachments->storeForMessage(
+                if (! $this->attachments instanceof FinalizesValidatedAttachments) {
+                    throw new MessageRejectedException(reason: 'attachment_store_not_secure');
+                }
+
+                $this->attachments->finalizeForMessage(
                     messageId: (string) $message->getKey(),
                     attachments: $data->attachments,
+                    actor: $data->sender,
+                    channelId: $data->channelId,
                     panel: $data->panel,
                 );
             }

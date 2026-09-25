@@ -5,6 +5,35 @@ All notable changes to `axioma-studio/chatom` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] — candidate, not tagged
+
+Pre-1.0 candidate frozen in `dist/p12.1`. This section is not a registry release and does not mark `1.0.0` or general availability. Verdict: `blocked` pending owner disposition (`findings/P12/release-readiness.md`).
+
+### Breaking
+
+- Releasable packages are lockstep `0.5.0` with constraints `^0.5`. A `^0.1` consumer cannot resolve this candidate.
+- Engine zip no longer contains delivery, attachments, presence, search, or push implementations. `chatom:redrive` and `chatom:relay` ship in `axioma-studio/chatom-delivery`.
+- `@chatom/vue` export `./theme/*.css` is packed-missing (`files` is `dist` only).
+
+### Deprecated
+
+- None declared for `0.5.0`. Historical `0.1.0` / `0.0.0` receipts are evidence of those bytes only.
+
+### Security
+
+- Candidate-bound authorization, signing, redaction, and egress negatives passed on the engine bytes that match the `0.5.0` zip (`findings/P12/behavioral-gate-evidence.md`).
+- Concurrent membership transitions keep their domain codes. A removed seat yields `unauthorized` or `invalid_intent`, not a generic `failed`.
+
+### Migration
+
+- Forward migrate from the historical `0.1.0` engine archive to this candidate is the supported upgrade path (`findings/P12/upgrade-recovery-evidence.md`).
+- `migrate:down()` is not rollback. Restore rehearsal inventories a disposable connection and refuses the live panel connection.
+
+### Operational
+
+- `chatom:doctor` requires `chatom_attachments` only when the attachments feature is on. Core leaves it off; `chatom-attachments` turns it on. An explicit flag with a missing table is still `DOC-SCHEMA-001`.
+- `chatom:repair` and `chatom:redrive` dry-runs and disposable `chatom:restore-rehearse` matched their declared outcomes. No `--apply` in the qualification run.
+
 ## [Unreleased]
 
 ### Changed

@@ -23,8 +23,9 @@
         "source": "https://github.com/axioma-studio/chatom"
     },
     "require": {
-        "php": "^8.2",
-        "axioma-studio/chatom": "*",
+        "php": "^8.3",
+        "axioma-studio/chatom": "^0.5",
+        "axioma-studio/chatom-attachments": "^0.5",
         "illuminate/contracts": "^11.0|^12.0|^13.0",
         "illuminate/http": "^11.0|^12.0|^13.0",
         "illuminate/support": "^11.0|^12.0|^13.0",

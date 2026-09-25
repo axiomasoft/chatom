@@ -388,6 +388,8 @@ final class PanelTablesBuilder
         $table->json('meta')->nullable();
         $table->string('state')->default('finalized');
         $table->string('storage_key')->nullable();
+        $table->string('storage_driver')->nullable();
+        $table->string('channel_id')->nullable();
         $table->string('actor_namespace')->nullable();
         $table->string('actor_id')->nullable();
         $table->timestamps();

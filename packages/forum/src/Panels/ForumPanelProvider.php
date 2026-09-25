@@ -48,7 +48,7 @@ final class ForumPanelProvider extends ChatPanelProvider
             throw ForumPanelMisconfiguredException::sharesDefaultPanel();
         }
 
-        return $panel
+        $forum = $panel
             ->id($name)
             ->channelType((string) config('forum.channel_type', 'forum_topic'))
             ->idStrategy((string) config('chatom.ids.default', 'uuid7'))
@@ -76,5 +76,13 @@ final class ForumPanelProvider extends ChatPanelProvider
                 // not fall back to the shared default chatom_pins (no map entry).
                 'pins' => false,
             ]);
+
+        $connection = config('forum.connection');
+
+        if (is_string($connection) && $connection !== '') {
+            $forum->connection($connection);
+        }
+
+        return $forum;
     }
 }

@@ -23,7 +23,7 @@
         "source": "https://github.com/axioma-studio/chatom"
     },
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "illuminate/console": "^11.0|^12.0|^13.0",
         "illuminate/contracts": "^11.0|^12.0|^13.0",
         "illuminate/database": "^11.0|^12.0|^13.0",
@@ -35,6 +35,10 @@
         "psr-4": {
             "Chatom\\": "src/"
         }
+    },
+    "suggest": {
+        "axioma-studio/chatom-search": "Database message search. Without axioma-studio/chatom-search the search driver stays null.",
+        "axioma-studio/chatom-push": "Push notification slot. Without axioma-studio/chatom-push the push driver stays null."
     },
     "extra": {
         "laravel": {

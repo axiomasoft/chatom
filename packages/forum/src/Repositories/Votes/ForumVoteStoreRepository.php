@@ -52,7 +52,7 @@ final readonly class ForumVoteStoreRepository
     }
 
     /**
-     * Clear the voter's ballot (toggle-off / value=0). Idempotent: deleting an absent
+     * Clear the voter's ballot (value=0). Idempotent: deleting an absent
      * ballot is a no-op.
      */
     public function clearVote(string $messageId, string $memberId): void

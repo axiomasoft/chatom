@@ -15,7 +15,6 @@ use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the forum package's OWN table, the 1:1 topic
@@ -32,14 +31,14 @@ final class ForumTables
 {
     public function createTopicsTable(Panel $panel): void
     {
-        Schema::create(ForumTopic::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumTopic::TABLE, function (Blueprint $table) use ($panel): void {
             $this->defineTopics(table: $table, panel: $panel);
         });
     }
 
     public function dropTopicsTable(): void
     {
-        Schema::dropIfExists(ForumTopic::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTopic::TABLE);
     }
 
     /**
@@ -121,19 +120,19 @@ final class ForumTables
     public function dropTaxonomyTables(): void
     {
         $this->dropTopicCategoryForeignKey();
-        Schema::dropIfExists(ForumCategoryTagRule::TABLE);
-        Schema::dropIfExists(ForumTopicTag::TABLE);
-        Schema::dropIfExists(ForumTagGroupMember::TABLE);
-        Schema::dropIfExists(ForumTagGroup::TABLE);
-        Schema::dropIfExists(ForumTag::TABLE);
-        Schema::dropIfExists(ForumCategory::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumCategoryTagRule::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTopicTag::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTagGroupMember::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTagGroup::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumTag::TABLE);
+        ForumSchemaConnection::schema()->dropIfExists(ForumCategory::TABLE);
     }
 
     public function createCategoriesTable(Panel $panel): void
     {
         $deferSelfReference = $this->needsDeferredSelfReference();
 
-        Schema::create(ForumCategory::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
+        ForumSchemaConnection::schema()->create(ForumCategory::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -154,7 +153,7 @@ final class ForumTables
         });
 
         if ($deferSelfReference) {
-            Schema::table(ForumCategory::TABLE, function (Blueprint $table): void {
+            ForumSchemaConnection::schema()->table(ForumCategory::TABLE, function (Blueprint $table): void {
                 $table->foreign('parent_id')
                     ->references('id')
                     ->on(ForumCategory::TABLE)
@@ -167,7 +166,7 @@ final class ForumTables
     {
         $deferSelfReference = $this->needsDeferredSelfReference();
 
-        Schema::create(ForumTag::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
+        ForumSchemaConnection::schema()->create(ForumTag::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -188,7 +187,7 @@ final class ForumTables
         });
 
         if ($deferSelfReference) {
-            Schema::table(ForumTag::TABLE, function (Blueprint $table): void {
+            ForumSchemaConnection::schema()->table(ForumTag::TABLE, function (Blueprint $table): void {
                 $table->foreign('parent_id')
                     ->references('id')
                     ->on(ForumTag::TABLE)
@@ -209,12 +208,12 @@ final class ForumTables
      */
     private function needsDeferredSelfReference(): bool
     {
-        return Schema::getConnection()->getDriverName() === 'pgsql';
+        return ForumSchemaConnection::schema()->getConnection()->getDriverName() === 'pgsql';
     }
 
     public function createTagGroupsTable(Panel $panel): void
     {
-        Schema::create(ForumTagGroup::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumTagGroup::TABLE, function (Blueprint $table) use ($panel): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -231,7 +230,7 @@ final class ForumTables
 
     public function createTagGroupMembersTable(Panel $panel): void
     {
-        Schema::create(ForumTagGroupMember::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumTagGroupMember::TABLE, function (Blueprint $table) use ($panel): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->reference(table: $table, column: 'tag_group_id');
@@ -253,7 +252,7 @@ final class ForumTables
 
     public function createTopicTagsTable(Panel $panel): void
     {
-        Schema::create(ForumTopicTag::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumTopicTag::TABLE, function (Blueprint $table) use ($panel): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->reference(table: $table, column: 'channel_id');
@@ -275,7 +274,7 @@ final class ForumTables
 
     public function createCategoryTagRulesTable(Panel $panel): void
     {
-        Schema::create(ForumCategoryTagRule::TABLE, function (Blueprint $table) use ($panel): void {
+        ForumSchemaConnection::schema()->create(ForumCategoryTagRule::TABLE, function (Blueprint $table) use ($panel): void {
             $ids = $this->ids(panel: $panel);
 
             $ids->key(table: $table);
@@ -311,11 +310,11 @@ final class ForumTables
         // SQLite cannot add a FK to an existing table out of band (no ALTER TABLE
         // ADD CONSTRAINT). The relation is enforced at the application layer there;
         // on a real RDBMS (Postgres/MySQL) the constraint is added for real.
-        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() === 'sqlite') {
             return;
         }
 
-        Schema::table(ForumTopic::TABLE, function (Blueprint $table): void {
+        ForumSchemaConnection::schema()->table(ForumTopic::TABLE, function (Blueprint $table): void {
             $table->foreign('category_id', 'chatom_forum_topics_category_id_foreign')
                 ->references('id')
                 ->on(ForumCategory::TABLE)
@@ -329,11 +328,11 @@ final class ForumTables
      */
     public function dropTopicCategoryForeignKey(): void
     {
-        if (Schema::getConnection()->getDriverName() === 'sqlite') {
+        if (ForumSchemaConnection::schema()->getConnection()->getDriverName() === 'sqlite') {
             return;
         }
 
-        Schema::table(ForumTopic::TABLE, function (Blueprint $table): void {
+        ForumSchemaConnection::schema()->table(ForumTopic::TABLE, function (Blueprint $table): void {
             $table->dropForeign('chatom_forum_topics_category_id_foreign');
         });
     }

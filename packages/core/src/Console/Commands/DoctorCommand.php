@@ -27,7 +27,7 @@ final class DoctorCommand extends Command
         $format = (string) $this->option('format');
 
         if ($format === 'json') {
-            $this->line((string) json_encode($report->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode($report->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
             return $report->ok ? self::SUCCESS : self::FAILURE;
         }

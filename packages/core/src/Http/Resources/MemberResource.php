@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Chatom\Models\Members\ChannelMember;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -16,6 +17,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class MemberResource extends JsonResource
 {
+    use FormatsTimestamps;
+
     /**
      * @return array<string, mixed>
      */
@@ -31,7 +34,7 @@ final class MemberResource extends JsonResource
             'left_at' => $this->left_at?->toIso8601String(),
             'muted_until' => $this->muted_until?->toIso8601String(),
             'last_read_at' => $this->last_read_at?->toIso8601String(),
-            'last_read_message_id' => $this->getAttribute('last_read_message_id'),
+            'last_read_message_id' => $this->stringId('last_read_message_id'),
         ];
     }
 }

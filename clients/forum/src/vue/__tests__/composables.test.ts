@@ -160,7 +160,7 @@ describe("useForumVote (optimistic)", () => {
     stop();
   });
 
-  it("toggles the vote off when the same direction is cast twice", async () => {
+  it("keeps the vote when the same desired direction is sent again", async () => {
     const t = topic({ slug: "q" });
     const target = post({
       id: "m-1",
@@ -169,7 +169,7 @@ describe("useForumVote (optimistic)", () => {
     });
     const { fetch, calls } = makeFetch([
       { json: topicView(t, [target]) },
-      { json: { vote: { myVote: 0, score: 0, up_count: 0, down_count: 0 } } },
+      { json: { vote: { myVote: 1, score: 1, up_count: 1, down_count: 0 } } },
     ]);
     const forum = makeForum(fetch);
     const { value: view, stop } = inScope(() => createForumTopic(forum, "q"));
@@ -178,14 +178,14 @@ describe("useForumVote (optimistic)", () => {
     const voter = createForumVote(forum, view.applyVoteProjection);
     const current = () => view.posts.value.find((p) => p.id === "m-1")!;
 
-    await voter.vote(current(), 1); // same direction → clears
+    await voter.vote(current(), 1);
     await flush();
 
-    // The wire value was 0 (clear).
+    // The wire value is the desired ballot, even on a retry.
     const votePost = calls.find((c) => c.url.includes("/vote"));
-    expect(votePost!.body.value).toBe(0);
-    expect(current().viewer_state?.vote).toBeUndefined();
-    expect(current().extra?.vote.score).toBe(0);
+    expect(votePost!.body.value).toBe(1);
+    expect(current().viewer_state?.vote?.myVote).toBe(1);
+    expect(current().extra?.vote.score).toBe(1);
     stop();
   });
 

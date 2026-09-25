@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Models\Webhooks\OutboxMessage;
-use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
@@ -28,8 +27,21 @@ final class PruneCommand extends Command
     {
         $cutoff = now()->subDays($this->days());
 
-        $outbox = $this->pruneOutbox(cutoff: $cutoff);
-        $deliveries = $this->pruneDeliveries(cutoff: $cutoff);
+        $outbox = 0;
+        $deliveries = 0;
+        $visited = [];
+
+        foreach ($panels->all() as $panel) {
+            $storage = $panel->connectionName().':'.$panel->table('outbox').':'.$panel->table('webhook_deliveries');
+
+            if (isset($visited[$storage])) {
+                continue;
+            }
+
+            $visited[$storage] = true;
+            $outbox += $this->pruneOutbox(panel: $panel, cutoff: $cutoff);
+            $deliveries += $this->pruneDeliveries(panel: $panel, cutoff: $cutoff);
+        }
         $protected = $this->protectedReceipts(panels: $panels);
 
         $this->components->info("Pruned {$outbox} outbox row(s) and {$deliveries} webhook delivery(ies). Kept {$protected} operation receipt(s).");
@@ -37,23 +49,31 @@ final class PruneCommand extends Command
         return self::SUCCESS;
     }
 
-    private function pruneOutbox(Carbon $cutoff): int
+    private function pruneOutbox(Panel $panel, Carbon $cutoff): int
     {
-        /** @var class-string<OutboxMessage> $outboxClass */
-        $outboxClass = Config::model('outbox');
+        $connection = PanelTransaction::connection($panel);
+        $table = $panel->table('outbox');
 
-        return $outboxClass::query()
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return 0;
+        }
+
+        return $connection->table($table)
             ->where('status', 'dispatched')
             ->where('created_at', '<', $cutoff)
             ->delete();
     }
 
-    private function pruneDeliveries(Carbon $cutoff): int
+    private function pruneDeliveries(Panel $panel, Carbon $cutoff): int
     {
-        /** @var class-string<WebhookDelivery> $deliveryClass */
-        $deliveryClass = Config::model('webhook_delivery');
+        $connection = PanelTransaction::connection($panel);
+        $table = $panel->table('webhook_deliveries');
 
-        return $deliveryClass::query()
+        if (! $connection->getSchemaBuilder()->hasTable($table)) {
+            return 0;
+        }
+
+        return $connection->table($table)
             ->whereIn('status', ['delivered', 'dead'])
             ->where('created_at', '<', $cutoff)
             ->delete();

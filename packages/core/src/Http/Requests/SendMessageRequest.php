@@ -8,7 +8,6 @@ use Chatom\Content\ChatomDocument;
 use Chatom\Enums\Messages\MessageType;
 use Chatom\Support\Config;
 use Closure;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
 /**
@@ -21,7 +20,7 @@ use Illuminate\Validation\Rules\Enum;
  * `body` string (back-compat, wrapped into a single-paragraph document). At
  * least one content channel — content, body or attachments — must be present.
  */
-final class SendMessageRequest extends FormRequest
+final class SendMessageRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {
