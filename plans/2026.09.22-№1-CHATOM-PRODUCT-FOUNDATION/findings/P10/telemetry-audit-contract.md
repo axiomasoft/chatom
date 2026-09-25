@@ -44,7 +44,7 @@ secrets, and URLs never persist.
 | AUD-REMOVE | `removeMember`, channel `delete` | membership / channel transition code |
 | AUD-MODERATE | forum hide / restore / accept after commit | `created` |
 | AUD-ENDPOINT | endpoint create / disable / revoke / rescope | `created` / `disabled` / `revoked` / `rescope` |
-| AUD-REPAIR / AUD-REDRIVE | reserved | P10.4 |
+| AUD-REPAIR / AUD-REDRIVE | `RepairService` / `DlqRedrive` after dry-run or attempt | `dry-run` / `applied` / `refused` / `suppressed` |
 
 ## Evidence
 
@@ -57,3 +57,4 @@ secrets, and URLs never persist.
 | A24 moderate without note | `tests/Feature/Forum/ForumModerationTest.php` A24 example |
 | Delivery attempt labels | BoundedSignalsTest ack success |
 | Recovery fail without token | BoundedSignalsTest not-member snapshot |
+| A24 repair/redrive | `tests/Feature/Repair/ProjectionRepairTest.php`, `tests/Feature/Repair/DlqRedriveTest.php` |

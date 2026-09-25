@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-25
-inputs_sha256: 46d4cf1264d9c104c03e448413de3a14425f7ee071069bb8588d03f53fc191f3
+inputs_sha256: 53d3e5feb028d906a1259cf3ef8b3221cd03d1aec1efde2d685b7724ed5b8266
 generated_by: task plan-views status
 -->
 
@@ -33,7 +33,7 @@ generated_by: task plan-views status
 | P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
 | P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
-| P10 | Performance, observability and operations | 3/4 | 🟡 In progress |
+| P10 | Performance, observability and operations | 4/4 | 🟢 Done |
 | P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
 
@@ -150,7 +150,7 @@ generated_by: task plan-views status
 | P10.1 | Freeze the operational evidence and authority contract | 🟢 Done | 2026-09-25 |
 | P10.2 | Establish reproducible query and load budgets | 🟢 Done | 2026-09-25 |
 | P10.3 | Add bounded telemetry, audit and doctor diagnostics | 🟢 Done | 2026-09-25 |
-| P10.4 | Prove safe repair, redrive and recovery | ⬜ Not started | — |
+| P10.4 | Prove safe repair, redrive and recovery | 🟢 Done | 2026-09-25 |
 
 ## Phase P11
 
@@ -331,6 +331,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-25 | grok-4.6/high | plan-exec · closed-green · CH-107 exists/join; DS-CI-CORE query counts, PG EXPLAIN, two-session contention. No millisecond SLO invented. Formula ceilings ceil(median x 1.5) for query counts only. |
 | 2026-09-25 | grok-4.7/high | plan-exec · in-progress · — |
 | 2026-09-25 | grok-4.7/high | plan-exec · closed-green · Bounded SIG-*/AUD-*/DOC-* seam: no-op telemetry default, A24 table, read-only chatom:doctor. Cardinality/redaction/zero-write evidence recorded. No repair/redrive. |
+| 2026-09-25 | grok-4.6/high | plan-exec · in-progress · — |
+| 2026-09-25 | grok-4.6/high | plan-exec · closed-green · Scoped chatom:repair / chatom:redrive / chatom:restore-rehearse. Catch-up rebuilds; verify-only position/revision/receipt/attempt. D21 redrive same identity. Restore inventories a disposable connection only. |
+| 2026-09-25 | grok-4.6/high | plan-close · in-progress · Inline P10 phase close after P10.4 GREEN. |
+| 2026-09-25 | grok-4.6/high | plan-close · closed-green · P10 closed. Query/load series, doctor/telemetry, repair/redrive/restore evidence and P11/P12 downstream contract are the phase output. |
 
 ## Owner Gates
 

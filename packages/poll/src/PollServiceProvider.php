@@ -7,6 +7,7 @@ namespace Chatom\Poll;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Repair\PollTallyRebuilder;
 use Chatom\Support\ExtensionTypeDefinition;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +37,7 @@ final class PollServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerDefinition();
+        $this->app->tag([PollTallyRebuilder::class], 'chatom.repair.rebuilders');
     }
 
     public function boot(): void

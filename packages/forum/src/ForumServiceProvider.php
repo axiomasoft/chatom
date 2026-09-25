@@ -14,6 +14,9 @@ use Chatom\Forum\Listeners\Ranking\MarkTopicNeedsRerank;
 use Chatom\Forum\Listeners\Search\ProjectSearchDocument;
 use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Forum\Pipeline\Pipes\ContentLimitsPipe;
+use Chatom\Forum\Repair\ForumRankRebuilder;
+use Chatom\Forum\Repair\ForumSearchRebuilder;
+use Chatom\Forum\Repair\ForumVoteRebuilder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -45,6 +48,11 @@ final class ForumServiceProvider extends ServiceProvider
 
         $this->registerChannelType();
         $this->registerPanel();
+        $this->app->tag([
+            ForumVoteRebuilder::class,
+            ForumRankRebuilder::class,
+            ForumSearchRebuilder::class,
+        ], 'chatom.repair.rebuilders');
     }
 
     public function boot(): void

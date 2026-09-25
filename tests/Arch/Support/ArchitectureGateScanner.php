@@ -74,6 +74,7 @@ final class ArchitectureGateScanner
         'Chatom\\Diagnostics\\',
         'Chatom\\Telemetry\\',
         'Chatom\\Audit\\',
+        'Chatom\\Repair\\',
     ];
 
     /**

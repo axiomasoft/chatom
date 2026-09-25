@@ -172,6 +172,14 @@ return array (
       7 => 'transitionReactionAdd(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
       8 => 'transitionReactionRemove(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
     ),
+    'Chatom\\Contracts\\Repair\\ProjectionRebuilder' => 
+    array (
+      0 => 'applyOne(\\Chatom\\Panels\\Panel $panel, string $id): void',
+      1 => 'catchUp(): bool',
+      2 => 'inspect(\\Chatom\\Panels\\Panel $panel, \\Chatom\\Data\\Repair\\RepairScope $scope): \\Chatom\\Data\\Repair\\RepairManifest',
+      3 => 'projection(): \\Chatom\\Enums\\Telemetry\\ProjectionCode',
+      4 => 'rebuildable(): bool',
+    ),
     'Chatom\\Contracts\\Telemetry\\SignalRecorder' => 
     array (
       0 => 'count(\\Chatom\\Enums\\Telemetry\\SignalName $signal, int $value, array $labels = []): void',
@@ -233,6 +241,7 @@ return array (
     'Chatom\\Exceptions\\RateLimitExceededException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\Reactions\\ReactionNotAllowedException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\Reactions\\ReactionTransitionException' => 'Chatom\\Exceptions\\ChatomException',
+    'Chatom\\Exceptions\\RepairRefusedException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\Storage\\MixedConnectionException' => 'Chatom\\Exceptions\\ChatomException',
   ),
   'enums' => 
@@ -356,6 +365,14 @@ return array (
       1 => 'unchanged',
       2 => 'invalid_intent',
       3 => 'unauthorized',
+    ),
+    'Chatom\\Enums\\Repair\\RepairOutcome' => 
+    array (
+      0 => 'dry-run',
+      1 => 'applied',
+      2 => 'refused',
+      3 => 'suppressed',
+      4 => 'delivered',
     ),
     'Chatom\\Enums\\Telemetry\\MetricOperation' => 
     array (

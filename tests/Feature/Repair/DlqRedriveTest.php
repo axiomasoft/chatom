@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Enums\Audit\AuditAction;
+use Chatom\Enums\Repair\RepairOutcome;
+use Chatom\Enums\Webhooks\SuppressionReason;
+use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Operations\ActorIdentity;
+use Chatom\Services\Webhooks\DlqRedrive;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+function redriveEndpoint(array $attributes = []): WebhookEndpoint
+{
+    return WebhookEndpoint::query()->create(array_merge([
+        'url' => 'https://hooks.test/redrive',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+        'revision' => 1,
+    ], $attributes));
+}
+
+function redriveDelivery(WebhookEndpoint $endpoint, array $attributes = []): WebhookDelivery
+{
+    return WebhookDelivery::query()->create(array_merge([
+        'endpoint_id' => $endpoint->getKey(),
+        'event' => 'message.created',
+        'event_id' => 'message.created:redrive-1',
+        'destination_revision' => $endpoint->getKey().':1',
+        'payload' => ['body' => 'secret-body'],
+        'status' => 'dead',
+        'attempts' => 5,
+        'next_retry_at' => now()->subMinute(),
+    ], $attributes));
+}
+
+function redriveIdentity(WebhookDelivery $delivery): string
+{
+    return $delivery->event_id.'|'.$delivery->destination_revision;
+}
+
+it('dry-runs dead identities without mutating attempts and audits A24', function (): void {
+    $delivery = redriveDelivery(redriveEndpoint());
+    $identity = redriveIdentity($delivery);
+
+    $writes = [];
+    DB::listen(function ($query) use (&$writes): void {
+        if (preg_match('/^\s*(insert|update|delete)\b/i', $query->sql) !== 1) {
+            return;
+        }
+
+        if (str_contains(strtolower($query->sql), 'chatom_audit_records')) {
+            return;
+        }
+
+        $writes[] = $query->sql;
+    });
+
+    $manifest = app(DlqRedrive::class)->dryRun([$identity], new ActorIdentity(namespace: 'operator', id: 'ops-redrive'));
+
+    expect($manifest['outcome'])->toBe(RepairOutcome::DryRun->value)
+        ->and($manifest['rows'][0]['eligible'])->toBeTrue()
+        ->and($writes)->toBeEmpty()
+        ->and($delivery->fresh()->status)->toBe('dead');
+
+    $audit = DB::table('chatom_audit_records')->sole();
+    expect($audit->action)->toBe(AuditAction::Redrive->value)
+        ->and((string) $audit->target)->not->toContain('secret-body')
+        ->and((string) $audit->target)->toContain($delivery->event_id);
+});
+
+it('redrives a dead attempt to pending with the same identity', function (): void {
+    $delivery = redriveDelivery(redriveEndpoint());
+    $identity = redriveIdentity($delivery);
+
+    expect(Artisan::call('chatom:redrive', [
+        '--identity' => [$identity],
+        '--apply' => true,
+    ]))->toBe(0);
+
+    $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+    $fresh = $delivery->fresh();
+
+    expect($payload['rows'][0]['outcome'])->toBe(RepairOutcome::Applied->value)
+        ->and($fresh->status)->toBe('pending')
+        ->and((int) $fresh->attempts)->toBe(0)
+        ->and($fresh->event_id)->toBe($delivery->event_id)
+        ->and($fresh->destination_revision)->toBe($delivery->destination_revision);
+});
+
+it('refuses suppressed, leased and not-dead identities and suppresses a revoked endpoint', function (): void {
+    $redrive = app(DlqRedrive::class);
+    $actor = new ActorIdentity(namespace: 'operator', id: 'ops-redrive');
+    $endpoint = redriveEndpoint();
+
+    $suppressed = redriveDelivery($endpoint, [
+        'event_id' => 'message.created:suppressed',
+        'status' => 'suppressed',
+        'failure_class' => SuppressionReason::EndpointRevoked->value,
+    ]);
+    $leased = redriveDelivery($endpoint, [
+        'event_id' => 'message.created:leased',
+        'status' => 'leased',
+        'lease_token' => 'held',
+        'lease_expires_at' => now()->addMinute(),
+    ]);
+    $pending = redriveDelivery($endpoint, [
+        'event_id' => 'message.created:pending',
+        'status' => 'pending',
+        'attempts' => 1,
+    ]);
+
+    expect($redrive->apply([redriveIdentity($suppressed)], $actor)['rows'][0]['reason'])->toBe('suppressed')
+        ->and($suppressed->fresh()->status)->toBe('suppressed')
+        ->and($redrive->apply([redriveIdentity($leased)], $actor)['rows'][0]['reason'])->toBe('leased')
+        ->and($leased->fresh()->status)->toBe('leased')
+        ->and($redrive->apply([redriveIdentity($pending)], $actor)['rows'][0]['reason'])->toBe('not_dead')
+        ->and($pending->fresh()->status)->toBe('pending');
+
+    $revoked = redriveEndpoint(['url' => 'https://hooks.test/revoked', 'revoked_at' => now()]);
+    $dead = redriveDelivery($revoked, [
+        'event_id' => 'message.created:revoked',
+        'destination_revision' => $revoked->getKey().':1',
+    ]);
+    $result = $redrive->apply([redriveIdentity($dead)], $actor);
+
+    expect($result['rows'][0]['outcome'])->toBe(RepairOutcome::Suppressed->value)
+        ->and($dead->fresh()->status)->toBe('suppressed')
+        ->and($dead->fresh()->failure_class)->toBe(SuppressionReason::EndpointRevoked->value)
+        ->and($dead->fresh()->event_id)->toBe('message.created:revoked');
+});

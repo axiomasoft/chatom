@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Data\Repair\RepairScope;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Enums\Messages\MessageType;
+use Chatom\Enums\Repair\RepairOutcome;
+use Chatom\Enums\Telemetry\ProjectionCode;
+use Chatom\Forum\Models\Panel\ForumChannel;
+use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Models\Panel\ForumMessage;
+use Chatom\Forum\Models\Search\ForumSearchDocument;
+use Chatom\Forum\Models\Topics\ForumTopic;
+use Chatom\Forum\Models\Votes\ForumMessageVote;
+use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
+use Chatom\Forum\Services\Ranking\ForumRankKey;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Messages\Message;
+use Chatom\Operations\ActorIdentity;
+use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\PollVote;
+use Chatom\Repair\RepairService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+function companionRepairActor(): ActorIdentity
+{
+    return new ActorIdentity(namespace: 'operator', id: 'ops-companion');
+}
+
+function companionRepair(ProjectionCode $code, string $panel, array $ids, ?string $digest = null): RepairScope
+{
+    return new RepairScope(
+        panelId: $panel,
+        projection: $code,
+        ids: $ids,
+        actor: companionRepairActor(),
+        expectedDigest: $digest,
+    );
+}
+
+function companionForumPost(): array
+{
+    $actor = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa';
+    $channel = ForumChannel::query()->create([
+        'type' => 'forum_topic',
+        'created_by' => $actor,
+    ]);
+    ForumMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actor,
+        'channel_role' => MemberRole::Owner,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+    $message = ForumMessage::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => $actor,
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => 'live post body',
+    ]);
+    ForumTopic::query()->create([
+        'channel_id' => $channel->getKey(),
+        'slug' => 'repair-topic',
+        'first_message_id' => $message->getKey(),
+        'forum_mode' => 'flat',
+        'hot_score' => 12.5,
+        'top_score' => 3.25,
+        'hot_rank_key' => ForumRankKey::zero(),
+        'top_rank_key' => ForumRankKey::zero(),
+    ]);
+
+    return [$channel, $message];
+}
+
+it('rebuilds forum vote stats from ballots and refuses the default panel', function (): void {
+    [, $message] = companionForumPost();
+    $messageId = (string) $message->getKey();
+    $memberId = 'bbbbbbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb';
+
+    ForumMessageVote::query()->create([
+        'message_id' => $messageId,
+        'member_id' => $memberId,
+        'vote' => ForumMessageVote::UP,
+    ]);
+    ForumMessageVoteStat::query()->create([
+        'message_id' => $messageId,
+        'up_count' => 9,
+        'down_count' => 0,
+        'score' => 9,
+        'wilson' => 0.1,
+        'needs_rerank' => false,
+    ]);
+
+    $service = app(RepairService::class);
+    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumVote, 'forum', [$messageId]));
+    expect($preview->drifted)->toBe(1);
+
+    $wrongPreview = $service->dryRun(companionRepair(ProjectionCode::ForumVote, 'default', [$messageId]));
+    $wrong = $service->apply(companionRepair(
+        ProjectionCode::ForumVote,
+        'default',
+        [$messageId],
+        $wrongPreview->digest,
+    ));
+    expect($wrong->outcome)->toBe(RepairOutcome::Refused)
+        ->and($wrong->reason)->toBe('wrong_panel')
+        ->and((int) ForumMessageVoteStat::query()->whereKey($messageId)->value('score'))->toBe(9);
+
+    $applied = $service->apply(companionRepair(ProjectionCode::ForumVote, 'forum', [$messageId], $preview->digest));
+    expect($applied->outcome)->toBe(RepairOutcome::Applied)
+        ->and((int) ForumMessageVoteStat::query()->whereKey($messageId)->value('score'))->toBe(1)
+        ->and(ForumMessageVote::query()->where('message_id', $messageId)->count())->toBe(1);
+});
+
+it('rebuilds forum rank keys from stored scores without inventing scores', function (): void {
+    [$channel] = companionForumPost();
+    $id = (string) $channel->getKey();
+    $topic = ForumTopic::query()->whereKey($id)->first();
+    $hot = (float) $topic->hot_score;
+    $service = app(RepairService::class);
+    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumRank, 'forum', [$id]));
+    $applied = $service->apply(companionRepair(ProjectionCode::ForumRank, 'forum', [$id], $preview->digest));
+
+    $topic->refresh();
+    expect($applied->outcome)->toBe(RepairOutcome::Applied)
+        ->and((float) $topic->hot_score)->toBe($hot)
+        ->and((string) $topic->hot_rank_key)->toBe(ForumRankKey::fromFloat($hot))
+        ->and((string) $topic->top_rank_key)->toBe(ForumRankKey::fromFloat((float) $topic->top_score));
+});
+
+it('rebuilds forum search documents from the post body', function (): void {
+    [, $message] = companionForumPost();
+    $messageId = (string) $message->getKey();
+    ForumSearchDocument::query()->create([
+        'message_id' => $messageId,
+        'channel_id' => $message->channel_id,
+        'author_id' => $message->sender_id,
+        'body_text' => 'stale',
+        'created_at' => now(),
+    ]);
+
+    $service = app(RepairService::class);
+    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumSearch, 'forum', [$messageId]));
+    expect($service->apply(companionRepair(ProjectionCode::ForumSearch, 'forum', [$messageId], $preview->digest))->outcome)
+        ->toBe(RepairOutcome::Applied)
+        ->and((string) ForumSearchDocument::query()->whereKey($messageId)->value('body_text'))->toBe('live post body')
+        ->and((string) $message->fresh()->body)->toBe('live post body');
+});
+
+it('rebuilds poll tallies from ballots and keeps closed without storing viewer votes', function (): void {
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
+    ]);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => 'poll',
+    ]);
+    $instance = PollExtension::query()->create([
+        'message_id' => $message->getKey(),
+        'instance_id' => 'poll-1',
+        'version' => 1,
+        'data' => [
+            'tallies' => ['A' => 99, 'B' => 0],
+            'totalVotes' => 99,
+            'closed' => true,
+        ],
+    ]);
+    PollVote::query()->create([
+        'poll_instance_id' => $instance->getKey(),
+        'user_id' => 'dddddddd-dddd-7ddd-8ddd-dddddddddddd',
+        'option_id' => 'A',
+    ]);
+
+    $service = app(RepairService::class);
+    $id = (string) $instance->getKey();
+    $preview = $service->dryRun(companionRepair(ProjectionCode::PollTally, 'default', [$id]));
+    $applied = $service->apply(companionRepair(ProjectionCode::PollTally, 'default', [$id], $preview->digest));
+
+    $data = $instance->fresh()->data;
+    expect($applied->outcome)->toBe(RepairOutcome::Applied)
+        ->and($data['tallies']['A'])->toBe(1)
+        ->and($data['totalVotes'])->toBe(1)
+        ->and($data['closed'])->toBeTrue()
+        ->and($data)->not->toHaveKey('voted');
+});

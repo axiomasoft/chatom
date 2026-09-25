@@ -32,6 +32,13 @@ final class DatabaseAuditRecorder implements AuditRecorder
         'previous_role',
         'action',
         'reason_code',
+        'projection',
+        'panel_id',
+        'range_digest',
+        'checkpoint',
+        'event_id',
+        'destination_revision',
+        'count',
     ];
 
     public function __construct(

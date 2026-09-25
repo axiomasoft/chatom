@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Panels\PanelRegistry;
+use Chatom\Repair\RestoreRehearsal;
+use Chatom\Tests\Support\Database\IsolatedPanelDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+uses(RefreshDatabase::class);
+
+afterEach(function (): void {
+    IsolatedPanelDatabase::tearDown();
+});
+
+it('inventories a disposable connection and never migrates down', function (): void {
+    IsolatedPanelDatabase::register('restore_rehearse');
+    $connection = DB::connection('restore_rehearse');
+    Schema::connection('restore_rehearse')->create('chatom_restore_probe', function ($table): void {
+        $table->string('id')->primary();
+    });
+
+    expect(Artisan::call('chatom:restore-rehearse', [
+        '--database' => 'restore_rehearse',
+        '--panel' => 'default',
+    ]))->toBe(0);
+
+    $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($payload['connection'])->toBe('restore_rehearse')
+        ->and($payload['tables'])->toContain('chatom_restore_probe')
+        ->and(Schema::connection('restore_rehearse')->hasTable('chatom_restore_probe'))->toBeTrue();
+});
+
+it('refuses the live panel connection', function (): void {
+    $panel = app(PanelRegistry::class)->get('default');
+    $live = DB::connection($panel->connectionName());
+
+    expect(fn () => app(RestoreRehearsal::class)->assertDisposable($panel, $live))
+        ->toThrow(InvalidArgumentException::class, 'restore_not_disposable');
+
+    expect(Artisan::call('chatom:restore-rehearse', [
+        '--database' => $panel->connectionName(),
+        '--panel' => 'default',
+    ]))->toBe(1);
+});

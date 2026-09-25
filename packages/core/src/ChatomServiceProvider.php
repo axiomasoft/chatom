@@ -17,7 +17,10 @@ use Chatom\Console\Commands\MakeExtensionCommand;
 use Chatom\Console\Commands\MakePanelCommand;
 use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Console\Commands\PruneCommand;
+use Chatom\Console\Commands\RedriveCommand;
 use Chatom\Console\Commands\RelayCommand;
+use Chatom\Console\Commands\RepairCommand;
+use Chatom\Console\Commands\RestoreRehearseCommand;
 use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Audit\AuditRecorder;
@@ -32,6 +35,7 @@ use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Contracts\Recovery\RecoveryReader;
 use Chatom\Contracts\Telemetry\SignalRecorder;
 use Chatom\Contracts\Webhooks\DnsResolver;
+use Chatom\Enums\Telemetry\ProjectionCode;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
@@ -55,12 +59,19 @@ use Chatom\Operations\ConnectionOperationReceiptStore;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Reactions\EloquentReactionRepository;
+use Chatom\Repair\ActivityRebuilder;
+use Chatom\Repair\MemberCountRebuilder;
+use Chatom\Repair\ProjectionRepairRegistry;
+use Chatom\Repair\PublicReadRebuilder;
+use Chatom\Repair\ReactionRebuilder;
+use Chatom\Repair\UnreadRebuilder;
+use Chatom\Repair\VerifyOnlyRebuilder;
 use Chatom\Repositories\Attachments\EloquentAttachmentStoreRepository;
 use Chatom\Repositories\Channels\EloquentChannelRepository;
 use Chatom\Repositories\Mentions\EloquentMentionRepository;
 use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
-use Chatom\Reactions\EloquentReactionRepository;
 use Chatom\Repositories\Recovery\EloquentRecoveryReader;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Services\Webhooks\SystemDnsResolver;
@@ -193,6 +204,8 @@ final class ChatomServiceProvider extends ServiceProvider
         // singleton under both the FQCN and the 'chatom' alias the Facade resolves.
         $this->app->singleton(Chatom::class);
         $this->app->alias(Chatom::class, 'chatom');
+
+        $this->registerRepair();
     }
 
     public function boot(): void
@@ -228,8 +241,44 @@ final class ChatomServiceProvider extends ServiceProvider
                 PruneCommand::class,
                 DoctorCommand::class,
                 BackfillMessagePositionsCommand::class,
+                RepairCommand::class,
+                RedriveCommand::class,
+                RestoreRehearseCommand::class,
             ]);
         }
+    }
+
+    /**
+     * Tagged PRJ-* rebuilders. Companions append to the same tag in register().
+     */
+    private function registerRepair(): void
+    {
+        $this->app->tag([
+            MemberCountRebuilder::class,
+            ActivityRebuilder::class,
+            ReactionRebuilder::class,
+            UnreadRebuilder::class,
+            PublicReadRebuilder::class,
+        ], 'chatom.repair.rebuilders');
+
+        foreach ([
+            ProjectionCode::Position,
+            ProjectionCode::Revision,
+            ProjectionCode::Receipt,
+            ProjectionCode::Attempt,
+        ] as $code) {
+            $bound = $code;
+            $abstract = 'chatom.repair.verify.'.$bound->value;
+            $this->app->singleton($abstract, static fn (): VerifyOnlyRebuilder => new VerifyOnlyRebuilder($bound));
+            $this->app->tag([$abstract], 'chatom.repair.rebuilders');
+        }
+
+        $this->app->singleton(
+            ProjectionRepairRegistry::class,
+            static fn (Application $app): ProjectionRepairRegistry => new ProjectionRepairRegistry(
+                $app->tagged('chatom.repair.rebuilders'),
+            ),
+        );
     }
 
     /**
