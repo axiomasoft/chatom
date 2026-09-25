@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-24
-inputs_sha256: 1b6a6271054344ad18a2bb9aef5afd4ea4843a2887f174b645f38f66dc751146
+through: 2026-09-25
+inputs_sha256: aa7df475880f7f0eaf3918389efb7e82bfaff005c30050740b60fa4dcd5a2625
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | 0.3.0 |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-24 |
+| Last Updated | 2026-09-25 |
 
 ## 4. Phase Index & Status Board
 
@@ -32,7 +32,7 @@ generated_by: task plan-views status
 | P06 | Durable delivery, relay and event recovery | 6/6 | 🟢 Done |
 | P07 | Coherent PHP, HTTP, event and client contract | 6/6 | 🟢 Done |
 | P08 | Companion integrity and content lifecycle | 4/4 | 🟢 Done |
-| P09 | Package boundaries, naming and safe structural evolution | 4/5 | 🟡 In progress |
+| P09 | Package boundaries, naming and safe structural evolution | 5/5 | 🟢 Done |
 | P10 | Performance, observability and operations | 0/4 | ⬜ Not started |
 | P11 | Developer experience, reference consumers and documentation | 0/4 | ⬜ Not started |
 | P12 | Release readiness and contract reconciliation | 0/4 | ⬜ Not started |
@@ -141,7 +141,7 @@ generated_by: task plan-views status
 | P09.2 | Materialize independently installable package artifacts | 🟢 Done | 2026-09-24 |
 | P09.3 | Apply selective naming and forward schema evolution | 🟢 Done | 2026-09-24 |
 | P09.4 | Pilot feature-first Reactions and enforce architecture boundaries | 🟢 Done | 2026-09-24 |
-| P09.5 | Reconcile the authoritative P09 structure contract | ⬜ Not started | — |
+| P09.5 | Reconcile the authoritative P09 structure contract | 🟢 Done | 2026-09-25 |
 
 ## Phase P10
 
@@ -321,6 +321,10 @@ write-site: pre_mutation: allow · pre_final: allow. |
 | 2026-09-24 | grok-4.6/high | plan-exec · closed-green · D24 NAME-* verdicts are all retain. No PHP, config, wire, or column rename. Upgrade note docs/upgrade/p09-naming.md. No forward migration and no class_alias. |
 | 2026-09-24 | grok-4.6/high | plan-exec · in-progress · — |
 | 2026-09-24 | grok-4.6/high | plan-exec · closed-green · Reactions live under packages/core/src/Reactions/ with subclass FQCN bridges, not class_alias. Architecture gates fail on injected mutations then pass. Pilot recommendation: Retain. No second capability moved. |
+| 2026-09-25 | grok-4.6/high | plan-run · in-progress · — |
+| 2026-09-25 | grok-4.6/high | plan-run · closed-green · Owner authorized Grok as plan-run. P09 index splits HEAD 9afdff5 (Reactions) from uncommitted extraction; missing companion cells not hidden. No product files. |
+| 2026-09-25 | grok-4.6/high | plan-close · in-progress · Inline P09 phase close after P09.5 GREEN. |
+| 2026-09-25 | grok-4.6/high | plan-close · closed-green · P09 closed. Structure index and P10–P12 downstream contract are the phase output. |
 
 ## Owner Gates
 

@@ -1,27 +1,27 @@
-# HANDOFF — 2026-09-24 — after P09.4
+# HANDOFF — 2026-09-25 — after P09.5
 
-**Next:** task:plan-exec 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P09.5
+**Next:** task:plan-run 2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION P10.1
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | solo (P09.5) |
-| Model | implementation / high |
+| Batch | solo (P10.1) |
+| Model | frontier / high |
 | Thinking | high |
-| Capabilities | P09 evidence index |
+| Capabilities | D25 operational contract |
 | Context | continue-root |
-| Суть | P09.5 reconciles P09.1–P09.4 into one row-addressable contract for P10–P12. |
+| Суть | P10.1 freezes D25 for workloads, evidence classes, signals and repair authority before operational implementation. |
 
 ```session-continuity-decision/v1
-{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P09/reactions-pilot.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["lifecycle:scope-complete", "checkpoint:findings/P09/evidence-index.md", "loaded-inputs:reusable"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P09.4 closed. Reactions implementation lives under `packages/core/src/Reactions/` with real subclass FQCN bridges. Architecture gates fail on injected mutations then pass. Pilot recommendation is Retain. No second capability moved.
+**Done:** P09.5 closed and P09 closed. Evidence index splits committed HEAD `9afdff5` (Reactions pilot) from the uncommitted extraction. Missing companion packed cells are listed, not hidden. No product files.
 
-**Remaining:** P09.5. Index P09.1–P09.4 receipts, D24, artifact/naming/migration/pilot/gate evidence, and a finite P10–P12 handoff. Plan evidence only.
+**Remaining:** P10.1. Freeze D25 and the operational/legacy-gate/projection matrices. Do not treat `9afdff5` as `chatom-full`.
 
-**Sources of truth:** `findings/P09/reactions-pilot.md`; `findings/P09/architecture-gates.md`; `docs/adr/ADR-0003-reactions-feature-first-pilot.md`; `docs/adr/ADR-0004-architecture-gate-allowlists.md`; `decisions/D24.md`; `findings/P09/package-evolution-contract.md`.
+**Sources of truth:** `findings/P09/evidence-index.md`; `findings/P09/downstream-contract.md`; `decisions/D24.md`; `findings/P09/package-evolution-contract.md`; `findings/P09/artifact-install-matrix.md`.
 
-**Open risks:** Forum same-value vote still toggles against COMP-ACT. Direct AttachmentData url window stays open. P08.2 forum/poll forward migrations may still be uncommitted. N09 still documents json() as jsonb. Companion classes still call engine models by their retained FQCN. P09.2 extraction remains uncommitted beside this pilot.
+**Open risks:** P09.2 extraction uncommitted; per-companion and forum-poll packed cells missing; `cell-php84-l13-pgsql-core` absent; `DOC-CORE-SPELLING` in `structure.md`; forum vote toggle versus `COMP-ACT`; direct `AttachmentData` window; P08.2 forum/poll forward migrations may still be uncommitted; N09 jsonb docs.
 
 **Workarounds/Deferred/Open questions:**
 
@@ -30,3 +30,4 @@
 - deferred: repository-wide feature-first layout
 - deferred: blanket jsonb migration
 - deferred: expanding feature-first beyond Reactions
+- returned to P09.2: packed companion cells, populated upgrade, extraction commit
