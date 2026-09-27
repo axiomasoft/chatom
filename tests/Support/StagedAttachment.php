@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Support;
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\Attachments\AttachmentData;
-use Chatom\Enums\Attachments\MediaState;
 use Chatom\Models\Channels\Channel;
 use Chatom\Operations\ActorIdentity;
 use Chatom\Panels\PanelRegistry;

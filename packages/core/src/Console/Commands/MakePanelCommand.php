@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Attachments\Models\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Pins\Pin;
 use Chatom\Models\Reactions\Reaction;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -41,7 +41,7 @@ final class MakePanelCommand extends Command
     /**
      * Entity key => [model suffix, base model class]. The participant-less flag
      * drops the members entity. channels/messages/mentions are always generated;
-     * reactions/attachments/pins follow the panel feature defaults (on).
+     * reactions/pins follow the panel feature defaults (on).
      *
      * @var array<string, array{0: string, 1: class-string}>
      */
@@ -50,7 +50,6 @@ final class MakePanelCommand extends Command
         'members' => ['Member', ChannelMember::class],
         'messages' => ['Message', Message::class],
         'reactions' => ['Reaction', Reaction::class],
-        'attachments' => ['Attachment', Attachment::class],
         'pins' => ['Pin', Pin::class],
         'mentions' => ['Mention', Mention::class],
     ];
@@ -113,12 +112,19 @@ final class MakePanelCommand extends Command
             : "{$id}_chat";
     }
 
-    /**
-     * @return array<int, string> entity keys to scaffold
-     */
+    /** @return array<string,array{0:string,1:class-string}> */
+    private function entities(): array
+    {
+        // Contributed child models precede the pin and mention models in the scaffold.
+        return array_slice(self::ENTITIES, 0, 4, true)
+            + LegacyRegistration::panelEntities(app())
+            + array_slice(self::ENTITIES, 4, null, true);
+    }
+
+    /** @return list<string> */
     private function entitiesFor(bool $withParticipants): array
     {
-        $keys = array_keys(self::ENTITIES);
+        $keys = array_keys($this->entities());
 
         if ($withParticipants) {
             return $keys;
@@ -146,7 +152,7 @@ final class MakePanelCommand extends Command
         $map = [];
 
         foreach ($entities as $entity) {
-            [$suffix, $baseModel] = self::ENTITIES[$entity];
+            [$suffix, $baseModel] = $this->entities()[$entity];
             $class = "{$studly}{$suffix}";
             $path = "{$directory}/{$class}.php";
 

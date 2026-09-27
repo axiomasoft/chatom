@@ -134,7 +134,7 @@ trait HasChatomPanel
 
     /**
      * The base entity key this model maps to (channels|members|messages|
-     * reactions|attachments|pins|mentions), used to look up the panel table.
+     * reactions|pins|mentions), used to look up the panel table.
      */
     protected function chatomEntityKey(): string
     {

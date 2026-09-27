@@ -9,6 +9,7 @@ use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Chatom\Http\Resources\Concerns\SendsRevisionTag;
 use Chatom\Models\Messages\Message;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Services\Extensions\MessageExtensionResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -112,7 +113,7 @@ final class MessageResource extends JsonResource
             'type' => $this->type->value,
             'status' => $this->status->value,
             'content' => $this->content,
-            'attachments' => AttachmentResource::collection($this->whenLoaded('attachments')),
+            ...$this->contributedFields($request),
             'extensions' => ExtensionResource::collection($this->resolvedExtensionsFor()),
             'body' => $this->body,
             'silent' => (bool) $this->silent,
@@ -130,6 +131,17 @@ final class MessageResource extends JsonResource
             'viewer_state' => $this->viewerState === null || $this->viewerState === [] ? null : $this->viewerState,
             'extra' => $this->panelExtras === [] ? null : $this->panelExtras,
         ];
+    }
+
+    /** @return array<string,mixed> */
+    private function contributedFields(Request $request): array
+    {
+        $fields = [];
+        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+            $fields = array_merge($fields, $contribution->resourceFields($this->resource, $request));
+        }
+
+        return $fields;
     }
 
     /**

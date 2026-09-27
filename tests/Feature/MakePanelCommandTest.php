@@ -38,6 +38,9 @@ it('renders the full provider body with id, prefix and the entity model map', fu
         ->toContain("->idStrategy('uuid7')")
         ->toContain('->models([');
 
+    preg_match_all("/'(channels|members|messages|reactions|attachments|pins|mentions)' =>/", $provider, $matches);
+    expect($matches[1])->toBe(['channels', 'members', 'messages', 'reactions', 'attachments', 'pins', 'mentions']);
+
     // Every generated entity is wired into the provider model map.
     foreach (['channels', 'members', 'messages', 'reactions', 'attachments', 'pins', 'mentions'] as $entity) {
         $studly = ucfirst($entity === 'members' ? 'member' : rtrim($entity, 's'));

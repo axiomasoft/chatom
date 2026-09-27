@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Data\Channels\QueryChannelsData;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\PushNotificationData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Messages\MessageType;
 
 /**
@@ -59,7 +59,7 @@ it('builds SendMessageData from named arguments and applies defaults', function 
         ->and($data->panel)->toBeNull()
         ->and($data->replyToId)->toBeNull()
         ->and($data->parentId)->toBeNull()
-        ->and($data->attachments)->toBe([])
+        ->and(($data->contributions['attachments'] ?? []))->toBe([])
         ->and($data->extraData)->toBe([])
         ->and($data->clientMessageId)->toBeNull()
         ->and($data->mentions)->toBe([])
@@ -78,7 +78,7 @@ it('keeps every explicit value passed to SendMessageData', function (): void {
         panel: 'support',
         replyToId: 'm-1',
         parentId: 'm-0',
-        attachments: [$attachment],
+        contributions: ['attachments' => [$attachment]],
         extraData: ['k' => 'v'],
         clientMessageId: 'client-uuid',
         mentions: ['u-2', 5],
@@ -89,7 +89,7 @@ it('keeps every explicit value passed to SendMessageData', function (): void {
         ->and($data->panel)->toBe('support')
         ->and($data->replyToId)->toBe('m-1')
         ->and($data->parentId)->toBe('m-0')
-        ->and($data->attachments)->toBe([$attachment])
+        ->and(($data->contributions['attachments'] ?? []))->toBe([$attachment])
         ->and($data->extraData)->toBe(['k' => 'v'])
         ->and($data->clientMessageId)->toBe('client-uuid')
         ->and($data->mentions)->toBe(['u-2', '5'])

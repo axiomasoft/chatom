@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageStatus;
@@ -14,7 +15,6 @@ use Chatom\Events\Messages\MessageDeleted;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSending;
 use Chatom\Events\Messages\MessageSent;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Exceptions\RateLimitExceededException;
@@ -300,7 +300,7 @@ it('enforces slow mode: a second immediate send is rate-limited', function (): v
 // ---------------------------------------------------------------------------
 
 it('rejects an attachment over the configured size limit', function (): void {
-    config()->set('chatom.attachments.max_size', ['default' => 1024]);
+    config()->set('chatom-attachments.max_size', ['default' => 1024]);
 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
@@ -309,13 +309,13 @@ it('rejects an attachment over the configured size limit', function (): void {
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'see attachment',
-        attachments: [
+        contributions: ['attachments' => [
             new AttachmentData(
                 type: AttachmentType::Image,
                 url: 'https://example.test/big.png',
                 sizeBytes: 2048,
             ),
-        ],
+        ]],
     );
 
     try {

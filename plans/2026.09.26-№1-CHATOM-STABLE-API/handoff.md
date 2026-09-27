@@ -1,31 +1,33 @@
-# HANDOFF — 2026-09-28 — after P02.3
+# HANDOFF — 2026-09-28 — after P02.4
 
-**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.4
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B02-C |
+| Batch | solo |
 | Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P02.3 GREEN; продолжить разрешённый P02.4 в текущем root. |
+| Суть | P02.3/P02.4 GREEN; разрешённый B02-C завершён. P02.6 рекомендован в этом чате. |
 
 ```session-continuity-decision/v1
 {
   "outcome": "continue-root",
-  "reason": "compatible-active-work",
+  "reason": "authorized-scope-complete",
   "evidence": [
-    "batch:c6fa6aac2501f04df67b5d95cee40e0108f10c5cebf6de47dc29c3844e589423",
+    "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "loaded-inputs:reusable",
-    "cold-start-cost:0"
+    "cold-start-cost:0",
+    "lifecycle:scope-complete",
+    "checkpoint:artifacts/P02.4-execution/checkpoint.md"
   ],
   "runnable": true,
   "schema_version": "session-continuity-decision/v1"
 }
 ```
 
-**Done:** P02.3 closed-green; review: cursor/grok-4.6 GREEN.
+**Done:** P02.3/P02.4 closed-green; fresh review: cursor/grok-4.6 GREEN for each.
 
-**Remaining:** P02.4 in authorized B02-C.
+**Remaining:** No work remains in authorized B02-C. P02.6 requires owner authorization.
 
-**Sources of truth:** journal.jsonl; phases/P02/P02.3.state.md; artifacts/P02.3-execution/README.md.
+**Sources of truth:** journal.jsonl; phases/P02/P02.4.state.md; artifacts/P02.4-execution/README.md.

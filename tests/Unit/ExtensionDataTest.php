@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\ImageData;
 use Chatom\Contracts\Extensions\ExtensionPayload;
-use Chatom\Data\Extensions\ImageData;
 use Chatom\Data\Extensions\LinkCardData;
 use Illuminate\Support\Facades\Validator;
 

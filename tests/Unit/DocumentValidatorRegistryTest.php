@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\ImagePreset;
 use Chatom\Content\ChatomDocument;
 use Chatom\Content\DocumentValidator;
 use Chatom\Exceptions\Messages\MessageRejectedException;
@@ -19,7 +20,7 @@ use Chatom\Support\ExtensionRegistry;
 | design. Also pins the new nesting-depth bound folded into the single walk.
 |
 | Stateless, dependency-free — the registry is built directly from the typed
-| presets (ExtensionRegistry::fromConfig([])); no DB. A Unit test.
+| presets (ExtensionRegistry::fromConfig(['chatom.image' => \Chatom\Attachments\ImagePreset::definition()])); no DB. A Unit test.
 */
 
 /**
@@ -28,7 +29,7 @@ use Chatom\Support\ExtensionRegistry;
  */
 function registryValidator(): DocumentValidator
 {
-    return new DocumentValidator(extensions: ExtensionRegistry::fromConfig([]));
+    return new DocumentValidator(extensions: ExtensionRegistry::fromConfig(['chatom.image' => ImagePreset::definition()]));
 }
 
 /**

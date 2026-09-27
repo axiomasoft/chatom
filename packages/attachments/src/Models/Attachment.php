@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Models;
 
-use Chatom\Enums\Attachments\AttachmentType;
-use Chatom\Enums\Attachments\MediaState;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Enums\MediaState;
 use Chatom\Models\Concerns\HasChatomKey;
 use Chatom\Models\Messages\Message;
 use Chatom\Support\Config;
@@ -58,7 +58,7 @@ class Attachment extends Model
 
     public function getTable(): string
     {
-        return Config::table('attachments');
+        return config('chatom.table_names.attachments', config('chatom-attachments.table_names.attachments', 'chatom_attachments'));
     }
 
     /**

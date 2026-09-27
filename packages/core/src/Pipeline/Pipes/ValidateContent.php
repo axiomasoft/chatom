@@ -26,7 +26,7 @@ use Closure;
  *
  * The document is validated against the strict v1 node allowlist
  * (DocumentValidator) and rejected via MessageRejectedException with a precise
- * per-field reason — exactly like ValidateAttachments, rolling back the whole
+ * per-field reason — exactly like other validation pipes, rolling back the whole
  * send. The plaintext projection (PlainTextRenderer) becomes $data->body, which
  * downstream search/notifications/mention-fallback read.
  *
@@ -60,7 +60,7 @@ final readonly class ValidateContent implements MessagePipe
 
         $body = $this->renderer->render(document: $document);
 
-        if ($body === '' && $document->isEmpty() && $data->attachments === []) {
+        if ($body === '' && $document->isEmpty() && ! $data->hasContributions()) {
             throw new MessageRejectedException(reason: 'empty_message');
         }
 

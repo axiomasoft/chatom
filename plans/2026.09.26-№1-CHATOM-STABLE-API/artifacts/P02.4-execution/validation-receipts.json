@@ -1,0 +1,32 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "067244e1fca38f019b7fa4be8dec9913cdfecef4f24bc786e4a96dc94f41e81b",
+    "head": "4a7c7405bbfeac6d3eee9063247bfa4d4ed5f5b5",
+    "tree": "a2331c033b7ccaeae4ea027e18fc742313071b98c0b9ec420f3cd6ef5b11231c",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `$PHP84 php $PLAN/artifacts/P02-design/scripts/move-classes.php verify --item=P02.4` \u2192 exit 0.\n- `git grep -nE \"Chatom\\\\\\\\(Contracts|Data|Enums|Exceptions|Support)\\\\\\\\Attachments\\\\\\\\|Chatom\\\\\\\\Pipeline\\\\\\\\Pipes\\\\\\\\(Validate|Persist)Attachments|Chatom\\\\\\\\Http\\\\\\\\Resources\\\\\\\\AttachmentResource|Chatom\\\\\\\\Data\\\\\\\\Extensions\\\\\\\\ImageData\" -- ':!plans' ':!CHANGELOG.md'` \u2192 \u043f\u0443\u0441\u0442\u043e.\n- `grep -c TEMPORARY_CORE_COMPANION_EDGES tests/Arch/Support/ArchitectureGateScanner.php` \u2192 `0`; `$PHP84 vendor/bin/pest tests/Arch` \u0437\u0435\u043b\u0451\u043d\u044b\u0439.\n- `git grep -niE \"attachment\" packages/core/src` \u2192 \u0441\u043e\u0432\u043f\u0430\u0434\u0430\u0435\u0442 \u043f\u043e\u0441\u0442\u0440\u043e\u0447\u043d\u043e \u0441 `\u00a7P02.4-residue` (\u0441\u043a\u0440\u0438\u043f\u0442-\u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f \u0432 P02.8; \u0437\u0434\u0435\u0441\u044c \u2014 \u0440\u0443\u0447\u043d\u0430\u044f \u0441\u0432\u0435\u0440\u043a\u0430, \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u0432 Completion Notes).\n- `(cd packages/core && $PHP84 composer update -q && $PHP84 composer test && $PHP84 composer deps)` \u2014 \u0431\u0435\u0437 attachments \u0432 `require-dev` \u2192 \u0437\u0435\u043b\u0451\u043d\u044b\u0439.\n- `$PHP84 composer check`, `$PHP84 composer test:packages` \u0437\u0435\u043b\u0451\u043d\u044b\u0435; `$PHP84 composer test:golden` \u0437\u0435\u043b\u0451\u043d\u044b\u0439, `git diff --stat tests/Golden` \u043f\u0443\u0441\u0442\u043e.\n- \u041f\u043e\u0432\u0435\u0434\u0435\u043d\u0438\u0435: `SendMessageAttachmentsTest`, `AttachmentUploadTest`, `AttachmentPurgeLifecycleTest`, `CoreOnlyCapabilityTest`, `MakePanelCommandTest`,\n  `PanelTablesBuilderTest`, voice-\u0442\u0435\u0441\u0442\u044b \u2014 \u0437\u0435\u043b\u0451\u043d\u044b\u0435; \u0442\u0435\u0441\u0442 \u043f\u043e\u0440\u044f\u0434\u043a\u0430 \u043f\u0430\u0439\u043f\u043e\u0432 \u2014 \u0437\u0435\u043b\u0451\u043d\u044b\u0439.\n- Consumer rows `core-only`, `attachments`, `voice`, `batteries` \u2192 green; docs claim gate OK.\n- Independent review: \u043f\u043e\u0441\u043b\u0435 \u0437\u0435\u043b\u0451\u043d\u043e\u0439 Validation, \u0434\u043e `finalize`; reviewer/effort \u2014 \u0438\u0437 \u043d\u043e\u0440\u043c\u0430\u0442\u0438\u0432\u043d\u043e\u0439\n  \u0441\u0442\u0440\u043e\u043a\u0438 `roadmap.md` `execution-sheet/v1`, \u0441\u0432\u0435\u0436\u0438\u0439 actor/context, reviewer model != executor; \u0432\u0445\u043e\u0434 \u2014 \u044d\u0442\u043e\u0442\n  item-spec + diff + \u0432\u044b\u0432\u043e\u0434 Validation; \u0444\u043e\u043a\u0443\u0441: wire-\u043d\u0435\u0438\u0437\u043c\u0435\u043d\u043d\u043e\u0441\u0442\u044c, \u043f\u043e\u043b\u043d\u043e\u0442\u0430 \u0448\u0432\u043e\u0432, \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0438\u0435 \u0440\u0451\u0431\u0435\u0440 core\u2192attachments, residue \u043c\u0438\u043d\u0438\u043c\u0430\u043b\u0435\u043d;\n  \u0438\u0442\u043e\u0433 \u0432 Completion Notes \u0441\u0442\u0440\u043e\u043a\u043e\u0439 `review: <provider>/<model> <GREEN|findings:N>`; findings \u0447\u0438\u043d\u044f\u0442\u0441\u044f \u0432 \u044d\u0442\u043e\u043c item, \u22642 \u0440\u0430\u0443\u043d\u0434\u0430, \u0434\u0430\u043b\u044c\u0448\u0435 \u2014 \u044d\u0441\u043a\u0430\u043b\u0430\u0446\u0438\u044f.",
+      "contract_sha256": "5b1f0f8d0994f75fe6b3ae878efe2356f5c80560565f9187e27441e44b8f3ab1",
+      "spec_sha256": "067244e1fca38f019b7fa4be8dec9913cdfecef4f24bc786e4a96dc94f41e81b",
+      "head": "4a7c7405bbfeac6d3eee9063247bfa4d4ed5f5b5",
+      "tree": "a2331c033b7ccaeae4ea027e18fc742313071b98c0b9ec420f3cd6ef5b11231c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-27T22:04:50Z"
+    }
+  ],
+  "write_sites": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "5b1f0f8d0994f75fe6b3ae878efe2356f5c80560565f9187e27441e44b8f3ab1"
+  }
+}

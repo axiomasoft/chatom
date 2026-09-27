@@ -64,6 +64,7 @@ final class PublicApiSnapshot
     private static function contracts(): array
     {
         $roots = [
+            ['dir' => dirname(__DIR__, 3).'/packages/attachments/src/Contracts', 'ns' => 'Chatom\\Attachments\\Contracts'],
             ['dir' => dirname(__DIR__, 3).'/packages/core/src/Contracts', 'ns' => 'Chatom\\Contracts'],
             ['dir' => dirname(__DIR__, 3).'/packages/core/src/Outbox/Contracts', 'ns' => 'Chatom\\Outbox\\Contracts'],
             ['dir' => dirname(__DIR__, 3).'/packages/webhooks/src/Contracts', 'ns' => 'Chatom\\Webhooks\\Contracts'],
@@ -107,7 +108,7 @@ final class PublicApiSnapshot
         $dir = dirname(__DIR__, 3).'/packages/core/src/Exceptions';
         $out = [];
 
-        foreach (self::discoverTypes($dir, 'Chatom\\Exceptions') as $fqcn) {
+        foreach ([...self::discoverTypes($dir, 'Chatom\\Exceptions'), ...self::discoverTypes(dirname(__DIR__, 3).'/packages/attachments/src/Exceptions', 'Chatom\\Attachments\\Exceptions')] as $fqcn) {
             $parent = (new ReflectionClass($fqcn))->getParentClass();
             $out[$fqcn] = $parent !== false ? $parent->getName() : '';
         }
@@ -123,6 +124,7 @@ final class PublicApiSnapshot
     private static function enums(): array
     {
         $roots = [
+            ['dir' => dirname(__DIR__, 3).'/packages/attachments/src/Enums', 'ns' => 'Chatom\\Attachments\\Enums'],
             ['dir' => dirname(__DIR__, 3).'/packages/core/src/Enums', 'ns' => 'Chatom\\Enums'],
             ['dir' => dirname(__DIR__, 3).'/packages/forum/src/Enums', 'ns' => 'Chatom\\Forum\\Enums'],
         ];

@@ -38,13 +38,17 @@
                     "chatom_attachments"
                 ],
                 "publish-tags": [
-                    "chatom-attachments-migrations"
+                    "chatom-attachments-migrations",
+                    "chatom-attachments-config"
                 ],
                 "commands": [
                     "chatom:attachments:*"
                 ],
                 "routes": [
                     "chatom.channels.attachments"
+                ],
+                "config": [
+                    "chatom-attachments"
                 ]
             }
         }

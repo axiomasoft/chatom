@@ -446,30 +446,32 @@ Online and typing state never touch the database — they live in the [presence 
 Pick a `heartbeat_ttl` comfortably above your client's heartbeat interval (e.g. heartbeat every 20s, TTL 30s) so a single dropped beat doesn't flap an actor offline. See [Read receipts, typing & presence](/features/presence).
 :::
 
-## `attachments` — validation
+## `chatom-attachments` — validation
+
+Publish `chatom-attachments-config` and edit `config/chatom-attachments.php`. The companion registers its message contribution, schema and send pipes.
 
 The `ValidateAttachments` pipe and the upload request enforce these. The `disk` is where `FlysystemStorageDriver` writes binaries.
 
 ```php
-'attachments' => [
+return [
     'disk' => env('CHATOM_ATTACHMENTS_DISK'),
     'allowed_types' => [],
     'max_size' => [
         'default' => 25 * 1024 * 1024, // 25 MB
     ],
-],
+];
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `attachments.disk` | `null` → app default disk (`filesystems.default`) | Filesystem disk for binaries. Env: `CHATOM_ATTACHMENTS_DISK`. |
-| `attachments.allowed_types` | `[]` (allow all) | Allow-list of `AttachmentType` values (`image`, `audio`, `video`, `file`, `document`). |
-| `attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `AttachmentType` value plus a `default`. `0` = unbounded. |
+| `chatom-attachments.disk` | `null` → app default disk (`filesystems.default`) | Filesystem disk for binaries. Env: `CHATOM_ATTACHMENTS_DISK`. |
+| `chatom-attachments.allowed_types` | `[]` (allow all) | Allow-list of `AttachmentType` values (`image`, `audio`, `video`, `file`, `document`). |
+| `chatom-attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `AttachmentType` value plus a `default`. `0` = unbounded. |
 
-`Config::attachmentsDisk()` treats an empty string as `null`, so an unset env transparently uses the app default disk. Per-type caps override the `default`:
+`AttachmentsConfig::disk()` treats an empty string as `null`, so an unset env transparently uses the app default disk. Per-type caps override the `default`:
 
 ```php
-'attachments' => [
+return [
     'disk' => 's3',
     'allowed_types' => ['image', 'file'],
     'max_size' => [
@@ -477,7 +479,7 @@ The `ValidateAttachments` pipe and the upload request enforce these. The `disk` 
         'image' => 5 * 1024 * 1024,
         'video' => 100 * 1024 * 1024,
     ],
-],
+];
 ```
 
 Oversized uploads raise `AttachmentTooLargeException` (`413`); a disallowed type raises a validation error. See [Attachments & search](/features/attachments-and-search).

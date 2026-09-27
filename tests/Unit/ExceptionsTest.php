@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Enums\Errors\ErrorCode;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
 use Chatom\Exceptions\ChatomException;

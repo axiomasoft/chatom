@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Services;
 
+use Chatom\Attachments\AttachmentsConfig;
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
+use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Drivers\AddressableStorageDriver;
-use Chatom\Enums\Attachments\AttachmentType;
-use Chatom\Enums\Attachments\MediaState;
-use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
 use Chatom\Models\Channels\Channel;
@@ -208,7 +209,7 @@ final readonly class AttachmentService
     private function assertTypeAllowed(AttachmentType $type, Panel $panel): void
     {
         /** @var array<int, string> $allowed */
-        $allowed = $panel->settingValue('attachments.allowed_types', []);
+        $allowed = AttachmentsConfig::setting($panel, 'allowed_types', []);
 
         if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
@@ -235,7 +236,7 @@ final readonly class AttachmentService
     private function maxBytes(string $type, Panel $panel): int
     {
         /** @var array<string, int> $perType */
-        $perType = $panel->settingValue('attachments.max_size', []);
+        $perType = AttachmentsConfig::setting($panel, 'max_size', []);
 
         return (int) ($perType[$type] ?? $perType['default'] ?? 0);
     }

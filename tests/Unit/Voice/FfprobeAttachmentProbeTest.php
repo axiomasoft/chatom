@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Voice\Exceptions\MediaProbeUnavailableException;
 use Chatom\Voice\Probes\FfprobeAttachmentProbe;
 use Illuminate\Http\UploadedFile;

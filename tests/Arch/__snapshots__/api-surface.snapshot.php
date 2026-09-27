@@ -5,21 +5,21 @@ declare(strict_types=1);
 return array (
   'contracts' =>
   array (
-    'Chatom\\Contracts\\AgentHandler' =>
+    'Chatom\\Attachments\\Contracts\\AttachmentProbe' =>
     array (
-      0 => 'handle(\\Chatom\\Data\\Messages\\SendMessageData $incoming, string $channelId): ?string',
+      0 => 'enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array',
     ),
-    'Chatom\\Contracts\\Attachments\\AttachmentProbe' =>
-    array (
-      0 => 'enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Enums\\Attachments\\AttachmentType $type, array $meta): array',
-    ),
-    'Chatom\\Contracts\\Attachments\\AttachmentStoreRepository' =>
+    'Chatom\\Attachments\\Contracts\\AttachmentStoreRepository' =>
     array (
       0 => 'storeForMessage(string $messageId, array $attachments, ?string $panel = null): void',
     ),
-    'Chatom\\Contracts\\Attachments\\FinalizesValidatedAttachments' =>
+    'Chatom\\Attachments\\Contracts\\FinalizesValidatedAttachments' =>
     array (
       0 => 'finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Contracts\\Chatable $actor, string $channelId, ?string $panel = null): void',
+    ),
+    'Chatom\\Contracts\\AgentHandler' =>
+    array (
+      0 => 'handle(\\Chatom\\Data\\Messages\\SendMessageData $incoming, string $channelId): ?string',
     ),
     'Chatom\\Contracts\\Audit\\AuditRecorder' =>
     array (
@@ -235,9 +235,9 @@ return array (
   ),
   'exceptions' =>
   array (
+    'Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException' => 'Chatom\\Exceptions\\ChatomException',
+    'Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\ActionNotAllowedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Attachments\\AttachmentTooLargeException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Attachments\\AttachmentsDisabledException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\Capabilities\\CapabilityAbsentException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\ChannelTypes\\InvalidChannelTypeException' => 'Chatom\\Exceptions\\ChatomException',
     'Chatom\\Exceptions\\Channels\\ChannelNotFoundException' => 'Chatom\\Exceptions\\ChatomException',
@@ -276,14 +276,14 @@ return array (
   ),
   'enums' =>
   array (
-    'Chatom\\Enums\\Attachments\\AttachmentType' =>
+    'Chatom\\Attachments\\Enums\\AttachmentType' =>
     array (
       0 => 'image',
       1 => 'document',
       2 => 'voice',
       3 => 'video',
     ),
-    'Chatom\\Enums\\Attachments\\MediaState' =>
+    'Chatom\\Attachments\\Enums\\MediaState' =>
     array (
       0 => 'staging',
       1 => 'validated',
@@ -593,11 +593,6 @@ return array (
   ),
   'config' =>
   array (
-    'chatom.attachments.allowed_types' =>
-    array (
-    ),
-    'chatom.attachments.disk' => NULL,
-    'chatom.attachments.max_size.default' => 26214400,
     'chatom.channel_types.forum_topic.attachments' => true,
     'chatom.channel_types.forum_topic.extra_pipes' =>
     array (
@@ -664,6 +659,12 @@ return array (
     'chatom.drivers.push' => 'null',
     'chatom.drivers.search' => 'database',
     'chatom.drivers.storage' => 'flysystem',
+    'chatom.extensions.chatom.image.interactive' => false,
+    'chatom.extensions.chatom.image.node_kind' => 'block',
+    'chatom.extensions.chatom.image.payload' => 'Chatom\\Attachments\\Data\\ImageData',
+    'chatom.extensions.chatom.image.reference_policy' => 'snapshot',
+    'chatom.extensions.chatom.image.storage' => 'attachment',
+    'chatom.extensions.chatom.image.version' => 1,
     'chatom.extensions.chatom.poll.handler' => 'Chatom\\Poll\\Handlers\\PollHandler',
     'chatom.extensions.chatom.poll.interactive' => true,
     'chatom.extensions.chatom.poll.model' => 'Chatom\\Poll\\Models\\PollExtension',
@@ -715,12 +716,12 @@ return array (
       1 => 'Chatom\\Pipeline\\Pipes\\NormalizeContent',
       2 => 'Chatom\\Pipeline\\Pipes\\ParseMentions',
       3 => 'Chatom\\Pipeline\\Pipes\\AuthorizeSender',
-      4 => 'Chatom\\Pipeline\\Pipes\\ValidateAttachments',
+      4 => 'Chatom\\Attachments\\Pipeline\\ValidateAttachments',
       5 => 'Chatom\\Pipeline\\Pipes\\ApplyContentFilters',
       6 => 'Chatom\\Pipeline\\Pipes\\EnforceRateLimit',
       7 => 'Chatom\\Pipeline\\Pipes\\PersistMessage',
       8 => 'Chatom\\Pipeline\\Pipes\\PersistMentions',
-      9 => 'Chatom\\Pipeline\\Pipes\\PersistAttachments',
+      9 => 'Chatom\\Attachments\\Pipeline\\PersistAttachments',
       10 => 'Chatom\\Pipeline\\Pipes\\AttachExtensions',
       11 => 'Chatom\\Pipeline\\Pipes\\BroadcastMessage',
       12 => 'Chatom\\Pipeline\\Pipes\\RecordOutboxEvent',

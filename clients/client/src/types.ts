@@ -36,7 +36,7 @@ export type MessageType =
 /** `Chatom\Enums\Messages\MessageStatus` (server-side lifecycle). */
 export type MessageStatus = "sending" | "sent" | "delivered" | "read";
 
-/** `Chatom\Enums\Attachments\AttachmentType`. */
+/** `Chatom\Attachments\Enums\AttachmentType`. */
 export type AttachmentType = "image" | "document" | "voice" | "video";
 
 /** `Chatom\Enums\Messages\DeleteScope`. */

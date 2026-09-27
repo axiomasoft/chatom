@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Content\ChatomDocument;
 use Chatom\Content\DocumentValidator;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Models\Channels\Channel;
@@ -260,7 +260,7 @@ it('persists a message whose content carries a valid chatom.voice node and reads
         sender: $sender,
         body: '',
         content: $document,
-        attachments: [
+        contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
                 type: AttachmentType::Voice,
                 url: 'https://example.test/note.ogg',
@@ -268,7 +268,7 @@ it('persists a message whose content carries a valid chatom.voice node and reads
                 name: 'note.ogg',
                 meta: ['duration_ms' => 18342],
             ), $sender, $channel),
-        ],
+        ]],
     ));
 
     $fresh = $message->fresh();

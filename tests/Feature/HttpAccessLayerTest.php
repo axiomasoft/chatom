@@ -329,7 +329,7 @@ it('429s a too-soon second send under slow mode, with a Retry-After header', fun
 });
 
 it('413s an attachment over the configured size limit', function (): void {
-    config()->set('chatom.attachments.max_size', ['default' => 1024]);
+    config()->set('chatom-attachments.max_size', ['default' => 1024]);
 
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 

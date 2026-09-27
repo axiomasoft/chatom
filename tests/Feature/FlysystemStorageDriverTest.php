@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Drivers\FlysystemStorageDriver;
-use Chatom\Support\Config;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -13,16 +13,16 @@ use Illuminate\Support\Str;
  * S3/cloud): store writes the binary and returns its url locator, delete reverses
  * the locator back to a path and removes the bytes, temporaryUrl degrades to the
  * plain url on the local driver. The configured attachments disk is the seam, so
- * each test pins chatom.attachments.disk to a faked disk.
+ * each test pins chatom-attachments.disk to a faked disk.
  */
 beforeEach(function (): void {
-    config()->set('chatom.attachments.disk', 'attachments-test');
+    config()->set('chatom-attachments.disk', 'attachments-test');
 
     $this->disk = Storage::fake('attachments-test');
 });
 
 it('reads the disk to write to from the chatom attachments config', function (): void {
-    expect(Config::attachmentsDisk())->toBe('attachments-test');
+    expect(AttachmentsConfig::disk())->toBe('attachments-test');
 });
 
 it('stores an uploaded file on the configured disk and returns its url locator', function (): void {

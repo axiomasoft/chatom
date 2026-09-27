@@ -6,13 +6,13 @@ namespace Chatom\Http\Controllers;
 
 use Chatom\Chatom;
 use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageType;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Http\Requests\DeleteMessageRequest;
 use Chatom\Http\Requests\EditMessageRequest;
 use Chatom\Http\Requests\SendMessageRequest;
@@ -20,6 +20,8 @@ use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\MessageExtensionResolver;
 use Chatom\Services\Viewer\ViewerProjection;
@@ -103,6 +105,10 @@ final class MessageController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
+        if ($request->filled('attachments') && ! array_key_exists('attachments', $request->contributionPayloads())) {
+            throw new MessageRejectedException(reason: 'attachments_disabled');
+        }
+
         $message = $this->chatom->messages()->send(new SendMessageData(
             channelId: (string) $model->getKey(),
             sender: $this->actor($request),
@@ -112,10 +118,7 @@ final class MessageController extends Controller
             panel: $this->panel($request),
             replyToId: $this->nullableString($request->validated('reply_to_id')),
             parentId: $this->nullableString($request->validated('parent_id')),
-            attachments: array_map(
-                AttachmentData::from(...),
-                $request->attachmentPayloads(),
-            ),
+            contributions: $request->contributionPayloads(),
             extraData: $request->extraDataPayload(),
             clientMessageId: $this->nullableString($request->validated('client_message_id')),
             mentions: $request->mentionIds(),
@@ -149,9 +152,7 @@ final class MessageController extends Controller
             actor: $this->actor($request),
         );
 
-        // Expose attachments[] on the edit response the same way send/history do
-        // (MessageResource omits the key when the relation is not loaded).
-        $edited->loadMissing('attachments');
+        $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(PanelRegistry::class)->get($this->panel($request) ?? 'default')));
 
         return MessageResource::make($edited)
             ->withResolvedExtensions($this->extensions->resolve(

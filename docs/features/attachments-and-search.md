@@ -33,7 +33,7 @@ Route name: `chatom.channels.attachments` → `AttachmentController@store`.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `file` | file (required) | The upload. A cheap kilobyte ceiling is derived from `chatom.attachments.max_size.default` for the FormRequest `max:` rule; the authoritative per-type, panel-aware check runs in the service. |
+| `file` | file (required) | The upload. A cheap kilobyte ceiling is derived from `chatom-attachments.max_size.default` for the FormRequest `max:` rule; the authoritative per-type, panel-aware check runs in the service. |
 | `panel` | string (optional) | Panel selector carried on the request. Omit for the default panel. |
 
 ::: code-group
@@ -168,7 +168,7 @@ Built-in implementations:
 | `flysystem` (default) | `FlysystemStorageDriver` | Writes to the configured disk via Laravel's `Storage` (Flysystem). Stores under a UUID filename that keeps the original extension — the client name is never used for the path. Returns `disk->url(...)`. `temporaryUrl()` signs a URL on disks that support it and degrades to the plain URL on those that don't (e.g. the local driver). |
 | `null` | `NullStorageDriver` | Fail-fast placeholder: `store()` throws `StorageDriverUnavailableException` rather than persist a phantom locator. `delete()` is a no-op (`false`); `temporaryUrl()` is identity pass-through. |
 
-The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `flysystem`), overridable per panel via `driver('storage', '<name>')`. The Flysystem disk is `chatom.attachments.disk` (env `CHATOM_ATTACHMENTS_DISK`), falling back to the application's default disk when unset — so the same code targets local, S3, or any Flysystem adapter.
+The active driver is `chatom.drivers.storage` (env `CHATOM_STORAGE`, default `flysystem`), overridable per panel via `driver('storage', '<name>')`. The Flysystem disk is `chatom-attachments.disk` (env `CHATOM_ATTACHMENTS_DISK`), falling back to the application's default disk when unset — so the same code targets local, S3, or any Flysystem adapter.
 
 ### Attachment configuration
 

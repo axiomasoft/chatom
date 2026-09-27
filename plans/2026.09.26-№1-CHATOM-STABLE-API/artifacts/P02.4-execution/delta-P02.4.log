@@ -1,0 +1,43 @@
+
+   PASS  Tests\Feature\FlysystemStorageDriverTest
+  ✓ it reads the disk to write to from the chatom attachments config     0.05s  
+  ✓ it stores an uploaded file on the configured disk and returns its u… 0.01s  
+  ✓ it returns an addressable temporary url without throwing on a local disk
+  ✓ it does not throw when deleting an unknown locator
+  ✓ it deletes a stored file by its url locator
+  ✓ it uses an opaque stored name independent of the uploaded filename
+
+   PASS  Tests\Feature\OptionalCapabilityMatrixTest
+  ✓ it emits stable CAP-* diagnostics for disabled capabilities without… 0.01s  
+  ✓ it includes capability posture in the compiled digest generation
+  ✓ it maps attachments to disabled, enabled, or misconfigured from compiled inputs only
+
+   PASS  Tests\Unit\DocumentValidatorRegistryTest
+  ✓ it rejects an extension node whose instanceId exceeds 128 chars      0.01s  
+  ✓ it rejects a duplicate instanceId when the second node is nested in… 0.01s  
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "space"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "colon"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "emoji"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "slash"
+  ✓ it rejects an extension node whose slug is not registered
+  ✓ it accepts a shallow document within the default depth ceiling
+  ✓ it rejects a document nested beyond messages.max_depth
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive control) with dataset "crm.42_x"
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive control) with dataset "lc-1"
+  ✓ it rejects a registered chatom.link-card whose data is missing the required url
+  ✓ it does not run payload rules() on the unbound path even for a known slug
+  ✓ it accepts a registered chatom.image with a well-formed payload
+  ✓ it rejects a document carrying two extension nodes that share one instanceId at root
+  ✓ it still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "absent"
+  ✓ it still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "empty string"
+  ✓ it degrades to shape-only when constructed without a registry (unbound path)
+  ✓ it rejects a registered chatom.link-card whose imageUrl is a javascript: uri
+  ✓ it degrades to shape-only when handed an EMPTY registry
+  ✓ it accepts a deeply nested document when max_depth is disabled with 0
+  ✓ it accepts a registered chatom.link-card with a well-formed payload
+  ✓ it accepts two extension nodes that carry DISTINCT instanceIds (positive control)
+
+  Tests:    32 passed (33 assertions)
+  Duration: 0.21s
+  Random Order Seed: 1790546076
+

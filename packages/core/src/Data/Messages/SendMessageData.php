@@ -6,7 +6,6 @@ namespace Chatom\Data\Messages;
 
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Enums\Messages\MessageType;
 
 /**
@@ -30,7 +29,7 @@ final readonly class SendMessageData
      *                        and the document's derived plaintext after ValidateContent
      * @param  ChatomDocument|null  $content  the canonical document; null on a
      *                                        plain-string send (wrapped by the pipeline)
-     * @param  array<int, AttachmentData>  $attachments
+     * @param  array<string, list<object>>  $contributions
      * @param  array<string, mixed>  $extraData
      * @param  array<int, string|int>  $mentions  durable mention targets (Chatable ids); stored as strings
      */
@@ -43,7 +42,7 @@ final readonly class SendMessageData
         public ?string $panel = null,
         public ?string $replyToId = null,
         public ?string $parentId = null,
-        public array $attachments = [],
+        public array $contributions = [],
         public array $extraData = [],
         public ?string $clientMessageId = null,
         array $mentions = [],
@@ -53,6 +52,11 @@ final readonly class SendMessageData
             static fn (string|int $id): string => (string) $id,
             $mentions,
         ));
+    }
+
+    public function hasContributions(): bool
+    {
+        return array_any($this->contributions, fn ($items): bool => $items !== []);
     }
 
     /**
@@ -78,7 +82,7 @@ final readonly class SendMessageData
             panel: $this->panel,
             replyToId: $this->replyToId,
             parentId: $this->parentId,
-            attachments: $this->attachments,
+            contributions: $this->contributions,
             extraData: $this->extraData,
             clientMessageId: $this->clientMessageId,
             mentions: $mentions ?? $this->mentions,

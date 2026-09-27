@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
@@ -152,7 +152,7 @@ it('resolves a chatom.voice node on read-back to the persisted attachment carryi
         sender: $sender,
         body: '',
         content: $document,
-        attachments: [
+        contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
                 type: AttachmentType::Voice,
                 url: 'https://cdn.test/note.ogg',
@@ -166,7 +166,7 @@ it('resolves a chatom.voice node on read-back to the persisted attachment carryi
                     'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
                 ],
             ), $sender, $channel),
-        ],
+        ]],
     ));
 
     $payload = waveformReadBack($message);
@@ -221,7 +221,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
         sender: $sender,
         body: '',
         content: $document,
-        attachments: [
+        contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(
                 type: AttachmentType::Voice,
                 url: 'https://cdn.test/http.ogg',
@@ -233,7 +233,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
                     'waveform_version' => FakeAttachmentProbe::WAVEFORM_VERSION,
                 ],
             ), $sender, $channel),
-        ],
+        ]],
     ));
 
     $response = $this->getJson(

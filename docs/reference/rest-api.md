@@ -425,7 +425,7 @@ Upload a binary, then reference the returned metadata inside `attachments[]` whe
 
 | Field | Rules | Notes |
 | --- | --- | --- |
-| `file` | `required, file` | A `max:` kilobyte rule is derived from `chatom.attachments.max_size.default` (a cheap ceiling). |
+| `file` | `required, file` | A `max:` kilobyte rule is derived from `chatom-attachments.max_size.default` (a cheap ceiling). |
 
 The authoritative, panel-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachment_too_large`; when the panel has attachments turned off → `422 attachments_disabled`.
 

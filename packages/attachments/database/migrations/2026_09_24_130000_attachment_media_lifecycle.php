@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Schema\AttachmentLifecycleSchema;
 use Chatom\Panels\Panel;
-use Chatom\Schema\AttachmentLifecycleSchema;
 use Illuminate\Database\Migrations\Migration;
 
 /**

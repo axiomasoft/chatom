@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Repositories\Messages;
 
-use Chatom\Capabilities\Capability;
-use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Enums\Messages\MessageStatus;
@@ -16,6 +14,7 @@ use Chatom\Models\Messages\Message;
 use Chatom\Operations\MessageTransitionContext;
 use Chatom\Operations\MessageTransitionResult;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -32,7 +31,6 @@ final readonly class EloquentMessageRepository implements MessageRepository
 {
     public function __construct(
         private PanelRegistry $panels,
-        private CapabilityRegistry $capabilities,
         private ChannelRepository $channels,
     ) {}
 
@@ -202,9 +200,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc('position')
             ->orderByDesc($model->getKeyName());
 
-        if ($this->capabilities->forPanel($resolvedPanel->getId())->allowsRead(Capability::Attachments)) {
-            $query->with('attachments');
-        }
+        $query->with(LegacyRegistration::messageEagerLoads(app(), $resolvedPanel));
 
         return $query->cursorPaginate(
             perPage: $limit,

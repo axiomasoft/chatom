@@ -64,7 +64,4 @@ if (! isset($manifest->dependencies['laravel/framework'])) {
     $config->ignoreErrorsOnPackage('laravel/framework', [ErrorType::SHADOW_DEPENDENCY]);
 }
 
-// P02.4: remove this reverse edge; exact F01 symbol from surface-catalog.json.
-$config->ignoreUnknownClasses(['Chatom\\Attachments\\Models\\Attachment']);
-
 return $config;

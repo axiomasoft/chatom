@@ -63,7 +63,7 @@ Voice-note duration and waveform are facts a client must never be trusted for (a
 
 ### The `AttachmentProbe` seam
 
-`Chatom\Contracts\Attachments\AttachmentProbe` is a core contract — the server-authoritative enrichment seam for an upload's metadata:
+`Chatom\Attachments\Contracts\AttachmentProbe` is a core contract — the server-authoritative enrichment seam for an upload's metadata:
 
 ```php
 namespace Chatom\Contracts\Attachments;

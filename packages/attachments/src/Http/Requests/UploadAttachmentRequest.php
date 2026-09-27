@@ -44,7 +44,7 @@ final class UploadAttachmentRequest extends ChatomFormRequest
     private function maxKilobytes(): int
     {
         /** @var array<string, int> $maxSize */
-        $maxSize = config('chatom.attachments.max_size', []);
+        $maxSize = config('chatom-attachments.max_size', []);
 
         $defaultBytes = (int) ($maxSize['default'] ?? 0);
 

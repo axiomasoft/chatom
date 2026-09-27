@@ -7,8 +7,6 @@ namespace Chatom\Support;
 use Chatom\Enums\Errors\ErrorCode;
 use Chatom\Enums\Operations\ReceiptCode;
 use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Capabilities\CapabilityAbsentException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Exceptions\Channels\ChannelTransitionException;
@@ -44,6 +42,7 @@ use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
 use Chatom\Exceptions\Reactions\ReactionTransitionException;
 use Chatom\Exceptions\RepairRefusedException;
 use Chatom\Exceptions\Storage\MixedConnectionException;
+use Chatom\Plugins\Legacy\ProvidesErrorCode;
 use InvalidArgumentException;
 
 /**
@@ -74,9 +73,8 @@ final class ErrorRegistry
         }
 
         return match (true) {
+            $exception instanceof ProvidesErrorCode => $exception->errorCode(),
             $exception instanceof ActionNotAllowedException => ErrorCode::ActionNotAllowed,
-            $exception instanceof AttachmentTooLargeException => ErrorCode::AttachmentTooLarge,
-            $exception instanceof AttachmentsDisabledException => ErrorCode::AttachmentsDisabled,
             $exception instanceof CapabilityAbsentException => ErrorCode::CapabilityAbsent,
             $exception instanceof ChannelNotFoundException => ErrorCode::ChannelNotFound,
             $exception instanceof DirectChannelsUnsupportedException => ErrorCode::DirectChannelsUnsupported,

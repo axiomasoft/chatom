@@ -7,8 +7,7 @@ namespace Chatom\Enums\Messages;
 /**
  * The kind (genus) of a message — its role in the conversation, not its media.
  *
- * Media classification (image/video/voice/document) lives on Attachment via
- * AttachmentType; a single message may carry several attachments of any media
+ * Media classification (image/video/voice/document) lives on companion metadata; a single message may carry several media values
  * type regardless of its MessageType.
  */
 enum MessageType: string

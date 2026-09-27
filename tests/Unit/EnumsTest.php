@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageStatus;

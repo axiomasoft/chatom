@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;

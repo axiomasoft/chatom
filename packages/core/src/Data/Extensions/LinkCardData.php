@@ -12,7 +12,7 @@ use Chatom\Contracts\Extensions\ExtensionPayload;
  * row). A trivial proof that the registry validates a typed payload end-to-end
  * without needing child tables.
  *
- * Hand-rolled `final readonly` DTO like AttachmentData — core stays illuminate/*
+ * Hand-rolled `final readonly` DTO using readonly values — core stays illuminate/*
  * only, no spatie/laravel-data.
  */
 final readonly class LinkCardData implements ExtensionPayload

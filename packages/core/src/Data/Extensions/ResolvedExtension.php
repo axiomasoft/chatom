@@ -12,7 +12,7 @@ namespace Chatom\Data\Extensions;
  * the node snapshot, keyed by the node's instanceId — the companion the frontend
  * matches to a `content` node by instanceId.
  *
- * Hand-rolled `final readonly` DTO like AttachmentData/LinkCardData — core stays
+ * Hand-rolled `final readonly` DTO like readonly value objects — core stays
  * illuminate/* only, no spatie/laravel-data.
  */
 final readonly class ResolvedExtension

@@ -10,7 +10,7 @@ namespace Chatom\Contracts\Extensions;
  * declarative JSON node is always the storage/wire shape (Q2), and this object is
  * how the write boundary hydrates and validates that shape.
  *
- * Mirrors the hand-rolled AttachmentData DTO style: core stays illuminate/* only,
+ * Mirrors the hand-rolled readonly DTO style: core stays illuminate/* only,
  * so a payload is a plain immutable object with a fromArray()/toArray() pair, no
  * spatie/laravel-data. The rules() method returns Laravel validation rules for
  * the node's `data` payload, run by the DocumentValidator at the write boundary

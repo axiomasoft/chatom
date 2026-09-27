@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Contracts\Chatable;
-use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\RateLimitExceededException;
 use Chatom\Models\Channels\Channel;
@@ -197,9 +197,9 @@ it('rejects an attachment over the panel attachments.max_size override', functio
             sender: $sender,
             body: 'see attachment',
             panel: 'tiny',
-            attachments: [
+            contributions: ['attachments' => [
                 new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/big.png', sizeBytes: 2048),
-            ],
+            ]],
         ));
     } catch (AttachmentTooLargeException $e) {
         $reject = $e;
@@ -224,9 +224,9 @@ it('accepts an attachment at or under the panel attachments.max_size override (b
         sender: $sender,
         body: 'see attachment',
         panel: 'tiny',
-        attachments: [
+        contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 1024), $sender, $channel, 'tiny'),
-        ],
+        ]],
     ));
 
     expect($message->status)->toBe(MessageStatus::Sent)
@@ -234,7 +234,7 @@ it('accepts an attachment at or under the panel attachments.max_size override (b
 });
 
 it('uses the global attachments.max_size for a panel with no override (parity)', function (): void {
-    config()->set('chatom.attachments.max_size', ['default' => 512]);
+    config()->set('chatom-attachments.max_size', ['default' => 512]);
 
     registerSettingsPanels(
         (new Panel)->id('plain')->channelType('messaging'),
@@ -251,9 +251,9 @@ it('uses the global attachments.max_size for a panel with no override (parity)',
             sender: $sender,
             body: 'see attachment',
             panel: 'plain',
-            attachments: [
+            contributions: ['attachments' => [
                 new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/big.png', sizeBytes: 1024),
-            ],
+            ]],
         ));
     } catch (AttachmentTooLargeException $e) {
         $reject = $e;
@@ -287,9 +287,9 @@ it('rejects a type outside the panel attachments.allowed_types allow-list', func
             sender: $sender,
             body: 'see attachment',
             panel: 'images-only',
-            attachments: [
+            contributions: ['attachments' => [
                 new AttachmentData(type: AttachmentType::Document, url: 'https://e.test/file.pdf', sizeBytes: 10),
-            ],
+            ]],
         ));
     } catch (MessageRejectedException $e) {
         $reject = $e;
@@ -315,9 +315,9 @@ it('accepts a type inside the panel attachments.allowed_types allow-list', funct
         sender: $sender,
         body: 'see attachment',
         panel: 'images-only',
-        attachments: [
+        contributions: ['attachments' => [
             StagedAttachment::forSend(new AttachmentData(type: AttachmentType::Image, url: 'https://e.test/ok.png', sizeBytes: 10), $sender, $channel, 'images-only'),
-        ],
+        ]],
     ));
 
     expect($message->status)->toBe(MessageStatus::Sent)

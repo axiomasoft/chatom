@@ -104,9 +104,9 @@
     "php": {
         "contracts": [
             "Chatom\\Contracts\\AgentHandler",
-            "Chatom\\Contracts\\Attachments\\AttachmentProbe",
-            "Chatom\\Contracts\\Attachments\\AttachmentStoreRepository",
-            "Chatom\\Contracts\\Attachments\\FinalizesValidatedAttachments",
+            "Chatom\\Attachments\\Contracts\\AttachmentProbe",
+            "Chatom\\Attachments\\Contracts\\AttachmentStoreRepository",
+            "Chatom\\Attachments\\Contracts\\FinalizesValidatedAttachments",
             "Chatom\\Contracts\\Audit\\AuditRecorder",
             "Chatom\\Contracts\\Channels\\ChannelRepository",
             "Chatom\\Contracts\\ChatAgent",
@@ -137,8 +137,8 @@
         ],
         "exceptions": [
             "Chatom\\Exceptions\\ActionNotAllowedException",
-            "Chatom\\Exceptions\\Attachments\\AttachmentTooLargeException",
-            "Chatom\\Exceptions\\Attachments\\AttachmentsDisabledException",
+            "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException",
+            "Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException",
             "Chatom\\Exceptions\\Capabilities\\CapabilityAbsentException",
             "Chatom\\Exceptions\\ChannelTypes\\InvalidChannelTypeException",
             "Chatom\\Exceptions\\Channels\\ChannelNotFoundException",

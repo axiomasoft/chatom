@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Voice\Exceptions;
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Attachments\Contracts\AttachmentProbe;
 use RuntimeException;
 
 /**

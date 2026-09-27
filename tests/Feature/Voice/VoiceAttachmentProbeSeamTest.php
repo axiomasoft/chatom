@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Support\NullAttachmentProbe;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
-use Chatom\Support\Attachments\NullAttachmentProbe;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
@@ -77,7 +77,7 @@ beforeEach(function (): void {
 
     config()->set('chatom.drivers.broadcast', 'null');
 
-    config()->set('chatom.attachments.disk', 'attachments-test');
+    config()->set('chatom-attachments.disk', 'attachments-test');
     $this->disk = Storage::fake('attachments-test');
 });
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Voice\Probes;
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
-use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Voice\Exceptions\MediaProbeUnavailableException;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;

@@ -3,17 +3,17 @@
     "baseline": "B-SUPPORT-laravel-13",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-09-27T21:23:29+00:00",
+    "observed_at": "2026-09-27T21:51:45+00:00",
     "php_cli": "8.4.1",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "c5c2b7cab55c3d84d3254e93cf4809f9774d430b8d6dd2da6472bb60b97a162f"
+        "axiomasoft-chatom-1.0.0-rc.1.zip": "073dc731cfeebad8b633e3e5f84cf9a8084d1ee8ab9a044ef0d87c0b7f7af41e"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "663b392536249a30df7933c5b8f59b7c5fb0b364527b0399007b29dbb7a784ac"
+        "axiomasoft/chatom": "44d7adddf5ee543641ca08e64b4a7cb8dde193526fd0d40213a9ee2fb93fca7b"
     },
     "p09_cell": "cell-php84-l13-sqlite-core",
-    "p09_core_sha256": "c5c2b7cab55c3d84d3254e93cf4809f9774d430b8d6dd2da6472bb60b97a162f",
+    "p09_core_sha256": "073dc731cfeebad8b633e3e5f84cf9a8084d1ee8ab9a044ef0d87c0b7f7af41e",
     "p09_core_match": true,
     "command": "scripts/test-laravel-reference-consumer.sh",
     "resolved": {
@@ -28,7 +28,7 @@
             "no_delivery_provider": true
         },
         "ux01": {
-            "channel_id": "01a0e4c0-673d-72c3-854c-1c9cea29e0dd",
+            "channel_id": "01a0e4da-469f-7139-a8d2-9e3a25dd0afd",
             "php_send": true,
             "http_send": true,
             "history": 2

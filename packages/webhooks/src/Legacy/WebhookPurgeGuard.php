@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy;
 
+use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\Panel;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
@@ -40,5 +41,10 @@ final class WebhookPurgeGuard implements MessagePurgeParticipant
         return false;
     }
 
-    public function purge(Panel $panel, Message $message): void {}
+    public function purge(Panel $panel, Message $message): void
+    {
+        if ($this->blocksPurge($panel, (string) $message->getKey())) {
+            throw new MessageRejectedException(reason: 'attachment_purge_blocked');
+        }
+    }
 }

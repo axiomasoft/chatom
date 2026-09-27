@@ -17,7 +17,7 @@ use Chatom\Exceptions\Messages\MessageRejectedException;
  *   { "schemaVersion": 1, "type": "doc", "content": [ <block node>, ... ] }
  *
  * Core stays illuminate/* only: this is a hand-rolled final readonly DTO, like
- * AttachmentData — no spatie/laravel-data.
+ * readonly DTOs — no spatie/laravel-data.
  */
 final readonly class ChatomDocument
 {
@@ -104,7 +104,7 @@ final readonly class ChatomDocument
 
     /**
      * Whether the document carries no renderable nodes (an empty doc). Used to
-     * decide whether a send is "content-bearing" alongside attachments.
+     * decide whether a send is "content-bearing" alongside contributed content.
      */
     public function isEmpty(): bool
     {

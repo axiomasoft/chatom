@@ -88,17 +88,6 @@ final class Config
     }
 
     /**
-     * The filesystem disk the FlysystemStorageDriver writes attachment binaries
-     * to. Null lets the driver fall back to the application default disk.
-     */
-    public static function attachmentsDisk(): ?string
-    {
-        $disk = config('chatom.attachments.disk');
-
-        return is_string($disk) && $disk !== '' ? $disk : null;
-    }
-
-    /**
      * Hard ceiling on the number of nodes a `content` document may contain. The
      * DocumentValidator/ValidateContent reject past this bound before/inside the
      * deep walk (DoS guard); 0 disables.

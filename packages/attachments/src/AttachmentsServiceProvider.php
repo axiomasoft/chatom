@@ -5,19 +5,49 @@ declare(strict_types=1);
 namespace Chatom\Attachments;
 
 use Chatom\Attachments\Commands\SweepAttachmentsCommand;
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Contracts\AttachmentStoreRepository;
 use Chatom\Attachments\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Legacy\AttachmentMessageContribution;
+use Chatom\Attachments\Legacy\AttachmentPanelSchema;
+use Chatom\Attachments\Legacy\AttachmentPurgeParticipant;
+use Chatom\Attachments\Legacy\AttachmentsCapabilityEvaluator;
+use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Pipeline\PersistAttachments;
+use Chatom\Attachments\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
+use Chatom\Attachments\Support\NullAttachmentProbe;
+use Chatom\Capabilities\Capability;
 use Chatom\ChatManager;
-use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Drivers\StorageDriver;
+use Chatom\Models\Messages\Message;
+use Chatom\Pipeline\Pipes\AuthorizeSender;
+use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Plugins\LegacyRegistration;
+use Closure;
 use Illuminate\Support\ServiceProvider;
 
 final class AttachmentsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        config(['chatom-attachments.installed' => true]);
+        $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
+        LegacyRegistration::provideFeature($this->app, 'attachments');
+        LegacyRegistration::panelTables($this->app, config('chatom-attachments.table_names', []));
+        LegacyRegistration::panelModels($this->app, config('chatom-attachments.models', []));
+        LegacyRegistration::panelEntity($this->app, 'attachments', 'Attachment', Attachment::class);
+        LegacyRegistration::messageContribution($this->app, AttachmentMessageContribution::class);
+        LegacyRegistration::purgeParticipant($this->app, AttachmentPurgeParticipant::class);
+        LegacyRegistration::panelSchema($this->app, AttachmentPanelSchema::class);
+        LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
+        LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: AuthorizeSender::class);
+        LegacyRegistration::insertSendPipe($this->app, PersistAttachments::class, after: PersistMentions::class);
+        LegacyRegistration::extension($this->app, 'chatom.image', ImagePreset::definition());
+
+        if (! $this->app->bound(AttachmentProbe::class)) {
+            $this->app->bind(AttachmentProbe::class, NullAttachmentProbe::class);
+        }
+        Message::resolveRelationUsing('attachments', Closure::bind(static fn (Message $message) => $message->hasMany($message->chatomRelatedModel('attachment'), 'message_id'), null, Message::class));
 
         $this->app->bind(AttachmentStoreRepository::class, EloquentAttachmentStoreRepository::class);
 
@@ -39,6 +69,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([SweepAttachmentsCommand::class]);
+            $this->publishes([__DIR__.'/../config/chatom-attachments.php' => config_path('chatom-attachments.php')], 'chatom-attachments-config');
             $this->publishes([
                 __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
             ], 'chatom-attachments-migrations');

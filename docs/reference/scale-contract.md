@@ -68,8 +68,8 @@ See [REST API reference — cursor pagination](/reference/rest-api#cursor-pagina
 
 | Setting | Config key | Default |
 | --- | --- | --- |
-| Max attachment size | `chatom.attachments.max_size.default` | `26214400` bytes (25 MiB); `0` = unbounded |
-| Per-type override | `chatom.attachments.max_size.<type>` | overrides the default for that `AttachmentType` |
+| Max attachment size | `chatom-attachments.max_size.default` | `26214400` bytes (25 MiB); `0` = unbounded |
+| Per-type override | `chatom-attachments.max_size.<type>` | overrides the default for that `AttachmentType` |
 
 An oversized upload raises `AttachmentTooLargeException` (`413`). See [Drivers reference](/reference/drivers) for the storage driver behind uploads.
 

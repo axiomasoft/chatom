@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Repositories;
 
+use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
+use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Contracts\Attachments\FinalizesValidatedAttachments;
 use Chatom\Contracts\Chatable;
-use Chatom\Enums\Attachments\MediaState;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Operations\ActorIdentity;
 use Chatom\Panels\PanelRegistry;

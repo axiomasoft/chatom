@@ -18,11 +18,9 @@ use Chatom\Pipeline\Pipes\EnforceRateLimit;
 use Chatom\Pipeline\Pipes\NormalizeContent;
 use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
 use Chatom\Pipeline\Pipes\ParseMentions;
-use Chatom\Pipeline\Pipes\PersistAttachments;
 use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Pipeline\Pipes\PersistMessage;
 use Chatom\Pipeline\Pipes\RecordOutboxEvent;
-use Chatom\Pipeline\Pipes\ValidateAttachments;
 use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
@@ -66,7 +64,6 @@ return [
         'members' => 'chatom_members',
         'messages' => 'chatom_messages',
         'reactions' => 'chatom_reactions',
-        'attachments' => 'chatom_attachments',
         'pins' => 'chatom_pins',
         'mentions' => 'chatom_mentions',
         'receipts' => 'chatom_receipts',
@@ -86,7 +83,6 @@ return [
         'member' => ChannelMember::class,
         'message' => Message::class,
         'reaction' => Reaction::class,
-        'attachment' => 'Chatom\\Attachments\\Models\\Attachment',
         'pin' => Pin::class,
         'mention' => Mention::class,
         'receipt' => OperationReceipt::class,
@@ -208,13 +204,6 @@ return [
     | filesystem disk FlysystemStorageDriver writes binaries to; null falls back
     | to the application's default disk (filesystems.default).
     */
-    'attachments' => [
-        'disk' => env('CHATOM_ATTACHMENTS_DISK'),
-        'allowed_types' => [],
-        'max_size' => [
-            'default' => 25 * 1024 * 1024,
-        ],
-    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -258,12 +247,10 @@ return [
             NormalizeContent::class,
             ParseMentions::class,
             AuthorizeSender::class,
-            ValidateAttachments::class,
             ApplyContentFilters::class,
             EnforceRateLimit::class,
             PersistMessage::class,
             PersistMentions::class,
-            PersistAttachments::class,
             AttachExtensions::class,
             BroadcastMessage::class,
             RecordOutboxEvent::class,
@@ -322,7 +309,7 @@ return [
     | Extension types (ADR, Part A1) — the document node allowlist
     |--------------------------------------------------------------------------
     | An extension is a typed custom node inside a message document. The in-core
-    | built-ins (chatom.image, chatom.link-card) live in typed PHP
+    | built-ins (chatom.link-card) live in typed PHP
     | (Chatom\Support\ExtensionPresets); this block is the OVERRIDE/EXTEND
     | surface, hydrated on top of the presets into the ExtensionRegistry. A slug
     | matching a preset replaces it wholesale; a new slug adds a custom kind. The

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: b51b50e2b6cee0de75b88630a04f0760e515e5b710fc7757fe5e9da04a616893
+inputs_sha256: 63789c96cb0bbc7698b32f6b2448010be9adbae390c2518a351b610b46f2f0e7
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
-| P02 | Топология пакетов, независимость, vendor, колокация JS | 4/8 | 🟡 In progress |
+| P02 | Топология пакетов, независимость, vendor, колокация JS | 5/8 | 🟡 In progress |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
@@ -59,7 +59,7 @@ generated_by: task plan-views status
 | P02.1 | Composer vendor/имена, версии lockstep, удаление push, ретайр артефактов 0.5.0 | 🟢 Done | 2026-09-27 |
 | P02.2 | Namespace-корни attachments/presence/search (move-map + move-classes) | 🟢 Done | 2026-09-27 |
 | P02.3 | Разделение delivery → core Outbox + webhooks + broadcasting | 🟢 Done | 2026-09-27 |
-| P02.4 | Вынос attachments из core через временные швы LegacyRegistration | ⬜ Not started | — |
+| P02.4 | Вынос attachments из core через временные швы LegacyRegistration | 🟢 Done | 2026-09-27 |
 | P02.5 | Config per package + LegacyRegistration (единственная точка записи в chatom.*) | 🟢 Done | 2026-09-27 |
 | P02.6 | Перенос тестов по пакетам + testkit + tests/Integration | ⬜ Not started | — |
 | P02.7 | JS-колокация: pnpm workspace, перенос `clients/*`, сборка/тесты/exports, `apps/playground` | ⬜ Not started | — |
@@ -221,6 +221,10 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-exec · in-progress · — |
 | 2026-09-27 | codex | plan-exec · closed-green · Acceptance GREEN. Evidence: artifacts/P02.3-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-27 | codex | plan-exec · in-progress · — |
+| 2026-09-27 | codex | plan-exec · closed-green · Acceptance GREEN. Evidence: artifacts/P02.4-execution/README.md.
+review: cursor/grok-4.6 GREEN
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

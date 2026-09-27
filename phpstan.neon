@@ -37,3 +37,12 @@ parameters:
         -
             identifier: function.alreadyNarrowedType
             path: packages/core/src/Models/Concerns/HasChatomPanel.php
+
+        # Companion registers this relation through Message::resolveRelationUsing;
+        # Larastan checks declared methods and cannot see dynamic resolvers.
+        -
+            message: "#Relation 'attachments' is not found in Chatom\\\\Models\\\\Messages\\\\Message model\\.#"
+            paths:
+                - packages/attachments/src/Legacy/AttachmentPurgeParticipant.php
+                - packages/attachments/src/Pipeline/PersistAttachments.php
+                - packages/search/src/Drivers/DatabaseSearchDriver.php

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities;
 
-use Chatom\Attachments\Models\Attachment;
 use Chatom\Exceptions\Configuration\InvalidConfigurationException;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\ExtensionRegistry;
 use Illuminate\Database\Eloquent\Model;
 
@@ -50,7 +50,7 @@ final class CapabilityCompiler
         return new PanelCapabilities(
             panelId: $panelId,
             states: [
-                Capability::Attachments->value => self::attachments(panel: $panel, config: $config),
+                Capability::Attachments->value => self::evaluated(Capability::Attachments, $panel, $config),
                 Capability::Reactions->value => self::featureBacked(
                     panel: $panel,
                     feature: 'reactions',
@@ -66,6 +66,14 @@ final class CapabilityCompiler
                 Capability::ExtensionChildStorage->value => self::extensionChildStorage(extensions: $extensions),
             ],
         );
+    }
+
+    /** @param array<string, mixed> $config */
+    private static function evaluated(Capability $capability, Panel $panel, array $config): CapabilityState
+    {
+        $evaluator = LegacyRegistration::capabilityEvaluatorFor(app(), $capability);
+
+        return $evaluator?->state($panel, $config) ?? ($panel->featureEnabled($capability->value) ? CapabilityState::Absent : CapabilityState::Disabled);
     }
 
     public static function assertNoMisconfigured(CapabilityRegistry $registry): void
@@ -84,24 +92,6 @@ final class CapabilityCompiler
     /**
      * @param  array<string, mixed>  $config
      */
-    private static function attachments(Panel $panel, array $config): CapabilityState
-    {
-        if (! $panel->featureEnabled('attachments')) {
-            return CapabilityState::Disabled;
-        }
-
-        $models = is_array($config['models'] ?? null) ? $config['models'] : [];
-        $class = $models['attachment'] ?? null;
-
-        if ($class === Attachment::class && ! class_exists($class)) {
-            return CapabilityState::Absent;
-        }
-
-        return self::modelConfigured(modelKey: 'attachment', config: $config)
-            ? CapabilityState::Enabled
-            : CapabilityState::Misconfigured;
-    }
-
     /**
      * @param  array<string, mixed>  $config
      */

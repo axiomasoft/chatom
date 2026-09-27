@@ -11,9 +11,9 @@ use Chatom\Data\Messages\SendMessageData;
  * Version 1 of the normalized message.send intent (D19).
  *
  * The client key is not part of the digest. Empty optional collections are
- * omitted. A present null stays present. Attachments are not part of the digest:
+ * omitted. A present null stays present. Contributed media values are not part of the digest:
  * they are persisted on the created path only, and an idempotent resend may omit
- * an empty attachments payload without changing intent. Mention order is the
+ * an empty contributed payload without changing intent. Mention order is the
  * caller's order. The document must already be the validated canonical form.
  */
 final readonly class MessageSendFingerprint

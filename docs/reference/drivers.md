@@ -193,7 +193,7 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 
 | Name        | Class                                          | Behaviour |
 | ----------- | ---------------------------------------------- | --------- |
-| `flysystem` | `Chatom\Attachments\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom.attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
+| `flysystem` | `Chatom\Attachments\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom-attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
 | `null`      | `Chatom\Drivers\Storage\NullStorageDriver`     | Fail-fast: `store()` throws `StorageDriverUnavailableException`; `delete()` returns `false`; `temporaryUrl()` is an identity pass-through. |
 
 ### Search
@@ -250,7 +250,7 @@ CHATOM_PUSH=null
 ```
 
 ::: tip Driver name vs. backend connection
-The driver *name* selects a chatom driver. Where that driver wraps a Laravel subsystem, the actual connection is your app's own config — broadcasting via `config/broadcasting.php`, storage disk via `chatom.attachments.disk`, presence cache/redis via your cache/redis config. chatom owns the *which*, your app owns the *where*.
+The driver *name* selects a chatom driver. Where that driver wraps a Laravel subsystem, the actual connection is your app's own config — broadcasting via `config/broadcasting.php`, storage disk via `chatom-attachments.disk`, presence cache/redis via your cache/redis config. chatom owns the *which*, your app owns the *where*.
 :::
 
 See [Configuration](/guide/configuration) for the full config reference.

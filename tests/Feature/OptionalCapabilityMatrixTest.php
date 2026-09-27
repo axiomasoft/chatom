@@ -11,6 +11,7 @@ use Chatom\Diagnostics\ConfigurationDiagnostics;
 use Chatom\Exceptions\Configuration\InvalidConfigurationException;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\ExtensionRegistry;
 
@@ -60,7 +61,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 });
 
 it('includes capability posture in the compiled digest generation', function (): void {
-    $first = ConfigurationCompiler::compile(capabilityMatrixConfig());
+    $first = ConfigurationCompiler::compile(capabilityMatrixConfig(), providedFeatures: LegacyRegistration::providedFeatures(app()));
 
     expect($first->capabilities->forPanel('default')->state(Capability::Attachments))
         ->toBe(CapabilityState::Enabled)

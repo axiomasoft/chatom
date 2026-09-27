@@ -6,6 +6,8 @@ namespace Chatom\Http\Requests;
 
 use Chatom\Content\ChatomDocument;
 use Chatom\Enums\Messages\MessageType;
+use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\Config;
 use Closure;
 use Illuminate\Validation\Rules\Enum;
@@ -18,7 +20,7 @@ use Illuminate\Validation\Rules\Enum;
  * Content is sent one of two ways: a structured `content` document (the
  * canonical JSON body, validated deeply by the ValidateContent pipe) or a plain
  * `body` string (back-compat, wrapped into a single-paragraph document). At
- * least one content channel — content, body or attachments — must be present.
+ * least one content channel — content, body or a registered contribution — must be present.
  */
 final class SendMessageRequest extends ChatomFormRequest
 {
@@ -32,9 +34,20 @@ final class SendMessageRequest extends ChatomFormRequest
      */
     public function rules(): array
     {
-        return [
-            'content' => ['required_without_all:body,attachments', 'nullable', 'array', $this->contentSizeRule()],
-            'body' => ['required_without_all:content,attachments', 'nullable', 'string'],
+        $keys = [];
+        $contributed = [];
+        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+            $keys[] = $contribution->contentKey();
+            $contributed = array_merge($contributed, $contribution->sendRules());
+        }
+
+        if ($this->filled('attachments') && ! in_array('attachments', $keys, true)) {
+            throw new MessageRejectedException(reason: 'attachments_disabled');
+        }
+
+        return array_merge([
+            'content' => ['required_without_all:'.implode(',', ['body', ...$keys]), 'nullable', 'array', $this->contentSizeRule()],
+            'body' => ['required_without_all:'.implode(',', ['content', ...$keys]), 'nullable', 'string'],
             'type' => ['sometimes', new Enum(MessageType::class)],
             'reply_to_id' => ['sometimes', 'nullable', 'string'],
             'parent_id' => ['sometimes', 'nullable', 'string'],
@@ -42,14 +55,8 @@ final class SendMessageRequest extends ChatomFormRequest
             'silent' => ['sometimes', 'boolean'],
             'mentions' => ['sometimes', 'array'],
             'mentions.*' => ['string'],
-            'attachments' => ['sometimes', 'array'],
-            'attachments.*.type' => ['required', 'string'],
-            'attachments.*.url' => ['required', 'string'],
-            'attachments.*.size_bytes' => ['required', 'integer', 'min:0'],
-            'attachments.*.name' => ['sometimes', 'nullable', 'string'],
-            'attachments.*.meta' => ['sometimes', 'array'],
             'extra_data' => ['sometimes', 'array'],
-        ];
+        ], $contributed);
     }
 
     /**
@@ -104,15 +111,15 @@ final class SendMessageRequest extends ChatomFormRequest
         return array_values($mentions);
     }
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    public function attachmentPayloads(): array
+    /** @return array<string,list<object>> */
+    public function contributionPayloads(): array
     {
-        /** @var array<int, array<string, mixed>> $attachments */
-        $attachments = $this->validated('attachments', []);
+        $payloads = [];
+        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+            $payloads[$contribution->key()] = $contribution->fromValidated($this->validated());
+        }
 
-        return array_values($attachments);
+        return $payloads;
     }
 
     /**

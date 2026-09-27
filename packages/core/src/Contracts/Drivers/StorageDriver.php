@@ -7,7 +7,7 @@ namespace Chatom\Contracts\Drivers;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Stores attachment binaries behind an abstraction (Flysystem, S3, Null). Only
+ * Stores stored binaries behind an abstraction (Flysystem, S3, Null). Only
  * the returned url/locator is persisted by the domain; the bytes stay here.
  */
 interface StorageDriver

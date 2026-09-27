@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Schema\AttachmentStagingSchema;
 use Chatom\Panels\Panel;
-use Chatom\Schema\AttachmentStagingSchema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

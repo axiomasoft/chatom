@@ -1,0 +1,185 @@
+{
+  "schema": "chatom-core-residue-observation/v1",
+  "entries": [
+    {
+      "path": "packages/core/src/Capabilities/Capability.php",
+      "line": 12,
+      "text": "case Attachments = 'attachments';",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Capabilities/CapabilityCompiler.php",
+      "line": 53,
+      "text": "Capability::Attachments->value => self::evaluated(Capability::Attachments, $panel, $config),",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Configuration/ConfigurationCompiler.php",
+      "line": 232,
+      "text": "if (! in_array('attachments', $providedFeatures, true) && ! $builder->featureIsSet('attachments')) {",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Configuration/ConfigurationCompiler.php",
+      "line": 233,
+      "text": "$builder->feature('attachments', false);",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/ConfigurationDiagnostics.php",
+      "line": 64,
+      "text": "Capability::Attachments->value => 'CAP-ATT-001',",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/ConfigurationDiagnostics.php",
+      "line": 75,
+      "text": "Capability::Attachments->value => 'CAP-ATT-010',",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/ConfigurationDiagnostics.php",
+      "line": 86,
+      "text": "Capability::Attachments->value => 'Set chatom.models.attachment to an existing model class or disable attachments on the panel.',",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Diagnostics/ConfigurationDiagnostics.php",
+      "line": 97,
+      "text": "Capability::Attachments->value,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Enums/Errors/ErrorCode.php",
+      "line": 16,
+      "text": "case AttachmentTooLarge = 'attachment_too_large';",
+      "owner": "P04.3"
+    },
+    {
+      "path": "packages/core/src/Enums/Errors/ErrorCode.php",
+      "line": 17,
+      "text": "case AttachmentsDisabled = 'attachments_disabled';",
+      "owner": "P04.3"
+    },
+    {
+      "path": "packages/core/src/Http/Contract/ErrorStatus.php",
+      "line": 38,
+      "text": "ErrorCode::AttachmentTooLarge => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,",
+      "owner": "P04.3"
+    },
+    {
+      "path": "packages/core/src/Http/Controllers/MessageController.php",
+      "line": 108,
+      "text": "if ($request->filled('attachments') && ! array_key_exists('attachments', $request->contributionPayloads())) {",
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Http/Controllers/MessageController.php",
+      "line": 109,
+      "text": "throw new MessageRejectedException(reason: 'attachments_disabled');",
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Http/Requests/SendMessageRequest.php",
+      "line": 44,
+      "text": "if ($this->filled('attachments') && ! in_array('attachments', $keys, true)) {",
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Http/Requests/SendMessageRequest.php",
+      "line": 45,
+      "text": "throw new MessageRejectedException(reason: 'attachments_disabled');",
+      "owner": "PLAN3.P08.3"
+    },
+    {
+      "path": "packages/core/src/Panels/Panel.php",
+      "line": 541,
+      "text": "'reactions', 'attachments', 'pins', 'reads', 'extra_data' => true,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypeDefinition.php",
+      "line": 30,
+      "text": "public bool $attachments = true,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypeDefinition.php",
+      "line": 59,
+      "text": "attachments: (bool) ($config['attachments'] ?? true),",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypeDefinition.php",
+      "line": 77,
+      "text": "?bool $attachments = null,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypeDefinition.php",
+      "line": 87,
+      "text": "attachments: $attachments ?? $this->attachments,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypePresets.php",
+      "line": 54,
+      "text": "attachments: true,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypePresets.php",
+      "line": 71,
+      "text": "attachments: true,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ChannelTypePresets.php",
+      "line": 88,
+      "text": "attachments: true,",
+      "owner": "PLAN3.P08.1"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 37,
+      "text": "* The node points at an existing chatom attachment; carries no state of its own.",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 39,
+      "text": "public const string STORAGE_ATTACHMENT = 'attachment';",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 41,
+      "text": "public const array STORAGES = [self::STORAGE_CHILD_TABLE, self::STORAGE_INLINE, self::STORAGE_ATTACHMENT];",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 80,
+      "text": "*                                    null (and forbidden) for inline/attachment kinds",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 98,
+      "text": "* kinds that point at attachments (chatom.image) carry no payload contract.",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 107,
+      "text": "* table (Slice 4), keyed by the node's instanceId. inline/attachment kinds",
+      "owner": "PLAN3.P08.2"
+    },
+    {
+      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "line": 253,
+      "text": "* AttachExtensions writes its instance row through, while an inline/attachment",
+      "owner": "PLAN3.P08.2"
+    }
+  ]
+}

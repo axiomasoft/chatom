@@ -373,7 +373,7 @@ final class Panel
      *
      * Reality (F4): the 'broadcast', 'push' and 'storage' overrides are wired to a
      * consumer (BroadcastMessage + BroadcastDomainEvents, NotifyOfflineMembers,
-     * AttachmentService). A 'search' override is read by SearchService where a
+     * a companion service). A 'search' override is read by SearchService where a
      * search driver is configured; with the Null search driver it is inert.
      */
     public function driverOverride(string $kind): ?string

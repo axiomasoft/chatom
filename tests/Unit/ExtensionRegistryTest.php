@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Extensions\ImageData;
+use Chatom\Attachments\Data\ImageData;
+use Chatom\Attachments\ImagePreset;
 use Chatom\Data\Extensions\LinkCardData;
 use Chatom\Exceptions\Extensions\DuplicateExtensionException;
 use Chatom\Exceptions\Extensions\UnknownExtensionException;
@@ -104,9 +105,9 @@ it('throws UnknownExtensionException for an unknown slug', function (): void {
 // ===========================================================================
 
 it('yields exactly the two typed presets for an empty config', function (): void {
-    $registry = ExtensionRegistry::fromConfig([]);
+    $registry = installedExtensionRegistry([]);
 
-    expect(array_keys($registry->all()))->toBe(['chatom.image', 'chatom.link-card'])
+    expect(array_keys($registry->all()))->toBe(['chatom.link-card', 'chatom.image'])
         ->and($registry->has('chatom.image'))->toBeTrue()
         ->and($registry->has('chatom.link-card'))->toBeTrue()
         ->and($registry->get('chatom.image'))->toBeInstanceOf(ExtensionTypeDefinition::class)
@@ -114,7 +115,7 @@ it('yields exactly the two typed presets for an empty config', function (): void
 });
 
 it('hands back the typed preset definitions verbatim for an empty config', function (): void {
-    $registry = ExtensionRegistry::fromConfig([]);
+    $registry = installedExtensionRegistry([]);
     $presets = ExtensionPresets::definitions();
 
     foreach ($presets as $slug => $definition) {
@@ -132,7 +133,7 @@ it('hands back the typed preset definitions verbatim for an empty config', funct
 // ===========================================================================
 
 it('replaces a matching preset wholesale from config rather than collision-throwing', function (): void {
-    $registry = ExtensionRegistry::fromConfig([
+    $registry = installedExtensionRegistry([
         'chatom.image' => [
             'version' => 7,
             'storage' => ExtensionTypeDefinition::STORAGE_INLINE,
@@ -149,11 +150,11 @@ it('replaces a matching preset wholesale from config rather than collision-throw
         // the preset's payload class is gone — the config block replaced it wholesale
         ->and($image->payload)->toBeNull()
         // still exactly the two slugs — an override does not add a row
-        ->and(array_keys($registry->all()))->toBe(['chatom.image', 'chatom.link-card']);
+        ->and(array_keys($registry->all()))->toBe(['chatom.link-card', 'chatom.image']);
 });
 
 it('leaves the untouched preset intact during a per-slug override', function (): void {
-    $registry = ExtensionRegistry::fromConfig([
+    $registry = installedExtensionRegistry([
         'chatom.image' => ['version' => 7],
     ]);
 
@@ -165,7 +166,7 @@ it('leaves the untouched preset intact during a per-slug override', function ():
 });
 
 it('adds a custom config-only slug alongside the two typed presets', function (): void {
-    $registry = ExtensionRegistry::fromConfig([
+    $registry = installedExtensionRegistry([
         'acme.gizmo' => [
             'version' => 2,
             'storage' => ExtensionTypeDefinition::STORAGE_INLINE,
@@ -179,11 +180,11 @@ it('adds a custom config-only slug alongside the two typed presets', function ()
         // the two typed presets remain present and untouched
         ->and($registry->has('chatom.image'))->toBeTrue()
         ->and($registry->has('chatom.link-card'))->toBeTrue()
-        ->and(array_keys($registry->all()))->toBe(['chatom.image', 'chatom.link-card', 'acme.gizmo']);
+        ->and(array_keys($registry->all()))->toBe(['chatom.link-card', 'chatom.image', 'acme.gizmo']);
 });
 
 it('infers the slug from the config map key when the block omits it', function (): void {
-    $registry = ExtensionRegistry::fromConfig([
+    $registry = installedExtensionRegistry([
         'acme.keyed' => ['version' => 3],
     ]);
 
@@ -191,8 +192,13 @@ it('infers the slug from the config map key when the block omits it', function (
 });
 
 it('keys the preset payloads as expected after fromConfig()', function (): void {
-    $registry = ExtensionRegistry::fromConfig([]);
+    $registry = installedExtensionRegistry([]);
 
     expect($registry->get('chatom.image')->payload)->toBe(ImageData::class)
         ->and($registry->get('chatom.link-card')->payload)->toBe(LinkCardData::class);
 });
+
+function installedExtensionRegistry(array $config): ExtensionRegistry
+{
+    return ExtensionRegistry::fromConfig(array_replace(['chatom.image' => ImagePreset::definition()], $config));
+}

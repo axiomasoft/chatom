@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Voice\Tests;
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\TestCase as Orchestra;

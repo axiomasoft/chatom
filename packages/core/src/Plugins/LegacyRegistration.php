@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
+use Chatom\Capabilities\Capability;
+use Chatom\Exceptions\Pipeline\InvalidPipelineException;
 use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Panels\Panel;
+use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
+use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
 use Chatom\Plugins\Legacy\Pruner;
@@ -20,6 +25,85 @@ use Illuminate\Contracts\Foundation\Application;
  */
 final class LegacyRegistration
 {
+    /** @param class-string<MessageContribution> $contributor */
+    public static function messageContribution(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.message-contributions');
+    }
+
+    /** @return iterable<MessageContribution> */
+    public static function messageContributions(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.message-contributions');
+    }
+
+    /** @return list<string> */
+    public static function messageEagerLoads(Application $app, Panel $panel): array
+    {
+        $relations = [];
+        foreach (self::messageContributions($app) as $contribution) {
+            $relations = [...$relations, ...$contribution->eagerLoads($panel)];
+        }
+
+        return array_values(array_unique($relations));
+    }
+
+    /** @param class-string<CapabilityEvaluator> $class */
+    public static function capabilityEvaluator(Application $app, Capability $capability, string $class): void
+    {
+        $app->bind('chatom.legacy.capability.'.$capability->value, $class);
+    }
+
+    public static function capabilityEvaluatorFor(Application $app, Capability $capability): ?CapabilityEvaluator
+    {
+        $key = 'chatom.legacy.capability.'.$capability->value;
+
+        return $app->bound($key) ? $app->make($key) : null;
+    }
+
+    /** @param class-string $pipe @param class-string $after */
+    public static function insertSendPipe(Application $app, string $pipe, string $after): void
+    {
+        $pipes = $app['config']->get('chatom.pipeline.send_message', []);
+
+        if (in_array($pipe, $pipes, true)) {
+            return;
+        }
+        $index = array_search($after, $pipes, true);
+
+        if ($index === false) {
+            throw new InvalidPipelineException("Missing send pipe anchor [{$after}].");
+        }
+        array_splice($pipes, $index + 1, 0, [$pipe]);
+        $app['config']->set('chatom.pipeline.send_message', $pipes);
+    }
+
+    public static function provideFeature(Application $app, string $feature): void
+    {
+        $features = self::providedFeatures($app);
+        $app->instance('chatom.legacy.features', array_values(array_unique([...$features, $feature])));
+    }
+
+    /** @return list<string> */
+    public static function providedFeatures(Application $app): array
+    {
+        return $app->bound('chatom.legacy.features') ? $app->make('chatom.legacy.features') : [];
+    }
+
+    /** @param class-string $model */
+    public static function panelEntity(Application $app, string $key, string $suffix, string $model): void
+    {
+        $entities = self::panelEntities($app);
+        $entities[$key] = [$suffix, $model];
+        $app->instance('chatom.legacy.panel-entities', $entities);
+    }
+
+    /** @return array<string,array{0:string,1:class-string}> */
+    public static function panelEntities(Application $app): array
+    {
+        return $app->bound('chatom.legacy.panel-entities') ? $app->make('chatom.legacy.panel-entities') : [];
+    }
+
     /** @param class-string<OutboxConsumer> $contributor */
     public static function outboxConsumer(Application $app, string $contributor): void
     {

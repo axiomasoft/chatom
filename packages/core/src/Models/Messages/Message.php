@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Models\Messages;
 
-use Chatom\Attachments\Models\Attachment;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
 use Chatom\Enums\Messages\PositionSource;
@@ -109,17 +108,6 @@ class Message extends Model
     {
         /** @var class-string<Reaction> $related */
         $related = $this->chatomRelatedModel('reaction');
-
-        return $this->hasMany(related: $related, foreignKey: 'message_id');
-    }
-
-    /**
-     * @return HasMany<Attachment, $this>
-     */
-    public function attachments(): HasMany
-    {
-        /** @var class-string<Attachment> $related */
-        $related = $this->chatomRelatedModel('attachment');
 
         return $this->hasMany(related: $related, foreignKey: 'message_id');
     }

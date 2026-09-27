@@ -58,10 +58,10 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 
 ## Contracts
 
+- `Chatom\Attachments\Contracts\AttachmentProbe`
+- `Chatom\Attachments\Contracts\AttachmentStoreRepository`
+- `Chatom\Attachments\Contracts\FinalizesValidatedAttachments`
 - `Chatom\Contracts\AgentHandler`
-- `Chatom\Contracts\Attachments\AttachmentProbe`
-- `Chatom\Contracts\Attachments\AttachmentStoreRepository`
-- `Chatom\Contracts\Attachments\FinalizesValidatedAttachments`
 - `Chatom\Contracts\Audit\AuditRecorder`
 - `Chatom\Contracts\Channels\ChannelRepository`
 - `Chatom\Contracts\ChatAgent`
@@ -92,9 +92,9 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 
 ## Exceptions
 
+- `Chatom\Attachments\Exceptions\AttachmentTooLargeException`
+- `Chatom\Attachments\Exceptions\AttachmentsDisabledException`
 - `Chatom\Exceptions\ActionNotAllowedException`
-- `Chatom\Exceptions\Attachments\AttachmentTooLargeException`
-- `Chatom\Exceptions\Attachments\AttachmentsDisabledException`
 - `Chatom\Exceptions\Capabilities\CapabilityAbsentException`
 - `Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException`
 - `Chatom\Exceptions\Channels\ChannelNotFoundException`

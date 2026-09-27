@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Enums\Attachments\AttachmentType;
-use Chatom\Enums\Attachments\MediaState;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;

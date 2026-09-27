@@ -45,7 +45,6 @@ final class ConfigurationCompiler
         'migrations',
         'extra_data',
         'messages',
-        'attachments',
         'content_filters',
         'pipeline',
         'channel_types',
@@ -55,9 +54,10 @@ final class ConfigurationCompiler
     ];
 
     /**
+     * @param  list<string>  $providedFeatures
      * @param  array<string, mixed>  $config
      */
-    public static function compile(array $config, bool $attachmentsInstalled = true): RuntimeDefinitions
+    public static function compile(array $config, array $providedFeatures = []): RuntimeDefinitions
     {
         self::assertCoreKeys($config);
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
@@ -80,7 +80,7 @@ final class ConfigurationCompiler
         }
 
         foreach ($models as $key => $class) {
-            if (in_array($key, ['attachment', 'outbox'], true)
+            if ($key === 'outbox'
                 && ! class_exists($class)) {
                 continue;
             }
@@ -115,7 +115,7 @@ final class ConfigurationCompiler
             models: $models,
             defaultIdStrategy: $defaultIdStrategy,
             channelTypes: $channelTypes,
-            attachmentsInstalled: $attachmentsInstalled,
+            providedFeatures: $providedFeatures,
         );
 
         $capabilities = CapabilityCompiler::compile(
@@ -172,6 +172,7 @@ final class ConfigurationCompiler
      * @param  array<string, mixed>  $config
      * @param  array<string, string>  $tableNames
      * @param  array<string, string>  $models
+     * @param  list<string>  $providedFeatures
      */
     private static function compilePanels(
         array $config,
@@ -179,7 +180,7 @@ final class ConfigurationCompiler
         array $models,
         string $defaultIdStrategy,
         ChannelTypeRegistry $channelTypes,
-        bool $attachmentsInstalled,
+        array $providedFeatures,
     ): PanelRegistry {
         $defaultClass = $config['default_panel'] ?? null;
 
@@ -228,7 +229,7 @@ final class ConfigurationCompiler
         $frozen = [];
 
         foreach ($builders as $id => $builder) {
-            if (! $attachmentsInstalled && ! $builder->featureIsSet('attachments')) {
+            if (! in_array('attachments', $providedFeatures, true) && ! $builder->featureIsSet('attachments')) {
                 $builder->feature('attachments', false);
             }
 

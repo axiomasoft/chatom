@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Services\Messages;
 
-use Chatom\ChatManager;
 use Chatom\Content\ChatomDocument;
 use Chatom\Content\DocumentValidator;
 use Chatom\Content\PlainTextRenderer;
@@ -12,7 +11,6 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Enums\Operations\ReceiptCode;
@@ -286,12 +284,10 @@ final readonly class MessageService
 
         $messageId = (string) $message->getKey();
 
-        if ($this->deliveryBlocksPurge(panel: $panel, messageId: $messageId)) {
-            throw new MessageRejectedException(reason: 'attachment_purge_blocked');
-        }
-
         PanelTransaction::run($panel, function () use ($message, $panel, $messageId): void {
-            $this->deleteAttachmentBlobs(message: $message, panel: $panel);
+            foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
+                $participant->purge($panel, $message);
+            }
             $this->retention->mark(
                 panel: $panel,
                 resourceType: 'message',
@@ -300,59 +296,6 @@ final readonly class MessageService
             );
             $message->forceDelete();
         });
-    }
-
-    private function deliveryBlocksPurge(Panel $panel, string $messageId): bool
-    {
-        foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
-            if ($participant->blocksPurge($panel, $messageId)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function deleteAttachmentBlobs(Message $message, Panel $panel): void
-    {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('attachments');
-
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
-            return;
-        }
-
-        $attachmentModel = $panel->model('attachment');
-
-        if (! class_exists($attachmentModel)) {
-            // A core-only install has no attachment model or storage driver. A
-            // leftover attachment table from an earlier install must retain its
-            // rows and bytes until the owning package is available to purge them.
-            if ($connection->table($table)->where('message_id', (string) $message->getKey())->exists()) {
-                throw new MessageRejectedException(reason: 'attachment_purge_blocked');
-            }
-
-            return;
-        }
-
-        $message->loadMissing('attachments');
-
-        foreach ($message->attachments as $attachment) {
-            if ($attachment->state !== MediaState::Deleted) {
-                $locator = $attachment->storage_key ?: $attachment->url;
-
-                if ($locator !== '') {
-                    $name = $attachment->storage_driver ?: $panel->driverOverride('storage');
-                    $driver = app(ChatManager::class)->storageDriver($name);
-
-                    if (! $driver->delete($locator)) {
-                        throw new MessageRejectedException(reason: 'attachment_delete_failed');
-                    }
-                }
-            }
-
-            $attachment->delete();
-        }
     }
 
     /**

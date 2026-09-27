@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Voice;
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
+use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Voice\Data\VoiceData;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Voice\Testing;
 
-use Chatom\Contracts\Attachments\AttachmentProbe;
-use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Enums\AttachmentType;
 use Illuminate\Http\UploadedFile;
 
 /**

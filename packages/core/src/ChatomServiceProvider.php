@@ -18,8 +18,6 @@ use Chatom\Console\Commands\PanelMigrationsCommand;
 use Chatom\Console\Commands\PruneCommand;
 use Chatom\Console\Commands\RepairCommand;
 use Chatom\Console\Commands\RestoreRehearseCommand;
-use Chatom\Contracts\Attachments\AttachmentProbe;
-use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Audit\AuditRecorder;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Drivers\PushDriver;
@@ -43,6 +41,7 @@ use Chatom\Operations\ConnectionOperationReceiptStore;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Messages\MessagePolicy;
 use Chatom\Reactions\EloquentReactionRepository;
@@ -59,8 +58,6 @@ use Chatom\Repositories\Messages\EloquentMessageRepository;
 use Chatom\Repositories\Pins\EloquentPinRepository;
 use Chatom\Repositories\Recovery\EloquentRecoveryReader;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\Attachments\NullAttachmentProbe;
-use Chatom\Support\Attachments\NullAttachmentStoreRepository;
 use Chatom\Support\ChannelTypeRegistry;
 use Chatom\Support\ExtensionRegistry;
 use Chatom\Telemetry\NullSignalRecorder;
@@ -90,9 +87,9 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             RuntimeDefinitions::class,
-            static fn (): RuntimeDefinitions => ConfigurationCompiler::compile(
+            static fn (Application $app): RuntimeDefinitions => ConfigurationCompiler::compile(
                 config: config('chatom', []),
-                attachmentsInstalled: config('chatom-attachments.installed', false) === true,
+                providedFeatures: LegacyRegistration::providedFeatures($app),
             ),
         );
 
@@ -140,7 +137,6 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
         $this->app->bind(PinRepository::class, EloquentPinRepository::class);
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
-        $this->app->bind(AttachmentStoreRepository::class, NullAttachmentStoreRepository::class);
         $this->app->bind(OutboundEventSink::class, OutboxWriter::class);
         $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
         $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
@@ -171,7 +167,6 @@ final class ChatomServiceProvider extends ServiceProvider
         // client for facts like a voice message's duration). The default is an
         // identity pass-through so core behaviour is byte-identical; a companion
         // package (axiomasoft/chatom-voice) binds a real probe over this default.
-        $this->app->bind(AttachmentProbe::class, NullAttachmentProbe::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

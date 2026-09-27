@@ -29,7 +29,7 @@ final class PanelTablesBuilder
 {
     /**
      * Create every table this panel needs, in dependency order, honouring its
-     * feature flags. members/reactions/attachments/pins are gated; channels,
+     * feature flags. members/reactions/pins are gated; channels,
      * messages, mentions and receipts are always present.
      */
     public function createAll(Panel $panel): void
@@ -54,12 +54,6 @@ final class PanelTablesBuilder
         if ($panel->featureEnabled('reactions')) {
             $schema->create($panel->table('reactions'), function (Blueprint $table) use ($panel, $ids): void {
                 $this->defineReactions(table: $table, panel: $panel, ids: $ids);
-            });
-        }
-
-        if ($panel->featureEnabled('attachments')) {
-            $schema->create($panel->table('attachments'), function (Blueprint $table) use ($panel, $ids): void {
-                $this->defineAttachments(table: $table, panel: $panel, ids: $ids);
             });
         }
 
@@ -97,7 +91,6 @@ final class PanelTablesBuilder
         $schema->dropIfExists($panel->table('receipts'));
         $schema->dropIfExists($panel->table('mentions'));
         $schema->dropIfExists($panel->table('pins'));
-        $schema->dropIfExists($panel->table('attachments'));
         $schema->dropIfExists($panel->table('reactions'));
         $schema->dropIfExists($panel->table('messages'));
         $schema->dropIfExists($panel->table('members'));
@@ -109,10 +102,17 @@ final class PanelTablesBuilder
      * migrations call these one-per-file so each file stays the canonical
      * column source for its own table while sharing these definitions with the
      * generated per-panel schema. Entity is a base key: channels|members|
-     * messages|reactions|attachments|pins|mentions|receipts.
+     * messages|reactions|pins|mentions|receipts.
      */
     public function createTable(Panel $panel, string $entity): void
     {
+        foreach (LegacyRegistration::panelSchemas(app()) as $contributor) {
+            if ($contributor->createsEntity($entity)) {
+                $contributor->createEntity($panel, $entity);
+
+                return;
+            }
+        }
         $ids = $this->ids(panel: $panel);
 
         $this->schema($panel)->create($panel->table($entity), function (Blueprint $table) use ($panel, $ids, $entity): void {
@@ -121,7 +121,6 @@ final class PanelTablesBuilder
                 'members' => $this->defineMembers(table: $table, panel: $panel, ids: $ids),
                 'messages' => $this->defineMessages(table: $table, panel: $panel, ids: $ids),
                 'reactions' => $this->defineReactions(table: $table, panel: $panel, ids: $ids),
-                'attachments' => $this->defineAttachments(table: $table, panel: $panel, ids: $ids),
                 'pins' => $this->definePins(table: $table, panel: $panel, ids: $ids),
                 'mentions' => $this->defineMentions(table: $table, panel: $panel, ids: $ids),
                 'receipts' => $this->defineReceipts(table: $table, panel: $panel),
@@ -136,6 +135,13 @@ final class PanelTablesBuilder
      */
     public function dropTable(Panel $panel, string $entity): void
     {
+        foreach (LegacyRegistration::panelSchemas(app()) as $contributor) {
+            if ($contributor->createsEntity($entity)) {
+                $contributor->dropEntity($panel, $entity);
+
+                return;
+            }
+        }
         $this->schema($panel)->dropIfExists($panel->table($entity));
     }
 
@@ -172,7 +178,7 @@ final class PanelTablesBuilder
 
     /**
      * Define the columns of a per-kind typed stateful-extension child table
-     * (Slice 4, Part A3), modeled on the typed mono-FK Attachment / Reaction child
+     * (Slice 4, Part A3), modeled on the typed mono-FK child
      * tables: a hard message_id FK + cascade + panel discriminator, NOT a
      * polymorphic chatom-owned morph. A kind's migration calls
      * createExtensionTable() (which wraps Schema::create around this); this method
@@ -181,7 +187,7 @@ final class PanelTablesBuilder
      *
      * Columns:
      *   - key()                       per-panel id strategy primary key
-     *   - panel                       discriminator (mirrors messages/attachments)
+     *   - panel                       discriminator (mirrors messages/child rows)
      *   - instance_id (string, index) matches the document node's `instanceId`;
      *                                 the join key the read surface merges state on
      *   - message_id (reference, FK)  cascadeOnDelete — the row dies with its message
@@ -392,30 +398,6 @@ final class PanelTablesBuilder
             ->cascadeOnDelete();
     }
 
-    private function defineAttachments(Blueprint $table, Panel $panel, IdStrategy $ids): void
-    {
-        $ids->key(table: $table);
-        $ids->reference(table: $table, column: 'message_id', nullable: true);
-
-        $table->string('type');
-        $table->string('url');
-        $table->unsignedInteger('size_bytes');
-        $table->string('name')->nullable();
-        $table->json('meta')->nullable();
-        $table->string('state')->default('finalized');
-        $table->string('storage_key')->nullable();
-        $table->string('storage_driver')->nullable();
-        $table->string('channel_id')->nullable();
-        $table->string('actor_namespace')->nullable();
-        $table->string('actor_id')->nullable();
-        $table->timestamps();
-
-        $table->foreign('message_id')
-            ->references('id')
-            ->on($panel->table('messages'))
-            ->cascadeOnDelete();
-    }
-
     private function definePins(Blueprint $table, Panel $panel, IdStrategy $ids): void
     {
         $ids->key(table: $table);
@@ -520,10 +502,6 @@ final class PanelTablesBuilder
 
         if ($panel->featureEnabled('reactions')) {
             $tables[] = $panel->table('reactions');
-        }
-
-        if ($panel->featureEnabled('attachments')) {
-            $tables[] = $panel->table('attachments');
         }
 
         if ($panel->featureEnabled('pins')) {

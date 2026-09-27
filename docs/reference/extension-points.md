@@ -281,7 +281,7 @@ seam run against the raw uploaded file:
 ```php
 namespace Chatom\Contracts\Attachments;
 
-use Chatom\Enums\Attachments\AttachmentType;
+use Chatom\Attachments\Enums\AttachmentType;
 use Illuminate\Http\UploadedFile;
 
 interface AttachmentProbe

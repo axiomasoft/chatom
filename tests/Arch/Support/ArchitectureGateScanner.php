@@ -147,23 +147,7 @@ final class ArchitectureGateScanner
      */
     public static function companionImports(string $directory): array
     {
-        $allowed = [
-            'packages/core/src/Capabilities/CapabilityCompiler.php',
-            'packages/core/src/Console/Commands/MakePanelCommand.php',
-            'packages/core/src/Http/Resources/AttachmentResource.php',
-            'packages/core/src/Models/Messages/Message.php',
-        ];
-        $root = dirname(__DIR__, 3).'/';
-
-        return array_values(array_filter(
-            self::importHits($directory, self::COMPANION_PREFIXES),
-            static function (string $hit) use ($allowed, $root): bool {
-                [$file, $prefix] = explode(' references ', $hit, 2);
-                $relative = str_starts_with($file, $root) ? substr($file, strlen($root)) : $file;
-
-                return $prefix !== 'Chatom\\Attachments\\' || ! in_array($relative, $allowed, true);
-            },
-        ));
+        return self::importHits($directory, self::COMPANION_PREFIXES);
     }
 
     /**

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Http\Controllers;
 
+use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Http\Requests\UploadAttachmentRequest;
+use Chatom\Attachments\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Services\AttachmentService;
 use Chatom\Chatom;
-use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Http\Controllers\Controller;
-use Chatom\Http\Resources\AttachmentResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\JsonResponse;
