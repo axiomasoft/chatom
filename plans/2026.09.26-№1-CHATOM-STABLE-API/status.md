@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: 13ec49c61ed6ce0150e7a68e7a59864451d9c1491a34e06a6f397ca7fa61e9e8
+inputs_sha256: 355f2c25cdd1cd3d25acccbeacf44a77187a6cd1ba8f8933cfc118a38808e788
 generated_by: task plan-views status
 -->
 
@@ -23,7 +23,7 @@ generated_by: task plan-views status
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Baseline, верификация и решения | 4/5 | 🟡 In progress |
+| P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
@@ -40,7 +40,7 @@ generated_by: task plan-views status
 | P00.2 | Каталог поверхности и зависимостей | 🟢 Done | 2026-09-27 |
 | P00.3 | Glossary v1 | 🟢 Done | 2026-09-27 |
 | P00.4 | Decision reconciliation | 🟢 Done | 2026-09-27 |
-| P00.5 | Финализация target architecture и карт переносов | ⬜ Not started | — |
+| P00.5 | Финализация target architecture и карт переносов | 🟢 Done | 2026-09-27 |
 
 ## Phase P01
 
@@ -183,6 +183,10 @@ generated_by: task plan-views status
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · local-repair · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · closed-green · P00.4 GREEN: D16-D31 reconciled; D35 glossary and D36 31-module set accepted; owner-only actions untouched. review: cursor/grok-4.6 findings:1 fixed; round 2 GREEN. Lint only has pre-existing read-budget-v1.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · closed-green · P00.5 GREEN: normative architecture; deterministic maps 537 types/39 rows; P02/P03 checks pass; no replan. review: cursor/grok-4.6 findings:1 fixed; round 2 GREEN. Lint only pre-existing read-budget-v1.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-close · closed-green · P00 direct-close: all five items GREEN; full reviews complete; phase policy PHASE_DIRECT_CLOSE_ASSURED. |
 
 ## Owner Gates
 
