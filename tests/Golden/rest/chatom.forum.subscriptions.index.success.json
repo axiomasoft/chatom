@@ -1,0 +1,14 @@
+{
+    "body": {
+        "data": []
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/subscriptions"
+    },
+    "status": 200
+}

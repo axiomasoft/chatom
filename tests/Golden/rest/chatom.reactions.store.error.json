@@ -1,0 +1,17 @@
+{
+    "body": {
+        "error": "reaction_not_allowed",
+        "message": "Actor [<id:1>] may not react on message [<id:2>]."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "emoji": "👍"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/reactions"
+    },
+    "status": 403
+}

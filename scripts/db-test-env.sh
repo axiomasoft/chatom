@@ -33,7 +33,7 @@ db_setup() {
     own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias mysql \
         -e MYSQL_DATABASE="$DB_DATABASE" -e MYSQL_USER="$DB_USERNAME" -e MYSQL_PASSWORD="$DB_PASSWORD" -e MYSQL_ROOT_PASSWORD=design_root \
         --health-cmd='mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --silent' \
-        --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE") || return
+        --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE" --log-bin-trust-function-creators=1) || return
     DB_OWN_IDS+=("$own")
     for own in "${DB_OWN_IDS[@]}"; do
         for ((i=0;i<120;i++)); do
@@ -64,6 +64,7 @@ _db_php() {
     own=$(docker create --network "$DB_NETWORK_ID" -v "$DB_REPO_ROOT:/app" -w "/app${PWD#"$DB_REPO_ROOT"}" \
         -u "$(id -u):$(id -g)" -e APP_ENV=testing -e COMPOSER_HOME=/tmp/composer \
         -e DB_CONNECTION -e DB_HOST -e DB_PORT -e DB_DATABASE -e DB_USERNAME -e DB_PASSWORD \
+        -e CI -e CHATOM_GOLDEN_UPDATE \
         --entrypoint bash "$image" -c 'php "$1" || exit; shift; exec "$@"' \
         bash "/app/$DB_PREFLIGHT_REL" "$@") || return
     DB_OWN_IDS+=("$own")

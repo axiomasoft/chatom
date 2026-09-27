@@ -71,7 +71,7 @@ it('rejects the default sqlite profile before destructive work', function (): vo
         'database' => ':memory:',
         'host' => '127.0.0.1',
         'port' => 0,
-    ]))->toThrow(UnsafeTestDatabaseException::class, 'non-PostgreSQL');
+    ]))->toThrow(UnsafeTestDatabaseException::class, 'non-server profile');
 });
 
 it('rejects a missing test-only opt-in even when the database name ends with _test', function (): void {
@@ -107,7 +107,8 @@ it('skips PostgreSQL concurrency proof on the default sqlite profile with an exp
         return;
     }
 
-    expect(TestDatabaseGuard::PGSQL_ONLY_REASON)->toContain('SQLite cannot provide that proof');
+    expect(TestDatabaseGuard::PGSQL_ONLY_REASON)->toContain('not applicable on this driver')
+        ->and(TestDatabaseGuard::SQLITE_SKIP_REASON)->toContain('SQLite cannot provide that proof');
 })->skip(
     TestDatabaseGuard::isPostgresProfile(),
     'This skip-reason assertion is for the default sqlite profile; PostgreSQL runs the live harness instead.',
@@ -156,7 +157,7 @@ it('two process actors expose distinct backend PIDs and meet a named barrier', f
     TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
-it('releasing in a controlled order selects the unique-winner without sleeps', function (): void {
+it('a staged insert and controlled release select the unique-winner without sleeps', function (): void {
     $scenario = ConcurrencyScenario::open('unique-winner', harnessConfig())
         ->isolation('read committed')
         ->deadlineMs(8_000);
@@ -165,9 +166,9 @@ it('releasing in a controlled order selects the unique-winner without sleeps', f
     $outcomes = $scenario
         ->actor('A', [
             ['op' => 'begin'],
+            ['op' => 'exec', 'sql' => "insert into {$table} (k, actor) values ('same', 'A')"],
             ['op' => 'arrive', 'barrier' => 'ready'],
             ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'exec', 'sql' => "insert into {$table} (k, actor) values ('same', 'A')"],
             ['op' => 'commit'],
         ])
         ->actor('B', [

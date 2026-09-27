@@ -1,0 +1,41 @@
+{
+    "body": {
+        "data": {
+            "accepted_at": null,
+            "accepted_by_member_id": null,
+            "accepted_message_id": null,
+            "category_id": null,
+            "channel_id": "<id:1>",
+            "closed_at": null,
+            "created_at": "<ts>",
+            "first_message_id": "<id:2>",
+            "forum_mode": "flat",
+            "hot_rank_key": "",
+            "hot_score": null,
+            "needs_rerank": false,
+            "pinned_at": null,
+            "ranking_mode": "live",
+            "score_updated_at": null,
+            "seo_meta": null,
+            "slug": "another-topic",
+            "sort_mode": null,
+            "top_rank_key": "",
+            "top_score": null,
+            "updated_at": "<ts>",
+            "view_count": 0,
+            "viewer_state": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "body": "Another post",
+            "title": "Another topic"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/topics"
+    },
+    "status": 201
+}

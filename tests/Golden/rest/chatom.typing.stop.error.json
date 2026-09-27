@@ -1,0 +1,15 @@
+{
+    "body": {
+        "error": "not_a_member",
+        "message": "This action is unauthorized."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/typing/stop"
+    },
+    "status": 403
+}

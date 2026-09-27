@@ -1,0 +1,21 @@
+{
+    "body": {
+        "vote": {
+            "down_count": 0,
+            "myVote": 1,
+            "score": 1,
+            "up_count": 1
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "value": 1
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/messages/{id}/vote"
+    },
+    "status": 200
+}

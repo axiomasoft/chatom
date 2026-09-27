@@ -1,0 +1,208 @@
+{
+    "body": {
+        "data": {
+            "accepted_at": null,
+            "accepted_by_member_id": null,
+            "accepted_message_id": null,
+            "category_id": null,
+            "channel_id": "<id:1>",
+            "closed_at": null,
+            "created_at": "<ts>",
+            "first_message_id": "<id:2>",
+            "forum_mode": "flat",
+            "hot_rank_key": "100000000000.00000000",
+            "hot_score": 0,
+            "needs_rerank": true,
+            "pinned_at": null,
+            "ranking_mode": "live",
+            "score_updated_at": null,
+            "seo_meta": null,
+            "slug": "golden-topic",
+            "sort_mode": null,
+            "top_rank_key": "100000000000.00000000",
+            "top_score": 0,
+            "updated_at": "<ts>",
+            "view_count": 0,
+            "viewer_state": null
+        },
+        "posts": {
+            "data": [
+                {
+                    "body": "Reply two",
+                    "channel_id": "<id:1>",
+                    "client_message_id": null,
+                    "content": {
+                        "content": [
+                            {
+                                "content": [
+                                    {
+                                        "text": "Reply two",
+                                        "type": "text"
+                                    }
+                                ],
+                                "type": "paragraph"
+                            }
+                        ],
+                        "schemaVersion": 1,
+                        "type": "doc"
+                    },
+                    "created_at": "<ts>",
+                    "edited_at": null,
+                    "extensions": [],
+                    "extra": {
+                        "is_accepted": false,
+                        "vote": {
+                            "down_count": 0,
+                            "score": 0,
+                            "up_count": 0
+                        }
+                    },
+                    "extra_data": null,
+                    "id": "<id:3>",
+                    "parent_id": null,
+                    "position": 3,
+                    "reaction_summary": null,
+                    "reply_count": 0,
+                    "reply_to_id": null,
+                    "revision": 1,
+                    "sender_id": "<id:4>",
+                    "silent": false,
+                    "status": "sent",
+                    "type": "regular",
+                    "updated_at": "<ts>",
+                    "viewer_state": {
+                        "capabilities": {
+                            "can_accept": true,
+                            "can_delete": true,
+                            "can_edit": true
+                        }
+                    }
+                },
+                {
+                    "body": "Reply one",
+                    "channel_id": "<id:1>",
+                    "client_message_id": null,
+                    "content": {
+                        "content": [
+                            {
+                                "content": [
+                                    {
+                                        "text": "Reply one",
+                                        "type": "text"
+                                    }
+                                ],
+                                "type": "paragraph"
+                            }
+                        ],
+                        "schemaVersion": 1,
+                        "type": "doc"
+                    },
+                    "created_at": "<ts>",
+                    "edited_at": null,
+                    "extensions": [],
+                    "extra": {
+                        "is_accepted": false,
+                        "vote": {
+                            "down_count": 0,
+                            "score": 0,
+                            "up_count": 0
+                        }
+                    },
+                    "extra_data": null,
+                    "id": "<id:5>",
+                    "parent_id": null,
+                    "position": 2,
+                    "reaction_summary": null,
+                    "reply_count": 0,
+                    "reply_to_id": null,
+                    "revision": 1,
+                    "sender_id": "<id:4>",
+                    "silent": false,
+                    "status": "sent",
+                    "type": "regular",
+                    "updated_at": "<ts>",
+                    "viewer_state": {
+                        "capabilities": {
+                            "can_accept": true,
+                            "can_delete": true,
+                            "can_edit": true
+                        }
+                    }
+                },
+                {
+                    "body": "First post",
+                    "channel_id": "<id:1>",
+                    "client_message_id": null,
+                    "content": {
+                        "content": [
+                            {
+                                "content": [
+                                    {
+                                        "text": "First post",
+                                        "type": "text"
+                                    }
+                                ],
+                                "type": "paragraph"
+                            }
+                        ],
+                        "schemaVersion": 1,
+                        "type": "doc"
+                    },
+                    "created_at": "<ts>",
+                    "edited_at": null,
+                    "extensions": [],
+                    "extra": {
+                        "is_accepted": false,
+                        "vote": {
+                            "down_count": 0,
+                            "score": 0,
+                            "up_count": 0
+                        }
+                    },
+                    "extra_data": null,
+                    "id": "<id:2>",
+                    "parent_id": null,
+                    "position": 1,
+                    "reaction_summary": null,
+                    "reply_count": 0,
+                    "reply_to_id": null,
+                    "revision": 1,
+                    "sender_id": "<id:4>",
+                    "silent": false,
+                    "status": "sent",
+                    "type": "regular",
+                    "updated_at": "<ts>",
+                    "viewer_state": {
+                        "capabilities": {
+                            "can_accept": true,
+                            "can_delete": true,
+                            "can_edit": true
+                        }
+                    }
+                }
+            ],
+            "links": {
+                "first": null,
+                "last": null,
+                "next": null,
+                "prev": null
+            },
+            "meta": {
+                "cursor": null,
+                "next_cursor": null,
+                "path": "http://localhost/api/v1/chatom/forum/topics/golden-topic",
+                "per_page": 50,
+                "prev_cursor": null
+            }
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/topics/{slug}"
+    },
+    "status": 200
+}

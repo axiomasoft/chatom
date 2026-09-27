@@ -1,0 +1,16 @@
+{
+    "actor_id": "<id:1>",
+    "data": {
+        "actor_id": "<id:1>",
+        "channel_id": "<id:2>",
+        "emoji": "👍",
+        "message_id": "<id:3>",
+        "user_id": "<id:1>"
+    },
+    "event": "reaction.added",
+    "event_id": "reaction.added:<id:4>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "version": 1
+}

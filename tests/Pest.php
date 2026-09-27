@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Tests\TestCase;
 
-uses(TestCase::class)->in('Unit', 'Feature', 'Regression', 'Performance');
+uses(TestCase::class)->in('Unit', 'Feature', 'Regression', 'Performance', 'Golden');
 
 /**
  * A deterministic, syntactically valid UUID for a runtime-built fixture label (e.g.

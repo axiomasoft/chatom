@@ -1,0 +1,14 @@
+[
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E22",
+    "command": "- `bash -n scripts/db-test-env.sh`; isolated setup из dossier §1, оба db_use: `PHP84 php -r 'echo \"SUITE_MARKER\\n\";'` → drivers/identity/SELECT1 + marker; с DB_DATABASE=unsafe_database → nonzero и marker отсутствует. Те же функции перед всеми четырьмя DB matrix suites; PHP85 использует параметризованный image.\n\n- На Node 22 и 24 в отдельных чистых scratch checkout (включая resources/contracts fixtures, без dist/node_modules): `bash scripts/check-clients.sh` → exit 0. Перед запуском подтвердить отсутствие всех clients/*/dist; сохранить версии, полный лог и exit code.\n\n- `php scripts/support-matrix-gate.php` (или `docs-claim-gate.php`) = 0 и его `negative` = 0 (все контроли краснеют);\n  `php scripts/docs-claim-gate.php && php scripts/docs-claim-gate.php negative` зелёные.\n- `actionlint .github/workflows/ci.yml` (docker `rhysd/actionlint`) без ошибок;\n  `grep -nE \"'8\\.3'|'11\\.\\*'|postgres:16|cell-php83\" .github/workflows/ci.yml tests/Consumer/matrix.json` пусто\n  (проверка множеств матрицы — внутри gate, п. (b)).\n- Локально (docker): полный Pest на `postgres:17` и `postgres:18` зелёный; на `mysql:8.4` и `mysql:9.7`\n  `db-known-red.php` = 0; негативные контроли `db-known-red.php` на копии каталога (удалить запись → fail;\n  добавить несуществующий тест → fail) — в `GATE-DB-KNOWN-RED` секции `test-quality-sensitivity.sh`.\n- PHP 8.5 (контейнер `php:8.5-cli`): `composer update && vendor/bin/pest` зелёный на SQLite (L13; L12 — `composer require \"orchestra/testbench:^10.12\" --dev -W` в копии).\n- `bash scripts/test-quality-sensitivity.sh` зелёный целиком; `composer check` зелёный.\n- Review light: self-check — каждый job `ci.yml` сопоставлен в Completion Notes с гейтом/решением\n  (D18/D19/E9/P01.x), удалённые jobs перечислены с причиной. Реальный прогон GitHub Actions — не\n  критерий (push — owner-gate); первый push фиксирует его исход в P02.",
+    "contract_sha256": "e66a99cfe912bf45e3b68b985a3428593d55e57ad6b417d472ab12eec9216464",
+    "spec_sha256": "2e52ad2118283200afbd0831aae22e4985423e905fb3a3310bf76c550222cd21",
+    "head": "cd3e532ee1e376ee939b62e9b49fa763379d42fd",
+    "tree": "5d9c05feeb49d59b1dc09f11f84e674281a404d319f050cd2acd10ba11572aa8",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+    "exit_code": 0,
+    "executed_at": "2026-09-27T18:29:39Z"
+  }
+]

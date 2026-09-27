@@ -1,0 +1,20 @@
+{
+    "body": {
+        "error": "validation_failed",
+        "errors": {
+            "file": [
+                "The file field is required."
+            ]
+        },
+        "message": "The file field is required."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/attachments"
+    },
+    "status": 422
+}

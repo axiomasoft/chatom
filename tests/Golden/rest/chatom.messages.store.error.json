@@ -1,0 +1,17 @@
+{
+    "body": {
+        "error": "not_a_member",
+        "message": "This action is unauthorized."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "body": "Golden send"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/messages"
+    },
+    "status": 403
+}

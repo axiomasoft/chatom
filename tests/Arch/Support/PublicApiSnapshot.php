@@ -409,6 +409,12 @@ final class PublicApiSnapshot
 
         $return = ReflectionTypeCanonicalizer::type($method->getReturnType());
 
+        // PHP 8.5 resolves interface self returns to the declaring interface;
+        // PHP 8.4 reports self. Both describe the same public return contract.
+        if ($method->getDeclaringClass()->isInterface() && $return === '\\'.$method->getDeclaringClass()->getName()) {
+            $return = '\\self';
+        }
+
         return $method->getName().'('.implode(', ', $params).')'.($return !== '' ? ': '.$return : '');
     }
 }

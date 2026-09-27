@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REQUIRED = [
@@ -60,9 +61,9 @@ def pest_summary(output: str) -> dict | None:
     return None
 
 
-def classify(result: subprocess.CompletedProcess[str], row: dict) -> tuple[str, str]:
+def classify(result: subprocess.CompletedProcess[str], row: dict, execution: dict | None = None) -> tuple[str, str]:
     output = (result.stdout or "") + (result.stderr or "")
-    summary = pest_summary(output)
+    summary = execution if execution is not None else pest_summary(output)
     skipped = int((summary or {}).get("skipped") or 0)
     passed = int((summary or {}).get("passed") or 0)
     failed_count = int((summary or {}).get("failed") or 0)
@@ -82,14 +83,28 @@ def run_scenario(root: Path, pest: str, row: dict) -> dict:
     env = os.environ.copy()
     env.setdefault("APP_ENV", "testing")
     env.setdefault("CHATOM_TEST_DESTRUCTIVE_OPT_IN", "1")
-    proc = subprocess.run(
-        [pest, "--colors=never", str(root / "tests" / "Regression"), f"--filter={row['id']}"],
-        cwd=root,
-        env=env,
-        text=True,
-        capture_output=True,
-    )
-    observed, output = classify(proc, row)
+    with tempfile.TemporaryDirectory(prefix="chatom-regression-junit-") as tmp:
+        junit = Path(tmp) / "result.xml"
+        proc = subprocess.run(
+            [pest, "--colors=never", str(root / "tests" / "Regression"), f"--filter={row['id']}", f"--log-junit={junit}"],
+            cwd=root,
+            env=env,
+            text=True,
+            capture_output=True,
+        )
+        try:
+            cases = ET.parse(junit).getroot().findall(".//testcase")
+            execution = {
+                "skipped": sum(case.find("skipped") is not None for case in cases),
+                "failed": sum(case.find("failure") is not None for case in cases),
+                "errors": sum(case.find("error") is not None for case in cases),
+                "passed": sum(all(case.find(tag) is None for tag in ("skipped", "failure", "error")) for case in cases),
+            }
+            observed, output = classify(proc, row, execution)
+            if not cases:
+                observed = "infrastructure-red"
+        except (OSError, ET.ParseError):
+            observed, output = "infrastructure-red", (proc.stdout or "") + (proc.stderr or "")
     return {
         "id": row["id"],
         "obligation": row["obligation"],
@@ -144,16 +159,30 @@ def evaluate(root: Path, pest: str, data: dict) -> tuple[list[dict], int]:
 
 
 def self_check(root: Path, pest: str, data: dict) -> None:
-    _, original_failures = evaluate(root, pest, data)
-    if original_failures:
-        raise SystemExit("self-check aborted: baseline already red")
     with tempfile.TemporaryDirectory() as tmp:
+        # Controlled comparator inputs do not require a PostgreSQL environment.
+        # A self-check must never turn skipped PostgreSQL scenarios into GREEN evidence.
+        fixture = Path(tmp) / "pest-control.py"
+        fingerprints = {row["id"]: row["fingerprint"] for row in data["scenarios"] if row["expected"] == "known-red"}
+        fixture.write_text("#!/usr/bin/env python3\nimport sys,xml.etree.ElementTree as ET\n"
+                           f"fingerprints={fingerprints!r}\n"
+                           "identity=next(arg.split('=',1)[1] for arg in sys.argv if arg.startswith('--filter='))\n"
+                           "path=next(arg.split('=',1)[1] for arg in sys.argv if arg.startswith('--log-junit='))\n"
+                           "root=ET.Element('testsuites'); case=ET.SubElement(ET.SubElement(root,'testsuite'),'testcase')\n"
+                           "message=fingerprints.get(identity)\n"
+                           "if message: ET.SubElement(case,'failure').text=message\n"
+                           "ET.ElementTree(root).write(path)\n"
+                           "print(message or 'Controlled pass'); sys.exit(1 if message else 0)\n")
+        fixture.chmod(0o700)
+        _, original_failures = evaluate(root, str(fixture), data)
+        if original_failures:
+            raise SystemExit("self-check aborted: controlled baseline already red")
         mutated = Path(tmp) / "known-failures.json"
         clone = json.loads(json.dumps(data))
         target = next(row for row in clone["scenarios"] if row["expected"] == "known-red")
         target["fingerprint"] = "this-fingerprint-must-not-match-" + target["id"]
         mutated.write_text(json.dumps(clone, indent=2) + "\n")
-        _, failures = evaluate(root, pest, load_ledger(mutated))
+        _, failures = evaluate(root, str(fixture), load_ledger(mutated))
         if failures == 0:
             raise SystemExit("self-check failed: mutated fingerprint was still accepted")
         print("self-check: mutated fingerprint made the runner red")
@@ -168,6 +197,11 @@ def self_check(root: Path, pest: str, data: dict) -> None:
             if "must map exactly" not in str(exc):
                 raise
         print("self-check: removing a scenario made the runner red")
+        skipped = subprocess.CompletedProcess([], 0, "Tests: 1 skipped\n", "")
+        observed, _ = classify(skipped, target, {"skipped": 1, "passed": 0, "failed": 0, "errors": 0})
+        if observed != "infrastructure-red":
+            raise SystemExit("self-check failed: skipped-only execution was accepted")
+        print("self-check: skipped-only execution is infrastructure-red")
 
 
 def main() -> None:

@@ -528,7 +528,9 @@ function chatomDocsCheckUxMap(array $manifest): array
 /**
  * @return list<string>
  */
-function chatomDocsCheckPackedConsistency(string $root): array
+// P12 receipts attest the archived candidate. Live PHP/TS claims are checked against
+// current manifests and public snapshots elsewhere in this gate and the CI workflow.
+function chatomDocsCheckArchivedPackedConsistency(string $root): array
 {
     $packed = chatomDocsLoadJson($root.'/tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json');
     $consumer = chatomDocsLoadJson($root.'/tests/Consumers/P12/receipts/laravel-comments-php84-l13-sqlite.json');
@@ -536,7 +538,6 @@ function chatomDocsCheckPackedConsistency(string $root): array
     $archive = 'axioma-studio-chatom-0.5.0.zip';
     $packedHash = $packed['artifact_sha256'][$archive] ?? null;
     $consumerHash = $consumer['artifact_sha256'][$archive] ?? null;
-    $sourceHash = chatomPackageSourceHash($root.'/packages/core');
     $candidatePackage = null;
 
     foreach ($candidate['packages'] ?? [] as $package) {
@@ -551,9 +552,8 @@ function chatomDocsCheckPackedConsistency(string $root): array
         || ($packed['candidate_version'] ?? null) !== '0.5.0'
         || ($consumer['candidate_version'] ?? null) !== '0.5.0'
         || ! is_string($packedHash) || $packedHash === '' || $packedHash !== $consumerHash
-        || ($candidatePackage['digest'] ?? null) !== $packedHash
-        || ($candidatePackage['source_sha256'] ?? null) !== $sourceHash) {
-        return ['packed P12 core, Laravel consumer, candidate manifest and current source describe different candidate bytes'];
+        || ($candidatePackage['digest'] ?? null) !== $packedHash) {
+        return ['archived P12 core, Laravel consumer and candidate manifest describe different candidate bytes'];
     }
 
     return [];
@@ -634,7 +634,7 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckFences($root, $manifest, $fences, $inputs),
         chatomDocsCheckLinks($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
-        chatomDocsCheckPackedConsistency($root),
+        chatomDocsCheckArchivedPackedConsistency($root),
         chatomDocsCheckUxMap($manifest),
         $docsOverride === null ? chatomDocsCheckFinding($root, $manifest) : [],
     );

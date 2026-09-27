@@ -1,0 +1,241 @@
+{
+    "body": {
+        "data": [
+            {
+                "attachments": [],
+                "body": "[poll] Pick a fruit",
+                "channel_id": "<id:1>",
+                "client_message_id": null,
+                "content": {
+                    "content": [
+                        {
+                            "attrs": {
+                                "data": {
+                                    "allowMultiselect": false,
+                                    "options": [
+                                        {
+                                            "id": "A",
+                                            "label": "Apple"
+                                        },
+                                        {
+                                            "id": "B",
+                                            "label": "Banana"
+                                        }
+                                    ],
+                                    "question": "Pick a fruit"
+                                },
+                                "ext": "chatom.poll",
+                                "fallbackText": "[poll] Pick a fruit",
+                                "instanceId": "poll-1",
+                                "version": 1
+                            },
+                            "type": "extension"
+                        }
+                    ],
+                    "schemaVersion": 1,
+                    "type": "doc"
+                },
+                "created_at": "<ts>",
+                "edited_at": null,
+                "extensions": [
+                    {
+                        "data": {
+                            "allowMultiselect": false,
+                            "options": [
+                                {
+                                    "id": "A",
+                                    "label": "Apple"
+                                },
+                                {
+                                    "id": "B",
+                                    "label": "Banana"
+                                }
+                            ],
+                            "question": "Pick a fruit"
+                        },
+                        "fallbackText": "[poll] Pick a fruit",
+                        "instanceId": "poll-1",
+                        "type": "chatom.poll",
+                        "version": 1
+                    }
+                ],
+                "extra": null,
+                "extra_data": null,
+                "id": "<id:2>",
+                "parent_id": null,
+                "position": 4,
+                "reaction_summary": null,
+                "reply_count": 0,
+                "reply_to_id": null,
+                "revision": 1,
+                "sender_id": "<id:3>",
+                "silent": false,
+                "status": "sent",
+                "type": "regular",
+                "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                }
+            },
+            {
+                "attachments": [],
+                "body": "Third message",
+                "channel_id": "<id:1>",
+                "client_message_id": null,
+                "content": {
+                    "content": [
+                        {
+                            "content": [
+                                {
+                                    "text": "Third message",
+                                    "type": "text"
+                                }
+                            ],
+                            "type": "paragraph"
+                        }
+                    ],
+                    "schemaVersion": 1,
+                    "type": "doc"
+                },
+                "created_at": "<ts>",
+                "edited_at": null,
+                "extensions": [],
+                "extra": null,
+                "extra_data": null,
+                "id": "<id:4>",
+                "parent_id": null,
+                "position": 3,
+                "reaction_summary": null,
+                "reply_count": 0,
+                "reply_to_id": null,
+                "revision": 1,
+                "sender_id": "<id:3>",
+                "silent": false,
+                "status": "sent",
+                "type": "regular",
+                "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                }
+            },
+            {
+                "attachments": [],
+                "body": "Second message",
+                "channel_id": "<id:1>",
+                "client_message_id": null,
+                "content": {
+                    "content": [
+                        {
+                            "content": [
+                                {
+                                    "text": "Second message",
+                                    "type": "text"
+                                }
+                            ],
+                            "type": "paragraph"
+                        }
+                    ],
+                    "schemaVersion": 1,
+                    "type": "doc"
+                },
+                "created_at": "<ts>",
+                "edited_at": null,
+                "extensions": [],
+                "extra": null,
+                "extra_data": null,
+                "id": "<id:5>",
+                "parent_id": null,
+                "position": 2,
+                "reaction_summary": null,
+                "reply_count": 0,
+                "reply_to_id": null,
+                "revision": 1,
+                "sender_id": "<id:3>",
+                "silent": false,
+                "status": "sent",
+                "type": "regular",
+                "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                }
+            },
+            {
+                "attachments": [],
+                "body": "Hello world",
+                "channel_id": "<id:1>",
+                "client_message_id": null,
+                "content": {
+                    "content": [
+                        {
+                            "content": [
+                                {
+                                    "text": "Hello world",
+                                    "type": "text"
+                                }
+                            ],
+                            "type": "paragraph"
+                        }
+                    ],
+                    "schemaVersion": 1,
+                    "type": "doc"
+                },
+                "created_at": "<ts>",
+                "edited_at": null,
+                "extensions": [],
+                "extra": null,
+                "extra_data": null,
+                "id": "<id:6>",
+                "parent_id": null,
+                "position": 1,
+                "reaction_summary": {
+                    "👍": 1
+                },
+                "reply_count": 0,
+                "reply_to_id": null,
+                "revision": 1,
+                "sender_id": "<id:3>",
+                "silent": false,
+                "status": "sent",
+                "type": "regular",
+                "updated_at": "<ts>",
+                "viewer_state": {
+                    "capabilities": {
+                        "can_delete": true,
+                        "can_edit": true
+                    }
+                }
+            }
+        ],
+        "links": {
+            "first": null,
+            "last": null,
+            "next": null,
+            "prev": null
+        },
+        "meta": {
+            "cursor": null,
+            "next_cursor": null,
+            "path": "http://localhost/api/v1/chatom/channels/<id:1>/messages",
+            "per_page": 50,
+            "prev_cursor": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/channels/{channel}/messages"
+    },
+    "status": 200
+}

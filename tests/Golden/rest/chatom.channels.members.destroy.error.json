@@ -1,0 +1,15 @@
+{
+    "body": {
+        "error": "action_not_allowed",
+        "message": "This action is unauthorized."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "DELETE",
+        "uri_template": "api/v1/chatom/channels/{channel}/members/{member}"
+    },
+    "status": 403
+}

@@ -31,8 +31,15 @@ final class ForumIntegritySchema
             return;
         }
 
-        $this->check($connection, ForumCategory::TABLE, 'chatom_forum_categories_parent_check', 'parent_id IS NULL OR parent_id <> id');
-        $this->check($connection, ForumTag::TABLE, 'chatom_forum_tags_parent_check', 'parent_id IS NULL OR parent_id <> id');
+        if ($connection->getDriverName() === 'mysql') {
+            // MySQL forbids CHECK on a column with an ON DELETE SET NULL foreign key.
+            // BEFORE triggers preserve both self-parent rejection and the referential action.
+            $this->mysqlParentGuard($connection, ForumCategory::TABLE, 'chatom_forum_categories_parent_check');
+            $this->mysqlParentGuard($connection, ForumTag::TABLE, 'chatom_forum_tags_parent_check');
+        } else {
+            $this->check($connection, ForumCategory::TABLE, 'chatom_forum_categories_parent_check', 'parent_id IS NULL OR parent_id <> id');
+            $this->check($connection, ForumTag::TABLE, 'chatom_forum_tags_parent_check', 'parent_id IS NULL OR parent_id <> id');
+        }
         $this->check(
             $connection,
             ForumCategoryTagRule::TABLE,
@@ -82,8 +89,15 @@ final class ForumIntegritySchema
             $this->dropCycleGuard($connection, ForumTag::TABLE, 'chatom_forum_tags_cycle_guard');
         }
 
-        $this->dropConstraint($connection, ForumCategory::TABLE, 'chatom_forum_categories_parent_check');
-        $this->dropConstraint($connection, ForumTag::TABLE, 'chatom_forum_tags_parent_check');
+        foreach ([ForumCategory::TABLE => 'chatom_forum_categories_parent_check', ForumTag::TABLE => 'chatom_forum_tags_parent_check'] as $table => $name) {
+            if ($connection->getDriverName() === 'mysql') {
+                foreach (['insert', 'update'] as $event) {
+                    $connection->statement("DROP TRIGGER IF EXISTS {$name}_{$event}");
+                }
+            } else {
+                $this->dropConstraint($connection, $table, $name);
+            }
+        }
         $this->dropConstraint($connection, ForumCategoryTagRule::TABLE, 'chatom_forum_category_tag_rules_bounds_check');
         $this->dropConstraint($connection, ForumTopic::TABLE, 'chatom_forum_topics_mode_check');
         $this->dropConstraint($connection, ForumMessageVote::TABLE, 'chatom_forum_message_votes_value_check');
@@ -118,6 +132,18 @@ final class ForumIntegritySchema
         });
 
         unset($zero);
+    }
+
+    private function mysqlParentGuard(Connection $connection, string $table, string $name): void
+    {
+        foreach (['insert', 'update'] as $event) {
+            $connection->statement("CREATE TRIGGER {$name}_{$event} BEFORE {$event} ON {$table} FOR EACH ROW
+                BEGIN
+                    IF NEW.parent_id IS NOT NULL AND NEW.parent_id = NEW.id THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '{$name}';
+                    END IF;
+                END");
+        }
     }
 
     private function check(Connection $connection, string $table, string $name, string $expression): void

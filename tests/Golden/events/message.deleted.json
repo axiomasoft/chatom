@@ -1,0 +1,15 @@
+{
+    "channel_position": 3,
+    "data": {
+        "channel_id": "<id:1>",
+        "id": "<id:2>",
+        "scope": "self"
+    },
+    "event": "message.deleted",
+    "event_id": "message.deleted:<id:2>:2",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "resource_revision": 2,
+    "version": 1
+}

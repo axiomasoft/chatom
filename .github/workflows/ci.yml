@@ -107,8 +107,12 @@ jobs:
         include:
           - laravel: '12.*'
             testbench: '^10.12'
+            pest: '^4.4'
+            pest_type_coverage: '^4.0'
           - laravel: '13.*'
             testbench: '^11.3'
+            pest: '^5.0'
+            pest_type_coverage: '^5.0'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -135,7 +139,9 @@ jobs:
       - name: Constrain Laravel & Testbench, then resolve
         run: |
           composer require --no-update --no-interaction --dev \
-            "orchestra/testbench:${{ matrix.testbench }}"
+            "orchestra/testbench:${{ matrix.testbench }}" \
+            "pestphp/pest:${{ matrix.pest }}" \
+            "pestphp/pest-plugin-type-coverage:${{ matrix.pest_type_coverage }}"
           composer update --prefer-dist --prefer-stable --no-interaction --no-progress
 
       - name: Show resolved versions
@@ -538,9 +544,8 @@ jobs:
 
       - name: Run targeted Pest mutation on high-risk core paths
         run: >-
-          php -d memory_limit=2G vendor/bin/pest --mutate --parallel --covered-only --min=0
-          --class=Chatom\\Services\\ChannelTypes --class=Chatom\\Pipeline\\Pipes
-          --class=Chatom\\Http\\Resources --class=Chatom\\Services\\Extensions
+          php -d memory_limit=2G vendor/bin/pest --mutate --parallel --processes=2 --covered-only --min=0
+          --class='Chatom\Services\ChannelTypes,Chatom\Pipeline\Pipes,Chatom\Http\Resources,Chatom\Services\Extensions'
 
   packages:
     name: Isolated package · ${{ matrix.package }}
@@ -595,6 +600,12 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Permit integrity triggers on the disposable MySQL service
+        env:
+          MYSQL_TEST_ROOT_PASSWORD: secret
+        run: >-
+          php -r '$pdo = new PDO("mysql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT"), "root", getenv("MYSQL_TEST_ROOT_PASSWORD"));
+          $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
       - name: Verify actual disposable database identity before suite
         run: php scripts/db-preflight.php
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)

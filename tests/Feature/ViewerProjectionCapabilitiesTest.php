@@ -16,6 +16,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+require_once __DIR__.'/../Fixtures/ViewerProjectionFixtures.php';
+
 /**
  * Phase 3 Slice 4 — per-message capabilities projection. GET history / the
  * MessageResource now nest viewer_state.capabilities = { can_edit, can_delete }
@@ -33,9 +35,8 @@ use Illuminate\Support\Facades\DB;
  * can_delete(foreign)=false; a moderator/owner: can_delete(foreign)=true.
  *
  * Reuses the vp* fixtures (vpActor/vpService/vpPlainMessage/vpHistory/vpEntry/
- * vpCountHistoryQueries) defined in ViewerProjectionReadPathTest.php — Pest loads
- * every test file, so those file-scope helpers are in scope here. The header-driven
- * UserResolver wiring also lives in that file's beforeEach and applies suite-wide.
+ * vpCountHistoryQueries) explicitly loaded from ViewerProjectionFixtures.php.
+ * Each file configures its own header-driven UserResolver so it also runs alone.
  */
 uses(RefreshDatabase::class);
 

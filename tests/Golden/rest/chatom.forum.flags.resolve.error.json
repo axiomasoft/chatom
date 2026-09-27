@@ -1,0 +1,15 @@
+{
+    "body": {
+        "error": "action_not_allowed",
+        "message": "This action is unauthorized."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/flags/{id}/resolve"
+    },
+    "status": 403
+}

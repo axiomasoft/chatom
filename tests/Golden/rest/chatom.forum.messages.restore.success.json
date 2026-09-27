@@ -1,0 +1,53 @@
+{
+    "body": {
+        "data": {
+            "body": "Reply one",
+            "channel_id": "<id:1>",
+            "client_message_id": null,
+            "content": {
+                "content": [
+                    {
+                        "content": [
+                            {
+                                "text": "Reply one",
+                                "type": "text"
+                            }
+                        ],
+                        "type": "paragraph"
+                    }
+                ],
+                "schemaVersion": 1,
+                "type": "doc"
+            },
+            "created_at": "<ts>",
+            "edited_at": null,
+            "extensions": [],
+            "extra": null,
+            "extra_data": null,
+            "id": "<id:2>",
+            "parent_id": null,
+            "position": 2,
+            "reaction_summary": null,
+            "reply_count": 0,
+            "reply_to_id": null,
+            "revision": 3,
+            "sender_id": "<id:3>",
+            "silent": false,
+            "status": "sent",
+            "type": "regular",
+            "updated_at": "<ts>",
+            "viewer_state": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "revision": 2
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/messages/{id}/restore"
+    },
+    "status": 200
+}

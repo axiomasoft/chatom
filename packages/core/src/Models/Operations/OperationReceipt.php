@@ -35,6 +35,8 @@ class OperationReceipt extends Model
 
     protected $primaryKey = 'client_key';
 
+    protected $hidden = ['receipt_key_hash'];
+
     protected $keyType = 'string';
 
     protected string $chatomEntity = 'receipts';

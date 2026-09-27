@@ -1,0 +1,24 @@
+{
+    "body": {
+        "errors": {
+            "target_id": [
+                "The target id field is required."
+            ],
+            "target_type": [
+                "The target type field is required."
+            ]
+        },
+        "message": "The target type field is required. (and 1 more error)"
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "invalid": true
+        },
+        "method": "DELETE",
+        "uri_template": "api/v1/chatom/forum/subscriptions"
+    },
+    "status": 422
+}

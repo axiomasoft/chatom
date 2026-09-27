@@ -1,0 +1,5403 @@
+{
+    "columns": [
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_namespace",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "meta",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "size_bytes",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "'finalized'::character varying",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "storage_driver",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "storage_key",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "url",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "action",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_namespace",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "correlation_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "occurred_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "outcome",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "target",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "column_default": "",
+            "column_name": "archived_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "avatar_url",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_by",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "deleted_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "description",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "extra_data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "false",
+            "column_name": "frozen",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_message_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "locked_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "0",
+            "column_name": "member_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "0",
+            "column_name": "next_message_position",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "settings",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "title",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "config",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "parent_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "0",
+            "column_name": "position",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "slug",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "title",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "column_default": "",
+            "column_name": "category_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "0",
+            "column_name": "display_order",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "false",
+            "column_name": "exclusive",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "max_count",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "min_count",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "false",
+            "column_name": "required",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "tag_group_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "flagger_member_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "reason",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "resolved_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "resolved_by_member_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_recalc_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "'0'::smallint",
+            "column_name": "level",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "0",
+            "column_name": "likes_received",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "",
+            "column_name": "member_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "0",
+            "column_name": "posts_read",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "0",
+            "column_name": "replies",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "column_default": "",
+            "column_name": "controversy",
+            "data_type": "double precision",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "0",
+            "column_name": "down_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_vote_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "false",
+            "column_name": "needs_rerank",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "0",
+            "column_name": "score",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "0",
+            "column_name": "up_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "'0'::double precision",
+            "column_name": "wilson",
+            "data_type": "double precision",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "member_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "vote",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "action",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "new_status",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "note",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "prev_status",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "reason_code",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "column_default": "",
+            "column_name": "author_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "body_text",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "category_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "search_vector",
+            "data_type": "tsvector",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "'normal'::character varying",
+            "column_name": "level",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "member_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "target_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "target_type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "column_default": "",
+            "column_name": "tag_group_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "tag_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "column_default": "",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "column_default": "",
+            "column_name": "parent_tag_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "false",
+            "column_name": "is_restricted",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "parent_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "slug",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "title",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "'facet'::character varying",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "tag_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "0",
+            "column_name": "last_seen_post_number",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "member_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "'normal'::character varying",
+            "column_name": "notification_level",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "column_default": "",
+            "column_name": "accepted_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "accepted_by_member_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "accepted_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "category_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "closed_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "first_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "'flat'::character varying",
+            "column_name": "forum_mode",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "'100000000000.00000000'::bpchar",
+            "column_name": "hot_rank_key",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "'0'::double precision",
+            "column_name": "hot_score",
+            "data_type": "double precision",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "false",
+            "column_name": "needs_rerank",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "pinned_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "score_updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "seo_meta",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "slug",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "sort_mode",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "'100000000000.00000000'::bpchar",
+            "column_name": "top_rank_key",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "'0'::double precision",
+            "column_name": "top_score",
+            "data_type": "double precision",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "0",
+            "column_name": "view_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_role",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "joined_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_position",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "left_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "muted_until",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "true",
+            "column_name": "notifications",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "0",
+            "column_name": "unread_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "body",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "client_message_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "content",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "deleted_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "edited_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "extra_data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "parent_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "position",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "position_source",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "quoted_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "reaction_summary",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "0",
+            "column_name": "reply_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "reply_to_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "sender_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "false",
+            "column_name": "silent",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "thread_root_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "0",
+            "column_name": "attempts",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "available_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "dispatched_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "event",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "event_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "payload",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "'pending'::character varying",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "topic",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_pins"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_pins"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_pins"
+        },
+        {
+            "column_default": "",
+            "column_name": "pinned_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "chatom_pins"
+        },
+        {
+            "column_default": "",
+            "column_name": "pinned_by",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_pins"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "instance_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_type",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "'1'::smallint",
+            "column_name": "version",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "option_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "poll_instance_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "emoji",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_namespace",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "attempt",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "client_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "delivery_intent_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "fingerprint",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "fingerprint_version",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "operation",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "outcome",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "panel_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "resource_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "resource_type",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "retention",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "target_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "0",
+            "column_name": "attempts",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "destination_revision",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "endpoint_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "event",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "event_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "failure_class",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_error",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "lease_expires_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "lease_token",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "next_retry_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "payload",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "column_default": "false",
+            "column_name": "allow_cross_scope",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "false",
+            "column_name": "allow_private_network",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "data_allowlist",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "'storage'::character varying",
+            "column_name": "delivery_scope",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "events",
+            "data_type": "json",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "0",
+            "column_name": "failure_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "true",
+            "column_name": "is_active",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_triggered_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "previous_secret_expires_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "previous_secret_version",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "previous_signing_secret",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "revoked_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "scope_allowlist",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "1",
+            "column_name": "secret_version",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "signing_secret",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "storage_connection",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "url",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_namespace",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "meta",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "size_bytes",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "'finalized'::character varying",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "storage_driver",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "storage_key",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "url",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_attachments"
+        },
+        {
+            "column_default": "",
+            "column_name": "archived_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "avatar_url",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_by",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "deleted_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "description",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "extra_data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "false",
+            "column_name": "frozen",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_message_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "locked_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "0",
+            "column_name": "member_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "0",
+            "column_name": "next_message_position",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "settings",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "title",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_role",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "joined_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "last_read_position",
+            "data_type": "integer",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "left_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "muted_until",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "true",
+            "column_name": "notifications",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "0",
+            "column_name": "unread_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_members"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_mentions"
+        },
+        {
+            "column_default": "",
+            "column_name": "body",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "channel_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "client_message_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "content",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "deleted_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "edited_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "extra_data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "panel",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "parent_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "position",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "position_source",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "quoted_message_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "reaction_summary",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "0",
+            "column_name": "reply_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "reply_to_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "1",
+            "column_name": "revision",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "sender_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "false",
+            "column_name": "silent",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "status",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "thread_root_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "type",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "emoji",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "user_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "forum_reactions"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "actor_namespace",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "attempt",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "client_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "delivery_intent_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "fingerprint",
+            "data_type": "character",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "fingerprint_version",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "operation",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "outcome",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "panel_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "resource_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "resource_type",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "retention",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "state",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "target_key",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "forum_receipts"
+        }
+    ],
+    "constraints": [
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_attachments_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_attachments_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_audit_records_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_audit_records"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_channels_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_categories_parent_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": "parent_id",
+            "constraint_name": "chatom_forum_categories_parent_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_categories_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": "slug",
+            "constraint_name": "chatom_forum_categories_slug_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_categories"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_category_tag_rules_bounds_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": "category_id",
+            "constraint_name": "chatom_forum_category_tag_rules_category_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_category_tag_rules_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": "tag_group_id",
+            "constraint_name": "chatom_forum_category_tag_rules_tag_group_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_category_tag_rules"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": "message_id,flagger_member_id",
+            "constraint_name": "chatom_forum_flags_message_flagger_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_flags_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_flags_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_flags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": "member_id",
+            "constraint_name": "chatom_forum_member_trust_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_member_trust"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_message_vote_stats_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_message_vote_stats_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_message_vote_stats"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_message_votes_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": "message_id,member_id",
+            "constraint_name": "chatom_forum_message_votes_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_message_votes_value_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_message_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_moderation_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_moderation_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_moderation"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_search_document_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_search_document_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_search_document"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": "member_id,target_type,target_id",
+            "constraint_name": "chatom_forum_subscriptions_member_target_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_subscriptions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_subscriptions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "columns": "tag_group_id,tag_id",
+            "constraint_name": "chatom_forum_tag_group_members_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "columns": "tag_group_id",
+            "constraint_name": "chatom_forum_tag_group_members_tag_group_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "columns": "tag_id",
+            "constraint_name": "chatom_forum_tag_group_members_tag_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_tag_group_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "columns": "parent_tag_id",
+            "constraint_name": "chatom_forum_tag_groups_parent_tag_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_tag_groups_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_tag_groups"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_tags_parent_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": "parent_id",
+            "constraint_name": "chatom_forum_tags_parent_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_tags_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": "slug",
+            "constraint_name": "chatom_forum_tags_slug_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_forum_topic_tags_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "columns": "channel_id,tag_id",
+            "constraint_name": "chatom_forum_topic_tags_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "columns": "tag_id",
+            "constraint_name": "chatom_forum_topic_tags_tag_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topic_tags"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_forum_topic_user_state_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": "member_id,channel_id",
+            "constraint_name": "chatom_forum_topic_user_state_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_topic_user_state"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "accepted_message_id",
+            "constraint_name": "chatom_forum_topics_accepted_message_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "category_id",
+            "constraint_name": "chatom_forum_topics_category_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_forum_topics_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "first_message_id",
+            "constraint_name": "chatom_forum_topics_first_message_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_forum_topics_mode_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_forum_topics_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": "slug",
+            "constraint_name": "chatom_forum_topics_slug_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_topics"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_members_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": "channel_id,user_id",
+            "constraint_name": "chatom_members_channel_id_user_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_members_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_mentions_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": "message_id,user_id",
+            "constraint_name": "chatom_mentions_message_id_user_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_mentions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_messages_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": "channel_id,position",
+            "constraint_name": "chatom_messages_channel_id_position_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": "channel_id,sender_id,client_message_id",
+            "constraint_name": "chatom_messages_channel_id_sender_id_client_message_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_messages_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": "event_id",
+            "constraint_name": "chatom_outbox_event_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_outbox_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_outbox"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "chatom_pins_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": "channel_id,message_id",
+            "constraint_name": "chatom_pins_channel_id_message_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_pins_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_pins_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_pins"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": "panel,message_id,instance_id",
+            "constraint_name": "chatom_poll_extensions_panel_message_id_instance_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_poll_extensions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_poll_votes_option_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_poll_votes_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": "poll_instance_id",
+            "constraint_name": "chatom_poll_votes_poll_instance_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": "poll_instance_id,user_id,option_id",
+            "constraint_name": "chatom_poll_votes_poll_instance_id_user_id_option_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_reactions_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": "message_id,user_id,emoji",
+            "constraint_name": "chatom_reactions_message_id_user_id_emoji_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_reactions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_receipts_outcome_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": "panel_id,actor_namespace,actor_id,operation,target_key,client_key",
+            "constraint_name": "chatom_receipts_receipt_key",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_receipts_retention_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "chatom_receipts_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": "event_id,destination_revision",
+            "constraint_name": "chatom_delivery_event_destination_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": "endpoint_id",
+            "constraint_name": "chatom_webhook_deliveries_endpoint_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_webhook_deliveries_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_webhook_deliveries"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_webhook_endpoints_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "forum_attachments_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_attachments_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_attachments"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_channels_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_channels"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "forum_members_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": "channel_id,user_id",
+            "constraint_name": "forum_members_channel_id_user_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_members_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_members"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "forum_mentions_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": "message_id,user_id",
+            "constraint_name": "forum_mentions_message_id_user_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_mentions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_mentions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": "channel_id",
+            "constraint_name": "forum_messages_channel_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": "channel_id,position",
+            "constraint_name": "forum_messages_channel_id_position_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": "channel_id,sender_id,client_message_id",
+            "constraint_name": "forum_messages_channel_id_sender_id_client_message_id_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_messages_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_messages"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "forum_reactions_message_id_foreign",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": "message_id,user_id,emoji",
+            "constraint_name": "forum_reactions_message_id_user_id_emoji_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "forum_reactions_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "forum_reactions"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "forum_receipts_outcome_check",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": "panel_id,actor_namespace,actor_id,operation,target_key,client_key",
+            "constraint_name": "forum_receipts_receipt_key",
+            "constraint_type": "UNIQUE",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "forum_receipts_retention_check",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        },
+        {
+            "columns": null,
+            "constraint_name": "forum_receipts_state_check",
+            "constraint_type": "CHECK",
+            "table_name": "forum_receipts"
+        }
+    ],
+    "indexes": [
+        {
+            "indexdef": "CREATE INDEX chatom_attachments_message_id_index ON public.chatom_attachments USING btree (message_id)",
+            "indexname": "chatom_attachments_message_id_index",
+            "tablename": "chatom_attachments"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_attachments_pkey ON public.chatom_attachments USING btree (id)",
+            "indexname": "chatom_attachments_pkey",
+            "tablename": "chatom_attachments"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_audit_records_action_occurred_at_index ON public.chatom_audit_records USING btree (action, occurred_at)",
+            "indexname": "chatom_audit_records_action_occurred_at_index",
+            "tablename": "chatom_audit_records"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_audit_records_pkey ON public.chatom_audit_records USING btree (id)",
+            "indexname": "chatom_audit_records_pkey",
+            "tablename": "chatom_audit_records"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_last_message_at_index ON public.chatom_channels USING btree (last_message_at)",
+            "indexname": "chatom_channels_last_message_at_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_last_message_id_index ON public.chatom_channels USING btree (last_message_id)",
+            "indexname": "chatom_channels_last_message_id_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_panel_index ON public.chatom_channels USING btree (panel)",
+            "indexname": "chatom_channels_panel_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_panel_last_message_at_index ON public.chatom_channels USING btree (panel, last_message_at)",
+            "indexname": "chatom_channels_panel_last_message_at_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_panel_type_index ON public.chatom_channels USING btree (panel, type)",
+            "indexname": "chatom_channels_panel_type_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_channels_pkey ON public.chatom_channels USING btree (id)",
+            "indexname": "chatom_channels_pkey",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_type_index ON public.chatom_channels USING btree (type)",
+            "indexname": "chatom_channels_type_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_categories_parent_id_index ON public.chatom_forum_categories USING btree (parent_id)",
+            "indexname": "chatom_forum_categories_parent_id_index",
+            "tablename": "chatom_forum_categories"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_categories_pkey ON public.chatom_forum_categories USING btree (id)",
+            "indexname": "chatom_forum_categories_pkey",
+            "tablename": "chatom_forum_categories"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_categories_slug_unique ON public.chatom_forum_categories USING btree (slug)",
+            "indexname": "chatom_forum_categories_slug_unique",
+            "tablename": "chatom_forum_categories"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_category_tag_rules_category_id_index ON public.chatom_forum_category_tag_rules USING btree (category_id)",
+            "indexname": "chatom_forum_category_tag_rules_category_id_index",
+            "tablename": "chatom_forum_category_tag_rules"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_category_tag_rules_pkey ON public.chatom_forum_category_tag_rules USING btree (id)",
+            "indexname": "chatom_forum_category_tag_rules_pkey",
+            "tablename": "chatom_forum_category_tag_rules"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_category_tag_rules_tag_group_id_index ON public.chatom_forum_category_tag_rules USING btree (tag_group_id)",
+            "indexname": "chatom_forum_category_tag_rules_tag_group_id_index",
+            "tablename": "chatom_forum_category_tag_rules"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_flags_message_flagger_unique ON public.chatom_forum_flags USING btree (message_id, flagger_member_id)",
+            "indexname": "chatom_forum_flags_message_flagger_unique",
+            "tablename": "chatom_forum_flags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_flags_message_id_index ON public.chatom_forum_flags USING btree (message_id)",
+            "indexname": "chatom_forum_flags_message_id_index",
+            "tablename": "chatom_forum_flags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_flags_message_resolved_idx ON public.chatom_forum_flags USING btree (message_id, resolved_at)",
+            "indexname": "chatom_forum_flags_message_resolved_idx",
+            "tablename": "chatom_forum_flags"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_flags_pkey ON public.chatom_forum_flags USING btree (id)",
+            "indexname": "chatom_forum_flags_pkey",
+            "tablename": "chatom_forum_flags"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_member_trust_pkey ON public.chatom_forum_member_trust USING btree (member_id)",
+            "indexname": "chatom_forum_member_trust_pkey",
+            "tablename": "chatom_forum_member_trust"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_message_vote_stats_message_id_index ON public.chatom_forum_message_vote_stats USING btree (message_id)",
+            "indexname": "chatom_forum_message_vote_stats_message_id_index",
+            "tablename": "chatom_forum_message_vote_stats"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_message_vote_stats_pkey ON public.chatom_forum_message_vote_stats USING btree (message_id)",
+            "indexname": "chatom_forum_message_vote_stats_pkey",
+            "tablename": "chatom_forum_message_vote_stats"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_message_vote_stats_wilson_index ON public.chatom_forum_message_vote_stats USING btree (wilson)",
+            "indexname": "chatom_forum_message_vote_stats_wilson_index",
+            "tablename": "chatom_forum_message_vote_stats"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_message_votes_member_id_message_id_index ON public.chatom_forum_message_votes USING btree (member_id, message_id)",
+            "indexname": "chatom_forum_message_votes_member_id_message_id_index",
+            "tablename": "chatom_forum_message_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_message_votes_message_id_index ON public.chatom_forum_message_votes USING btree (message_id)",
+            "indexname": "chatom_forum_message_votes_message_id_index",
+            "tablename": "chatom_forum_message_votes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_message_votes_pkey ON public.chatom_forum_message_votes USING btree (message_id, member_id)",
+            "indexname": "chatom_forum_message_votes_pkey",
+            "tablename": "chatom_forum_message_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_moderation_message_created_idx ON public.chatom_forum_moderation USING btree (message_id, created_at)",
+            "indexname": "chatom_forum_moderation_message_created_idx",
+            "tablename": "chatom_forum_moderation"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_moderation_message_id_index ON public.chatom_forum_moderation USING btree (message_id)",
+            "indexname": "chatom_forum_moderation_message_id_index",
+            "tablename": "chatom_forum_moderation"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_moderation_pkey ON public.chatom_forum_moderation USING btree (id)",
+            "indexname": "chatom_forum_moderation_pkey",
+            "tablename": "chatom_forum_moderation"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_author_idx ON public.chatom_forum_search_document USING btree (author_id)",
+            "indexname": "chatom_forum_search_author_idx",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_category_idx ON public.chatom_forum_search_document USING btree (category_id)",
+            "indexname": "chatom_forum_search_category_idx",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_document_category_id_index ON public.chatom_forum_search_document USING btree (category_id)",
+            "indexname": "chatom_forum_search_document_category_id_index",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_document_channel_id_index ON public.chatom_forum_search_document USING btree (channel_id)",
+            "indexname": "chatom_forum_search_document_channel_id_index",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_document_message_id_index ON public.chatom_forum_search_document USING btree (message_id)",
+            "indexname": "chatom_forum_search_document_message_id_index",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_search_document_pkey ON public.chatom_forum_search_document USING btree (message_id)",
+            "indexname": "chatom_forum_search_document_pkey",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_recent_idx ON public.chatom_forum_search_document USING btree (channel_id, created_at, message_id)",
+            "indexname": "chatom_forum_search_recent_idx",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_search_vector_idx ON public.chatom_forum_search_document USING gin (search_vector)",
+            "indexname": "chatom_forum_search_vector_idx",
+            "tablename": "chatom_forum_search_document"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_subscriptions_member_target_unique ON public.chatom_forum_subscriptions USING btree (member_id, target_type, target_id)",
+            "indexname": "chatom_forum_subscriptions_member_target_unique",
+            "tablename": "chatom_forum_subscriptions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_subscriptions_pkey ON public.chatom_forum_subscriptions USING btree (id)",
+            "indexname": "chatom_forum_subscriptions_pkey",
+            "tablename": "chatom_forum_subscriptions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_subscriptions_target_idx ON public.chatom_forum_subscriptions USING btree (target_type, target_id)",
+            "indexname": "chatom_forum_subscriptions_target_idx",
+            "tablename": "chatom_forum_subscriptions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_tag_group_members_pkey ON public.chatom_forum_tag_group_members USING btree (tag_group_id, tag_id)",
+            "indexname": "chatom_forum_tag_group_members_pkey",
+            "tablename": "chatom_forum_tag_group_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_tag_group_members_tag_group_id_index ON public.chatom_forum_tag_group_members USING btree (tag_group_id)",
+            "indexname": "chatom_forum_tag_group_members_tag_group_id_index",
+            "tablename": "chatom_forum_tag_group_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_tag_group_members_tag_id_index ON public.chatom_forum_tag_group_members USING btree (tag_id)",
+            "indexname": "chatom_forum_tag_group_members_tag_id_index",
+            "tablename": "chatom_forum_tag_group_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_tag_groups_parent_tag_id_index ON public.chatom_forum_tag_groups USING btree (parent_tag_id)",
+            "indexname": "chatom_forum_tag_groups_parent_tag_id_index",
+            "tablename": "chatom_forum_tag_groups"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_tag_groups_pkey ON public.chatom_forum_tag_groups USING btree (id)",
+            "indexname": "chatom_forum_tag_groups_pkey",
+            "tablename": "chatom_forum_tag_groups"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_tags_parent_id_index ON public.chatom_forum_tags USING btree (parent_id)",
+            "indexname": "chatom_forum_tags_parent_id_index",
+            "tablename": "chatom_forum_tags"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_tags_pkey ON public.chatom_forum_tags USING btree (id)",
+            "indexname": "chatom_forum_tags_pkey",
+            "tablename": "chatom_forum_tags"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_tags_slug_unique ON public.chatom_forum_tags USING btree (slug)",
+            "indexname": "chatom_forum_tags_slug_unique",
+            "tablename": "chatom_forum_tags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topic_tags_channel_id_index ON public.chatom_forum_topic_tags USING btree (channel_id)",
+            "indexname": "chatom_forum_topic_tags_channel_id_index",
+            "tablename": "chatom_forum_topic_tags"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_topic_tags_pkey ON public.chatom_forum_topic_tags USING btree (channel_id, tag_id)",
+            "indexname": "chatom_forum_topic_tags_pkey",
+            "tablename": "chatom_forum_topic_tags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topic_tags_tag_id_index ON public.chatom_forum_topic_tags USING btree (tag_id)",
+            "indexname": "chatom_forum_topic_tags_tag_id_index",
+            "tablename": "chatom_forum_topic_tags"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topic_user_state_channel_id_index ON public.chatom_forum_topic_user_state USING btree (channel_id)",
+            "indexname": "chatom_forum_topic_user_state_channel_id_index",
+            "tablename": "chatom_forum_topic_user_state"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_topic_user_state_pkey ON public.chatom_forum_topic_user_state USING btree (member_id, channel_id)",
+            "indexname": "chatom_forum_topic_user_state_pkey",
+            "tablename": "chatom_forum_topic_user_state"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_accepted_message_id_index ON public.chatom_forum_topics USING btree (accepted_message_id)",
+            "indexname": "chatom_forum_topics_accepted_message_id_index",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_category_id_index ON public.chatom_forum_topics USING btree (category_id)",
+            "indexname": "chatom_forum_topics_category_id_index",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_channel_id_index ON public.chatom_forum_topics USING btree (channel_id)",
+            "indexname": "chatom_forum_topics_channel_id_index",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_first_message_id_index ON public.chatom_forum_topics USING btree (first_message_id)",
+            "indexname": "chatom_forum_topics_first_message_id_index",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_hot_idx ON public.chatom_forum_topics USING btree (hot_score, channel_id)",
+            "indexname": "chatom_forum_topics_hot_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_hot_key_idx ON public.chatom_forum_topics USING btree (hot_rank_key, channel_id)",
+            "indexname": "chatom_forum_topics_hot_key_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_needs_rerank_idx ON public.chatom_forum_topics USING btree (needs_rerank)",
+            "indexname": "chatom_forum_topics_needs_rerank_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_topics_pkey ON public.chatom_forum_topics USING btree (channel_id)",
+            "indexname": "chatom_forum_topics_pkey",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_topics_slug_unique ON public.chatom_forum_topics USING btree (slug)",
+            "indexname": "chatom_forum_topics_slug_unique",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_top_idx ON public.chatom_forum_topics USING btree (top_score, channel_id)",
+            "indexname": "chatom_forum_topics_top_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_topics_top_key_idx ON public.chatom_forum_topics USING btree (top_rank_key, channel_id)",
+            "indexname": "chatom_forum_topics_top_key_idx",
+            "tablename": "chatom_forum_topics"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_members_channel_id_index ON public.chatom_members USING btree (channel_id)",
+            "indexname": "chatom_members_channel_id_index",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_members_channel_id_user_id_unique ON public.chatom_members USING btree (channel_id, user_id)",
+            "indexname": "chatom_members_channel_id_user_id_unique",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_members_last_read_message_id_index ON public.chatom_members USING btree (last_read_message_id)",
+            "indexname": "chatom_members_last_read_message_id_index",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_members_pkey ON public.chatom_members USING btree (id)",
+            "indexname": "chatom_members_pkey",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_members_roster_idx ON public.chatom_members USING btree (channel_id, id)",
+            "indexname": "chatom_members_roster_idx",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_members_user_id_left_at_index ON public.chatom_members USING btree (user_id, left_at)",
+            "indexname": "chatom_members_user_id_left_at_index",
+            "tablename": "chatom_members"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_mentions_message_id_index ON public.chatom_mentions USING btree (message_id)",
+            "indexname": "chatom_mentions_message_id_index",
+            "tablename": "chatom_mentions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_mentions_message_id_user_id_unique ON public.chatom_mentions USING btree (message_id, user_id)",
+            "indexname": "chatom_mentions_message_id_user_id_unique",
+            "tablename": "chatom_mentions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_mentions_pkey ON public.chatom_mentions USING btree (id)",
+            "indexname": "chatom_mentions_pkey",
+            "tablename": "chatom_mentions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_channel_id_created_at_index ON public.chatom_messages USING btree (channel_id, created_at)",
+            "indexname": "chatom_messages_channel_id_created_at_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_channel_id_index ON public.chatom_messages USING btree (channel_id)",
+            "indexname": "chatom_messages_channel_id_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_channel_id_position_index ON public.chatom_messages USING btree (channel_id, \"position\")",
+            "indexname": "chatom_messages_channel_id_position_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_messages_channel_id_position_unique ON public.chatom_messages USING btree (channel_id, \"position\")",
+            "indexname": "chatom_messages_channel_id_position_unique",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_messages_channel_id_sender_id_client_message_id_unique ON public.chatom_messages USING btree (channel_id, sender_id, client_message_id)",
+            "indexname": "chatom_messages_channel_id_sender_id_client_message_id_unique",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_panel_index ON public.chatom_messages USING btree (panel)",
+            "indexname": "chatom_messages_panel_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_parent_id_index ON public.chatom_messages USING btree (parent_id)",
+            "indexname": "chatom_messages_parent_id_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_messages_pkey ON public.chatom_messages USING btree (id)",
+            "indexname": "chatom_messages_pkey",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_quoted_message_id_index ON public.chatom_messages USING btree (quoted_message_id)",
+            "indexname": "chatom_messages_quoted_message_id_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_reply_to_id_index ON public.chatom_messages USING btree (reply_to_id)",
+            "indexname": "chatom_messages_reply_to_id_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_messages_thread_root_id_index ON public.chatom_messages USING btree (thread_root_id)",
+            "indexname": "chatom_messages_thread_root_id_index",
+            "tablename": "chatom_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_event_id_unique ON public.chatom_outbox USING btree (event_id)",
+            "indexname": "chatom_outbox_event_id_unique",
+            "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_panel_index ON public.chatom_outbox USING btree (panel)",
+            "indexname": "chatom_outbox_panel_index",
+            "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_pkey ON public.chatom_outbox USING btree (id)",
+            "indexname": "chatom_outbox_pkey",
+            "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_outbox_status_available_at_index ON public.chatom_outbox USING btree (status, available_at)",
+            "indexname": "chatom_outbox_status_available_at_index",
+            "tablename": "chatom_outbox"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_pins_channel_id_index ON public.chatom_pins USING btree (channel_id)",
+            "indexname": "chatom_pins_channel_id_index",
+            "tablename": "chatom_pins"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_pins_channel_id_message_id_unique ON public.chatom_pins USING btree (channel_id, message_id)",
+            "indexname": "chatom_pins_channel_id_message_id_unique",
+            "tablename": "chatom_pins"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_pins_message_id_index ON public.chatom_pins USING btree (message_id)",
+            "indexname": "chatom_pins_message_id_index",
+            "tablename": "chatom_pins"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_pins_pkey ON public.chatom_pins USING btree (id)",
+            "indexname": "chatom_pins_pkey",
+            "tablename": "chatom_pins"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_extensions_instance_id_index ON public.chatom_poll_extensions USING btree (instance_id)",
+            "indexname": "chatom_poll_extensions_instance_id_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_extensions_message_id_index ON public.chatom_poll_extensions USING btree (message_id)",
+            "indexname": "chatom_poll_extensions_message_id_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_extensions_panel_index ON public.chatom_poll_extensions USING btree (panel)",
+            "indexname": "chatom_poll_extensions_panel_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_panel_message_id_instance_id_unique ON public.chatom_poll_extensions USING btree (panel, message_id, instance_id)",
+            "indexname": "chatom_poll_extensions_panel_message_id_instance_id_unique",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_pkey ON public.chatom_poll_extensions USING btree (id)",
+            "indexname": "chatom_poll_extensions_pkey",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_extensions_source_type_source_id_index ON public.chatom_poll_extensions USING btree (source_type, source_id)",
+            "indexname": "chatom_poll_extensions_source_type_source_id_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_votes_option_id_index ON public.chatom_poll_votes USING btree (option_id)",
+            "indexname": "chatom_poll_votes_option_id_index",
+            "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_poll_votes_pkey ON public.chatom_poll_votes USING btree (id)",
+            "indexname": "chatom_poll_votes_pkey",
+            "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_votes_poll_instance_id_index ON public.chatom_poll_votes USING btree (poll_instance_id)",
+            "indexname": "chatom_poll_votes_poll_instance_id_index",
+            "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_votes_poll_instance_id_option_id_index ON public.chatom_poll_votes USING btree (poll_instance_id, option_id)",
+            "indexname": "chatom_poll_votes_poll_instance_id_option_id_index",
+            "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_poll_votes_poll_instance_id_user_id_option_id_unique ON public.chatom_poll_votes USING btree (poll_instance_id, user_id, option_id)",
+            "indexname": "chatom_poll_votes_poll_instance_id_user_id_option_id_unique",
+            "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_reactions_message_id_index ON public.chatom_reactions USING btree (message_id)",
+            "indexname": "chatom_reactions_message_id_index",
+            "tablename": "chatom_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_reactions_message_id_user_id_emoji_unique ON public.chatom_reactions USING btree (message_id, user_id, emoji)",
+            "indexname": "chatom_reactions_message_id_user_id_emoji_unique",
+            "tablename": "chatom_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_reactions_pkey ON public.chatom_reactions USING btree (id)",
+            "indexname": "chatom_reactions_pkey",
+            "tablename": "chatom_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_receipts_receipt_key ON public.chatom_receipts USING btree (panel_id, actor_namespace, actor_id, operation, target_key, client_key)",
+            "indexname": "chatom_receipts_receipt_key",
+            "tablename": "chatom_receipts"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_delivery_event_destination_unique ON public.chatom_webhook_deliveries USING btree (event_id, destination_revision)",
+            "indexname": "chatom_delivery_event_destination_unique",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_endpoint_id_index ON public.chatom_webhook_deliveries USING btree (endpoint_id)",
+            "indexname": "chatom_webhook_deliveries_endpoint_id_index",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_event_id_index ON public.chatom_webhook_deliveries USING btree (event_id)",
+            "indexname": "chatom_webhook_deliveries_event_id_index",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_webhook_deliveries_pkey ON public.chatom_webhook_deliveries USING btree (id)",
+            "indexname": "chatom_webhook_deliveries_pkey",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_status_lease_expires_at_index ON public.chatom_webhook_deliveries USING btree (status, lease_expires_at)",
+            "indexname": "chatom_webhook_deliveries_status_lease_expires_at_index",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_webhook_deliveries_status_next_retry_at_index ON public.chatom_webhook_deliveries USING btree (status, next_retry_at)",
+            "indexname": "chatom_webhook_deliveries_status_next_retry_at_index",
+            "tablename": "chatom_webhook_deliveries"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_webhook_endpoints_pkey ON public.chatom_webhook_endpoints USING btree (id)",
+            "indexname": "chatom_webhook_endpoints_pkey",
+            "tablename": "chatom_webhook_endpoints"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_attachments_message_id_index ON public.forum_attachments USING btree (message_id)",
+            "indexname": "forum_attachments_message_id_index",
+            "tablename": "forum_attachments"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_attachments_pkey ON public.forum_attachments USING btree (id)",
+            "indexname": "forum_attachments_pkey",
+            "tablename": "forum_attachments"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_last_message_at_index ON public.forum_channels USING btree (last_message_at)",
+            "indexname": "forum_channels_last_message_at_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_last_message_id_index ON public.forum_channels USING btree (last_message_id)",
+            "indexname": "forum_channels_last_message_id_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_panel_index ON public.forum_channels USING btree (panel)",
+            "indexname": "forum_channels_panel_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_panel_last_message_at_index ON public.forum_channels USING btree (panel, last_message_at)",
+            "indexname": "forum_channels_panel_last_message_at_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_panel_type_index ON public.forum_channels USING btree (panel, type)",
+            "indexname": "forum_channels_panel_type_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_channels_pkey ON public.forum_channels USING btree (id)",
+            "indexname": "forum_channels_pkey",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_type_index ON public.forum_channels USING btree (type)",
+            "indexname": "forum_channels_type_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_members_channel_id_index ON public.forum_members USING btree (channel_id)",
+            "indexname": "forum_members_channel_id_index",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_members_channel_id_user_id_unique ON public.forum_members USING btree (channel_id, user_id)",
+            "indexname": "forum_members_channel_id_user_id_unique",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_members_last_read_message_id_index ON public.forum_members USING btree (last_read_message_id)",
+            "indexname": "forum_members_last_read_message_id_index",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_members_pkey ON public.forum_members USING btree (id)",
+            "indexname": "forum_members_pkey",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_members_roster_idx ON public.forum_members USING btree (channel_id, id)",
+            "indexname": "forum_members_roster_idx",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_members_user_id_left_at_index ON public.forum_members USING btree (user_id, left_at)",
+            "indexname": "forum_members_user_id_left_at_index",
+            "tablename": "forum_members"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_mentions_message_id_index ON public.forum_mentions USING btree (message_id)",
+            "indexname": "forum_mentions_message_id_index",
+            "tablename": "forum_mentions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_mentions_message_id_user_id_unique ON public.forum_mentions USING btree (message_id, user_id)",
+            "indexname": "forum_mentions_message_id_user_id_unique",
+            "tablename": "forum_mentions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_mentions_pkey ON public.forum_mentions USING btree (id)",
+            "indexname": "forum_mentions_pkey",
+            "tablename": "forum_mentions"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_channel_id_created_at_index ON public.forum_messages USING btree (channel_id, created_at)",
+            "indexname": "forum_messages_channel_id_created_at_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_channel_id_index ON public.forum_messages USING btree (channel_id)",
+            "indexname": "forum_messages_channel_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_channel_id_position_index ON public.forum_messages USING btree (channel_id, \"position\")",
+            "indexname": "forum_messages_channel_id_position_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_messages_channel_id_position_unique ON public.forum_messages USING btree (channel_id, \"position\")",
+            "indexname": "forum_messages_channel_id_position_unique",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_messages_channel_id_sender_id_client_message_id_unique ON public.forum_messages USING btree (channel_id, sender_id, client_message_id)",
+            "indexname": "forum_messages_channel_id_sender_id_client_message_id_unique",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_panel_index ON public.forum_messages USING btree (panel)",
+            "indexname": "forum_messages_panel_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_parent_id_index ON public.forum_messages USING btree (parent_id)",
+            "indexname": "forum_messages_parent_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_messages_pkey ON public.forum_messages USING btree (id)",
+            "indexname": "forum_messages_pkey",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_quoted_message_id_index ON public.forum_messages USING btree (quoted_message_id)",
+            "indexname": "forum_messages_quoted_message_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_reply_to_id_index ON public.forum_messages USING btree (reply_to_id)",
+            "indexname": "forum_messages_reply_to_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_thread_root_id_index ON public.forum_messages USING btree (thread_root_id)",
+            "indexname": "forum_messages_thread_root_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_reactions_message_id_index ON public.forum_reactions USING btree (message_id)",
+            "indexname": "forum_reactions_message_id_index",
+            "tablename": "forum_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_reactions_message_id_user_id_emoji_unique ON public.forum_reactions USING btree (message_id, user_id, emoji)",
+            "indexname": "forum_reactions_message_id_user_id_emoji_unique",
+            "tablename": "forum_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_reactions_pkey ON public.forum_reactions USING btree (id)",
+            "indexname": "forum_reactions_pkey",
+            "tablename": "forum_reactions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX forum_receipts_receipt_key ON public.forum_receipts USING btree (panel_id, actor_namespace, actor_id, operation, target_key, client_key)",
+            "indexname": "forum_receipts_receipt_key",
+            "tablename": "forum_receipts"
+        }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "body": null,
+    "headers": {
+        "content-type": null
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/flags/{id}/resolve"
+    },
+    "status": 204
+}

@@ -17,6 +17,8 @@ Install chatom into an existing Laravel application with Composer, then run a si
 | Laravel | 12 or 13 (`illuminate/*` `^12.0\|^13.0`) |
 | Database | PostgreSQL 17/18 primary; MySQL 8.4/9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
 
+On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its self-parent guards use insert/update triggers to preserve `ON DELETE SET NULL`. With binary logging enabled, the database administrator must also permit trigger creation under the server's binary-log policy (for example, `log_bin_trust_function_creators`). The disposable CI database enables this setting for tests.
+
 The platform source of truth is [support-matrix.json](../support-matrix.json). Node 22 or 24 is used for the TypeScript clients.
 
 chatom ships no third-party runtime dependencies beyond the framework — it requires only `illuminate/console`, `illuminate/contracts`, `illuminate/database`, `illuminate/http`, `illuminate/queue` and `illuminate/support`.

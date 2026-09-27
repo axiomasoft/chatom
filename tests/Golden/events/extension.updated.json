@@ -1,0 +1,26 @@
+{
+    "actor_id": "<id:1>",
+    "data": {
+        "actor_id": "<id:1>",
+        "channel_id": "<id:2>",
+        "data": {
+            "tallies": {
+                "A": 1,
+                "B": 0
+            },
+            "totalVotes": 1
+        },
+        "idempotency_key": "golden-vote",
+        "instance_id": "poll-1",
+        "message_id": "<id:3>",
+        "type": "chatom.poll",
+        "version": 1
+    },
+    "event": "extension.updated",
+    "event_id": "extension.updated:poll-1:1",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "resource_revision": 1,
+    "version": 1
+}

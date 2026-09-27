@@ -21,6 +21,7 @@ try {
     }
     $failed = [];
     $executed = [];
+    $ran = 0;
     foreach ($cases as $case) {
         $id = (string) $case['classname'].'::'.(string) $case['name'];
 
@@ -29,13 +30,22 @@ try {
         }
         $executed[$id] = true;
 
+        if (isset($case->skipped)) {
+            continue;
+        }
+        $ran++;
+
         if (isset($case->failure) || isset($case->error)) {
             $failed[$id] = true;
         }
     }
 
+    if ($ran === 0) {
+        throw new RuntimeException('No tests executed (all cases skipped)');
+    }
+
     if (isset($options['seed'])) {
-        if (getenv('CI') !== false || count($failed) > count($cases) * 0.4) {
+        if (getenv('CI') !== false || count($failed) > $ran * 0.4) {
             throw new RuntimeException('Refusing catalog seed in CI or above 40% failures; diagnose harness first');
         }
         $entries = [];
@@ -81,7 +91,7 @@ try {
     foreach (array_keys($fixed) as $id) {
         echo 'FIXED, remove from catalog '.$id.PHP_EOL;
     }
-    echo sprintf('known-red=%d executed=%d new=%d fixed=%d', count($failed), count($cases), count($new), count($fixed)).PHP_EOL;
+    echo sprintf('known-red=%d executed=%d new=%d fixed=%d', count($failed), $ran, count($new), count($fixed)).PHP_EOL;
     exit($new === [] && $fixed === [] ? 0 : 1);
 } catch (Throwable $error) {
     fwrite(STDERR, 'DB-KNOWN-RED: '.$error->getMessage().PHP_EOL);

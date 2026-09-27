@@ -1,0 +1,37 @@
+
+   PASS  Tests\Feature\ViewerProjectionReadPathTest
+  ✓ it omits an instance the viewer never voted on from the projection…  0.15s  
+  ✓ it nests poll voted/option_ids for the acting viewer on GET history  0.05s  
+  ✓ it sets read false for every foreign message when the viewer has ne… 0.05s  
+  ✓ it keys projection by (message, instance) so a shared instance_id n… 0.05s  
+  ✓ it nests the acting viewer poll voted/option_ids on GET forum topic… 0.06s  
+  ✓ it never persists viewer_state to the poll instance row (canonical…  0.05s  
+  ✓ it shows each distinct viewer ONLY their own poll vote (no cross-vi… 0.05s  
+  ✓ it adds exactly one query to the projection hook for the read overl… 0.05s  
+  ✓ it never persists the read overlay: reading history leaves message…  0.04s  
+  ✓ it shows a forum reader NO foreign viewer_state (per-distinct-viewe… 0.06s  
+  ✓ it omits the read overlay for a viewer who can view but is not a me… 0.04s  
+  ✓ it omits own_reactions and poll state when the viewer has no reacti… 0.04s  
+  ✓ it nests own_reactions for the acting viewer on GET history          0.04s  
+  ✓ it omits the read overlay when no channelId is supplied (standalone… 0.04s  
+  ✓ it omits read on the viewer own message and emits it on a foreign o… 0.05s  
+  ✓ it surfaces the per-viewer voted on a FRESH read with no prior vote… 0.05s  
+  ✓ it keeps the GET history query count flat as the page grows (no per… 0.08s  
+  ✓ it adds a bounded, page-size-independent query cost for the read ov… 0.07s  
+  ✓ it carries read alongside own_reactions and poll viewer_state on th… 0.05s  
+  ✓ it declares PollHandler as a ProvidesViewerProjection capability     0.04s  
+  ✓ it shows each distinct viewer ONLY their own reactions               0.05s  
+  ✓ it omits the read overlay on a silent foreign message (parity with…  0.05s  
+  ✓ it shows a non-voting viewer no poll viewer_state while the shared…  0.05s  
+  ✓ it returns an empty projection for a blank viewer or an empty id se… 0.04s  
+  ✓ it shows two members at different cursors different read flags on t… 0.05s  
+  ✓ it agrees with the real markRead cursor and unreadCount (overlay↔cu… 0.05s  
+  ✓ it computes viewer_state with batched queries that do not scale per… 0.07s  
+  ✓ it projects poll viewer-state for many instances in ONE batched que… 0.06s  
+  ✓ it nests both own_reactions and poll state on the same message       0.05s  
+  ✓ it sets read true for messages at/under the cursor and false for ne… 0.05s  
+
+  Tests:    30 passed (137 assertions)
+  Duration: 1.66s
+  Random Order Seed: 1790532000
+

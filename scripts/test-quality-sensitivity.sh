@@ -86,6 +86,15 @@ else
   fail "GATE-FIXTURE negative control missing"
 fi
 
+# GATE-GOLDEN — REST/events/schema comparison and expected-only rename maps
+bash "$ROOT/scripts/golden-sensitivity.sh"
+
+# GATE-SUPPORT-MATRIX — PHP floor, live CI database image and MariaDB claims
+php "$ROOT/scripts/support-matrix-gate.php" negative
+
+# GATE-DB-KNOWN-RED — catalog deletion, nonexistent entries and empty JUnit
+php "$ROOT/scripts/db-known-red-sensitivity.php"
+
 # GATE-REGRESSION — baseline self-check must redden a mutated ledger
 if bash "$ROOT/scripts/test-regression-baseline.sh" --self-check > "$ARTIFACT/regression-self-check.log" 2>&1; then
   log "GATE-REGRESSION self-check reddens mutated ledger"

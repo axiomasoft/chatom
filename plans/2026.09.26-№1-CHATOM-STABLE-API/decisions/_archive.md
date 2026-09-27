@@ -3,7 +3,7 @@ projection: decision-archive
 projection_version: v1
 source_scope: decisions/
 through: 2026-09-27/D36
-inputs_sha256: faaacc1aebb684e1d8f79de399d6eee0e7a47dcbf11c52d27d751a92fa9dffe6
+inputs_sha256: 4993c0bed3f6c47568024c21e3204cf650d5505250b2096d333892bd3a983485
 generated_by: task plan-views decisions
 -->
 

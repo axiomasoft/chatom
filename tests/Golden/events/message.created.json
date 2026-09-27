@@ -1,0 +1,18 @@
+{
+    "actor_id": "<id:1>",
+    "channel_position": 1,
+    "data": {
+        "body": "Hello world",
+        "channel_id": "<id:2>",
+        "id": "<id:3>",
+        "sender_id": "<id:1>",
+        "type": "regular"
+    },
+    "event": "message.created",
+    "event_id": "message.created:<id:3>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "resource_revision": 1,
+    "version": 1
+}

@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Golden\Support;
+
+use Chatom\ChatManager;
+use Chatom\Content\ChatomDocument;
+use Chatom\Contracts\Chatable;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Contracts\UserResolver;
+use Chatom\Contracts\Webhooks\DnsResolver;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Events\EventFamilyRegistry;
+use Chatom\Forum\Models\Taxonomy\ForumCategory;
+use Chatom\Forum\Models\Taxonomy\ForumTag;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Webhooks\WebhookEndpoint;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Tests\TestCase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+
+final class GoldenWorld implements UserResolver
+{
+    public string $channel;
+
+    public array $messages = [];
+
+    public string $poll;
+
+    public string $topic;
+
+    public string $topicChannel;
+
+    public array $posts = [];
+
+    public GoldenBroadcastDriver $broadcast;
+
+    public function __construct(private readonly TestCase $test, bool $captureWebhooks = false)
+    {
+        Carbon::setTestNow('2026-01-01 12:00:00');
+        $counter = 0;
+        Str::createUuidsUsing(function () use (&$counter): string {
+            return sprintf('00000000-0000-7000-8000-%012x', ++$counter);
+        });
+        config()->set('chatom.user.resolver', self::class);
+        app()->instance(self::class, $this);
+        $this->broadcast = new GoldenBroadcastDriver;
+        app(ChatManager::class)->extend('broadcast', 'golden', fn () => $this->broadcast);
+        config()->set('chatom.drivers.broadcast', 'golden');
+        Storage::fake(config('chatom.attachments.disk', 'local'));
+
+        if ($captureWebhooks) {
+            Bus::fake();
+            Http::fake(['https://golden.test/events' => Http::response('', 200)]);
+            app()->instance(DnsResolver::class, new class implements DnsResolver
+            {
+                public function resolve(string $host): array
+                {
+                    return ['93.184.216.34'];
+                }
+            });
+            WebhookEndpoint::query()->create([
+                'url' => 'https://golden.test/events',
+                'events' => array_map(fn ($family) => $family->wireKey, array_filter(EventFamilyRegistry::all(), fn ($family) => $family->webhook)),
+                'signing_secret' => 'golden-secret', 'is_active' => true, 'delivery_scope' => 'storage', 'revision' => 1, 'secret_version' => 1,
+            ]);
+        }
+        $this->channel = $this->request('chatom.channels.store', [], ['type' => 'messaging', 'name' => 'general', 'member_ids' => [fakeId('bob')]])->assertCreated()->json('data.id');
+        $this->request('chatom.channels.store', [], ['type' => 'messaging', 'name' => 'private'], 'carol')->assertCreated();
+        foreach (['Hello world', 'Second message', 'Third message'] as $body) {
+            $this->messages[] = $this->request('chatom.messages.store', ['channel' => $this->channel], ['body' => $body])->assertCreated()->json('data.id');
+            Carbon::setTestNow(now()->addSeconds(10));
+        }
+        $this->request('chatom.reactions.store', ['message' => $this->messages[0]], ['emoji' => '👍'], 'bob')->assertSuccessful();
+        $this->request('chatom.pins.store', ['message' => $this->messages[1]])->assertSuccessful();
+        $this->request('chatom.reads.store', ['channel' => $this->channel], ['up_to' => $this->messages[1]])->assertSuccessful();
+        $message = app(MessageService::class)->send(new SendMessageData(
+            channelId: $this->channel, sender: $this->actor('alice'), body: '',
+            content: ChatomDocument::fromArray(['type' => 'doc', 'content' => [[
+                'type' => 'extension', 'attrs' => ['ext' => 'chatom.poll', 'instanceId' => 'poll-1', 'version' => 1, 'fallbackText' => '[poll] Pick a fruit', 'data' => ['question' => 'Pick a fruit', 'options' => [['id' => 'A', 'label' => 'Apple'], ['id' => 'B', 'label' => 'Banana']], 'allowMultiselect' => false]],
+            ]]]),
+        ));
+        $this->poll = (string) $message->getKey();
+        // Taxonomy has no public creation action; these are persisted seed records.
+        ForumCategory::query()->create(['slug' => 'general', 'title' => 'General', 'position' => 1]);
+        ForumTag::query()->create(['slug' => 'help', 'title' => 'Help', 'type' => 'facet', 'is_restricted' => false]);
+        $topic = $this->request('chatom.forum.topics.store', [], ['title' => 'Golden topic', 'body' => 'First post'])->assertCreated()->json('data');
+        $this->topic = $topic['slug'];
+        $this->topicChannel = $topic['channel_id'];
+        $this->posts[] = $topic['first_message_id'];
+        foreach (['Reply one', 'Reply two'] as $body) {
+            Carbon::setTestNow(now()->addSeconds(10));
+            $this->posts[] = $this->request('chatom.messages.store', ['channel' => $this->topicChannel], ['body' => $body, 'panel' => 'forum'])->assertCreated()->json('data.id');
+        }
+    }
+
+    public function actor(string $label): Chatable
+    {
+        return $this->resolveById(fakeId($label));
+    }
+
+    public function resolveById(string|int $id): Chatable
+    {
+        return new class($id) implements Chatable
+        {
+            public function __construct(private readonly string|int $id) {}
+
+            public function getChatomId(): string|int
+            {
+                return $this->id;
+            }
+
+            public function getChatomName(): string
+            {
+                return 'Golden actor';
+            }
+
+            public function getChatomAvatar(): ?string
+            {
+                return null;
+            }
+        };
+    }
+
+    public function resolveFromRequest(Request $request): ?Chatable
+    {
+        $id = $request->header('X-Chatom-Actor');
+
+        return $id === null ? null : $this->resolveById($id);
+    }
+
+    public function request(string $name, array $parameters = [], array $body = [], ?string $actor = 'alice'): TestResponse
+    {
+        $method = app('router')->getRoutes()->getByName($name)->methods()[0];
+
+        return $this->test->json($method, route($name, $parameters), $body, $actor === null ? [] : ['X-Chatom-Actor' => fakeId($actor)]);
+    }
+
+    public function messageRevision(string $id): int
+    {
+        return (int) app(MessageRepository::class)->find($id, in_array($id, $this->posts, true) ? 'forum' : null)->revision;
+    }
+
+    public function channelRevision(): int
+    {
+        return (int) Channel::query()->findOrFail($this->channel)->revision;
+    }
+}

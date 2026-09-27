@@ -1,0 +1,28 @@
+{
+    "body": {
+        "data": {
+            "channel_id": "<id:1>",
+            "joined_at": "<ts>",
+            "last_read_at": null,
+            "last_read_message_id": null,
+            "left_at": null,
+            "muted_until": null,
+            "notifications": true,
+            "role": "member",
+            "unread_count": 0,
+            "user_id": "<id:2>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "role": "member",
+            "user_id": "<id:2>"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/members"
+    },
+    "status": 201
+}

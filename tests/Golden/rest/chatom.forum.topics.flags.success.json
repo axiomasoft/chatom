@@ -1,0 +1,26 @@
+{
+    "body": {
+        "data": [],
+        "links": {
+            "first": null,
+            "last": null,
+            "next": null,
+            "prev": null
+        },
+        "meta": {
+            "next_cursor": null,
+            "path": "http://localhost/api/v1/chatom/forum/topics/golden-topic/flags",
+            "per_page": 50,
+            "prev_cursor": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/topics/{slug}/flags"
+    },
+    "status": 200
+}

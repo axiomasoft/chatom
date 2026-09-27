@@ -1,0 +1,17 @@
+{
+    "body": {
+        "error": "action_not_allowed",
+        "message": "This action is unauthorized."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "revision": 1
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/archive"
+    },
+    "status": 403
+}

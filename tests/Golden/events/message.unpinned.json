@@ -1,0 +1,12 @@
+{
+    "data": {
+        "channel_id": "<id:1>",
+        "message_id": "<id:2>"
+    },
+    "event": "message.unpinned",
+    "event_id": "message.unpinned:<id:2>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "version": 1
+}

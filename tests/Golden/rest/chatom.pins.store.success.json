@@ -1,0 +1,20 @@
+{
+    "body": {
+        "data": {
+            "channel_id": "<id:1>",
+            "id": "<id:2>",
+            "message_id": "<id:3>",
+            "pinned_at": "<ts>",
+            "pinned_by": "<id:4>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/pin"
+    },
+    "status": 201
+}

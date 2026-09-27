@@ -1,0 +1,60 @@
+{
+    "body": {
+        "data": [
+            {
+                "accepted_at": null,
+                "accepted_by_member_id": null,
+                "accepted_message_id": null,
+                "category_id": null,
+                "channel_id": "<id:1>",
+                "closed_at": null,
+                "created_at": "<ts>",
+                "first_message_id": "<id:2>",
+                "forum_mode": "flat",
+                "hot_rank_key": "100000000000.00000000",
+                "hot_score": 0,
+                "needs_rerank": true,
+                "pinned_at": null,
+                "ranking_mode": "live",
+                "score_updated_at": null,
+                "seo_meta": null,
+                "slug": "golden-topic",
+                "sort_mode": null,
+                "tags": [],
+                "top_rank_key": "100000000000.00000000",
+                "top_score": 0,
+                "updated_at": "<ts>",
+                "view_count": 0,
+                "viewer_state": {
+                    "read": {
+                        "last_seen_post_number": 0,
+                        "latest_post_number": 3,
+                        "status": "new-since",
+                        "unread_count": 3
+                    }
+                }
+            }
+        ],
+        "links": {
+            "first": null,
+            "last": null,
+            "next": null,
+            "prev": null
+        },
+        "meta": {
+            "next_cursor": null,
+            "path": "http://localhost/api/v1/chatom/forum/topics",
+            "per_page": 20,
+            "prev_cursor": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/topics"
+    },
+    "status": 200
+}

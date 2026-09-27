@@ -1,0 +1,24 @@
+{
+  "poll": [
+    "composer --working-dir='packages/poll' test",
+    "composer test",
+    "composer analyse",
+    "php -d memory_limit=1G vendor/bin/pest tests/Arch",
+    "php scripts/phpstan-baseline-guard.php"
+  ],
+  "core": [
+    "composer --working-dir='packages/attachments' test",
+    "composer --working-dir='packages/core' test",
+    "composer --working-dir='packages/delivery' test",
+    "composer --working-dir='packages/forum' test",
+    "composer --working-dir='packages/poll' test",
+    "composer --working-dir='packages/presence' test",
+    "composer --working-dir='packages/push' test",
+    "composer --working-dir='packages/search' test",
+    "composer --working-dir='packages/voice' test",
+    "composer test",
+    "composer analyse",
+    "php -d memory_limit=1G vendor/bin/pest tests/Arch",
+    "php scripts/phpstan-baseline-guard.php"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+    "body": null,
+    "headers": {
+        "content-type": null
+    },
+    "request": {
+        "body": {
+            "revision": 1
+        },
+        "method": "DELETE",
+        "uri_template": "api/v1/chatom/channels/{channel}"
+    },
+    "status": 204
+}

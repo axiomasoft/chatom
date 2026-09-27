@@ -1,0 +1,17 @@
+{
+    "channel_position": 1,
+    "data": {
+        "body": "edited",
+        "channel_id": "<id:1>",
+        "edited_at": "<ts>",
+        "id": "<id:2>",
+        "type": "regular"
+    },
+    "event": "message.updated",
+    "event_id": "message.updated:<id:2>:2",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "resource_revision": 2,
+    "version": 1
+}

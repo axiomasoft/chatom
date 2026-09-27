@@ -1,0 +1,29 @@
+{
+    "body": {
+        "data": {
+            "archived_at": null,
+            "created_at": "<ts>",
+            "extra_data": null,
+            "frozen": false,
+            "id": "<id:1>",
+            "last_message_at": "<ts>",
+            "locked_at": null,
+            "member_count": 2,
+            "name": "general",
+            "revision": 1,
+            "settings": null,
+            "title": null,
+            "type": "messaging",
+            "updated_at": "<ts>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/channels/{channel}"
+    },
+    "status": 200
+}

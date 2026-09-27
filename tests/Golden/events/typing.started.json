@@ -1,0 +1,13 @@
+{
+    "actor_id": "<id:1>",
+    "data": {
+        "channel_id": "<id:2>",
+        "user_id": "<id:1>"
+    },
+    "event": "typing.started",
+    "event_id": "<id:3>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "version": 1
+}

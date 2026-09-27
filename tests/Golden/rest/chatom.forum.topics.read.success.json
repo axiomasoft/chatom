@@ -1,0 +1,22 @@
+{
+    "body": {
+        "data": {
+            "channel_id": "<id:1>",
+            "last_read_at": "<ts>",
+            "last_seen_post_number": 2,
+            "member_id": "<id:2>",
+            "notification_level": "normal"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "post_number": 2
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/topics/{slug}/read"
+    },
+    "status": 200
+}

@@ -3,7 +3,7 @@ projection: decision-current
 projection_version: v1
 source_scope: decisions/
 through: 2026-09-27/D36
-inputs_sha256: faaacc1aebb684e1d8f79de399d6eee0e7a47dcbf11c52d27d751a92fa9dffe6
+inputs_sha256: 4993c0bed3f6c47568024c21e3204cf650d5505250b2096d333892bd3a983485
 generated_by: task plan-views decisions
 -->
 
@@ -15,7 +15,7 @@ generated_by: task plan-views decisions
 |:--|:--|:--|:--|:--|
 | D16 | 2026-09-26 | accepted | P00.4, P02.1, P03.3, P07.3, P14.4 | Совместимость с `v0.5.0` не сохраняется: без алиасов, `replace`/`abandoned`, upgrade-пути и migration guide. Версионирование свободно; целевой первый публичный релиз экосистемы — `1.0.0-rc.1` (lockstep, D28). Тег `v0.5.0` остаётся историческим; его удаление не требуется и не выполняется. |
 | D17 | 2026-09-26 | accepted | P00.4, P02.1, P02.7, P14.5 | Composer vendor `axiomasoft`: core `axiomasoft/chatom`, companions `axiomasoft/chatom-<pkg>`, metapackage `axiomasoft/chatom-full`, testkit `axiomasoft/chatom-testkit`, монорепо `axiomasoft/chatom-monorepo`. npm — зеркально под org `@axiomasoft`: `@axiomasoft/chatom`, `@axiomasoft/chatom-<pkg>` (1:1 с Composer-именами, один владелец обоих реестров; `@chatom` отклонён — чужой незарегистрированный scope). Регистрация Packagist vendor и npm org `axiomasoft` — owner-only действие до P14.5. |
-| D18 | 2026-09-26 | accepted | P00.4, P01.4, P04.2, P12.2 | PHP `^8.4` (CI: 8.4, 8.5). Laravel `^12.0|^13.0` (L11 EOL). Testbench `^10.0|^11.0`, Pest `^5`, PHPStan 2 + Larastan актуальные. Используются возможности PHP 8.4 (property hooks, asymmetric visibility, `new` без скобок) там, где они улучшают публичный API. |
+| D18 | 2026-09-26 | accepted | P00.4, P01.4, P04.2, P12.2 | PHP `^8.4` (CI: 8.4, 8.5). Laravel `^12.0|^13.0` (L11 EOL). Testbench `^10.0|^11.0`, Pest `^5`, PHPStan 2 + Larastan актуальные. Используются возможности PHP 8.4 (property hooks, asymmetric visibility, `new` без скобок) там, где они улучшают публичный API. ### Уточнение CI — 2026-09-27, P01.4 Владелец явно разрешил Pest 4 и type-coverage plugin 4 только в ячейках Laravel 12/Testbench 10. Основная среда и Laravel 13/Testbench 11 сохраняют Pest 5. Причина: Testbench 10 требует `symfony/process ^7.2`, Pest 5 — `^8.1`; совместная установка не разрешается Composer. Разрешение получено после успешного установочного и тестового прогона Laravel 12/Pest 4 в отдельной копии; итоговые receipts сохранены в `artifacts/P01.4-execution/`. |
 | D19 | 2026-09-26 | accepted | P00.4, P01.4, P07.6, P11.3 | Поддерживаемые СУБД 1.0: PostgreSQL 17 и 18 — основная (все гарантии конкурентности; CI обе); MySQL 8.4 LTS и 9.7 LTS — поддерживаются с полным CI; SQLite ≥ 3.45 — только dev/test, без гарантий конкурентности (явно в docs). MariaDB — не поддерживается (явное заявление в support matrix). |
 | D20 | 2026-09-26 | accepted | P00.4, P02.3, P02.4, P08.5 | Пакеты 1.0: core (включая generic outbox + relay contract, realtime/push/search/storage контракты и null-драйверы), `chatom-attachments` (плагин; core не знает об attachments), `chatom-voice-message`, `chatom-poll`, `chatom-forum`, `chatom-webhooks`, `chatom-broadcasting`, `chatom-presence`, `chatom-search`, `chatom-testkit`, `chatom-full` (metapackage: core+attachments+webhooks+broadcasting+presence). `delivery` и `push` удаляются. |
 | D21 | 2026-09-26 | accepted | P00.4, P03.1, P03.2, P04.1 | Feature modules во всех пакетах: `Chatom\<Module>\` с публичными `Contracts/`, `Data/`, `Enums/`, `Events/`, `Exceptions/` на верхнем уровне модуля и реализацией в `Chatom\<Module>\Internal\…`. Bridge-классы Reactions pilot удаляются. |

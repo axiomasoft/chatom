@@ -1,0 +1,26 @@
+{
+    "body": {
+        "data": {
+            "created_at": "<ts>",
+            "id": "<id:1>",
+            "level": "watching",
+            "member_id": "<id:2>",
+            "target_id": "<id:3>",
+            "target_type": "topic",
+            "updated_at": "<ts>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "level": "watching",
+            "target_id": "<id:3>",
+            "target_type": "topic"
+        },
+        "method": "PUT",
+        "uri_template": "api/v1/chatom/forum/subscriptions"
+    },
+    "status": 201
+}

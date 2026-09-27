@@ -1,0 +1,12 @@
+{
+    "data": {
+        "channel_id": "<id:1>"
+    },
+    "event": "channel.created",
+    "event_id": "channel.created:<id:1>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "resource_revision": 1,
+    "version": 1
+}

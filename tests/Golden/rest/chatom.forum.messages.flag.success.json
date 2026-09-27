@@ -1,0 +1,25 @@
+{
+    "body": {
+        "data": {
+            "created_at": "<ts>",
+            "flagger_member_id": "<id:1>",
+            "id": "<id:2>",
+            "message_id": "<id:3>",
+            "reason": "spam",
+            "resolved_at": null,
+            "resolved_by_member_id": null,
+            "updated_at": "<ts>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "reason": "spam"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/messages/{id}/flag"
+    },
+    "status": 201
+}

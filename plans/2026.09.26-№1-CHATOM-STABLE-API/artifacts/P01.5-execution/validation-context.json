@@ -1,0 +1,7 @@
+{
+  "schema_version": "validation-context/v1",
+  "spec_sha256": "81d09a8a014a40a333c6a2ed9518c8d6c9ddb8e6cacc8e52711dee4839f304d6",
+  "head": "cd3e532ee1e376ee939b62e9b49fa763379d42fd",
+  "tree": "d1f6681f399452566dbba418f1f8868a28bf027473a938ffa60f1d66bcede620",
+  "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+}

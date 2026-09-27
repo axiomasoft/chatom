@@ -84,9 +84,10 @@ it('REG-N01: unique-violation loser re-reads the winner instead of 25P02', funct
     $outcomes = $scenario
         ->actor('A', [
             ['op' => 'begin'],
+            // Hold the unique key before either actor leaves the barrier.
+            ['op' => 'exec', 'sql' => "insert into {$table} (k, actor) values ('same-key', 'A')"],
             ['op' => 'arrive', 'barrier' => 'ready'],
             ['op' => 'wait_release', 'barrier' => 'ready'],
-            ['op' => 'exec', 'sql' => "insert into {$table} (k, actor) values ('same-key', 'A')"],
             ['op' => 'commit'],
         ])
         ->actor('B', [

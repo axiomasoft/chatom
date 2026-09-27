@@ -1,0 +1,27 @@
+{
+    "body": {
+        "data": {
+            "closed": false,
+            "instanceId": "poll-1",
+            "tallies": {
+                "A": 1,
+                "B": 0
+            },
+            "totalVotes": 1,
+            "voted": "A"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "action_id": "vote",
+            "idempotency_key": "golden-vote",
+            "value": "A"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/extensions/{instance}/actions"
+    },
+    "status": 200
+}

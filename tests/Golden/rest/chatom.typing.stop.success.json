@@ -1,0 +1,12 @@
+{
+    "body": null,
+    "headers": {
+        "content-type": null
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/typing/stop"
+    },
+    "status": 204
+}

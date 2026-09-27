@@ -1,0 +1,15 @@
+{
+    "body": {
+        "error": "not_a_member",
+        "message": "Actor [<id:1>] is not a member of channel [<id:2>]."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/pin"
+    },
+    "status": 403
+}

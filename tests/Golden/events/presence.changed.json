@@ -1,0 +1,14 @@
+{
+    "actor_id": "<id:1>",
+    "data": {
+        "channel_id": "<id:2>",
+        "online": true,
+        "user_id": "<id:1>"
+    },
+    "event": "presence.changed",
+    "event_id": "<id:3>",
+    "occurred_at": "<ts>",
+    "origin": "human",
+    "panel": "default",
+    "version": 1
+}

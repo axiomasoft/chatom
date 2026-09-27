@@ -1,0 +1,25 @@
+[gate-sensitivity] commit=cd3e532ee1e376ee939b62e9b49fa763379d42fd
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects grown baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects new baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE accepts reduced count
+[gate-sensitivity] GATE-OWNERSHIP all four negative fixtures reject violations
+[gate-sensitivity] GATE-OWNERSHIP baseline deletion exposes live violation
+[gate-sensitivity] GATE-OWNERSHIP CI seed guard rejects write
+[gate-sensitivity] GATE-SNAPSHOT controlled symbol drift diff bytes=32823
+[gate-sensitivity] GATE-FIXTURE negative control passes
+keys.channel_id applied=49
+GOLDEN-MAP check-map green
+keys.channel_id applied=49
+GOLDEN-MAP apply-map green
+GATE-GOLDEN: field drift, missing coverage, dead map, applied map and CI writing rejected
+{
+    "ok": true,
+    "errors": []
+}
+GATE-DB-KNOWN-RED rejects new failure, fixed entry, empty and skipped-only suites
+[gate-sensitivity] GATE-REGRESSION self-check reddens mutated ledger
+[gate-sensitivity] GATE-CONSUMER unknown row produces zero install targets
+[gate-sensitivity] GATE-BOUNDARY core→companion import scan green
+[gate-sensitivity] GATE-DB-GUARD skipped (TestDatabaseGuardTest absent or env blocked)
+[gate-sensitivity] GATE-DOCS negative controls redden on purpose
+[gate-sensitivity] artifact=/home/vostrikov/projects/packages/chatom/var/gate-sensitivity receipt written to plans finding gate-sensitivity.md

@@ -250,7 +250,7 @@ it('prints a dry-run manifest from artisan and refuses an empty apply', function
     expect(Artisan::call('chatom:repair', [
         'projection' => ProjectionCode::MemberCount->value,
         '--panel' => 'default',
-        '--id' => ['missing-id'],
+        '--id' => [fakeId('missing-id')],
     ]))->toBe(0);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);

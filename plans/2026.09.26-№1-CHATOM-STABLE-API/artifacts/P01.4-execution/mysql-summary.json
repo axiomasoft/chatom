@@ -1,0 +1,28 @@
+{
+  "versions": {
+    "8.4": {
+      "total": 1862,
+      "skipped": 39,
+      "failed": 121,
+      "passed": 1702,
+      "pest_exit": 2
+    },
+    "9.7": {
+      "total": 1862,
+      "skipped": 39,
+      "failed": 121,
+      "passed": 1702,
+      "pest_exit": 2
+    }
+  },
+  "failure_sets_identical": true,
+  "classified_groups": {
+    "MySQL identifier limit: generated unique constraint exceeds 64 characters.": 76,
+    "MySQL search SQL rejects backslash ESCAPE literal; search request returns SQL error/HTTP 500.": 26,
+    "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.": 10,
+    "Fixture DDL inside RefreshDatabase transaction implicitly commits on MySQL, invalidating savepoints and rollback assertions.": 3,
+    "MySQL reaction aggregate ordering differs; positional summary assertions address missing/different emoji.": 3,
+    "Forum poll fixture inserts extension linked to forum message into default chat message foreign key.": 2,
+    "Benchmark environment manifest allowlist omits mysql driver.": 1
+  }
+}

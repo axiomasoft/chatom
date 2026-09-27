@@ -244,12 +244,24 @@ final class PanelTablesBuilder
      */
     public function defineReceipts(Blueprint $table, Panel $panel): void
     {
-        $table->string('panel_id');
-        $table->string('actor_namespace');
-        $table->string('actor_id');
-        $table->string('operation');
-        $table->string('target_key');
-        $table->string('client_key');
+        $columns = ['panel_id', 'actor_namespace', 'actor_id', 'operation', 'target_key', 'client_key'];
+        $mysql = $this->schema($panel)->getConnection()->getDriverName() === 'mysql';
+        foreach ($columns as $column) {
+            $definition = $table->string($column);
+
+            if ($mysql) {
+                // Match PostgreSQL/SQLite key identity, including case and trailing spaces.
+                $definition->collation('utf8mb4_0900_bin');
+            }
+        }
+
+        if ($mysql) {
+            // Six full utf8mb4 VARCHAR(255) values exceed InnoDB's 3072-byte key limit.
+            // Length framing is unambiguous; original values remain available for winner lookup.
+            $parts = array_map(fn (string $column): string => "OCTET_LENGTH(`{$column}`), ':', `{$column}`", $columns);
+            $table->binary('receipt_key_hash', length: 32, fixed: true)
+                ->storedAs('UNHEX(SHA2(CONCAT('.implode(', ', $parts).'), 256))');
+        }
         $table->unsignedTinyInteger('fingerprint_version');
         $table->char('fingerprint', 64);
         $table->enum('state', ['in_flight', 'committed', 'rolled_back']);
@@ -262,7 +274,7 @@ final class PanelTablesBuilder
         $table->timestamps();
 
         $table->unique(
-            columns: ['panel_id', 'actor_namespace', 'actor_id', 'operation', 'target_key', 'client_key'],
+            columns: $mysql ? ['receipt_key_hash'] : $columns,
             name: $this->receiptKeyConstraint($panel),
         );
     }

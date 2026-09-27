@@ -1,0 +1,73 @@
+{
+    "body": {
+        "data": [
+            {
+                "channel_id": "<id:1>",
+                "id": "<id:2>",
+                "message": {
+                    "body": "Second message",
+                    "channel_id": "<id:1>",
+                    "client_message_id": null,
+                    "content": {
+                        "content": [
+                            {
+                                "content": [
+                                    {
+                                        "text": "Second message",
+                                        "type": "text"
+                                    }
+                                ],
+                                "type": "paragraph"
+                            }
+                        ],
+                        "schemaVersion": 1,
+                        "type": "doc"
+                    },
+                    "created_at": "<ts>",
+                    "edited_at": null,
+                    "extensions": [],
+                    "extra": null,
+                    "extra_data": null,
+                    "id": "<id:3>",
+                    "parent_id": null,
+                    "position": 2,
+                    "reaction_summary": null,
+                    "reply_count": 0,
+                    "reply_to_id": null,
+                    "revision": 1,
+                    "sender_id": "<id:4>",
+                    "silent": false,
+                    "status": "sent",
+                    "type": "regular",
+                    "updated_at": "<ts>",
+                    "viewer_state": null
+                },
+                "message_id": "<id:3>",
+                "pinned_at": "<ts>",
+                "pinned_by": "<id:4>"
+            }
+        ],
+        "links": {
+            "first": null,
+            "last": null,
+            "next": null,
+            "prev": null
+        },
+        "meta": {
+            "cursor": null,
+            "next_cursor": null,
+            "path": "http://localhost/api/v1/chatom/channels/<id:1>/pins",
+            "per_page": 50,
+            "prev_cursor": null
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/channels/{channel}/pins"
+    },
+    "status": 200
+}

@@ -1,0 +1,25 @@
+{
+    "body": {
+        "data": [
+            {
+                "created_at": "<ts>",
+                "id": "<id:1>",
+                "is_restricted": false,
+                "parent_id": null,
+                "slug": "help",
+                "title": "Help",
+                "type": "facet",
+                "updated_at": "<ts>"
+            }
+        ]
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/tags"
+    },
+    "status": 200
+}

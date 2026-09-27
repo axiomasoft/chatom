@@ -16,6 +16,7 @@ use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Support\PanelTransaction;
 use Closure;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use stdClass;
@@ -284,8 +285,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         }
 
         $nextAttempt = ((int) $winner->attempt) + 1;
-        $updated = $connection->table($panel->table('receipts'))
-            ->where($this->key(panel: $panel, intent: $intent))
+        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
             ->where('state', 'rolled_back')
             ->where('fingerprint_version', $intent->fingerprint->version)
             ->where('fingerprint', $intent->fingerprint->digest)
@@ -388,8 +388,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         ReceiptIntent $intent,
         ReceiptCompletion $completion,
     ): void {
-        $updated = $connection->table($panel->table('receipts'))
-            ->where($this->key(panel: $panel, intent: $intent))
+        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
             ->where('state', 'in_flight')
             ->update([
                 'state' => 'committed',
@@ -412,8 +411,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         ReceiptIntent $intent,
         int $attempt,
     ): void {
-        $updated = $connection->table($panel->table('receipts'))
-            ->where($this->key(panel: $panel, intent: $intent))
+        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
             ->where('state', 'in_flight')
             ->where('attempt', $attempt)
             ->update([
@@ -434,11 +432,24 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         }
     }
 
+    private function keyQuery(Connection $connection, Panel $panel, ReceiptIntent $intent): Builder
+    {
+        $key = $this->key(panel: $panel, intent: $intent);
+        $query = $connection->table($panel->table('receipts'))->where($key);
+
+        if ($connection->getDriverName() === 'mysql') {
+            $framed = implode('', array_map(fn (string $value): string => strlen($value).':'.$value, $key));
+            // The original tuple is always checked too: a digest conflict can never replay another key.
+            $query->where('receipt_key_hash', hex2bin(hash('sha256', $framed)));
+        }
+
+        return $query;
+    }
+
     private function readWinner(Connection $connection, Panel $panel, ReceiptIntent $intent): ?stdClass
     {
-        $row = $connection->table($panel->table('receipts'))
+        $row = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
             ->useWritePdo()
-            ->where($this->key(panel: $panel, intent: $intent))
             ->first();
 
         return $row instanceof stdClass ? $row : null;
@@ -503,6 +514,11 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
         if (preg_match('#unique constraint "([^"]+)"#i', $message, $matches) === 1) {
             $index = $matches[1];
+        }
+
+        if (preg_match("#for key ['`]([^'`]+)['`]#i", $message, $matches) === 1) {
+            $parts = explode('.', $matches[1]);
+            $index = $parts[count($parts) - 1];
         }
 
         if (preg_match('#UNIQUE constraint failed: (.+?)(?:\s+\(Connection:|$)#is', $message, $matches) === 1) {

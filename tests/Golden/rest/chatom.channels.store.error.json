@@ -1,0 +1,22 @@
+{
+    "body": {
+        "error": "validation_failed",
+        "errors": {
+            "type": [
+                "The type field is required."
+            ]
+        },
+        "message": "The type field is required."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "invalid": true
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels"
+    },
+    "status": 422
+}

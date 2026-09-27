@@ -1,0 +1,27 @@
+{
+    "body": {
+        "errors": {
+            "body": [
+                "The body field is required when content is not present."
+            ],
+            "content": [
+                "The content field is required when body is not present."
+            ],
+            "title": [
+                "The title field is required."
+            ]
+        },
+        "message": "The title field is required. (and 2 more errors)"
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "invalid": true
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/forum/topics"
+    },
+    "status": 422
+}

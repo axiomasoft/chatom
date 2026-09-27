@@ -1,0 +1,22 @@
+{
+    "body": {
+        "data": {
+            "created_at": "<ts>",
+            "emoji": "👍",
+            "id": "<id:1>",
+            "message_id": "<id:2>",
+            "user_id": "<id:3>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "emoji": "👍"
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/messages/{message}/reactions"
+    },
+    "status": 201
+}

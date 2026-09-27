@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\UserResolver;
@@ -16,15 +15,14 @@ use Chatom\Models\Messages\Message;
 use Chatom\Models\Reactions\Reaction;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollVote;
-use Chatom\Poll\PollServiceProvider;
 use Chatom\Services\Members\ReadReceiptService;
-use Chatom\Services\Messages\MessageService;
 use Chatom\Services\Viewer\ViewerProjection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Testing\TestResponse;
+
+require_once __DIR__.'/../Fixtures/ViewerProjectionFixtures.php';
 
 /**
  * Slice core-1 (per-viewer projection READ-path hook, plan OQ#4). Drives the
@@ -62,217 +60,6 @@ beforeEach(function (): void {
     config()->set('chatom.user.resolver', $resolver::class);
     app()->instance($resolver::class, $resolver);
 });
-
-// ---------------------------------------------------------------------------
-// Fixtures
-// ---------------------------------------------------------------------------
-
-function vpActor(string|int $id): Chatable
-{
-    return new class($id) implements Chatable
-    {
-        public function __construct(private readonly string|int $id) {}
-
-        public function getChatomId(): string|int
-        {
-            return $this->id;
-        }
-
-        public function getChatomName(): string
-        {
-            return 'Viewer '.$this->id;
-        }
-
-        public function getChatomAvatar(): ?string
-        {
-            return null;
-        }
-    };
-}
-
-/**
- * A messaging channel with an active Member membership for every given user id.
- *
- * @param  array<int, string>  $memberIds
- */
-function vpChannel(array $memberIds): Channel
-{
-    $channel = Channel::query()->create([
-        'type' => 'messaging',
-        'created_by' => $memberIds[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
-    ]);
-
-    foreach ($memberIds as $userId) {
-        ChannelMember::query()->create([
-            'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
-            'channel_role' => MemberRole::Member,
-            'joined_at' => now(),
-            'notifications' => true,
-        ]);
-    }
-
-    return $channel;
-}
-
-function vpService(): MessageService
-{
-    return app(MessageService::class);
-}
-
-/**
- * Send a plain message (no extension node) in the channel.
- */
-function vpPlainMessage(Channel $channel, Chatable $sender, string $body = 'plain post'): Message
-{
-    return vpService()->send(new SendMessageData(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: $body,
-    ));
-}
-
-/**
- * Send a message carrying a single chatom.poll node and return it.
- *
- * @param  array<int, array{id: string, label: string}>  $options
- */
-function vpPollMessage(
-    Channel $channel,
-    Chatable $sender,
-    string $instanceId = 'poll-1',
-    bool $allowMultiselect = false,
-    array $options = [
-        ['id' => 'A', 'label' => 'Apple'],
-        ['id' => 'B', 'label' => 'Banana'],
-    ],
-    ?string $panel = null,
-): Message {
-    return vpService()->send(new SendMessageData(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: '',
-        panel: $panel,
-        content: ChatomDocument::fromArray([
-            'type' => 'doc',
-            'content' => [[
-                'type' => 'extension',
-                'attrs' => [
-                    'ext' => PollServiceProvider::SLUG,
-                    'instanceId' => $instanceId,
-                    'version' => 1,
-                    'fallbackText' => '[poll]',
-                    'data' => [
-                        'question' => 'Pick',
-                        'options' => $options,
-                        'allowMultiselect' => $allowMultiselect,
-                    ],
-                ],
-            ]],
-        ]),
-    ));
-}
-
-/**
- * Cast a vote for the actor on the poll instance via the real extension action
- * endpoint (the only write path; viewer_state must then surface on READ).
- *
- * @param  string|array<int, string>  $value
- */
-function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $panel = null): TestResponse
-{
-    $payload = ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $key];
-
-    if ($panel !== null) {
-        $payload['panel'] = $panel;
-    }
-
-    return test()->postJson(
-        route('chatom.extensions.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
-        $payload,
-        ['X-Chatom-Actor' => $actor],
-    );
-}
-
-/**
- * GET channel history as a viewer.
- */
-function vpHistory(Channel $channel, string $actor, string $query = ''): TestResponse
-{
-    return test()->getJson(
-        route('chatom.messages.index', ['channel' => $channel->getKey()]).$query,
-        ['X-Chatom-Actor' => $actor],
-    );
-}
-
-/**
- * Plant a member's read cursor deterministically for a given moment. The overlay
- * derives `read` from last_read_position (countUnread's reference), so we resolve the
- * cursor the way a real markRead would: the latest channel message at or before
- * $readAt sets both last_read_message_id and last_read_position. Null $readAt clears
- * the mark (a never-read member).
- */
-function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
-{
-    $member = ChannelMember::query()
-        ->where('channel_id', $channel->getKey())
-        ->where('user_id', $userId)
-        ->firstOrFail();
-
-    $cursorMessageId = null;
-    $cursorPosition = null;
-
-    if ($readAt !== null) {
-        $cursor = Message::query()
-            ->where('channel_id', $channel->getKey())
-            ->where('created_at', '<=', $readAt)
-            ->orderByDesc('position')
-            ->orderByDesc((new Message)->getKeyName())
-            ->first();
-
-        if ($cursor instanceof Message) {
-            $cursorMessageId = $cursor->getKey();
-            $cursorPosition = (int) $cursor->getAttribute('position');
-        }
-    }
-
-    $member->forceFill([
-        'last_read_message_id' => $cursorMessageId,
-        'last_read_position' => $cursorPosition,
-        'last_read_at' => $readAt,
-    ])->save();
-}
-
-/**
- * Send a plain message with an explicit created_at so a page carries messages at
- * distinct, orderable moments the cursor can straddle.
- */
-function vpMessageAt(Channel $channel, Chatable $sender, Carbon $at, string $body = 'post'): Message
-{
-    Carbon::setTestNow($at);
-
-    $message = vpPlainMessage($channel, $sender, body: $body);
-
-    Carbon::setTestNow();
-
-    return $message;
-}
-
-/**
- * The history `data` entry for a message id.
- *
- * @return array<string, mixed>|null
- */
-function vpEntry(TestResponse $response, string $messageId): ?array
-{
-    foreach ((array) $response->json('data') as $entry) {
-        if ((string) ($entry['id'] ?? '') === $messageId) {
-            return $entry;
-        }
-    }
-
-    return null;
-}
 
 // ===========================================================================
 // AC1 — PollHandler implements ProvidesViewerProjection with a BATCHED query
@@ -573,22 +360,6 @@ it('keeps the GET history query count flat as the page grows (no per-message N+1
     // must NOT grow proportionally to the 3.5x larger page.
     expect($large)->toBe($small);
 });
-
-/**
- * Count the DB queries a single GET history request issues for the given viewer.
- */
-function vpCountHistoryQueries(Channel $channel, string $actor): int
-{
-    $queries = 0;
-    $listener = function () use (&$queries): void {
-        $queries++;
-    };
-
-    DB::listen($listener);
-    vpHistory($channel, $actor)->assertOk();
-
-    return $queries;
-}
 
 // ===========================================================================
 // AC2 (forum) — GET /forum/topics/{slug} nests viewer_state on its posts

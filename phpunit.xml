@@ -25,6 +25,12 @@
         <testsuite name="Consumers">
             <directory>tests/Consumers</directory>
         </testsuite>
+        <testsuite name="Receipts">
+            <directory>tests/Receipts</directory>
+        </testsuite>
+        <testsuite name="Golden">
+            <directory>tests/Golden</directory>
+        </testsuite>
     </testsuites>
 
     <source>

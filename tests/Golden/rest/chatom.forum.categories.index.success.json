@@ -1,0 +1,25 @@
+{
+    "body": {
+        "data": [
+            {
+                "config": null,
+                "created_at": "<ts>",
+                "id": "<id:1>",
+                "parent_id": null,
+                "position": 1,
+                "slug": "general",
+                "title": "General",
+                "updated_at": "<ts>"
+            }
+        ]
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/forum/categories"
+    },
+    "status": 200
+}

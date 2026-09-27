@@ -1,0 +1,2 @@
+NEW FAILURE Tests.Feature.BroadcastViewerExtensionStateTest::it emits NO viewer-scoped event for a kind whose handler lacks ProvidesViewerProjection
+known-red=121 executed=121 new=1 fixed=0

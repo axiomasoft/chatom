@@ -1,0 +1,26 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Arch\OwnershipGateTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mownership gate: live surfaces match the shrink-only baseline[39m[90m        [39m [90m0.48s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\OwnershipGateTest[22m [90m>[39m ownership gate: live surfaces matc…   
+[39;1m  Baseline writing is forbidden in CI
+Failed asserting that false is true.[39;22m
+
+  at [32mtests/Arch/OwnershipGateTest.php[39m:[32m80[39m
+     76▕     }
+     77▕     $path = getenv('CHATOM_OWNERSHIP_BASELINE_PATH') ?: __DIR__.'/ownership-baseline.json';
+     78▕ 
+     79▕     if (getenv('CHATOM_OWNERSHIP_BASELINE_WRITE') === '1') {
+  ➜  80▕         expect(OwnershipRegistry::baselineWriteAllowed(getenv('CI') ?: ''))->toBeTrue('Baseline writing is forbidden in CI');
+     81▕         expect(is_file($path))->toBeFalse('Baseline seed is one-time; remove stale entries explicitly');
+     82▕         file_put_contents($path, json_encode($registry->baseline(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
+     83▕     }
+     84▕     $report = $registry->compare(ownershipBaseline($path));
+
+  [33m1   [39m[39;1mtests/Arch/OwnershipGateTest.php[39;22m:[39;1m80[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (57 assertions)[39m
+  [90mDuration:[39m [39m0.52s[39m
+  [90mRandom Order Seed:[39m [39m1790533661[39m
+

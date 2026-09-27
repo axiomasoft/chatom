@@ -1,0 +1,28 @@
+{
+    "body": {
+        "data": {
+            "id": "<id:1>",
+            "meta": [],
+            "name": "golden.txt",
+            "size_bytes": 1024,
+            "state": "validated",
+            "type": "document",
+            "url": "<id:1>"
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": {
+            "file": {
+                "name": "golden.txt",
+                "size": 1024,
+                "type": "text/plain"
+            }
+        },
+        "method": "POST",
+        "uri_template": "api/v1/chatom/channels/{channel}/attachments"
+    },
+    "status": 201
+}

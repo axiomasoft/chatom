@@ -1,0 +1,15 @@
+{
+    "body": {
+        "error": "unauthenticated",
+        "message": "No chatom actor could be resolved for this request."
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "POST",
+        "uri_template": "api/v1/chatom/presence/heartbeat"
+    },
+    "status": 401
+}

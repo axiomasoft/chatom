@@ -1,0 +1,15 @@
+{
+    "body": {
+        "channel_id": "<id:1>",
+        "unread_count": 0
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/channels/{channel}/unread"
+    },
+    "status": 200
+}
