@@ -202,7 +202,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 
 ## Webhook event enum
 
-Webhooks are a separate, reliable delivery channel from realtime broadcasting: domain facts are staged in a transactional outbox and delivered to subscribed HTTP endpoints with retries. The wire identity of each deliverable event is the `Chatom\Enums\Webhooks\WebhookEvent` string-backed enum — its **value** is the name carried in the delivery payload and matched against an endpoint's subscriptions.
+Webhooks are a separate, reliable delivery channel from realtime broadcasting: domain facts are staged in a transactional outbox and delivered to subscribed HTTP endpoints with retries. The wire identity of each deliverable event is the `Chatom\Outbox\OutboxEvent` string-backed enum — its **value** is the name carried in the delivery payload and matched against an endpoint's subscriptions.
 
 | Case | Wire value |
 | --- | --- |
@@ -223,9 +223,9 @@ The enum defines the full webhook vocabulary. Out of the box, only **`message.cr
 Stage a webhook from a listener with the (non-faceted, container-resolved) `WebhookDispatcher`:
 
 ```php
-use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Events\Channels\ChannelCreated;
-use Chatom\Services\Webhooks\WebhookDispatcher;
+use Chatom\Webhooks\Services\WebhookDispatcher;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): void {
@@ -354,7 +354,7 @@ Operation receipts are a separate path. `chatom:prune` does not delete them. The
 
 | Option | Effect |
 | --- | --- |
-| `--days=N` | Override the retention window in days (`N >= 0`). Falls back to `config('chatom.webhooks.retention_days')`, default **30**. |
+| `--days=N` | Override the retention window in days (`N >= 0`). Falls back to `config('chatom-webhooks.retention_days')`, default **30**. |
 
 ::: tip Scheduling
 Run it daily.

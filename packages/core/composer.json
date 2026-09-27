@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom",
-    "description": "Embeddable, transport-agnostic Laravel chat domain core — panels, channels, members, messages, swappable drivers.",
+    "description": "Embeddable, transport-agnostic Laravel chat domain core \u2014 panels, channels, members, messages, swappable drivers.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -69,7 +69,8 @@
                     "chatom_messages",
                     "chatom_pins",
                     "chatom_reactions",
-                    "chatom_receipts"
+                    "chatom_receipts",
+                    "chatom_outbox"
                 ],
                 "config": [
                     "chatom"
@@ -146,13 +147,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

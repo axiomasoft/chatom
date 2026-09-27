@@ -184,8 +184,8 @@ Every contract ships with a zero-dependency default and, where it makes sense, r
 | Name    | Class                                                | Behaviour |
 | ------- | ---------------------------------------------------- | --------- |
 | `null`  | `Chatom\Drivers\Broadcast\NullBroadcastDriver`       | No-op — swallows every event. Tests, CI, "no realtime" deployments. **Default.** |
-| `echo`  | `Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
-| `redis` | `Chatom\Drivers\Broadcast\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
+| `echo`  | `Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
+| `redis` | `Chatom\Broadcasting\Drivers\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
 
 Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}` and presence channel `chatom.channel.{id}`. chatom never owns the channel auth callbacks — you authorize them in your own `routes/channels.php`.
 

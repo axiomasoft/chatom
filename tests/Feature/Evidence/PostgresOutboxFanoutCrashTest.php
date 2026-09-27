@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Services\Webhooks\DeliveryIntent;
 use Chatom\Support\PanelTransaction;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Illuminate\Support\Facades\Bus;
@@ -44,9 +45,10 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
 
     $stage = function (string $connection) use ($prefix): void {
         $bound = (new Panel)->id('fanout')->connection($connection)->tablePrefix($prefix);
-        DeliveryIntent::stage(
+        app(PanelRegistry::class)->register($bound);
+        OutboundIntent::stage(
             panel: $bound,
-            event: WebhookEvent::MessageCreated,
+            event: OutboxEvent::MessageCreated,
             eventId: 'message.created:pg',
             payload: ['channel_id' => 'c-1'],
             topic: 'c-1',

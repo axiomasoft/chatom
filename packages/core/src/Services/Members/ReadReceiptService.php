@@ -7,15 +7,15 @@ namespace Chatom\Services\Members;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Members\MessagesRead;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\ReadWatermarkAdvanceResult;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\PanelTransaction;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
@@ -93,7 +93,7 @@ final readonly class ReadReceiptService
                 if ($advanced->code->emitsFact() && $advanced->lastReadMessageId !== null) {
                     OutboundIntent::stage(
                         panel: $this->panels->get($panel ?? 'default'),
-                        event: WebhookEvent::MessageRead,
+                        event: OutboxEvent::MessageRead,
                         eventId: 'message.read:'.$channelId.':'.$reader->getChatomId().':'.$advanced->lastReadMessageId,
                         payload: [
                             'channel_id' => $channelId,

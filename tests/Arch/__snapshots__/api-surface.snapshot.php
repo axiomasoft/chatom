@@ -206,13 +206,18 @@ return array (
       0 => 'resolveById(int|string $id): ?\\Chatom\\Contracts\\Chatable',
       1 => 'resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Contracts\\Chatable',
     ),
-    'Chatom\\Contracts\\Webhooks\\DnsResolver' =>
+    'Chatom\\Outbox\\Contracts\\OutboundEventSink' =>
+    array (
+      0 => 'dispatch(\\Chatom\\Outbox\\OutboxEvent $event, array $payload, ?string $panel = null): void',
+    ),
+    'Chatom\\Outbox\\Contracts\\OutboxConsumer' =>
+    array (
+      0 => 'consume(\\Chatom\\Panels\\Panel $panel, \\Chatom\\Outbox\\OutboxRecord $record): bool',
+      1 => 'key(): string',
+    ),
+    'Chatom\\Webhooks\\Contracts\\DnsResolver' =>
     array (
       0 => 'resolve(string $host): array',
-    ),
-    'Chatom\\Contracts\\Webhooks\\OutboundEventSink' =>
-    array (
-      0 => 'dispatch(\\Chatom\\Enums\\Webhooks\\WebhookEvent $event, array $payload, ?string $panel = null): void',
     ),
   ),
   'facade' =>
@@ -499,48 +504,6 @@ return array (
       5 => 'SIG-RECOVERY-FAIL',
       6 => 'SIG-CORR',
     ),
-    'Chatom\\Enums\\Webhooks\\DeliveryScope' =>
-    array (
-      0 => 'storage',
-      1 => 'panel',
-      2 => 'trusted_global',
-    ),
-    'Chatom\\Enums\\Webhooks\\SuppressionReason' =>
-    array (
-      0 => 'endpoint_disabled',
-      1 => 'endpoint_revoked',
-      2 => 'destination_revised',
-      3 => 'event_unsubscribed',
-      4 => 'scope_denied',
-      5 => 'scheme_denied',
-      6 => 'userinfo_denied',
-      7 => 'url_ambiguous',
-      8 => 'port_denied',
-      9 => 'dns_failed',
-      10 => 'address_denied',
-      11 => 'rebinding_denied',
-      12 => 'redirect_denied',
-      13 => 'redirect_limit',
-      14 => 'payload_too_large',
-    ),
-    'Chatom\\Enums\\Webhooks\\WebhookEvent' =>
-    array (
-      0 => 'message.created',
-      1 => 'message.updated',
-      2 => 'message.deleted',
-      3 => 'channel.created',
-      4 => 'channel.updated',
-      5 => 'member.added',
-      6 => 'member.removed',
-      7 => 'reaction.added',
-      8 => 'reaction.removed',
-      9 => 'message.read',
-      10 => 'message.pinned',
-      11 => 'message.unpinned',
-      12 => 'channel.archived',
-      13 => 'member.role_changed',
-      14 => 'extension.updated',
-    ),
     'Chatom\\Forum\\Enums\\Ranking\\ForumFeedSort' =>
     array (
       0 => 'hot',
@@ -589,8 +552,8 @@ return array (
     ),
     2 =>
     array (
-      'name' => 'axiomasoft/chatom-delivery',
-      'provider' => 'Chatom\\Delivery\\DeliveryServiceProvider',
+      'name' => 'axiomasoft/chatom-broadcasting',
+      'provider' => 'Chatom\\Broadcasting\\BroadcastingServiceProvider',
     ),
     3 =>
     array (
@@ -621,6 +584,11 @@ return array (
     array (
       'name' => 'axiomasoft/chatom-voice',
       'provider' => 'Chatom\\Voice\\VoiceServiceProvider',
+    ),
+    9 =>
+    array (
+      'name' => 'axiomasoft/chatom-webhooks',
+      'provider' => 'Chatom\\Webhooks\\WebhooksServiceProvider',
     ),
   ),
   'config' =>
@@ -727,12 +695,12 @@ return array (
     'chatom.models.member' => 'Chatom\\Models\\Members\\ChannelMember',
     'chatom.models.mention' => 'Chatom\\Models\\Mentions\\Mention',
     'chatom.models.message' => 'Chatom\\Models\\Messages\\Message',
-    'chatom.models.outbox' => 'Chatom\\Models\\Webhooks\\OutboxMessage',
+    'chatom.models.outbox' => 'Chatom\\Outbox\\OutboxMessage',
     'chatom.models.pin' => 'Chatom\\Models\\Pins\\Pin',
     'chatom.models.reaction' => 'Chatom\\Models\\Reactions\\Reaction',
     'chatom.models.receipt' => 'Chatom\\Models\\Operations\\OperationReceipt',
-    'chatom.models.webhook_delivery' => 'Chatom\\Models\\Webhooks\\WebhookDelivery',
-    'chatom.models.webhook_endpoint' => 'Chatom\\Models\\Webhooks\\WebhookEndpoint',
+    'chatom.models.webhook_delivery' => 'Chatom\\Webhooks\\Models\\WebhookDelivery',
+    'chatom.models.webhook_endpoint' => 'Chatom\\Webhooks\\Models\\WebhookEndpoint',
     'chatom.operations.audit_recorder' => 'Chatom\\Audit\\DatabaseAuditRecorder',
     'chatom.operations.signal_recorder' => 'Chatom\\Telemetry\\NullSignalRecorder',
     'chatom.pagination.default_limit' => 50,
@@ -755,7 +723,7 @@ return array (
       9 => 'Chatom\\Pipeline\\Pipes\\PersistAttachments',
       10 => 'Chatom\\Pipeline\\Pipes\\AttachExtensions',
       11 => 'Chatom\\Pipeline\\Pipes\\BroadcastMessage',
-      12 => 'Chatom\\Pipeline\\Pipes\\TriggerWebhooks',
+      12 => 'Chatom\\Pipeline\\Pipes\\RecordOutboxEvent',
       13 => 'Chatom\\Pipeline\\Pipes\\NotifyOfflineMembers',
     ),
     'chatom.presence.heartbeat_ttl' => 30,
@@ -778,22 +746,6 @@ return array (
     'chatom.table_names.webhook_endpoints' => 'chatom_webhook_endpoints',
     'chatom.user.model' => NULL,
     'chatom.user.resolver' => NULL,
-    'chatom.webhooks.backoff' =>
-    array (
-      0 => 10,
-      1 => 30,
-      2 => 60,
-      3 => 300,
-    ),
-    'chatom.webhooks.disable_after_failures' => 10,
-    'chatom.webhooks.lease_seconds' => 40,
-    'chatom.webhooks.max_attempts' => 5,
-    'chatom.webhooks.max_body_bytes' => 262144,
-    'chatom.webhooks.max_redirects' => 3,
-    'chatom.webhooks.replay_window_seconds' => 300,
-    'chatom.webhooks.retention_days' => 30,
-    'chatom.webhooks.rotation_window_seconds' => 86400,
-    'chatom.webhooks.timeout' => 10,
   ),
   'routes' =>
   array (

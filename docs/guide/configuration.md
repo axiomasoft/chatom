@@ -119,9 +119,9 @@ Every default-panel entity resolves its class through this map (D3). Relations r
 | `models.attachment` | `Chatom\Attachments\Models\Attachment` |
 | `models.pin` | `Chatom\Models\Pins\Pin` |
 | `models.mention` | `Chatom\Models\Mentions\Mention` |
-| `models.outbox` | `Chatom\Models\Webhooks\OutboxMessage` |
-| `models.webhook_endpoint` | `Chatom\Models\Webhooks\WebhookEndpoint` |
-| `models.webhook_delivery` | `Chatom\Models\Webhooks\WebhookDelivery` |
+| `models.outbox` | `Chatom\Outbox\OutboxMessage` |
+| `models.webhook_endpoint` | `Chatom\Webhooks\Models\WebhookEndpoint` |
+| `models.webhook_delivery` | `Chatom\Webhooks\Models\WebhookDelivery` |
 
 To override, extend the model and swap the binding:
 
@@ -504,7 +504,7 @@ The reliable side-channel (distinct from low-latency realtime broadcast). `Outbo
 | `webhooks.disable_after_failures` | `10` | `CHATOM_WEBHOOK_DISABLE_AFTER` | Consecutive endpoint failures that flip `is_active` off (circuit breaker). |
 | `webhooks.retention_days` | `30` | `CHATOM_WEBHOOK_RETENTION_DAYS` | Age (days) past which dispatched outbox rows and terminal (`delivered`/`dead`) deliveries are pruned by `chatom:prune`. |
 
-`Config::webhookBackoff($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. An empty `backoff` array yields `0` (immediate retry).
+`\Chatom\Webhooks\WebhooksConfig::backoff($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. An empty `backoff` array yields `0` (immediate retry).
 
 ```php
 'webhooks' => [
@@ -620,7 +620,7 @@ CHATOM_WEBHOOK_RETENTION_DAYS=30
 ```
 
 ::: tip Reading config in code
-Always read chatom config through `Chatom\Support\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `Config::webhookBackoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
+Always read chatom config through `Chatom\Support\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
 :::
 
 ## Related

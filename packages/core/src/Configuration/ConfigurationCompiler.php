@@ -48,7 +48,6 @@ final class ConfigurationCompiler
         'attachments',
         'content_filters',
         'pipeline',
-        'webhooks',
         'channel_types',
         'extensions',
         'idempotency',
@@ -81,7 +80,7 @@ final class ConfigurationCompiler
         }
 
         foreach ($models as $key => $class) {
-            if (in_array($key, ['attachment', 'outbox', 'webhook_endpoint', 'webhook_delivery'], true)
+            if (in_array($key, ['attachment', 'outbox'], true)
                 && ! class_exists($class)) {
                 continue;
             }

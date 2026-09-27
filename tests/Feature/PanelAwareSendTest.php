@@ -10,7 +10,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
-use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Outbox\OutboxMessage;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;

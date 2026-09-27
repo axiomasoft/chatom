@@ -9,7 +9,7 @@ use Chatom\Enums\Telemetry\MetricOperation;
 use Chatom\Enums\Telemetry\MetricOutcome;
 use Chatom\Enums\Telemetry\ProjectionCode;
 use Chatom\Enums\Telemetry\SignalName;
-use Chatom\Enums\Webhooks\SuppressionReason;
+use Chatom\Plugins\LegacyRegistration;
 
 /**
  * Drops deny labels and coerces remaining values onto closed enums.
@@ -55,7 +55,7 @@ final class LabelGuard
         return match ($key) {
             'operation' => MetricOperation::fromOperation($raw)->value,
             'outcome' => self::outcome(signal: $signal, raw: $raw),
-            'failure_class' => SuppressionReason::tryFrom($raw)?->value,
+            'failure_class' => in_array($raw, LegacyRegistration::telemetryLabelValues(app(), 'failure_class'), true) ? $raw : null,
             'projection' => ProjectionCode::tryFrom($raw)?->value,
             default => null,
         };

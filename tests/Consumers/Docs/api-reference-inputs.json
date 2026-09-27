@@ -13,9 +13,14 @@
             "source": "packages/attachments/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-delivery",
-            "provider": "Chatom\\Delivery\\DeliveryServiceProvider",
-            "source": "packages/delivery/composer.json"
+            "name": "axiomasoft/chatom-webhooks",
+            "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "source": "packages/webhooks/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-broadcasting",
+            "provider": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
+            "source": "packages/broadcasting/composer.json"
         },
         {
             "name": "axiomasoft/chatom-full",
@@ -127,8 +132,8 @@
             "Chatom\\Contracts\\Repair\\ProjectionRebuilder",
             "Chatom\\Contracts\\Telemetry\\SignalRecorder",
             "Chatom\\Contracts\\UserResolver",
-            "Chatom\\Contracts\\Webhooks\\DnsResolver",
-            "Chatom\\Contracts\\Webhooks\\OutboundEventSink"
+            "Chatom\\Webhooks\\Contracts\\DnsResolver",
+            "Chatom\\Outbox\\Contracts\\OutboundEventSink"
         ],
         "exceptions": [
             "Chatom\\Exceptions\\ActionNotAllowedException",
@@ -200,7 +205,8 @@
         "providers": [
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Attachments\\AttachmentsServiceProvider",
-            "Chatom\\Delivery\\DeliveryServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "Chatom\\Broadcasting\\BroadcastingServiceProvider",
             "Chatom\\Presence\\PresenceServiceProvider",
             "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",

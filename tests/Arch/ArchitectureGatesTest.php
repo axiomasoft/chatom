@@ -50,7 +50,8 @@ test('companions require the engine and only forum and voice may require attachm
         'forum' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
         'poll' => ['axiomasoft/chatom'],
         'voice' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
-        'delivery' => ['axiomasoft/chatom'],
+        'webhooks' => ['axiomasoft/chatom'],
+        'broadcasting' => ['axiomasoft/chatom'],
         'attachments' => ['axiomasoft/chatom'],
         'presence' => ['axiomasoft/chatom'],
         'search' => ['axiomasoft/chatom'],
@@ -88,7 +89,7 @@ test('L3: companions do not import internal core prefixes', function (): void {
     $coreSrc = p09ArchitectureCoreSrc();
     $hits = [];
 
-    foreach (['forum', 'poll', 'voice', 'delivery', 'attachments', 'presence', 'search', 'push'] as $package) {
+    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search', 'push'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::internalCoreImports($repo.'/packages/'.$package.'/src', $coreSrc));
     }
 
@@ -107,7 +108,7 @@ test('L4: core does not write companion-owned tables', function (): void {
         ArchitectureGateScanner::OWNED_TABLES['forum'],
         ArchitectureGateScanner::OWNED_TABLES['poll'],
         ArchitectureGateScanner::OWNED_TABLES['attachments'],
-        ArchitectureGateScanner::OWNED_TABLES['delivery'],
+        ArchitectureGateScanner::OWNED_TABLES['webhooks'],
     );
 
     expect(ArchitectureGateScanner::foreignTableWrites(p09ArchitectureCoreSrc(), $foreign))->toBe([]);
@@ -135,7 +136,7 @@ test('providers keep I/O out of register()', function (): void {
     $repo = p09ArchitectureRepo();
     $hits = ArchitectureGateScanner::invalidRegister($repo.'/packages/core/src');
 
-    foreach (['forum', 'poll', 'voice', 'delivery', 'attachments', 'presence', 'search', 'push'] as $package) {
+    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search', 'push'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::invalidRegister($repo.'/packages/'.$package.'/src'));
     }
 

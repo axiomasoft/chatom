@@ -62,7 +62,8 @@ build_artifacts() {
   mkdir -p "$ARTIFACTS"
   stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
   stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
-  stage_package_archive "${ROOT}/packages/delivery" "axiomasoft-chatom-delivery"
+  stage_package_archive "${ROOT}/packages/webhooks" "axiomasoft-chatom-webhooks"
+  stage_package_archive "${ROOT}/packages/broadcasting" "axiomasoft-chatom-broadcasting"
   stage_package_archive "${ROOT}/packages/attachments" "axiomasoft-chatom-attachments"
   stage_package_archive "${ROOT}/packages/presence" "axiomasoft-chatom-presence"
   stage_package_archive "${ROOT}/packages/search" "axiomasoft-chatom-search"
@@ -80,7 +81,8 @@ profile_requirements() {
   case "$1" in
     core-only) echo "axiomasoft/chatom" ;;
     batteries) echo "axiomasoft/chatom-full" ;;
-    delivery) echo "axiomasoft/chatom-delivery" ;;
+    webhooks) echo "axiomasoft/chatom-webhooks" ;;
+    broadcasting) echo "axiomasoft/chatom-broadcasting" ;;
     attachments) echo "axiomasoft/chatom-attachments" ;;
     presence) echo "axiomasoft/chatom-presence" ;;
     search) echo "axiomasoft/chatom-search" ;;
@@ -96,8 +98,9 @@ profile_requirements() {
 profile_providers() {
   case "$1" in
     core-only) echo "Chatom\\ChatomServiceProvider" ;;
-    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
-    delivery) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider" ;;
+    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider,Chatom\\Broadcasting\\BroadcastingServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
+    webhooks) echo "Chatom\\ChatomServiceProvider,Chatom\\Webhooks\\WebhooksServiceProvider" ;;
+    broadcasting) echo "Chatom\\ChatomServiceProvider,Chatom\\Broadcasting\\BroadcastingServiceProvider" ;;
     attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
     search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;

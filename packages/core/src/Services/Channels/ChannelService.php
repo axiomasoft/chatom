@@ -13,7 +13,6 @@ use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Channels\ChannelTransitionCode;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Members\MembershipTransitionCode;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Channels\ChannelArchived;
 use Chatom\Events\Channels\ChannelCreated;
 use Chatom\Events\Channels\ChannelUpdated;
@@ -30,12 +29,13 @@ use Chatom\Models\Members\ChannelMember;
 use Chatom\Operations\ActorIdentity;
 use Chatom\Operations\ChannelTransitionResult;
 use Chatom\Operations\MembershipTransitionResult;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Channels\ChannelPolicy;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Support\PanelTransaction;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -114,7 +114,7 @@ final readonly class ChannelService
             $panelModel = $this->panels->get($data->panel ?? 'default');
             OutboundIntent::stage(
                 panel: $panelModel,
-                event: WebhookEvent::ChannelCreated,
+                event: OutboxEvent::ChannelCreated,
                 eventId: 'channel.created:'.$channel->getKey(),
                 payload: ['channel_id' => (string) $channel->getKey()],
                 topic: (string) $channel->getKey(),
@@ -124,7 +124,7 @@ final readonly class ChannelService
             foreach ($seated as $member) {
                 OutboundIntent::stage(
                     panel: $panelModel,
-                    event: WebhookEvent::MemberAdded,
+                    event: OutboxEvent::MemberAdded,
                     eventId: 'member.added:'.$member->getKey(),
                     payload: [
                         'channel_id' => (string) $channel->getKey(),
@@ -313,7 +313,7 @@ final readonly class ChannelService
                 panel: $this->panel($panel),
                 channelId: $channelId,
                 result: $this->channels->transitionMembershipAdd(context: $context, role: $role),
-                event: WebhookEvent::MemberAdded,
+                event: OutboxEvent::MemberAdded,
                 eventId: 'member.added:'.$channelId.':'.$userId,
             );
         });
@@ -352,7 +352,7 @@ final readonly class ChannelService
                 panel: $this->panel($panel),
                 channelId: $channelId,
                 result: $this->channels->transitionMembershipRemove(context: $context),
-                event: WebhookEvent::MemberRemoved,
+                event: OutboxEvent::MemberRemoved,
                 eventId: 'member.removed:'.$channelId.':'.$userId,
             );
         });
@@ -416,7 +416,7 @@ final readonly class ChannelService
                     role: $role,
                     expectedRevision: $expectedRevision,
                 ),
-                event: WebhookEvent::MemberRoleChanged,
+                event: OutboxEvent::MemberRoleChanged,
                 eventId: 'member.role_changed:'.$channelId.':'.$userId.':'.$expectedRevision,
             );
         });
@@ -570,7 +570,7 @@ final readonly class ChannelService
                 if ($deleted->code === ChannelTransitionCode::Created) {
                     OutboundIntent::stage(
                         panel: $panel,
-                        event: WebhookEvent::ChannelArchived,
+                        event: OutboxEvent::ChannelArchived,
                         eventId: 'channel.archived:'.$channelId.':'.$expectedRevision,
                         payload: ['channel_id' => $channelId, 'archived' => true],
                         topic: $channelId,
@@ -592,7 +592,7 @@ final readonly class ChannelService
             $updated = $this->channels->transitionChannelUpdate($locked, $attributes, $expectedRevision);
 
             if ($updated->code === ChannelTransitionCode::Created) {
-                $event = $operation === 'update' ? WebhookEvent::ChannelUpdated : WebhookEvent::ChannelArchived;
+                $event = $operation === 'update' ? OutboxEvent::ChannelUpdated : OutboxEvent::ChannelArchived;
                 OutboundIntent::stage(
                     panel: $panel,
                     event: $event,
@@ -611,7 +611,7 @@ final readonly class ChannelService
         Panel $panel,
         string $channelId,
         MembershipTransitionResult $result,
-        WebhookEvent $event,
+        OutboxEvent $event,
         string $eventId,
     ): MembershipTransitionResult {
         if ($result->code === MembershipTransitionCode::Created) {

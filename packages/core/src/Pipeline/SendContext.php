@@ -13,7 +13,7 @@ use RuntimeException;
  * SendMessageData command. The pipeline payload stays the immutable command DTO
  * (so MessagePipe::handle keeps typing SendMessageData); the persisted Message
  * is recorded here by PersistMessage so the side-effect pipes after the boundary
- * (Broadcast / Webhooks / Notify) and the MessageService can read it.
+ * (Broadcast / Outbox / Notify) and the MessageService can read it.
  *
  * One instance per send, constructed by the runner and injected into pipe
  * constructors. Never a container singleton or `instance()` binding (D07).

@@ -16,7 +16,6 @@ use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageTransitionCode;
 use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Messages\MessageDeleted;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Events\Messages\MessageSending;
@@ -29,14 +28,16 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Operations\MessageTransitionResult;
 use Chatom\Operations\ReceiptRetention;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Pipeline\SendMessagePipeline;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Chatom\Services\Extensions\ExtensionChildWriter;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -190,7 +191,7 @@ final readonly class MessageService
                 );
                 OutboundIntent::stage(
                     panel: $panel,
-                    event: WebhookEvent::MessageUpdated,
+                    event: OutboxEvent::MessageUpdated,
                     eventId: 'message.updated:'.$messageId.':'.$outcome->message->revision,
                     payload: [
                         'message_id' => $messageId,
@@ -252,7 +253,7 @@ final readonly class MessageService
                 );
                 OutboundIntent::stage(
                     panel: $panel,
-                    event: WebhookEvent::MessageDeleted,
+                    event: OutboxEvent::MessageDeleted,
                     eventId: 'message.deleted:'.$messageId.':'.$expectedRevision,
                     payload: [
                         'message_id' => $messageId,
@@ -303,25 +304,8 @@ final readonly class MessageService
 
     private function deliveryBlocksPurge(Panel $panel, string $messageId): bool
     {
-        $table = $panel->table('webhook_deliveries');
-        $connection = PanelTransaction::connection($panel);
-
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
-            return false;
-        }
-
-        $payloads = $connection->table($table)
-            ->whereIn('status', ['pending', 'leased'])
-            ->pluck('payload');
-
-        foreach ($payloads as $payload) {
-            $decoded = is_string($payload) ? json_decode($payload, true) : $payload;
-
-            if (! is_array($decoded)) {
-                continue;
-            }
-
-            if (($decoded['message_id'] ?? null) === $messageId) {
+        foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
+            if ($participant->blocksPurge($panel, $messageId)) {
                 return true;
             }
         }

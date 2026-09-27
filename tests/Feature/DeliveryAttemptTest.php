@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
-use Chatom\Services\Webhooks\DeliveryAttempt;
-use Chatom\Support\Config;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Services\DeliveryAttempt;
+use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -52,10 +52,10 @@ it('rejects a stale token and keeps the newer lease', function (): void {
 });
 
 it('fails early when the lease does not outlive the HTTP timeout', function (): void {
-    config()->set('chatom.webhooks.timeout', 10);
-    config()->set('chatom.webhooks.lease_seconds', 10);
+    config()->set('chatom-webhooks.timeout', 10);
+    config()->set('chatom-webhooks.lease_seconds', 10);
 
-    expect(fn () => Config::webhookLeaseSeconds())->toThrow(InvalidArgumentException::class);
+    expect(fn () => WebhooksConfig::leaseSeconds())->toThrow(InvalidArgumentException::class);
 });
 
 it('reclaims an expired lease and refuses a retry before its due time', function (): void {

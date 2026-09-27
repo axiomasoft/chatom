@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Jobs\DeliverWebhook;
-use Chatom\Models\Webhooks\OutboxMessage;
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
-use Chatom\Services\Webhooks\OutboxRelay;
+use Chatom\Outbox\OutboxMessage;
+use Chatom\Outbox\OutboxRelay;
+use Chatom\Webhooks\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
@@ -311,7 +311,7 @@ it('chatom:relay honours the --limit option', function (): void {
 // ---------------------------------------------------------------------------
 
 it('chatom:prune deletes settled outbox rows and terminal deliveries past retention but keeps fresh/pending', function (): void {
-    config()->set('chatom.webhooks.retention_days', 30);
+    config()->set('chatom-webhooks.retention_days', 30);
 
     $endpoint = relayEndpoint();
 
@@ -387,7 +387,7 @@ it('chatom:prune honours the --days override', function (): void {
 });
 
 it('chatom:prune respects retention measured via Carbon::setTestNow', function (): void {
-    config()->set('chatom.webhooks.retention_days', 30);
+    config()->set('chatom-webhooks.retention_days', 30);
 
     $endpoint = relayEndpoint();
 

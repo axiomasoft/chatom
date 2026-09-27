@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Tests;
 
 use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Contracts\Attachments\AttachmentProbe;
-use Chatom\Delivery\DeliveryServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
@@ -15,6 +15,7 @@ use Chatom\Search\SearchServiceProvider;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Chatom\Voice\VoiceServiceProvider;
+use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -56,7 +57,7 @@ abstract class TestCase extends Orchestra
     {
         return [
             ChatomServiceProvider::class,
-            DeliveryServiceProvider::class,
+            WebhooksServiceProvider::class, BroadcastingServiceProvider::class,
             AttachmentsServiceProvider::class,
             PresenceServiceProvider::class,
             SearchServiceProvider::class,

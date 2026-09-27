@@ -13,7 +13,6 @@ use Chatom\Contracts\Extensions\ProvidesViewerProjection;
 use Chatom\Contracts\Messages\MessageRepository;
 use Chatom\Contracts\Operations\OperationReceiptStore;
 use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Extensions\ExtensionUpdated;
 use Chatom\Exceptions\ActionNotAllowedException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
@@ -29,6 +28,8 @@ use Chatom\Operations\ActorIdentity;
 use Chatom\Operations\ExtensionActionFingerprint;
 use Chatom\Operations\ReceiptCompletion;
 use Chatom\Operations\ReceiptIntent;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
@@ -36,7 +37,6 @@ use Chatom\Support\ExtensionRegistry;
 use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Support\PanelTransaction;
 use Chatom\Support\ScopeResolver;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -301,7 +301,7 @@ final readonly class ExtensionActionService
             $panelId = (string) ($message->getAttribute('panel') ?: 'default');
             OutboundIntent::stage(
                 panel: $this->panels->get($panelId),
-                event: WebhookEvent::ExtensionUpdated,
+                event: OutboxEvent::ExtensionUpdated,
                 eventId: 'extension.updated:'.$instanceId.':'.($idempotencyKey ?? $actionId.':'.$version),
                 payload: [
                     'message_id' => (string) $message->getKey(),

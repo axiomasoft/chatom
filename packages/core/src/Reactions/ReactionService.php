@@ -7,7 +7,6 @@ namespace Chatom\Reactions;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Reactions\ReactionRepository;
 use Chatom\Enums\Reactions\ReactionTransitionCode;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Reactions\ReactionAdded;
 use Chatom\Events\Reactions\ReactionRemoved;
 use Chatom\Exceptions\Reactions\ReactionNotAllowedException;
@@ -17,10 +16,11 @@ use Chatom\Models\Messages\Message;
 use Chatom\Models\Reactions\Reaction;
 use Chatom\Operations\ReactionTransitionContext;
 use Chatom\Operations\ReactionTransitionResult;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\PanelTransaction;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -89,7 +89,7 @@ readonly class ReactionService
             if ($result->code === ReactionTransitionCode::Created && $result->reaction instanceof Reaction) {
                 OutboundIntent::stage(
                     panel: $this->panels->get($panelId ?? 'default'),
-                    event: WebhookEvent::ReactionAdded,
+                    event: OutboxEvent::ReactionAdded,
                     eventId: 'reaction.added:'.$result->reaction->getKey(),
                     payload: [
                         'message_id' => $messageId,
@@ -157,7 +157,7 @@ readonly class ReactionService
             if ($result->code === ReactionTransitionCode::Created) {
                 OutboundIntent::stage(
                     panel: $this->panels->get($panelId ?? 'default'),
-                    event: WebhookEvent::ReactionRemoved,
+                    event: OutboxEvent::ReactionRemoved,
                     eventId: 'reaction.removed:'.$messageId.':'.$actor->getChatomId().':'.$emoji,
                     payload: [
                         'message_id' => $messageId,

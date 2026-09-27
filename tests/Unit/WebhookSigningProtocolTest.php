@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Webhooks\DnsResolver;
-use Chatom\Enums\Webhooks\DeliveryScope;
-use Chatom\Models\Webhooks\WebhookEndpoint;
-use Chatom\Services\Webhooks\EndpointAudience;
-use Chatom\Services\Webhooks\WebhookSignature;
-use Chatom\Support\Config;
+use Chatom\Webhooks\Contracts\DnsResolver;
+use Chatom\Webhooks\Enums\DeliveryScope;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Services\EndpointAudience;
+use Chatom\Webhooks\Services\WebhookSignature;
+use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -72,7 +72,7 @@ it('signs the versioned canonical bytes and rejects a mutated body, timestamp, d
 it('rejects an expired timestamp and a delivery id that was already seen', function (): void {
     $signer = new WebhookSignature;
     $parts = signedParts();
-    $window = Config::webhookReplayWindowSeconds();
+    $window = WebhooksConfig::replayWindowSeconds();
 
     expect(accept($signer, $parts, ['now' => (int) $parts['timestamp'] + $window + 1]))->toBeFalse()
         ->and(accept($signer, $parts, ['seenDeliveryIds' => ['del-1']]))->toBeFalse()

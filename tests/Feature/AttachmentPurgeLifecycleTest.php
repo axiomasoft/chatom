@@ -10,9 +10,9 @@ use Chatom\Enums\Attachments\MediaState;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Services\Messages\MessageService;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 

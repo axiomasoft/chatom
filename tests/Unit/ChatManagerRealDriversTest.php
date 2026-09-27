@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Drivers\FlysystemStorageDriver;
+use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
 use Chatom\ChatManager;
-use Chatom\Drivers\Broadcast\LaravelEchoBroadcastDriver;
-use Chatom\Drivers\Broadcast\RedisBroadcastDriver;
 use Chatom\Presence\RedisPresenceStore;
 use Chatom\Search\Drivers\DatabaseSearchDriver;
 

@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-poll",
-    "description": "Interactive poll extension for chatom — a server-authoritative vote round-trip with live tallies. The worked dogfood example of the chatom extension framework.",
+    "description": "Interactive poll extension for chatom \u2014 a server-authoritative vote round-trip with live tallies. The worked dogfood example of the chatom extension framework.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -73,13 +73,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

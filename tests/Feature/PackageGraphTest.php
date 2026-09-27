@@ -5,6 +5,7 @@ use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
 use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Presence\CachePresenceStore;
 use Chatom\Search\Services\SearchService;
+use Chatom\Webhooks\Services\WebhookFanout;
 
 it('keeps the engine free of companion requires', function (): void {
     $engine = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -16,23 +17,25 @@ it('keeps the engine free of companion requires', function (): void {
         ]);
 });
 
-it('pins the batteries metapackage to engine, delivery, attachments, and presence', function (): void {
+it('pins the batteries metapackage to engine, attachments, webhooks, broadcasting, and presence', function (): void {
     $meta = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/full/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 
     expect($meta['type'])->toBe('metapackage')
         ->and($meta['require'])->toBe([
             'axiomasoft/chatom' => 'self.version',
-            'axiomasoft/chatom-delivery' => 'self.version',
             'axiomasoft/chatom-attachments' => 'self.version',
             'axiomasoft/chatom-presence' => 'self.version',
             'php' => '^8.4',
+            'axiomasoft/chatom-webhooks' => 'self.version',
+            'axiomasoft/chatom-broadcasting' => 'self.version',
         ]);
 });
 
 it('ships extracted classes from the package src roots with their public names', function (): void {
     $root = dirname(__DIR__, 2);
     $classes = [
-        'delivery' => [BroadcastDomainEvents::class, 'Broadcasting/BroadcastDomainEvents.php', 'Delivery/DeliveryServiceProvider.php'],
+        'broadcasting' => [BroadcastDomainEvents::class, 'BroadcastDomainEvents.php', 'BroadcastingServiceProvider.php'],
+        'webhooks' => [WebhookFanout::class, 'Services/WebhookFanout.php', 'WebhooksServiceProvider.php'],
         'attachments' => [EloquentAttachmentStoreRepository::class, 'Repositories/EloquentAttachmentStoreRepository.php', 'AttachmentsServiceProvider.php'],
         'presence' => [CachePresenceStore::class, 'CachePresenceStore.php', 'PresenceServiceProvider.php'],
         'search' => [SearchService::class, 'Services/SearchService.php', 'SearchServiceProvider.php'],
@@ -42,7 +45,7 @@ it('ships extracted classes from the package src roots with their public names',
         $directory = "{$root}/packages/{$package}";
         $manifest = json_decode((string) file_get_contents("{$directory}/composer.json"), true, flags: JSON_THROW_ON_ERROR);
 
-        $prefix = $package === 'delivery' ? 'Chatom\\' : 'Chatom\\'.ucfirst($package).'\\';
+        $prefix = 'Chatom\\'.ucfirst($package).'\\';
 
         expect($manifest['autoload']['psr-4'])->toBe([$prefix => 'src/'])
             ->and("{$directory}/src/{$path}")->toBeFile()

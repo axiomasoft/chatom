@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
+    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -13,13 +13,14 @@
         "php": "^8.4",
         "axiomasoft/chatom": "1.0.0-rc.1",
         "axiomasoft/chatom-full": "1.0.0-rc.1",
-        "axiomasoft/chatom-delivery": "1.0.0-rc.1",
         "axiomasoft/chatom-attachments": "1.0.0-rc.1",
         "axiomasoft/chatom-presence": "1.0.0-rc.1",
         "axiomasoft/chatom-search": "1.0.0-rc.1",
         "axiomasoft/chatom-poll": "1.0.0-rc.1",
         "axiomasoft/chatom-forum": "1.0.0-rc.1",
-        "axiomasoft/chatom-voice": "1.0.0-rc.1"
+        "axiomasoft/chatom-voice": "1.0.0-rc.1",
+        "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+        "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -46,13 +47,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

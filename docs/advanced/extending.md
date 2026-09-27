@@ -31,7 +31,7 @@ ships in `config('chatom.pipeline.send_message')`:
         \Chatom\Pipeline\Pipes\PersistMessage::class,    // ← the boundary
         \Chatom\Pipeline\Pipes\PersistMentions::class,
         \Chatom\Pipeline\Pipes\BroadcastMessage::class,
-        \Chatom\Pipeline\Pipes\TriggerWebhooks::class,
+        \Chatom\Pipeline\Pipes\RecordOutboxEvent::class,
         \Chatom\Pipeline\Pipes\NotifyOfflineMembers::class,
     ],
 ],
@@ -143,7 +143,7 @@ base list (panel pipeline override ?? config chatom.pipeline.send_message)
         \Chatom\Pipeline\Pipes\PersistMessage::class,
         \Chatom\Pipeline\Pipes\PersistMentions::class,
         \Chatom\Pipeline\Pipes\BroadcastMessage::class,
-        \Chatom\Pipeline\Pipes\TriggerWebhooks::class,
+        \Chatom\Pipeline\Pipes\RecordOutboxEvent::class,
         \Chatom\Pipeline\Pipes\NotifyOfflineMembers::class,
     ],
 ],

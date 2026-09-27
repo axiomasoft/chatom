@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+it('refuses an endpoint stored for another connection unless that revision is allowlisted', function (): void {
+    $panel = app(PanelRegistry::class)->get('default');
+    $connection = $panel->connectionName();
+
+    WebhookEndpoint::query()->create([
+        'url' => 'https://hooks.test/foreign',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+        'storage_connection' => $connection.'-other',
+        'allow_cross_scope' => false,
+    ]);
+    WebhookEndpoint::query()->create([
+        'url' => 'https://hooks.test/allowed',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+        'storage_connection' => $connection.'-other',
+        'delivery_scope' => 'trusted_global',
+        'scope_allowlist' => ['default'],
+        'allow_cross_scope' => true,
+    ]);
+
+    OutboundIntent::stage(
+        panel: $panel,
+        event: OutboxEvent::MessageCreated,
+        eventId: 'message.created:scope',
+        payload: ['channel_id' => 'c-1'],
+    );
+
+    expect(WebhookDelivery::query()->count())->toBe(1)
+        ->and(DB::table('chatom_webhook_deliveries')->where('event_id', 'message.created:scope')->count())->toBe(1);
+});

@@ -18,7 +18,7 @@ The monorepo is a single git repository. Its root `composer.json` exists for loc
 | --- | --- | --- | --- |
 | `axiomasoft/chatom` | Engine | `Chatom\` | `php`, `illuminate/*` — and nothing else |
 | `axiomasoft/chatom-full` | Metapackage ("batteries included") | none | engine + delivery + attachments + presence at `self.version` |
-| `axiomasoft/chatom-delivery` | Companion | `Chatom\Delivery\` | engine `^0.1` |
+| `axiomasoft/chatom-delivery` | Companion | `Chatom\Webhooks\` | engine `^0.1` |
 | `axiomasoft/chatom-attachments` | Companion | `Chatom\Attachments\` | engine `^0.1` |
 | `axiomasoft/chatom-presence` | Companion | `Chatom\Presence\` | engine `^0.1` |
 | `axiomasoft/chatom-search` | Companion, not in the metapackage | `Chatom\Search\` | engine `^0.1`; `suggest` on the engine |
@@ -101,7 +101,7 @@ The four extracted companions map `Chatom\\` to `src/`, so relocated classes kee
 | Package | Root namespace | Code directory |
 | --- | --- | --- |
 | `axiomasoft/chatom` | `Chatom\` | `packages/core/src` |
-| `axiomasoft/chatom-delivery` | `Chatom\Delivery\` | `packages/delivery/src` |
+| `axiomasoft/chatom-delivery` | `Chatom\Webhooks\` | `packages/delivery/src` |
 | `axiomasoft/chatom-attachments` | `Chatom\Attachments\` | `packages/attachments/src` |
 | `axiomasoft/chatom-presence` | `Chatom\Presence\` | `packages/presence/src` |
 | `axiomasoft/chatom-search` | `Chatom\Search\` | `packages/search/src` |

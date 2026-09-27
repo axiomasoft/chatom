@@ -7,7 +7,7 @@ use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\DeleteScope;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
-use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Outbox\OutboxEvent;
 
 it('backs every MemberRole case with its wire value', function (): void {
     expect(MemberRole::Owner->value)->toBe('owner')
@@ -36,15 +36,15 @@ it('backs every DeleteScope case with its wire value', function (): void {
 });
 
 it('backs every WebhookEvent case with its dotted wire name', function (): void {
-    expect(WebhookEvent::MessageCreated->value)->toBe('message.created')
-        ->and(WebhookEvent::MessageUpdated->value)->toBe('message.updated')
-        ->and(WebhookEvent::MessageDeleted->value)->toBe('message.deleted')
-        ->and(WebhookEvent::ChannelCreated->value)->toBe('channel.created')
-        ->and(WebhookEvent::ChannelUpdated->value)->toBe('channel.updated')
-        ->and(WebhookEvent::MemberAdded->value)->toBe('member.added')
-        ->and(WebhookEvent::MemberRemoved->value)->toBe('member.removed')
-        ->and(WebhookEvent::ReactionAdded->value)->toBe('reaction.added')
-        ->and(WebhookEvent::MessageRead->value)->toBe('message.read');
+    expect(OutboxEvent::MessageCreated->value)->toBe('message.created')
+        ->and(OutboxEvent::MessageUpdated->value)->toBe('message.updated')
+        ->and(OutboxEvent::MessageDeleted->value)->toBe('message.deleted')
+        ->and(OutboxEvent::ChannelCreated->value)->toBe('channel.created')
+        ->and(OutboxEvent::ChannelUpdated->value)->toBe('channel.updated')
+        ->and(OutboxEvent::MemberAdded->value)->toBe('member.added')
+        ->and(OutboxEvent::MemberRemoved->value)->toBe('member.removed')
+        ->and(OutboxEvent::ReactionAdded->value)->toBe('reaction.added')
+        ->and(OutboxEvent::MessageRead->value)->toBe('message.read');
 });
 
 it('backs every MessageType case with its wire value', function (): void {

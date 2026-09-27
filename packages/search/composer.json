@@ -53,13 +53,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

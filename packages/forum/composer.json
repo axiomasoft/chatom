@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-forum",
-    "description": "Forum extension for chatom — topic channels with moderation (lock, hide/pending messages) over the chat domain core. A second worked dogfood of the chatom channel-type framework.",
+    "description": "Forum extension for chatom \u2014 topic channels with moderation (lock, hide/pending messages) over the chat domain core. A second worked dogfood of the chatom channel-type framework.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -92,13 +92,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

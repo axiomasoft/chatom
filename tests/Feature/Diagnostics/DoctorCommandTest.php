@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Chatom\Contracts\Chatable;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Models\Channels\Channel;
-use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Channels\ChannelService;
+use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -99,8 +99,8 @@ it('prints human output and redacts seeded secrets', function (): void {
 });
 
 it('flags a lease that does not outlive timeout', function (): void {
-    config()->set('chatom.webhooks.timeout', 10);
-    config()->set('chatom.webhooks.lease_seconds', 5);
+    config()->set('chatom-webhooks.timeout', 10);
+    config()->set('chatom-webhooks.lease_seconds', 5);
 
     expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(1);
 

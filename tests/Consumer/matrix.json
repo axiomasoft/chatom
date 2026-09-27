@@ -85,12 +85,22 @@
       "expect": "green"
     },
     {
-      "id": "cell-php84-l13-sqlite-delivery",
-      "baseline": "B-PKG-php-delivery",
+      "id": "cell-php84-l13-sqlite-webhooks",
+      "baseline": "B-PKG-php-webhooks",
       "php": "8.4",
       "laravel": "13.*",
       "database": "sqlite",
-      "profile": "delivery",
+      "profile": "webhooks",
+      "resolution_mode": "pairwise",
+      "expect": "green"
+    },
+    {
+      "id": "cell-php84-l13-sqlite-broadcasting",
+      "baseline": "B-PKG-php-broadcasting",
+      "php": "8.4",
+      "laravel": "13.*",
+      "database": "sqlite",
+      "profile": "broadcasting",
       "resolution_mode": "pairwise",
       "expect": "green"
     },

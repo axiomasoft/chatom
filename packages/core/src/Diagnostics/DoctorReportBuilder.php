@@ -8,6 +8,7 @@ use Chatom\Configuration\RuntimeDefinitions;
 use Chatom\Enums\Telemetry\ProjectionCode;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Support\PanelTransaction;
 use Chatom\Telemetry\Signals;
@@ -72,6 +73,20 @@ final readonly class DoctorReportBuilder
             [$sliceFindings, $payload] = $slice($panel);
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
+        }
+        foreach (LegacyRegistration::doctorSlices(app()) as $contributor) {
+            $code = $contributor->sliceCode();
+
+            if ($connectionFailed && $code !== 'DOC-WORKER') {
+                continue;
+            }
+            [$extraFindings, $payload] = $contributor->slice($panel);
+
+            if ($code === 'DOC-BACKLOG') {
+                $findings = array_values(array_filter($findings, fn (DoctorFinding $f): bool => $f->code !== 'DOC-BACKLOG-010'));
+            }
+            $findings = [...$findings, ...$extraFindings];
+            $slices[$code] = [...($slices[$code] ?? []), ...$payload];
         }
         $ok = array_all($findings, fn (DoctorFinding $finding): bool => $finding->severity !== 'error');
 
@@ -228,67 +243,11 @@ final readonly class DoctorReportBuilder
      */
     private function backlogSlice(Panel $panel): array
     {
-        $connection = PanelTransaction::connection($panel);
-        $schema = $connection->getSchemaBuilder();
-        $deliveries = $panel->table('webhook_deliveries');
-        $outbox = $panel->table('outbox');
-
-        if (! $schema->hasTable($deliveries)) {
-            return [[new DoctorFinding(
-                code: 'DOC-BACKLOG-010',
-                severity: 'info',
-                slice: 'DOC-BACKLOG',
-                message: 'Delivery tables are absent; backlog counts are skipped.',
-                remediation: 'Install the delivery companion when webhook fan-out is required.',
-            )], ['due' => 0, 'leased' => 0, 'dead' => 0, 'suppressed' => 0, 'outbox_age_seconds' => 0]];
-        }
-
-        $now = now();
-        $due = $connection->table($deliveries)
-            ->whereIn('status', ['pending', 'retryable', 'failed'])
-            ->where('next_retry_at', '<=', $now)
-            ->count();
-        $leased = $connection->table($deliveries)
-            ->where('status', 'leased')
-            ->where('lease_expires_at', '>', $now)
-            ->count();
-        $dead = $connection->table($deliveries)->where('status', 'dead')->count();
-        $suppressed = $connection->table($deliveries)->where('status', 'suppressed')->count();
-
-        $age = 0.0;
-
-        if ($schema->hasTable($outbox)) {
-            $oldest = $connection->table($outbox)
-                ->whereIn('status', ['open', 'pending'])
-                ->where('available_at', '<=', $now)
-                ->min('available_at');
-
-            if (is_string($oldest) && $oldest !== '') {
-                $age = $now->diffInSeconds($oldest);
-            }
-        }
-
-        $this->signals->outboxAge(seconds: $age, due: $due);
-
-        $findings = [];
-
-        if ($dead > 0) {
-            $findings[] = new DoctorFinding(
-                code: 'DOC-BACKLOG-001',
-                severity: 'warning',
-                slice: 'DOC-BACKLOG',
-                message: 'Dead-letter deliveries are present.',
-                remediation: 'Inspect SIG-DLQ and use P10.4 redrive; do not auto-replay.',
-            );
-        }
-
-        return [$findings, [
-            'due' => $due,
-            'leased' => $leased,
-            'dead' => $dead,
-            'suppressed' => $suppressed,
-            'outbox_age_seconds' => $age,
-        ]];
+        return [[new DoctorFinding(
+            code: 'DOC-BACKLOG-010', severity: 'info', slice: 'DOC-BACKLOG',
+            message: 'Delivery tables are absent; backlog counts are skipped.',
+            remediation: 'Install the outbound companion when fan-out is required.',
+        )], ['due' => 0, 'leased' => 0, 'dead' => 0, 'suppressed' => 0, 'outbox_age_seconds' => 0]];
     }
 
     /**
@@ -358,19 +317,7 @@ final readonly class DoctorReportBuilder
      */
     private function workerSlice(Panel $panel): array
     {
-        $timeout = (int) $this->config->get('chatom.webhooks.timeout', 10);
-        $lease = (int) $this->config->get('chatom.webhooks.lease_seconds', 40);
         $findings = [];
-
-        if ($timeout < 1 || $lease <= $timeout) {
-            $findings[] = new DoctorFinding(
-                code: 'DOC-WORKER-001',
-                severity: 'error',
-                slice: 'DOC-WORKER',
-                message: 'Webhook lease_seconds does not outlive timeout.',
-                remediation: 'Set chatom.webhooks.lease_seconds greater than chatom.webhooks.timeout.',
-            );
-        }
 
         $scheduled = [];
 
@@ -395,8 +342,6 @@ final readonly class DoctorReportBuilder
         }
 
         return [$findings, [
-            'timeout' => $timeout,
-            'lease_seconds' => $lease,
             'scheduled' => array_values(array_unique($scheduled)),
             'panel' => $panel->getId(),
         ]];

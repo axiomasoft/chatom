@@ -54,7 +54,7 @@ final class PublicApiSnapshot
         @mkdir(dirname($path), 0755, true);
         file_put_contents(
             $path,
-            "<?php\n\ndeclare(strict_types=1);\n\nreturn ".var_export($payload, true).";\n",
+            "<?php\n\ndeclare(strict_types=1);\n\nreturn ".preg_replace('/[ \t]+$/m', '', var_export($payload, true)).";\n",
         );
     }
 
@@ -65,6 +65,8 @@ final class PublicApiSnapshot
     {
         $roots = [
             ['dir' => dirname(__DIR__, 3).'/packages/core/src/Contracts', 'ns' => 'Chatom\\Contracts'],
+            ['dir' => dirname(__DIR__, 3).'/packages/core/src/Outbox/Contracts', 'ns' => 'Chatom\\Outbox\\Contracts'],
+            ['dir' => dirname(__DIR__, 3).'/packages/webhooks/src/Contracts', 'ns' => 'Chatom\\Webhooks\\Contracts'],
             ['dir' => dirname(__DIR__, 3).'/packages/forum/src/Contracts', 'ns' => 'Chatom\\Forum\\Contracts'],
         ];
 
@@ -155,7 +157,8 @@ final class PublicApiSnapshot
         $packages = [
             ['composer' => dirname(__DIR__, 3).'/packages/core/composer.json', 'provider' => 'Chatom\\ChatomServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/full/composer.json', 'provider' => ''],
-            ['composer' => dirname(__DIR__, 3).'/packages/delivery/composer.json', 'provider' => 'Chatom\\Delivery\\DeliveryServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/webhooks/composer.json', 'provider' => 'Chatom\\Webhooks\\WebhooksServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/broadcasting/composer.json', 'provider' => 'Chatom\\Broadcasting\\BroadcastingServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/attachments/composer.json', 'provider' => 'Chatom\\Attachments\\AttachmentsServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/presence/composer.json', 'provider' => 'Chatom\\Presence\\PresenceServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/search/composer.json', 'provider' => 'Chatom\\Search\\SearchServiceProvider'],

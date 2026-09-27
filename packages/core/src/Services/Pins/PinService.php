@@ -9,7 +9,6 @@ use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Pins\PinRepository;
 use Chatom\Enums\ChannelTypes\ChannelAction;
 use Chatom\Enums\Pins\PinTransitionCode;
-use Chatom\Enums\Webhooks\WebhookEvent;
 use Chatom\Events\Pins\MessagePinned;
 use Chatom\Events\Pins\MessageUnpinned;
 use Chatom\Exceptions\ActionNotAllowedException;
@@ -21,11 +20,12 @@ use Chatom\Models\Messages\Message;
 use Chatom\Models\Pins\Pin;
 use Chatom\Operations\PinTransitionContext;
 use Chatom\Operations\PinTransitionResult;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Chatom\Support\Config;
 use Chatom\Support\PanelTransaction;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -89,7 +89,7 @@ final readonly class PinService
             if ($result->code === PinTransitionCode::Created && $result->pin instanceof Pin) {
                 OutboundIntent::stage(
                     panel: $this->panels->get($panel ?? 'default'),
-                    event: WebhookEvent::MessagePinned,
+                    event: OutboxEvent::MessagePinned,
                     eventId: 'message.pinned:'.$result->pin->getKey(),
                     payload: ['message_id' => $messageId, 'channel_id' => $channelId],
                     topic: $channelId,
@@ -158,7 +158,7 @@ final readonly class PinService
             if ($result->code === PinTransitionCode::Created) {
                 OutboundIntent::stage(
                     panel: $this->panels->get($panel ?? 'default'),
-                    event: WebhookEvent::MessageUnpinned,
+                    event: OutboxEvent::MessageUnpinned,
                     eventId: 'message.unpinned:'.$messageId,
                     payload: ['message_id' => $messageId, 'channel_id' => $channelId],
                     topic: $channelId,

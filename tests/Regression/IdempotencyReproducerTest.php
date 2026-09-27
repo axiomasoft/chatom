@@ -10,7 +10,7 @@ use Chatom\Enums\Members\MemberRole;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
-use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Outbox\OutboxMessage;
 use Chatom\Services\Extensions\ExtensionActionService;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Tests\Fixtures\Extensions\CounterExtension;

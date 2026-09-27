@@ -18,13 +18,14 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 | --- | --- | --- |
 | `axiomasoft/chatom` | `Chatom\ChatomServiceProvider` | `packages/core/composer.json` |
 | `axiomasoft/chatom-attachments` | `Chatom\Attachments\AttachmentsServiceProvider` | `packages/attachments/composer.json` |
-| `axiomasoft/chatom-delivery` | `Chatom\Delivery\DeliveryServiceProvider` | `packages/delivery/composer.json` |
+| `axiomasoft/chatom-broadcasting` | `Chatom\Broadcasting\BroadcastingServiceProvider` | `packages/broadcasting/composer.json` |
 | `axiomasoft/chatom-forum` | `Chatom\Forum\ForumServiceProvider` | `packages/forum/composer.json` |
 | `axiomasoft/chatom-full` | —(metapackage) | `packages/full/composer.json` |
 | `axiomasoft/chatom-poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
 | `axiomasoft/chatom-presence` | `Chatom\Presence\PresenceServiceProvider` | `packages/presence/composer.json` |
 | `axiomasoft/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
 | `axiomasoft/chatom-voice` | `Chatom\Voice\VoiceServiceProvider` | `packages/voice/composer.json` |
+| `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\WebhooksServiceProvider` | `packages/webhooks/composer.json` |
 
 ## Artisan commands
 
@@ -86,8 +87,8 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Contracts\Repair\ProjectionRebuilder`
 - `Chatom\Contracts\Telemetry\SignalRecorder`
 - `Chatom\Contracts\UserResolver`
-- `Chatom\Contracts\Webhooks\DnsResolver`
-- `Chatom\Contracts\Webhooks\OutboundEventSink`
+- `Chatom\Outbox\Contracts\OutboundEventSink`
+- `Chatom\Webhooks\Contracts\DnsResolver`
 
 ## Exceptions
 
@@ -133,10 +134,11 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 ## Providers
 
 - `Chatom\Attachments\AttachmentsServiceProvider`
+- `Chatom\Broadcasting\BroadcastingServiceProvider`
 - `Chatom\ChatomServiceProvider`
-- `Chatom\Delivery\DeliveryServiceProvider`
 - `Chatom\Forum\ForumServiceProvider`
 - `Chatom\Poll\PollServiceProvider`
 - `Chatom\Presence\PresenceServiceProvider`
 - `Chatom\Search\SearchServiceProvider`
 - `Chatom\Voice\VoiceServiceProvider`
+- `Chatom\Webhooks\WebhooksServiceProvider`

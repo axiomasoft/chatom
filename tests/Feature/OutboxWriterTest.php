@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
+use Chatom\Outbox\OutboxMessage;
+use Chatom\Outbox\OutboxRecord;
+use Chatom\Outbox\OutboxWriter;
+use Chatom\Panels\Panel;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
+use Chatom\Support\PanelTransaction;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
+
+uses(RefreshDatabase::class);
+
+it('rolls back the intent and every destination when the domain transaction aborts', function (): void {
+    Bus::fake();
+
+    $endpoint = WebhookEndpoint::query()->create([
+        'url' => 'https://hooks.test/a',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+    ]);
+    $panel = app(PanelRegistry::class)->get('default');
+
+    try {
+        PanelTransaction::run($panel, function () use ($panel): void {
+            OutboundIntent::stage(
+                panel: $panel,
+                event: OutboxEvent::MessageCreated,
+                eventId: 'message.created:rollback',
+                payload: ['message_id' => 'm-1', 'channel_id' => 'c-1'],
+                topic: 'c-1',
+            );
+
+            throw new RuntimeException('fault during fan-out');
+        });
+    } catch (RuntimeException) {
+    }
+
+    expect(OutboxMessage::query()->where('event_id', 'message.created:rollback')->exists())->toBeFalse()
+        ->and(WebhookDelivery::query()->count())->toBe(0)
+        ->and((string) $endpoint->getKey())->not->toBe('');
+
+    Bus::assertNothingDispatched();
+});
+
+it('does not insert a second intent when the same event id is staged again', function (): void {
+    Bus::fake();
+
+    WebhookEndpoint::query()->create([
+        'url' => 'https://hooks.test/a',
+        'events' => ['message.created'],
+        'signing_secret' => 'topsecret',
+        'is_active' => true,
+    ]);
+    $panel = app(PanelRegistry::class)->get('default');
+
+    OutboundIntent::stage(
+        panel: $panel,
+        event: OutboxEvent::MessageCreated,
+        eventId: 'message.created:once',
+        payload: ['channel_id' => 'c-1'],
+    );
+    OutboundIntent::stage(
+        panel: $panel,
+        event: OutboxEvent::MessageCreated,
+        eventId: 'message.created:once',
+        payload: ['channel_id' => 'c-1'],
+    );
+
+    expect(OutboxMessage::query()->where('event_id', 'message.created:once')->count())->toBe(1)
+        ->and(WebhookDelivery::query()->count())->toBe(1)
+        ->and(OutboxMessage::query()->where('event_id', 'message.created:once')->value('status'))->toBe('fanned');
+});
+
+it('settles an intent with no eligible endpoint instead of leaving it pending', function (): void {
+    $panel = app(PanelRegistry::class)->get('default');
+
+    OutboundIntent::stage(
+        panel: $panel,
+        event: OutboxEvent::MessageCreated,
+        eventId: 'message.created:empty',
+        payload: ['channel_id' => 'c-1'],
+    );
+
+    expect(OutboxMessage::query()->where('event_id', 'message.created:empty')->value('status'))->toBe('settled')
+        ->and(WebhookDelivery::query()->count())->toBe(0);
+});
+
+it('writes the intent on the panel connection', function (): void {
+    $panel = app(PanelRegistry::class)->get('default');
+
+    OutboundIntent::stage(
+        panel: $panel,
+        event: OutboxEvent::ChannelCreated,
+        eventId: 'channel.created:conn',
+        payload: ['channel_id' => 'c-1'],
+        topic: 'c-1',
+    );
+
+    $row = PanelTransaction::connection($panel)->table($panel->table('outbox'))
+        ->where('event_id', 'channel.created:conn')
+        ->first();
+
+    expect($row)->not->toBeNull()
+        ->and($row->status)->toBe('settled');
+});
+
+it('stages a settled intent when the feature consumer is disabled', function (): void {
+    config()->set('chatom-webhooks.enabled', false);
+    $panel = app(PanelRegistry::class)->get('default');
+    $result = app(OutboxWriter::class)->stage($panel, 'message.created', 'core:settled', []);
+    expect($result->status)->toBe('settled')->and($result->consumers)->toBe([])
+        ->and(OutboxMessage::query()->where('event_id', 'core:settled')->value('status'))->toBe('settled');
+});
+
+it('calls a durable consumer once and reports replay without calling it again', function (): void {
+    config()->set('chatom-webhooks.enabled', false);
+    $consumer = new class implements OutboxConsumer
+    {
+        public int $calls = 0;
+
+        public function key(): string
+        {
+            return 'test';
+        }
+
+        public function consume(Panel $panel, OutboxRecord $record): bool
+        {
+            $this->calls++;
+
+            return true;
+        }
+    };
+    app()->instance($consumer::class, $consumer);
+    LegacyRegistration::outboxConsumer(app(), $consumer::class);
+    $panel = app(PanelRegistry::class)->get('default');
+    $writer = app(OutboxWriter::class);
+    $first = $writer->stage($panel, 'message.created', 'core:once', []);
+    $second = $writer->stage($panel, 'message.created', 'core:once', []);
+    expect($first->status)->toBe('fanned')->and($first->consumers)->toBe(['test'])
+        ->and($second->replayed)->toBeTrue()->and($consumer->calls)->toBe(1);
+});

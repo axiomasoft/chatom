@@ -5,11 +5,11 @@ release_truth: current
 
 # Webhooks & the outbox
 
-Install `axiomasoft/chatom-delivery` to add durable webhook delivery to Chatom. The package owns the outbox, endpoint and delivery tables and registers `chatom:relay` and `chatom:redrive`. An engine-only installation has none of those tables or commands. See [Installation](/guide/installation) for the package split.
+Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core owns the transactional outbox; webhooks owns endpoint and delivery tables and registers `chatom:relay` and `chatom:redrive`. A core-only installation stages events as settled outbox rows when no consumer records work. See [Installation](/guide/installation) for the package split.
 
 ## Delivery path
 
-With the delivery package installed and webhooks enabled, a domain operation stages an event intent and its eligible destination rows on the panel's database connection. These writes commit with the domain operation. Jobs are dispatched after commit. The outbox retains an open intent if a process stops before fan-out completes; the relay finishes it on a later tick. An `event_id` and destination revision identify each delivery.
+With the webhooks package installed and webhooks enabled, a domain operation stages an event intent and its eligible destination rows on the panel's database connection. These writes commit with the domain operation. Jobs are dispatched after commit. The outbox retains an open intent if a process stops before fan-out completes; the relay finishes it on a later tick. An `event_id` and destination revision identify each delivery.
 
 Run the relay on a short schedule and run a queue worker for the delivery jobs:
 
@@ -24,10 +24,10 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Receiver verification
 
-The POST includes `X-Chatom-Event`, `X-Chatom-Event-Id`, `X-Chatom-Delivery-Id`, `X-Chatom-Timestamp`, `X-Chatom-Key-Version`, `X-Chatom-Destination` and `X-Chatom-Signature`. The signature is a versioned HMAC over the exact body and those identity fields. Verify it with the current and, during its grace period, previous endpoint signing key. Reject timestamps outside the configured replay window and duplicate delivery IDs. The canonical byte sequence is defined by `Chatom\Services\Webhooks\WebhookSignature`; hashing the body alone does not verify a current delivery.
+The POST includes `X-Chatom-Event`, `X-Chatom-Event-Id`, `X-Chatom-Delivery-Id`, `X-Chatom-Timestamp`, `X-Chatom-Key-Version`, `X-Chatom-Destination` and `X-Chatom-Signature`. The signature is a versioned HMAC over the exact body and those identity fields. Verify it with the current and, during its grace period, previous endpoint signing key. Reject timestamps outside the configured replay window and duplicate delivery IDs. The canonical byte sequence is defined by `Chatom\Webhooks\Services\WebhookSignature`; hashing the body alone does not verify a current delivery.
 
 Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/guide/privacy) covers logging limits.
 
 ## Operations
 
-Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes settled outbox and terminal delivery rows after the configured retention window while preserving pending work and operation receipts. [Diagnosis](/guide/diagnosis) explains the codes, and [Recovery](/guide/recovery) covers repair, redrive and restore rehearsal.
+Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes legacy dispatched outbox and terminal delivery rows after the configured retention window while preserving pending work and operation receipts. [Diagnosis](/guide/diagnosis) explains the codes, and [Recovery](/guide/recovery) covers repair, redrive and restore rehearsal.

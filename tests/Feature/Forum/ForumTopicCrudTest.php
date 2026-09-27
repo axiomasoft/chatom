@@ -18,7 +18,7 @@ use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Models\Channels\Channel as DefaultChannel;
 use Chatom\Models\Messages\Message as DefaultMessage;
-use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Outbox\OutboxMessage;
 use Chatom\Support\ChannelTypeRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

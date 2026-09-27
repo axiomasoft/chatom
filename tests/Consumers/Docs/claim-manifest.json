@@ -299,10 +299,10 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "packages/core/src/Enums/Webhooks/WebhookEvent.php",
+      "fixture": "packages/core/src/Outbox/OutboxEvent.php",
       "assertion": "webhook-event-wire-key",
       "symbols": [
-        "Chatom\\Enums\\Webhooks\\WebhookEvent"
+        "Chatom\\Outbox\\OutboxEvent"
       ],
       "wire_key": "message.created"
     },

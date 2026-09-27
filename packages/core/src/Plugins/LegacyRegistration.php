@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
+use Chatom\Outbox\Contracts\OutboxConsumer;
+use Chatom\Plugins\Legacy\DoctorSliceContributor;
+use Chatom\Plugins\Legacy\MessagePurgeParticipant;
+use Chatom\Plugins\Legacy\PanelSchemaContributor;
+use Chatom\Plugins\Legacy\Pruner;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -15,6 +20,101 @@ use Illuminate\Contracts\Foundation\Application;
  */
 final class LegacyRegistration
 {
+    /** @param class-string<OutboxConsumer> $contributor */
+    public static function outboxConsumer(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.outbox-consumers');
+    }
+
+    /** @return iterable<OutboxConsumer> */
+    public static function outboxConsumers(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.outbox-consumers');
+    }
+
+    /** @param class-string<MessagePurgeParticipant> $contributor */
+    public static function purgeParticipant(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.purge');
+    }
+
+    /** @return iterable<MessagePurgeParticipant> */
+    public static function purgeParticipants(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.purge');
+    }
+
+    /** @param class-string<Pruner> $contributor */
+    public static function pruner(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.pruners');
+    }
+
+    /** @return iterable<Pruner> */
+    public static function pruners(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.pruners');
+    }
+
+    /** @param class-string<DoctorSliceContributor> $contributor */
+    public static function doctorSlice(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.doctor-slices');
+    }
+
+    /** @return iterable<DoctorSliceContributor> */
+    public static function doctorSlices(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.doctor-slices');
+    }
+
+    /** @param class-string<PanelSchemaContributor> $contributor */
+    public static function panelSchema(Application $app, string $contributor): void
+    {
+        $app->tag([$contributor], 'chatom.legacy.panel-schema');
+    }
+
+    /** @return iterable<PanelSchemaContributor> */
+    public static function panelSchemas(Application $app): iterable
+    {
+        return $app->tagged('chatom.legacy.panel-schema');
+    }
+
+    /** @param array<string, string> $values */
+    public static function panelTables(Application $app, array $values): void
+    {
+        foreach ($values as $key => $value) {
+            if ($app['config']->get("chatom.table_names.{$key}") === null) {
+                $app['config']->set("chatom.table_names.{$key}", $value);
+            }
+        }
+    }
+
+    /** @param array<string, string> $values */
+    public static function panelModels(Application $app, array $values): void
+    {
+        foreach ($values as $key => $value) {
+            if ($app['config']->get("chatom.models.{$key}") === null) {
+                $app['config']->set("chatom.models.{$key}", $value);
+            }
+        }
+    }
+
+    /** @param list<string>|null $values
+     * @return list<string>
+     */
+    public static function telemetryLabelValues(Application $app, string $key, ?array $values = null): array
+    {
+        $map = $app->bound('chatom.legacy.telemetry') ? $app->make('chatom.legacy.telemetry') : [];
+
+        if ($values !== null) {
+            $map[$key] = array_values(array_unique([...($map[$key] ?? []), ...$values]));
+            $app->instance('chatom.legacy.telemetry', $map);
+        }
+
+        return $map[$key] ?? [];
+    }
+
     /** Set a core driver default only while it is still the core fallback. */
     public static function defaultDriver(Application $app, string $type, string $name, string $coreFallback): void
     {

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Enums\Audit\AuditAction;
 use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Webhooks\SuppressionReason;
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Operations\ActorIdentity;
-use Chatom\Services\Webhooks\DlqRedrive;
+use Chatom\Webhooks\Enums\SuppressionReason;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Services\DlqRedrive;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

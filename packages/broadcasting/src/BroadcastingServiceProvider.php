@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Broadcasting;
+
+use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
+use Chatom\ChatManager;
+use Chatom\Contracts\Drivers\BroadcastDriver;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+
+final class BroadcastingServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->resolving(ChatManager::class, static function (ChatManager $manager): void {
+            $manager->extend(
+                type: 'broadcast',
+                name: 'echo',
+                factory: static fn (): BroadcastDriver => new LaravelEchoBroadcastDriver,
+            );
+            $manager->extend(
+                type: 'broadcast',
+                name: 'redis',
+                factory: static fn (): BroadcastDriver => new RedisBroadcastDriver,
+            );
+        });
+    }
+
+    public function boot(): void
+    {
+        Event::subscribe(BroadcastDomainEvents::class);
+    }
+}

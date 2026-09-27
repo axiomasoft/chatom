@@ -1,14 +1,15 @@
 {
     "name": "axiomasoft/chatom-full",
-    "description": "Batteries-included chatom install: engine, delivery, attachments, and presence.",
+    "description": "The chatom engine, attachments, webhooks, broadcasting and presence.",
     "type": "metapackage",
     "license": "MIT",
     "require": {
         "axiomasoft/chatom": "self.version",
-        "axiomasoft/chatom-delivery": "self.version",
         "axiomasoft/chatom-attachments": "self.version",
         "axiomasoft/chatom-presence": "self.version",
-        "php": "^8.4"
+        "php": "^8.4",
+        "axiomasoft/chatom-webhooks": "self.version",
+        "axiomasoft/chatom-broadcasting": "self.version"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -21,13 +22,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

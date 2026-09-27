@@ -60,7 +60,7 @@ $assert = static function (bool $ok, string $message) use ($fail): void {
 
 $loaded = $app->getLoadedProviders();
 $assert(isset($loaded['Chatom\\ChatomServiceProvider']), 'engine provider missing');
-$assert(! isset($loaded['Chatom\\Delivery\\DeliveryServiceProvider']), 'delivery must be absent in core-only');
+$assert(! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider']), 'delivery must be absent in core-only');
 $assert(config('chatom.drivers.broadcast') === 'null', 'broadcast driver must stay null');
 $assert(config('chatom.drivers.storage') === 'null', 'storage driver must stay null');
 $assert(config('chatom.drivers.search') === 'null', 'search driver must stay null');
@@ -72,7 +72,7 @@ $report['optional_absent'] = [
     'redis_cache' => config('cache.default') !== 'redis',
     'queue_sync' => config('queue.default') === 'sync',
     'broadcast_null' => config('chatom.drivers.broadcast') === 'null',
-    'no_delivery_provider' => ! isset($loaded['Chatom\\Delivery\\DeliveryServiceProvider']),
+    'no_delivery_provider' => ! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider']),
 ];
 
 $actor = $app->make(HeaderUserResolver::class)->resolveById('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');

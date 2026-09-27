@@ -14,9 +14,9 @@
             "source": "packages/attachments/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-delivery",
-            "provider": "Chatom\\Delivery\\DeliveryServiceProvider",
-            "source": "packages/delivery/composer.json"
+            "name": "axiomasoft/chatom-broadcasting",
+            "provider": "Chatom\\Broadcasting\\BroadcastingServiceProvider",
+            "source": "packages/broadcasting/composer.json"
         },
         {
             "name": "axiomasoft/chatom-forum",
@@ -47,6 +47,11 @@
             "name": "axiomasoft/chatom-voice",
             "provider": "Chatom\\Voice\\VoiceServiceProvider",
             "source": "packages/voice/composer.json"
+        },
+        {
+            "name": "axiomasoft/chatom-webhooks",
+            "provider": "Chatom\\Webhooks\\WebhooksServiceProvider",
+            "source": "packages/webhooks/composer.json"
         }
     ],
     "npm": [
@@ -128,8 +133,8 @@
             "Chatom\\Contracts\\Repair\\ProjectionRebuilder",
             "Chatom\\Contracts\\Telemetry\\SignalRecorder",
             "Chatom\\Contracts\\UserResolver",
-            "Chatom\\Contracts\\Webhooks\\DnsResolver",
-            "Chatom\\Contracts\\Webhooks\\OutboundEventSink"
+            "Chatom\\Outbox\\Contracts\\OutboundEventSink",
+            "Chatom\\Webhooks\\Contracts\\DnsResolver"
         ],
         "exceptions": [
             "Chatom\\Exceptions\\ActionNotAllowedException",
@@ -200,13 +205,14 @@
         ],
         "providers": [
             "Chatom\\Attachments\\AttachmentsServiceProvider",
+            "Chatom\\Broadcasting\\BroadcastingServiceProvider",
             "Chatom\\ChatomServiceProvider",
-            "Chatom\\Delivery\\DeliveryServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
             "Chatom\\Presence\\PresenceServiceProvider",
             "Chatom\\Search\\SearchServiceProvider",
-            "Chatom\\Voice\\VoiceServiceProvider"
+            "Chatom\\Voice\\VoiceServiceProvider",
+            "Chatom\\Webhooks\\WebhooksServiceProvider"
         ]
     },
     "ts_exports": [

@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Chatom\Data\Messages\EditMessageData;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Models\Webhooks\WebhookDelivery;
-use Chatom\Models\Webhooks\WebhookEndpoint;
 use Chatom\Services\Messages\MessageService;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 

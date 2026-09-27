@@ -21,7 +21,7 @@ use Chatom\Pipeline\Pipes\ParseMentions;
 use Chatom\Pipeline\Pipes\PersistAttachments;
 use Chatom\Pipeline\Pipes\PersistMentions;
 use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Pipeline\Pipes\TriggerWebhooks;
+use Chatom\Pipeline\Pipes\RecordOutboxEvent;
 use Chatom\Pipeline\Pipes\ValidateAttachments;
 use Chatom\Pipeline\Pipes\ValidateContent;
 use Chatom\Schema\AutoIncrementIds;
@@ -71,7 +71,6 @@ return [
         'mentions' => 'chatom_mentions',
         'receipts' => 'chatom_receipts',
         'outbox' => 'chatom_outbox',
-        'webhook_endpoints' => 'chatom_webhook_endpoints',
         'webhook_deliveries' => 'chatom_webhook_deliveries',
     ],
 
@@ -91,9 +90,7 @@ return [
         'pin' => Pin::class,
         'mention' => Mention::class,
         'receipt' => OperationReceipt::class,
-        'outbox' => 'Chatom\\Models\\Webhooks\\OutboxMessage',
-        'webhook_endpoint' => 'Chatom\\Models\\Webhooks\\WebhookEndpoint',
-        'webhook_delivery' => 'Chatom\\Models\\Webhooks\\WebhookDelivery',
+        'outbox' => 'Chatom\\Outbox\\OutboxMessage',
     ],
 
     /*
@@ -117,7 +114,7 @@ return [
     |--------------------------------------------------------------------------
     */
     'drivers' => [
-        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis from chatom-delivery, else null
+        'broadcast' => env('CHATOM_BROADCAST', 'null'),     // echo|redis from chatom-broadcasting, else null
         'storage' => env('CHATOM_STORAGE', 'null'),         // flysystem from chatom-attachments, else null
         'push' => env('CHATOM_PUSH', 'null'),               // null until a push driver is extended
         'search' => env('CHATOM_SEARCH', 'null'),           // database from chatom-search, else null
@@ -269,41 +266,9 @@ return [
             PersistAttachments::class,
             AttachExtensions::class,
             BroadcastMessage::class,
-            TriggerWebhooks::class,
+            RecordOutboxEvent::class,
             NotifyOfflineMembers::class,
         ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Webhook delivery — outbox relay HTTP fan-out (F10)
-    |--------------------------------------------------------------------------
-    | The reliable side-channel (distinct from low-latency realtime broadcast):
-    | OutboxRelay drains pending outbox rows into per-endpoint WebhookDelivery
-    | rows and dispatches DeliverWebhook jobs. Each job POSTs the signed payload
-    | with at-least-once delivery — exponential backoff on failure, a dead-letter
-    | terminal state after max_attempts, and endpoint auto-disable once an
-    | endpoint accrues disable_after_failures consecutive dead deliveries.
-    |
-    | timeout: HTTP request timeout (seconds) for a single POST.
-    | max_attempts: total tries before a delivery is parked as dead (DLQ).
-    | backoff: per-retry delay in seconds, indexed by the just-failed attempt
-    |   number (1-based); the last entry caps further retries.
-    | disable_after_failures: consecutive endpoint failures that flip is_active off.
-    | retention_days: age (days) past which dispatched outbox rows and terminal
-    |   (delivered|dead) deliveries are pruned by chatom:prune.
-    */
-    'webhooks' => [
-        'timeout' => env('CHATOM_WEBHOOK_TIMEOUT', 10),
-        'lease_seconds' => env('CHATOM_WEBHOOK_LEASE_SECONDS', 40),
-        'max_attempts' => env('CHATOM_WEBHOOK_MAX_ATTEMPTS', 5),
-        'backoff' => [10, 30, 60, 300],
-        'disable_after_failures' => env('CHATOM_WEBHOOK_DISABLE_AFTER', 10),
-        'retention_days' => env('CHATOM_WEBHOOK_RETENTION_DAYS', 30),
-        'replay_window_seconds' => env('CHATOM_WEBHOOK_REPLAY_WINDOW', 300),
-        'rotation_window_seconds' => env('CHATOM_WEBHOOK_ROTATION_WINDOW', 86400),
-        'max_redirects' => env('CHATOM_WEBHOOK_MAX_REDIRECTS', 3),
-        'max_body_bytes' => env('CHATOM_WEBHOOK_MAX_BODY_BYTES', 262144),
     ],
 
     /*

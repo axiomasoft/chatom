@@ -6,14 +6,14 @@ namespace Chatom\Console\Commands;
 
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Support\Config;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Support\PanelTransaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 /**
- * Prunes settled webhook plumbing (F10): dispatched outbox rows and terminal
- * (delivered|dead) webhook deliveries older than the configured retention
+ * Prunes settled companion plumbing (F10): dispatched outbox rows and terminal
+ * (delivered|dead) companion deliveries older than the configured retention
  * window. Pending/failed work and active rows are always kept — only fully
  * settled history is reclaimed. Run on a daily schedule.
  */
@@ -21,18 +21,17 @@ final class PruneCommand extends Command
 {
     protected $signature = 'chatom:prune {--days= : Override the retention window in days}';
 
-    protected $description = 'Prune settled outbox rows and terminal webhook deliveries past the retention window';
+    protected $description = 'Prune settled outbox rows and terminal companion deliveries past the retention window';
 
     public function handle(PanelRegistry $panels): int
     {
         $cutoff = now()->subDays($this->days());
 
         $outbox = 0;
-        $deliveries = 0;
         $visited = [];
 
         foreach ($panels->all() as $panel) {
-            $storage = $panel->connectionName().':'.$panel->table('outbox').':'.$panel->table('webhook_deliveries');
+            $storage = $panel->connectionName().':'.$panel->table('outbox');
 
             if (isset($visited[$storage])) {
                 continue;
@@ -40,11 +39,14 @@ final class PruneCommand extends Command
 
             $visited[$storage] = true;
             $outbox += $this->pruneOutbox(panel: $panel, cutoff: $cutoff);
-            $deliveries += $this->pruneDeliveries(panel: $panel, cutoff: $cutoff);
         }
         $protected = $this->protectedReceipts(panels: $panels);
 
-        $this->components->info("Pruned {$outbox} outbox row(s) and {$deliveries} webhook delivery(ies). Kept {$protected} operation receipt(s).");
+        $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} operation receipt(s).");
+
+        foreach (LegacyRegistration::pruners(app()) as $pruner) {
+            $this->components->info($pruner->prune($panels, $cutoff));
+        }
 
         return self::SUCCESS;
     }
@@ -60,21 +62,6 @@ final class PruneCommand extends Command
 
         return $connection->table($table)
             ->where('status', 'dispatched')
-            ->where('created_at', '<', $cutoff)
-            ->delete();
-    }
-
-    private function pruneDeliveries(Panel $panel, Carbon $cutoff): int
-    {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('webhook_deliveries');
-
-        if (! $connection->getSchemaBuilder()->hasTable($table)) {
-            return 0;
-        }
-
-        return $connection->table($table)
-            ->whereIn('status', ['delivered', 'dead'])
             ->where('created_at', '<', $cutoff)
             ->delete();
     }
@@ -113,6 +100,10 @@ final class PruneCommand extends Command
             return (int) $days;
         }
 
-        return Config::webhookRetentionDays();
+        foreach (LegacyRegistration::pruners(app()) as $pruner) {
+            return $pruner->retentionDays();
+        }
+
+        return 30;
     }
 }

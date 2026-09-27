@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Outbox\OutboxEvent;
 
 /**
  * Exactly one row per P06 family. Wire keys stay the live WebhookEvent names.
@@ -75,21 +75,21 @@ final class EventFamilyRegistry
         }
 
         $rows = [
-            self::fact('message.sent', WebhookEvent::MessageCreated->value, 'message', 'snapshot'),
-            self::fact('message.edited', WebhookEvent::MessageUpdated->value, 'message', 'snapshot'),
-            self::fact('message.deleted', WebhookEvent::MessageDeleted->value, 'message', 'snapshot'),
-            self::fact('channel.created', WebhookEvent::ChannelCreated->value, 'channel', 'snapshot'),
-            self::fact('channel.updated', WebhookEvent::ChannelUpdated->value, 'channel', 'snapshot'),
-            self::fact('channel.archived', WebhookEvent::ChannelArchived->value, 'channel', 'snapshot'),
-            self::fact('member.added', WebhookEvent::MemberAdded->value, 'membership', 'snapshot'),
-            self::fact('member.removed', WebhookEvent::MemberRemoved->value, 'membership', 'snapshot'),
-            self::fact('member.role_changed', WebhookEvent::MemberRoleChanged->value, 'membership', 'snapshot'),
-            self::fact('messages.read', WebhookEvent::MessageRead->value, 'read_mark', 'snapshot'),
-            self::fact('reaction.added', WebhookEvent::ReactionAdded->value, 'reaction', 'snapshot'),
-            self::fact('reaction.removed', WebhookEvent::ReactionRemoved->value, 'reaction', 'snapshot'),
-            self::fact('message.pinned', WebhookEvent::MessagePinned->value, 'pin', 'snapshot'),
-            self::fact('message.unpinned', WebhookEvent::MessageUnpinned->value, 'pin', 'snapshot'),
-            self::fact('extension.updated', WebhookEvent::ExtensionUpdated->value, 'extension', 'snapshot'),
+            self::fact('message.sent', OutboxEvent::MessageCreated->value, 'message', 'snapshot'),
+            self::fact('message.edited', OutboxEvent::MessageUpdated->value, 'message', 'snapshot'),
+            self::fact('message.deleted', OutboxEvent::MessageDeleted->value, 'message', 'snapshot'),
+            self::fact('channel.created', OutboxEvent::ChannelCreated->value, 'channel', 'snapshot'),
+            self::fact('channel.updated', OutboxEvent::ChannelUpdated->value, 'channel', 'snapshot'),
+            self::fact('channel.archived', OutboxEvent::ChannelArchived->value, 'channel', 'snapshot'),
+            self::fact('member.added', OutboxEvent::MemberAdded->value, 'membership', 'snapshot'),
+            self::fact('member.removed', OutboxEvent::MemberRemoved->value, 'membership', 'snapshot'),
+            self::fact('member.role_changed', OutboxEvent::MemberRoleChanged->value, 'membership', 'snapshot'),
+            self::fact('messages.read', OutboxEvent::MessageRead->value, 'read_mark', 'snapshot'),
+            self::fact('reaction.added', OutboxEvent::ReactionAdded->value, 'reaction', 'snapshot'),
+            self::fact('reaction.removed', OutboxEvent::ReactionRemoved->value, 'reaction', 'snapshot'),
+            self::fact('message.pinned', OutboxEvent::MessagePinned->value, 'pin', 'snapshot'),
+            self::fact('message.unpinned', OutboxEvent::MessageUnpinned->value, 'pin', 'snapshot'),
+            self::fact('extension.updated', OutboxEvent::ExtensionUpdated->value, 'extension', 'snapshot'),
             new EventFamily(
                 family: 'viewer.read',
                 wireKey: 'viewer.read',

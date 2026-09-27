@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-voice",
-    "description": "Voice message extension for chatom — a voice_message node over an audio attachment with a server-authoritative duration probe. The audio analogue of the built-in chatom.image.",
+    "description": "Voice message extension for chatom \u2014 a voice_message node over an audio attachment with a server-authoritative duration probe. The audio analogue of the built-in chatom.image.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -75,13 +75,14 @@
                 "versions": {
                     "axiomasoft/chatom": "1.0.0-rc.1",
                     "axiomasoft/chatom-full": "1.0.0-rc.1",
-                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
                     "axiomasoft/chatom-attachments": "1.0.0-rc.1",
                     "axiomasoft/chatom-presence": "1.0.0-rc.1",
                     "axiomasoft/chatom-search": "1.0.0-rc.1",
                     "axiomasoft/chatom-forum": "1.0.0-rc.1",
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
-                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
                 }
             }
         }

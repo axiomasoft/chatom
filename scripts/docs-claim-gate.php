@@ -340,12 +340,12 @@ function chatomDocsAssertErrorSchema(string $root, string $id): array
  */
 function chatomDocsAssertWebhookKey(string $root, string $id, array $claim): array
 {
-    $path = $root.'/packages/core/src/Enums/Webhooks/WebhookEvent.php';
+    $path = $root.'/packages/core/src/Outbox/OutboxEvent.php';
     $src = (string) file_get_contents($path);
     $key = (string) ($claim['wire_key'] ?? '');
 
     if ($key === '' || ! str_contains($src, "'{$key}'")) {
-        return ["{$id}: WebhookEvent does not declare {$key}"];
+        return ["{$id}: OutboxEvent does not declare {$key}"];
     }
 
     if (str_contains($src, "'message.sent'")) {
@@ -447,7 +447,7 @@ function chatomDocsCheckFences(string $root, array $manifest, array $fences, arr
         $inputs['php']['contracts'] ?? [],
         $inputs['php']['exceptions'] ?? [],
         $inputs['php']['providers'] ?? [],
-        ['Chatom\\Facades\\Chatom', 'Chatom\\Enums\\Webhooks\\WebhookEvent'],
+        ['Chatom\\Facades\\Chatom', 'Chatom\\Outbox\\OutboxEvent'],
     );
     $commandAllow = $inputs['php']['commands'] ?? [];
     $currentIds = [];

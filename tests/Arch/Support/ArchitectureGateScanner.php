@@ -24,7 +24,8 @@ final class ArchitectureGateScanner
         'Chatom\\Forum\\',
         'Chatom\\Poll\\',
         'Chatom\\Voice\\',
-        'Chatom\\Delivery\\',
+        'Chatom\\Webhooks\\',
+        'Chatom\\Broadcasting\\',
         'Chatom\\Attachments\\',
         'Chatom\\Presence\\',
         'Chatom\\Search\\',
@@ -37,6 +38,8 @@ final class ArchitectureGateScanner
      * @var list<string>
      */
     public const IMPLEMENTER_PUBLIC_PREFIXES = [
+        'Chatom\\Outbox\\',
+        'Chatom\\Plugins\\',
         'Chatom\\Contracts\\',
         'Chatom\\Facades\\',
         'Chatom\\Enums\\',
@@ -62,9 +65,11 @@ final class ArchitectureGateScanner
 
     /** @var list<string> */
     public const IMPLEMENTER_PUBLIC_CLASSES = [
+        'Chatom\\Services\\Members\\ReadReceiptService',
         'Chatom\\Operations\\ActorIdentity',
         'Chatom\\Audit\\Audits',
         'Chatom\\Telemetry\\Signals',
+        'Chatom\\Diagnostics\\DoctorFinding',
     ];
 
     /**
@@ -88,6 +93,7 @@ final class ArchitectureGateScanner
      */
     public const OWNED_TABLES = [
         'core' => [
+            'chatom_outbox',
             'chatom_channels', 'chatom_members', 'chatom_messages', 'chatom_reactions',
             'chatom_mentions', 'chatom_pins', 'chatom_receipts', 'chatom_audit_records',
         ],
@@ -105,8 +111,7 @@ final class ArchitectureGateScanner
         'attachments' => [
             'chatom_attachments',
         ],
-        'delivery' => [
-            'chatom_outbox', 'chatom_webhook_endpoints', 'chatom_webhook_deliveries',
+        'webhooks' => ['chatom_webhook_endpoints', 'chatom_webhook_deliveries',
         ],
     ];
 

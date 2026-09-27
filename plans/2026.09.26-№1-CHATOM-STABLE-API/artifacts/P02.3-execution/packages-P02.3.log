@@ -1,0 +1,182 @@
+> bash scripts/test-packages.sh
+[packages] attachments
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.08s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m3 passed[39;22m[90m (4 assertions)[39m
+  [90mDuration:[39m [39m0.16s[39m
+  [90mRandom Order Seed:[39m [39m1790543772[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/attachments/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 12 files in 0.001 s)
+
+[packages] broadcasting
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.08s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (4 assertions)[39m
+  [90mDuration:[39m [39m0.14s[39m
+  [90mRandom Order Seed:[39m [39m1790543773[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/broadcasting/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 8 files in 0.001 s)
+
+[packages] core
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit merges the package configuration[39m[90m                                 [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OutboxWriterTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit stages a settled event with only the core provider installed[39m[90m     [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m5 passed[39;22m[90m (15 assertions)[39m
+  [90mDuration:[39m [39m0.19s[39m
+  [90mRandom Order Seed:[39m [39m1790543774[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 354 files in 0.022 s)
+
+[packages] forum
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.09s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit merges the package configuration[39m[90m                                 [39m [90m0.03s[39m  
+
+  [90mTests:[39m    [32;1m4 passed[39;22m[90m (6 assertions)[39m
+  [90mDuration:[39m [39m0.22s[39m
+  [90mRandom Order Seed:[39m [39m1790543775[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/forum/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 140 files in 0.009 s)
+
+[packages] poll
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.09s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (4 assertions)[39m
+  [90mDuration:[39m [39m0.15s[39m
+  [90mRandom Order Seed:[39m [39m1790543776[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 13 files in 0.001 s)
+
+[packages] presence
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m0.09s[39m
+  [90mRandom Order Seed:[39m [39m1790543777[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/presence/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 8 files in 0.001 s)
+
+[packages] search
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m0.09s[39m
+  [90mRandom Order Seed:[39m [39m1790543778[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/search/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 7 files in 0.001 s)
+
+[packages] voice
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges the package configuration[39m[90m                                 [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m0.09s[39m
+  [90mRandom Order Seed:[39m [39m1790543779[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/voice/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 8 files in 0.001 s)
+
+[packages] webhooks
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.09s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.03s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (5 assertions)[39m
+  [90mDuration:[39m [39m0.15s[39m
+  [90mRandom Order Seed:[39m [39m1790543780[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/webhooks/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 34 files in 0.003 s)
+

@@ -1,0 +1,16 @@
+Own network ID: e623c745d4280ed964354abf8d67c023b53faa0c665f7e99c168237ce1cb5320; own container IDs: 86381aa6c60d313652021b4b9e59537de1538befea58a78418f942963c5a3b2e 36cc4de4c0c600bbd113fe076ef267f871746290aed13ba4c7735a1b67b435af
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790543393_3617617_21893_test","actual_database":"chatom_1790543393_3617617_21893_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Golden\SchemaGoldenTest
+  ✓ it preserves the PostgreSQL default panel schema                     0.48s  
+
+   PASS  Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest
+  ✓ it keeps one destination row when two PostgreSQL sessions insert th… 0.45s  
+
+   PASS  Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest
+  ✓ it does not let a stale PostgreSQL token overwrite the newer lease   0.07s  
+
+  Tests:    3 passed (9 assertions)
+  Duration: 1.06s
+  Random Order Seed: 1790543409
+

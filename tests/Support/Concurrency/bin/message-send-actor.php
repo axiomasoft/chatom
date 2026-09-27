@@ -7,7 +7,7 @@ use Chatom\Data\Messages\SendMessageData;
 use Chatom\Exceptions\Operations\ReceiptContentionException;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Outbox\OutboxMessage;
 use Chatom\Services\Messages\MessageService;
 use Chatom\Tests\Support\Concurrency\MessageRaceHoldPipe;
 use Chatom\Tests\TestCase;

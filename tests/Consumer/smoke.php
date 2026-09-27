@@ -10,11 +10,11 @@ declare(strict_types=1);
 use Chatom\Contracts\Chatable;
 use Chatom\Data\Channels\CreateChannelData;
 use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Webhooks\WebhookEvent;
+use Chatom\Outbox\OutboundIntent;
+use Chatom\Outbox\OutboxEvent;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Services\Channels\ChannelService;
 use Chatom\Services\Messages\MessageService;
-use Chatom\Support\Webhooks\OutboundIntent;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -67,10 +67,10 @@ if ($kernel->call('migrate', ['--force' => true, '--no-interaction' => true]) !=
 
 // Exercise an optional event through the packed core. Boot alone would not
 // catch a core service still referring to a class moved to chatom-delivery.
-if (! isset($loaded['Chatom\\Delivery\\DeliveryServiceProvider'])) {
+if (! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider'])) {
     OutboundIntent::stage(
         panel: $app->make(PanelRegistry::class)->get('default'),
-        event: WebhookEvent::MessageCreated,
+        event: OutboxEvent::MessageCreated,
         eventId: 'consumer-smoke:event',
         payload: ['channel_id' => 'consumer-smoke'],
         topic: 'consumer-smoke',

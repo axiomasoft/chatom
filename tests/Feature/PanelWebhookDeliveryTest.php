@@ -2,20 +2,21 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Webhooks\DnsResolver;
-use Chatom\Enums\Webhooks\DeliveryScope;
-use Chatom\Jobs\DeliverWebhook;
-use Chatom\Models\Webhooks\WebhookDelivery;
+use Chatom\Outbox\OutboxWriter;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Services\Webhooks\DeliveryGate;
-use Chatom\Services\Webhooks\EndpointAudience;
-use Chatom\Services\Webhooks\EventIntentFanout;
-use Chatom\Services\Webhooks\WebhookDispatcher;
-use Chatom\Services\Webhooks\WebhookEgress;
-use Chatom\Services\Webhooks\WebhookStorage;
 use Chatom\Tests\Support\Database\IsolatedPanelDatabase;
+use Chatom\Webhooks\Contracts\DnsResolver;
+use Chatom\Webhooks\Enums\DeliveryScope;
+use Chatom\Webhooks\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Services\DeliveryGate;
+use Chatom\Webhooks\Services\EndpointAudience;
+use Chatom\Webhooks\Services\WebhookDispatcher;
+use Chatom\Webhooks\Services\WebhookEgress;
+use Chatom\Webhooks\Services\WebhookStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
@@ -55,7 +56,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning panel 
         panel: 'audit',
         storageConnection: 'a05_webhooks',
     );
-    app(EventIntentFanout::class)->stage(
+    app(OutboxWriter::class)->stage(
         panel: $panel,
         event: 'message.created',
         eventId: 'message.created:a05',
@@ -85,4 +86,19 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning panel 
     $delivery->forceFill(['created_at' => now()->subDays(2)])->save();
     $this->artisan('chatom:prune', ['--days' => 1])->assertSuccessful();
     expect(WebhookStorage::delivery($panel)->newQuery()->find($delivery->getKey()))->toBeNull();
+});
+
+it('uses the webhooks retention window when prune has no days override', function (): void {
+    config()->set('chatom-webhooks.retention_days', 1);
+    $endpoint = WebhookEndpoint::query()->create([
+        'url' => 'https://hooks.test/retention', 'events' => ['message.created'],
+        'signing_secret' => 'secret', 'is_active' => true,
+    ]);
+    $delivery = WebhookDelivery::query()->create([
+        'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created',
+        'payload' => [], 'status' => 'delivered', 'attempts' => 1,
+        'created_at' => now()->subDays(2),
+    ]);
+    $this->artisan('chatom:prune')->assertSuccessful();
+    expect(WebhookDelivery::query()->find($delivery->getKey()))->toBeNull();
 });

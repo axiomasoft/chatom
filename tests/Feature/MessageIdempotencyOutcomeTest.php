@@ -14,7 +14,7 @@ use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Models\Webhooks\OutboxMessage;
+use Chatom\Outbox\OutboxMessage;
 use Chatom\Pipeline\SendContext;
 use Chatom\Services\Messages\MessageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

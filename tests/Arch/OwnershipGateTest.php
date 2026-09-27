@@ -31,7 +31,7 @@ test('ownership gate: live surfaces match the shrink-only baseline', function ()
     $before = Schema::getTableListing();
     $runtime = [];
 
-    foreach (['core', 'attachments', 'delivery', 'poll', 'forum', 'voice', 'presence', 'search', 'push'] as $package) {
+    foreach (['core', 'attachments', 'webhooks', 'broadcasting', 'poll', 'forum', 'voice', 'presence', 'search', 'push'] as $package) {
         $path = $root.'/packages/'.$package.'/database/migrations';
 
         if (! is_dir($path)) {
