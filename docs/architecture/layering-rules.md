@@ -8,14 +8,14 @@ outline: [2, 3]
 
 chatom's architecture is layered, and the layering is meant to be a checkable rule, not just a diagram. This page names what each layer is allowed to know about the layers around it, which mechanisms are legitimate ways to reach across a package boundary, and which forms of coupling are forbidden outright.
 
-**Actual versus target.** "Core" in the rules below is the engine package `axioma-studio/chatom`. Companions require that engine and do not require each other, except `chatom/voice`, which requires `axioma-studio/chatom-attachments`. The engine does not require a companion. Search and push are `suggest` entries, not part of `axioma-studio/chatom-full`.
+**Actual versus target.** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other, except `axiomasoft/chatom-voice`, which requires `axiomasoft/chatom-attachments`. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
 
 ## Layers and what each is allowed to know
 
 | Layer | Allowed to know | Not allowed to know |
 | --- | --- | --- |
 | **Core** | Laravel (`illuminate/*`) and its own contracts (`src/Contracts/**`) | Nothing about feature-package namespaces; nothing about a specific host application |
-| **Feature package** (forum, poll, voice, delivery, attachments, presence, search, push) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
+| **Feature package** (forum, poll, voice, delivery, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
 | **Consumer** | The public surface of *every installed package* — contracts, facades, config, resources | The internal implementation of any package, beyond what that package declares public |
 | **Host application** | Is the source of `auth`/entities (a `Chatable`, a `UserResolver`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
 

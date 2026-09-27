@@ -1,12 +1,12 @@
 ---
 title: Voice messages
-description: The chatom/voice package — a voice_message extension node over an audio attachment, with a server-authoritative ffprobe/ffmpeg duration + waveform probe bound over core's Null default.
+description: The axiomasoft/chatom-voice package — a voice_message extension node over an audio attachment, with a server-authoritative ffprobe/ffmpeg duration + waveform probe bound over core's Null default.
 outline: [2, 3]
 ---
 
 # Voice messages
 
-`chatom/voice` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.
+`axiomasoft/chatom-voice` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.
 
 The package ships **no migration and no child table**. The only genuinely new logic is a duration/waveform *probe* bound over core's Null default. Everything else — the node, the allowlist, the attachment — reuses existing machinery.
 
@@ -15,7 +15,7 @@ The package ships **no migration and no child table**. The only genuinely new lo
 ## Installing the package
 
 ```bash
-composer require chatom/voice
+composer require axiomasoft/chatom-voice
 ```
 
 The `Chatom\Voice\VoiceServiceProvider` is auto-discovered. On `register()` it:
@@ -59,7 +59,7 @@ This is the same block as `chatom.image`, but for audio. See [the extension fram
 
 ## The server-authoritative probe
 
-Voice-note duration and waveform are facts a client must never be trusted for (a client could fake a "10:00" bubble on a 3-second clip). chatom exposes a core seam — the `AttachmentProbe` — that the upload path runs the raw file past, and `chatom/voice` binds a real implementation over it.
+Voice-note duration and waveform are facts a client must never be trusted for (a client could fake a "10:00" bubble on a 3-second clip). chatom exposes a core seam — the `AttachmentProbe` — that the upload path runs the raw file past, and `axiomasoft/chatom-voice` binds a real implementation over it.
 
 ### The `AttachmentProbe` seam
 
@@ -78,7 +78,7 @@ interface AttachmentProbe
 | Implementation | Package | Behaviour |
 | --- | --- | --- |
 | `NullAttachmentProbe` (default) | core | Identity pass-through — returns `$meta` untouched. Core stays byte-identical out of the box; no binary required, no value fabricated. |
-| `FfprobeAttachmentProbe` | `chatom/voice` | Measures a real `duration_ms` (+ codec) and best-effort waveform for `AttachmentType::Voice`. |
+| `FfprobeAttachmentProbe` | `axiomasoft/chatom-voice` | Measures a real `duration_ms` (+ codec) and best-effort waveform for `AttachmentType::Voice`. |
 
 ::: warning Never fabricate a value
 The contract's rule: an implementation that cannot probe honestly must **throw**, not invent a number. A probe leaves `$meta` untouched for types it does not handle.
@@ -147,14 +147,14 @@ Waveform extraction runs **synchronously at upload**. `ffmpeg` decodes faster th
 
 ## Binding your own probe
 
-Because `chatom/voice` binds `FfprobeAttachmentProbe` in `register()`, a host app that binds its **own** `AttachmentProbe` after the package still wins — e.g. to point at a managed transcoding service, or to fake the probe in tests:
+Because `axiomasoft/chatom-voice` binds `FfprobeAttachmentProbe` in `register()`, a host app that binds its **own** `AttachmentProbe` after the package still wins — e.g. to point at a managed transcoding service, or to fake the probe in tests:
 
 ```php
 // In a test or a host service provider — replace the shelled-out probe.
 $this->app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
 ```
 
-`chatom/voice` ships `Chatom\Voice\Testing\FakeAttachmentProbe` for exactly this — a deterministic probe that returns canned duration/waveform without spawning `ffprobe`/`ffmpeg`.
+`axiomasoft/chatom-voice` ships `Chatom\Voice\Testing\FakeAttachmentProbe` for exactly this — a deterministic probe that returns canned duration/waveform without spawning `ffprobe`/`ffmpeg`.
 
 ## See also
 

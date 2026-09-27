@@ -206,7 +206,6 @@ jobs:
           - cell-php84-l13-sqlite-attachments
           - cell-php84-l13-sqlite-presence
           - cell-php84-l13-sqlite-search
-          - cell-php84-l13-sqlite-push
           - cell-php84-l13-sqlite-forum-poll
     steps:
       - name: Checkout
@@ -252,45 +251,6 @@ jobs:
           CONSUMER_ROW_ID: ${{ matrix.row }}
         run: bash scripts/test-consumer-install.sh
 
-  consumer-upgrade:
-    name: Artifact consumer · populated extraction upgrade · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - php: '8.4'
-            laravel: '12'
-            id_strategy: uuid7
-          - php: '8.4'
-            laravel: '13'
-            id_strategy: uuid7
-          - php: '8.4'
-            laravel: '13'
-            id_strategy: ulid
-          - php: '8.4'
-            laravel: '13'
-            id_strategy: bigint
-    steps:
-      - name: Checkout with legacy core history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: dom, mbstring, pdo_sqlite, sqlite3
-          coverage: none
-          tools: composer:v2
-
-      - name: Upgrade populated old core to extracted packages
-        env:
-          CHATOM_UPGRADE_LARAVEL: ${{ matrix.laravel }}
-          CHATOM_UPGRADE_ID_STRATEGY: ${{ matrix.id_strategy }}
-        run: bash scripts/test-consumer-upgrade.sh
-
   consumer-install-postgres:
     name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
@@ -334,15 +294,6 @@ jobs:
         env:
           CONSUMER_ROW_ID: cell-php84-l13-pgsql-core
         run: bash scripts/test-consumer-install.sh
-
-      - name: Upgrade populated packed core on PostgreSQL for every ID strategy
-        run: |
-          for strategy in uuid7 ulid bigint; do
-            database="chatom_upgrade_${strategy}_test"
-            PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" "$database"
-            DB_DATABASE="$database" php scripts/db-preflight.php
-            CHATOM_UPGRADE_DB=pgsql CHATOM_UPGRADE_ID_STRATEGY="$strategy" DB_DATABASE="$database" bash scripts/test-consumer-upgrade.sh
-          done
 
   laravel-reference-consumer:
     name: Packed Laravel comments consumer
@@ -553,7 +504,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, core, delivery, forum, poll, presence, push, search, voice]
+        package: [attachments, core, delivery, forum, poll, presence, search, voice]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -603,7 +554,8 @@ jobs:
       - name: Permit integrity triggers on the disposable MySQL service
         env:
           MYSQL_TEST_ROOT_PASSWORD: secret
-        run: >-
+        run: |
+          # shellcheck disable=SC2016
           php -r '$pdo = new PDO("mysql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT"), "root", getenv("MYSQL_TEST_ROOT_PASSWORD"));
           $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
       - name: Verify actual disposable database identity before suite

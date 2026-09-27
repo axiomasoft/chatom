@@ -9,11 +9,10 @@ use Chatom\Services\Messages\SearchService;
 it('keeps the engine free of companion requires', function (): void {
     $engine = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 
-    expect(array_keys($engine['require']))->each->not->toStartWith('axioma-studio/chatom-')
-        ->and($engine['require'])->not->toHaveKey('chatom/forum')
+    expect(array_keys($engine['require']))->each->not->toStartWith('axiomasoft/chatom-')
+        ->and($engine['require'])->not->toHaveKey('axiomasoft/chatom-forum')
         ->and($engine['suggest'])->toHaveKeys([
-            'axioma-studio/chatom-search',
-            'axioma-studio/chatom-push',
+            'axiomasoft/chatom-search',
         ]);
 });
 
@@ -22,10 +21,10 @@ it('pins the batteries metapackage to engine, delivery, attachments, and presenc
 
     expect($meta['type'])->toBe('metapackage')
         ->and($meta['require'])->toBe([
-            'axioma-studio/chatom' => 'self.version',
-            'axioma-studio/chatom-delivery' => 'self.version',
-            'axioma-studio/chatom-attachments' => 'self.version',
-            'axioma-studio/chatom-presence' => 'self.version',
+            'axiomasoft/chatom' => 'self.version',
+            'axiomasoft/chatom-delivery' => 'self.version',
+            'axiomasoft/chatom-attachments' => 'self.version',
+            'axiomasoft/chatom-presence' => 'self.version',
             'php' => '^8.4',
         ]);
 });

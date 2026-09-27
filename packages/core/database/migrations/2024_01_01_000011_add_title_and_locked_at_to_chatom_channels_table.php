@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
  *                the moment of locking is recorded alongside the state.
  *
  * Both are nullable with no default, so every existing row stays valid and send
- * behaviour is unchanged until a consumer (chatom/forum) populates them. The table
+ * behaviour is unchanged until a consumer (axiomasoft/chatom-forum) populates them. The table
  * name resolves through the Channel model (chatom.table_names.channels), never a
  * hardcoded string.
  */

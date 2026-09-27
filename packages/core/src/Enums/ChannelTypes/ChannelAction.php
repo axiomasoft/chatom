@@ -23,7 +23,7 @@ enum ChannelAction: string
     case AddReaction = 'add_reaction';
     case InteractWithExtension = 'interact_with_extension';
 
-    // Forum actions (chatom/forum). Named here on the core action axis so the
+    // Forum actions (axiomasoft/chatom-forum). Named here on the core action axis so the
     // forum_topic channel type expresses its grants through the same typed
     // matrix every other type uses — no parallel permission system.
     case CreateTopic = 'create_topic';

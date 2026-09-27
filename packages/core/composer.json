@@ -1,5 +1,5 @@
 {
-    "name": "axioma-studio/chatom",
+    "name": "axiomasoft/chatom",
     "description": "Embeddable, transport-agnostic Laravel chat domain core — panels, channels, members, messages, swappable drivers.",
     "type": "library",
     "license": "MIT",
@@ -11,7 +11,7 @@
         "realtime",
         "chatom"
     ],
-    "homepage": "https://github.com/axioma-studio/chatom",
+    "homepage": "https://github.com/axiomasoft/chatom",
     "authors": [
         {
             "name": "Dmitry Vostrikov",
@@ -19,8 +19,8 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/axioma-studio/chatom/issues",
-        "source": "https://github.com/axioma-studio/chatom"
+        "issues": "https://github.com/axiomasoft/chatom/issues",
+        "source": "https://github.com/axiomasoft/chatom"
     },
     "require": {
         "php": "^8.4",
@@ -48,8 +48,7 @@
         }
     },
     "suggest": {
-        "axioma-studio/chatom-search": "Database message search. Without axioma-studio/chatom-search the search driver stays null.",
-        "axioma-studio/chatom-push": "Push notification slot. Without axioma-studio/chatom-push the push driver stays null."
+        "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null."
     },
     "extra": {
         "laravel": {
@@ -145,16 +144,15 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axioma-studio/chatom": "0.5.0",
-                    "axioma-studio/chatom-full": "0.5.0",
-                    "axioma-studio/chatom-delivery": "0.5.0",
-                    "axioma-studio/chatom-attachments": "0.5.0",
-                    "axioma-studio/chatom-presence": "0.5.0",
-                    "axioma-studio/chatom-search": "0.5.0",
-                    "axioma-studio/chatom-push": "0.5.0",
-                    "chatom/poll": "0.5.0",
-                    "chatom/forum": "0.5.0",
-                    "chatom/voice": "0.5.0"
+                    "axiomasoft/chatom": "1.0.0-rc.1",
+                    "axiomasoft/chatom-full": "1.0.0-rc.1",
+                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
+                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
+                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
+                    "axiomasoft/chatom-search": "1.0.0-rc.1",
+                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
+                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
                 }
             }
         }
@@ -168,5 +166,7 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

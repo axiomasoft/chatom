@@ -19,7 +19,7 @@ test('generated PHP and TS export pages equal the approved P07 inventory', funct
     expect($payload['php']['facade_methods'])->toEqualCanonicalizing($inputs['php']['facade_methods']);
     expect($payload['php']['commands'])->toEqualCanonicalizing($inputs['php']['commands']);
     expect($payload['ts_exports'])->toEqualCanonicalizing($inputs['ts_exports']);
-    expect(array_column($payload['packages'], 'name'))->not->toContain('axioma-studio/chatom-core');
+    expect(array_column($payload['packages'], 'name'))->not->toContain('axiomasoft/chatom-core');
 });
 
 test('public-export generator is byte-identical across two runs', function (): void {

@@ -13,7 +13,7 @@ use Illuminate\Http\UploadedFile;
  * returns the metadata untouched. Core binds this so the upload path stays
  * byte-identical out of the box — no probe binary is required, no value is
  * fabricated (config-honesty). A companion package that can measure real facts
- * (e.g. chatom/voice's ffprobe duration) binds its own probe over this default.
+ * (e.g. axiomasoft/chatom-voice's ffprobe duration) binds its own probe over this default.
  */
 final class NullAttachmentProbe implements AttachmentProbe
 {

@@ -302,7 +302,7 @@ An implementation must leave `$meta` untouched for types it doesn't handle and
 must **never fabricate** a value it cannot measure — throw instead.
 
 ::: tip Reference implementation
-`chatom/voice` binds `FfprobeAttachmentProbe` to enrich audio uploads with
+`axiomasoft/chatom-voice` binds `FfprobeAttachmentProbe` to enrich audio uploads with
 `duration_ms`, and ships a `FakeAttachmentProbe` test double so a consumer's
 suite doesn't need `ffprobe` installed to exercise the seam.
 :::

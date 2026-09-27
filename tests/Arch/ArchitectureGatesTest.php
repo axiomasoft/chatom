@@ -37,7 +37,7 @@ test('L2: engine composer.json does not require a companion', function (): void 
     $require = array_keys($json['require'] ?? []);
     $companions = array_filter(
         $require,
-        static fn (string $name): bool => str_starts_with($name, 'axioma-studio/chatom-')
+        static fn (string $name): bool => str_starts_with($name, 'axiomasoft/chatom-')
             || str_starts_with($name, 'chatom/'),
     );
 
@@ -47,14 +47,13 @@ test('L2: engine composer.json does not require a companion', function (): void 
 test('companions require the engine and only voice may require attachments', function (): void {
     $repo = p09ArchitectureRepo();
     $edges = [
-        'forum' => ['axioma-studio/chatom'],
-        'poll' => ['axioma-studio/chatom'],
-        'voice' => ['axioma-studio/chatom', 'axioma-studio/chatom-attachments'],
-        'delivery' => ['axioma-studio/chatom'],
-        'attachments' => ['axioma-studio/chatom'],
-        'presence' => ['axioma-studio/chatom'],
-        'search' => ['axioma-studio/chatom'],
-        'push' => ['axioma-studio/chatom'],
+        'forum' => ['axiomasoft/chatom'],
+        'poll' => ['axiomasoft/chatom'],
+        'voice' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
+        'delivery' => ['axiomasoft/chatom'],
+        'attachments' => ['axiomasoft/chatom'],
+        'presence' => ['axiomasoft/chatom'],
+        'search' => ['axiomasoft/chatom'],
     ];
 
     foreach ($edges as $package => $allowed) {
@@ -68,7 +67,7 @@ test('companions require the engine and only voice may require attachments', fun
         $json = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
         $internal = array_values(array_filter(
             array_keys($json['require'] ?? []),
-            static fn (string $name): bool => str_starts_with($name, 'axioma-studio/chatom')
+            static fn (string $name): bool => str_starts_with($name, 'axiomasoft/chatom')
                 || str_starts_with($name, 'chatom/'),
         ));
         sort($internal);

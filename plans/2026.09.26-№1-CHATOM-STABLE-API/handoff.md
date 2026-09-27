@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-27 — after P01.4
+# HANDOFF — 2026-09-27 — after P02.1
 
-**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2
+**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.2
 
 | Параметр | Значение |
 |:--|:--|
@@ -8,10 +8,10 @@
 | Model | implementation |
 | Thinking | medium |
 | Context | continue-root |
-| Суть | P01.4/P01.5 завершены GREEN; следующий batch рекомендован в этой сессии, вне завершённого разрешённого scope. |
+| Суть | P02.1 завершён GREEN; продолжить разрешённый P02.2 в этой сессии. |
 
-**Done:** P01.4 and P01.5 closed-green; P01 closure generated. Independent A01 review GREEN. All required local platform/gate checks completed. MySQL8.4/9.7 each1702pass/39skip/121classified failures; shrink-only comparator GREEN. Owner-approved receipts/forum bootstrap and L12 Pest4 exception implemented. No push.
+**Done:** P02.1 closed-green. See acceptance evidence.
 
-**Remaining:** No work remains in authorized B01-C. P02.1/P02.2 require the owner's next invocation.
+**Remaining:** P02.2 remains within authorized B02-A.
 
-**Sources of truth:** journal.jsonl; phases/P01/P01.closed.md; phases/P01/P01.4.state.md; phases/P01/P01.5.state.md; artifacts/P01.4-execution/README.md; artifacts/P01.5-execution/README.md.
+**Sources of truth:** journal.jsonl; phases/P02/P02.1.state.md; artifacts/P02.1-execution/README.md.

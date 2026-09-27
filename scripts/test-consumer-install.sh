@@ -8,7 +8,7 @@ ARTIFACTS="${ROOT}/var/consumer-artifacts"
 RECEIPTS="${ROOT}/tests/Consumer/receipts"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 SMOKE_SRC="${ROOT}/tests/Consumer/smoke.php"
-PACKAGE_VERSION="0.1.0"
+PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
 
 log() { printf '[consumer] %s\n' "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -60,16 +60,15 @@ stage_package_archive() {
 
 build_artifacts() {
   mkdir -p "$ARTIFACTS"
-  stage_package_archive "${ROOT}/packages/core" "axioma-studio-chatom"
-  stage_package_archive "${ROOT}/packages/full" "axioma-studio-chatom-full"
-  stage_package_archive "${ROOT}/packages/delivery" "axioma-studio-chatom-delivery"
-  stage_package_archive "${ROOT}/packages/attachments" "axioma-studio-chatom-attachments"
-  stage_package_archive "${ROOT}/packages/presence" "axioma-studio-chatom-presence"
-  stage_package_archive "${ROOT}/packages/search" "axioma-studio-chatom-search"
-  stage_package_archive "${ROOT}/packages/push" "axioma-studio-chatom-push"
-  stage_package_archive "${ROOT}/packages/forum" "chatom-forum"
-  stage_package_archive "${ROOT}/packages/poll" "chatom-poll"
-  stage_package_archive "${ROOT}/packages/voice" "chatom-voice"
+  stage_package_archive "${ROOT}/packages/core" "axiomasoft-chatom"
+  stage_package_archive "${ROOT}/packages/full" "axiomasoft-chatom-full"
+  stage_package_archive "${ROOT}/packages/delivery" "axiomasoft-chatom-delivery"
+  stage_package_archive "${ROOT}/packages/attachments" "axiomasoft-chatom-attachments"
+  stage_package_archive "${ROOT}/packages/presence" "axiomasoft-chatom-presence"
+  stage_package_archive "${ROOT}/packages/search" "axiomasoft-chatom-search"
+  stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
+  stage_package_archive "${ROOT}/packages/poll" "axiomasoft-chatom-poll"
+  stage_package_archive "${ROOT}/packages/voice" "axiomasoft-chatom-voice"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
       echo basename($file), " ", hash_file("sha256", $file), "\n";
@@ -79,18 +78,17 @@ build_artifacts() {
 
 profile_requirements() {
   case "$1" in
-    core-only) echo "axioma-studio/chatom" ;;
-    batteries) echo "axioma-studio/chatom-full" ;;
-    delivery) echo "axioma-studio/chatom-delivery" ;;
-    attachments) echo "axioma-studio/chatom-attachments" ;;
-    presence) echo "axioma-studio/chatom-presence" ;;
-    search) echo "axioma-studio/chatom-search" ;;
-    push) echo "axioma-studio/chatom-push" ;;
-    forum-poll) echo "axioma-studio/chatom chatom/forum chatom/poll" ;;
-    full-stack) echo "axioma-studio/chatom chatom/forum chatom/poll chatom/voice" ;;
-    forum) echo "axioma-studio/chatom chatom/forum" ;;
-    poll) echo "axioma-studio/chatom chatom/poll" ;;
-    voice) echo "axioma-studio/chatom chatom/voice" ;;
+    core-only) echo "axiomasoft/chatom" ;;
+    batteries) echo "axiomasoft/chatom-full" ;;
+    delivery) echo "axiomasoft/chatom-delivery" ;;
+    attachments) echo "axiomasoft/chatom-attachments" ;;
+    presence) echo "axiomasoft/chatom-presence" ;;
+    search) echo "axiomasoft/chatom-search" ;;
+    forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll" ;;
+    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll axiomasoft/chatom-voice" ;;
+    forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
+    poll) echo "axiomasoft/chatom axiomasoft/chatom-poll" ;;
+    voice) echo "axiomasoft/chatom axiomasoft/chatom-voice" ;;
     *) die "unknown profile: $1" ;;
   esac
 }
@@ -103,7 +101,6 @@ profile_providers() {
     attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\Package\\PresenceServiceProvider" ;;
     search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;
-    push) echo "Chatom\\ChatomServiceProvider,Chatom\\Push\\PushServiceProvider" ;;
     forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
     full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
@@ -157,6 +154,8 @@ run_row() {
   (
     cd "$app_dir"
     composer config repositories.chatom-artifact artifact "$ARTIFACTS"
+    composer config minimum-stability RC
+    composer config prefer-stable true
     reqs="$(profile_requirements "$profile")"
     # shellcheck disable=SC2086
     composer require $reqs:"$PACKAGE_VERSION" --no-interaction --with-all-dependencies

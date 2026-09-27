@@ -1,3 +1,3 @@
 ```sh chatom-claim=INST-FORUM-REQUIRE
-composer require chatom/forum
+composer require axiomasoft/chatom-forum
 ```

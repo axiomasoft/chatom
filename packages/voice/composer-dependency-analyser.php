@@ -65,6 +65,6 @@ if (! isset($manifest->dependencies['laravel/framework'])) {
 }
 
 // The voice probe extends the attachment pipeline via a core contract; no attachment class is imported.
-$config->ignoreErrorsOnPackage('axioma-studio/chatom-attachments', [ErrorType::UNUSED_DEPENDENCY]);
+$config->ignoreErrorsOnPackage('axiomasoft/chatom-attachments', [ErrorType::UNUSED_DEPENDENCY]);
 
 return $config;

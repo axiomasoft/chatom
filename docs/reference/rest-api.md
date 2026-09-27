@@ -29,7 +29,7 @@ Write endpoints accept JSON bodies (`Content-Type: application/json`); the attac
 
 ## Authentication
 
-chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomUser`](https://github.com/axioma-studio/chatom)) resolves the acting `Chatable` for every protected route, stashes it in the `chatom_user` request attribute and hands it to the controllers. If no actor can be resolved, the request is rejected with `401`.
+chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomUser`](https://github.com/axiomasoft/chatom)) resolves the acting `Chatable` for every protected route, stashes it in the `chatom_user` request attribute and hands it to the controllers. If no actor can be resolved, the request is rejected with `401`.
 
 ### How the actor is resolved
 
@@ -538,7 +538,7 @@ Refresh the acting actor's online TTL (refreshed every `chatom.presence.heartbea
 
 ## Forum package endpoints {#forum-package-endpoints}
 
-The optional [`chatom/forum`](/features/forum) package mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/features/forum); the surface at a glance:
+The optional [`axiomasoft/chatom-forum`](/features/forum) package mounts a Q&A surface under the **same** prefix, base middleware and `chatom.user` resolver as core, with the route-name prefix `chatom.forum.`. Full request/response shapes and semantics live on the [Forum feature page](/features/forum); the surface at a glance:
 
 | Method / path | Route name | Auth |
 | --- | --- | --- |

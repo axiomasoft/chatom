@@ -30,7 +30,7 @@ The schema is built portably (`$table->json(...)` for the `settings`, `reaction_
 ## Step 1 — Require the package
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
-composer require axioma-studio/chatom
+composer require axiomasoft/chatom
 ```
 
 The service provider `Chatom\ChatomServiceProvider` is auto-discovered (registered under `extra.laravel.providers` in the package's `composer.json`), so there is nothing to add to `bootstrap/providers.php`.
@@ -198,7 +198,7 @@ php artisan vendor:publish --tag=chatom-config --force
 
 The published **engine** migrations create the default-panel core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
 
-`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axioma-studio/chatom-attachments` and `axioma-studio/chatom-delivery`. The current packed engine cell contains only engine migrations; the companion cells install their own tables.
+`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-attachments` and `axiomasoft/chatom-delivery`. The current packed engine cell contains only engine migrations; the companion cells install their own tables.
 
 ## Primary-key strategy
 

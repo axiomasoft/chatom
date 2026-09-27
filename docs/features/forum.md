@@ -1,12 +1,12 @@
 ---
 title: Forum (Q&A)
-description: The chatom/forum package — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own panel, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
+description: The axiomasoft/chatom-forum package — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own panel, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
 outline: [2, 3]
 ---
 
 # Forum (Q&A)
 
-`chatom/forum` is a companion package that turns the chat domain into a **Q&A forum** — topics, threaded answers, up/down votes, an accepted answer, moderation, read tracking, watch subscriptions, a Reddit-style hot feed and full-text search. It adds **no new engine**: a forum topic *is* a channel of a new `forum_topic` [channel type](/concepts/channels-and-messages), a post *is* a message, and every gate is a [grant](/concepts/members-and-grants) on that type. The forum is the second worked dogfood of the channel-type framework (the first being the default messenger).
+`axiomasoft/chatom-forum` is a companion package that turns the chat domain into a **Q&A forum** — topics, threaded answers, up/down votes, an accepted answer, moderation, read tracking, watch subscriptions, a Reddit-style hot feed and full-text search. It adds **no new engine**: a forum topic *is* a channel of a new `forum_topic` [channel type](/concepts/channels-and-messages), a post *is* a message, and every gate is a [grant](/concepts/members-and-grants) on that type. The forum is the second worked dogfood of the channel-type framework (the first being the default messenger).
 
 It runs on its **own [panel](/concepts/panels)**, so its channels, messages and members live in isolated `forum_*` tables, separate from the default chat messenger.
 
@@ -15,7 +15,7 @@ It runs on its **own [panel](/concepts/panels)**, so its channels, messages and 
 ## Installing the package
 
 ```sh chatom-claim=INST-FORUM-REQUIRE
-composer require chatom/forum
+composer require axiomasoft/chatom-forum
 ```
 
 The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:

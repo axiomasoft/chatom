@@ -3,6 +3,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSER_ROOT_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "$ROOT/composer.json")"
+export COMPOSER_ROOT_VERSION
+
 for dir in "$ROOT"/packages/*/; do
     [ -d "$dir/src" ] || continue
     printf '[packages] %s\n' "$(basename "$dir")"

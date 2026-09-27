@@ -19,7 +19,7 @@ chatom owns the **chat domain** and nothing more. It models the things every cha
 - **Attachments & search** — an upload endpoint behind a `StorageDriver`, and channel-scoped full-text search over message bodies behind a swappable `SearchDriver` (Database driver by default).
 - **Read receipts, typing & presence** — a cursor-based read state plus ephemeral typing / online presence through a `PresenceStore` (Redis / Cache / Array — never the database).
 - **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and panel-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
-- **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axioma-studio/chatom-delivery`**, driven by `chatom:relay`. See [Webhooks & the outbox](/realtime/webhooks).
+- **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axiomasoft/chatom-delivery`**, driven by `chatom:relay`. See [Webhooks & the outbox](/realtime/webhooks).
 - **Headless identity** — no bundled users table; you plug in your own model via the `Chatable` contract and a `UserResolver`, with an agnostic agent / bot seam (`ChatAgent`, `AgentHandler`) for automated participants.
 - **REST API out of the box** — 28 routes with thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
 
@@ -41,7 +41,7 @@ The boundary is intentional: chatom keeps everything in a relational DB, emits e
 
 ## Open-core position
 
-chatom is **MIT-licensed open core** (`axioma-studio/chatom`). It is the public foundation of the academici messaging ecosystem, and it is built so that the things you'd want to do as you grow are *additive*, not forks:
+chatom is **MIT-licensed open core** (`axiomasoft/chatom`). It is the public foundation of the academici messaging ecosystem, and it is built so that the things you'd want to do as you grow are *additive*, not forks:
 
 - Every transport-shaped concern (broadcast, storage, search, push, presence) is an interface with a bundled default. Swap in your own implementation by registering it — no core changes.
 - The message send path is a configurable pipeline; you append or replace pipes per panel or per channel type.

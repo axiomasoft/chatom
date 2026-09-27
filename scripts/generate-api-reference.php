@@ -280,8 +280,8 @@ function chatomApiRefCheck(string $root): array
 
     $packageNames = array_column($payload['packages'], 'name');
 
-    if (in_array('axioma-studio/chatom-core', $packageNames, true)) {
-        $errors[] = 'generated packages must not advertise axioma-studio/chatom-core';
+    if (in_array('axiomasoft/chatom-core', $packageNames, true)) {
+        $errors[] = 'generated packages must not advertise axiomasoft/chatom-core';
     }
 
     return ['ok' => $errors === [], 'errors' => $errors];

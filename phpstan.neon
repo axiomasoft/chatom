@@ -10,7 +10,6 @@ parameters:
         - packages/forum/src
         - packages/poll/src
         - packages/presence/src
-        - packages/push/src
         - packages/search/src
         - packages/voice/src
 

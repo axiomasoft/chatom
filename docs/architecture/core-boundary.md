@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom's core is deliberately small. This page explains which modules live in the core package, which live in optional companion packages, and the reasoning that assigns each one — so that when you're deciding where a new class or a customization belongs, you can apply the same tests the package itself was built with.
 
-**Actual versus target.** The engine package is `axioma-studio/chatom` in `packages/core`. Delivery, attachments, presence, search, and push are separate packages. The engine keeps the five driver contracts and their infrastructure-free defaults, caller-public FQCNs, and the send-pipeline anchors. Real drivers, owned tables, routes, and the relay command live in the companion that D24 names. `axioma-studio/chatom-core` is not an install name.
+**Actual versus target.** The engine package is `axiomasoft/chatom` in `packages/core`. Delivery, attachments, presence, and search are separate packages. The empty push package has been retired; its contract and null driver remain in core. The engine keeps the five driver contracts and their infrastructure-free defaults, caller-public FQCNs, and the send-pipeline anchors. Real drivers, owned tables, routes, and the relay command live in the companion that D24 names. `axiomasoft/chatom-core` is not an install name.
 
 ## The three possible addresses
 
@@ -48,7 +48,6 @@ A module's address is decided by three tests, applied together:
 | Search | Contract + null in core → companion package | The base scenario works without search; production-grade search pulls in an external engine |
 | Outbox + webhooks | Companion package (delivery) | The heaviest infrastructure footprint of any module: it's the only consumer of the queue in the whole core. It has no driver axis of its own, so nothing of it stays behind |
 | Broadcast | Contract + null in core → companion package (delivery) | Comments work without realtime; a real broadcast driver pulls in Reverb, Pusher or Redis |
-| Push | Contract + null in core → companion package | Reads presence through the core's driver axis, not through the presence companion package directly — merging it into delivery would wrongly pull in a presence dependency that push otherwise doesn't have |
 | Panels | Core | Counter-test: this module is itself the extension point other packages build on (a forum panel provider is a real, working consumer of it). The mechanism of extension cannot live outside the core |
 | Channel types | Core | Counter-test: the channel-type registry is a declared extension point; the send-pipeline pipes that read it (sender authorization, rate limiting) express a channel-type rule, not external I/O |
 | Send pipeline | Core | The pipeline *is* the seam feature packages use to append or replace steps around the core's own pipes |
@@ -71,7 +70,6 @@ A module's address is decided by three tests, applied together:
 | Presence | Presence and typing services, cache- and Redis-backed stores, presence/typing endpoints |
 | Search | Message search service, database-backed search driver, search endpoint |
 | Delivery | Outbox, webhook endpoints/deliveries, the webhook-relay job, the broadcast listener that turns domain events into realtime pushes |
-| Push | The offline-notification pipe and its DTO — a declared extension point for third-party FCM/APNs drivers |
 
 Delivery carries **two independent mechanisms with different guarantees**, not one: an at-least-once outbox for webhooks, and a fire-and-forget broadcast issued directly after the database commit. They are packaged together because both are forms of outgoing delivery and both are configured together — but they are not the same mechanism, and documentation and code that treats them as one will misdescribe the guarantees.
 
@@ -86,7 +84,7 @@ The core ships nine pipes that run in a fixed order (validate content, normalize
 Splitting the core this way is not free, and the cost is worth naming rather than glossing over:
 
 - **Attachments cut through live code.** The core keeps a *slot* for attachments even after the attachments package moves out: the message-send input carries an attachments array, the content-validation pipe reads it to decide whether a message is empty, the message wire-resource still returns an attachments collection, and the panel-table builder still creates the attachments table shape when the attachments feature flag is on. This is a deliberate seam, not a leftover — but it means "moving attachments out" doesn't mean the core forgets attachments exist.
-- **The core shrinks less than a first glance suggests.** Splitting off delivery, attachments, presence, search and push adds real packaging overhead — composer manifests, service providers, migrations, tests, documentation — for each one.
+- **The core shrinks less than a first glance suggests.** Splitting off delivery, attachments, presence and search adds real packaging overhead — composer manifests, service providers, migrations, tests, documentation — for each one.
 - **New cross-package edges appear that a monolithic core didn't have.** Push depends on the core's presence driver axis (not the presence package directly); presence depends on the core's broadcast axis; a voice-message package depends on the attachments package for its probe contract. Each edge needs an explicit `require` or `suggest` with a real explanation, not just a config default that happens to work.
 - **Default drivers change.** Because the core has to boot and pass its own test suite with zero companion packages installed, its default drivers must be infrastructure-neutral (null implementations) rather than defaulting to a real backend that isn't installed.
 

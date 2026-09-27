@@ -3,52 +3,47 @@
     "source": "P07 public inventory (api-surface + client-surface snapshots) and package.json exports, not src globs",
     "packages": [
         {
-            "name": "axioma-studio/chatom",
+            "name": "axiomasoft/chatom",
             "provider": "Chatom\\ChatomServiceProvider",
             "source": "packages/core/composer.json"
         },
         {
-            "name": "axioma-studio/chatom-attachments",
+            "name": "axiomasoft/chatom-attachments",
             "provider": "Chatom\\Attachments\\AttachmentsServiceProvider",
             "source": "packages/attachments/composer.json"
         },
         {
-            "name": "axioma-studio/chatom-delivery",
+            "name": "axiomasoft/chatom-delivery",
             "provider": "Chatom\\Delivery\\DeliveryServiceProvider",
             "source": "packages/delivery/composer.json"
         },
         {
-            "name": "axioma-studio/chatom-full",
+            "name": "axiomasoft/chatom-full",
             "provider": "",
             "source": "packages/full/composer.json"
         },
         {
-            "name": "axioma-studio/chatom-presence",
+            "name": "axiomasoft/chatom-presence",
             "provider": "Chatom\\Presence\\Package\\PresenceServiceProvider",
             "source": "packages/presence/composer.json"
         },
         {
-            "name": "axioma-studio/chatom-push",
-            "provider": "Chatom\\Push\\PushServiceProvider",
-            "source": "packages/push/composer.json"
-        },
-        {
-            "name": "axioma-studio/chatom-search",
+            "name": "axiomasoft/chatom-search",
             "provider": "Chatom\\Search\\SearchServiceProvider",
             "source": "packages/search/composer.json"
         },
         {
-            "name": "chatom/forum",
+            "name": "axiomasoft/chatom-forum",
             "provider": "Chatom\\Forum\\ForumServiceProvider",
             "source": "packages/forum/composer.json"
         },
         {
-            "name": "chatom/poll",
+            "name": "axiomasoft/chatom-poll",
             "provider": "Chatom\\Poll\\PollServiceProvider",
             "source": "packages/poll/composer.json"
         },
         {
-            "name": "chatom/voice",
+            "name": "axiomasoft/chatom-voice",
             "provider": "Chatom\\Voice\\VoiceServiceProvider",
             "source": "packages/voice/composer.json"
         }
@@ -207,7 +202,6 @@
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\Delivery\\DeliveryServiceProvider",
             "Chatom\\Presence\\Package\\PresenceServiceProvider",
-            "Chatom\\Push\\PushServiceProvider",
             "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",

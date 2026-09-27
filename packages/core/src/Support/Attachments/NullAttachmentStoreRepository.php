@@ -20,7 +20,7 @@ final class NullAttachmentStoreRepository implements AttachmentStoreRepository
         }
 
         throw new RuntimeException(
-            'Attachment storage is absent. Require axioma-studio/chatom-attachments to persist attachment rows.',
+            'Attachment storage is absent. Require axiomasoft/chatom-attachments to persist attachment rows.',
         );
     }
 }

@@ -604,7 +604,7 @@ pipe — exactly the extension points documented above.
 For what is planned versus what ships today — the UI / View SDK, the **chatom-botkit**
 bridge that registers botkit agents as `Chatable` participants, threads v2, polls and the
 scale levers above — see the
-[ROADMAP](https://github.com/axioma-studio/chatom/blob/main/ROADMAP.md).
+[ROADMAP](https://github.com/axiomasoft/chatom/blob/main/ROADMAP.md).
 
 ## See also
 

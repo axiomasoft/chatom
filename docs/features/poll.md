@@ -1,12 +1,12 @@
 ---
 title: Polls
-description: The chatom/poll package — an interactive poll extension node with a server-authoritative vote round-trip, live per-option tallies broadcast as extension.updated, and a per-viewer voted overlay carried in viewer_state, never in the shared data.
+description: The axiomasoft/chatom-poll package — an interactive poll extension node with a server-authoritative vote round-trip, live per-option tallies broadcast as extension.updated, and a per-viewer voted overlay carried in viewer_state, never in the shared data.
 outline: [2, 3]
 ---
 
 # Polls
 
-`chatom/poll` adds an **interactive poll** to chatom: an `extension` node of kind `chatom.poll` that carries a question and its options, collects one ballot per voter through a **server-authoritative** action round-trip, and keeps a live per-option tally. It is the **interactive worked dogfood** of the [extension framework](/features/per-viewer-projection#the-extension-framework) — where `chatom.voice` is the render-only, zero-state end of that axis, `chatom.poll` is the stateful, `interactive` end: it owns a handler, a child table and a per-viewer projection.
+`axiomasoft/chatom-poll` adds an **interactive poll** to chatom: an `extension` node of kind `chatom.poll` that carries a question and its options, collects one ballot per voter through a **server-authoritative** action round-trip, and keeps a live per-option tally. It is the **interactive worked dogfood** of the [extension framework](/features/per-viewer-projection#the-extension-framework) — where `chatom.voice` is the render-only, zero-state end of that axis, `chatom.poll` is the stateful, `interactive` end: it owns a handler, a child table and a per-viewer projection.
 
 It adds **no new engine**: a poll *is* a node in a message document, a vote *is* an [extension action](/features/per-viewer-projection), the gate is the `InteractWithExtension` [grant](/concepts/members-and-grants) on the channel, and the live tally rides the message's shared canonical `data`. The one genuinely new thing is the **vote transition** — who may vote, what a re-vote means, and where the per-viewer `voted` bit lives.
 
@@ -15,7 +15,7 @@ It adds **no new engine**: a poll *is* a node in a message document, a vote *is*
 ## Installing the package
 
 ```bash
-composer require chatom/poll
+composer require axiomasoft/chatom-poll
 ```
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered. It:

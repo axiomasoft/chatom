@@ -14,7 +14,7 @@ use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
- * Server-authoritative media probe for voice attachments (chatom/voice). It shells
+ * Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice). It shells
  * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
  * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
  * (`waveform_peaks`) the slice-2b renderer scrubs — so both the bubble length and

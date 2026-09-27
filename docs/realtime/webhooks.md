@@ -5,7 +5,7 @@ release_truth: current
 
 # Webhooks & the outbox
 
-Install `axioma-studio/chatom-delivery` to add durable webhook delivery to Chatom. The package owns the outbox, endpoint and delivery tables and registers `chatom:relay` and `chatom:redrive`. An engine-only installation has none of those tables or commands. See [Installation](/guide/installation) for the package split.
+Install `axiomasoft/chatom-delivery` to add durable webhook delivery to Chatom. The package owns the outbox, endpoint and delivery tables and registers `chatom:relay` and `chatom:redrive`. An engine-only installation has none of those tables or commands. See [Installation](/guide/installation) for the package split.
 
 ## Delivery path
 

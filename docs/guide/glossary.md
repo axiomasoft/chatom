@@ -17,8 +17,8 @@ Public language follows CH-201 (D04). The live PHP class `ChannelMember` remains
 | **Viewer** | The Actor a projection is rendered for (authorization at read time). | A stored identity. |
 | **Channel** | Conversation container addressed by id. | A forum topic (forum topic *is* a channel). |
 | **Message** | Persistable chat body in a Channel. Forum **Post** is public language for a Message. | A second forum-post table. |
-| **Engine** | Composer package `axioma-studio/chatom`. | `axioma-studio/chatom-core` (rejected, D24). |
-| **Batteries** | Metapackage `axioma-studio/chatom-full` (engine + delivery + attachments + presence). | Search or push. |
+| **Engine** | Composer package `axiomasoft/chatom`. | `axiomasoft/chatom-core` (rejected, D24). |
+| **Batteries** | Metapackage `axiomasoft/chatom-full` (engine + delivery + attachments + presence). | Search or push. |
 | **Current claim** | Packed artifact + fixture + assertion. | Path repository, npm workspace, VitePress HTML. |
 
 JSON columns use Laravel `$table->json()`, which is PostgreSQL **`json`**, not `jsonb` (CH-208 / N09). See [Installation](./installation).

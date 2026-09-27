@@ -30,15 +30,15 @@ exports, not a source glob).
 ## Packed install names that are current
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
-composer require axioma-studio/chatom
+composer require axiomasoft/chatom
 ```
 
 ```sh chatom-claim=INST-FULL-REQUIRE
-composer require axioma-studio/chatom-full
+composer require axiomasoft/chatom-full
 ```
 
-`axioma-studio/chatom-core` is not an install name. Forum, poll and voice keep
-`chatom/forum`, `chatom/poll` and `chatom/voice`.
+`axiomasoft/chatom-core` is not an install name. Forum, poll and voice keep
+`axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice`.
 
 ## Operator commands that are current on the engine artifact
 
@@ -50,7 +50,7 @@ package.
 
 Cookbooks: [Diagnosis](/guide/diagnosis), [Recovery](/guide/recovery),
 [Retry](/guide/retry-and-reconnect), [Privacy](/guide/privacy),
-[Packed extraction](/upgrade/packed-extraction).
+The 1.0 release does not provide an upgrade from the retired monolith.
 
 ## What a failing current claim does
 

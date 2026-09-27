@@ -14,7 +14,7 @@ hero:
       link: /guide/quick-start
     - theme: alt
       text: View on GitHub
-      link: https://github.com/axioma-studio/chatom
+      link: https://github.com/axiomasoft/chatom
 
 features:
   - icon: 🧩
@@ -34,7 +34,7 @@ features:
     linkText: Broadcasting guide
   - icon: 📡
     title: Webhooks & transactional outbox
-    details: At-least-once delivery with an outbox lives in the delivery companion (axioma-studio/chatom-delivery), not in a core-only install. The historical operator page still describes relay.
+    details: At-least-once delivery with an outbox lives in the delivery companion (axiomasoft/chatom-delivery), not in a core-only install. The historical operator page still describes relay.
     link: /realtime/webhooks
     linkText: Webhooks (historical)
   - icon: 🪪

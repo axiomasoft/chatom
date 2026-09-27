@@ -16,16 +16,15 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 
 | Package | Provider | Manifest |
 | --- | --- | --- |
-| `axioma-studio/chatom` | `Chatom\ChatomServiceProvider` | `packages/core/composer.json` |
-| `axioma-studio/chatom-attachments` | `Chatom\Attachments\AttachmentsServiceProvider` | `packages/attachments/composer.json` |
-| `axioma-studio/chatom-delivery` | `Chatom\Delivery\DeliveryServiceProvider` | `packages/delivery/composer.json` |
-| `axioma-studio/chatom-full` | —(metapackage) | `packages/full/composer.json` |
-| `axioma-studio/chatom-presence` | `Chatom\Presence\Package\PresenceServiceProvider` | `packages/presence/composer.json` |
-| `axioma-studio/chatom-push` | `Chatom\Push\PushServiceProvider` | `packages/push/composer.json` |
-| `axioma-studio/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
-| `chatom/forum` | `Chatom\Forum\ForumServiceProvider` | `packages/forum/composer.json` |
-| `chatom/poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
-| `chatom/voice` | `Chatom\Voice\VoiceServiceProvider` | `packages/voice/composer.json` |
+| `axiomasoft/chatom` | `Chatom\ChatomServiceProvider` | `packages/core/composer.json` |
+| `axiomasoft/chatom-attachments` | `Chatom\Attachments\AttachmentsServiceProvider` | `packages/attachments/composer.json` |
+| `axiomasoft/chatom-delivery` | `Chatom\Delivery\DeliveryServiceProvider` | `packages/delivery/composer.json` |
+| `axiomasoft/chatom-forum` | `Chatom\Forum\ForumServiceProvider` | `packages/forum/composer.json` |
+| `axiomasoft/chatom-full` | —(metapackage) | `packages/full/composer.json` |
+| `axiomasoft/chatom-poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
+| `axiomasoft/chatom-presence` | `Chatom\Presence\Package\PresenceServiceProvider` | `packages/presence/composer.json` |
+| `axiomasoft/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
+| `axiomasoft/chatom-voice` | `Chatom\Voice\VoiceServiceProvider` | `packages/voice/composer.json` |
 
 ## Artisan commands
 
@@ -139,6 +138,5 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Forum\ForumServiceProvider`
 - `Chatom\Poll\PollServiceProvider`
 - `Chatom\Presence\Package\PresenceServiceProvider`
-- `Chatom\Push\PushServiceProvider`
 - `Chatom\Search\SearchServiceProvider`
 - `Chatom\Voice\VoiceServiceProvider`

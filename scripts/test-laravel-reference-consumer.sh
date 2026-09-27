@@ -9,8 +9,8 @@ WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
 EXAMPLE_APP="${ROOT}/examples/laravel-comments/app"
 RUNNER_SRC="${ROOT}/scripts/laravel-comments-scenario-runner.php"
 P09_RECEIPT="${ROOT}/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
-PACKAGE_VERSION="0.1.0"
-CORE_ZIP="axioma-studio-chatom-${PACKAGE_VERSION}.zip"
+PACKAGE_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "${ROOT}/composer.json")"
+CORE_ZIP="axiomasoft-chatom-${PACKAGE_VERSION}.zip"
 
 log() { printf '[laravel-consumer] %s\n' "$*"; }
 die() { log "ERROR: $*"; exit 1; }
@@ -34,7 +34,7 @@ stage_engine_zip() {
   ' "$staging/composer.json" "$PACKAGE_VERSION"
   touch -t 202001010000 "$staging/composer.json"
   mkdir -p "$ARTIFACTS"
-  (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="axioma-studio-chatom-${PACKAGE_VERSION}" >/dev/null)
+  (cd "$staging" && composer archive --format=zip --dir="$ARTIFACTS" --file="axiomasoft-chatom-${PACKAGE_VERSION}" >/dev/null)
 }
 
 guard_disposable_target() {
@@ -79,7 +79,9 @@ main() {
   (
     cd "$app_dir"
     composer config repositories.chatom-artifact artifact "$ARTIFACTS"
-    composer require "axioma-studio/chatom:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies
+    composer config minimum-stability RC
+    composer config prefer-stable true
+    composer require "axiomasoft/chatom:${PACKAGE_VERSION}" --no-interaction --with-all-dependencies
 
     rsync -a "${EXAMPLE_APP}/" "${app_dir}/app/"
     cp "$RUNNER_SRC" "${app_dir}/chatom-scenarios.php"

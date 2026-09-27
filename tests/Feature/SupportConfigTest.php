@@ -19,9 +19,9 @@ it('exposes only the forum companion type on the channel-types override map', fu
     // The built-in messaging/team/support presets are the typed source of truth
     // in Chatom\Support\ChannelTypePresets; this raw config map is the override/
     // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
-    // the only entry here is forum_topic, pushed by the chatom/forum companion
+    // the only entry here is forum_topic, pushed by the axiomasoft/chatom-forum companion
     // registered in the shared TestCase (an installed companion legitimately
-    // extends this surface, exactly as chatom/poll extends chatom.extensions).
+    // extends this surface, exactly as axiomasoft/chatom-poll extends chatom.extensions).
     expect(Config::channelTypes())->toBe([
         ForumServiceProvider::TYPE => ForumServiceProvider::definition(),
     ]);
@@ -85,9 +85,9 @@ it('lets the byte ceiling be overridden and 0-disabled via config', function ():
 
 it('exposes only the forum companion panel on the panels list', function (): void {
     // CORE ships chatom.panels empty — the only entry here is the forum panel
-    // provider, pushed by the chatom/forum companion registered in the shared
+    // provider, pushed by the axiomasoft/chatom-forum companion registered in the shared
     // TestCase (an installed companion legitimately extends this surface, exactly
-    // as it extends chatom.channel_types and chatom/poll extends chatom.extensions).
+    // as it extends chatom.channel_types and axiomasoft/chatom-poll extends chatom.extensions).
     expect(Config::panels())->toBe([
         ForumPanelProvider::class,
     ]);

@@ -8,7 +8,7 @@ outline: [2, 3]
 
 ## Status
 
-Accepted. Applies to every chatom package (core plus feature packages such as `chatom-forum`, `chatom-poll`, `chatom-voice`, and any package introduced later).
+Accepted. Applies to every chatom package (core plus feature packages such as `axiomasoft-chatom-forum`, `axiomasoft-chatom-poll`, `axiomasoft-chatom-voice`, and any package introduced later).
 
 ## Context
 

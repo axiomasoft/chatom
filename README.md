@@ -2,7 +2,7 @@
 
 Embeddable, transport-agnostic Laravel chat **engine** — panels, channels, members and messages. MIT, self-hosted, headless.
 
-Current Composer names: `axioma-studio/chatom` (engine), `axioma-studio/chatom-full` (engine + delivery + attachments + presence). Forum/poll/voice stay `chatom/forum`, `chatom/poll`, `chatom/voice`. `axioma-studio/chatom-core` is not an install name.
+Current Composer names: `axiomasoft/chatom` (engine), `axiomasoft/chatom-full` (engine + delivery + attachments + presence). Forum/poll/voice stay `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice`. `axiomasoft/chatom-core` is not an install name.
 
 Path-repository clones and npm workspaces are not release proof. Packed consumers: P11.2 Laravel comments, P11.3 `@chatom/client` + `@chatom/forum` tarballs. See [Release truth](docs/reference/release-truth.md).
 
@@ -12,7 +12,7 @@ VitePress sources live in [`docs/`](docs/). Start at [introduction](docs/guide/i
 
 Generated public exports: [PHP](docs/reference/php-exports.md), [TypeScript](docs/reference/ts-exports.md).
 
-Operator cookbooks: [diagnosis](docs/guide/diagnosis.md), [recovery](docs/guide/recovery.md), [retry/reconnect](docs/guide/retry-and-reconnect.md), [privacy](docs/guide/privacy.md), [upgrade](docs/upgrade/packed-extraction.md).
+Operator cookbooks: [diagnosis](docs/guide/diagnosis.md), [recovery](docs/guide/recovery.md), [retry/reconnect](docs/guide/retry-and-reconnect.md), [privacy](docs/guide/privacy.md).
 
 ### Run the docs locally
 

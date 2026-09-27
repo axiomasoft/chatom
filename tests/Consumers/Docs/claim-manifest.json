@@ -5,127 +5,166 @@
     {
       "path": "docs/guide/installation.md",
       "class": "mixed",
-      "kinds": ["install", "config", "extension"],
+      "kinds": [
+        "install",
+        "config",
+        "extension"
+      ],
       "notes": "Engine Composer name is current. Current packed core has no attachment or delivery migrations."
     },
     {
       "path": "docs/guide/introduction.md",
       "class": "mixed",
-      "kinds": ["install", "API"],
+      "kinds": [
+        "install",
+        "API"
+      ],
       "notes": "Product overview. Relay/outbox bullets describe the delivery companion, not a core-only install."
     },
     {
       "path": "docs/guide/glossary.md",
       "class": "current",
-      "kinds": ["API"],
+      "kinds": [
+        "API"
+      ],
       "notes": "CH-201 nouns and ADR index. JSON vs JSONB."
     },
     {
       "path": "docs/guide/diagnosis.md",
       "class": "mixed",
-      "kinds": ["recovery"],
+      "kinds": [
+        "recovery"
+      ],
       "notes": "chatom:doctor is present in the current packed P09 core and P11.2 comments consumer."
     },
     {
       "path": "docs/guide/recovery.md",
       "class": "mixed",
-      "kinds": ["recovery"],
+      "kinds": [
+        "recovery"
+      ],
       "notes": "Dry-run repair/redrive/restore. Mutation is --apply."
     },
     {
       "path": "docs/guide/retry-and-reconnect.md",
       "class": "mixed",
-      "kinds": ["retry"],
+      "kinds": [
+        "retry"
+      ],
       "notes": "UX02 cookbook bound to the P11.3 npm-pack receipt."
     },
     {
       "path": "docs/guide/privacy.md",
       "class": "mixed",
-      "kinds": ["recovery"],
+      "kinds": [
+        "recovery"
+      ],
       "notes": "P06/P08/P10 retention and redaction limits. No new SLA."
-    },
-    {
-      "path": "docs/upgrade/packed-extraction.md",
-      "class": "mixed",
-      "kinds": ["upgrade"],
-      "notes": "UX07. Source/target 0.1.0. No generic run-migrations claim."
     },
     {
       "path": "docs/reference/php-exports.md",
       "class": "current",
-      "kinds": ["API"],
+      "kinds": [
+        "API"
+      ],
       "notes": "Generated from api-reference-inputs.json."
     },
     {
       "path": "docs/reference/ts-exports.md",
       "class": "current",
-      "kinds": ["API"],
+      "kinds": [
+        "API"
+      ],
       "notes": "Generated from api-reference-inputs.json."
     },
     {
       "path": "docs/guide/quick-start.md",
       "class": "illustrative",
-      "kinds": ["API"],
+      "kinds": [
+        "API"
+      ],
       "notes": "End-to-end tour fences are illustrative until P11.2 executes them against a packed app."
     },
     {
       "path": "docs/guide/configuration.md",
       "class": "mixed",
-      "kinds": ["config"],
+      "kinds": [
+        "config"
+      ],
       "notes": "Config keys that exist in the packed engine config are current. Scheduler examples that assume chatom:relay on a core-only install are not."
     },
     {
       "path": "docs/architecture/structure.md",
       "class": "current",
-      "kinds": ["install"],
+      "kinds": [
+        "install"
+      ],
       "notes": "D24 names after A06. Path repositories in the monorepo root are not release proof."
     },
     {
       "path": "docs/architecture/core-boundary.md",
       "class": "mixed",
-      "kinds": ["install"],
+      "kinds": [
+        "install"
+      ],
       "notes": "Already labels actual versus target. Target extraction prose is not a current packed guarantee."
     },
     {
       "path": "docs/upgrade/p09-naming.md",
       "class": "current",
-      "kinds": ["upgrade"],
+      "kinds": [
+        "upgrade"
+      ],
       "notes": "NAME-* retain. No rename in this compatibility window."
     },
     {
       "path": "docs/features/forum.md",
       "class": "current",
-      "kinds": ["install"],
-      "notes": "Composer name chatom/forum is current. Packed forum-poll cells remain P11.3 execution."
+      "kinds": [
+        "install"
+      ],
+      "notes": "Composer name axiomasoft/chatom-forum is current. Packed forum-poll cells remain P11.3 execution."
     },
     {
       "path": "docs/features/poll.md",
       "class": "current",
-      "kinds": ["install"],
-      "notes": "Composer name chatom/poll is current."
+      "kinds": [
+        "install"
+      ],
+      "notes": "Composer name axiomasoft/chatom-poll is current."
     },
     {
       "path": "docs/features/voice.md",
       "class": "current",
-      "kinds": ["install"],
-      "notes": "Composer name chatom/voice is current. Voice requires attachments."
+      "kinds": [
+        "install"
+      ],
+      "notes": "Composer name axiomasoft/chatom-voice is current. Voice requires attachments."
     },
     {
       "path": "docs/realtime/webhooks.md",
       "class": "current",
-      "kinds": ["retry", "recovery"],
+      "kinds": [
+        "retry",
+        "recovery"
+      ],
       "notes": "Current delivery-package operator guide. chatom:relay is absent from core-only."
     },
     {
       "path": "docs/reference/events-and-commands.md",
       "class": "mixed",
-      "kinds": ["API", "retry"],
+      "kinds": [
+        "API",
+        "retry"
+      ],
       "notes": "chatom:install/make-panel are engine current. chatom:relay is a delivery command."
     },
     {
       "path": "docs/reference/release-truth.md",
       "class": "current",
-      "kinds": ["install"],
+      "kinds": [
+        "install"
+      ],
       "notes": "Classification page for this gate."
     }
   ],
@@ -136,13 +175,15 @@
       "kind": "install",
       "page": "docs/guide/installation.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/engine-require.md",
       "assertion": "composer-package-name",
-      "symbols": ["Chatom\\ChatomServiceProvider"]
+      "symbols": [
+        "Chatom\\ChatomServiceProvider"
+      ]
     },
     {
       "id": "INST-FULL-REQUIRE",
@@ -150,9 +191,9 @@
       "kind": "install",
       "page": "docs/architecture/structure.md",
       "artifact": {
-        "package": "axioma-studio/chatom-full",
-        "archive": "axioma-studio-chatom-full-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-batteries.json"
+        "package": "axiomasoft/chatom-full",
+        "archive": "axiomasoft-chatom-full-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/full-require.md",
       "assertion": "composer-package-name",
@@ -164,9 +205,9 @@
       "kind": "install",
       "page": "docs/features/forum.md",
       "artifact": {
-        "package": "chatom/forum",
-        "archive": "chatom-forum-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-forum.json"
+        "package": "axiomasoft/chatom-forum",
+        "archive": "axiomasoft-chatom-forum-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json"
       },
       "fixture": "tests/Consumers/Docs/fixtures/current/forum-require.md",
       "assertion": "composer-package-name",
@@ -178,13 +219,15 @@
       "kind": "install",
       "page": "docs/guide/installation.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "provider-discovered",
-      "symbols": ["Chatom\\ChatomServiceProvider"]
+      "symbols": [
+        "Chatom\\ChatomServiceProvider"
+      ]
     },
     {
       "id": "EXT-CHATABLE",
@@ -192,14 +235,20 @@
       "kind": "extension",
       "page": "docs/guide/installation.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-contract-methods",
-      "symbols": ["Chatom\\Contracts\\Chatable"],
-      "methods": ["getChatomId(): int|string", "getChatomName(): string", "getChatomAvatar(): ?string"]
+      "symbols": [
+        "Chatom\\Contracts\\Chatable"
+      ],
+      "methods": [
+        "getChatomId(): int|string",
+        "getChatomName(): string",
+        "getChatomAvatar(): ?string"
+      ]
     },
     {
       "id": "API-FACADE-CORE",
@@ -207,14 +256,24 @@
       "kind": "API",
       "page": "docs/reference/public-surface.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-facade-methods",
-      "symbols": ["Chatom\\Facades\\Chatom"],
-      "methods": ["channels", "messages", "reactions", "pins", "readReceipts", "panel", "panels"]
+      "symbols": [
+        "Chatom\\Facades\\Chatom"
+      ],
+      "methods": [
+        "channels",
+        "messages",
+        "reactions",
+        "pins",
+        "readReceipts",
+        "panel",
+        "panels"
+      ]
     },
     {
       "id": "API-ERROR-BODY",
@@ -222,9 +281,9 @@
       "kind": "API",
       "page": "docs/reference/rest-wire.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/resources/contracts/json-schema/error.json",
       "assertion": "error-schema-required",
@@ -236,13 +295,15 @@
       "kind": "API",
       "page": "docs/reference/events-wire.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/src/Enums/Webhooks/WebhookEvent.php",
       "assertion": "webhook-event-wire-key",
-      "symbols": ["Chatom\\Enums\\Webhooks\\WebhookEvent"],
+      "symbols": [
+        "Chatom\\Enums\\Webhooks\\WebhookEvent"
+      ],
       "wire_key": "message.created"
     },
     {
@@ -251,9 +312,9 @@
       "kind": "recovery",
       "page": "docs/guide/diagnosis.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-command",
@@ -266,9 +327,9 @@
       "kind": "recovery",
       "page": "docs/guide/recovery.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "packages/core/src/Console/Commands/RepairCommand.php",
       "assertion": "repair-dry-run-default",
@@ -281,9 +342,9 @@
       "kind": "upgrade",
       "page": "docs/upgrade/p09-naming.md",
       "artifact": {
-        "package": "axioma-studio/chatom",
-        "archive": "axioma-studio-chatom-0.5.0.zip",
-        "receipt": "tests/Consumers/P12/receipts/cell-php84-l13-sqlite-core.json"
+        "package": "axiomasoft/chatom",
+        "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
+        "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
       "fixture": "docs/upgrade/p09-naming.md",
       "assertion": "naming-retain-doc",
@@ -297,7 +358,9 @@
       "artifact": null,
       "fixture": "docs/guide/installation.md",
       "assertion": null,
-      "symbols": ["Chatom\\Contracts\\Chatable"],
+      "symbols": [
+        "Chatom\\Contracts\\Chatable"
+      ],
       "notes": "App\\Models\\User example is intentionally partial. Contract methods are proven by EXT-CHATABLE."
     },
     {
@@ -308,7 +371,10 @@
       "artifact": null,
       "fixture": "docs/guide/quick-start.md",
       "assertion": null,
-      "symbols": ["Chatom\\Facades\\Chatom", "Chatom\\Data\\Messages\\SendMessageData"],
+      "symbols": [
+        "Chatom\\Facades\\Chatom",
+        "Chatom\\Data\\Messages\\SendMessageData"
+      ],
       "notes": "Runnable tour is P11.2. This item does not execute every fence."
     },
     {
@@ -320,7 +386,7 @@
       "fixture": "docs/architecture/structure.md",
       "assertion": null,
       "symbols": [],
-      "notes": "axioma-studio/chatom-core is not an install name. Rejected by D24."
+      "notes": "axiomasoft/chatom-core is not an install name. Rejected by D24."
     },
     {
       "id": "REL-RELAY-AS-CORE",
@@ -355,43 +421,67 @@
     {
       "id": "UX01",
       "destination": "P11.2",
-      "evidence": ["findings/P09/downstream-contract.md#CORE-ABSENCE", "tests/Feature/CoreOnlyBootTest.php"],
-      "notes": "Core-only comments consumer against packed axioma-studio/chatom."
+      "evidence": [
+        "findings/P09/downstream-contract.md#CORE-ABSENCE",
+        "tests/Feature/CoreOnlyBootTest.php"
+      ],
+      "notes": "Core-only comments consumer against packed axiomasoft/chatom."
     },
     {
       "id": "UX02",
       "destination": "P11.3",
-      "evidence": ["findings/P07/client-contract.md", "findings/P07/downstream-contract.md"],
+      "evidence": [
+        "findings/P07/client-contract.md",
+        "findings/P07/downstream-contract.md"
+      ],
       "notes": "Retry, two-device and reconnect on packed @chatom/client."
     },
     {
       "id": "UX03",
       "destination": "P11.2 P11.3",
-      "evidence": ["phases/P03/P03.4.state.md", "findings/P08/downstream-contract.md"],
+      "evidence": [
+        "phases/P03/P03.4.state.md",
+        "findings/P08/downstream-contract.md"
+      ],
       "notes": "Cross-context IDs through storage, auth, jobs and the client."
     },
     {
       "id": "UX04",
       "destination": "P11.3",
-      "evidence": ["findings/P08/forum-poll-integrity.md", "findings/P08/downstream-contract.md"],
+      "evidence": [
+        "findings/P08/forum-poll-integrity.md",
+        "findings/P08/downstream-contract.md"
+      ],
       "notes": "Packed forum journey including vote and moderation."
     },
     {
       "id": "UX05",
       "destination": "P11.2",
-      "evidence": ["findings/P09/public-internal-map.md", "docs/advanced/extending.md"],
+      "evidence": [
+        "findings/P09/public-internal-map.md",
+        "docs/advanced/extending.md"
+      ],
       "notes": "Reference consumer overrides using caller/implementer public surface only."
     },
     {
       "id": "UX06",
       "destination": "P11.4",
-      "evidence": ["findings/P10/downstream-contract.md", "findings/P06/downstream-contract.md", "findings/P10/repair-recovery-evidence.md", "docs/guide/diagnosis.md", "docs/guide/recovery.md"],
+      "evidence": [
+        "findings/P10/downstream-contract.md",
+        "findings/P06/downstream-contract.md",
+        "findings/P10/repair-recovery-evidence.md",
+        "docs/guide/diagnosis.md",
+        "docs/guide/recovery.md"
+      ],
       "notes": "Cookbook only. Crash/recovery already proven by P06/P10; this item does not invent operator steps."
     },
     {
       "id": "UX07",
       "destination": "P11.4 P12",
-      "evidence": ["findings/P09/downstream-contract.md#UPGRADE-MATRIX", "docs/upgrade/p09-naming.md", "docs/upgrade/packed-extraction.md"],
+      "evidence": [
+        "findings/P09/downstream-contract.md#UPGRADE-MATRIX",
+        "docs/upgrade/p09-naming.md"
+      ],
       "notes": "Version-anchored upgrade and restore rehearsal. Packed upgrade cells stay P09 evidence until P12."
     }
   ]

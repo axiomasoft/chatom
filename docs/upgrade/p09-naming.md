@@ -11,8 +11,8 @@ This note is a **current** upgrade claim: [Release truth](/reference/release-tru
 | NAME-ACTOR | `accepted_by_member_id` |
 | NAME-SCHEMA | `PanelTablesBuilder` |
 | NAME-A14 | current boolean, timestamp, metadata, and state spellings |
-| NAME-VENDOR | `chatom/forum`, `chatom/poll`, `chatom/voice` |
-| NAME-CORE | `axioma-studio/chatom` |
+| NAME-VENDOR | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice` |
+| NAME-CORE | `axiomasoft/chatom` |
 | NAME-LAYOUT | technical-first tree, except the later Reactions pilot |
 
-There is no forward data migration and no `down()`. Upgrade is a code deploy of the same names. Version-anchored extraction steps: [Packed extraction](./packed-extraction).
+There is no forward data migration and no `down()`. Upgrade is a code deploy of the same names.

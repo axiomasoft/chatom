@@ -262,14 +262,14 @@ $report['ux05'] = [
 $lock = json_decode((string) file_get_contents($root.'/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
 $engineDist = null;
 foreach ([...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])] as $package) {
-    if (($package['name'] ?? '') === 'axioma-studio/chatom') {
+    if (($package['name'] ?? '') === 'axiomasoft/chatom') {
         $engineDist = $package['dist']['type'] ?? $package['source']['type'] ?? null;
 
         break;
     }
 }
 $assert($engineDist === 'zip', 'engine must install from a zip artifact, got '.var_export($engineDist, true));
-$assert(! is_link($root.'/vendor/axioma-studio/chatom'), 'engine vendor path must not be a symlink');
+$assert(! is_link($root.'/vendor/axiomasoft/chatom'), 'engine vendor path must not be a symlink');
 
 $report['snippets'] = [
     'create_channel' => 'messaging',

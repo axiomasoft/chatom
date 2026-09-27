@@ -366,7 +366,7 @@ Schedule::command('chatom:prune')->daily();
 
 ## Forum package commands
 
-The [`chatom/forum`](/features/forum) package registers one additional command.
+The [`axiomasoft/chatom-forum`](/features/forum) package registers one additional command.
 
 ### `chatom:forum:rerank`
 

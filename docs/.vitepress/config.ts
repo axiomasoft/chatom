@@ -1,6 +1,6 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 
-const GITHUB = 'https://github.com/axioma-studio/chatom'
+const GITHUB = 'https://github.com/axiomasoft/chatom'
 
 const nav: DefaultTheme.NavItem[] = [
   { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },
@@ -94,7 +94,6 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'P09 naming', link: '/upgrade/p09-naming' },
-      { text: 'Packed extraction', link: '/upgrade/packed-extraction' },
       { text: 'P08 forum connection', link: '/upgrade/p08-forum-connection' },
       { text: 'P08 attachment staging', link: '/upgrade/p08-attachment-staging' },
     ],

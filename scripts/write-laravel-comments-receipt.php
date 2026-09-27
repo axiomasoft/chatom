@@ -18,7 +18,8 @@ if ($root === '' || $app === '' || $reportFile === '' || $p09File === '' || $out
 
 $p09 = json_decode((string) file_get_contents($p09File), true, 512, JSON_THROW_ON_ERROR);
 $report = json_decode((string) file_get_contents($reportFile), true, 512, JSON_THROW_ON_ERROR);
-$core = 'axioma-studio-chatom-0.1.0.zip';
+$version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['release-version'];
+$core = 'axiomasoft-chatom-'.$version.'.zip';
 $corePath = $artifacts.'/'.$core;
 $artifactHashes = is_file($corePath) ? [$core => hash_file('sha256', $corePath)] : [];
 $p09Core = $p09['artifact_sha256'][$core] ?? null;
@@ -35,7 +36,7 @@ if ($liveCore !== $p09Core) {
     exit(1);
 }
 
-if ($sourceHash !== ($p09['source_sha256']['axioma-studio/chatom'] ?? null)) {
+if ($sourceHash !== ($p09['source_sha256']['axiomasoft/chatom'] ?? null)) {
     fwrite(STDERR, "P11 core source differs from the packed P09 core receipt; rerun the P09 core cell\n");
     exit(1);
 }
@@ -55,14 +56,14 @@ $receipt = [
     'php_cli' => PHP_VERSION,
     'composer' => $run('composer --version 2>/dev/null'),
     'artifact_sha256' => $artifactHashes,
-    'source_sha256' => ['axioma-studio/chatom' => $sourceHash],
+    'source_sha256' => ['axiomasoft/chatom' => $sourceHash],
     'p09_cell' => 'cell-php84-l13-sqlite-core',
     'p09_core_sha256' => $p09Core,
     'p09_core_match' => $liveCore === $p09Core,
     'command' => 'scripts/test-laravel-reference-consumer.sh',
     'resolved' => [
         'laravel/framework' => $run('cd '.escapeshellarg($app).' && composer show laravel/framework 2>/dev/null | grep versions'),
-        'axioma-studio/chatom' => $run('cd '.escapeshellarg($app).' && composer show axioma-studio/chatom 2>/dev/null | grep versions'),
+        'axiomasoft/chatom' => $run('cd '.escapeshellarg($app).' && composer show axiomasoft/chatom 2>/dev/null | grep versions'),
     ],
     'report' => $report,
 ];

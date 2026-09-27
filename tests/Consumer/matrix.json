@@ -125,16 +125,6 @@
       "expect": "green"
     },
     {
-      "id": "cell-php84-l13-sqlite-push",
-      "baseline": "B-PKG-php-push",
-      "php": "8.4",
-      "laravel": "13.*",
-      "database": "sqlite",
-      "profile": "push",
-      "resolution_mode": "pairwise",
-      "expect": "green"
-    },
-    {
       "id": "cell-php84-l13-sqlite-forum-poll",
       "baseline": "B-PKG-php-forum-poll",
       "php": "8.4",

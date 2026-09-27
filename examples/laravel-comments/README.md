@@ -10,7 +10,7 @@ that points at this monorepo.
 
 ```sh
 composer config repositories.chatom artifact /path/to/var/consumer-artifacts
-composer require axioma-studio/chatom:0.1.0
+composer require axiomasoft/chatom:0.1.0
 php artisan chatom:install --force --no-interaction
 php artisan chatom:panel:migrations site_a
 php artisan chatom:panel:migrations site_b

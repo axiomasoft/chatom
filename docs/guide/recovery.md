@@ -6,7 +6,7 @@ release_truth: mixed
 
 # Recovery
 
-Cookbook for UX06. Proofs: P10.4 `findings/P10/repair-recovery-evidence.md` and [P10 downstream](https://github.com/axioma-studio/chatom) contract bans.
+Cookbook for UX06. Proofs: P10.4 `findings/P10/repair-recovery-evidence.md` and [P10 downstream](https://github.com/axiomasoft/chatom) contract bans.
 
 ```sh chatom-claim=REC-REPAIR-DRY
 php artisan chatom:repair PRJ-MEMBER-COUNT --panel=default
@@ -31,6 +31,6 @@ Restore rehearsal is not production cutover (P12).
 ## Packed command ownership
 
 `chatom:repair` and `chatom:restore-rehearse` are engine commands.
-`chatom:redrive` is registered by `axioma-studio/chatom-delivery`.
+`chatom:redrive` is registered by `axiomasoft/chatom-delivery`.
 The current P09 core smoke verifies repair and doctor command registration;
 the P11.2 comments consumer uses the same core archive.

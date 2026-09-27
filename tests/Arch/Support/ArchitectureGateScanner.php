@@ -28,7 +28,6 @@ final class ArchitectureGateScanner
         'Chatom\\Attachments\\',
         'Chatom\\Presence\\Package\\',
         'Chatom\\Search\\',
-        'Chatom\\Push\\',
     ];
 
     /**

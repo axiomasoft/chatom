@@ -162,7 +162,7 @@ The `storage` field decides where a kind's instance state lives:
 | `interactive` | `bool` | whether the kind has an action round-trip; when `true`, a `handler` is required. |
 | `payload` | class-string \| `null` | the `ExtensionPayload` that validates/hydrates the node's `data` (null for payload-less kinds). |
 
-Registration is config-cache safe by design — a companion package (`chatom/voice`, the poll package) pushes its definition block onto `chatom.extensions` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
+Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice`, the poll package) pushes its definition block onto `chatom.extensions` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
 
 ## Where it plugs in
 

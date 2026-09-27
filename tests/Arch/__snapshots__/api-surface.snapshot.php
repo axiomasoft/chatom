@@ -579,52 +579,47 @@ return array (
   array (
     0 =>
     array (
-      'name' => 'axioma-studio/chatom',
+      'name' => 'axiomasoft/chatom',
       'provider' => 'Chatom\\ChatomServiceProvider',
     ),
     1 =>
     array (
-      'name' => 'axioma-studio/chatom-attachments',
+      'name' => 'axiomasoft/chatom-attachments',
       'provider' => 'Chatom\\Attachments\\AttachmentsServiceProvider',
     ),
     2 =>
     array (
-      'name' => 'axioma-studio/chatom-delivery',
+      'name' => 'axiomasoft/chatom-delivery',
       'provider' => 'Chatom\\Delivery\\DeliveryServiceProvider',
     ),
     3 =>
     array (
-      'name' => 'axioma-studio/chatom-full',
-      'provider' => '',
+      'name' => 'axiomasoft/chatom-forum',
+      'provider' => 'Chatom\\Forum\\ForumServiceProvider',
     ),
     4 =>
     array (
-      'name' => 'axioma-studio/chatom-presence',
-      'provider' => 'Chatom\\Presence\\Package\\PresenceServiceProvider',
+      'name' => 'axiomasoft/chatom-full',
+      'provider' => '',
     ),
     5 =>
     array (
-      'name' => 'axioma-studio/chatom-push',
-      'provider' => 'Chatom\\Push\\PushServiceProvider',
+      'name' => 'axiomasoft/chatom-poll',
+      'provider' => 'Chatom\\Poll\\PollServiceProvider',
     ),
     6 =>
     array (
-      'name' => 'axioma-studio/chatom-search',
-      'provider' => 'Chatom\\Search\\SearchServiceProvider',
+      'name' => 'axiomasoft/chatom-presence',
+      'provider' => 'Chatom\\Presence\\Package\\PresenceServiceProvider',
     ),
     7 =>
     array (
-      'name' => 'chatom/forum',
-      'provider' => 'Chatom\\Forum\\ForumServiceProvider',
+      'name' => 'axiomasoft/chatom-search',
+      'provider' => 'Chatom\\Search\\SearchServiceProvider',
     ),
     8 =>
     array (
-      'name' => 'chatom/poll',
-      'provider' => 'Chatom\\Poll\\PollServiceProvider',
-    ),
-    9 =>
-    array (
-      'name' => 'chatom/voice',
+      'name' => 'axiomasoft/chatom-voice',
       'provider' => 'Chatom\\Voice\\VoiceServiceProvider',
     ),
   ),

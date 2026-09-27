@@ -170,7 +170,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an
         // identity pass-through so core behaviour is byte-identical; a companion
-        // package (chatom/voice) binds a real probe over this default.
+        // package (axiomasoft/chatom-voice) binds a real probe over this default.
         $this->app->bind(AttachmentProbe::class, NullAttachmentProbe::class);
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| chatom/forum HTTP access layer
+| axiomasoft/chatom-forum HTTP access layer
 |--------------------------------------------------------------------------
 | The forum REST surface, mounted UNDER the same prefix and base middleware as
 | core's chatom routes (chatom.route.prefix + chatom.route.middleware + the

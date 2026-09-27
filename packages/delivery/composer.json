@@ -1,11 +1,11 @@
 {
-    "name": "axioma-studio/chatom-delivery",
+    "name": "axiomasoft/chatom-delivery",
     "description": "Webhook outbox, endpoint delivery, and realtime broadcast drivers for chatom.",
     "type": "library",
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "axioma-studio/chatom": "^0.5",
+        "axiomasoft/chatom": "self.version",
         "illuminate/contracts": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
         "illuminate/bus": "^12.0|^13.0",
@@ -67,16 +67,15 @@
             "options": {
                 "symlink": true,
                 "versions": {
-                    "axioma-studio/chatom": "0.5.0",
-                    "axioma-studio/chatom-full": "0.5.0",
-                    "axioma-studio/chatom-delivery": "0.5.0",
-                    "axioma-studio/chatom-attachments": "0.5.0",
-                    "axioma-studio/chatom-presence": "0.5.0",
-                    "axioma-studio/chatom-search": "0.5.0",
-                    "axioma-studio/chatom-push": "0.5.0",
-                    "chatom/poll": "0.5.0",
-                    "chatom/forum": "0.5.0",
-                    "chatom/voice": "0.5.0"
+                    "axiomasoft/chatom": "1.0.0-rc.1",
+                    "axiomasoft/chatom-full": "1.0.0-rc.1",
+                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
+                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
+                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
+                    "axiomasoft/chatom-search": "1.0.0-rc.1",
+                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
+                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
                 }
             }
         }
@@ -90,5 +89,7 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
-    }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

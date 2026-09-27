@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * criterion 3): a hidden/pending status value exists and is usable as a moderation
  * gate, WITHOUT renaming or removing any pre-existing status, and the visible/sent
  * default is unchanged. The gate is additive and inert in core — nothing assigns it
- * automatically; a moderation flow (chatom/forum) opts in.
+ * automatically; a moderation flow (axiomasoft/chatom-forum) opts in.
  */
 uses(RefreshDatabase::class);
 

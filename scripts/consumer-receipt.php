@@ -31,7 +31,7 @@ $receipt = [
     'composer' => trim((string) shell_exec('composer --version 2>/dev/null')),
     'artifact_sha256' => $artifactHashes,
     'source_sha256' => [
-        'axioma-studio/chatom' => chatomPackageSourceHash(dirname(__DIR__).'/packages/core'),
+        'axiomasoft/chatom' => chatomPackageSourceHash(dirname(__DIR__).'/packages/core'),
     ],
     'command' => 'scripts/test-consumer-install.sh',
 ];
@@ -45,7 +45,7 @@ if ($status === 'red') {
 } else {
     $receipt['resolved'] = [
         'laravel/framework' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show laravel/framework 2>/dev/null | grep versions')),
-        'axioma-studio/chatom' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show axioma-studio/chatom 2>/dev/null | grep versions')),
+        'axiomasoft/chatom' => trim((string) shell_exec('cd '.escapeshellarg($appDir).' && composer show axiomasoft/chatom 2>/dev/null | grep versions')),
     ];
 }
 

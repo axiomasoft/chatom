@@ -11,7 +11,6 @@ use Chatom\Delivery\DeliveryServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\Package\PresenceServiceProvider;
-use Chatom\Push\PushServiceProvider;
 use Chatom\Search\SearchServiceProvider;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
@@ -23,7 +22,7 @@ abstract class TestCase extends Orchestra
 {
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
-     * package and the chatom/poll companion: ChatomServiceProvider wires the domain,
+     * package and the axiomasoft/chatom-poll companion: ChatomServiceProvider wires the domain,
      * PollServiceProvider then PUSHES the chatom.poll definition into chatom.extensions
      * (before the ExtensionRegistry singleton lazily hydrates from config) and
      * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
@@ -61,7 +60,6 @@ abstract class TestCase extends Orchestra
             AttachmentsServiceProvider::class,
             PresenceServiceProvider::class,
             SearchServiceProvider::class,
-            PushServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
             VoiceServiceProvider::class,

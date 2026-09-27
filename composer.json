@@ -1,6 +1,6 @@
 {
-    "name": "axioma-studio/chatom-monorepo",
-    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
+    "name": "axiomasoft/chatom-monorepo",
+    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -11,16 +11,15 @@
     ],
     "require": {
         "php": "^8.4",
-        "axioma-studio/chatom": "^0.5",
-        "axioma-studio/chatom-full": "^0.5",
-        "axioma-studio/chatom-delivery": "^0.5",
-        "axioma-studio/chatom-attachments": "^0.5",
-        "axioma-studio/chatom-presence": "^0.5",
-        "axioma-studio/chatom-search": "^0.5",
-        "axioma-studio/chatom-push": "^0.5",
-        "chatom/poll": "^0.5",
-        "chatom/forum": "^0.5",
-        "chatom/voice": "^0.5"
+        "axiomasoft/chatom": "1.0.0-rc.1",
+        "axiomasoft/chatom-full": "1.0.0-rc.1",
+        "axiomasoft/chatom-delivery": "1.0.0-rc.1",
+        "axiomasoft/chatom-attachments": "1.0.0-rc.1",
+        "axiomasoft/chatom-presence": "1.0.0-rc.1",
+        "axiomasoft/chatom-search": "1.0.0-rc.1",
+        "axiomasoft/chatom-poll": "1.0.0-rc.1",
+        "axiomasoft/chatom-forum": "1.0.0-rc.1",
+        "axiomasoft/chatom-voice": "1.0.0-rc.1"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
@@ -45,16 +44,15 @@
             "url": "packages/*",
             "options": {
                 "versions": {
-                    "axioma-studio/chatom": "0.5.0",
-                    "axioma-studio/chatom-full": "0.5.0",
-                    "axioma-studio/chatom-delivery": "0.5.0",
-                    "axioma-studio/chatom-attachments": "0.5.0",
-                    "axioma-studio/chatom-presence": "0.5.0",
-                    "axioma-studio/chatom-search": "0.5.0",
-                    "axioma-studio/chatom-push": "0.5.0",
-                    "chatom/poll": "0.5.0",
-                    "chatom/forum": "0.5.0",
-                    "chatom/voice": "0.5.0"
+                    "axiomasoft/chatom": "1.0.0-rc.1",
+                    "axiomasoft/chatom-full": "1.0.0-rc.1",
+                    "axiomasoft/chatom-delivery": "1.0.0-rc.1",
+                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
+                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
+                    "axiomasoft/chatom-search": "1.0.0-rc.1",
+                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
+                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1"
                 }
             }
         }
@@ -114,7 +112,8 @@
                 "npm": [
                     "playground"
                 ]
-            }
+            },
+            "release-version": "1.0.0-rc.1"
         }
     }
 }

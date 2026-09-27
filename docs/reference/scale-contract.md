@@ -17,7 +17,7 @@ chatom is designed to grow through four levels, each defined by which packages a
 | Level | Installed packages | Typical order of magnitude | What it adds | Infrastructure |
 | --- | --- | --- | --- | --- |
 | **L0 — comments** | core only | up to ~100k messages total, reads far outnumber writes | nothing beyond the bare core (six tables) | database only |
-| **L1 — team chat / forum** | core + `chatom-delivery` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `chatom-forum` | 10⁵–10⁶ messages, single- to double-digit messages/sec | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
+| **L1 — team chat / forum** | core + `chatom-delivery` (broadcast branch) + `chatom-attachments` + `chatom-presence`; optionally `axiomasoft-chatom-forum` | 10⁵–10⁶ messages, single- to double-digit messages/sec | realtime broadcast, attachments, presence and typing | + Redis or Reverb, object storage, a queue |
 | **L2 — corporate messenger** | L1 + the outbox branch of `chatom-delivery` + `chatom-push` + `chatom-search` with an external engine | 10⁶–10⁷ messages, tens to hundreds of messages/sec, thousands of connections | outgoing integrations, push, external search, an unread cache layer, read-replica reads | + a scheduler, a push gateway, a search engine, replicas |
 | **L3 — platform / SaaS** | outside the package's scope | 10⁷+ messages/day, hot channels | message partitioning, sharding via a swappable `MessageRepository`, a separate transport layer | outside the package's scope |
 
