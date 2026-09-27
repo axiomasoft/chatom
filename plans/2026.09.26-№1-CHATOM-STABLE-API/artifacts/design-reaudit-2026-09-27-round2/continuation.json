@@ -1,0 +1,10 @@
+{
+  "outcome": "continue-root",
+  "reason": "authorized-scope-complete",
+  "evidence": [
+    "lifecycle:scope-complete",
+    "checkpoint:findings/07-design-audit.md#sha256:72285e6214152ab9a87543ea8f2ced8f0c9e88861ad4266163d7edb91f0726a5"
+  ],
+  "runnable": true,
+  "schema_version": "session-continuity-decision/v1"
+}

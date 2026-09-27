@@ -16,23 +16,46 @@
 
 ## 1 Окружение исполнения
 
-- Хост: PHP 8.3.33 (есть `dom mbstring pdo_sqlite sqlite3`, нет pcov), Composer, Node v22.11,
-  docker CLI. Pest 5 требует PHP 8.4 → **все PHP-команды после P01.1 шага 2 — в контейнере**.
-- `VERIFY-AT-EXEC` docker: на машине владельца контекст по умолчанию `desktop-linux` (Docker
-  Desktop не установлен) и пользователь не в группе `docker` → `permission denied` на
-  `/var/run/docker.sock`. Проверка: `docker context show && docker ps`.
-  Реакция: если ошибка — **стоп**, попросить владельца выполнить (один раз):
-  `docker context use default && sudo usermod -aG docker $USER` и перелогиниться (или `newgrp docker`).
-  Не обходить sudo и не запускать PHP 8.4-шаги на хостовом 8.3.
-- Образ: `artifacts/P00/env/Dockerfile` (создаёт P00.1; `FROM php:8.4-cli` + pcov + composer).
-  Если его нет — P01 blocked (DoR). Запуск: `docker build -t chatom-php84 plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P00/env`;
-  команда-обёртка (дальше `$PHP84`):
-  `docker run --rm -v "$PWD":/app -w /app -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer --network host chatom-php84`.
-  PHP 8.5: тот же Dockerfile с `--build-arg`/правкой `FROM php:8.5-cli` → тег `chatom-php85`.
-- СУБД (P01.4/P01.5), `--network host`, БД `chatom_test`:
-  `docker run -d --name chatom-pg17 -e POSTGRES_USER=chatom -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=chatom_test -p 5432:5432 postgres:17`
-  (pg18 — порт 5433); `docker run -d --name chatom-my84 -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=chatom_test -e MYSQL_USER=chatom -e MYSQL_PASSWORD=secret -p 3306:3306 mysql:8.4`
-  (9.7 — порт 3307). Готовность: `pg_isready`/`mysqladmin ping` в `docker exec`.
+- P01.1 создаёт `tools/testing/php/Dockerfile` из `artifacts/P01-design/code/env/Dockerfile`.
+  Это отдельный тестовый образ с `zip intl bcmath pdo_pgsql pdo_mysql pcov`, libpq/libzip/libicu и Composer;
+  P00 measurement Dockerfile не используется для PG/MySQL acceptance. `docker build --build-arg PHP_VERSION=8.4 -t chatom-test-php84 tools/testing/php`;
+  PHP 8.5 — тот же рецепт с `PHP_VERSION=8.5`, тег `chatom-test-php85`.
+- Docker доступен при remediation 2026-09-27. Preflight исполнения: `docker version`;
+  если daemon недоступен — исправить окружение до suites. Не делать вывод о текущем доступе из исторического P00 capture.
+- Канонический исполнимый wrapper — `artifacts/P01-design/code/scripts/db-test-env.sh`,
+  preflight — соседний `db-preflight.php`; P01.1 переносит оба в `scripts/` без смены поведения.
+  Только собственная bridge network, aliases postgres/mysql, внутренние 5432/3306, без host ports/bind mounts БД;
+  IDs собираются самим wrapper; cleanup удаляет только их и свою сеть (включая собственные anonymous DB volumes).
+  Из корня checkout после сборки обоих PHP images:
+
+```bash
+set -euo pipefail
+source scripts/db-test-env.sh
+trap db_cleanup EXIT
+db_setup
+db_use pgsql
+PHP84 php -v
+PHP84 php vendor/bin/pest
+PHP85 php vendor/bin/pest
+db_use mysql
+PHP84 php vendor/bin/pest --log-junit=var/mysql84.xml
+PHP85 php vendor/bin/pest --log-junit=var/mysql85.xml
+```
+
+  Для запуска прямо design-рецепта source заменяется на
+  `source plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P01-design/code/scripts/db-test-env.sh`.
+  Параметры **до source**: `PHP84_IMAGE`, `PHP85_IMAGE`, `PG_IMAGE=postgres:17|18`, `MYSQL_IMAGE=mysql:8.4|9.7`;
+  каждый matrix cell — отдельный вызов setup/cleanup. `db_setup` сам определяет TEST_NETWORK и все identity vars,
+  создаёт обе DB с новым `chatom_<run>_test`, ждёт health. `db_use` меняет только driver/alias/internal port.
+  PHP84/PHP85 — Bash functions, без `$` и без post-image `-e`; аргументы — полноценная команда (`php …`, `composer …`).
+  Каждый вызов запускает `php scripts/db-preflight.php` (или design-путь) в том же контейнере с теми же DB_* перед командой:
+  все реальные PDO drivers → configured identity → SELECT 1 → actual `_test` DB = configured DB. Ошибка прекращает запуск.
+  CI на host runner использует job DB_HOST=127.0.0.1 и опубликованный service port; это отдельная топология от local bridge,
+  но **тот же файл preflight**, явный шаг до любого DB suite и до known-red suppression (§23 examples).
+- P01.5 создаёт `scripts/check-clients.sh` из design `code/scripts`: npm install → build строго
+  `client vue poll voice forum react widget playground` → typecheck → test. check-affected и CI P01.4 вызывают ровно его.
+  Проверка чистого checkout на Node 22/24 включает resources/contracts fixtures; до команды нет ни одного clients/*/dist.
+  В P02.7 один общий entrypoint переводится на pnpm topological build; build остаётся перед проверками.
 - `composer.lock` и `clients/package-lock.json` в `.gitignore` (факт) — каждая установка это
   `composer update`/`npm install`; версии фиксировать выводом `composer show` в Completion Notes.
 
@@ -159,15 +182,15 @@ Node 20 EOL 2026-04-30; 22 — maintenance до 2027-04-30; 24 — LTS (maintena
 
 ### P01.1
 
-1. `$PHP84 php -v` → `PHP 8.4.*`. Иначе — §1.
-2. Правка manifests строго по `examples.md §1` (корень) и `§2` (9 пакетов). `$PHP84 composer validate --no-check-publish`
+1. `PHP84 php -v` → `PHP 8.4.*`. Иначе — §1.
+2. Правка manifests строго по `examples.md §1` (корень) и `§2` (9 пакетов). `PHP84 composer validate --no-check-publish`
    в корне и `for p in …; do (cd packages/$p && …); done` → все `valid`.
-3. `$PHP84 composer update --no-interaction` → exit 0; `$PHP84 composer show pestphp/pest | grep versions` → `v5.`;
+3. `PHP84 composer update --no-interaction` → exit 0; `PHP84 composer show pestphp/pest | grep versions` → `v5.`;
    `composer show orchestra/testbench` → `v11.` (L13 по умолчанию).
-4. `$PHP84 composer test` → зелёный. `$PHP84 composer test:types` → ≥ значения P00.1.
-5. `phpstan.neon` → `examples.md §3`. `$PHP84 vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline=phpstan-baseline.neon`
-   → файл создан. Затем `$PHP84 composer analyse` → `[OK] No errors`.
-6. Guard: `scripts/phpstan-baseline-guard.php` → `examples.md §4` (полный код). `$PHP84 php scripts/phpstan-baseline-guard.php --base=HEAD`
+4. `PHP84 composer test` → зелёный. `PHP84 composer test:types` → ≥ значения P00.1.
+5. `phpstan.neon` → `examples.md §3`. `PHP84 vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline=phpstan-baseline.neon`
+   → файл создан. Затем `PHP84 composer analyse` → `[OK] No errors`.
+6. Guard: `scripts/phpstan-baseline-guard.php` → `examples.md §4` (полный код). `PHP84 php scripts/phpstan-baseline-guard.php --base=HEAD`
    → `OK` (до коммита baseline в HEAD нет → «base пустой» → все записи новые → ожидается FAIL; поэтому
    проверять с `--baseline-base-file=phpstan-baseline.neon` → `OK`, а после коммита — `--base=HEAD` → `OK`).
 7. Секция `GATE-PHPSTAN-BASELINE` → `examples.md §5`; `bash scripts/test-quality-sensitivity.sh` → зелёный.
@@ -190,10 +213,10 @@ Playbook P01.1:
 1. Начать с `poll` (минимальный: 3 миграции, нет routes/config): создать файлы из `examples.md §6–§9`
    с подстановкой по таблице `examples.md §6.1`.
 2. `.gitignore` += `packages/*/vendor/`, `packages/*/composer.lock`, `packages/*/.phpunit.cache/`.
-3. `(cd packages/poll && $PHP84 composer install && $PHP84 composer test && $PHP84 composer deps)` → зелёный.
+3. `(cd packages/poll && PHP84 composer install && PHP84 composer test && PHP84 composer deps)` → зелёный.
 4. Повторить для core (VERIFY-AT-EXEC ниже), attachments, delivery, forum, presence, push, search, voice.
 5. Корневой `test:packages` → `examples.md §10`.
-6. `$PHP84 vendor/bin/pint --test -v | grep -c 'packages/.*/vendor'` → 0 (Pint игнорирует gitignored пути).
+6. `PHP84 vendor/bin/pint --test -v | grep -c 'packages/.*/vendor'` → 0 (Pint игнорирует gitignored пути).
 
 `VERIFY-AT-EXEC` core без attachments: F01 — core ссылается на `Chatom\Models\Attachments\Attachment`.
 Если `composer test` core падает с `Class "Chatom\Models\Attachments\Attachment" not found` —
@@ -244,7 +267,7 @@ Playbook P01.3:
    webhook-типов; viewer/ephemeral — сборка `EventEnvelope` из детерминированных данных (`synthetic: true`).
 5. Schema (PG): `examples.md §17` SQL-запросы; только при `DB_CONNECTION=pgsql`.
 6. `scripts/golden.php` → `examples.md §18`; `scripts/check-affected.sh` → `examples.md §19` (полный).
-7. Детерминизм: `$PHP84 composer golden:update` ×2 → `git diff --exit-code tests/Golden`.
+7. Детерминизм: `PHP84 composer golden:update` ×2 → `git diff --exit-code tests/Golden`.
 
 Playbook P01.5:
 | Симптом | Реакция |
@@ -258,9 +281,11 @@ Playbook P01.5:
 1. `docs/support-matrix.json` → `examples.md §20`.
 2. `scripts/support-matrix-gate.php` → `examples.md §21`; negative → 3 контроля.
 3. `TestDatabaseGuard` mysql → `examples.md §22` (diff).
-4. MySQL прогоны: `$PHP84 -e DB_CONNECTION=mysql -e DB_HOST=127.0.0.1 -e DB_PORT=3306 -e DB_DATABASE=chatom_test -e DB_USERNAME=chatom -e DB_PASSWORD=secret vendor/bin/pest --log-junit=var/mysql84.xml`
-   (и 9.7 на 3307) → `scripts/db-known-red.php --seed` создаёт каталог из JUnit (одноразово), затем
-   ручная классификация `reason` по списку классов §4 playbook → `db-known-red.php` без `--seed` → 0.
+4. MySQL прогоны: setup по §1 с `MYSQL_IMAGE=mysql:8.4`, затем
+   `db_use mysql; PHP84 php vendor/bin/pest --log-junit=var/mysql84.xml`.
+   Для 9.7 — новый setup с `MYSQL_IMAGE=mysql:9.7` и `PHP84 php vendor/bin/pest --log-junit=var/mysql97.xml`;
+   alias mysql:3306 одинаков внутри каждой собственной сети. `scripts/db-known-red.php --seed` создаёт каталог из JUnit
+   (одноразово), затем ручная классификация reason по §4 playbook → db-known-red.php без --seed → 0.
 5. `ci.yml` → `examples.md §23` (полный целевой файл). `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest` → 0.
 6. `tests/Consumer/matrix.json`: `cell-php83-l11-sqlite-core` → удалить; `cell-php83-l12-sqlite-core` →
    переименовать в `cell-php84-l12-sqlite-core` с `php: "8.4"`; прочие поля без изменений.

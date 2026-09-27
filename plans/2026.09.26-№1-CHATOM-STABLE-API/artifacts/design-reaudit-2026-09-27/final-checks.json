@@ -1,0 +1,47 @@
+{
+  "verdict": "RED",
+  "fingerprint": "9464396afb0117723df73ee64a6e67d170ef73b95df9fc7e9c3c56f684d4e46a",
+  "design_gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_NOT_GREEN",
+    "fingerprint": "9464396afb0117723df73ee64a6e67d170ef73b95df9fc7e9c3c56f684d4e46a",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "journal_events_added": 1,
+  "prior_journal_byte_prefix_preserved": true,
+  "protected_files_unchanged": 1932,
+  "original_audit_files_byte_identical": 14,
+  "all_execution_states_not_started": 47,
+  "authored_design_changed": false,
+  "product_changed": false,
+  "audit_owned_carriers": [
+    "journal.jsonl",
+    "status.md",
+    "handoff.md"
+  ],
+  "receipt_verified": true,
+  "next_exact": "manual: root → author: исправить только DA-05/R1 в дизайне P01.4 и согласованных носителях окружения P01; авторизация владельца уже дана.",
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "lifecycle:scope-complete",
+      "checkpoint:findings/05-design-audit.md#sha256:036ad9947c9f0e6499a164b1c5e85a71d29bece57297ff97c2a6fc4b2ba082cd",
+      "owner:one-bounded-independent-audit;root-continues-authorized-repair-cycle"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "plan_lint_exit": 0,
+  "git_diff_check_exit": 0
+}

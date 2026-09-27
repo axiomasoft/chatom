@@ -9,11 +9,12 @@ namespace Chatom\Schema\Internal\Data;
  * Column types are Blueprint types ('uuid', 'string', 'unsignedBigInteger' …); TypeMap maps them per driver.
  *
  * @phpstan-type Table array{
- *     columns: array<string, array{type: string, nullable: bool}>,
+ *     columns: array<string, array<string, mixed>>,
  *     primary: list<string>,
+ *     index_definitions?: array<string, array<string, mixed>>,
  *     indexes: array<string, array{columns: list<string>, unique: bool}>,
- *     foreign: array<string, array{columns: list<string>, on: string, references: list<string>, on_delete: string}>,
- *     objects: array<string, string>
+ *     foreign: array<string, array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string, definition: array<string, mixed>}>,
+ *     objects: array<string, array{kind: string, definition: string}>
  * }
  */
 final class ExpectedSchema

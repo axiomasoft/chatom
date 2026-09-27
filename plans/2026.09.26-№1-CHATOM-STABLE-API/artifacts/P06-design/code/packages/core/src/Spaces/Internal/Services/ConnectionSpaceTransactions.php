@@ -36,7 +36,13 @@ final readonly class ConnectionSpaceTransactions implements SpaceTransactions, O
 
     public function afterCommit(SpaceId $space, Closure $callback): void
     {
-        $this->database->connection($this->connectionName($space))->afterCommit($callback);
+        $this->afterCommitOnConnection($this->connectionName($space), $callback);
+    }
+
+    /** Internal operation port: the argument is already a resolved connection name, never a space ID. */
+    public function afterCommitOnConnection(string $connection, Closure $callback): void
+    {
+        $this->database->connection($connection)->afterCommit($callback);
     }
 
     public function connection(SpaceId $space): ConnectionInterface

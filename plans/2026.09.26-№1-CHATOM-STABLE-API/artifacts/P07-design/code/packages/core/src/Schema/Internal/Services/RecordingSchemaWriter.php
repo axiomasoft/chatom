@@ -71,7 +71,7 @@ final class RecordingSchemaWriter implements SchemaWriter
             return;
         }
 
-        $this->schema->tables[$this->connection->getTablePrefix().$object->table]['objects'][$object->name] = $object->kind;
+        $this->schema->tables[$this->connection->getTablePrefix().$object->table]['objects'][$object->name] = ['kind' => $object->kind, 'definition' => $object->kind === SchemaObject::CHECK ? $object->expression : $object->up];
     }
 
     public function dropObject(SchemaObject $object): void
@@ -90,7 +90,13 @@ final class RecordingSchemaWriter implements SchemaWriter
                 throw new LogicException("Recorded table [{$name}] already has column [{$column->name}].");
             }
 
-            $table['columns'][$column->name] = ['type' => (string) $column->type, 'nullable' => ($column->nullable ?? false) === true];
+            $table['columns'][$column->name] = [...$column->getAttributes(), 'type' => (string) $column->type, 'nullable' => ($column->nullable ?? false) === true];
+            if (in_array($column->type, ['string', 'char', 'text'], true) || ($column->type === 'uuid' && $this->connection->getDriverName() === 'mysql')) {
+                // Explicit PG collations need a schema-qualified proof; unsupported ones are refused below.
+                $table['columns'][$column->name]['effectiveCollation'] = $this->connection->getDriverName() === 'pgsql'
+                    ? ($column->collation === null ? 'pg_catalog.default' : null)
+                    : ($column->collation ?? $blueprint->collation ?? $this->connection->getConfig('collation'));
+            }
 
             if (($column->autoIncrement ?? false) === true) {
                 $table['primary'] = [$column->name];
@@ -104,6 +110,11 @@ final class RecordingSchemaWriter implements SchemaWriter
 
             $columns = array_values((array) $command->columns);
 
+            if (in_array($command->name, ['primary', 'unique', 'index'], true)) {
+                // Retain definition attrs even where this narrow proof cannot establish equivalence.
+                $table['index_definitions'][$command->index] = $command->getAttributes();
+            }
+
             match ($command->name) {
                 'create' => null,
                 'primary' => $table['primary'] = $columns,
@@ -113,6 +124,9 @@ final class RecordingSchemaWriter implements SchemaWriter
                     'on' => $this->connection->getTablePrefix().$command->on,
                     'references' => array_values((array) $command->references),
                     'on_delete' => strtolower((string) ($command->onDelete ?? 'no action')),
+                    'on_update' => strtolower((string) ($command->onUpdate ?? 'no action')),
+                    // Preserve ALL definition attributes; unknown modifiers may never disappear in proof.
+                    'definition' => $command->getAttributes(),
                 ],
                 'dropColumn' => $table['columns'] = array_diff_key($table['columns'], array_flip($columns)),
                 'dropIndex', 'dropUnique' => $this->forget($table['indexes'], (string) $command->index, $name),

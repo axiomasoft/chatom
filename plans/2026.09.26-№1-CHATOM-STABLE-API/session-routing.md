@@ -1,393 +1,84 @@
-# Session routing — модели и effort по фазам
+# Session routing — пять моделей, native launch и review runbook
 
-**Зафиксирован:** 2026-09-26 (верхний слой). Нормативный семантический маршрут каждого item —
-`plan.md` §3 Routing (`class/effort` + Review). Этот файл переводит его в **конкретные модели**
-провайдеров и задаёт маршрут для дизайна фаз и аудитов, которых нет в Routing. Фаза при своём
-`task:plan-design` может поднять маршрут item (не понизить без записи D#).
+**Зафиксирован:** 2026-09-27, D34. Единственное конкретное расписание 32 admissions и пяти checkpoint-аудитов — [`roadmap.md`](roadmap.md) `execution-sheet/v1`. Этот файл описывает только pool, mapping и runbooks и не дублирует 32 строки.
 
-## Пины классов (источник: swissknifeman `packages/task/docs/reference/provider-model-roles.md`)
+## Пул и нормативные роли
 
-| Класс | claude-code (основной) | codex | cursor |
+Источник ролей — локальный Task inventory `packages/task/docs/reference/provider-model-roles.md` и `configs/command-routing.json`; он не является benchmark цены или скорости.
+
+| Provider | Model | Role в PLAN2 | Effort |
 |:--|:--|:--|:--|
-| economy | `haiku` (Haiku 4.5) | `gpt-5.6-luna` | `composer-2.5-fast` |
-| implementation | `sonnet` (Sonnet 5) | `gpt-6-sol` | `composer-2.5` |
-| frontier | `opus` (Opus 5.5) | `gpt-6-astra` | `claude-opus-5-thinking-high` (alt: `grok-4.7`) |
+| codex | `gpt-6-sol` | вся стандартная implementation и owning auto-fix | исходный `medium/high/xhigh` из sheet |
+| codex | `gpt-5.6-sol` | frontier execution/review, где явно прикреплён | `high` |
+| cursor | `grok-4.6` | bounded ordinary rename/tools/snapshots/split reviews, A02 | `high` |
+| cursor | `grok-4.7` | frontier execution и API/SPI/wire/transactions/lifecycle/repair reviews | `high` |
+| codex | `gpt-6-astra` | только сложные аудиты/reviews: P06.2, B07-C, A06/B06-D, A07/B07-D, routing-delta design audit | `high`/`xhigh` по sheet |
 
-Effort — `low < medium < high < xhigh`, передаётся нативным параметром провайдера
-(claude-code `/effort`, codex `reasoning_effort`, cursor — через effort selector модели).
-`auto` в cursor запрещён для implementation/frontier (fail-closed).
+`auto` и модели вне этого пула запрещены. Frontier не исполняет ordinary work. `xhigh` есть только на текущем риске: implementation P06.2/B07-C, A07/B07-D и один post-finish routing-delta design audit.
 
-**Основной провайдер — claude-code** (в нём авторинг плана). Codex/cursor — равноправные
-замены по той же строке класса, без понижения класса/effort.
+## Native launch
 
-## Запуск на другой машине (codex/cursor)
-
-Команды не содержат путей машины автора: codex-строки используют `-C "$(git rev-parse --show-toplevel)"`
-и запускаются **из клона chatom**. Перед запуском:
+Бери exact `Command`, executor model и effort из одной строки execution-sheet. Для Codex нативный запуск явно пинит cwd/model/effort/policy/sandbox (пример для implementation/high):
 
 ```bash
-git clone https://github.com/axiomasoft/chatom.git   # или: git pull --ff-only в существующем клоне
-cd chatom                                           # корень репо: Task сверяет cwd (иначе ROUTE_LAUNCH_MISMATCH)
-git log -1 --oneline                                # коммит с актуальным handoff/roadmap этого плана
+codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API <exact-items-from-sheet>'
 ```
 
-Task-пакет (swissknifeman `packages/task`) должен быть установлен у провайдера на этой машине
-(команды `task:plan-*` доступны в codex как `$ task:…`). Итог аудита/исполнения — коммит и push
-в `origin/main`, чтобы следующая сессия (на любой машине) начинала с `git pull`.
+`plan-exec` не превращать в `plan-run`: вставить exact command из sheet после `$ `. Провайдерное Task route evidence обязано подтвердить exact invocation, cwd, model и effort.
 
-## Эстафета (любой агент → любой агент)
-
-Норма — `plan.md` §2 «Эстафета между агентами». Здесь — как превратить Next в запуск у любого провайдера.
-Пин модели — таблица «Пины классов» по `Model class` из handoff; effort — `Effort` из handoff.
-Запуск — из корня клона после `git pull` (§«Запуск на другой машине»).
-
-```text
-# claude-code
-/model <пин claude>
-/effort <effort>
-/task:<команда> <аргументы>
-```
+Для Cursor/Grok effort выбирается нативным effort selector провайдера **до** запуска и подтверждается provider state. У CLI нет выдуманного `--effort`:
 
 ```bash
-# codex
-codex -C "$(git rev-parse --show-toplevel)" -m <пин codex> -c 'model_reasoning_effort="<effort>"' -a never -s danger-full-access '$ task:<команда> <аргументы>'
-# cursor (effort задаёт селектор модели; implementation = composer-2.5, frontier = grok-4.7 / claude-opus-5-thinking-high)
-agent --workspace "$(git rev-parse --show-toplevel)" --model <пин cursor> --force --sandbox disabled --trust --approve-mcps 'task:<команда> <аргументы>'
+agent --workspace "$(git rev-parse --show-toplevel)" --model grok-4.7 --force --sandbox disabled --trust --approve-mcps 'task:plan-run 2026.09.26-№1-CHATOM-STABLE-API <exact-items-from-sheet>'
 ```
 
-- `<команда> <аргументы>` — ровно Next из handoff (`run-items: task:plan-run <ID> P…` → `task:plan-run <ID> P…`).
-- `plan-exec` (implementation/medium) у codex/cursor запускается той же формой с пином implementation и effort `medium`.
-- Независимое ревью `full`: исполнитель claude → ревьюер codex `gpt-6-astra`; исполнитель codex → claude `opus`
-  или cursor `grok-4.7`; исполнитель cursor → codex `gpt-6-astra` или claude `opus`.
-- Handoff, который пишет агент, содержит launch-block (таблица + команды трёх провайдеров) для **своего** Next;
-  блоки `E##` ниже — справочные эквиваленты строк execution-sheet для claude-code.
+## Full review и checkpoint runbook
 
-### Переход PLAN2 → PLAN3 (выполняет агент `task:plan-close archive` PLAN2, одним шагом)
+1. После зелёной item Validation, но до finalize, открыть **свежий actor/context** на reviewer model/effort из той же sheet-row. Reviewer не получает reasoning исполнителя.
+2. Передать exact candidate/code hash, item-spec, diff, validation hashes/output и checkpoint seam, если он указан. Full/checkpoint review read-only; для checkpoint активируются `quality:artifact-review` и `quality:code-review` как acceptance checks, а не `task:plan-audit`.
+3. Записать `findings → files → checks`, provider/model/effort/thread, round и verdict. Reviewer не чинит. Owning executor из sheet чинит только current Scope и запускает affected checks; reviewer перепроверяет changed findings. Неизменённые fresh hashes переиспользуются.
+4. Не более двух fix/recheck-раундов на item/checkpoint. Затем stop и exact escalation; нельзя ослаблять validation, расширять product design scope или запускать бесконечные full audits.
+5. В recommended B06-D/B07-D producer .5 получает свой GREEN receipt до finalize; затем его state становится input consumer .6. Тот же fresh independent reviewer context resume-ится на .6 delta, и A06/A07 добавляется к review последнего member. Экония — reuse одного context и отсутствие duplicate checkpoint invocation; invocations может быть несколько. Required B07-C исключительно имеет unified Validation/full-review до first close. A01/A02/A04 добавляют ровно один checkpoint context. P03/P05 не получают отдельных фазовых аудитов.
+
+Review launch использует ту же native shell-form и reviewer model; prompt явно говорит `read-only full/checkpoint review for <admission/checkpoint>; do not repair or finalize`. Это не новый Task audit admission и не `task:plan-audit <phase>`.
+
+## Оптимизация ресурсов и fallback
+
+- Одна и та же executor model может продолжить следующий ready admission, если контекст ещё достаточен и producer outputs проверены. Новая сессия не требуется для каждого item. Автофикс ранее Done producer всегда возвращается к его строке, owning Task re-entry/state и исходному route; last consumer route его не подменяет.
+- Independent review всегда свежий. Одновременные dual reviews не запускаются.
+- Ресурсы считаются по числу launches, переиспользованию context и delta evidence. Непроверенные цены/скорости моделей не сравниваются.
+- Если selector недоступен, явный fallback возможен только среди этих пяти моделей, с той же role и same-or-higher effort; reviewer model всё равно отличается от executor. Иначе `route-unavailable`, без подмены route evidence.
+
+## Эстафета: Next после каждой команды
+
+Любой агент (codex, cursor, claude-code; любая машина, запуск из корня клона после `git pull --ff-only`) завершает
+свою команду переписанным `handoff.md` с ровно одним semantic Next и launch-block (model/effort и native-команда — из
+строки execution-sheet по §«Native launch»). Следующий агент стартует только по этому Next.
+
+1. Исполнение — первая незакрытая строка execution-sheet `roadmap.md` (порядок строк = порядок исполнения);
+   группировку не придумывать, ready-подмножество — только внутри своей строки `recommended:`.
+2. Закрыт последний item фазы → `close: task:plan-close 2026.09.26-№1-CHATOM-STABLE-API Pn`, затем следующая строка.
+   Checkpoint-ревью — только те, что стоят в sheet (§«Full review и checkpoint runbook»); сверх них Next аудит не называет.
+3. Не-GREEN или блок → Next = владеющее продолжение (repair того же item, `design-item`), не пропуск строки;
+   `waiting:` — только внешний/owner-гейт с проверяемым условием.
+4. Закрыта P07 → `archive: task:plan-close archive 2026.09.26-№1-CHATOM-STABLE-API` и в том же шаге переход ниже.
+
+### Переход PLAN2 → PLAN3 (выполняет агент `plan-close archive`, одним шагом)
 
 1. `task:plan-close archive 2026.09.26-№1-CHATOM-STABLE-API` (план переезжает в `plans/archive/`).
 2. Пути PLAN3 на PLAN2 → архивные:
    `grep -rl 'plans/2026.09.26-№1-CHATOM-STABLE-API/' plans/2026.09.27-№1-CHATOM-RC1 | xargs sed -i 's|plans/2026.09.26-№1-CHATOM-STABLE-API/|plans/archive/2026.09.26-№1-CHATOM-STABLE-API/|g'`
    → ожидание: `grep -rn 'plans/2026.09.26-№1' plans/2026.09.27-№1-CHATOM-RC1` пуст.
 3. `plans/ACTIVE.md`: `**Active:** 2026.09.27-№1-CHATOM-RC1`.
-4. Handoff PLAN3: `waiting: …` → `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P08` (frontier/high, claude `opus`),
-   `Context: continue-root`; финальный handoff PLAN2 — `Remaining`: «продолжение — `plans/2026.09.27-№1-CHATOM-RC1/handoff.md`».
-5. `plan-lint` обоих планов — 0 ошибок.
+4. Handoff PLAN3: `waiting: …` → `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P08` (frontier/high,
+   claude-code `opus`: дизайн PLAN3 — `PLAN3.D01`, `plans/2026.09.27-№1-CHATOM-RC1/session-routing.md` этап A);
+   `Context: continue-root`. Финальный handoff PLAN2 — `Remaining`: «продолжение — `plans/2026.09.27-№1-CHATOM-RC1/handoff.md`».
+5. `plan-lint` обоих планов — 0 ошибок; commit + push.
 
-## Правила
+## Post-finish independent design audit
 
-1. **Батч = максимум членов.** Сессия, закрывающая несколько items, берёт max class, max effort
-   и max review своих членов. Любой `frontier` член поднимает всю сессию на frontier.
-2. **`implementation/xhigh`** — остаётся на implementation-модели (Sonnet 5 / gpt-6-sol /
-   composer-2.5) с effort xhigh; если исполнитель дважды упирается в эскалацию на таком item —
-   item переводится на frontier/high через `design-item` (с записью в state, не молча).
-3. **Независимость аудитов.** Аудит выполняет **другой провайдер**, чем автор проверяемого
-   дизайна/кода: автор верхнего слоя — claude-code `opus` ⇒ whole-plan design audit — codex
-   `gpt-6-astra`/xhigh. Запасной — cursor `grok-4.7`/high (не `claude-opus-5-thinking-high`:
-   это та же модельная линия, что у автора).
-4. **Review `full`** item-а исполняет frontier-модель (reviewer ≠ executor по модели);
-   `light` — self-check + affected tests той же сессией.
-5. **Ресерч-обязательство** (plan.md §2): при дизайне — perplexity/context7 обязательны,
-   captures в `artifacts/<Pn>-design-rag/`.
-6. Модель недоступна → ближайшая по той же строке класса у другого провайдера; понижение
-   класса запрещено.
+Исторический GREEN относится к прежнему fingerprint. После текущего finish root запускает один узкий design audit routing-risk delta, без product tests:
 
-**D33 (2026-09-27):** катящийся дизайн — фазы PLAN3.P08–PLAN3.P14 и их запуски (A08–A14, E33–E58, аудиты `PLAN3.P08`/`PLAN3.P09`/`PLAN3.P14`)
-перенесены в `plans/2026.09.27-№1-CHATOM-RC1/session-routing.md`. Дизайн по канону Task — frontier/**high**; xhigh — только по явному
-выбору владельца (`design-context --owner-accepts-overshoot`).
-
-## Порядок запусков — команды для вставки в чат (claude-code)
-
-Каждый блок — одна **новая** сессия Claude Code (чистый контекст): вставить строки по очереди.
-Следующий блок — только после того, как предыдущий закончился GREEN (или handoff говорит иное).
-Codex/cursor: та же строка класса из таблицы пинов, та же команда в нативной форме.
-
-### Этап A — дизайн фаз (frontier = opus)
-
-**A00** · opus · high · решения D16–D30 уже приняты (2026-09-26) — дизайн P00 опирается на них
-```text
-/model opus
-/effort high
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P00
-```
-**A01** · opus · high
-```text
-/model opus
-/effort high
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P01
-```
-**A02** · opus · xhigh
-```text
-/model opus
-/effort xhigh
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P02
-```
-**A03** · opus · high
-```text
-/model opus
-/effort high
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P03
-```
-**A04** · opus · xhigh
-```text
-/model opus
-/effort xhigh
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P04
-```
-**A05** · opus · high
-```text
-/model opus
-/effort high
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P05
-```
-**A06** · opus · xhigh
-```text
-/model opus
-/effort xhigh
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P06
-```
-**A07** · opus · xhigh
-```text
-/model opus
-/effort xhigh
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07
-```
-**A15 finish** · opus · high — сверка всех фаз, execution-sheet в `roadmap.md`
-```text
-/model opus
-/effort high
-/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish
-```
-
-### Этап B — независимый аудит дизайна (другой провайдер)
-
-**B01** · codex `gpt-6-astra` · xhigh (запасной: cursor `grok-4.7` · high). Не claude/opus — автор дизайна opus.
 ```bash
 codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-astra -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
-```
-Non-GREEN → точечная починка: `/model opus` · `/effort high` · `/task:plan-design 2026.09.26-№1-CHATOM-STABLE-API <Pn>` → повтор B01 (не более 2 раундов).
-
-### Этап C — исполнение (после GREEN аудита)
-
-Предварительная группировка верхнего слоя; **после A15 finish авторитетна execution-sheet в `roadmap.md`** (если finish перегруппирует — брать оттуда). Модель/effort каждого блока = максимум его items.
-
-**E01** · B00-A · sonnet · high · ревью light
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2
-```
-
-**E02** · B00-B · opus · high · независимое ревью другой моделью: P00.3, P00.4, P00.5
-```text
-/model opus
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.3 P00.4 P00.5
-```
-
-**E03** · B01-A · sonnet · high · ревью light
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2
-```
-
-**E04** · solo · sonnet · high · независимое ревью другой моделью: P01.3
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3
-```
-
-**E05** · B01-C · sonnet · high · ревью light · порядок: P01.5 → P01.4 (CI-интегратор последним)
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.5 P01.4
-```
-
-**E06** · B02-A · sonnet · medium (задаёт сама команда) · ревью light · порядок: P02.1 → P02.2
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2
-```
-
-**E06a** · solo · sonnet · medium (задаёт сама команда) · ревью light · **до E07** (порядок D-P02-01)
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.5
-```
-
-**E07** · B02-C · sonnet · high · независимое ревью другой моделью: P02.3, P02.4 · порядок: P02.3 → P02.4
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.3 P02.4
-```
-
-**E08** · solo · haiku · high · ревью light
-```text
-/model haiku
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6
-```
-
-**E09** · solo · sonnet · high · независимое ревью другой моделью: P02.7
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.7
-```
-
-**E10** · solo · sonnet · medium (задаёт сама команда) · ревью light
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8
-```
-
-E11–E12 — не используются (перенумерация при дизайне P02); нумерация дальше сохранена.
-
-**E13** · B03-A · sonnet · medium (задаёт сама команда) · ревью light · порядок: P03.1 → P03.2
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1 P03.2
-```
-
-**E14** · solo · sonnet · high · независимое ревью другой моделью: P03.3 (повышено при дизайне P03)
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3
-```
-
-**E15** · solo · sonnet · high · независимое ревью другой моделью: P03.4
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4
-```
-
-**E16** · B03-D · sonnet · medium (задаёт сама команда) · ревью light · порядок: P03.5 → P03.6
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6
-```
-
-Порядок P04 — D-P04-01: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5 (блоки ниже в этом порядке).
-
-**E17** · solo · sonnet · high · независимое ревью другой моделью: P04.1
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1
-```
-
-**E18** · solo · sonnet · high · ревью light
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3
-```
-
-**E19** · solo · opus · high · независимое ревью другой моделью: P04.2
-```text
-/model opus
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2
-```
-
-**E19a** · solo · sonnet · high · независимое ревью другой моделью: P04.6 (добавлен при дизайне P04)
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6
-```
-
-**E20** · solo · opus · high · независимое ревью другой моделью: P04.4
-```text
-/model opus
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4
-```
-
-**E21** · solo · sonnet · medium (задаёт сама команда) · ревью light
-```text
-/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.5
-```
-
-**E22** · solo · sonnet · high · независимое ревью другой моделью: P05.1
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1
-```
-
-**E23** · B05-B · sonnet · high · ревью light
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4
-```
-
-**E24** · solo · sonnet · high · независимое ревью другой моделью: P05.5
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5
-```
-
-**E25** · solo · opus · high · независимое ревью другой моделью: P06.1
-```text
-/model opus
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1
-```
-
-**E26** · solo · sonnet · xhigh · независимое ревью другой моделью: P06.2
-```text
-/model sonnet
-/effort xhigh
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2
-```
-
-**E27** · B06-C · sonnet · high · независимое ревью другой моделью: P06.3, P06.4
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4
-```
-
-**E28** · B06-D · sonnet · high · независимое ревью другой моделью: P06.5, P06.6
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6
-```
-
-**E29** · solo · opus · high · независимое ревью другой моделью: P07.1
-```text
-/model opus
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1
-```
-
-**E30** · solo · sonnet · high · независимое ревью другой моделью: P07.2
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2
-```
-
-**E31** · solo · sonnet · xhigh · независимое ревью другой моделью: P07.3
-```text
-/model sonnet
-/effort xhigh
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3
-```
-
-**E32** · B07-D · sonnet · high · независимое ревью другой моделью: P07.4, P07.5, P07.6
-```text
-/model sonnet
-/effort high
-/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.4 P07.5 P07.6
-```
-
-### Аудиты фаз (по решению владельца, рекомендуются после P02, P04, P06, P07)
-
-```bash
-codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-astra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API <Pn>'
 ```

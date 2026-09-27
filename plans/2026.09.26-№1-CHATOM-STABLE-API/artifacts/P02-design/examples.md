@@ -1059,14 +1059,11 @@ allowBuilds:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '${{ matrix.node }}' # js matrix.node: ['22', '24']
           cache: pnpm
       - name: JS workspace
         run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-          pnpm typecheck
-          pnpm test
+          bash scripts/check-clients.sh
           pnpm lint:packages
 ```
 (`pnpm/action-setup@v4` читает версию из `packageManager`.) Шаг «Shared contract fixtures and client surface» заменяется этим блоком; job
@@ -1082,3 +1079,11 @@ allowBuilds:
 (если `unresolved_count` в baseline был > 0 — перечислить разрешённые `unresolved` в `extra.chatom.unresolved_allowed` корня с причиной).
 Фикстура `stale-baseline` удаляется (понятие baseline исчезло); остальные 3 негативные фикстуры остаются.
 `git rm tests/Arch/ownership-baseline.json`.
+
+
+DA-04 transition: сохранить общий entrypoint `scripts/check-clients.sh` из P01.5; в P02.7 заменить npm install/build на frozen pnpm install и topological build всех пакетов до typecheck/test. Local check-affected и CI вызывают этот же entrypoint; Node 22/24 clean dist acceptance сохраняется.
+
+P02.7 тело общего scripts/check-clients.sh после переезда (корень repo, set -euo pipefail):
+`pnpm install --frozen-lockfile`, `pnpm -r --if-present build` (включая playground, без --parallel; pnpm сортирует зависимости),
+`pnpm typecheck`, `pnpm test`. CI js matrix 22/24; docs может остаться на 24. check-affected вызывает этот entrypoint
+при packages/*/js, package.json, pnpm-workspace.yaml, pnpm-lock.yaml, apps/playground.

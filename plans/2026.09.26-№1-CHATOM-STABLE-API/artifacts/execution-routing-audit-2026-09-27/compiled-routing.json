@@ -1,0 +1,1192 @@
+{
+  "items": {
+    "P00.1": {
+      "item_id": "P00.1",
+      "batch": "B00-A",
+      "batch_key": "B00-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 189,
+      "recommended": true
+    },
+    "P00.2": {
+      "item_id": "P00.2",
+      "batch": "B00-A",
+      "batch_key": "B00-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 190,
+      "recommended": true
+    },
+    "P00.3": {
+      "item_id": "P00.3",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 191,
+      "recommended": true
+    },
+    "P00.4": {
+      "item_id": "P00.4",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 192,
+      "recommended": true
+    },
+    "P00.5": {
+      "item_id": "P00.5",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 193,
+      "recommended": true
+    },
+    "P01.1": {
+      "item_id": "P01.1",
+      "batch": "B01-A",
+      "batch_key": "B01-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 194,
+      "recommended": true
+    },
+    "P01.2": {
+      "item_id": "P01.2",
+      "batch": "B01-A",
+      "batch_key": "B01-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 195,
+      "recommended": true
+    },
+    "P01.3": {
+      "item_id": "P01.3",
+      "batch": "solo",
+      "batch_key": "solo:P01.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 196,
+      "recommended": false
+    },
+    "P01.5": {
+      "item_id": "P01.5",
+      "batch": "B01-C",
+      "batch_key": "B01-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 197,
+      "recommended": true
+    },
+    "P01.4": {
+      "item_id": "P01.4",
+      "batch": "B01-C",
+      "batch_key": "B01-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 198,
+      "recommended": true
+    },
+    "P02.1": {
+      "item_id": "P02.1",
+      "batch": "B02-A",
+      "batch_key": "B02-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 199,
+      "recommended": true
+    },
+    "P02.2": {
+      "item_id": "P02.2",
+      "batch": "B02-A",
+      "batch_key": "B02-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 200,
+      "recommended": true
+    },
+    "P02.5": {
+      "item_id": "P02.5",
+      "batch": "solo",
+      "batch_key": "solo:P02.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 201,
+      "recommended": false
+    },
+    "P02.3": {
+      "item_id": "P02.3",
+      "batch": "B02-C",
+      "batch_key": "B02-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 202,
+      "recommended": true
+    },
+    "P02.4": {
+      "item_id": "P02.4",
+      "batch": "B02-C",
+      "batch_key": "B02-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 203,
+      "recommended": true
+    },
+    "P02.6": {
+      "item_id": "P02.6",
+      "batch": "solo",
+      "batch_key": "solo:P02.6",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 204,
+      "recommended": false
+    },
+    "P02.7": {
+      "item_id": "P02.7",
+      "batch": "solo",
+      "batch_key": "solo:P02.7",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 205,
+      "recommended": false
+    },
+    "P02.8": {
+      "item_id": "P02.8",
+      "batch": "solo",
+      "batch_key": "solo:P02.8",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 206,
+      "recommended": false
+    },
+    "P03.1": {
+      "item_id": "P03.1",
+      "batch": "B03-A",
+      "batch_key": "B03-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 207,
+      "recommended": true
+    },
+    "P03.2": {
+      "item_id": "P03.2",
+      "batch": "B03-A",
+      "batch_key": "B03-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 208,
+      "recommended": true
+    },
+    "P03.3": {
+      "item_id": "P03.3",
+      "batch": "solo",
+      "batch_key": "solo:P03.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 209,
+      "recommended": false
+    },
+    "P03.4": {
+      "item_id": "P03.4",
+      "batch": "solo",
+      "batch_key": "solo:P03.4",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 210,
+      "recommended": false
+    },
+    "P03.5": {
+      "item_id": "P03.5",
+      "batch": "B03-D",
+      "batch_key": "B03-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 211,
+      "recommended": true
+    },
+    "P03.6": {
+      "item_id": "P03.6",
+      "batch": "B03-D",
+      "batch_key": "B03-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 212,
+      "recommended": true
+    },
+    "P04.1": {
+      "item_id": "P04.1",
+      "batch": "solo",
+      "batch_key": "solo:P04.1",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 213,
+      "recommended": false
+    },
+    "P04.3": {
+      "item_id": "P04.3",
+      "batch": "solo",
+      "batch_key": "solo:P04.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 214,
+      "recommended": false
+    },
+    "P04.2": {
+      "item_id": "P04.2",
+      "batch": "solo",
+      "batch_key": "solo:P04.2",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 215,
+      "recommended": false
+    },
+    "P04.6": {
+      "item_id": "P04.6",
+      "batch": "solo",
+      "batch_key": "solo:P04.6",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 216,
+      "recommended": false
+    },
+    "P04.4": {
+      "item_id": "P04.4",
+      "batch": "solo",
+      "batch_key": "solo:P04.4",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 217,
+      "recommended": false
+    },
+    "P04.5": {
+      "item_id": "P04.5",
+      "batch": "solo",
+      "batch_key": "solo:P04.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 218,
+      "recommended": false
+    },
+    "P05.1": {
+      "item_id": "P05.1",
+      "batch": "solo",
+      "batch_key": "solo:P05.1",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 219,
+      "recommended": false
+    },
+    "P05.2": {
+      "item_id": "P05.2",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 220,
+      "recommended": true
+    },
+    "P05.3": {
+      "item_id": "P05.3",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 221,
+      "recommended": true
+    },
+    "P05.4": {
+      "item_id": "P05.4",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 222,
+      "recommended": true
+    },
+    "P05.5": {
+      "item_id": "P05.5",
+      "batch": "solo",
+      "batch_key": "solo:P05.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 223,
+      "recommended": false
+    },
+    "P06.1": {
+      "item_id": "P06.1",
+      "batch": "solo",
+      "batch_key": "solo:P06.1",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 224,
+      "recommended": false
+    },
+    "P06.2": {
+      "item_id": "P06.2",
+      "batch": "solo",
+      "batch_key": "solo:P06.2",
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 225,
+      "recommended": false
+    },
+    "P06.3": {
+      "item_id": "P06.3",
+      "batch": "B06-C",
+      "batch_key": "B06-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 226,
+      "recommended": true
+    },
+    "P06.4": {
+      "item_id": "P06.4",
+      "batch": "B06-C",
+      "batch_key": "B06-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 227,
+      "recommended": true
+    },
+    "P06.5": {
+      "item_id": "P06.5",
+      "batch": "B06-D",
+      "batch_key": "B06-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 228,
+      "recommended": true
+    },
+    "P06.6": {
+      "item_id": "P06.6",
+      "batch": "B06-D",
+      "batch_key": "B06-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 229,
+      "recommended": true
+    },
+    "P07.1": {
+      "item_id": "P07.1",
+      "batch": "solo",
+      "batch_key": "solo:P07.1",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 230,
+      "recommended": false
+    },
+    "P07.2": {
+      "item_id": "P07.2",
+      "batch": "solo",
+      "batch_key": "solo:P07.2",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 231,
+      "recommended": false
+    },
+    "P07.3": {
+      "item_id": "P07.3",
+      "batch": "B07-C",
+      "batch_key": "B07-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 232,
+      "recommended": false
+    },
+    "P07.4": {
+      "item_id": "P07.4",
+      "batch": "B07-C",
+      "batch_key": "B07-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 233,
+      "recommended": false
+    },
+    "P07.5": {
+      "item_id": "P07.5",
+      "batch": "B07-D",
+      "batch_key": "B07-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 234,
+      "recommended": true
+    },
+    "P07.6": {
+      "item_id": "P07.6",
+      "batch": "B07-D",
+      "batch_key": "B07-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 235,
+      "recommended": true
+    }
+  },
+  "batches": {
+    "B00-A": {
+      "batch_id": "B00-A",
+      "items": [
+        "P00.1",
+        "P00.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "3d313422b601c8c884a43b8d851b8fec1b4f1a92fc6330a6e2f4c671350e5dde",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "B00-B": {
+      "batch_id": "B00-B",
+      "items": [
+        "P00.3",
+        "P00.4",
+        "P00.5"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "d27cf6c71ca7148ba4df4a696954919976dd1cb0c556ae0faab05b349ca4c477",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "B01-A": {
+      "batch_id": "B01-A",
+      "items": [
+        "P01.1",
+        "P01.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "68f449c2483cbd691e8738233193f04b45e0ee3e3257e32ba85acae11a3f2466",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P01.3": {
+      "batch_id": "solo",
+      "items": [
+        "P01.3"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "4a46eb1f26474a496927a998fc059d4617620dc123113b60c0dc5d3feebca05d",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B01-C": {
+      "batch_id": "B01-C",
+      "items": [
+        "P01.4",
+        "P01.5"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "140474e53a9d769978efccd6faf53d602de7b45ba74b89e1f5b5a7608ab8b993",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "B02-A": {
+      "batch_id": "B02-A",
+      "items": [
+        "P02.1",
+        "P02.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "16a2179c09fcb276c82f2560376d04164086606c190ddc2209a9471e6a49e68b",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P02.5": {
+      "batch_id": "solo",
+      "items": [
+        "P02.5"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "8abf28c2b0902ff4833cabb69fcf56bdec8e6dcbfa7053336a17a4e58a170f3d",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B02-C": {
+      "batch_id": "B02-C",
+      "items": [
+        "P02.3",
+        "P02.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "6a335951296b9dfeb9164a73bb372b0cc0f3a14dc083adbab0fc3f77f539c428",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P02.6": {
+      "batch_id": "solo",
+      "items": [
+        "P02.6"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "661f024796483492399418c13e3e37d98dcfe740d67069e95509998c8b20e0bd",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P02.7": {
+      "batch_id": "solo",
+      "items": [
+        "P02.7"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "e05cb4f90067fe9a422b8c68480e308b355607629a7fff282c83292a744a8e17",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P02.8": {
+      "batch_id": "solo",
+      "items": [
+        "P02.8"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "924c3ef01201ebdfe0750b4d864269597b7fe5bd5323773c829e58c05c5cf127",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B03-A": {
+      "batch_id": "B03-A",
+      "items": [
+        "P03.1",
+        "P03.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "851c03bf896b7fe6f0fc8d4405f905fac247c2a16aacb1f7a585c19b1dd3cb1f",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P03.3": {
+      "batch_id": "solo",
+      "items": [
+        "P03.3"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "66e7a4b3e429e10b73a85d431f31cf30582a1443c50eaf8011ac37ef2ff18295",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P03.4": {
+      "batch_id": "solo",
+      "items": [
+        "P03.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "981660be8a876c74e082cdfae4045690df1f3ec6db8332bb903154e936ce0917",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B03-D": {
+      "batch_id": "B03-D",
+      "items": [
+        "P03.5",
+        "P03.6"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "a5c65a0c4d742103b94379e024a3a4d2a06aff60d79c64d83f9d427adec2c3aa",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P04.1": {
+      "batch_id": "solo",
+      "items": [
+        "P04.1"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "eee44245c97b5255b8244b6fbecafb4e78984ee60e45da053e7c35433ae649a9",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P04.3": {
+      "batch_id": "solo",
+      "items": [
+        "P04.3"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "3fd1282dc5b9feeafe49dde9605ac13e3f2a4603b47604ef115466f822c1d3d1",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P04.2": {
+      "batch_id": "solo",
+      "items": [
+        "P04.2"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "c4260a143cd6b1009f8cd366e09bb5ec4a76537fa1e9d0969e98bc3ece1e681e",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P04.6": {
+      "batch_id": "solo",
+      "items": [
+        "P04.6"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "95fddba86a74e10f9be7ed4632d1e8d3e9df981fe3e0063e5e004729cedbec7a",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P04.4": {
+      "batch_id": "solo",
+      "items": [
+        "P04.4"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "d643eb846b58828c32244574c9c0b2dc277cdf43d24471709bd277c7a9e5aca8",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P04.5": {
+      "batch_id": "solo",
+      "items": [
+        "P04.5"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "3d788574d1593abffb050e3c354853dd8717aa453444d02b5c28cee74d2b2d18",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P05.1": {
+      "batch_id": "solo",
+      "items": [
+        "P05.1"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "4109dbee4d6e941c3c0b6b254ef7411278e2b125e314f8160003bee41d59f546",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B05-B": {
+      "batch_id": "B05-B",
+      "items": [
+        "P05.2",
+        "P05.3",
+        "P05.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "d65acfaaab4a4b0c83ccf73c3d565b3ecc531f20f3aeb9d711eafc0ca851c6e5",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P05.5": {
+      "batch_id": "solo",
+      "items": [
+        "P05.5"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P06.1": {
+      "batch_id": "solo",
+      "items": [
+        "P06.1"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "7f7ccfb0fe3e08d3d7e3b1e5b80b77d05f9be3a3f4328ac596ef64cb6808bc92",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P06.2": {
+      "batch_id": "solo",
+      "items": [
+        "P06.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "56f48b0eb0e2c1d0192557c65fe0ae7cdd3d5ebb10258ac2fd1f993d323ed60f",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B06-C": {
+      "batch_id": "B06-C",
+      "items": [
+        "P06.3",
+        "P06.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "b61a5537feb8852ec4374ab5c937c9bc95f9dd300bdf52bde0d18951d6b23857",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "B06-D": {
+      "batch_id": "B06-D",
+      "items": [
+        "P06.5",
+        "P06.6"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "78db8c74510138318cc6100d58b8d5208ccef2888da1539c380d4df508a8ab06",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    },
+    "solo:P07.1": {
+      "batch_id": "solo",
+      "items": [
+        "P07.1"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "79daf4dd046e1c64988202ea155650cc1171023f42a3ac591d661ecd9b0f337b",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "solo:P07.2": {
+      "batch_id": "solo",
+      "items": [
+        "P07.2"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "e7091317ab4dc18acb46ff473345cf2660f8e27dbd11393509dedb6cee02923d",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B07-C": {
+      "batch_id": "B07-C",
+      "items": [
+        "P07.3",
+        "P07.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "c26dacf0996005c45b461a69ff861bb53e4dde41a243978a09688b5374adcf60",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": false
+    },
+    "B07-D": {
+      "batch_id": "B07-D",
+      "items": [
+        "P07.5",
+        "P07.6"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "52c410dad904f76a73eab371266b9e0c4dff1027dc49e2369598a302fb299612",
+      "handoff_digest": "7be248c3151d0eac80c32b96008123093fa8cec4f1a6c3a8f27c8b13c7532d3f",
+      "recommended": true
+    }
+  },
+  "routing_digest": "510bb713aa822079c8a2954841ad0de527de0cb4c66ea83861ca24935a208b32"
+}

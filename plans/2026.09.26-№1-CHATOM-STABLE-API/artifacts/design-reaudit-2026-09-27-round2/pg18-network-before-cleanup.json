@@ -1,0 +1,49 @@
+[
+    {
+        "Name": "chatom-reaudit-r2-pg18-537240",
+        "Id": "0ecdf15139976f9e520a7015c10651caec650a0806c8d62188c1a2d3600056a8",
+        "Created": "2026-09-27T12:31:23.624329283+03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "192.168.96.0/20",
+                    "Gateway": "192.168.96.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {},
+        "Containers": {
+            "2cedc5150b57a02b6c658651726596188a52eef1ca368ac6ff60a2429ddb6530": {
+                "Name": "chatom-reaudit-r2-pg18-537240",
+                "EndpointID": "b63a609c730754355107639229e8b7722b45eb3d0454f4b4f9175caf7268c32d",
+                "MacAddress": "d6:5f:d1:c2:94:22",
+                "IPv4Address": "192.168.96.2/20",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "192.168.96.0/20": {
+                        "IPsInUse": 4,
+                        "DynamicIPsAvailable": 4092
+                    }
+                }
+            }
+        }
+    }
+]

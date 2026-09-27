@@ -125,7 +125,7 @@ namespace Example {
             return $result;
         }
 
-        public function afterCommit(string $connection, Closure $callback): void
+        public function afterCommitOnConnection(string $connection, Closure $callback): void
         {
             if ($this->level === 0) {
                 $callback();

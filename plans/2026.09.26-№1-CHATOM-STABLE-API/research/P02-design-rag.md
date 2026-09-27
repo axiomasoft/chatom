@@ -18,3 +18,8 @@ Captures: `artifacts/P02-design-rag/` (индекс — `README.md`). Ответ
 Отклонено/уточнено:
 - Каркас фазы (Design Guidance) утверждал «правка `namespace` в перенесённых файлах (Rector делает)» — опровергнуто E2.
 - pplx-04 предложил `cssFileName` для Vite 5 — неверно для 5.x; не используется.
+
+
+## Design remediation 2026-09-27
+
+DA-01–05: новые внешние утверждения не добавлены. Проверка по локальному vendor, реальным design code и собственным Docker-контейнерам; provenance, версии, команды и границы — `artifacts/design-remediation-2026-09-27/README.md`. Исторические captures сохраняются.

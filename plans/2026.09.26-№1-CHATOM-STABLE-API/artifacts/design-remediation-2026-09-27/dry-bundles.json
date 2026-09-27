@@ -1,0 +1,237 @@
+[
+  {
+    "item": "P00.1",
+    "status": "ok",
+    "manifest_sha256": "9d030f3ea256de436044e2ebd07ea52c6e9a54e466c36cd9f261d49c1837a078"
+  },
+  {
+    "item": "P00.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P00/env/Dockerfile` (образ chatom-php84, P00.1)"
+  },
+  {
+    "item": "P00.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/surface-catalog.json` (выход P00.2)"
+  },
+  {
+    "item": "P00.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/baseline.md` (P00.1)"
+  },
+  {
+    "item": "P00.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/decision-reconciliation.md`"
+  },
+  {
+    "item": "P01.1",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/baseline.json` (P00.1: PHPStan per-package на level 10 — ориентир объёма, не цель)"
+  },
+  {
+    "item": "P01.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/surface-catalog.json` (межпакетные импорты — ожидаемые зависимости)"
+  },
+  {
+    "item": "P01.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/surface-catalog.json` (`ownership`, `foreign_namespace`, `unresolved`)"
+  },
+  {
+    "item": "P01.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/baseline.md` (исход Infection as-configured, P00.1)"
+  },
+  {
+    "item": "P01.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `findings/P00/surface-catalog.json` (поля ownership.routes и ownership.event_wire)"
+  },
+  {
+    "item": "P02.1",
+    "status": "ok",
+    "manifest_sha256": "dcbc59da19568facc63795518f4ac51d100b2b89af73dc99a1f4919a0183c6cd"
+  },
+  {
+    "item": "P02.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P00/move-map-packages.csv`"
+  },
+  {
+    "item": "P02.3",
+    "status": "ok",
+    "manifest_sha256": "8ba31e567a82bca9ca4a4bb1bafb410524a8e2e588964289776b484a50d400f2"
+  },
+  {
+    "item": "P02.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/attachments/src/AttachmentsServiceProvider.php` (producer: P02.2)"
+  },
+  {
+    "item": "P02.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/presence/src/PresenceServiceProvider.php` (producer: P02.2)"
+  },
+  {
+    "item": "P02.6",
+    "status": "ok",
+    "manifest_sha256": "c8e3273c53579a1f0c4de98ecd8bd30814bf5e6d298d087f3512728e2960cc0a"
+  },
+  {
+    "item": "P02.7",
+    "status": "ok",
+    "manifest_sha256": "2804ad637c5868387c8716f7e5f9a5e8142b42789a5847dafc25d6f22fbef853"
+  },
+  {
+    "item": "P02.8",
+    "status": "ok",
+    "manifest_sha256": "42fc74a483782fb2c933c530439cf3146d1b7478f9179a59dd926ab0cf63c21d"
+  },
+  {
+    "item": "P03.1",
+    "status": "error",
+    "detail": "unresolvable_entry: `scripts/phpstan-baseline-guard.php`"
+  },
+  {
+    "item": "P03.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P03/module-map.csv` (P03.1)"
+  },
+  {
+    "item": "P03.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `scripts/golden.php` (usage `apply-map`, `check-map`)"
+  },
+  {
+    "item": "P03.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P00/rename-map-glossary.csv`"
+  },
+  {
+    "item": "P03.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P03/rename-rules.csv`"
+  },
+  {
+    "item": "P03.6",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P03/{module-map.csv,rename-rules.csv}`"
+  },
+  {
+    "item": "P04.1",
+    "status": "ok",
+    "manifest_sha256": "1f0d7fb40586bce708ee1c840c59bddfa236b67494900290b83d829160932a75"
+  },
+  {
+    "item": "P04.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Messages/Internal/Services/MessageService.php`;"
+  },
+  {
+    "item": "P04.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Errors/Internal/Services/ErrorRegistry.php`;"
+  },
+  {
+    "item": "P04.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `tests/Arch/api-classification-baseline.json` (текущие строки)"
+  },
+  {
+    "item": "P04.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P04/verdicts-P04.4.tsv`"
+  },
+  {
+    "item": "P04.6",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Messages/Http/Resources/MessageResource.php`;"
+  },
+  {
+    "item": "P05.1",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php`;"
+  },
+  {
+    "item": "P05.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php`;"
+  },
+  {
+    "item": "P05.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Configuration/Internal/Sections/MessagesSection.php` (образец из P05.2);"
+  },
+  {
+    "item": "P05.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php`;"
+  },
+  {
+    "item": "P05.5",
+    "status": "ok",
+    "manifest_sha256": "0d09ecd191ac348fd77168546cfe86c4b7613b57a431320b343399d3540a1554"
+  },
+  {
+    "item": "P06.1",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P04-design/code/packages/core/src/Spaces/Contracts/` (SpaceTransactions, SpaceDefinitions)"
+  },
+  {
+    "item": "P06.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `artifacts/P04-design/code/packages/core/src/Spaces/Contracts/` (SpaceTransactions, SpaceDefinitions)"
+  },
+  {
+    "item": "P06.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Messages/Internal/Pipeline/SendMessagePipeline.php`;"
+  },
+  {
+    "item": "P06.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Messages/Internal/Services/MessageService.php` (`edit`, `delete`, `finishMessageMutation`);"
+  },
+  {
+    "item": "P06.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php`;"
+  },
+  {
+    "item": "P06.6",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Operations/Internal/Pipeline/OperationRunner.php`;"
+  },
+  {
+    "item": "P07.1",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php` (`build`, `assertStorageIsolation`);"
+  },
+  {
+    "item": "P07.2",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Internal/Console/InstallCommand.php`"
+  },
+  {
+    "item": "P07.3",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php` (`isReceiptKey`, `KEY_COLUMNS`, вставка);"
+  },
+  {
+    "item": "P07.4",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/forum/src/Moderation/Internal/Models/UsesForumSpace.php`;"
+  },
+  {
+    "item": "P07.5",
+    "status": "error",
+    "detail": "unresolvable_entry: `packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php`"
+  },
+  {
+    "item": "P07.6",
+    "status": "error",
+    "detail": "unresolvable_entry: `tests/Feature/ContainerLifecycleTest.php` (P05 — шаблон двух lifecycle)"
+  }
+]

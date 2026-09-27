@@ -15,15 +15,15 @@
 |:--|:--|
 | Какие факты исполнитель ищет сам? | Нет. Текущая схема (36 таблиц default-установки + 11 prefixed, колонки/индексы/FK) — `$D/facts/schema-current.{json,txt}`; целевая схема — **готовый код шагов** `$D/code/packages/*/src/**/Steps/V1/*` + результат их исполнения `$D/facts/baseline-sqlite.txt` (72 таблицы в 4 spaces) и DDL PG/MySQL `$D/facts/ddl-{pgsql,mysql}.sql`; сайты дискриминатора (158: 26 чтений атрибута, 3 фильтра), акторных колонок (650: 188 src), легаси-схемы (367), констант `::TABLE` (160) — `$D/facts/*.tsv` с итоговым FQCN и item; тесты, которые меняются/удаляются — §3.7; находки F-P07-01…09 — §3.2. |
 | Какие решения остаются исполнителю? | P07.1 (frontier) — финальная форма SPI в пределах §4 P07.1 (варианты/критерии; отклонение — `D-P07-X<nn>`). P07.2–P07.6 — нет (§5 D-P07-01…27); зависящее от фактического результата P02–P06 (имена после `D-P04-X*`, glossary-переименования колонок P03.4) — командой §3.0/§3.9 и правилом «имя — фактическое, форма — из кода `$D/code`». |
-| Чем доказывается готовность? | Validation items: `php $D/facts/schema-worked-example.php \| diff - $D/facts/schema-worked-example.out` → пусто; `tests/Unit/Schema/*` (без контейнера, G-07); `tests/Integration/Schema/*` (SQLite + PG job + MySQL job): миграция всех spaces, `chatom:schema:doctor` = 0, негативные контроли, repair/drift/uninstall, реальный migrator; golden DDL `tests/Golden/schema/ddl-{sqlite,pgsql,mysql}.sql` (pretend, без серверов); two-space матрица и fresh≡upgraded на PG/MySQL/SQLite; `git grep` пустой по легаси-символам; `composer check`, `composer test:packages`, `composer test:golden`, `scripts/generate-api-manifest.php --check`, `scripts/generate-schema-migrations.php --check`, docs claim gate. |
+| Чем доказывается готовность? | Validation items: `php $D/facts/schema-worked-example.php \| diff - $D/facts/schema-worked-example.out` → пусто; `tests/Unit/Schema/*` (без контейнера, G-07); `tests/Integration/Schema/*` (SQLite + PG job + MySQL job): миграция всех spaces, doctor по DA-03 capability contract, негативные контроли, repair/drift/uninstall, реальный migrator; golden DDL `tests/Golden/schema/ddl-{sqlite,pgsql,mysql}.sql` (pretend, без серверов); two-space матрица и fresh≡upgraded на PG/MySQL/SQLite; `git grep` пустой по легаси-символам; `composer check`, `composer test:packages`, `composer test:golden`, `scripts/generate-api-manifest.php --check`, `scripts/generate-schema-migrations.php --check`, docs claim gate. |
 
 ## 1 Окружение исполнения
 
-- Как P06 (`research/P06-design.md §1`): `$PHP84` (контейнер PHP 8.4, P01), свой `vendor/` на worktree, тесты последовательно. Хост PHP 8.3
+- Как P06 (`research/P06-design.md §1`): `PHP84` (Bash function из P01 dossier §1, source/setup/db_use до вызова), свой `vendor/` на worktree, тесты последовательно. Хост PHP 8.3
   годится для read-only скриптов плана (`p07-facts.php`, `schema-worked-example.php`) и для харнесса `$D/facts/SchemaHarnessTest.php` в scratch-worktree.
 - **PostgreSQL job и MySQL job (P01.4, D19) обязательны** для Validation P07.3–P07.6: DDL-транзакции, CHECK, триггеры, `TypeMap` PG/MySQL
   проверяются только там. Локально — `docker compose` сервисы P01; недоступны → CI-прогон ветки, ссылка на прогон в Completion Notes (без этого item не GREEN).
-- Порядок items (D-P07-01): **P07.1 → P07.2 → P07.3 → P07.4 → P07.5 → P07.6**; серия коммитов на item; после каждого — Validation item целиком.
+- Порядок items (D-P07-01): **P07.1 → P07.2 → B07-C (P07.3 + P07.4) → P07.5 → P07.6**; серия коммитов на item, кроме общей B07-C; до первого закрытия B07-C — объединённые Validation .3/.4 целиком.
   Между P07.1 и P07.3 старая схема (`SpaceTablesBuilder`, старые миграции) продолжает работать — новое ядро добавляется рядом; P07.3/P07.4 заменяют.
 - Рабочий каталог — `var/p07/` (игнорируется); каталог исполнения `$A/` — факты `--tree=final`, решения frontier (`$A/decisions-P07.md`).
 - Готовый код: `$D/code/packages/**` — копируется в `packages/**` **как есть** (namespaces уже финальные), затем адаптируется только в точках,
@@ -34,7 +34,7 @@
 | Файл/каталог | Что сейчас (после P06) | Item |
 |:--|:--|:--|
 | `packages/core/src/Schema/{Contracts/SchemaComponent,Contracts/SchemaStep,Data/SchemaSpace,Enums/IdStrategy,SpaceSchema,Exceptions/*}.php` | нет (есть `Schema\Contracts\IdStrategy` — интерфейс стратегии) | P07.1 (из `$D/code`) |
-| `packages/core/src/Schema/Internal/{Services/{SchemaNames,ConnectionIdentity,StorageCollisionDetector,SchemaCompiler,SchemaSpaces,LiveSchemaWriter,RecordingSchemaWriter,TypeMap,SchemaStatus,SchemaComparator},Data/{CompiledSchema,PlannedStep,SchemaObject,ExpectedSchema,SchemaFinding},Contracts/SchemaWriter}.php` | нет | P07.1 (чистые классы и их unit-тесты) |
+| `packages/core/src/Schema/Internal/{Services/{SchemaNames,ConnectionIdentity,StorageCollisionDetector,SchemaCompiler,SchemaSpaces,LiveSchemaWriter,RecordingSchemaWriter,TypeMap,ColumnShape,ObjectDefinition,SchemaStatus,SchemaComparator},Data/{CompiledSchema,PlannedStep,SchemaObject,ExpectedSchema,SchemaFinding},Contracts/SchemaWriter}.php` | нет | P07.1 (чистые классы и их unit-тесты) |
 | `packages/core/src/Schema/{SpaceTablesBuilder,IdStrategyResolver,Uuid7Ids,UlidIds,AutoIncrementIds}.php`, `Schema/Contracts/IdStrategy.php`, `Schema/Internal/Services/ChatomSchema.php` | 637-строчный builder (`createAll/createTable/createExtensionTable/expectedTables/operationalIndexes/receiptKeyConstraint`), static `ChatomSchema`, 3 стратегии + resolver по `chatom.ids.strategies` | P07.3 (удаление; стратегия → `Enums\IdStrategy`) |
 | `packages/core/src/Spaces/Internal/{Services/SpaceMigrationGenerator,Console/SpaceMigrationsCommand}.php`, `packages/core/stubs/space/space-migration.stub` (после P03) | `chatom:space:migrations` — генератор «create_{prefix}_chat_tables» с датой «сейчас» | P07.3 (удаление; замена — `chatom:schema:sync`) |
 | `packages/core/src/Spaces/Space.php` (после P05: frozen definition, `table()`, `idStrategyKey()`, `connectionName()`, `storageFingerprint()`, `aliasOfId()`, `featureEnabled()`, `tablePrefixValue()`) | таблица: map → prefix → `StorageSettings` | P07.1 (`SchemaSpaces::from(Space)`), P07.3 (default space prefix `chatom`, map только overrides) |
@@ -176,7 +176,7 @@ actor_{type,id}` (namespace **становится** type); forum: `accepted_by_
 
 | Факт | Команда проверки | Исход → реакция |
 |:--|:--|:--|
-| `TypeMap` pgsql/mysql | P07.6 PG/MySQL jobs: `vendor/bin/pest tests/Integration/Schema/DoctorCleanTest.php` | 0 findings → ок; `column-type … expected [X] actual [Y]` на неизменённой базе → исправить строку `TypeMap` на Y **для этого Blueprint-типа** (никогда не ослаблять до «любой»), запись в Completion Notes |
+| `TypeMap` pgsql/mysql | P07.6 PG/MySQL jobs: `vendor/bin/pest tests/Integration/Schema/DoctorCleanTest.php` | 0 findings на доказуемой fixture → ок; baseline unverified — по DA-03; `column-type … expected [X] actual [Y]` на неизменённой базе → исправить строку `TypeMap` на Y **для этого Blueprint-типа** (никогда не ослаблять до «любой»), запись в Completion Notes |
 | `getForeignKeys()['on_delete']` на PG/MySQL — строчные `cascade`/`set null` | тот же тест | иной регистр/вид (`CASCADE`, `SET NULL`) → нормализация уже `strtolower`; иное слово (`no action` для restrict) → добавить отображение в `SchemaComparator::foreignKeys()` + unit-кейс |
 | Имена CHECK на MySQL в `information_schema.table_constraints` | тот же тест (MySQL) | CHECK не найден → читать `information_schema.check_constraints` (`constraint_schema = database()`) с join на `table_constraints`; правка `SchemaInspector` + тест |
 | `tests/Golden/rename-map.json` содержит `columns` P03.4 | `jq .columns tests/Golden/rename-map.json` | есть акторные колонки → применить R-ACTOR к новым именам (скрипт `apply-column-map` не нужен: шаги копируются и правятся по таблице §3.5 вручную, `git grep` старого имени в `Steps/` → пусто); нет → имена 0.5 |
@@ -223,7 +223,15 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
    sync `--check` = exit 1 до записи и 0 после; status: applied/pending/missing-file/orphaned/missing-object/unexpected-object.
 8. Validation item целиком.
 
-### P07.3 — baseline v1 core (implementation/xhigh, review full)
+### P07.3 — baseline v1 core (B07-C, implementation/xhigh, review full)
+
+DA-02: P07.3 + P07.4 — обязательная группа B07-C с общей атомарной приёмкой. До первого закрытия обоих items
+выполнить объединение Scope/Files и Validation .3/.4. Разделение ниже обозначает владельцев файлов, а не допустимый промежуточный продукт.
+P07.4 implementation начинается от принятого P07.2 совместно с P07.3, без ожидания GREEN P07.3; оба состояния остаются незакрытыми
+до общего зелёного diff и full review. Закрытие .3, затем .4 допускается только с одной общей evidence-ссылкой; принимать сломанный suite запрещено.
+
+Runbook B07-C: сначала подготовить шаги и все consumers обоих items; удалить вместе старые 16+22 миграции и legacy helpers; сгенерировать полный набор 15 default migrations; проверить глобальный timestamp order; выполнить объединённые Validation и full review. Локальные шаги ниже не являются границами закрытия.
+
 
 1. `php $D/scripts/p07-facts.php --tree=final --out=$A/facts` → сравнить summary с §3 (порядок величин; расхождение > 20 % по kind — стоп, проверить P03/P06).
 2. Скопировать `Schema/Internal/{Components/{CoreSchemaComponent,AuditSchemaComponent},Steps/V1/*}.php` (10 шагов); при переименованиях P03.4 — §3.5 R-ACTOR.
@@ -250,7 +258,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 13. Docs: `docs/guide/installation.md` (sync + migrate), `docs/reference/commands.md`, `docs/concepts/spaces.md` (удалить `chatom:space:migrations`, alias = та же таблица владельца).
 14. Validation item целиком (PG + MySQL jobs).
 
-### P07.4 — baseline v1 companions (implementation/high, review full)
+### P07.4 — baseline v1 companions (часть общей B07-C) (implementation/high, review full)
 
 1. Скопировать компоненты/шаги attachments, webhooks, poll, forum из `$D/code`; зарегистрировать в провайдерах пакетов (`LegacyRegistration::schemaComponent`;
    forum — фабрика с настройками, examples §P07.4-forum).
@@ -295,7 +303,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 |:--|:--|
 | `LogicException … must be declared through SpaceSchema` / `lead no index` в тесте | шаг нарушает правило формы → исправить **шаг** по каталогу §3.3 (не ослаблять правило) |
 | `InvalidSchemaException` при boot тестов | прочитать строки проблем; коллизия в фикстуре теста → дать space свой `tablePrefix()`; в продуктовой конфигурации — стоп и эскалация (дизайн §3.3 неверен) |
-| doctor на свежей базе ≠ 0 на PG/MySQL | VERIFY §3.9 строка `TypeMap`/FK/CHECK; иное — стоп, запись находки |
+| doctor на свежей базе содержит неоговорённые findings на PG/MySQL | VERIFY §3.9 строка `TypeMap`/FK/CHECK; иное — стоп, запись находки |
 | `schema_conflict … already exist` в тестах | тест не изолирует базу (`RefreshDatabase` + sync-каталог); не глушить исключение |
 | `space_definition_drift` в тестах | тест меняет определение space после migrate — пересоздать базу в тесте или использовать новый space id |
 | MySQL `Specified key was too long` | unique каталога превышает 3072 байта → стоп: пересчитать §3.3, решение `D-P07-X*` (сократить длину колонки) |
@@ -308,7 +316,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 
 | # | Тема | Решение |
 |:--|:--|:--|
-| D-P07-01 | Порядок | P07.1 → P07.2 → P07.3 → P07.4 → P07.5 → P07.6, последовательно |
+| D-P07-01 | Порядок | P07.1 → P07.2 → B07-C (P07.3 + P07.4) → P07.5 → P07.6, последовательно |
 | D-P07-02 | Дискриминатор | F-P07-04: alias-spaces делят таблицы, но строки несут id владельца хранилища → колонка не различает строки; удалить `space` из channels/messages/poll_extensions/receipts (и их индексов); владелец строки — `chatomSpaceId()` модели. `space` в outbox (эмиттер) и webhook_endpoints (подписка) — данные. `aliasOf` сохраняется |
 | D-P07-03 | Схема = f(хранилище) | схема space = функция (id strategy, prefix/map, применимые компоненты); feature flags схему **не** меняют: все core-таблицы и `extra_data` создаются всегда |
 | D-P07-04 | Шаги и компоненты | классы шагов `src/Internal/Schema/Steps/V1/*` (internal); идентичность — step id `YYYY_MM_DD_HHMMSS_<name>` (навсегда); компонент — `SchemaComponent` SPI (`id/tables/steps/dependsOn/appliesTo`); регистрация до PLAN3.P08 — `LegacyRegistration::schemaComponent()` |
@@ -323,7 +331,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 | D-P07-13 | Коллизии | компиляция: `(ConnectionIdentity, connection prefix + таблица)` уникальны по всем spaces × компонентам; identity = driver+host+port+database(+search_path PG); shared storage не поддерживается (отказ PLAN1 сохранён) |
 | D-P07-14 | Partial failure | один шаг = одна таблица с индексами/FK/CHECK; PG — транзакция мигратора; «объект есть, журнала нет» → `schema_conflict` с командой repair; никакой авто-починки |
 | D-P07-15 | receipts | без PK (store адресует unique по имени `…_receipt_key`, детерминированному через `SchemaNames`); 2680 байт на MySQL |
-| D-P07-16 | Doctor | ожидаемая схема = запись шагов из журнала через `RecordingSchemaWriter`; сравнение таблиц/колонок (тип `TypeMap`, nullability)/PK/индексов по имени/FK (имя; SQLite — сигнатура)/объектов по имени; default-значения — не doctor (fresh≡upgraded) |
+| D-P07-16 | Doctor | ожидаемая схема = запись шагов из журнала через `RecordingSchemaWriter`; сравнение таблиц/колонок (полный тип `ColumnShape`, nullability)/PK/индексов по имени/FK (имя; SQLite — сигнатура)/объектов по определениям (или unverified); default-значения — не doctor (fresh≡upgraded) |
 | D-P07-17 | Repair/uninstall | repair: только запись журнала при точном совпадении объектов шага или `--accept-definition`; uninstall: down() в обратном порядке, отказ при применённых зависимых, `--force` в production/non-interactive |
 | D-P07-18 | audit_records | компонент `audit` (пакет core) только в default space; recorder пишет в default space |
 | D-P07-19 | JSON-правило | JSON только для колонок вне order/filter/unique/authorization/retention; allowlist с причиной — arch-тест P07.6 |
@@ -333,7 +341,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 | D-P07-23 | Golden-схема P01.5 | `pgsql-default.json` обновляется в P07.3/P07.4 через `composer golden:update` с классами изменений в Completion Notes |
 | D-P07-24 | Индексы | только в каталоге §3.3: дубли (левый префикс unique/PK) удалены, очевидные добавлены (`mentions.user_idx`, `attachments.state_created_at_idx`, `channel_id_idx`); профильные — PLAN3.P11 |
 | D-P07-25 | Space prefix | каждый не-default schema space обязан иметь `tablePrefix()` (карта только переопределяет); default — `chatom` |
-| D-P07-26 | Маршруты items | без изменений §3 Routing: P07.1 solo frontier/high full; P07.2 solo impl/high full; P07.3 solo impl/xhigh full; B07-D = P07.4 + P07.5 + P07.6 impl/high full, порядок .4 → .5 → .6 |
+| D-P07-26 | Маршруты items | После DA-02, синхронно §3 Routing: P07.1 solo frontier/high full; P07.2 solo impl/high full; B07-C required = P07.3 + P07.4 impl/xhigh full (максимум группы), атомарная приёмка; B07-D recommended = P07.5 + P07.6 impl/high full |
 | D-P07-27 | Backfill позиций | `BackfillMessagePositions` и его команда удаляются (единственный вызов — сквошенная миграция; установок нет, D16); `PositionSource::Backfill` и CHECK-значение `backfill` остаются (enum публичен, P04) |
 
 ## 6 Для последующих фаз
@@ -346,3 +354,65 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 - PLAN3.P11: профильные индексы — **новые шаги** (`2026_…_add_*`), никогда правка V1; `EXPLAIN`-тесты по таблице «запрос → индекс» P07.6.
 - PLAN3.P13: `docs/advanced/schema.md` — вход plugin author guide (свои компоненты, префикс логических имён плагина).
 - PLAN3.P14.2: матрица комбинаций пакетов: install/migrate/rollback/uninstall каждого компонента = `UninstallTest` P07.6 на артефактах.
+
+## DA-03: границы доказательства doctor/repair (нормативно)
+
+RecordingSchemaWriter сохраняет все атрибуты Blueprint колонок и `{kind, definition}` объектов.
+ColumnShape сравнивает полный physical type: varchar/char length, numeric precision/scale, temporal precision/timezone,
+MySQL unsigned и effective collation (PG schema-qualified identity / MySQL collation name); auto_increment сравнивается отдельно. Неизвестный тип/модификатор, generated column или отсутствующая
+полная metadata даёт `column-definition-unverified`, а не совпадение. Defaults/comments исключены явно (проверяет fresh≡upgraded).
+SchemaInspector получает полный `type` Laravel introspection, PG pg_get_expr/pg_get_triggerdef/pg_get_functiondef,
+MySQL check_clause + enforced и action_statement. Только CHECK с одним lowercase identifier, оператором сравнения и integer
+имеет доказанную нормализацию (внешние скобки/кавычки identifier); другая SQL-форма, IN/ANY/casts, trigger/function
+возвращает `object-definition-unverified`, даже при одинаковом имени/тексте. Это намеренное сужение auto-repair;
+неподдерживаемая эквивалентность не предполагается. CHECK NOT ENFORCED/NOT VALID тоже не совпадает.
+SQLite не доказывает varchar/decimal limits: такие колонки дают unverified. Пробелы/скобки внутри произвольного SQL не стираются.
+
+Каждый finding, включая unverified, блокирует repairStep и acceptDefinition (`repair_refused`); journal не меняется.
+На полностью доказуемой fixture doctor = 0, repair пишет ровно один migration row. На полном V1 baseline возможны
+unverified findings (IN checks, cycle guard, SQLite lengths); doctor сообщает их и exit 1. Это не повод переписать DDL
+или пометить их как совпадающие: оператору доступна диагностика/ручная проверка, автоматическое принятие запрещено.
+Контракт DoctorCleanTest теперь означает: 0 на доказуемой fixture; на V1 — точный ожидаемый список unverified без других
+расхождений. DoctorCapabilitiesTest отдельно фиксирует эти границы; fresh≡upgraded остаётся обязательным независимым DDL-тестом.
+Текущий harness.out перегенерирован на SQLite с unverified/refusal; прежний вывод сохранён как artifacts/design-remediation-2026-09-27/harness-before-da03.out и больше не является эталоном.
+
+PG/MySQL acceptance: RepairProofTest содержит positive exact schema; varchar(64)→varchar(1), decimal scale, timestamp precision, collation,
+same-name CHECK(true), same-name CHECK(score >= -1), missing metadata, unsupported identical definition; дополнительно
+MySQL unsigned и NOT ENFORCED, PG NOT VALID. Каждый negative — repair_refused и неизменный migrations journal.
+Дизайн-проба: `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27/schema-proof.php pgsql` (или mysql)
+в тестовом PHP-образе P01, на собственных БД по README evidence. Не заменяет full product suite.
+
+
+Окружение DB acceptance: тестовый Dockerfile P01 (`artifacts/P01-design/code/env/Dockerfile`), оба PDO драйвера и preflight research/P01-design.md §1 обязательны. P00 measurement image не подходит для DB suites.
+
+## DA03 round2 — FK actions и граница constraint proof
+
+Recorder сохраняет полные FK `definition` attrs и обе actions (неявная action = NO ACTION только в expected Blueprint,
+никогда не подставлять default вместо отсутствующей actual metadata). Inspector читает обе actions через Laravel,
+дополняет catalog metadata: schema target, MATCH, deferrability/deferred, validation/enforcement, inheritance и
+PG delete-column subset. Comparator: mismatch → foreign-key-shape; missing/unsupported → foreign-key-definition-unverified;
+оба пути → repair_refused до записи MigrationJournal. MySQL InnoDB RESTRICT ≡ NO ACTION (немедленные constraints);
+для PostgreSQL эквивалентность не заявляется. Обычный validated/nondeferrable MATCH SIMPLE FK поддержан;
+expected deferrable/notValid/любые неизвестные attrs (даже если грамматика их проигнорировала) консервативно refused.
+SQLite pragma не доказывает deferrability: FK unverified. Defaults/comments остаются вне proof scope.
+
+Иные modifiers не теряются: recorder хранит index_definitions. Ordinary nonunique btree индекс доказуем только с catalog
+проверкой отсутствия predicate/expression/INCLUDE/custom opclass/collation/order/prefix/invisible/invalid flags.
+PK/UNIQUE modifiers (включая deferrable и NULLS NOT DISTINCT) пока не имеют полного proof: **все PK/UNIQUE unverified**,
+даже при совпадении имени/колонок. Это сознательное сужение repair; ordinary FK positive fixture имеет только nonunique
+индекс, referenced parent — уже существующая fixture dependency. Полный baseline doctor=0 / auto-repair не обещается.
+CHECK сохраняет прежнюю узкую grammar + enforcement и теперь отказывает для PG NO INHERIT/inherited metadata.
+Functions/triggers и недоказуемые catalog definitions также refused, общего SQL parser нет.
+
+Future `tests/Integration/Schema/RepairProofTest.php` и `DoctorCapabilitiesTest.php` обязаны покрывать PG/MySQL:
+положительный ordinary FK, same-name ON UPDATE CASCADE vs expected NO ACTION, ON DELETE drift, отсутствующие action/proof
+metadata, неизвестные expected attrs; PG deferrable/deferred/NOT VALID/MATCH FULL/delete-column subset и NO INHERIT CHECK;
+PK/UNIQUE unsupported modifiers; journal до/после каждого отказа идентичен. Идти через настоящий
+RecordingSchemaWriter → SchemaInspector → SchemaComparator → SchemaDoctor → SchemaRepairCommand → MigrationJournal.
+Сохраняются length/precision/scale/collation/CHECK regression proofs. Local env — P01 dossier §1, exact PHP84/PHP85 wrapper;
+CI — `php scripts/db-preflight.php` с теми же DB_* перед suites.
+
+Исполнимые design proofs и точные логи — `artifacts/design-remediation-2026-09-27-round2/`; прежние evidence исторические,
+их hashes не перезаписываются. PHP8.5/PG18/MySQL9.7 и future product suites остаются execution commitments.
+
+Catalog positive proof ограничен проверенными server families PG17 / MySQL8.4. PG18/MySQL9.7 остаются matrix targets; пока их metadata proof не подтверждён в P07.6, inspector возвращает unverified для constraints, а не молча переносит equivalence.

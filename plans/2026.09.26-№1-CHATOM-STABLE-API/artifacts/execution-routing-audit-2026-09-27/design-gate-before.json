@@ -1,0 +1,16 @@
+{
+  "allowed": false,
+  "code": "PLAN_DESIGN_AUDIT_MISSING",
+  "fingerprint": "d2eb446a896d922b4f0f796be0799607b0065042325de2d133c6492e68e59182",
+  "phases": [
+    "P00",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07"
+  ],
+  "items": 47
+}

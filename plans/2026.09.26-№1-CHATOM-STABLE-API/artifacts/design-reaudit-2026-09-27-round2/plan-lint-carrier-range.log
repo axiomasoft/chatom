@@ -1,0 +1,2 @@
+ERROR: /home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API/handoff.md:3: handoff.Next: Batch B00-A должен адресовать весь оставшийся adjacent-суффикс ['P00.1', 'P00.2'], получено ['P00.1']
+plan-lint: ПРОВАЛ (1 план(ов), 1 ошибок, 0 предупреждений)

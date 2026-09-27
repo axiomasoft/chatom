@@ -1,0 +1,14 @@
+PDO drivers: sqlite,mysql,pgsql
+pgsql: isolated chatom_remediation_test, SELECT 1 OK
+Server: {"version":"PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+exact length/decimal/datetime/CHECK: repair allowed 2026_10_01_000001_chatom_proof_proof_create_actors
+varchar(64) vs varchar(1): repair_refused (column-type)
+changed collation: repair_refused (column-collation)
+decimal scale 4 vs 2: repair_refused (column-type)
+datetime precision 3 vs 0: repair_refused (column-type)
+same-name CHECK(true): repair_refused (object-definition-unverified)
+same-name CHECK(score >= -1): repair_refused (object-definition)
+NOT VALID CHECK: repair_refused (object-definition)
+identical unsupported CHECK definition: repair_refused (object-definition-unverified)
+missing full type metadata: unverified
+pgsql: real recorder/inspector/comparator/doctor/command, journal unchanged on refusal OK

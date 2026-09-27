@@ -1,0 +1,10 @@
+{
+  "script_sha256_matches": true,
+  "copies": {
+    "canonical-results.json": "5597c48170d4b88a5ce23570402e1378553d557788a6f778bf25c8150b0e328c",
+    "canonical-node22.log": "78f0f252860179f0412faea70b8f33495eb4ba5fda2eda810e7f1ef1151a373f",
+    "canonical-node24.log": "cb4ecbdab5d6a232b537e3210b516c8c24dcaf7dbc7d6c53d75b74b69a1ab32a",
+    "dual-port-pgsql-root.log": "07f77419fdb898389214301da709bcae1a1f1dafecf5689d0a1f9b7e2e0e435d",
+    "dual-port-mysql-root.log": "033280dd5942a4f69af6d60f0fc3a3a46882b13504236bdef655a4f9c5430e1f"
+  }
+}

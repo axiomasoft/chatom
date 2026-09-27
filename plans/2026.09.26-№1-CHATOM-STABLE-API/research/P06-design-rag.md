@@ -22,3 +22,8 @@ callback; (3) исполняются ли after-commit callbacks в тестах
   `Effects::External` (HTTP/storage/cache/queue/broadcast), разрешён вне транзакции (Prepare/Authorize/Validate/AfterCommit), что нужно, например,
   `voice-message.probe` (ffprobe в Validate) и `core.rate-limit` (запись в cache).
 - Каркас: «сетевой фейк падает при `DB::transactionLevel() > 0`» — уточнено E3: в тестах с `RefreshDatabase` обёртка даёт уровень 1.
+
+
+## Design remediation 2026-09-27
+
+DA-01–05: новые внешние утверждения не добавлены. Проверка по локальному vendor, реальным design code и собственным Docker-контейнерам; provenance, версии, команды и границы — `artifacts/design-remediation-2026-09-27/README.md`. Исторические captures сохраняются.

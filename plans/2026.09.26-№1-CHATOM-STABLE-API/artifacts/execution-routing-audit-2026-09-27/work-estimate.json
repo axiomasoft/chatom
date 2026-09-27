@@ -1,0 +1,17 @@
+{
+  "route_attested": true,
+  "capabilities_attested": true,
+  "capabilities_sufficient": true,
+  "context_attested": false,
+  "context_health": "unavailable",
+  "batch_receipt_valid": true,
+  "remaining_batch_digest": "ed5fd1bfd88df8458ebd13bc97b01b5c942cb3b28c1df6a434c11073ae172a71",
+  "loaded_inputs_reusable": true,
+  "cold_start_cost": 0,
+  "lifecycle": "scope-complete",
+  "isolated_review": false,
+  "reviewer_task": null,
+  "checkpoint": "findings/09-execution-routing-audit.md#sha256:c59ee087a71aabd139b9d87cb051ae7563f1b3ef1a28b6d545c9bdba4bdc442d",
+  "external_pause": null,
+  "schema_version": "session-work-estimate/v1"
+}

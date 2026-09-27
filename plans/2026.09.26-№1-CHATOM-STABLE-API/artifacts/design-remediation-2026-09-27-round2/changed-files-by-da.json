@@ -1,0 +1,45 @@
+{
+  "DA05": [
+    "research/P01-design.md",
+    "research/P06-design.md",
+    "artifacts/P01-design/examples.md",
+    "phases/P01/P01.4.state.md",
+    "phases/P01/P01.5.md",
+    "phases/P01/P01.1.md",
+    "phases/P01/P01.5.state.md",
+    "phases/P01/P01.md",
+    "phases/P01/P01.4.md",
+    "phases/P01/P01.1.state.md",
+    "artifacts/P01-design/code/scripts/db-preflight.php",
+    "artifacts/P01-design/code/scripts/db-test-env.sh"
+  ],
+  "DA03": [
+    "research/P07-design.md",
+    "artifacts/P07-design/examples.md",
+    "artifacts/P07-design/facts/schema-worked-example.out",
+    "artifacts/P07-design/facts/schema-worked-example.php",
+    "artifacts/P07-design/facts/harness.out",
+    "artifacts/P07-design/facts/SchemaHarnessTest.php",
+    "artifacts/P07-design/code/packages/core/src/Schema/Internal/Data/ExpectedSchema.php",
+    "artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/RecordingSchemaWriter.php",
+    "artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/SchemaComparator.php",
+    "artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/SchemaInspector.php",
+    "phases/P07/P07.1.state.md",
+    "phases/P07/P07.6.state.md",
+    "phases/P07/P07.md",
+    "phases/P07/P07.5.md",
+    "phases/P07/P07.1.md",
+    "phases/P07/P07.5.state.md",
+    "phases/P07/P07.6.md"
+  ],
+  "shared_refs_and_generated": [
+    "handoff.md",
+    "journal.jsonl",
+    "status.md",
+    ".plan-cache/design-receipt.json",
+    "artifacts/P06-design/examples.md",
+    "artifacts/P04-design/examples.md",
+    "findings/06-design-remediation.md"
+  ],
+  "new_evidence_tree": "artifacts/design-remediation-2026-09-27-round2"
+}

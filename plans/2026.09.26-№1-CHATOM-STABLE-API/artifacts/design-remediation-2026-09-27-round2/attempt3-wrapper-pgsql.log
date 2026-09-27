@@ -1,0 +1,2 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790500145_320257_30195_test","actual_database":"chatom_1790500145_320257_30195_test","configured_user":"chatom","select1":true}
+SUITE_MARKER

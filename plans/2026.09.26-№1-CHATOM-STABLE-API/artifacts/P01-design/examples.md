@@ -146,7 +146,7 @@ fwrite(STDOUT, sprintf("OK baseline entries=%d (base=%d)\n", count($head), count
 exit(0);
 ```
 `nette/neon` приходит транзитивно с PHPStan (phar) **не всегда** — `VERIFY-AT-EXEC`:
-`$PHP84 php -r 'require "vendor/autoload.php"; var_dump(class_exists(Nette\Neon\Neon::class));'`.
+`PHP84 php -r 'require "vendor/autoload.php"; var_dump(class_exists(Nette\Neon\Neon::class));'`.
 `false` → добавить `"nette/neon": "^3.4"` в корневой `require-dev` (не парсить NEON регэкспами).
 
 ## 5 Секция негативного контроля (шаблон для `scripts/test-quality-sensitivity.sh`)
@@ -553,7 +553,7 @@ done
 CMDS=("composer analyse" "php scripts/phpstan-baseline-guard.php" "vendor/bin/pest tests/Arch")
 for p in $(printf '%s\n' "${!PKG[@]}" | sort); do CMDS+=("(cd packages/$p && composer test && composer deps)"); done
 [ "$ROOT_SUITE" = 1 ] && CMDS+=("composer test")
-[ "$JS" = 1 ] && CMDS+=("npm --prefix clients run typecheck" "npm --prefix clients test")
+[ "$JS" = 1 ] && CMDS+=("bash scripts/check-clients.sh")
 [ "$DOCS" = 1 ] && CMDS+=("php scripts/docs-claim-gate.php" "php scripts/support-matrix-gate.php")
 
 for c in "${CMDS[@]}"; do
@@ -662,10 +662,28 @@ P01.5 проверяет только `--dry-run`.)
 
   test-postgres:
     name: PHP 8.4 · Postgres ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
     strategy: { fail-fast: false, matrix: { postgres: ['17', '18'] } }
-    services: { postgres: { image: 'postgres:${{ matrix.postgres }}', … как сейчас } }
-    # шаги как сейчас + последний:
-      - run: php -d memory_limit=1G vendor/bin/pest --testsuite=Golden
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env: { POSTGRES_DB: chatom_ci_test, POSTGRES_USER: chatom, POSTGRES_PASSWORD: secret }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U chatom -d chatom_ci_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env: { DB_CONNECTION: pgsql, DB_HOST: 127.0.0.1, DB_PORT: 5432, DB_DATABASE: chatom_ci_test, DB_USERNAME: chatom, DB_PASSWORD: secret }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'dom, mbstring, pdo_sqlite, pdo_pgsql, pdo_mysql', coverage: none, tools: 'composer:v2' }
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify actual test database before every DB suite
+        run: php scripts/db-preflight.php
+      - run: php -d memory_limit=1G vendor/bin/pest
+      - run: php scripts/db-preflight.php && php -d memory_limit=1G vendor/bin/pest --testsuite=Golden
+      # Existing named-DB/concurrency/regression steps follow the same rule:
+      # their exact DB_* override is applied to BOTH preflight and suite in the same run block.
 
   test-mysql:
     name: PHP 8.4 · MySQL ${{ matrix.mysql }} (known-red catalog)
@@ -674,17 +692,19 @@ P01.5 проверяет только `--dry-run`.)
     services:
       mysql:
         image: mysql:${{ matrix.mysql }}
-        env: { MYSQL_ROOT_PASSWORD: secret, MYSQL_DATABASE: chatom_test, MYSQL_USER: chatom, MYSQL_PASSWORD: secret }
+        env: { MYSQL_ROOT_PASSWORD: secret, MYSQL_DATABASE: chatom_ci_test, MYSQL_USER: chatom, MYSQL_PASSWORD: secret }
         ports: ['3306:3306']
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uchatom -psecret"
           --health-interval 10s --health-timeout 5s --health-retries 10
-    env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: 3306, DB_DATABASE: chatom_test, DB_USERNAME: chatom, DB_PASSWORD: secret }
+    env: { DB_CONNECTION: mysql, DB_HOST: 127.0.0.1, DB_PORT: 3306, DB_DATABASE: chatom_ci_test, DB_USERNAME: chatom, DB_PASSWORD: secret }
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.4', extensions: 'dom, mbstring, pdo_mysql', coverage: none, tools: 'composer:v2' }
+        with: { php-version: '8.4', extensions: 'dom, mbstring, pdo_sqlite, pdo_pgsql, pdo_mysql', coverage: none, tools: 'composer:v2' }
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify actual test database before suite (failure must not be suppressed)
+        run: php scripts/db-preflight.php
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
 
@@ -699,8 +719,7 @@ P01.5 проверяет только `--dry-run`.)
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '${{ matrix.node }}' }
-      - run: npm install --prefix clients --no-audit --no-fund
-      - run: npm --prefix clients run typecheck && npm --prefix clients test && npm --prefix clients run build
+      - run: bash scripts/check-clients.sh
 
   quality-mutation:         # только если P00.1 подтвердил E9:
       - run: >-
@@ -725,3 +744,20 @@ P01.5 проверяет только `--dry-run`.)
 //   catalog ∖ failed → "FIXED, remove from catalog <id>" exit 1
 //   иначе → "OK known-red=<n> passed=<m>" exit 0
 ```
+
+## 25 Remediation DA-04/05: общий исполнимый цикл
+
+Канонические полные файлы: `code/scripts/check-clients.sh` (P01.5 → scripts/check-clients.sh)
+и `code/env/Dockerfile` (P01.1 → tools/testing/php/Dockerfile). CI js и check-affected вызывают один скрипт.
+Build порядок `client vue poll voice forum react widget playground` обязателен до typecheck/test даже при пустых dist.
+DB preflight и изоляция — research/P01-design.md §1; CI PG/MySQL setup-php extensions включают pdo_pgsql,pdo_mysql.
+
+Remediation code/probe bundle: `artifacts/design-remediation-2026-09-27-round2/authored-code-sha256.json`, SHA-256 `cfd57bb6d71595ac9ff9c399c7472902990d13b6f9c29cda76574e97700c1d36`. Проверить hashes перед использованием; digest связывает code/ и worked examples с finished design fingerprint.
+
+## 25 DA05 round2: исполнимый DB entrypoint
+
+Нормативные полные исходники: `code/scripts/db-test-env.sh`, `code/scripts/db-preflight.php`.
+P01.1 → future `scripts/db-test-env.sh`, `scripts/db-preflight.php`; P01.4 local/CI и P01.5 golden используют их.
+Рецепт setup/health/PHP84/PHP85/cleanup — dossier §1; это функции, не command-string переменные.
+Design smoke: `bash plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/run-proofs.sh`.
+PHP85 и новые server versions — execution commitments; не выдавать PHP84 smoke за всю матрицу.

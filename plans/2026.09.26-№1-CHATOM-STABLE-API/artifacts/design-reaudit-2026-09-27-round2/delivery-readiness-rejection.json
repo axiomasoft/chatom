@@ -1,0 +1,7 @@
+{
+  "code": "NEXT_ITEM_NOT_READY",
+  "target": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1-P00.2",
+  "reason": "P00.2 Input artifacts/P00/env/Dockerfile is future output of P00.1",
+  "classification": "known producer readiness; not material design RED; no product/artifact placeholder mutation",
+  "fallback": "manual: root → принять GREEN design audit и продолжить к B00-A в порядке P00.1 → P00.2; текущий audit завершён."
+}

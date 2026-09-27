@@ -1,0 +1,40 @@
+{
+  "schema": "execution-routing-final-checks/v1",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "authored_fingerprint": "d2eb446a896d922b4f0f796be0799607b0065042325de2d133c6492e68e59182",
+  "previous_green_fingerprint": "de75f7ad4cd21ae85bdb0af28b29904372a457cb707d9bd60641c7bc1ae7d7db",
+  "design_gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_MISSING",
+    "meaning": "new fingerprint requires one independent routing-risk-delta design audit before execution"
+  },
+  "compiler": {
+    "execution_admissions": 32,
+    "unique_items": 47,
+    "errors": 0,
+    "canonical_member_order_preserved": true,
+    "actual_order_overrides": ["B01-C: P01.5 -> P01.4"],
+    "required_atomic": ["B07-C: P07.3 + P07.4"]
+  },
+  "routing_roles": {
+    "codex/gpt-6-sol": "implementation",
+    "codex/gpt-5.6-sol": "frontier",
+    "codex/gpt-6-astra": "frontier",
+    "cursor/grok-4.6": "frontier",
+    "cursor/grok-4.7": "frontier"
+  },
+  "states": {
+    "not_started": 47,
+    "attempt_events": 0
+  },
+  "plan_lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "product_checks_run": [],
+  "capture_manifest": {
+    "files": 401,
+    "sorted_sha256_records_sha256": "3c4241ca9ca18b2aef443a28acc4798c737b0e2b7e157df5eb8ac48461424e3e",
+    "findings_03_07_sha256_records_sha256": "c4f5f90158d3f806f0b0407927ead9df5adc242dff516ccd99884e6515deef01"
+  }
+}

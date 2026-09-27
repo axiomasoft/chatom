@@ -1,0 +1,18 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790500063_303532_17570_test","actual_database":"chatom_1790500063_303532_17570_test","configured_user":"chatom","select1":true}
+PDO drivers: sqlite,mysql,pgsql
+pgsql: isolated chatom_1790500063_303532_17570_test, SELECT 1 OK
+Server: {"version":"PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+
+Fatal error: Uncaught LogicException: [da03_actors] index [da03_parent_idx] must be declared through SpaceSchema::index(). in /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/SpaceSchema.php:271
+Stack trace:
+#0 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/SpaceSchema.php(99): Chatom\Schema\SpaceSchema->define(Object(Illuminate\Database\Schema\Blueprint), Object(Closure))
+#1 /app/vendor/laravel/framework/src/Illuminate/Database/Schema/Builder.php(525): Chatom\Schema\SpaceSchema->{closure:Chatom\Schema\SpaceSchema::create():99}(Object(Illuminate\Database\Schema\Blueprint))
+#2 /app/vendor/laravel/framework/src/Illuminate/Support/helpers.php(393): Illuminate\Database\Schema\Builder->{closure:Illuminate\Database\Schema\Builder::create():522}(Object(Illuminate\Database\Schema\Blueprint))
+#3 /app/vendor/laravel/framework/src/Illuminate/Database/Schema/Builder.php(522): tap(Object(Illuminate\Database\Schema\Blueprint), Object(Closure))
+#4 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/LiveSchemaWriter.php(28): Illuminate\Database\Schema\Builder->create('da03_actors', Object(Closure))
+#5 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/SpaceSchema.php(99): Chatom\Schema\Internal\Services\LiveSchemaWriter->create('da03_actors', Object(Closure))
+#6 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/fk-proof.php(31): Chatom\Schema\SpaceSchema->create('actors', Object(Closure))
+#7 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/fk-proof.php(74): ProofStep->up(Object(Chatom\Schema\SpaceSchema))
+#8 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/fk-proof.php(90): {closure:/app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/fk-proof.php:72}()
+#9 {main}
+  thrown in /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/SpaceSchema.php on line 271

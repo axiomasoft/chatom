@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: 1ccc2540401b500a012696be5ea6e8155f4e61178d12451a550a2ff0a3112b72
+inputs_sha256: b6fde0be539976b6cd3fd0a51650fd50ff0523cb2b2d069cb65d46bafa65b339
 generated_by: task plan-views status
 -->
 
@@ -143,7 +143,33 @@ generated_by: task plan-views status
 | 2026-09-27 | claude-opus-5-5/xhigh | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
-| 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | gpt-6-astra/xhigh | plan-audit · audit-red · RED: 5 Major; see findings/03-design-audit.md. Return design P01, P06, P07; finish and re-audit before execution. |
+| 2026-09-27 | gpt-6-astra/xhigh | plan-audit · no-op · Bookkeeping only: Task rejects automatic P01 design handoff; persist manual recommendation. RED verdict unchanged. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | gpt-6-astra/xhigh | plan-audit · audit-red · RED: DA-05/R1 remains (P01.4 DB wrapper/preflight). DA-01–04 resolved. See findings/05-design-audit.md. No execution. |
+| 2026-09-27 | author-round2 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | author-round2 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | author-round2 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | author-round2 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | author-round2 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | gpt-6-astra/xhigh | plan-audit · audit-green · GREEN round2: DA05 exact preflight/entrypoint and DA03 FK/version proof verified. All 47 items Not started. findings/07-design-audit.md; no execution. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-6-astra/xhigh | plan-audit · audit-green · GREEN routing delta: 32 admissions/47 items; unchanged technical proof reused. Minor preauthor-manifest limit. findings/09-execution-routing-audit.md. Execution not started. |
 
 ## Owner Gates
 

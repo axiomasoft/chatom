@@ -1,0 +1,5 @@
+{
+    "clean_findings": 0,
+    "varchar64_to_varchar1_findings": 0,
+    "varchar_to_integer_findings": 1
+}
