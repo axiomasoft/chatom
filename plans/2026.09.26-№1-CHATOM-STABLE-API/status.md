@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: 355f2c25cdd1cd3d25acccbeacf44a77187a6cd1ba8f8933cfc118a38808e788
+inputs_sha256: bdc886e7fc5278e77d603ebb0190b21da596b40740ed5369d278e316d96c8747
 generated_by: task plan-views status
 -->
 
