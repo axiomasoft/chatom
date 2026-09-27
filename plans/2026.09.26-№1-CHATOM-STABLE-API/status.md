@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: 6c7fd9123d194b3d0d29949aac89bb3c0ebca26255ddcf288ee8fb7301efb05b
+inputs_sha256: fd528d6a6a63da928b8b83ec08a11992a9af624b5b2b3bb9265a895f971d1af5
 generated_by: task plan-views status
 -->
 
@@ -24,7 +24,7 @@ generated_by: task plan-views status
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
-| P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
+| P01 | Страховочная сетка и инженерные гейты | 3/5 | 🟡 In progress |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
@@ -46,9 +46,9 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P01.1 | Платформа D18 + PHPStan на всех пакетах + baseline guard | ⬜ Not started | — |
-| P01.2 | Per-package test harness + composer-dependency-analyser | ⬜ Not started | — |
-| P01.3 | Ownership/boundary gate v2 (report-mode с baseline нарушений + негативные фикстуры) | ⬜ Not started | — |
+| P01.1 | Платформа D18 + PHPStan на всех пакетах + baseline guard | 🟢 Done | 2026-09-27 |
+| P01.2 | Per-package test harness + composer-dependency-analyser | 🟢 Done | 2026-09-27 |
+| P01.3 | Ownership/boundary gate v2 (report-mode с baseline нарушений + негативные фикстуры) | 🟢 Done | 2026-09-27 |
 | P01.4 | CI-платформа по D18/D19 + support-matrix claim gate | ⬜ Not started | — |
 | P01.5 | Golden characterization (REST/events/schema) + `check-affected.sh` | ⬜ Not started | — |
 
@@ -187,6 +187,15 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · closed-green · P00.5 GREEN: normative architecture; deterministic maps 537 types/39 rows; P02/P03 checks pass; no replan. review: cursor/grok-4.6 findings:1 fixed; round 2 GREEN. Lint only pre-existing read-budget-v1.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-close · closed-green · P00 direct-close: all five items GREEN; full reviews complete; phase policy PHASE_DIRECT_CLOSE_ASSURED. |
+| 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | codex/gpt-6-astra/xhigh | plan-audit · audit-green · GREEN post-P00 delta: 32 admissions/47 items unchanged; P00 5/5 GREEN; 65 P02 + 530 P03 map rows verified; fresh rename compiler; unchanged evidence reused. findings/10-post-p00-design-audit.md. Next B01-A; no execution. |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:66 |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:68 |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · closed-green · P01.3 GREEN: owns9; AST537; tables36/routes47/events21; baseline37/other0/unresolved0; Arch73; root1741/skip34; controls/Pint/Stan/Rector/manifests green. review: cursor/grok-4.6/high GREEN. Details: artifacts/P01.3-execution/README.md. pre_final: allow. |
+| 2026-09-27 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

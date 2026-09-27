@@ -1,0 +1,14 @@
+[
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E16",
+    "command": "- Для каждого `p` из 9, в контейнере PHP 8.4, на чистом клоне (`git clean -xfd packages/$p`):\n  `(cd packages/$p && composer validate --no-check-publish && composer install && composer test && composer deps)` — зелёный.\n- Изоляция: `(cd packages/voice && php -r 'require \"vendor/autoload.php\"; exit(class_exists(\"Chatom\\\\Forum\\\\ForumServiceProvider\") ? 1 : 0);')` = 0\n  (forum не в require voice) и то же для poll → `Chatom\\Voice\\VoiceServiceProvider`.\n- Негативный контроль analyser: временно удалить `illuminate/support` из `require` пакета poll в\n  копии → `composer deps` падает с shadow dependency (записать вывод в Completion Notes), вернуть.\n- `composer test:packages` из корня зелёный; корневой `composer test` зелёный (корневой suite не сломан).\n- Review light: self-check — ни один `packages/*/tests` не ссылается на `Chatom\\Tests\\` корня.",
+    "contract_sha256": "74e52d9de71483cc5b5e8edb0e07227caa3d10034ce935749856e9d124116485",
+    "spec_sha256": "ee67525e60710340408ce83fd62abed0042b6a68fea1cdca00bc36bcf7819674",
+    "head": "bd022024a953f2042dee0fc335d057e74575b686",
+    "tree": "59bc5ae6b55f50dd23d58f7f8b4c598a8d498c921476f0d0df04ffda497266bb",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+    "exit_code": 0,
+    "executed_at": "2026-09-27T15:33:33Z"
+  }
+]

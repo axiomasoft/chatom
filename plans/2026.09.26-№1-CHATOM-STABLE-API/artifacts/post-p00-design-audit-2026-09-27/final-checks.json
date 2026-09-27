@@ -1,0 +1,30 @@
+{
+  "design_gate": {
+    "allowed": true,
+    "code": "PLAN_DESIGN_AUDIT_GREEN",
+    "fingerprint": "f4cfc414c22195f0e2766d5d1ac4b22bd878b1223a154f47d7f9067ee53e3470",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "batch_admission": "ALLOW",
+  "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2",
+  "receipt_verified": true,
+  "protected_files_unchanged": 2846,
+  "journal_prefix_preserved": true,
+  "journal_events_added": 1,
+  "all_47_item_states_unchanged": true,
+  "git_diff_check_exit": 0,
+  "execution_started": false,
+  "audit_scope_complete": true,
+  "plan_lint_exit": 0,
+  "plan_lint_output": "plan-lint: OK (1 план(ов), 0 ошибок, 0 предупреждений)"
+}

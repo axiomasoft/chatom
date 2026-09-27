@@ -5,8 +5,8 @@
 ## Жизненный цикл плана
 
 1. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P00` … `P07` — ✓ (досье `research/Pn-design.md`, `research/Pn-design-rag.md`, `artifacts/Pn-design/examples.md`, `artifacts/Pn-design-rag/*`).
-2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — routing-only revision D34; execution-sheet ниже, B07-C = P07.3/P07.4 (required), B07-D = P07.5/P07.6; текущий fingerprint записывает finish.
-3. Один независимый `task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design` на `codex/gpt-6-astra/xhigh` — только routing-risk delta нового fingerprint, без product tests; до GREEN исполнение закрыто.
+2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — обновление после закрытия P00; все P00–P07 детализированы, 32 admissions / 47 items сохранены. P00: 5/5 GREEN; P01–P07: 42 items Not started. Текущий fingerprint записывает finish.
+3. Один независимый `task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design` на `codex/gpt-6-astra/xhigh` — сверка текущего fingerprint и post-P00 delta с GREEN `findings/09-execution-routing-audit.md`: завершённые baseline/catalog/glossary/architecture, D35/D36, карты переносов и handoff. Неизменённые контракты P01–P07 и routing D34 переиспользуют прежние доказательства; product tests не требуются. До GREEN исполнение закрыто.
 4. Исполнение строго по `execution-sheet/v1`; checkpoints — acceptance checks, не Task phase audits.
 5. После закрытия P07 — дизайн преемника `PLAN3.P08` (`plans/2026.09.27-№1-CHATOM-RC1`, D33).
 
@@ -38,7 +38,7 @@
 
 ## Порядок исполнения
 
-Finish сохраняет 32 admissions и 47 items. Команда хранит канонический порядок членов; фактический порядок B01-C — P01.5 → P01.4. P04: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5. Required B07-C всегда принимается атомарно.
+Finish сохраняет 32 admissions и 47 items. B00-A/B00-B завершены; после актуального GREEN design audit первый оставшийся admission — B01-A. Команда хранит канонический порядок членов; фактический порядок B01-C — P01.5 → P01.4. P04: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5. Required B07-C всегда принимается атомарно.
 
 <!-- execution-sheet/v1 -->
 

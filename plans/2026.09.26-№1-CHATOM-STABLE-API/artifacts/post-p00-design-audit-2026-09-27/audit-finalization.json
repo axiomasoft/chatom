@@ -1,0 +1,37 @@
+{
+  "schema_version": "audit-finalization/v1",
+  "before_fingerprint": "f4cfc414c22195f0e2766d5d1ac4b22bd878b1223a154f47d7f9067ee53e3470",
+  "after_fingerprint": "f4cfc414c22195f0e2766d5d1ac4b22bd878b1223a154f47d7f9067ee53e3470",
+  "lifecycle_selection": {
+    "validation": [
+      "focused"
+    ],
+    "review": "none",
+    "audit_action": "read-only",
+    "route_evidence": "reuse",
+    "projections": [],
+    "commits": 1,
+    "context": "continue-root",
+    "semantic_next": "exec-items",
+    "foreign_baseline": "visible-non-gating"
+  },
+  "close_admission": "allow",
+  "subject": "design",
+  "admission_source": {
+    "allowed": true,
+    "code": "PLAN_DESIGN_AUDIT_GREEN",
+    "fingerprint": "f4cfc414c22195f0e2766d5d1ac4b22bd878b1223a154f47d7f9067ee53e3470",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "phase_close_gate": "not applicable: design audit does not close or re-audit an execution phase"
+}

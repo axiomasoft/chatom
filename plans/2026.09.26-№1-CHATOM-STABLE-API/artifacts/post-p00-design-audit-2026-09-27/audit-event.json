@@ -1,0 +1,31 @@
+{
+  "ts": "2026-09-27T14:26:21Z",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "item_id": "design",
+  "command": "plan-audit",
+  "session_id": "01a0e33c-43d7-7831-b99c-1d69931b4698",
+  "run_id": null,
+  "attempt": 1,
+  "actor": "codex/gpt-6-astra/xhigh",
+  "friction": [],
+  "result": "audit-green",
+  "cost_usd": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "note": "GREEN post-P00 delta: 32 admissions/47 items unchanged; P00 5/5 GREEN; 65 P02 + 530 P03 map rows verified; fresh rename compiler; unchanged evidence reused. findings/10-post-p00-design-audit.md. Next B01-A; no execution.",
+  "fingerprint": "f4cfc414c22195f0e2766d5d1ac4b22bd878b1223a154f47d7f9067ee53e3470",
+  "decision": {
+    "signal_class": "design-audit",
+    "scope_class": "P00-P07/design/post-P00-delta",
+    "action": "design-audit-green",
+    "recovered": false,
+    "terminal": false,
+    "reason_code": "POST_P00_DELTA_VERIFIED",
+    "evidence_ids": [
+      "findings/10-post-p00-design-audit.md",
+      "artifacts/post-p00-design-audit-2026-09-27/verification.json"
+    ],
+    "actual_route_evidence": "artifacts/post-p00-design-audit-2026-09-27/route-evidence.json",
+    "candidate_snapshot": "artifacts/post-p00-design-audit-2026-09-27/verification.json#candidate_snapshot"
+  }
+}
