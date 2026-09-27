@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Controllers\SearchController;
+use Chatom\Search\Http\Controllers\SearchController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 

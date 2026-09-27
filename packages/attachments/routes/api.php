@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Controllers\AttachmentController;
+use Chatom\Attachments\Http\Controllers\AttachmentController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 

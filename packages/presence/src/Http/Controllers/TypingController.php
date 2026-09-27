@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Http\Controllers;
+namespace Chatom\Presence\Http\Controllers;
 
 use Chatom\Chatom;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Http\Controllers\Controller;
 use Chatom\Models\Channels\Channel;
 use Chatom\Policies\Panels\PanelPolicyResolver;
 use Illuminate\Http\Request;

@@ -610,7 +610,7 @@ return array (
     6 =>
     array (
       'name' => 'axiomasoft/chatom-presence',
-      'provider' => 'Chatom\\Presence\\Package\\PresenceServiceProvider',
+      'provider' => 'Chatom\\Presence\\PresenceServiceProvider',
     ),
     7 =>
     array (
@@ -722,7 +722,7 @@ return array (
     'chatom.messages.max_length' => 4000,
     'chatom.messages.max_nodes' => 5000,
     'chatom.migrations.path' => NULL,
-    'chatom.models.attachment' => 'Chatom\\Models\\Attachments\\Attachment',
+    'chatom.models.attachment' => 'Chatom\\Attachments\\Models\\Attachment',
     'chatom.models.channel' => 'Chatom\\Models\\Channels\\Channel',
     'chatom.models.member' => 'Chatom\\Models\\Members\\ChannelMember',
     'chatom.models.mention' => 'Chatom\\Models\\Mentions\\Mention',

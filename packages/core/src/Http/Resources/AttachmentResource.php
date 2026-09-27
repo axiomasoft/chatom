@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Enums\Attachments\MediaState;
-use Chatom\Models\Attachments\Attachment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

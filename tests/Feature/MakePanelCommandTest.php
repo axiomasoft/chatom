@@ -49,16 +49,15 @@ it('scaffolds a per-panel model for every base entity extending the right base',
     $this->artisan('chatom:make-panel', ['name' => 'crm', '--prefix' => 'crm_chat'])
         ->assertExitCode(0);
 
-    // [generated class => [base leaf class, package base-model import tail]]; the
-    // base models live in domain subfolders under Chatom\Models (nested structure).
+    // Each generated model imports the full class name of its owning package.
     $cases = [
-        'CrmChannel' => ['Channel', 'Channels\\Channel'],
-        'CrmMember' => ['ChannelMember', 'Members\\ChannelMember'],
-        'CrmMessage' => ['Message', 'Messages\\Message'],
-        'CrmReaction' => ['Reaction', 'Reactions\\Reaction'],
-        'CrmAttachment' => ['Attachment', 'Attachments\\Attachment'],
-        'CrmPin' => ['Pin', 'Pins\\Pin'],
-        'CrmMention' => ['Mention', 'Mentions\\Mention'],
+        'CrmChannel' => ['Channel', 'Chatom\\Models\\Channels\\Channel'],
+        'CrmMember' => ['ChannelMember', 'Chatom\\Models\\Members\\ChannelMember'],
+        'CrmMessage' => ['Message', 'Chatom\\Models\\Messages\\Message'],
+        'CrmReaction' => ['Reaction', 'Chatom\\Models\\Reactions\\Reaction'],
+        'CrmAttachment' => ['Attachment', 'Chatom\\Attachments\\Models\\Attachment'],
+        'CrmPin' => ['Pin', 'Chatom\\Models\\Pins\\Pin'],
+        'CrmMention' => ['Mention', 'Chatom\\Models\\Mentions\\Mention'],
     ];
 
     foreach ($cases as $class => [$base, $import]) {
@@ -70,7 +69,7 @@ it('scaffolds a per-panel model for every base entity extending the right base',
 
         expect($model)->toContain('namespace App\\Chatom\\Models;')
             ->toContain('use Chatom\\Models\\Concerns\\HasChatomPanel;')
-            ->toContain("use Chatom\\Models\\{$import};")
+            ->toContain("use {$import};")
             ->toContain("final class {$class} extends {$base}")
             ->toContain('use HasChatomPanel;')
             ->toContain("protected string \$chatomPanel = 'crm';");

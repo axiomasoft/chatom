@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Attachments\MediaState;
-use Chatom\Models\Attachments\Attachment;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

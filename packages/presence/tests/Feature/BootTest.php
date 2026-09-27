@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Presence\Package\PresenceServiceProvider;
+use Chatom\Presence\PresenceServiceProvider;
 use Illuminate\Support\Facades\Route;
 
 it('registers the package provider', function (): void {

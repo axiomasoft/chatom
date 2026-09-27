@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Services\Messages;
+namespace Chatom\Search\Services;
 
 use Chatom\ChatManager;
 use Chatom\Contracts\Messages\MessageRepository;

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Carbon\CarbonInterface;
-use Chatom\Presence\ArrayPresenceStore;
+use Chatom\Drivers\Presence\ArrayPresenceStore;
 use Chatom\Presence\CachePresenceStore;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Carbon;

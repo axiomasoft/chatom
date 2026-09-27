@@ -87,7 +87,7 @@ return [
         'member' => ChannelMember::class,
         'message' => Message::class,
         'reaction' => Reaction::class,
-        'attachment' => 'Chatom\\Models\\Attachments\\Attachment',
+        'attachment' => 'Chatom\\Attachments\\Models\\Attachment',
         'pin' => Pin::class,
         'mention' => Mention::class,
         'receipt' => OperationReceipt::class,

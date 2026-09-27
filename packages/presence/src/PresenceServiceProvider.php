@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Presence\Package;
+namespace Chatom\Presence;
 
 use Chatom\ChatManager;
 use Chatom\Contracts\Presence\PresenceStore;
-use Chatom\Presence\CachePresenceStore;
-use Chatom\Presence\RedisPresenceStore;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
@@ -41,6 +39,6 @@ final class PresenceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../../../routes/api.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
     }
 }

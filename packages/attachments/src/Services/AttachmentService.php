@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Services\Attachments;
+namespace Chatom\Attachments\Services;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Contracts\Chatable;
@@ -14,7 +15,6 @@ use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Attachments\AttachmentTooLargeException;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Operations\ActorIdentity;
 use Chatom\Panels\Panel;

@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Http\Controllers;
+namespace Chatom\Attachments\Http\Controllers;
 
+use Chatom\Attachments\Http\Requests\UploadAttachmentRequest;
+use Chatom\Attachments\Services\AttachmentService;
 use Chatom\Chatom;
 use Chatom\Exceptions\Attachments\AttachmentsDisabledException;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Http\Requests\UploadAttachmentRequest;
+use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\AttachmentResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Policies\Panels\PanelPolicyResolver;
-use Chatom\Services\Attachments\AttachmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;

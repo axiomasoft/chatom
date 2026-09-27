@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: ac7ac048a8bb845dc21904ab7e374db0b0287a350a728e874d2140cd6e0c6897
+inputs_sha256: 8b50ba18ed6c6bd873f77b6ed367939a4e1cbfdb373f029542cc6330fc903278
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
-| P02 | Топология пакетов, независимость, vendor, колокация JS | 1/8 | 🟡 In progress |
+| P02 | Топология пакетов, независимость, vendor, колокация JS | 2/8 | 🟡 In progress |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
@@ -57,7 +57,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P02.1 | Composer vendor/имена, версии lockstep, удаление push, ретайр артефактов 0.5.0 | 🟢 Done | 2026-09-27 |
-| P02.2 | Namespace-корни attachments/presence/search (move-map + move-classes) | ⬜ Not started | — |
+| P02.2 | Namespace-корни attachments/presence/search (move-map + move-classes) | 🟢 Done | 2026-09-27 |
 | P02.3 | Разделение delivery → core Outbox + webhooks + broadcasting | ⬜ Not started | — |
 | P02.4 | Вынос attachments из core через временные швы LegacyRegistration | ⬜ Not started | — |
 | P02.5 | Config per package + LegacyRegistration (единственная точка записи в chatom.*) | ⬜ Not started | — |
@@ -212,6 +212,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-exec · in-progress · Owner authorized executor to update safe-dirs. Allowlist updated; sanctioned harness deletion path resolves denial. Resume admitted B02-A; prior partial product changes retained. |
 | 2026-09-27 | codex | plan-exec · in-progress · Fresh attempt after owner-authorized deletion policy resolution. Reuse unchanged product validation; supersedes escalated attempt 1. |
 | 2026-09-27 | codex | plan-exec · closed-green · Acceptance GREEN. Evidence: artifacts/P02.1-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-27 | codex | plan-exec · in-progress · — |
+| 2026-09-27 | codex | plan-exec · closed-green · Acceptance GREEN. Evidence: artifacts/P02.2-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

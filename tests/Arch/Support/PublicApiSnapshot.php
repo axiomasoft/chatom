@@ -157,7 +157,7 @@ final class PublicApiSnapshot
             ['composer' => dirname(__DIR__, 3).'/packages/full/composer.json', 'provider' => ''],
             ['composer' => dirname(__DIR__, 3).'/packages/delivery/composer.json', 'provider' => 'Chatom\\Delivery\\DeliveryServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/attachments/composer.json', 'provider' => 'Chatom\\Attachments\\AttachmentsServiceProvider'],
-            ['composer' => dirname(__DIR__, 3).'/packages/presence/composer.json', 'provider' => 'Chatom\\Presence\\Package\\PresenceServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/presence/composer.json', 'provider' => 'Chatom\\Presence\\PresenceServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/search/composer.json', 'provider' => 'Chatom\\Search\\SearchServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/forum/composer.json', 'provider' => 'Chatom\\Forum\\ForumServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/poll/composer.json', 'provider' => 'Chatom\\Poll\\PollServiceProvider'],

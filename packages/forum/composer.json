@@ -34,7 +34,8 @@
         "illuminate/validation": "^12.0|^13.0",
         "ext-mbstring": "*",
         "symfony/http-foundation": "^7.0|^8.1",
-        "symfony/http-kernel": "^7.0|^8.1"
+        "symfony/http-kernel": "^7.0|^8.1",
+        "axiomasoft/chatom-attachments": "self.version"
     },
     "autoload": {
         "psr-4": {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Repositories\Attachments;
+namespace Chatom\Attachments\Repositories;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Contracts\Attachments\FinalizesValidatedAttachments;
 use Chatom\Contracts\Chatable;
 use Chatom\Enums\Attachments\MediaState;
 use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Operations\ActorIdentity;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\PanelTransaction;

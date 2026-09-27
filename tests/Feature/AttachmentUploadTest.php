@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Services\AttachmentService;
 use Chatom\Capabilities\CapabilityCompiler;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\ChatManager;
@@ -13,14 +15,12 @@ use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Attachments\AttachmentService;
 use Chatom\Support\ExtensionRegistry;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;

@@ -10,7 +10,7 @@ use Chatom\Contracts\Attachments\AttachmentProbe;
 use Chatom\Delivery\DeliveryServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Presence\Package\PresenceServiceProvider;
+use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Search\SearchServiceProvider;
 use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Chatom\Voice\Testing\FakeAttachmentProbe;

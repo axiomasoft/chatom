@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
 use Chatom\Data\Messages\SendMessageData;
@@ -14,7 +15,6 @@ use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Forum\Schema\ForumModerationTables;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
 use Chatom\Models\Members\ChannelMember;

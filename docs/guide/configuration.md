@@ -116,7 +116,7 @@ Every default-panel entity resolves its class through this map (D3). Relations r
 | `models.member` | `Chatom\Models\Members\ChannelMember` |
 | `models.message` | `Chatom\Models\Messages\Message` |
 | `models.reaction` | `Chatom\Models\Reactions\Reaction` |
-| `models.attachment` | `Chatom\Models\Attachments\Attachment` |
+| `models.attachment` | `Chatom\Attachments\Models\Attachment` |
 | `models.pin` | `Chatom\Models\Pins\Pin` |
 | `models.mention` | `Chatom\Models\Mentions\Mention` |
 | `models.outbox` | `Chatom\Models\Webhooks\OutboxMessage` |

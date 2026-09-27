@@ -14,13 +14,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Chatom\\": "src/"
+            "Chatom\\Presence\\": "src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Chatom\\Presence\\Package\\PresenceServiceProvider"
+                "Chatom\\Presence\\PresenceServiceProvider"
             ]
         },
         "chatom": {

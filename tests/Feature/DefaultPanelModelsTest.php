@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;

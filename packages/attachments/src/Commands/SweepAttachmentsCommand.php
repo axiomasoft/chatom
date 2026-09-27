@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Commands;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Enums\Attachments\MediaState;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\PanelTransaction;
 use Illuminate\Console\Command;

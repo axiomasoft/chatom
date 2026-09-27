@@ -272,7 +272,7 @@ The services speak **bare logical keys** (`online:{id}`, `typing:{channelId}:{us
 
 | Name | Class | Backing | Use it for |
 | --- | --- | --- | --- |
-| `array` | `Chatom\Presence\ArrayPresenceStore` | In-process array | Tests and single-process use |
+| `array` | `Chatom\Drivers\Presence\ArrayPresenceStore` | In-process array | Tests and single-process use |
 | `cache` | `Chatom\Presence\CachePresenceStore` | Laravel cache repository | Default; any single cache store |
 | `redis` | `Chatom\Presence\RedisPresenceStore` | Redis (lazy connection) | Multi-process / multi-server |
 

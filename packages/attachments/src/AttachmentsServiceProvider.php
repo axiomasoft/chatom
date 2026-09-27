@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Attachments;
 
 use Chatom\Attachments\Commands\SweepAttachmentsCommand;
+use Chatom\Attachments\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
 use Chatom\ChatManager;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Drivers\Storage\FlysystemStorageDriver;
-use Chatom\Repositories\Attachments\EloquentAttachmentStoreRepository;
 use Illuminate\Support\ServiceProvider;
 
 final class AttachmentsServiceProvider extends ServiceProvider
@@ -35,13 +35,13 @@ final class AttachmentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-        $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
         if ($this->app->runningInConsole()) {
             $this->commands([SweepAttachmentsCommand::class]);
             $this->publishes([
-                __DIR__.'/../../database/migrations' => $this->app->databasePath('migrations'),
+                __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
             ], 'chatom-attachments-migrations');
         }
     }

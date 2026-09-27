@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Drivers\Search;
+namespace Chatom\Search\Drivers;
 
 use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;

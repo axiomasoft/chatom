@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Messages\MessagePipe;
 use Chatom\Data\Messages\SendMessageData;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
 use Chatom\Models\Members\ChannelMember;

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\ChatManager;
 use Chatom\Chatom;
@@ -15,7 +16,6 @@ use Chatom\Enums\Messages\MessageType;
 use Chatom\Events\Messages\MessageEdited;
 use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
 use Chatom\Models\Members\ChannelMember;

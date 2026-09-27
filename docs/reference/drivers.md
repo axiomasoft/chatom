@@ -193,14 +193,14 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 
 | Name        | Class                                          | Behaviour |
 | ----------- | ---------------------------------------------- | --------- |
-| `flysystem` | `Chatom\Drivers\Storage\FlysystemStorageDriver`| Writes to the configured `chatom.attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
+| `flysystem` | `Chatom\Attachments\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom.attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
 | `null`      | `Chatom\Drivers\Storage\NullStorageDriver`     | Fail-fast: `store()` throws `StorageDriverUnavailableException`; `delete()` returns `false`; `temporaryUrl()` is an identity pass-through. |
 
 ### Search
 
 | Name       | Class                                         | Behaviour |
 | ---------- | --------------------------------------------- | --------- |
-| `database` | `Chatom\Drivers\Search\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
+| `database` | `Chatom\Search\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
 | `null`     | `Chatom\Drivers\Search\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
 
 The `database` driver is built with a `PanelRegistry` so it resolves the default panel's `Message` model — a per-panel `Message` subclass on its own table is searched correctly.
@@ -216,7 +216,7 @@ The `database` driver is built with a `PanelRegistry` so it resolves the default
 | Name    | Class                                     | Behaviour |
 | ------- | ----------------------------------------- | --------- |
 | `cache` | `Chatom\Presence\CachePresenceStore`      | TTL delegated to the cache store; keeps an auxiliary index so `keys()` can enumerate. Works on any cache backend. **Default.** |
-| `array` | `Chatom\Presence\ArrayPresenceStore`      | In-memory, single-process; state lives only for the instance lifetime. Tests / single-process use. |
+| `array` | `Chatom\Drivers\Presence\ArrayPresenceStore`      | In-memory, single-process; state lives only for the instance lifetime. Tests / single-process use. |
 | `redis` | `Chatom\Presence\RedisPresenceStore`      | Each key is a Redis string with `SET … EX` self-expiry; connection resolved lazily per command. Multi-process / multi-server deployments. |
 
 ## Config keys

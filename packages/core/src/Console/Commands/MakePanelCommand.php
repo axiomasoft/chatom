@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Console\Commands;
 
-use Chatom\Models\Attachments\Attachment;
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Mentions\Mention;

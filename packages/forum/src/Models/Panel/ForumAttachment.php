@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Panel;
 
-use Chatom\Models\Attachments\Attachment;
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Models\Concerns\HasChatomPanel;
 
 /**

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Http\Requests;
+namespace Chatom\Attachments\Http\Requests;
+
+use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
  * Validates an attachment upload before it reaches AttachmentController: a single

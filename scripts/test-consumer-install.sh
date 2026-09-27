@@ -96,10 +96,10 @@ profile_requirements() {
 profile_providers() {
   case "$1" in
     core-only) echo "Chatom\\ChatomServiceProvider" ;;
-    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\Package\\PresenceServiceProvider" ;;
+    batteries) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
     delivery) echo "Chatom\\ChatomServiceProvider,Chatom\\Delivery\\DeliveryServiceProvider" ;;
     attachments) echo "Chatom\\ChatomServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
-    presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\Package\\PresenceServiceProvider" ;;
+    presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
     search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;
     forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
     full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;

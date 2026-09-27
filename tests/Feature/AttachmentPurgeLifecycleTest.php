@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\StorageDriver;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Attachments\MediaState;
 use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Models\Webhooks\WebhookDelivery;

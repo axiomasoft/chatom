@@ -34,56 +34,8 @@
         },
         {
             "kind": "namespace",
-            "object": "Chatom\\Drivers\\Search\\DatabaseSearchDriver",
-            "found_in": "search",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Drivers\\Storage\\FlysystemStorageDriver",
-            "found_in": "attachments",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Http\\Controllers\\AttachmentController",
-            "found_in": "attachments",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Http\\Controllers\\PresenceController",
-            "found_in": "presence",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Http\\Controllers\\SearchController",
-            "found_in": "search",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Http\\Controllers\\TypingController",
-            "found_in": "presence",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Http\\Requests\\UploadAttachmentRequest",
-            "found_in": "attachments",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
             "object": "Chatom\\Jobs\\DeliverWebhook",
             "found_in": "delivery",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Models\\Attachments\\Attachment",
-            "found_in": "attachments",
             "declared_by": "core"
         },
         {
@@ -102,30 +54,6 @@
             "kind": "namespace",
             "object": "Chatom\\Models\\Webhooks\\WebhookEndpoint",
             "found_in": "delivery",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Presence\\ArrayPresenceStore",
-            "found_in": "core",
-            "declared_by": "presence"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Repositories\\Attachments\\EloquentAttachmentStoreRepository",
-            "found_in": "attachments",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Services\\Attachments\\AttachmentService",
-            "found_in": "attachments",
-            "declared_by": "core"
-        },
-        {
-            "kind": "namespace",
-            "object": "Chatom\\Services\\Messages\\SearchService",
-            "found_in": "search",
             "declared_by": "core"
         },
         {

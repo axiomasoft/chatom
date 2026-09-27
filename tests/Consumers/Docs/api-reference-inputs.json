@@ -24,7 +24,7 @@
         },
         {
             "name": "axiomasoft/chatom-presence",
-            "provider": "Chatom\\Presence\\Package\\PresenceServiceProvider",
+            "provider": "Chatom\\Presence\\PresenceServiceProvider",
             "source": "packages/presence/composer.json"
         },
         {
@@ -201,7 +201,7 @@
             "Chatom\\ChatomServiceProvider",
             "Chatom\\Attachments\\AttachmentsServiceProvider",
             "Chatom\\Delivery\\DeliveryServiceProvider",
-            "Chatom\\Presence\\Package\\PresenceServiceProvider",
+            "Chatom\\Presence\\PresenceServiceProvider",
             "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",

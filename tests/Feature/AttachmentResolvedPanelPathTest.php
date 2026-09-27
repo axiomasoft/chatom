@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Services\AttachmentService;
 use Chatom\ChatManager;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\Drivers\AddressableStorageDriver;
 use Chatom\Contracts\Drivers\StorageDriver;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Panels\DefaultChatPanel;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Policies\Panels\PanelPolicyResolver;
-use Chatom\Services\Attachments\AttachmentService;
 use Chatom\Support\Attachments\NullAttachmentProbe;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;

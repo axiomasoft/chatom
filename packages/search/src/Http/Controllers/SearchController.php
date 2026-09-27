@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Http\Controllers;
+namespace Chatom\Search\Http\Controllers;
 
 use Chatom\Chatom;
 use Chatom\Exceptions\Channels\ChannelNotFoundException;
+use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Http\Resources\MessageResource;
 use Chatom\Models\Channels\Channel;
 use Chatom\Policies\Panels\PanelPolicyResolver;
-use Chatom\Services\Messages\SearchService;
+use Chatom\Search\Services\SearchService;
 use Illuminate\Http\Request;
 
 /**

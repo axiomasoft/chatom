@@ -20,7 +20,7 @@ Layering-rules L1–L4 and the ServiceProvider canon must fail on a representati
 
 | Rule | What fails | Exact exception |
 |:--|:--|:--|
-| L1 core→companion | `use`/`extends`/`implements` of `Chatom\{Forum,Poll,Voice,Delivery,Attachments,Search,Push}\` and `Chatom\Presence\Package\` from `packages/core/src` | engine-owned `Chatom\Presence\ArrayPresenceStore` (null/array default stays in core; D24) |
+| L1 core→companion | `use`/`extends`/`implements` of `Chatom\{Forum,Poll,Voice,Delivery,Attachments,Search,Push}\` and `Chatom\Presence\Package\` from `packages/core/src` | engine-owned `Chatom\Drivers\Presence\ArrayPresenceStore` (null/array default stays in core; D24) |
 | L3 companion→internal core | companion `use` of a type that still lives under `packages/core/src` in `Repositories\`, `Operations\`, `Reactions\`, `Configuration\`, `Diagnostics\` | `IMPLEMENTER_PUBLIC_PREFIXES` including `ChatManager` (`extend()` seam), `Capabilities\` (compiled absence), Contracts, Facades, Models, Enums, Events, Exceptions, Http, Panels, Pipeline, Schema, Support, Content, Policies, Data, ChannelTypes/Extensions/Viewer. A companion class that only still *looks* like `Chatom\Repositories\` because its public FQCN is retained in the companion package is not a core import. |
 | L4 foreign-table write | `Schema::table` / `DB::table` / query-builder `from` against a table owned by another package | none in application PHP; a package may `Schema::table` only its owned names |
 | Resources without I/O | Eloquent/DB write or query in a `*Resource.php` | none; MessageResource may resolve extensions through a service, not through `DB::` / `::query()` |

@@ -22,7 +22,7 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 | `axiomasoft/chatom-forum` | `Chatom\Forum\ForumServiceProvider` | `packages/forum/composer.json` |
 | `axiomasoft/chatom-full` | —(metapackage) | `packages/full/composer.json` |
 | `axiomasoft/chatom-poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
-| `axiomasoft/chatom-presence` | `Chatom\Presence\Package\PresenceServiceProvider` | `packages/presence/composer.json` |
+| `axiomasoft/chatom-presence` | `Chatom\Presence\PresenceServiceProvider` | `packages/presence/composer.json` |
 | `axiomasoft/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
 | `axiomasoft/chatom-voice` | `Chatom\Voice\VoiceServiceProvider` | `packages/voice/composer.json` |
 
@@ -137,6 +137,6 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Delivery\DeliveryServiceProvider`
 - `Chatom\Forum\ForumServiceProvider`
 - `Chatom\Poll\PollServiceProvider`
-- `Chatom\Presence\Package\PresenceServiceProvider`
+- `Chatom\Presence\PresenceServiceProvider`
 - `Chatom\Search\SearchServiceProvider`
 - `Chatom\Voice\VoiceServiceProvider`

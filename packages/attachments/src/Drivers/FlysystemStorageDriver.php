@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Drivers\Storage;
+namespace Chatom\Attachments\Drivers;
 
 use Carbon\CarbonImmutable;
 use Chatom\Contracts\Drivers\AddressableStorageDriver;

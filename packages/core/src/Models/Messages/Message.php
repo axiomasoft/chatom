@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Models\Messages;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
 use Chatom\Enums\Messages\PositionSource;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomKey;
 use Chatom\Models\Concerns\HasExtraData;

@@ -1,10 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
 use Chatom\Broadcasting\BroadcastDomainEvents;
 use Chatom\Presence\CachePresenceStore;
-use Chatom\Repositories\Attachments\EloquentAttachmentStoreRepository;
-use Chatom\Services\Messages\SearchService;
+use Chatom\Search\Services\SearchService;
 
 it('keeps the engine free of companion requires', function (): void {
     $engine = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/packages/core/composer.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -33,16 +33,18 @@ it('ships extracted classes from the package src roots with their public names',
     $root = dirname(__DIR__, 2);
     $classes = [
         'delivery' => [BroadcastDomainEvents::class, 'Broadcasting/BroadcastDomainEvents.php', 'Delivery/DeliveryServiceProvider.php'],
-        'attachments' => [EloquentAttachmentStoreRepository::class, 'Repositories/Attachments/EloquentAttachmentStoreRepository.php', 'Attachments/AttachmentsServiceProvider.php'],
-        'presence' => [CachePresenceStore::class, 'Presence/CachePresenceStore.php', 'Presence/Package/PresenceServiceProvider.php'],
-        'search' => [SearchService::class, 'Services/Messages/SearchService.php', 'Search/SearchServiceProvider.php'],
+        'attachments' => [EloquentAttachmentStoreRepository::class, 'Repositories/EloquentAttachmentStoreRepository.php', 'AttachmentsServiceProvider.php'],
+        'presence' => [CachePresenceStore::class, 'CachePresenceStore.php', 'PresenceServiceProvider.php'],
+        'search' => [SearchService::class, 'Services/SearchService.php', 'SearchServiceProvider.php'],
     ];
 
     foreach ($classes as $package => [$class, $path, $providerPath]) {
         $directory = "{$root}/packages/{$package}";
         $manifest = json_decode((string) file_get_contents("{$directory}/composer.json"), true, flags: JSON_THROW_ON_ERROR);
 
-        expect($manifest['autoload']['psr-4'])->toBe(['Chatom\\' => 'src/'])
+        $prefix = $package === 'delivery' ? 'Chatom\\' : 'Chatom\\'.ucfirst($package).'\\';
+
+        expect($manifest['autoload']['psr-4'])->toBe([$prefix => 'src/'])
             ->and("{$directory}/src/{$path}")->toBeFile()
             ->and("{$directory}/src/{$providerPath}")->toBeFile()
             ->and("{$directory}/moved")->not->toBeDirectory()

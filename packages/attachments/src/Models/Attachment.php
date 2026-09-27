@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Models\Attachments;
+namespace Chatom\Attachments\Models;
 
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Enums\Attachments\MediaState;

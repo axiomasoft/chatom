@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities;
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Exceptions\Configuration\InvalidConfigurationException;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Panels\Panel;
 use Chatom\Panels\PanelRegistry;
 use Chatom\Support\ExtensionRegistry;

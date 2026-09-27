@@ -14,7 +14,7 @@ use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;
 use Chatom\Poll\Handlers\PollHandler;
-use Chatom\Services\Messages\SearchService;
+use Chatom\Search\Services\SearchService;
 use Chatom\Services\Viewer\ViewerProjection;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Support\Performance\EnvironmentManifest;

@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Drivers\Search\DatabaseSearchDriver;
 use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Enums\Messages\MessageType;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Messages\Message;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Search\Drivers\DatabaseSearchDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 

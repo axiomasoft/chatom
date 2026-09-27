@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\BroadcastDriver;
 use Chatom\Drivers\Broadcast\NullBroadcastDriver;
+use Chatom\Drivers\Presence\ArrayPresenceStore;
 use Chatom\Drivers\Push\NullPushDriver;
 use Chatom\Drivers\Search\NullSearchDriver;
 use Chatom\Drivers\Storage\NullStorageDriver;
-use Chatom\Presence\ArrayPresenceStore;
 use Chatom\Presence\CachePresenceStore;
 
 function makeChatManager(): ChatManager

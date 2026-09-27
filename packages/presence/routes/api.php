@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Controllers\PresenceController;
-use Chatom\Http\Controllers\TypingController;
+use Chatom\Presence\Http\Controllers\PresenceController;
+use Chatom\Presence\Http\Controllers\TypingController;
 use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 

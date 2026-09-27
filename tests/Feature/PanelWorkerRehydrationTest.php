@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Chatom;
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Chatable;
@@ -13,7 +14,6 @@ use Chatom\Exceptions\NotAMemberException;
 use Chatom\Exceptions\Panels\UnknownPanelException;
 use Chatom\Http\Middleware\ResolveChatomUser;
 use Chatom\Jobs\ReauthorizeScopedWork;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Concerns\HasChatomPanel;
 use Chatom\Models\Members\ChannelMember;

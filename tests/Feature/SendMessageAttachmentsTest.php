@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Content\ChatomDocument;
 use Chatom\Contracts\Chatable;
 use Chatom\Contracts\UserResolver;
@@ -12,7 +13,6 @@ use Chatom\Enums\Attachments\MediaState;
 use Chatom\Enums\Members\MemberRole;
 use Chatom\Exceptions\Messages\MessageRejectedException;
 use Chatom\Http\Resources\MessageResource;
-use Chatom\Models\Attachments\Attachment;
 use Chatom\Models\Channels\Channel;
 use Chatom\Models\Members\ChannelMember;
 use Chatom\Models\Messages\Message;

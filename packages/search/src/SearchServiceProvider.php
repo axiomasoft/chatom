@@ -7,8 +7,8 @@ namespace Chatom\Search;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\SearchDriver;
-use Chatom\Drivers\Search\DatabaseSearchDriver;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Search\Drivers\DatabaseSearchDriver;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,6 +34,6 @@ final class SearchServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
     }
 }
