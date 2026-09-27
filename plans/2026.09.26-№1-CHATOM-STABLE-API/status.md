@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: 48261db3a99a4d6d79ee5b8b106105928d359e38a4aedac7fddffb154057f7af
+inputs_sha256: 7b6fd168eafd6f22f96deff39229920516bb6e7199d540b35a22589c11511dda
 generated_by: task plan-views status
 -->
 
@@ -23,7 +23,7 @@ generated_by: task plan-views status
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Baseline, верификация и решения | 2/5 | 🟡 In progress |
+| P00 | Baseline, верификация и решения | 3/5 | 🟡 In progress |
 | P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
@@ -38,7 +38,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00.1 | Baseline на коммите | 🟢 Done | 2026-09-27 |
 | P00.2 | Каталог поверхности и зависимостей | 🟢 Done | 2026-09-27 |
-| P00.3 | Glossary v1 | ⬜ Not started | — |
+| P00.3 | Glossary v1 | 🟢 Done | 2026-09-27 |
 | P00.4 | Decision reconciliation | ⬜ Not started | — |
 | P00.5 | Финализация target architecture и карт переносов | ⬜ Not started | — |
 
@@ -177,6 +177,8 @@ generated_by: task plan-views status
 | 2026-09-27 | codex | plan-run · escalated · F12 stop: identical catalogue script crashes at getArgs() assertion (exit255, twice). Independent confirmation JUSTIFIED. Owner exception for php -d zend.assertions=-1 pending; no catalogue JSON. Checkpoint: findings/P00/surface-catalog.md. |
 | 2026-09-27 | codex | plan-run · in-progress · — |
 | 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:54 |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · closed-green · P00.3 GREEN: 49 glossary terms; deterministic 228-row synonym census; P03 parser compatibility verified. review: codex/gpt-6-astra findings:2, both fixed and self-checked after round 2. |
 
 ## Owner Gates
 
