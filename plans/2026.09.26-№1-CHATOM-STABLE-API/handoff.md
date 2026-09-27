@@ -19,6 +19,15 @@ git pull --ff-only
 codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-astra -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
 ```
 
+Запасной (cursor, `session-routing.md` B01):
+
+```bash
+agent --workspace "$(git rev-parse --show-toplevel)" --model grok-4.7 --force --sandbox disabled --trust --approve-mcps 'task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
+```
+
+GREEN → аудитор пишет Next = строка 1 execution-sheet (`run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2`,
+implementation/high) с launch-block трёх провайдеров (`plan.md` §2 «Эстафета между агентами», `session-routing.md` §«Эстафета»).
+
 Non-GREEN → точечная починка `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API <Pn>` (opus/high) → повтор аудита (≤2 раундов).
 
 **Done:**
@@ -41,7 +50,7 @@ Non-GREEN → точечная починка `task:plan-design 2026.09.26-№1-
 **Remaining:** `task:plan-audit … design` (codex `gpt-6-astra`/xhigh, GREEN против текущего fingerprint); исполнение по
 execution-sheet `roadmap.md` (строки 1–32 по порядку). Дизайн `PLAN3.P08` — после закрытия P07 (handoff PLAN3).
 
-**Sources of truth:** `plan.md`; `phases/P0*/P0*.md`; `decisions/` (D16–D33); `research/02-target-architecture.md`; досье
+**Sources of truth:** `plan.md` (§2 «Эстафета между агентами» — порядок Next после каждой команды); `phases/P0*/P0*.md`; `decisions/` (D16–D33); `research/02-target-architecture.md`; досье
 `research/P0{0..7}-design.md`; `findings/02-p00-p07-consistency.md`; `roadmap.md`; преемник `plans/2026.09.27-№1-CHATOM-RC1/plan.md`.
 
 **Open risks:** docker-доступ владельца (P00/P01 §1) — блокирует исполнение; frontier-items P04.2/P04.4/P06.1/P07.1 могут отклониться от

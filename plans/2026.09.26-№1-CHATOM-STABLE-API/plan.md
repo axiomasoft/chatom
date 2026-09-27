@@ -161,6 +161,22 @@ performance envelope, максимальная планка анализа, docs
   всё остальное — `Exec = manual`: `/model <пин>` → `/effort <effort>` → `/task:plan-run <ID> <items>`.
   Запуск на более слабом классе/effort, чем у любого члена батча, запрещён (runtime:
   `ROUTE_UNDERSHOOT`); понижение — только новым D#.
+- **Эстафета между агентами (обязательна; claude-code, codex, cursor равноправны, машины любые).**
+  Каждая команда Task (design, audit, plan-run/plan-exec, plan-close) завершается переписанным
+  `handoff.md` с ровно одним semantic Next и launch-block — следующий агент стартует только по нему:
+  1. Следующее исполнение — первая незакрытая строка execution-sheet `roadmap.md` (порядок строк =
+     порядок исполнения); группировку не придумывать, ready-подмножество — только внутри своей
+     строки `recommended:`.
+  2. Закрыт последний item фазы → `close: task:plan-close <ID> Pn` (все фазы `direct-close-eligible`),
+     затем следующая строка sheet. Фазовый аудит в цепочку не входит: только по явному решению
+     владельца (audit-admission); без него Next аудит не называет.
+  3. Launch-block содержит команды всех трёх провайдеров по пинам класса Next
+     (`session-routing.md` §«Эстафета»); ревью `full` — модель другой линии, чем исполнитель.
+  4. Не-GREEN или блок → Next = владеющее продолжение (repair того же item или `design-item`),
+     не пропуск строки; `waiting:` — только для внешнего/owner-гейта с проверяемым условием.
+  5. Конец PLAN2 (после `close` P07): `archive: task:plan-close archive 2026.09.26-№1-CHATOM-STABLE-API`; тот же агент в том
+     же шаге выполняет переход в PLAN3 по `session-routing.md` §«Эстафета» п.«Переход PLAN2 → PLAN3»
+     (пути PLAN3 → `plans/archive/…`, `plans/ACTIVE.md` → PLAN3, `waiting` PLAN3 → `design-phase` P08).
 - **frontier-items не смешиваются в батче с implementation/economy** — решения и дизайн API/SPI
   исполняет только frontier-модель в своей сессии.
 - **Review `full` = независимое ревью другой моделью (обязательно для GREEN).** После реализации и

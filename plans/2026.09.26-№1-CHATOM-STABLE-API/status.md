@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: f2c4ffe7e61fe522690f25d08e4a96ac7aa13ed96c0a0444b173faf9093dd1dc
+inputs_sha256: 1ccc2540401b500a012696be5ea6e8155f4e61178d12451a550a2ff0a3112b72
 generated_by: task plan-views status
 -->
 
@@ -141,6 +141,7 @@ generated_by: task plan-views status
 | 2026-09-27 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5/xhigh | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
 
