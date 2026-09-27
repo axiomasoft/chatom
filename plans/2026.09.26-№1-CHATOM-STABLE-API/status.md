@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: e614b39de8540888ee4a457f327316f571d4d57b55d4716806e4d2f892250f94
+inputs_sha256: 48261db3a99a4d6d79ee5b8b106105928d359e38a4aedac7fddffb154057f7af
 generated_by: task plan-views status
 -->
 
@@ -16,14 +16,14 @@ generated_by: task plan-views status
 | Поле | Значение |
 |:--|:--|
 | Version | — |
-| Status | 🔴 Blocked |
+| Status | 🟡 In progress |
 | Last Updated | 2026-09-27 |
 
 ## 4. Phase Index & Status Board
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Baseline, верификация и решения | 1/5 | 🔴 Blocked |
+| P00 | Baseline, верификация и решения | 2/5 | 🟡 In progress |
 | P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
@@ -37,7 +37,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P00.1 | Baseline на коммите | 🟢 Done | 2026-09-27 |
-| P00.2 | Каталог поверхности и зависимостей | 🔴 Blocked | 2026-09-27 |
+| P00.2 | Каталог поверхности и зависимостей | 🟢 Done | 2026-09-27 |
 | P00.3 | Glossary v1 | ⬜ Not started | — |
 | P00.4 | Decision reconciliation | ⬜ Not started | — |
 | P00.5 | Финализация target architecture и карт переносов | ⬜ Not started | — |
@@ -175,7 +175,9 @@ generated_by: task plan-views status
 | 2026-09-27 | codex | plan-run · in-progress · — |
 | 2026-09-27 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-run · escalated · F12 stop: identical catalogue script crashes at getArgs() assertion (exit255, twice). Independent confirmation JUSTIFIED. Owner exception for php -d zend.assertions=-1 pending; no catalogue JSON. Checkpoint: findings/P00/surface-catalog.md. |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:54 |
 
 ## Owner Gates
 
-- P00.2: escalation
+- —

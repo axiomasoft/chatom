@@ -89,6 +89,9 @@ $GLOBALS['classConstants'] = [];
 /** First argument as a table name: 'x', $panel->table('x') or Model::TABLE (string constant). */
 function tableArg(Node\Expr\CallLike $call): ?string
 {
+    if ($call->isFirstClassCallable()) {
+        return null;
+    }
     $args = $call->getArgs();
     if ($args === []) {
         return null;
@@ -102,6 +105,7 @@ function tableArg(Node\Expr\CallLike $call): ?string
         return $GLOBALS['classConstants'][$value->class->toString().'::'.$value->name->toString()] ?? null;
     }
     if ($value instanceof Node\Expr\MethodCall && $value->name instanceof Node\Identifier
+        && ! $value->isFirstClassCallable()
         && $value->name->toString() === 'table' && isset($value->getArgs()[0])) {
         return literal($value->getArgs()[0]->value);
     }
@@ -270,7 +274,7 @@ function ownership(string $root, array $files): array
             }
         }
         foreach ($finder->find($ast, static fn (Node $n): bool => $n instanceof Node\Expr\CallLike) as $call) {
-            if ($call instanceof Node\Expr\New_) {
+            if ($call instanceof Node\Expr\New_ || $call->isFirstClassCallable()) {
                 continue;
             }
             $name = $call instanceof Node\Expr\FuncCall
