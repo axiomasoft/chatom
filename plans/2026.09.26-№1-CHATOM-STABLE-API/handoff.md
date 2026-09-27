@@ -1,11 +1,11 @@
 # HANDOFF — 2026-09-27 — after P00.5
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2
+**Next:** design-finish: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B01-A |
-| Model | implementation |
+| Batch | n/a |
+| Model | frontier |
 | Thinking | high |
 | Context | continue-root |
 
@@ -15,10 +15,10 @@
 
 **Done:** P00.5 GREEN and phase P00 complete: normative architecture, deterministic 537-row package/FQCN map, 39-row glossary rename map covering all 14 rename groups, and P02/P03 cross-checks. Independent full review found one D20 omission; the fix passed round 2.
 
-**Remaining:** Start B01-A with P01.1 test platform and P01.2 isolated package harness. Consume `root/architecture.md` and the P00 maps as the P01 ownership/test baseline.
+**Remaining:** Refresh design finish for the current fingerprint, then run the independent whole-plan design audit. After audit GREEN, start B01-A with P01.1 test platform and P01.2 isolated package harness.
 
 **Sources of truth:** journal.jsonl, phases/P00/P00.5.state.md, root/architecture.md, artifacts/P00/{move-map-packages.csv,rename-map-glossary.csv,scripts/build-maps.php}.
 
-**Open risks:** The plan lint retains the pre-existing read-budget-v1 contract diagnostic. The P00 maps are design inputs; product code remains unchanged.
+**Open risks:** The phase-handoff update changed the design fingerprint, so execution admission is fail-closed until design finish and its independent audit are current. The P00 maps are design inputs; product code remains unchanged.
 
 **Workarounds/Deferred/Open questions:** No P00 replan was needed. Packagist vendor `axiomasoft` and npm org `@axiomasoft` registration remain owner-only and block only PLAN3.P14.5.
