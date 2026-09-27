@@ -115,13 +115,13 @@ final readonly class ForumFlagReadRepository
 
     /**
      * The physical name of the forum panel's messages table, resolved through the
-     * PanelRegistry (config('forum.panel')) — the SINGLE source shared with the provider,
+     * PanelRegistry (config('chatom-forum.panel')) — the SINGLE source shared with the provider,
      * the per-panel models and the side-table migrations, never a hardcoded name.
      */
     private function messagesTable(): string
     {
         return $this->panels
-            ->get((string) config('forum.panel', 'forum'))
+            ->get((string) config('chatom-forum.panel', 'forum'))
             ->table('messages');
     }
 }

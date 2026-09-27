@@ -39,7 +39,7 @@ final readonly class ResolveFlagAction
         $messageId = (string) $flag->getAttribute('message_id');
         $resolverId = (string) $resolver->getChatomId();
 
-        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
 
         PanelTransaction::run($panel, function () use ($flagId, $messageId, $resolverId): void {
             $resolved = $this->store->resolve(

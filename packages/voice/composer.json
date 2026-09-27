@@ -47,7 +47,7 @@
                     "Chatom\\Voice\\"
                 ],
                 "config": [
-                    "voice"
+                    "chatom-voice"
                 ],
                 "npm": [
                     "@chatom/voice"

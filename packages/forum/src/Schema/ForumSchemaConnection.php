@@ -14,7 +14,7 @@ final class ForumSchemaConnection
 {
     public static function connection(): Connection
     {
-        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
 
         return PanelTransaction::connection($panel);
     }

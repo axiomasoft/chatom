@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  *     CONCRETE model map (D13, no runtime-$table).
  *  2. The forum panel conversational tables are created via PanelTablesBuilder
  *     (ordered before the forum side-tables) and apply on SQLite.
- *  3. config('forum.panel') exists (default 'forum') and is the single source.
+ *  3. config('chatom-forum.panel') exists (default 'forum') and is the single source.
  *  4. Existing forum behaviour stays green (the side-tables still target the
  *     default channels/messages — re-pointing is P2).
  */
@@ -45,9 +45,9 @@ it('resolves the forum panel from the registry by its config name', function ():
 });
 
 it('exposes the forum panel name via config as the single source', function (): void {
-    expect(config('forum.panel'))->toBe('forum')
+    expect(config('chatom-forum.panel'))->toBe('forum')
         // The migration and the panel provider both read this one key.
-        ->and(app(PanelRegistry::class)->get((string) config('forum.panel'))->getId())
+        ->and(app(PanelRegistry::class)->get((string) config('chatom-forum.panel'))->getId())
         ->toBe('forum');
 });
 

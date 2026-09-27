@@ -117,7 +117,7 @@ final readonly class ForumTopicAuthorization
      */
     public function creatorRole(): MemberRole
     {
-        $configured = config('forum.creator_role', MemberRole::Member->value);
+        $configured = config('chatom-forum.creator_role', MemberRole::Member->value);
 
         return MemberRole::tryFrom(is_string($configured) ? $configured : '') ?? MemberRole::Member;
     }

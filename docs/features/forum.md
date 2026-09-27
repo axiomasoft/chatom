@@ -28,11 +28,11 @@ The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:
 ### The forum panel
 
 ```php
-// config/forum.php
+// config/chatom-forum.php
 'panel' => 'forum',
 ```
 
-`config('forum.panel')` is the **single** source for the panel name — the panel provider, the per-panel models and every side-table migration read it. A host app may rename it before the registry builds.
+`config('chatom-forum.panel')` is the **single** source for the panel name — the panel provider, the per-panel models and every side-table migration read it. A host app may rename it before the registry builds.
 
 ::: warning It must not be `default`
 The forum requires its own panel. Sharing the default messenger panel is unsupported — the provider throws `ForumPanelMisconfiguredException` (fail-fast) rather than silently clobbering the default panel.
@@ -65,7 +65,7 @@ Every forum capability is a `ChannelAction` grant on the `forum_topic` type, der
 
 The forum leans on a handful of these actions for its own semantics:
 
-- **`CreateTopic`** — open a topic. Evaluated against the seat role a new author is given (`config('forum.creator_role')`, default `member`), so the create gate is pure grant logic — an author whose role lacks `CreateTopic` gets `403`, no ad-hoc role check.
+- **`CreateTopic`** — open a topic. Evaluated against the seat role a new author is given (`config('chatom-forum.creator_role')`, default `member`), so the create gate is pure grant logic — an author whose role lacks `CreateTopic` gets `403`, no ad-hoc role check.
 - **`AcceptAnswer`** — mark a post as the topic's answer.
 - **`ManageTags`** — apply a restricted tag.
 - **`DeleteAnyMessage`** — the moderator gate: hide/restore a post, view and resolve the flag queue, and see hidden posts in a topic.
@@ -88,7 +88,7 @@ Authorized by the `forum_topic` **`CreateTopic`** grant for the configured creat
 | `title` | `required, string, max:255` | The slug is **derived** from the title server-side, never accepted from the client. |
 | `content` | `required_without:body, nullable, array` | The structured first-post document… |
 | `body` | `required_without:content, nullable, string` | …or a plain body. At least one is required, so a topic is never opened empty. |
-| `forum_mode` | `sometimes, nullable, string` | One of `config('forum.forum_modes')`. Defaults to `config('forum.forum_mode')` (`flat`). |
+| `forum_mode` | `sometimes, nullable, string` | One of `config('chatom-forum.forum_modes')`. Defaults to `config('chatom-forum.forum_mode')` (`flat`). |
 | `category` | `sometimes, nullable, string` | Placement category **slug** (the visibility boundary). |
 | `tags` | `sometimes, array` of `string` | Facet tag slugs. |
 
@@ -260,7 +260,7 @@ Post-hoc moderation — community flags, moderator hide/restore, and the flag qu
 Hide and restore require a JSON `revision` field containing the revision the moderator read. A competing edit or moderation action makes that revision stale, so the post and its audit trail stay unchanged.
 
 ::: warning Pre-publish gating is default-off; approval-hold is deferred
-The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a chat message. A gate only activates when a host raises a threshold in `config('forum.moderation.*')`.
+The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a chat message. A gate only activates when a host raises a threshold in `config('chatom-forum.moderation.*')`.
 
 Holding a post as *Pending* for moderator approval is **not** provided and does not work today: core `BroadcastMessage` / `TriggerWebhooks` run *before* any `extra_pipes`, so a post re-statused to Pending after persist is already broadcast and outbox-published. A working approval-hold needs a core "held-send" enhancement first.
 :::
@@ -268,7 +268,7 @@ Holding a post as *Pending* for moderator approval is **not** provided and does 
 ### Moderation configuration
 
 ```php
-// config/forum.php
+// config/chatom-forum.php
 'moderation' => [
     'default_trust_level' => 100,     // high: existing/unseeded members post freely
     'new_member_trust_level' => null, // RESERVED, not yet wired

@@ -27,7 +27,7 @@ test('ownership gate: live surfaces match the shrink-only baseline', function ()
     expect(config('database.default'))->toBe('testing')
         ->and(config('database.connections.testing.driver'))->toBe('sqlite')
         ->and(config('database.connections.testing.database'))->toBe(':memory:')
-        ->and(config('forum.connection'))->toBe('testing');
+        ->and(config('chatom-forum.connection'))->toBe('testing');
     $before = Schema::getTableListing();
     $runtime = [];
 

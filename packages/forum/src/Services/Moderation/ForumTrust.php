@@ -13,7 +13,7 @@ use Chatom\Forum\Repositories\Moderation\ForumMemberTrustReadRepository;
  *
  * The band is default-OFF by design: a member with a stored
  * chatom_forum_member_trust row returns that level; a member WITHOUT one inherits
- * config('forum.moderation.default_trust_level') — shipped HIGH so existing / unseeded
+ * config('chatom-forum.moderation.default_trust_level') — shipped HIGH so existing / unseeded
  * members are "trusted enough to post freely" and sit at or above every gate
  * threshold, leaving their behaviour unchanged.
  *
@@ -57,6 +57,6 @@ final readonly class ForumTrust
      */
     private function defaultLevel(): int
     {
-        return (int) config('forum.moderation.default_trust_level', 100);
+        return (int) config('chatom-forum.moderation.default_trust_level', 100);
     }
 }

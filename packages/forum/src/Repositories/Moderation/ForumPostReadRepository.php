@@ -19,7 +19,7 @@ use Illuminate\Pagination\CursorPaginator;
  * Pending joins Hidden as a withheld status (both MessageStatus::isHiddenFromStream):
  * a Pending post is out of the public list exactly like a moderator-hidden one, and
  * surfaces to moderators the same way. Core never assigns Pending itself and the forum
- * approval-hold gate that would is DEFERRED (see the config('forum.moderation')
+ * approval-hold gate that would is DEFERRED (see the config('chatom-forum.moderation')
  * docblock), so with the shipped defaults nothing is ever Pending — this widening
  * changes NO existing behaviour and is a forward-compatible read.
  *

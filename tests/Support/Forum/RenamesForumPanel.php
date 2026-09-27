@@ -12,13 +12,13 @@ use Chatom\Support\ExtensionRegistry;
 
 /**
  * Test helper that RENAMES the forum's own panel to a dedicated custom name and rebuilds
- * everything that hangs off config('forum.panel') — the SINGLE source the panel provider,
+ * everything that hangs off config('chatom-forum.panel') — the SINGLE source the panel provider,
  * the per-panel models and the side-table migrations all read.
  *
  * The shared Chatom\Tests\TestCase already migrated the forum panel under its default
  * 'forum' name (RefreshDatabase runs in setUp, and Pest forbids binding a second concrete
  * TestCase onto one Feature file). So a rename in the test body must, in order:
- *   1. flip config('forum.panel') to the new name,
+ *   1. flip config('chatom-forum.panel') to the new name,
  *   2. forget the compiled RuntimeDefinitions snapshot (and the registries it
  *      owns) so the next resolve recompiles from config and re-maps the
  *      provider's id + table map to {name}_*,
@@ -35,7 +35,7 @@ final class RenamesForumPanel
      */
     public static function to(string $name): PanelRegistry
     {
-        config()->set('forum.panel', $name);
+        config()->set('chatom-forum.panel', $name);
 
         app()->forgetInstance(RuntimeDefinitions::class);
         app()->forgetInstance(PanelRegistry::class);

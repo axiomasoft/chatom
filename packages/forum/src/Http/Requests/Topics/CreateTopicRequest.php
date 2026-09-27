@@ -115,13 +115,13 @@ final class CreateTopicRequest extends FormRequest
     private function allowedModes(): array
     {
         /** @var array<int, string> $modes */
-        $modes = config('forum.forum_modes', ['flat', 'flat_with_reply_refs']);
+        $modes = config('chatom-forum.forum_modes', ['flat', 'flat_with_reply_refs']);
 
         return $modes;
     }
 
     private function defaultMode(): string
     {
-        return (string) config('forum.forum_mode', 'flat');
+        return (string) config('chatom-forum.forum_mode', 'flat');
     }
 }

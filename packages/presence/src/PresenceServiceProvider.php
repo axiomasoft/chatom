@@ -6,6 +6,7 @@ namespace Chatom\Presence;
 
 use Chatom\ChatManager;
 use Chatom\Contracts\Presence\PresenceStore;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
@@ -32,9 +33,7 @@ final class PresenceServiceProvider extends ServiceProvider
             );
         });
 
-        if (config('chatom.drivers.presence') === 'array') {
-            config(['chatom.drivers.presence' => 'cache']);
-        }
+        LegacyRegistration::defaultDriver($this->app, 'presence', 'cache', coreFallback: 'array');
     }
 
     public function boot(): void

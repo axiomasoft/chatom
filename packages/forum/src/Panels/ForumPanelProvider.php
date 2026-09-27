@@ -32,7 +32,7 @@ use Chatom\Panels\Panel;
  * The id strategy is uuid7 (the global default, matching the channels key type the
  * forum side-tables share). The channel type stays the forum's `forum_topic`.
  *
- * The panel name is read from config('forum.panel') — the SINGLE source the provider,
+ * The panel name is read from config('chatom-forum.panel') — the SINGLE source the provider,
  * the per-panel models and the side-table migrations all share — so a host app may
  * rename it to any DEDICATED name before the PanelRegistry is built. It must NOT be
  * 'default': the forum requires its own panel, and sharing the default messenger panel
@@ -42,7 +42,7 @@ final class ForumPanelProvider extends ChatPanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $name = (string) config('forum.panel', 'forum');
+        $name = (string) config('chatom-forum.panel', 'forum');
 
         if ($name === 'default') {
             throw ForumPanelMisconfiguredException::sharesDefaultPanel();
@@ -50,7 +50,7 @@ final class ForumPanelProvider extends ChatPanelProvider
 
         $forum = $panel
             ->id($name)
-            ->channelType((string) config('forum.channel_type', 'forum_topic'))
+            ->channelType((string) config('chatom-forum.channel_type', 'forum_topic'))
             ->idStrategy((string) config('chatom.ids.default', 'uuid7'))
             ->tables([
                 'channels' => "{$name}_channels",
@@ -77,7 +77,7 @@ final class ForumPanelProvider extends ChatPanelProvider
                 'pins' => false,
             ]);
 
-        $connection = config('forum.connection');
+        $connection = config('chatom-forum.connection');
 
         if (is_string($connection) && $connection !== '') {
             $forum->connection($connection);

@@ -21,6 +21,6 @@ abstract class OwnershipTestCase extends TestCase
         $app['config']->set('database.connections.testing', [
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
         ]);
-        $app['config']->set('forum.connection', 'testing');
+        $app['config']->set('chatom-forum.connection', 'testing');
     }
 }

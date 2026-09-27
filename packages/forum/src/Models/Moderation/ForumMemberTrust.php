@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * One member's STORED trust band: a single (member_id) row in
  * `chatom_forum_member_trust`. The `level` is the administered value the pre-publish
  * pipeline gates compare a poster against — higher = more trusted. A member with NO
- * row inherits config('forum.moderation.default_trust_level'), so existing / unseeded
+ * row inherits config('chatom-forum.moderation.default_trust_level'), so existing / unseeded
  * members are ungated by design (the band is default-off).
  *
  * SCOPE (slice 7b): a THIN band. The engagement counters (posts_read / replies /

@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Config schema reference
 
-A complete inventory of the keys chatom (and its companion packages) publish under `config/chatom.php`, `config/forum.php` and `config/voice.php` — type, default, environment variable, whether a [panel](/concepts/panels) can override it (and how), and what it's for. For the narrative walkthrough with examples see the [Configuration guide](/guide/configuration); for the driver contracts behind `drivers.*` see the [Drivers reference](/reference/drivers).
+A complete inventory of the keys chatom (and its companion packages) publish under `config/chatom.php`, `config/chatom-forum.php` and `config/chatom-voice.php` — type, default, environment variable, whether a [panel](/concepts/panels) can override it (and how), and what it's for. For the narrative walkthrough with examples see the [Configuration guide](/guide/configuration); for the driver contracts behind `drivers.*` see the [Drivers reference](/reference/drivers).
 
 [[toc]]
 
@@ -138,7 +138,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 
 Attachment storage limits, webhook delivery, and presence backends each ship their own config file in their own package rather than `chatom.php` — chatom core only owns the `drivers.*` axis that selects the transport (see [Drivers reference](/reference/drivers)). If you have `chatom-attachments`, `chatom-delivery`, or a dedicated presence package installed, consult that package's own configuration reference for its keys — they are not part of chatom-core's `config('chatom.*')` surface.
 
-## Forum panel — `config/forum.php`
+## Forum panel — `config/chatom-forum.php`
 
 | Key | Type | Default | Per-panel | Purpose |
 | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Attachment storage limits, webhook delivery, and presence backends each ship the
 | `forum.moderation.content_limits.max_links` | `?int` | `null` (cap off) | no | Max links allowed in a post from a member below the threshold. |
 | `forum.moderation.content_limits.max_mentions` | `?int` | `null` (cap off) | no | Max mentions allowed in a post from a member below the threshold. |
 
-## Voice panel — `config/voice.php`
+## Voice panel — `config/chatom-voice.php`
 
 | Key | Type | Default | Per-panel | Purpose |
 | --- | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ Closures and objects cannot be serialized by `config:cache`. Every chatom config
 :::
 
 ::: tip `env()` only inside config files
-Calling `env()` outside a config file returns `null` once the config is cached — chatom's own source never does this; every `env()` call lives in `config/chatom.php`, `config/forum.php` or `config/voice.php`. Do the same in your own config edits.
+Calling `env()` outside a config file returns `null` once the config is cached — chatom's own source never does this; every `env()` call lives in `config/chatom.php`, `config/chatom-forum.php` or `config/chatom-voice.php`. Do the same in your own config edits.
 :::
 
 ::: tip Panel-override precedence: panel value first, else global

@@ -118,6 +118,6 @@ final readonly class ProjectSearchDocument
      */
     private function forumPanel(): string
     {
-        return (string) config('forum.panel', 'forum');
+        return (string) config('chatom-forum.panel', 'forum');
     }
 }

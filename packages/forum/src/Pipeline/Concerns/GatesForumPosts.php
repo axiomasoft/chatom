@@ -50,6 +50,6 @@ trait GatesForumPosts
      */
     protected function forumPanel(): string
     {
-        return (string) config('forum.panel', 'forum');
+        return (string) config('chatom-forum.panel', 'forum');
     }
 }

@@ -9,5 +9,5 @@ it('registers the package provider', function (): void {
 });
 
 it('merges the package configuration', function (): void {
-    expect(config('voice'))->toBeArray();
+    expect(config('chatom-voice'))->toBeArray();
 });

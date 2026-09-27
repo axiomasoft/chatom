@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
         $schema = PanelTransaction::schema($panel);
         $table = $panel->table('channels');
 
@@ -24,7 +24,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
         $schema = PanelTransaction::schema($panel);
         $table = $panel->table('channels');
 

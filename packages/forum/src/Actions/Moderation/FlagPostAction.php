@@ -47,7 +47,7 @@ final readonly class FlagPostAction
         $messageId = (string) $command->message->getKey();
         $flaggerId = (string) $command->flagger->getChatomId();
 
-        $panel = app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
 
         return PanelTransaction::run($panel, fn (): ForumFlag => $this->store->flag(
             messageId: $messageId,

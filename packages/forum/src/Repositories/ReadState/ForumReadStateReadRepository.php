@@ -195,12 +195,12 @@ final readonly class ForumReadStateReadRepository
     private function panelTable(string $entity): string
     {
         return app(PanelRegistry::class)
-            ->get((string) config('forum.panel', 'forum'))
+            ->get((string) config('chatom-forum.panel', 'forum'))
             ->table($entity);
     }
 
     private function panelConnection(): Connection
     {
-        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('forum.panel', 'forum')));
+        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum')));
     }
 }

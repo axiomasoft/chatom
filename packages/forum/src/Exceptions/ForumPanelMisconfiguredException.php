@@ -7,7 +7,7 @@ namespace Chatom\Forum\Exceptions;
 use Chatom\Exceptions\ChatomException;
 
 /**
- * Thrown fail-fast (config-honesty, F4) when config('forum.panel') names a panel the
+ * Thrown fail-fast (config-honesty, F4) when config('chatom-forum.panel') names a panel the
  * forum cannot run on. The forum runs on its OWN chatom panel so its
  * channels/messages/members are isolated from the default messenger; pointing it at
  * the shared 'default' panel is a distinct, unsupported scenario in v1 (the per-panel
@@ -19,7 +19,7 @@ final class ForumPanelMisconfiguredException extends ChatomException
     public static function sharesDefaultPanel(): self
     {
         return new self(
-            "config('forum.panel') must be a DEDICATED panel name (e.g. 'forum'), not 'default'. "
+            "config('chatom-forum.panel') must be a DEDICATED panel name (e.g. 'forum'), not 'default'. "
             .'The forum runs on its own chatom panel so its channels/messages/members stay isolated '
             .'from the default chat messenger; sharing the default panel is not supported in v1.',
         );

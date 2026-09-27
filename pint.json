@@ -4,7 +4,8 @@
         "vendor.broken-source",
         "var",
         "tests/Arch/__snapshots__",
-        "plans"
+        "plans",
+        "tests/Arch/fixtures/legacy-registration"
     ],
     "rules": {
         "blank_line_before_statement": {

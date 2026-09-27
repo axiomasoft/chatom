@@ -27,7 +27,7 @@ trait UsesForumPanel
         }
 
         $registry = app(PanelRegistry::class);
-        $id = (string) config('forum.panel', 'forum');
+        $id = (string) config('chatom-forum.panel', 'forum');
 
         return $registry->has($id) ? $registry->get($id) : null;
     }

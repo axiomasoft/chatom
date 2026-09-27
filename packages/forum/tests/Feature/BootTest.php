@@ -10,7 +10,7 @@ it('registers the package provider', function (): void {
 });
 
 it('merges the package configuration', function (): void {
-    expect(config('forum'))->toBeArray();
+    expect(config('chatom-forum'))->toBeArray();
 });
 
 it('registers the package routes', function (): void {

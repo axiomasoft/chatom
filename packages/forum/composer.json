@@ -58,7 +58,7 @@
                     "forum_*"
                 ],
                 "config": [
-                    "forum"
+                    "chatom-forum"
                 ],
                 "commands": [
                     "chatom:forum:*"

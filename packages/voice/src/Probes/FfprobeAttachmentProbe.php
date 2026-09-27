@@ -201,7 +201,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         // decoded seconds deterministically regardless of container/compression;
         // peaks then cover at most the first max_seconds of the note (acceptable
         // degradation for an over-long clip; the wall-clock timeout is a backstop).
-        $maxSeconds = min(self::MAX_WAVEFORM_SECONDS, max(1, (int) config('voice.waveform.max_seconds', 300)));
+        $maxSeconds = min(self::MAX_WAVEFORM_SECONDS, max(1, (int) config('chatom-voice.waveform.max_seconds', 300)));
 
         $process = new Process([
             $binary,
@@ -249,7 +249,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      * Distil a signed-16-bit little-endian mono PCM stream into a fixed number of
      * peak buckets, each the normalized (0..100) peak absolute amplitude within it.
      *
-     * EDGE: the bucket count is config('voice.waveform.peaks'). A clip with FEWER
+     * EDGE: the bucket count is config('chatom-voice.waveform.peaks'). A clip with FEWER
      * samples than buckets yields fewer peaks (one per available sample) rather than
      * padded zeros — the renderer treats the array length as the bar count.
      *
@@ -257,7 +257,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      */
     private function peaksFromPcm(string $pcm): array
     {
-        $bucketCount = max(1, (int) config('voice.waveform.peaks', 64));
+        $bucketCount = max(1, (int) config('chatom-voice.waveform.peaks', 64));
 
         // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
         // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
@@ -296,6 +296,6 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
 
     private function timeoutSeconds(): float
     {
-        return max(0.05, min(self::TIMEOUT_SECONDS, (float) config('voice.probe.timeout_seconds', self::TIMEOUT_SECONDS)));
+        return max(0.05, min(self::TIMEOUT_SECONDS, (float) config('chatom-voice.probe.timeout_seconds', self::TIMEOUT_SECONDS)));
     }
 }

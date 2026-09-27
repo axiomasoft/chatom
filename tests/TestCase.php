@@ -91,7 +91,7 @@ abstract class TestCase extends Orchestra
 
                 TestDatabaseGuard::assertSafeForDestructiveWork($forumConnection);
                 $config->set('database.connections.forum_testing', $forumConnection);
-                $config->set('forum.connection', 'forum_testing');
+                $config->set('chatom-forum.connection', 'forum_testing');
             }
         });
 

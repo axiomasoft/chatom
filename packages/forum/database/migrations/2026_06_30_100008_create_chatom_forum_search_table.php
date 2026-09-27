@@ -30,6 +30,6 @@ return new class extends Migration
 
     private function panel(): Panel
     {
-        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
     }
 };

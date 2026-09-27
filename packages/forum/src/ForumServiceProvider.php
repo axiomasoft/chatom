@@ -19,23 +19,12 @@ use Chatom\Forum\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Repair\ForumVoteRebuilder;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Wires the `forum_topic` channel type into a host app and mounts the forum REST
- * surface and migrations. The package depends on chatom/core; core never depends
- * back.
- *
- * Channel-type registration is config-cache safe BY DESIGN — mirroring how
- * PollServiceProvider registers its extension kind, but on the channel-type axis.
- * Rather than mutating the already-resolved ChannelTypeRegistry singleton
- * (timing-fragile) or merging a closure into config (cache-unsafe), it PUSHES the
- * type's plain scalar/array config block onto chatom.channel_types in register(),
- * BEFORE the registry singleton is lazily built from config. ChannelTypeRegistry
- * then hydrates it through ChannelTypeDefinition::fromArray exactly like any
- * application-declared type. A host app that pre-declares `forum_topic` in its own
- * chatom.channel_types WINS (we never clobber an explicit override).
+ * Register cache-safe definitions while preserving explicit host overrides.
  */
 final class ForumServiceProvider extends ServiceProvider
 {
@@ -46,7 +35,7 @@ final class ForumServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/forum.php', 'forum');
+        $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
 
         $this->registerChannelType();
         $this->registerPanel();
@@ -116,46 +105,16 @@ final class ForumServiceProvider extends ServiceProvider
         $this->commands([RerankTopicsCommand::class]);
     }
 
-    /**
-     * Push the forum_topic definition onto chatom.channel_types so the lazily-built
-     * ChannelTypeRegistry hydrates it from config. Skipped when the host app already
-     * declares the type (an explicit override always wins).
-     */
+    /** Preserve an explicit host declaration. */
     private function registerChannelType(): void
     {
-        /** @var array<string, array<string, mixed>> $types */
-        $types = $this->app['config']->get('chatom.channel_types', []);
-
-        if (array_key_exists(self::TYPE, $types)) {
-            return;
-        }
-
-        $types[self::TYPE] = self::definition();
-
-        $this->app['config']->set('chatom.channel_types', $types);
+        LegacyRegistration::channelType($this->app, self::TYPE, self::definition());
     }
 
-    /**
-     * Push the forum panel provider FQCN onto chatom.panels so the lazily-built
-     * PanelRegistry resolves it from config (D12). Config-cache safe by DESIGN —
-     * a plain FQCN string is appended in register(), BEFORE the registry singleton
-     * is built from config — mirroring how the channel type is registered above.
-     * The forum runs on its OWN panel so its conversational state lives in isolated
-     * forum_* tables, separate from the default chat messenger. Skipped when the
-     * provider is already registered (an explicit host declaration always wins).
-     */
+    /** Preserve an explicit host declaration. */
     private function registerPanel(): void
     {
-        /** @var array<int, class-string> $panels */
-        $panels = $this->app['config']->get('chatom.panels', []);
-
-        if (in_array(ForumPanelProvider::class, $panels, strict: true)) {
-            return;
-        }
-
-        $panels[] = ForumPanelProvider::class;
-
-        $this->app['config']->set('chatom.panels', $panels);
+        LegacyRegistration::panel($this->app, ForumPanelProvider::class);
     }
 
     /**
@@ -168,8 +127,8 @@ final class ForumServiceProvider extends ServiceProvider
      * The forum pre-publish gate pipe (ContentLimitsPipe, a REJECT gate) is appended as
      * this type's extra_pipes, so it runs on the send pipeline ONLY for forum posts
      * (never chat) — and it is DEFAULT-OFF, a no-op until a host raises a threshold in
-     * config('forum.moderation.*'). The APPROVAL-HOLD status gate is DEFERRED (see the
-     * config('forum.moderation') docblock).
+     * config('chatom-forum.moderation.*'). The APPROVAL-HOLD status gate is DEFERRED (see the
+     * config('chatom-forum.moderation') docblock).
      *
      * @return array<string, mixed>
      */

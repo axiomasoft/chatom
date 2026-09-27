@@ -22,7 +22,7 @@ final class ForumCompanionContext
 
     public function panel(): Panel
     {
-        return ($this->registry ?? app(PanelRegistry::class))->get((string) config('forum.panel', 'forum'));
+        return ($this->registry ?? app(PanelRegistry::class))->get((string) config('chatom-forum.panel', 'forum'));
     }
 
     /**
@@ -30,7 +30,7 @@ final class ForumCompanionContext
      */
     public function assertSingleContext(iterable $panels, ?string $forumPanelId = null): void
     {
-        $forumPanelId ??= (string) config('forum.panel', 'forum');
+        $forumPanelId ??= (string) config('chatom-forum.panel', 'forum');
         $owners = [];
 
         foreach ($panels as $panel) {

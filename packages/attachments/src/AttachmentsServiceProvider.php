@@ -10,6 +10,7 @@ use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
 use Chatom\ChatManager;
 use Chatom\Contracts\Attachments\AttachmentStoreRepository;
 use Chatom\Contracts\Drivers\StorageDriver;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Support\ServiceProvider;
 
 final class AttachmentsServiceProvider extends ServiceProvider
@@ -28,9 +29,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
             );
         });
 
-        if (config('chatom.drivers.storage') === 'null') {
-            config(['chatom.drivers.storage' => 'flysystem']);
-        }
+        LegacyRegistration::defaultDriver($this->app, 'storage', 'flysystem', coreFallback: 'null');
     }
 
     public function boot(): void

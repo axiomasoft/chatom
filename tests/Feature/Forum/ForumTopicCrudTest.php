@@ -436,7 +436,7 @@ it('returns posts in stable newest-first sequence order on one page', function (
 it('403s a POST when the creator role lacks the CreateTopic grant', function (): void {
     // Seat authors as guest — the forum_topic grant matrix denies guests
     // CreateTopic, so the create gate (ForumTopicAuthorization) refuses with 403.
-    config()->set('forum.creator_role', MemberRole::Guest->value);
+    config()->set('chatom-forum.creator_role', MemberRole::Guest->value);
 
     openTopic('would-be-author', 'Forbidden Topic')
         ->assertStatus(403);

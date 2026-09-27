@@ -44,7 +44,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 
     public function inspect(Panel $panel, RepairScope $scope): RepairManifest
     {
-        if ($panel->getId() !== (string) config('forum.panel', 'forum')) {
+        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
             $ids = $scope->remainingIds();
 
             return new RepairManifest(
@@ -94,7 +94,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 
     public function applyOne(Panel $panel, string $id): void
     {
-        if ($panel->getId() !== (string) config('forum.panel', 'forum')) {
+        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
             throw new RepairRefusedException('wrong_panel');
         }
 

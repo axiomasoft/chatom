@@ -69,7 +69,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
             return false;
         }
 
-        $threshold = (int) config('forum.moderation.content_limits.below_trust_level', 0);
+        $threshold = (int) config('chatom-forum.moderation.content_limits.below_trust_level', 0);
 
         return ! $this->trust->isAtLeast(
             memberId: (string) $data->sender->getChatomId(),
@@ -118,7 +118,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
      */
     private function cap(string $key): ?int
     {
-        $value = config("forum.moderation.content_limits.{$key}");
+        $value = config("chatom-forum.moderation.content_limits.{$key}");
 
         if ($value === null) {
             return null;

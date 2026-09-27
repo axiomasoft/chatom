@@ -8,6 +8,7 @@ use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\ChatManager;
 use Chatom\Contracts\Drivers\SearchDriver;
 use Chatom\Panels\PanelRegistry;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Search\Drivers\DatabaseSearchDriver;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
@@ -27,9 +28,7 @@ final class SearchServiceProvider extends ServiceProvider
             );
         });
 
-        if (config('chatom.drivers.search') === 'null') {
-            config(['chatom.drivers.search' => 'database']);
-        }
+        LegacyRegistration::defaultDriver($this->app, 'search', 'database', coreFallback: 'null');
     }
 
     public function boot(): void

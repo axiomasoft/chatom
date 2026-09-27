@@ -21,7 +21,7 @@ use Illuminate\Database\Schema\Blueprint;
  *
  * Both nullable/no-default so the table stays valid. Runs AFTER the forum panel-tables
  * migration (100000) created forum_channels. The panel — and thus the physical table
- * name — is resolved from config('forum.panel') via the registry, never hardcoded.
+ * name — is resolved from config('chatom-forum.panel') via the registry, never hardcoded.
  */
 return new class extends Migration
 {
@@ -47,6 +47,6 @@ return new class extends Migration
 
     private function panel(): Panel
     {
-        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
     }
 };

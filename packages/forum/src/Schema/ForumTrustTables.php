@@ -43,7 +43,7 @@ final class ForumTrustTables
      *   - member_id (actor, PRIMARY) the member this band belongs to; one row per member
      *   - level         (smallInteger default 0) the STORED trust level the pipeline
      *                   gates compare a member against. Higher = more trusted. A member
-     *                   with NO row inherits config('forum.moderation.default_trust_level').
+     *                   with NO row inherits config('chatom-forum.moderation.default_trust_level').
      *   - posts_read    (unsignedInteger default 0) engagement counter — recorded for the
      *                   DEFERRED auto-promotion sweep, unread by 7b.
      *   - replies       (unsignedInteger default 0) engagement counter — DEFERRED sweep.

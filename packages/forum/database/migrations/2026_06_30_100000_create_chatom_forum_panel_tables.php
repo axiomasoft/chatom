@@ -24,14 +24,14 @@ return new class extends Migration
     public function up(): void
     {
         (new PanelTablesBuilder)->createAll(
-            app(PanelRegistry::class)->get((string) config('forum.panel', 'forum')),
+            app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum')),
         );
     }
 
     public function down(): void
     {
         (new PanelTablesBuilder)->dropAll(
-            app(PanelRegistry::class)->get((string) config('forum.panel', 'forum')),
+            app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum')),
         );
     }
 };

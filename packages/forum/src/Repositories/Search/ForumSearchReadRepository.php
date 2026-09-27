@@ -335,7 +335,7 @@ final readonly class ForumSearchReadRepository
     private function panelTable(string $entity): string
     {
         return $this->panels
-            ->get((string) config('forum.panel', 'forum'))
+            ->get((string) config('chatom-forum.panel', 'forum'))
             ->table($entity);
     }
 

@@ -1,0 +1,153 @@
+> bash scripts/test-packages.sh
+[packages] attachments
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.08s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+  ✓ it registers the package routes                                      0.02s
+
+  Tests:    3 passed (4 assertions)
+  Duration: 0.16s
+  Random Order Seed: 1790541368
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/attachments/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 12 files in 0.001 s)
+
+[packages] core
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.08s
+  ✓ it registers the package provider                                    0.02s
+  ✓ it merges the package configuration                                  0.01s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.02s
+
+  Tests:    4 passed (12 assertions)
+  Duration: 0.17s
+  Random Order Seed: 1790541369
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 347 files in 0.023 s)
+
+[packages] delivery
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.09s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.03s
+
+  Tests:    2 passed (5 assertions)
+  Duration: 0.16s
+  Random Order Seed: 1790541370
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/delivery/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 31 files in 0.003 s)
+
+[packages] forum
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.10s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.03s
+  ✓ it merges the package configuration                                  0.03s
+  ✓ it registers the package provider                                    0.03s
+
+  Tests:    4 passed (6 assertions)
+  Duration: 0.23s
+  Random Order Seed: 1790541371
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/forum/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 140 files in 0.009 s)
+
+[packages] poll
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.08s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+
+  Tests:    2 passed (4 assertions)
+  Duration: 0.15s
+  Random Order Seed: 1790541372
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 13 files in 0.001 s)
+
+[packages] presence
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.05s
+  ✓ it registers the package provider
+
+  Tests:    2 passed (2 assertions)
+  Duration: 0.09s
+  Random Order Seed: 1790541373
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/presence/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 8 files in 0.001 s)
+
+[packages] search
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.05s
+  ✓ it registers the package routes
+
+  Tests:    2 passed (2 assertions)
+  Duration: 0.09s
+  Random Order Seed: 1790541374
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/search/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 7 files in 0.001 s)
+
+[packages] voice
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.05s
+  ✓ it registers the package provider
+
+  Tests:    2 passed (2 assertions)
+  Duration: 0.09s
+  Random Order Seed: 1790541375
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/voice/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 8 files in 0.001 s)

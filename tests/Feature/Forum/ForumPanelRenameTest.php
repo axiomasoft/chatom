@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Proves config('forum.panel') is the REAL single source for the forum's own panel name
+ * Proves config('chatom-forum.panel') is the REAL single source for the forum's own panel name
  * — not a value read in some places and hardcoded to 'forum' in others. RenamesForumPanel
  * flips the config to a dedicated 'community' name, forgets the PanelRegistry singleton so
  * the provider re-maps from config, and builds the renamed panel's tables via the same
@@ -59,7 +59,7 @@ it('re-points the concrete per-panel models getTable() to the config name', func
 
     RenamesForumPanel::to('community');
 
-    // chatomPanelName() reads config('forum.panel'), so getTable() follows the rename —
+    // chatomPanelName() reads config('chatom-forum.panel'), so getTable() follows the rename —
     // a hardcoded 'forum' here would still resolve forum_messages and fail.
     expect((new ForumMessage)->getTable())->toBe('community_messages')
         ->and((new ForumChannel)->getTable())->toBe('community_channels');
@@ -112,7 +112,7 @@ it('builds the renamed panel schema and persists a post round-trip into communit
 it('resolves the forum panel from the registry by whatever config names it', function (): void {
     RenamesForumPanel::to('community');
 
-    expect(config('forum.panel'))->toBe('community')
-        ->and(app(PanelRegistry::class)->get((string) config('forum.panel'))->getId())
+    expect(config('chatom-forum.panel'))->toBe('community')
+        ->and(app(PanelRegistry::class)->get((string) config('chatom-forum.panel'))->getId())
         ->toBe('community');
 });

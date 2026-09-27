@@ -18,9 +18,9 @@ use Symfony\Component\Process\Process;
  *
  *   - non-Voice type → passthrough, no waveform keys, no shell-out;
  *   - a real Voice clip → duration_ms AND waveform_peaks (int[] 0..100) +
- *     waveform_version 1, with EXACTLY config('voice.waveform.peaks') buckets;
+ *     waveform_version 1, with EXACTLY config('chatom-voice.waveform.peaks') buckets;
  *   - a clip with FEWER samples than buckets → fewer peaks (documented edge);
- *   - config('voice.waveform.peaks') is honored for the bucket count (a value the
+ *   - config('chatom-voice.waveform.peaks') is honored for the bucket count (a value the
  *     canned Fake cannot exercise, since it always returns a fixed-length array).
  *
  * The binary-dependent cases are SKIPPED when ffmpeg/ffprobe are absent (mirroring the
@@ -75,7 +75,7 @@ function makeSineClip(float $seconds): ?UploadedFile
 // ===========================================================================
 
 it('merges voice.waveform.peaks config defaulting to 64', function (): void {
-    expect(config('voice.waveform.peaks'))->toBe(64);
+    expect(config('chatom-voice.waveform.peaks'))->toBe(64);
 });
 
 // ===========================================================================
@@ -117,11 +117,11 @@ it('produces a waveform envelope of exactly config bucket count for a real Voice
         ->and($meta['duration_ms'])->toBeInt()
         ->toBeGreaterThan(0);
 
-    // The waveform envelope rides alongside: exactly config('voice.waveform.peaks')
+    // The waveform envelope rides alongside: exactly config('chatom-voice.waveform.peaks')
     // buckets (64 by default, since a 1s @8kHz clip has 8000 samples >> 64).
     expect($meta)->toHaveKey('waveform_peaks')
         ->and($meta['waveform_peaks'])->toBeArray()
-        ->toHaveCount((int) config('voice.waveform.peaks'))
+        ->toHaveCount((int) config('chatom-voice.waveform.peaks'))
         ->and($meta)->toHaveKey('waveform_version')
         ->and($meta['waveform_version'])->toBe(1);
 
@@ -143,7 +143,7 @@ it('produces a waveform envelope of exactly config bucket count for a real Voice
 it('honors a non-default config bucket count for the real waveform', function (): void {
     // 32 buckets is well below the 8000 samples of a 1s @8kHz clip, so the real
     // downsample must yield EXACTLY 32 peaks — proving config drives the bucket count.
-    config()->set('voice.waveform.peaks', 32);
+    config()->set('chatom-voice.waveform.peaks', 32);
 
     $probe = new FfprobeAttachmentProbe;
     $clip = makeSineClip(1.0);
@@ -163,7 +163,7 @@ it('yields fewer peaks than buckets for a clip with fewer samples than buckets',
     // ~3ms @8kHz mono decodes to ~20 samples, well under the 64 default buckets. Per
     // peaksFromPcm's documented edge, the bucket count clamps to the sample count, so
     // the envelope has FEWER than 64 peaks (one per available sample), not padded zeros.
-    config()->set('voice.waveform.peaks', 64);
+    config()->set('chatom-voice.waveform.peaks', 64);
 
     $probe = new FfprobeAttachmentProbe;
     $clip = makeSineClip(0.003);

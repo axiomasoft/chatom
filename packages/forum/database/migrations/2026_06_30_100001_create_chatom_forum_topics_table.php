@@ -15,7 +15,7 @@ use Illuminate\Database\Migrations\Migration;
  *
  * channel_id is the shared PK/FK to the forum panel's channels table (forum_channels)
  * with cascadeOnDelete, so deleting a channel takes its topic row with it. The panel
- * is resolved from config('forum.panel') via the registry (the SINGLE source) — no
+ * is resolved from config('chatom-forum.panel') via the registry (the SINGLE source) — no
  * hardcoded 'default' — so the sidecar binds to the forum panel's own schema.
  */
 return new class extends Migration
@@ -32,6 +32,6 @@ return new class extends Migration
 
     private function panel(): Panel
     {
-        return app(PanelRegistry::class)->get((string) config('forum.panel', 'forum'));
+        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
     }
 };

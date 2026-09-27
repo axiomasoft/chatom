@@ -44,7 +44,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
 
     public function inspect(Panel $panel, RepairScope $scope): RepairManifest
     {
-        if ($panel->getId() !== (string) config('forum.panel', 'forum')) {
+        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
             return $this->wrongPanel($panel, $scope);
         }
 
@@ -93,7 +93,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
 
     private function assertPanel(Panel $panel): void
     {
-        if ($panel->getId() !== (string) config('forum.panel', 'forum')) {
+        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
             throw new RepairRefusedException('wrong_panel');
         }
     }

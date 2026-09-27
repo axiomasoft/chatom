@@ -32,7 +32,7 @@ use Illuminate\Testing\TestResponse;
  * the request (the pipe reads config at run time).
  *
  * The APPROVAL-HOLD status gate is DEFERRED (it cannot withhold publication without a
- * core "held-send" change — see the config('forum.moderation') docblock), so it has no
+ * core "held-send" change — see the config('chatom-forum.moderation') docblock), so it has no
  * pipe and no tests here.
  *
  * Covered acceptance areas:
@@ -333,7 +333,7 @@ it('upserts the same single band row on a subsequent setLevel', function (): voi
 });
 
 it('honours a lowered config default_trust_level for an unseeded member', function (): void {
-    config()->set('forum.moderation.default_trust_level', 5);
+    config()->set('chatom-forum.moderation.default_trust_level', 5);
 
     // No stored row -> the (now lowered) config default is the effective level.
     expect(app(ForumTrust::class)->levelFor('a5fb0410-eb16-fb91-68d0-b98370c7eecd'))->toBe(5)
@@ -358,8 +358,8 @@ dataset('content_caps', [
 ]);
 
 it('422s a below-threshold member over the cap and persists nothing', function (string $capKey, string $docFn, string $reason): void {
-    config()->set('forum.moderation.content_limits.below_trust_level', 10);
-    config()->set("forum.moderation.content_limits.{$capKey}", 2);
+    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId] = openGateTopic();
 
@@ -379,8 +379,8 @@ it('422s a below-threshold member over the cap and persists nothing', function (
 })->with('content_caps');
 
 it('lets a below-threshold member AT the cap through (boundary is inclusive)', function (string $capKey, string $docFn): void {
-    config()->set('forum.moderation.content_limits.below_trust_level', 10);
-    config()->set("forum.moderation.content_limits.{$capKey}", 2);
+    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId] = openGateTopic();
 
@@ -392,8 +392,8 @@ it('lets a below-threshold member AT the cap through (boundary is inclusive)', f
 })->with('content_caps');
 
 it('never caps a member AT/ABOVE the trust threshold posting the same over-cap content', function (string $capKey, string $docFn): void {
-    config()->set('forum.moderation.content_limits.below_trust_level', 10);
-    config()->set("forum.moderation.content_limits.{$capKey}", 2);
+    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId, , $slug] = openGateTopic();
 
@@ -444,7 +444,7 @@ it('counts links, images and mentions from the document (the parse behind the ca
 
 it('does not cap when a cap is null even for a below-threshold member', function (): void {
     // Threshold engaged, but every cap left at its null default = no cap.
-    config()->set('forum.moderation.content_limits.below_trust_level', 10);
+    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
 
     [$channelId] = openGateTopic();
 
@@ -460,8 +460,8 @@ it('does not cap when a cap is null even for a below-threshold member', function
 
 it('never caps a low-trust chat message with many links (gate is forum-panel only)', function (): void {
     // Content-limit caps engaged as if the forum wanted new users gated.
-    config()->set('forum.moderation.content_limits.below_trust_level', 10);
-    config()->set('forum.moderation.content_limits.max_links', 1);
+    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    config()->set('chatom-forum.moderation.content_limits.max_links', 1);
 
     // A DEFAULT-panel (chat) channel + membership; a stored trust of 0 for the sender.
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);

@@ -135,7 +135,7 @@ Waveform extraction runs **synchronously at upload**. `ffmpeg` decodes faster th
 ## Configuration
 
 ```php
-// config/voice.php
+// config/chatom-voice.php
 'waveform' => [
     'peaks' => 64,        // buckets the clip is distilled into (one 0..100 amplitude each)
     'max_seconds' => 300, // hard cap (ffmpeg -t) on how much audio is decoded for the envelope

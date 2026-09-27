@@ -14,7 +14,7 @@ use Chatom\Forum\Repositories\Ranking\ForumRankingStoreRepository;
  * out-of-band reranker recomputes hot/top.
  *
  * Scoped to the FORUM panel: MessageSent fires for every panel, so the listener ignores
- * any message whose command panel is not config('forum.panel'). It does NOT recompute
+ * any message whose command panel is not config('chatom-forum.panel'). It does NOT recompute
  * hot_score inline — it only flips the flag (markDirtyByChannel writes no score column),
  * keeping the post request path off the ranking compute. A message on a non-forum
  * channel of the forum panel (should not happen) is a harmless zero-row no-op.
@@ -44,6 +44,6 @@ final readonly class MarkTopicNeedsRerank
      */
     private function forumPanel(): string
     {
-        return (string) config('forum.panel', 'forum');
+        return (string) config('chatom-forum.panel', 'forum');
     }
 }
