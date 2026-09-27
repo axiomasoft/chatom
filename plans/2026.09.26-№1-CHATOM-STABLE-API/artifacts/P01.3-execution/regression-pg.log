@@ -1,0 +1,57 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790524304_1289286_22631_test","actual_database":"chatom_1790524304_1289286_22631_test","configured_user":"chatom","select1":true}
+REG-N01 obligation=N01 owner=P04.2 expected=green observed=green exit=0
+REG-N02 obligation=N02 owner=P06.2 expected=known-red observed=known-red exit=1
+REG-N03 obligation=N03 owner=P04.4 expected=green observed=green exit=0
+REG-N04 obligation=N04 owner=P05.5 expected=green observed=green exit=0
+REG-CH-001 obligation=CH-001 owner=P03.2 expected=green observed=green exit=0
+REG-CH-002 obligation=CH-002 owner=P04.3 expected=green observed=green exit=0
+REG-CH-003 obligation=CH-003 owner=P04.3 expected=green observed=green exit=0
+REG-CH-004 obligation=CH-004 owner=P03.2 expected=green observed=green exit=0
+REG-CH-005 obligation=CH-005 owner=P03.3 expected=green observed=green exit=0
+REG-CH-006 obligation=CH-006 owner=P03.1 expected=green observed=green exit=0
+REG-CH-007 obligation=CH-007 owner=P05.2 expected=green observed=green exit=0
+REG-CH-008 obligation=CH-008 owner=P05.5 expected=green observed=green exit=0
+REG-N01 obligation=N01 owner=P04.2 expected=green observed=green exit=0
+REG-N02 obligation=N02 owner=P06.2 expected=known-red observed=unclassified exit=1
+  FINGERPRINT_CHANGED: REG-N02
+
+   FAIL  Tests\Regression\DeliveryReproducerTest
+  ⨯ it REG-N02: crash after claim and before fan-out leaves recoverable… 0.74s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Regression\DeliveryReproducerTest > it REG-N02: crash after…   
+  Failed asserting that two strings are identical.
+  -'recoverable'
+  +'dispatched-without-fanout status=dispatched deliveries=0'
+  
+
+  at tests/Regression/DeliveryReproducerTest.php:57
+     53▕     $status = (string) $pdo->query("select status from {$outbox} where id = 1")->fetchColumn();
+     54▕     $count = (int) $pdo->query("select count(*) from {$deliveries}")->fetchColumn();
+     55▕ 
+     56▕     if ($status !== 'pending' && $count === 0) {
+  ➜  57▕         expect("dispatched-without-fanout status={$status} deliveries={$count}")->toBe('recoverable');
+     58▕     }
+     59▕ 
+     60▕     expect($status === 'pending' || $count > 0)->toBeTrue();
+     61▕ })->skip(
+
+  1   tests/Regression/DeliveryReproducerTest.php:57
+
+
+  Tests:    1 failed (4 assertions)
+  Duration: 0.79s
+  Random Order Seed: 1790524333
+
+
+REG-N03 obligation=N03 owner=P04.4 expected=green observed=green exit=0
+REG-N04 obligation=N04 owner=P05.5 expected=green observed=green exit=0
+REG-CH-001 obligation=CH-001 owner=P03.2 expected=green observed=green exit=0
+REG-CH-002 obligation=CH-002 owner=P04.3 expected=green observed=green exit=0
+REG-CH-003 obligation=CH-003 owner=P04.3 expected=green observed=green exit=0
+REG-CH-004 obligation=CH-004 owner=P03.2 expected=green observed=green exit=0
+REG-CH-005 obligation=CH-005 owner=P03.3 expected=green observed=green exit=0
+REG-CH-006 obligation=CH-006 owner=P03.1 expected=green observed=green exit=0
+REG-CH-007 obligation=CH-007 owner=P05.2 expected=green observed=green exit=0
+REG-CH-008 obligation=CH-008 owner=P05.5 expected=green observed=green exit=0
+self-check: mutated fingerprint made the runner red
+self-check: removing a scenario made the runner red

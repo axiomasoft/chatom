@@ -1,0 +1,14 @@
+REG-N01 obligation=N01 owner=P04.2 expected=green observed=green exit=0
+REG-N02 obligation=N02 owner=P06.2 expected=known-red observed=green exit=0
+  UNEXPECTED_PASS: REG-N02 must be promoted, not accepted silently
+REG-N03 obligation=N03 owner=P04.4 expected=green observed=green exit=0
+REG-N04 obligation=N04 owner=P05.5 expected=green observed=green exit=0
+REG-CH-001 obligation=CH-001 owner=P03.2 expected=green observed=green exit=0
+REG-CH-002 obligation=CH-002 owner=P04.3 expected=green observed=green exit=0
+REG-CH-003 obligation=CH-003 owner=P04.3 expected=green observed=green exit=0
+REG-CH-004 obligation=CH-004 owner=P03.2 expected=green observed=green exit=0
+REG-CH-005 obligation=CH-005 owner=P03.3 expected=green observed=green exit=0
+REG-CH-006 obligation=CH-006 owner=P03.1 expected=green observed=green exit=0
+REG-CH-007 obligation=CH-007 owner=P05.2 expected=green observed=green exit=0
+REG-CH-008 obligation=CH-008 owner=P05.5 expected=green observed=green exit=0
+self-check aborted: baseline already red

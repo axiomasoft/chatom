@@ -1,0 +1,45 @@
+{
+  "types_exact_match": 537,
+  "baseline_namespace_count": 37,
+  "p00_foreign_count": 44,
+  "removed_legitimate_package_namespace_types": [
+    {
+      "object": "Chatom\\Attachments\\AttachmentsServiceProvider",
+      "found_in": "attachments"
+    },
+    {
+      "object": "Chatom\\Attachments\\Commands\\SweepAttachmentsCommand",
+      "found_in": "attachments"
+    },
+    {
+      "object": "Chatom\\Delivery\\DeliveryServiceProvider",
+      "found_in": "delivery"
+    },
+    {
+      "object": "Chatom\\Delivery\\DispatchingOutboundSink",
+      "found_in": "delivery"
+    },
+    {
+      "object": "Chatom\\Presence\\CachePresenceStore",
+      "found_in": "presence"
+    },
+    {
+      "object": "Chatom\\Presence\\Package\\PresenceServiceProvider",
+      "found_in": "presence"
+    },
+    {
+      "object": "Chatom\\Presence\\RedisPresenceStore",
+      "found_in": "presence"
+    },
+    {
+      "object": "Chatom\\Search\\SearchServiceProvider",
+      "found_in": "search"
+    }
+  ],
+  "added_inverse_core_violation": [
+    {
+      "object": "Chatom\\Presence\\ArrayPresenceStore",
+      "found_in": "core"
+    }
+  ]
+}

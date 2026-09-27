@@ -45,6 +45,29 @@ done
 php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/shrunk.neon" --baseline-base-file="$copy/base.neon" >/dev/null
 log "GATE-PHPSTAN-BASELINE accepts reduced count"
 
+# GATE-OWNERSHIP — fixtures, shrink-only comparison and CI seed prohibition
+copy="$TMP/ownership"
+mkdir -p "$copy"
+vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'negative control' > "$copy/fixtures.log" 2>&1
+log "GATE-OWNERSHIP all four negative fixtures reject violations"
+php -r '$b=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); array_shift($b["violations"]); file_put_contents($argv[2],json_encode($b,JSON_THROW_ON_ERROR));' \
+  "$ROOT/tests/Arch/ownership-baseline.json" "$copy/shrunk.json"
+if CHATOM_OWNERSHIP_BASELINE_PATH="$copy/shrunk.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/shrink.log" 2>&1; then
+  fail "GATE-OWNERSHIP accepted deletion of a live baseline violation"
+fi
+if ! grep -q 'new: namespace' "$copy/shrink.log"; then
+  fail "GATE-OWNERSHIP shrink failure did not detect the live violation"
+fi
+log "GATE-OWNERSHIP baseline deletion exposes live violation"
+if CI=true CHATOM_OWNERSHIP_BASELINE_WRITE=1 CHATOM_OWNERSHIP_BASELINE_PATH="$copy/ci-seed.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/ci-seed.log" 2>&1; then
+  fail "GATE-OWNERSHIP allowed baseline writing in CI"
+fi
+cp "$copy/ci-seed.log" "$ARTIFACT/ownership-ci-seed.log"
+if [[ -e "$copy/ci-seed.json" ]] || ! grep -q 'Baseline writing is forbidden in CI' "$copy/ci-seed.log"; then
+  fail "GATE-OWNERSHIP CI seed guard did not fail before writing"
+fi
+log "GATE-OWNERSHIP CI seed guard rejects write"
+
 # GATE-SNAPSHOT — mutating the golden must produce a readable diff (compare-only gate)
 copy="$TMP/snapshot-drift"
 mkdir -p "$copy"
@@ -64,7 +87,7 @@ else
 fi
 
 # GATE-REGRESSION — baseline self-check must redden a mutated ledger
-if bash "$ROOT/scripts/test-regression-baseline.sh" --self-check >/dev/null 2>&1; then
+if bash "$ROOT/scripts/test-regression-baseline.sh" --self-check > "$ARTIFACT/regression-self-check.log" 2>&1; then
   log "GATE-REGRESSION self-check reddens mutated ledger"
 else
   fail "GATE-REGRESSION self-check did not fail on mutation"

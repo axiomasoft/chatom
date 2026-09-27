@@ -28,6 +28,25 @@
             "providers": [
                 "Chatom\\Attachments\\AttachmentsServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Attachments\\"
+                ],
+                "tables": [
+                    "chatom_attachments"
+                ],
+                "publish-tags": [
+                    "chatom-attachments-migrations"
+                ],
+                "commands": [
+                    "chatom:attachments:*"
+                ],
+                "routes": [
+                    "chatom.channels.attachments"
+                ]
+            }
         }
     },
     "require-dev": {

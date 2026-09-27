@@ -1,0 +1,14 @@
+[
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E18",
+    "command": "- `vendor/bin/pest tests/Arch/OwnershipGateTest.php` зелёный на живом дереве; все 4 фикстуры дают\n  ожидаемый fail (тесты `negative control: …` внутри файла, по одному на фикстуру).\n- `jq '[.violations[] | select(.kind==\"namespace\")] | length' tests/Arch/ownership-baseline.json` = `37`;\n  `jq '[.violations[] | select(.kind!=\"namespace\")] | length'` = `0`; `jq -r '.violations[] | \"\\(.found_in) \\(.object)\"' … | sort` совпадает с\n  `sort artifacts/P01-design/foreign-namespace.txt` (diff пуст).\n- Контроль «shrink-only»: во временной копии удалить одну запись baseline при живом нарушении → fail;\n  `bash scripts/test-quality-sensitivity.sh` зелёный с секцией `GATE-OWNERSHIP`.\n- `composer validate --no-check-publish` для 9 manifests; `vendor/bin/pest tests/Arch` зелёный целиком.\n- Independent review: после зелёной Validation, до `finalize`; reviewer/effort — из нормативной\n  строки `roadmap.md` `execution-sheet/v1`, свежий actor/context, reviewer model != executor; вход —\n  этот item-spec + diff + вывод Validation; итог в\n  Completion Notes строкой `review: <provider>/<model> <GREEN|findings:N>`; findings чинятся в этом\n  item, ≤2 раунда, дальше — эскалация. Без этой строки item не GREEN.",
+    "contract_sha256": "6e8caa2b4ad5cf0030fc64220edbc220d233d5d7cb64526a70fcca81026cb26b",
+    "spec_sha256": "4a46eb1f26474a496927a998fc059d4617620dc123113b60c0dc5d3feebca05d",
+    "head": "bd022024a953f2042dee0fc335d057e74575b686",
+    "tree": "a5468b9458c42206a414b66a1e1ce9854324923259e09650d51a257dabe2efa2",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+    "exit_code": 0,
+    "executed_at": "2026-09-27T16:04:05Z"
+  }
+]

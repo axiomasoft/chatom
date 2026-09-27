@@ -1,0 +1,20 @@
+> vendor/bin/pest tests/Arch/OwnershipGateTest.php
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\OwnershipGateTest[39m
+  [32;1m✓[39;22m[90m [39m[90mbaseline deletion exposes a live violation and fixed facts make bas[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnamespace ownership uses the longest prefix and exact class declarations[39m
+  [32;1m✓[39;22m[90m [39m[90mownership gate: live surfaces match the shrink-only baseline[39m[90m        [39m [90m0.44s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdynamic declarations are reported and unresolved growth fails[39m
+  [32;1m✓[39;22m[90m [39m[90mmissing ownership declarations fail closed[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: foreign-namespace[39m
+  [32;1m✓[39;22m[90m [39m[90msurface globs cannot overlap a foreign exact declaration[39m
+  [32;1m✓[39;22m[90m [39m[90mbaseline writing is forbidden for CI truthy values[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: double-table[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: stale-baseline[39m
+  [32;1m✓[39;22m[90m [39m[90mAST scan detects named command attributes, config keys and publish groups[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: undeclared-command[39m
+
+  [90mTests:[39m    [32;1m12 passed[39;22m[90m (88 assertions)[39m
+  [90mDuration:[39m [39m0.58s[39m
+  [90mRandom Order Seed:[39m [39m1790524591[39m
+

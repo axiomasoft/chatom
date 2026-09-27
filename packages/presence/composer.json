@@ -22,6 +22,17 @@
             "providers": [
                 "Chatom\\Presence\\Package\\PresenceServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Presence\\"
+                ],
+                "routes": [
+                    "chatom.presence.*",
+                    "chatom.typing.*"
+                ]
+            }
         }
     },
     "require-dev": {

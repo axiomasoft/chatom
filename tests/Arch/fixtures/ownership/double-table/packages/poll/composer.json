@@ -1,0 +1,14 @@
+{
+    "extra": {
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Poll\\"
+                ],
+                "tables": [
+                    "chatom_x"
+                ]
+            }
+        }
+    }
+}

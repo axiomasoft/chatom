@@ -28,6 +28,25 @@
             "providers": [
                 "Chatom\\Delivery\\DeliveryServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Delivery\\"
+                ],
+                "tables": [
+                    "chatom_outbox",
+                    "chatom_webhook_deliveries",
+                    "chatom_webhook_endpoints"
+                ],
+                "publish-tags": [
+                    "chatom-delivery-migrations"
+                ],
+                "commands": [
+                    "chatom:relay",
+                    "chatom:redrive"
+                ]
+            }
         }
     },
     "require-dev": {

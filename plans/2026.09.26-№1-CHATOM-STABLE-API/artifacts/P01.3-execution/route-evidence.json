@@ -1,0 +1,1 @@
+{"cwd": "/home/vostrikov/projects/packages/chatom", "effort": "high", "invocation": "$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3", "model": "gpt-6-sol", "model_class": "implementation", "source": "provider-thread-state", "source_version": "codex-turn-context-v1", "thread_id": "01a0e383-d817-7ff1-9367-b804731a1431", "ts": "2026-09-27T15:38:48Z"}

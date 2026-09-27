@@ -1,0 +1,12 @@
+{
+    "schema": "chatom-ownership-baseline/v1",
+    "unresolved_count": 0,
+    "violations": [
+        {
+            "kind": "namespace",
+            "object": "Chatom\\Services\\Missing",
+            "found_in": "poll",
+            "declared_by": "core"
+        }
+    ]
+}

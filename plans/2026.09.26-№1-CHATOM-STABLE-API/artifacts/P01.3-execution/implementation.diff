@@ -1,0 +1,1486 @@
+diff --git a/composer.json b/composer.json
+index 345908c..5433afc 100644
+--- a/composer.json
++++ b/composer.json
+@@ -97,10 +97,20 @@
+             "@refactor"
+         ],
+         "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
+-        "test:packages": "bash scripts/test-packages.sh"
++        "test:packages": "bash scripts/test-packages.sh",
++        "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php"
+     },
+     "scripts-descriptions": {
+         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",
+         "fix": "Auto-fix code style (Pint) and apply Rector refactorings."
++    },
++    "extra": {
++        "chatom": {
++            "unowned_allowed": {
++                "npm": [
++                    "playground"
++                ]
++            }
++        }
+     }
+ }
+diff --git a/packages/attachments/composer.json b/packages/attachments/composer.json
+index deecdca..dceb793 100644
+--- a/packages/attachments/composer.json
++++ b/packages/attachments/composer.json
+@@ -28,6 +28,25 @@
+             "providers": [
+                 "Chatom\\Attachments\\AttachmentsServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Attachments\\"
++                ],
++                "tables": [
++                    "chatom_attachments"
++                ],
++                "publish-tags": [
++                    "chatom-attachments-migrations"
++                ],
++                "commands": [
++                    "chatom:attachments:*"
++                ],
++                "routes": [
++                    "chatom.channels.attachments"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/core/composer.json b/packages/core/composer.json
+index 802a864..8267480 100644
+--- a/packages/core/composer.json
++++ b/packages/core/composer.json
+@@ -56,6 +56,75 @@
+             "providers": [
+                 "Chatom\\ChatomServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\"
++                ],
++                "tables": [
++                    "chatom_audit_records",
++                    "chatom_channels",
++                    "chatom_members",
++                    "chatom_mentions",
++                    "chatom_messages",
++                    "chatom_pins",
++                    "chatom_reactions",
++                    "chatom_receipts"
++                ],
++                "config": [
++                    "chatom"
++                ],
++                "publish-tags": [
++                    "chatom-config",
++                    "chatom-migrations"
++                ],
++                "commands": [
++                    "chatom:install",
++                    "chatom:make-extension",
++                    "chatom:make-panel",
++                    "chatom:panel:migrations",
++                    "chatom:prune",
++                    "chatom:doctor",
++                    "chatom:backfill-message-positions",
++                    "chatom:repair",
++                    "chatom:restore-rehearse"
++                ],
++                "routes": [
++                    "chatom.channels.index",
++                    "chatom.channels.store",
++                    "chatom.channels.show",
++                    "chatom.channels.update",
++                    "chatom.channels.destroy",
++                    "chatom.channels.archive",
++                    "chatom.channels.unarchive",
++                    "chatom.channels.recovery",
++                    "chatom.channels.pins",
++                    "chatom.channels.members.*",
++                    "chatom.messages.*",
++                    "chatom.mentions.*",
++                    "chatom.reactions.*",
++                    "chatom.extensions.*",
++                    "chatom.pins.*",
++                    "chatom.reads.*"
++                ],
++                "event-types": [
++                    "message.*",
++                    "channel.*",
++                    "member.*",
++                    "reaction.*",
++                    "extension.*",
++                    "viewer.*",
++                    "presence.*",
++                    "typing.*"
++                ],
++                "npm": [
++                    "@chatom/client",
++                    "@chatom/vue",
++                    "@chatom/react",
++                    "@chatom/widget"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/delivery/composer.json b/packages/delivery/composer.json
+index 0179410..b20d4b3 100644
+--- a/packages/delivery/composer.json
++++ b/packages/delivery/composer.json
+@@ -28,6 +28,25 @@
+             "providers": [
+                 "Chatom\\Delivery\\DeliveryServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Delivery\\"
++                ],
++                "tables": [
++                    "chatom_outbox",
++                    "chatom_webhook_deliveries",
++                    "chatom_webhook_endpoints"
++                ],
++                "publish-tags": [
++                    "chatom-delivery-migrations"
++                ],
++                "commands": [
++                    "chatom:relay",
++                    "chatom:redrive"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/forum/composer.json b/packages/forum/composer.json
+index f60bc06..b0d6353 100644
+--- a/packages/forum/composer.json
++++ b/packages/forum/composer.json
+@@ -46,6 +46,29 @@
+             "providers": [
+                 "Chatom\\Forum\\ForumServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Forum\\"
++                ],
++                "tables": [
++                    "chatom_forum_*",
++                    "forum_*"
++                ],
++                "config": [
++                    "forum"
++                ],
++                "commands": [
++                    "chatom:forum:*"
++                ],
++                "routes": [
++                    "chatom.forum.*"
++                ],
++                "npm": [
++                    "@chatom/forum"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/poll/composer.json b/packages/poll/composer.json
+index b20e908..a0c15d0 100644
+--- a/packages/poll/composer.json
++++ b/packages/poll/composer.json
+@@ -38,6 +38,19 @@
+             "providers": [
+                 "Chatom\\Poll\\PollServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Poll\\"
++                ],
++                "tables": [
++                    "chatom_poll_*"
++                ],
++                "npm": [
++                    "@chatom/poll"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/presence/composer.json b/packages/presence/composer.json
+index 795d02f..10983f5 100644
+--- a/packages/presence/composer.json
++++ b/packages/presence/composer.json
+@@ -22,6 +22,17 @@
+             "providers": [
+                 "Chatom\\Presence\\Package\\PresenceServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Presence\\"
++                ],
++                "routes": [
++                    "chatom.presence.*",
++                    "chatom.typing.*"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/push/composer.json b/packages/push/composer.json
+index 29bc328..1e5713c 100644
+--- a/packages/push/composer.json
++++ b/packages/push/composer.json
+@@ -18,6 +18,13 @@
+             "providers": [
+                 "Chatom\\Push\\PushServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Push\\"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/search/composer.json b/packages/search/composer.json
+index dfff69c..ecac068 100644
+--- a/packages/search/composer.json
++++ b/packages/search/composer.json
+@@ -21,6 +21,16 @@
+             "providers": [
+                 "Chatom\\Search\\SearchServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Search\\"
++                ],
++                "routes": [
++                    "chatom.channels.search"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/packages/voice/composer.json b/packages/voice/composer.json
+index 0039c37..eea3b1e 100644
+--- a/packages/voice/composer.json
++++ b/packages/voice/composer.json
+@@ -40,6 +40,19 @@
+             "providers": [
+                 "Chatom\\Voice\\VoiceServiceProvider"
+             ]
++        },
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Voice\\"
++                ],
++                "config": [
++                    "voice"
++                ],
++                "npm": [
++                    "@chatom/voice"
++                ]
++            }
+         }
+     },
+     "require-dev": {
+diff --git a/scripts/test-quality-sensitivity.sh b/scripts/test-quality-sensitivity.sh
+index 611796d..e6bd0b9 100755
+--- a/scripts/test-quality-sensitivity.sh
++++ b/scripts/test-quality-sensitivity.sh
+@@ -45,6 +45,29 @@ done
+ php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/shrunk.neon" --baseline-base-file="$copy/base.neon" >/dev/null
+ log "GATE-PHPSTAN-BASELINE accepts reduced count"
+ 
++# GATE-OWNERSHIP — fixtures, shrink-only comparison and CI seed prohibition
++copy="$TMP/ownership"
++mkdir -p "$copy"
++vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'negative control' > "$copy/fixtures.log" 2>&1
++log "GATE-OWNERSHIP all four negative fixtures reject violations"
++php -r '$b=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); array_shift($b["violations"]); file_put_contents($argv[2],json_encode($b,JSON_THROW_ON_ERROR));' \
++  "$ROOT/tests/Arch/ownership-baseline.json" "$copy/shrunk.json"
++if CHATOM_OWNERSHIP_BASELINE_PATH="$copy/shrunk.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/shrink.log" 2>&1; then
++  fail "GATE-OWNERSHIP accepted deletion of a live baseline violation"
++fi
++if ! grep -q 'new: namespace' "$copy/shrink.log"; then
++  fail "GATE-OWNERSHIP shrink failure did not detect the live violation"
++fi
++log "GATE-OWNERSHIP baseline deletion exposes live violation"
++if CI=true CHATOM_OWNERSHIP_BASELINE_WRITE=1 CHATOM_OWNERSHIP_BASELINE_PATH="$copy/ci-seed.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/ci-seed.log" 2>&1; then
++  fail "GATE-OWNERSHIP allowed baseline writing in CI"
++fi
++cp "$copy/ci-seed.log" "$ARTIFACT/ownership-ci-seed.log"
++if [[ -e "$copy/ci-seed.json" ]] || ! grep -q 'Baseline writing is forbidden in CI' "$copy/ci-seed.log"; then
++  fail "GATE-OWNERSHIP CI seed guard did not fail before writing"
++fi
++log "GATE-OWNERSHIP CI seed guard rejects write"
++
+ # GATE-SNAPSHOT — mutating the golden must produce a readable diff (compare-only gate)
+ copy="$TMP/snapshot-drift"
+ mkdir -p "$copy"
+@@ -64,7 +87,7 @@ else
+ fi
+ 
+ # GATE-REGRESSION — baseline self-check must redden a mutated ledger
+-if bash "$ROOT/scripts/test-regression-baseline.sh" --self-check >/dev/null 2>&1; then
++if bash "$ROOT/scripts/test-regression-baseline.sh" --self-check > "$ARTIFACT/regression-self-check.log" 2>&1; then
+   log "GATE-REGRESSION self-check reddens mutated ledger"
+ else
+   fail "GATE-REGRESSION self-check did not fail on mutation"
+
+diff --git a/tests/Arch/OwnershipGateTest.php b/tests/Arch/OwnershipGateTest.php
+new file mode 100644
+index 0000000..3f3fa4e
+--- /dev/null
++++ b/tests/Arch/OwnershipGateTest.php
+@@ -0,0 +1,227 @@
++<?php
++
++declare(strict_types=1);
++
++use Chatom\Events\EventFamilyRegistry;
++use Chatom\Tests\Arch\Support\OwnershipRegistry;
++use Chatom\Tests\Arch\Support\OwnershipTestCase;
++use Illuminate\Support\Facades\Artisan;
++use Illuminate\Support\Facades\Route;
++use Illuminate\Support\Facades\Schema;
++
++uses(OwnershipTestCase::class);
++
++function ownershipEmptyBaseline(): array
++{
++    return ['schema' => 'chatom-ownership-baseline/v1', 'unresolved_count' => 0, 'violations' => []];
++}
++
++function ownershipBaseline(string $path): array
++{
++    return json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
++}
++
++test('ownership gate: live surfaces match the shrink-only baseline', function (): void {
++    $root = dirname(__DIR__, 2);
++    $registry = OwnershipRegistry::fromRoot($root);
++    expect(config('database.default'))->toBe('testing')
++        ->and(config('database.connections.testing.driver'))->toBe('sqlite')
++        ->and(config('database.connections.testing.database'))->toBe(':memory:')
++        ->and(config('forum.connection'))->toBe('testing');
++    $before = Schema::getTableListing();
++    $runtime = [];
++
++    foreach (['core', 'attachments', 'delivery', 'poll', 'forum', 'voice', 'presence', 'search', 'push'] as $package) {
++        $path = $root.'/packages/'.$package.'/database/migrations';
++
++        if (! is_dir($path)) {
++            continue;
++        }
++        expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
++        $now = Schema::getTableListing();
++        foreach (array_diff($now, $before) as $table) {
++            $table = preg_replace('/^main\./', '', $table);
++
++            if ($table !== 'migrations') {
++                $runtime[] = ['kind' => 'tables', 'object' => $table, 'found_in' => $package];
++            }
++        }
++        $before = $now;
++    }
++
++    foreach (Route::getRoutes() as $route) {
++        $name = $route->getName();
++        $controller = $route->getAction('controller');
++
++        if (! is_string($controller)) {
++            continue;
++        }
++        $class = explode('@', $controller)[0];
++        $file = (new ReflectionClass($class))->getFileName();
++
++        if (! is_string($file) || ! preg_match('#^packages/([^/]+)/#', substr($file, strlen($root) + 1), $match)) {
++            continue;
++        }
++        expect($name)->toBeString('Package routes must be named: '.$controller);
++        $runtime[] = ['kind' => 'routes', 'object' => $name, 'found_in' => $match[1]];
++    }
++    foreach (EventFamilyRegistry::all() as $event) {
++        $runtime[] = ['kind' => 'event-types', 'object' => $event->wireKey, 'found_in' => 'core'];
++    }
++    $registry->addRuntimeFacts($runtime);
++    $factsPath = getenv('CHATOM_OWNERSHIP_FACTS_PATH');
++
++    if (is_string($factsPath) && $factsPath !== '') {
++        file_put_contents($factsPath, json_encode($registry->facts(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
++    }
++    $path = getenv('CHATOM_OWNERSHIP_BASELINE_PATH') ?: __DIR__.'/ownership-baseline.json';
++
++    if (getenv('CHATOM_OWNERSHIP_BASELINE_WRITE') === '1') {
++        expect(OwnershipRegistry::baselineWriteAllowed(getenv('CI') ?: ''))->toBeTrue('Baseline writing is forbidden in CI');
++        expect(is_file($path))->toBeFalse('Baseline seed is one-time; remove stale entries explicitly');
++        file_put_contents($path, json_encode($registry->baseline(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
++    }
++    $report = $registry->compare(ownershipBaseline($path));
++    expect($report->isGreen())->toBeTrue($report->diagnostics());
++});
++
++test('negative control: foreign-namespace', function (): void {
++    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace')->compare(ownershipEmptyBaseline());
++    expect($report->isGreen())->toBeFalse()->and($report->new)->toBe([
++        ['kind' => 'namespace', 'object' => 'Chatom\\Services\\X', 'found_in' => 'poll', 'declared_by' => 'core'],
++    ]);
++});
++
++test('negative control: double-table', function (): void {
++    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/double-table')->compare(ownershipEmptyBaseline());
++    expect($report->isGreen())->toBeFalse()->and($report->overlaps)->toHaveCount(1);
++});
++
++test('negative control: stale-baseline', function (): void {
++    $root = __DIR__.'/fixtures/ownership/stale-baseline';
++    $report = OwnershipRegistry::fromRoot($root)->compare(ownershipBaseline($root.'/ownership-baseline.json'));
++    expect($report->isGreen())->toBeFalse()->and($report->stale)->toHaveCount(1)->and($report->new)->toBe([]);
++});
++
++test('negative control: undeclared-command', function (): void {
++    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/undeclared-command')->compare(ownershipEmptyBaseline());
++    expect($report->isGreen())->toBeFalse()->and($report->new)->toBe([
++        ['kind' => 'commands', 'object' => 'chatom:orphan', 'found_in' => 'poll', 'declared_by' => '-'],
++    ]);
++});
++
++test('baseline writing is forbidden for CI truthy values', function (): void {
++    foreach (['true', 'TRUE', '1', 'yes'] as $ci) {
++        expect(OwnershipRegistry::baselineWriteAllowed($ci))->toBeFalse();
++    }
++    expect(OwnershipRegistry::baselineWriteAllowed(''))->toBeTrue();
++});
++
++/** @param array<string, array<string, list<string>>> $declarations */
++function ownershipMiniTree(array $declarations, string $source = ''): OwnershipRegistry
++{
++    $root = sys_get_temp_dir().'/chatom-ownership-'.bin2hex(random_bytes(8));
++
++    try {
++        foreach ($declarations as $package => $owns) {
++            $directory = $root.'/packages/'.$package;
++            mkdir($directory.'/src', 0777, true);
++            file_put_contents($directory.'/composer.json', json_encode(['extra' => ['chatom' => ['owns' => $owns]]], JSON_THROW_ON_ERROR));
++
++            if ($package === 'poll' && $source !== '') {
++                file_put_contents($directory.'/src/Probe.php', "<?php\n".$source);
++            }
++        }
++
++        return OwnershipRegistry::fromRoot($root);
++    } finally {
++        if (is_dir($root)) {
++            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
++                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
++            }
++            rmdir($root);
++        }
++    }
++}
++
++test('namespace ownership uses the longest prefix and exact class declarations', function (): void {
++    $registry = ownershipMiniTree([
++        'core' => ['namespaces' => ['Chatom\\']],
++        'poll' => ['namespaces' => ['Chatom\\Poll\\', 'Chatom\\Services\\Probe']],
++    ], 'namespace Chatom\Services; class Probe {} class ProbeMore {}');
++    expect($registry->overlaps())->toBe([])->and($registry->violations())->toBe([
++        ['kind' => 'namespace', 'object' => 'Chatom\\Services\\ProbeMore', 'found_in' => 'poll', 'declared_by' => 'core'],
++    ]);
++});
++
++test('surface globs cannot overlap a foreign exact declaration', function (): void {
++    $registry = ownershipMiniTree([
++        'core' => ['commands' => ['chatom:poll:*']],
++        'poll' => ['commands' => ['chatom:poll:close']],
++    ]);
++    expect($registry->compare(ownershipEmptyBaseline())->isGreen())->toBeFalse()
++        ->and($registry->overlaps())->toHaveCount(1);
++});
++
++test('AST scan detects named command attributes, config keys and publish groups', function (): void {
++    $registry = ownershipMiniTree(['poll' => [
++        'namespaces' => ['Chatom\\Poll\\'], 'commands' => ['chatom:probe'],
++        'config' => ['probe'], 'publish-tags' => ['probe-config', 'probe-assets'],
++    ]], <<<'SOURCE'
++namespace Chatom\Poll;
++use Symfony\Component\Console\Attribute\AsCommand;
++#[AsCommand(description: 'Probe', name: 'chatom:probe')]
++class Probe {
++    public function boot() {
++        $this->mergeConfigFrom(path: 'config.php', key: 'probe');
++        $this->publishes(['x' => 'y'], groups: ['probe-config', 'probe-assets']);
++    }
++}
++SOURCE);
++    expect($registry->facts())->toHaveCount(5)->and($registry->unresolved())->toBe([])
++        ->and($registry->compare(ownershipEmptyBaseline())->isGreen())->toBeTrue();
++});
++
++test('dynamic declarations are reported and unresolved growth fails', function (): void {
++    $registry = ownershipMiniTree(['poll' => ['namespaces' => ['Chatom\\Poll\\']]], <<<'SOURCE'
++namespace Chatom\Poll;
++class Probe {
++    protected $signature = UNKNOWN_COMMAND;
++    public function boot() {
++        $this->mergeConfigFrom('config.php', $key);
++        $this->publishes(['x' => 'y'], $group);
++    }
++}
++SOURCE);
++    $report = $registry->compare(ownershipEmptyBaseline());
++    expect($report->new)->toBe([])->and($report->unresolvedDelta)->toBe(3)
++        ->and($report->isGreen())->toBeFalse()->and($report->diagnostics())->toContain('unresolved: config packages/poll/src/Probe.php:');
++    $baseline = ownershipEmptyBaseline();
++    $baseline['unresolved_count'] = 3;
++    expect($registry->compare($baseline)->isGreen())->toBeTrue();
++});
++
++test('baseline deletion exposes a live violation and fixed facts make baseline stale', function (): void {
++    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace');
++    $baseline = $registry->baseline();
++    expect($registry->compare($baseline)->isGreen())->toBeTrue();
++    $baseline['violations'] = [];
++    expect($registry->compare($baseline)->new)->toHaveCount(1);
++    $fixed = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/stale-baseline');
++    expect($fixed->compare($registry->baseline())->stale)->toHaveCount(1);
++});
++
++test('missing ownership declarations fail closed', function (): void {
++    $root = sys_get_temp_dir().'/chatom-ownership-'.bin2hex(random_bytes(8));
++    mkdir($root.'/packages/poll', 0777, true);
++    file_put_contents($root.'/packages/poll/composer.json', '{}');
++
++    try {
++        expect(fn () => OwnershipRegistry::fromRoot($root))->toThrow(InvalidArgumentException::class, 'Missing extra.chatom.owns');
++    } finally {
++        unlink($root.'/packages/poll/composer.json');
++        rmdir($root.'/packages/poll');
++        rmdir($root.'/packages');
++        rmdir($root);
++    }
++});
+
+diff --git a/tests/Arch/ownership-baseline.json b/tests/Arch/ownership-baseline.json
+new file mode 100644
+index 0000000..72bc787
+--- /dev/null
++++ b/tests/Arch/ownership-baseline.json
+@@ -0,0 +1,228 @@
++{
++    "schema": "chatom-ownership-baseline/v1",
++    "unresolved_count": 0,
++    "violations": [
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Broadcasting\\BroadcastDomainEvents",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Console\\Commands\\RedriveCommand",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Console\\Commands\\RelayCommand",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Drivers\\Broadcast\\LaravelEchoBroadcastDriver",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Drivers\\Broadcast\\RedisBroadcastDriver",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Drivers\\Search\\DatabaseSearchDriver",
++            "found_in": "search",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Drivers\\Storage\\FlysystemStorageDriver",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Http\\Controllers\\AttachmentController",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Http\\Controllers\\PresenceController",
++            "found_in": "presence",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Http\\Controllers\\SearchController",
++            "found_in": "search",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Http\\Controllers\\TypingController",
++            "found_in": "presence",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Http\\Requests\\UploadAttachmentRequest",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Jobs\\DeliverWebhook",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Models\\Attachments\\Attachment",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Models\\Webhooks\\OutboxMessage",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Models\\Webhooks\\WebhookDelivery",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Models\\Webhooks\\WebhookEndpoint",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Presence\\ArrayPresenceStore",
++            "found_in": "core",
++            "declared_by": "presence"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Repositories\\Attachments\\EloquentAttachmentStoreRepository",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Attachments\\AttachmentService",
++            "found_in": "attachments",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Messages\\SearchService",
++            "found_in": "search",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\DeliveryAttempt",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\DeliveryGate",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\DeliveryIntent",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\DlqRedrive",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\EgressDecision",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\EndpointAudience",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\EventIntentFanout",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\FanoutOutcome",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\OutboxRelay",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\PayloadAudience",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\SignatureVerdict",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\SystemDnsResolver",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\WebhookDispatcher",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\WebhookEgress",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\WebhookSignature",
++            "found_in": "delivery",
++            "declared_by": "core"
++        },
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Webhooks\\WebhookStorage",
++            "found_in": "delivery",
++            "declared_by": "core"
++        }
++    ]
++}
+
+diff --git a/tests/Arch/Support/OwnershipRegistry.php b/tests/Arch/Support/OwnershipRegistry.php
+new file mode 100644
+index 0000000..a5829fd
+--- /dev/null
++++ b/tests/Arch/Support/OwnershipRegistry.php
+@@ -0,0 +1,374 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Chatom\Tests\Arch\Support;
++
++use FilesystemIterator;
++use InvalidArgumentException;
++use PhpParser\Node;
++use PhpParser\NodeFinder;
++use PhpParser\NodeTraverser;
++use PhpParser\NodeVisitor\NameResolver;
++use PhpParser\ParserFactory;
++use RecursiveDirectoryIterator;
++use RecursiveIteratorIterator;
++
++/**
++ * Static rules adapted from plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P00/scripts/surface-catalog.php.
++ * Ownership checks declarations, not reads/imports. Runtime tables/routes are supplied by Testbench.
++ *
++ * @phpstan-type Fact array{kind:string, object:string, found_in:string}
++ * @phpstan-type Violation array{kind:string, object:string, found_in:string, declared_by:string}
++ */
++final class OwnershipRegistry
++{
++    /** @var list<Fact> */
++    private array $facts = [];
++
++    /** @var list<array{kind:string, at:string}> */
++    private array $unresolved = [];
++
++    /**
++     * @param  array<string, array<string, list<string>>>  $declarations
++     * @param  array<string, list<string>>  $allowed
++     */
++    private function __construct(private readonly string $root, private readonly array $declarations, private readonly array $allowed) {}
++
++    public static function fromRoot(string $root): self
++    {
++        $root = rtrim($root, '/');
++        $declarations = [];
++        foreach (glob($root.'/packages/*', GLOB_ONLYDIR) ?: [] as $directory) {
++            $manifest = $directory.'/composer.json';
++
++            if (! is_file($manifest)) {
++                throw new InvalidArgumentException('Missing package manifest in '.$directory);
++            }
++            $data = self::json($manifest);
++            $package = basename(dirname($manifest));
++            $owns = $data['extra']['chatom']['owns'] ?? null;
++
++            if ($owns === null) {
++                if ($package === 'full') {
++                    continue;
++                }
++
++                throw new InvalidArgumentException('Missing extra.chatom.owns in '.$manifest);
++            }
++            foreach ($owns as $kind => $patterns) {
++                if (! in_array($kind, ['namespaces', 'tables', 'config', 'publish-tags', 'commands', 'routes', 'event-types', 'npm'], true)
++                    || ! is_array($patterns) || ! array_is_list($patterns)) {
++                    throw new InvalidArgumentException('Invalid ownership category in '.$manifest);
++                }
++                foreach ($patterns as $pattern) {
++                    // The manifest contract supports literals and one trailing suffix wildcard.
++                    if (! is_string($pattern) || $pattern === '' || substr_count($pattern, '*') > 1 || str_contains(rtrim($pattern, '*'), '*')) {
++                        throw new InvalidArgumentException('Invalid ownership pattern in '.$manifest);
++                    }
++                }
++            }
++            $declarations[$package] = $owns;
++        }
++        $allowed = is_file($root.'/composer.json') ? (self::json($root.'/composer.json')['extra']['chatom']['unowned_allowed'] ?? []) : [];
++        $registry = new self($root, $declarations, $allowed);
++        $registry->scan();
++
++        return $registry;
++    }
++
++    /** @return array<string, array<string, list<string>>> */
++    public function declarations(): array
++    {
++        return $this->declarations;
++    }
++
++    /** @return list<Fact> */
++    public function facts(): array
++    {
++        return self::sortedUnique($this->facts);
++    }
++
++    /** @param list<Fact> $facts */
++    public function addRuntimeFacts(array $facts): void
++    {
++        $this->facts = array_merge($this->facts, $facts);
++    }
++
++    /** @return list<array{kind:string, at:string}> */
++    public function unresolved(): array
++    {
++        return self::sortedUnique($this->unresolved);
++    }
++
++    /** @return list<Violation> */
++    public function violations(): array
++    {
++        $violations = [];
++        foreach ($this->facts() as $fact) {
++            $owners = $this->owners($fact['kind'], $fact['object']);
++
++            if ($owners === [] && $this->isAllowed($fact['kind'], $fact['object'])) {
++                continue;
++            }
++
++            if (count($owners) !== 1 || $owners[0] !== $fact['found_in']) {
++                $violations[] = $fact + ['declared_by' => implode('|', $owners) ?: '-'];
++            }
++        }
++
++        return self::sortedUnique($violations);
++    }
++
++    /** @return list<Violation> */
++    public function overlaps(): array
++    {
++        $patterns = [];
++        $overlaps = [];
++        foreach ($this->declarations as $package => $kinds) {
++            foreach ($kinds as $kind => $entries) {
++                foreach ($entries as $pattern) {
++                    foreach ($patterns[$kind] ?? [] as [$other, $previous]) {
++                        if ($other !== $package && self::intersects($kind, $pattern, $previous)) {
++                            $overlaps[] = ['kind' => $kind, 'object' => $previous.' <> '.$pattern, 'found_in' => $package, 'declared_by' => $other];
++                        }
++                    }
++                    $patterns[$kind][] = [$package, $pattern];
++                }
++            }
++        }
++
++        return self::sortedUnique($overlaps);
++    }
++
++    /** @param array{schema:string, unresolved_count:int, violations:list<Violation>} $baseline */
++    public function compare(array $baseline): OwnershipReport
++    {
++        if (($baseline['schema'] ?? '') !== 'chatom-ownership-baseline/v1'
++            || ! isset($baseline['violations'], $baseline['unresolved_count'])
++            || ! is_array($baseline['violations']) || ! array_is_list($baseline['violations'])
++            || ! is_int($baseline['unresolved_count']) || $baseline['unresolved_count'] < 0) {
++            throw new InvalidArgumentException('Invalid ownership baseline');
++        }
++        foreach ($baseline['violations'] as $violation) {
++            $keys = array_keys($violation);
++            sort($keys);
++
++            if ($keys !== ['declared_by', 'found_in', 'kind', 'object'] || count(array_filter($violation, 'is_string')) !== 4) {
++                throw new InvalidArgumentException('Invalid ownership baseline violation');
++            }
++        }
++        $actual = $this->violations();
++        $expected = self::sortedUnique($baseline['violations']);
++        $key = static fn (array $row): string => json_encode([$row['kind'], $row['object'], $row['found_in'], $row['declared_by']], JSON_THROW_ON_ERROR);
++        $actualKeys = array_map($key, $actual);
++        $expectedKeys = array_map($key, $expected);
++
++        return new OwnershipReport(
++            new: array_values(array_filter($actual, static fn (array $row): bool => ! in_array($key($row), $expectedKeys, true))),
++            stale: array_values(array_filter($expected, static fn (array $row): bool => ! in_array($key($row), $actualKeys, true))),
++            overlaps: $this->overlaps(),
++            unresolvedDelta: max(0, count($this->unresolved()) - $baseline['unresolved_count']),
++            unresolved: $this->unresolved(),
++        );
++    }
++
++    /** @return array{schema:string, unresolved_count:int, violations:list<Violation>} */
++    public function baseline(): array
++    {
++        return ['schema' => 'chatom-ownership-baseline/v1', 'unresolved_count' => count($this->unresolved()), 'violations' => $this->violations()];
++    }
++
++    public static function baselineWriteAllowed(string $ci): bool
++    {
++        return in_array(strtolower(trim($ci)), ['', '0', 'false'], true);
++    }
++
++    private function scan(): void
++    {
++        $parser = (new ParserFactory)->createForNewestSupportedVersion();
++        $finder = new NodeFinder;
++        foreach (array_keys($this->declarations) as $package) {
++            $base = $this->root.'/packages/'.$package;
++            foreach (glob($base.'/config/*.php') ?: [] as $file) {
++                $this->fact('config', basename($file, '.php'), $package);
++            }
++            foreach (self::phpFiles($base.'/src') as $file) {
++                $traverser = new NodeTraverser(new NameResolver);
++                $ast = $traverser->traverse($parser->parse((string) file_get_contents($file)) ?? []);
++                foreach ($finder->findInstanceOf($ast, Node\Stmt\ClassLike::class) as $type) {
++                    if ($type->name !== null && isset($type->namespacedName)) {
++                        $this->fact('namespace', $type->namespacedName->toString(), $package);
++                    }
++                }
++                foreach ($finder->findInstanceOf($ast, Node\Expr\MethodCall::class) as $call) {
++                    if (! $call->name instanceof Node\Identifier || $call->isFirstClassCallable()) {
++                        continue;
++                    }
++                    $kind = match ($call->name->toString()) {
++                        'mergeConfigFrom' => 'config', 'publishes', 'publishesMigrations' => 'publish-tags', default => null,
++                    };
++
++                    if ($kind !== null) {
++                        $value = self::argument($call->getArgs(), 1, $kind === 'config' ? 'key' : 'groups');
++                        $values = $value instanceof Node\Expr\Array_ ? array_map(static fn ($item) => $item?->value, $value->items) : [$value];
++                        foreach ($values as $node) {
++                            $this->literalFact($kind, $node, $package, $file, $call->getStartLine());
++                        }
++                    }
++                }
++                foreach ($finder->findInstanceOf($ast, Node\Stmt\Property::class) as $property) {
++                    foreach ($property->props as $prop) {
++                        if ($prop->name->toString() === 'signature') {
++                            $this->literalFact('commands', $prop->default, $package, $file, $prop->getStartLine());
++                        }
++                    }
++                }
++                foreach ($finder->findInstanceOf($ast, Node\Attribute::class) as $attribute) {
++                    if ($attribute->name->getLast() === 'AsCommand') {
++                        $this->literalFact('commands', self::argument($attribute->args, 0, 'name'), $package, $file, $attribute->getStartLine());
++                    }
++                }
++            }
++            foreach (glob($base.'/resources/contracts/events/*.json') ?: [] as $file) {
++                $name = basename($file, '.json');
++
++                // envelope.json is the shared envelope schema, not an event type.
++                if ($name !== 'envelope') {
++                    $parts = explode('-', $name, 2);
++                    $this->fact('event-types', implode('.', [$parts[0], str_replace('-', '_', $parts[1] ?? '')]), $package);
++                }
++            }
++        }
++        foreach (glob($this->root.'/clients/*/package.json') ?: [] as $manifest) {
++            $name = self::json($manifest)['name'] ?? null;
++
++            if (! is_string($name) || $name === '') {
++                throw new InvalidArgumentException('Missing npm name in '.$manifest);
++            }
++            // Until P02.7 the npm workspaces have no PHP package path; use the declared owner.
++            $this->fact('npm', $name, $this->owners('npm', $name)[0] ?? '-');
++        }
++    }
++
++    private function literalFact(string $kind, ?Node $value, string $package, string $file, int $line): void
++    {
++        if (! $value instanceof Node\Scalar\String_) {
++            $this->unresolved[] = ['kind' => $kind, 'at' => substr($file, strlen($this->root) + 1).':'.$line];
++
++            return;
++        }
++        $object = $kind === 'commands' ? preg_split('/\s+/', trim($value->value))[0] : $value->value;
++        $this->fact($kind, $object, $package);
++    }
++
++    private function fact(string $kind, string $object, string $package): void
++    {
++        $this->facts[] = ['kind' => $kind, 'object' => $object, 'found_in' => $package];
++    }
++
++    /** @return list<string> */
++    private function owners(string $kind, string $object): array
++    {
++        $owners = [];
++        $longest = -1;
++        foreach ($this->declarations as $package => $kinds) {
++            foreach ($kinds[$kind === 'namespace' ? 'namespaces' : $kind] ?? [] as $pattern) {
++                if (! self::matches($kind, $pattern, $object)) {
++                    continue;
++                }
++                $length = strlen(rtrim($pattern, '*'));
++
++                if ($length > $longest) {
++                    $owners = [];
++                    $longest = $length;
++                }
++
++                if ($length === $longest) {
++                    $owners[] = $package;
++                }
++            }
++        }
++        $owners = array_values(array_unique($owners));
++        sort($owners);
++
++        return $owners;
++    }
++
++    private function isAllowed(string $kind, string $object): bool
++    {
++        foreach ($this->allowed[$kind] ?? [] as $pattern) {
++            if (self::matches($kind, $pattern, $object)) {
++                return true;
++            }
++        }
++
++        return false;
++    }
++
++    private static function matches(string $kind, string $pattern, string $object): bool
++    {
++        return str_ends_with($pattern, '*') || (in_array($kind, ['namespace', 'namespaces'], true) && str_ends_with($pattern, '\\'))
++            ? str_starts_with($object, rtrim($pattern, '*')) : $object === $pattern;
++    }
++
++    private static function intersects(string $kind, string $a, string $b): bool
++    {
++        // Nested namespace prefixes are intentional (D-P01-06). Other surfaces reject glob collisions.
++        if ($kind === 'namespaces') {
++            return rtrim($a, '*') === rtrim($b, '*');
++        }
++
++        return self::matches($kind, $a, rtrim($b, '*')) || self::matches($kind, $b, rtrim($a, '*'));
++    }
++
++    /** @param list<Node\Arg> $args */
++    private static function argument(array $args, int $position, string $name): ?Node
++    {
++        foreach ($args as $arg) {
++            if ($arg->name?->toString() === $name) {
++                return $arg->value;
++            }
++        }
++
++        return isset($args[$position]) && $args[$position]->name === null ? $args[$position]->value : null;
++    }
++
++    /** @return list<string> */
++    private static function phpFiles(string $directory): array
++    {
++        if (! is_dir($directory)) {
++            return [];
++        }
++        $files = [];
++        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
++            if ($file->isFile() && $file->getExtension() === 'php') {
++                $files[] = $file->getPathname();
++            }
++        }
++        sort($files);
++
++        return $files;
++    }
++
++    /** @return array<string, mixed> */
++    private static function json(string $path): array
++    {
++        return json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
++    }
++
++    /** @template T of array
++     * @param  list<T>  $rows
++     * @return list<T>
++     */
++    private static function sortedUnique(array $rows): array
++    {
++        $unique = [];
++        foreach ($rows as $row) {
++            $unique[json_encode($row, JSON_THROW_ON_ERROR)] = $row;
++        }
++        ksort($unique, SORT_STRING);
++
++        return array_values($unique);
++    }
++}
+
+diff --git a/tests/Arch/Support/OwnershipTestCase.php b/tests/Arch/Support/OwnershipTestCase.php
+new file mode 100644
+index 0000000..d338583
+--- /dev/null
++++ b/tests/Arch/Support/OwnershipTestCase.php
+@@ -0,0 +1,26 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Chatom\Tests\Arch\Support;
++
++use Chatom\Tests\TestCase;
++use Illuminate\Foundation\Application;
++
++/**
++ * Provider boot compiles panel connections. Isolate before boot, so even a PG
++ * sensitivity run cannot make forum migrations write outside this in-memory DB.
++ */
++abstract class OwnershipTestCase extends TestCase
++{
++    /** @param Application $app */
++    protected function defineEnvironment($app): void
++    {
++        $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
++        $app['config']->set('database.default', 'testing');
++        $app['config']->set('database.connections.testing', [
++            'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true,
++        ]);
++        $app['config']->set('forum.connection', 'testing');
++    }
++}
+
+diff --git a/tests/Arch/Support/OwnershipReport.php b/tests/Arch/Support/OwnershipReport.php
+new file mode 100644
+index 0000000..8ad1fcb
+--- /dev/null
++++ b/tests/Arch/Support/OwnershipReport.php
+@@ -0,0 +1,44 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Chatom\Tests\Arch\Support;
++
++/** @phpstan-import-type Violation from OwnershipRegistry */
++final readonly class OwnershipReport
++{
++    /**
++     * @param  list<Violation>  $new
++     * @param  list<Violation>  $stale
++     * @param  list<Violation>  $overlaps
++     * @param  list<array{kind:string, at:string}>  $unresolved
++     */
++    public function __construct(
++        public array $new,
++        public array $stale,
++        public array $overlaps,
++        public int $unresolvedDelta,
++        public array $unresolved,
++    ) {}
++
++    public function isGreen(): bool
++    {
++        return $this->new === [] && $this->stale === [] && $this->overlaps === [] && $this->unresolvedDelta === 0;
++    }
++
++    public function diagnostics(): string
++    {
++        $lines = [];
++        foreach (['new', 'stale', 'overlaps'] as $category) {
++            foreach ($this->{$category} as $row) {
++                $lines[] = $category.': '.$row['kind'].' '.$row['object'].' found_in='.$row['found_in'].' declared_by='.$row['declared_by'];
++            }
++        }
++        $lines[] = 'unresolvedDelta='.$this->unresolvedDelta;
++        foreach ($this->unresolved as $row) {
++            $lines[] = 'unresolved: '.$row['kind'].' '.$row['at'];
++        }
++
++        return implode("\n", $lines);
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/stale-baseline/ownership-baseline.json b/tests/Arch/fixtures/ownership/stale-baseline/ownership-baseline.json
+new file mode 100644
+index 0000000..1ec923d
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/stale-baseline/ownership-baseline.json
+@@ -0,0 +1,12 @@
++{
++    "schema": "chatom-ownership-baseline/v1",
++    "unresolved_count": 0,
++    "violations": [
++        {
++            "kind": "namespace",
++            "object": "Chatom\\Services\\Missing",
++            "found_in": "poll",
++            "declared_by": "core"
++        }
++    ]
++}
+
+diff --git a/tests/Arch/fixtures/ownership/double-table/packages/poll/composer.json b/tests/Arch/fixtures/ownership/double-table/packages/poll/composer.json
+new file mode 100644
+index 0000000..af764c2
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/double-table/packages/poll/composer.json
+@@ -0,0 +1,14 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Poll\\"
++                ],
++                "tables": [
++                    "chatom_x"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/double-table/packages/core/composer.json b/tests/Arch/fixtures/ownership/double-table/packages/core/composer.json
+new file mode 100644
+index 0000000..0f5a1b8
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/double-table/packages/core/composer.json
+@@ -0,0 +1,14 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\"
++                ],
++                "tables": [
++                    "chatom_x"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/stale-baseline/packages/poll/composer.json b/tests/Arch/fixtures/ownership/stale-baseline/packages/poll/composer.json
+new file mode 100644
+index 0000000..bbc04b4
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/stale-baseline/packages/poll/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Poll\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/stale-baseline/packages/core/composer.json b/tests/Arch/fixtures/ownership/stale-baseline/packages/core/composer.json
+new file mode 100644
+index 0000000..448abed
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/stale-baseline/packages/core/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/composer.json b/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/composer.json
+new file mode 100644
+index 0000000..bbc04b4
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Poll\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/undeclared-command/packages/core/composer.json b/tests/Arch/fixtures/ownership/undeclared-command/packages/core/composer.json
+new file mode 100644
+index 0000000..448abed
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/undeclared-command/packages/core/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/src/C.php b/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/src/C.php
+new file mode 100644
+index 0000000..cfaadb8
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/undeclared-command/packages/poll/src/C.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Chatom\Poll;
++
++final class C
++{
++    protected $signature = 'chatom:orphan';
++}
+
+diff --git a/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/composer.json b/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/composer.json
+new file mode 100644
+index 0000000..bbc04b4
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\Poll\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/foreign-namespace/packages/core/composer.json b/tests/Arch/fixtures/ownership/foreign-namespace/packages/core/composer.json
+new file mode 100644
+index 0000000..448abed
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/foreign-namespace/packages/core/composer.json
+@@ -0,0 +1,11 @@
++{
++    "extra": {
++        "chatom": {
++            "owns": {
++                "namespaces": [
++                    "Chatom\\"
++                ]
++            }
++        }
++    }
++}
+
+diff --git a/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/src/X.php b/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/src/X.php
+new file mode 100644
+index 0000000..496de00
+--- /dev/null
++++ b/tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/src/X.php
+@@ -0,0 +1,7 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Chatom\Services;
++
++final class X {}

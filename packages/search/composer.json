@@ -21,6 +21,16 @@
             "providers": [
                 "Chatom\\Search\\SearchServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Search\\"
+                ],
+                "routes": [
+                    "chatom.channels.search"
+                ]
+            }
         }
     },
     "require-dev": {

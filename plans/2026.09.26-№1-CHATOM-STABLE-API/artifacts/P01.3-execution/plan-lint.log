@@ -1,0 +1,4 @@
+ERROR: plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.md:15: item P01.1: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
+ERROR: plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.md:15: item P01.2: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
+ERROR: plans/2026.09.26-№1-CHATOM-STABLE-API/root/contracts/read-budget-v1.md: read-budget-v1: контракт порога отсутствует или невалиден; D2 не может быть применён
+plan-lint: ПРОВАЛ (1 план(ов), 3 ошибок, 0 предупреждений; новых от рабочего дерева: 3)

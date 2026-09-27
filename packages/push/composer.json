@@ -18,6 +18,13 @@
             "providers": [
                 "Chatom\\Push\\PushServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Push\\"
+                ]
+            }
         }
     },
     "require-dev": {

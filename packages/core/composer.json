@@ -56,6 +56,75 @@
             "providers": [
                 "Chatom\\ChatomServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\"
+                ],
+                "tables": [
+                    "chatom_audit_records",
+                    "chatom_channels",
+                    "chatom_members",
+                    "chatom_mentions",
+                    "chatom_messages",
+                    "chatom_pins",
+                    "chatom_reactions",
+                    "chatom_receipts"
+                ],
+                "config": [
+                    "chatom"
+                ],
+                "publish-tags": [
+                    "chatom-config",
+                    "chatom-migrations"
+                ],
+                "commands": [
+                    "chatom:install",
+                    "chatom:make-extension",
+                    "chatom:make-panel",
+                    "chatom:panel:migrations",
+                    "chatom:prune",
+                    "chatom:doctor",
+                    "chatom:backfill-message-positions",
+                    "chatom:repair",
+                    "chatom:restore-rehearse"
+                ],
+                "routes": [
+                    "chatom.channels.index",
+                    "chatom.channels.store",
+                    "chatom.channels.show",
+                    "chatom.channels.update",
+                    "chatom.channels.destroy",
+                    "chatom.channels.archive",
+                    "chatom.channels.unarchive",
+                    "chatom.channels.recovery",
+                    "chatom.channels.pins",
+                    "chatom.channels.members.*",
+                    "chatom.messages.*",
+                    "chatom.mentions.*",
+                    "chatom.reactions.*",
+                    "chatom.extensions.*",
+                    "chatom.pins.*",
+                    "chatom.reads.*"
+                ],
+                "event-types": [
+                    "message.*",
+                    "channel.*",
+                    "member.*",
+                    "reaction.*",
+                    "extension.*",
+                    "viewer.*",
+                    "presence.*",
+                    "typing.*"
+                ],
+                "npm": [
+                    "@chatom/client",
+                    "@chatom/vue",
+                    "@chatom/react",
+                    "@chatom/widget"
+                ]
+            }
         }
     },
     "require-dev": {

@@ -1,0 +1,14 @@
+{
+    "extra": {
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\"
+                ],
+                "tables": [
+                    "chatom_x"
+                ]
+            }
+        }
+    }
+}

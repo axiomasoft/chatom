@@ -1,0 +1,3347 @@
+[
+    {
+        "kind": "commands",
+        "object": "chatom:attachments:sweep",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:backfill-message-positions",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:doctor",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:forum:rerank",
+        "found_in": "forum"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:install",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:make-extension",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:make-panel",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:panel:migrations",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:prune",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:redrive",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:relay",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:repair",
+        "found_in": "core"
+    },
+    {
+        "kind": "commands",
+        "object": "chatom:restore-rehearse",
+        "found_in": "core"
+    },
+    {
+        "kind": "config",
+        "object": "chatom",
+        "found_in": "core"
+    },
+    {
+        "kind": "config",
+        "object": "forum",
+        "found_in": "forum"
+    },
+    {
+        "kind": "config",
+        "object": "voice",
+        "found_in": "voice"
+    },
+    {
+        "kind": "event-types",
+        "object": "channel.archived",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "channel.created",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "channel.updated",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "extension.updated",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "member.added",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "member.removed",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "member.role_changed",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.created",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.deleted",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.pinned",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.read",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.sending",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.unpinned",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "message.updated",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "presence.changed",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "reaction.added",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "reaction.removed",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "typing.started",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "typing.stopped",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "viewer.extension_state",
+        "found_in": "core"
+    },
+    {
+        "kind": "event-types",
+        "object": "viewer.read",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Actions\\Messages\\BackfillMessagePositions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Attachments\\AttachmentsServiceProvider",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Attachments\\Commands\\SweepAttachmentsCommand",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Audit\\Audits",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Audit\\DatabaseAuditRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Audit\\RecordingAuditRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Broadcasting\\BroadcastDomainEvents",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Capabilities\\Capability",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Capabilities\\CapabilityCompiler",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Capabilities\\CapabilityRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Capabilities\\CapabilityState",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Capabilities\\PanelCapabilities",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\ChatManager",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Chatom",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\ChatomServiceProvider",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Configuration\\ConfigurationCompiler",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Configuration\\RuntimeDefinitions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\BackfillMessagePositionsCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\DoctorCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\InstallCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\MakeExtensionCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\MakePanelCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\PanelMigrationsCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\PruneCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\RedriveCommand",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\RelayCommand",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\RepairCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Console\\Commands\\RestoreRehearseCommand",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Content\\ChatomDocument",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Content\\DocumentValidator",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Content\\PlainTextRenderer",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\AgentHandler",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Attachments\\AttachmentProbe",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Attachments\\AttachmentStoreRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Attachments\\FinalizesValidatedAttachments",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Audit\\AuditRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Channels\\ChannelRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\ChatAgent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Chatable",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Drivers\\AddressableStorageDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Drivers\\BroadcastDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Drivers\\PushDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Drivers\\SearchDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Drivers\\StorageDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Extensions\\ExtensionHandler",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Extensions\\ExtensionPayload",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Extensions\\ProjectsActionState",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Extensions\\ProvidesViewerProjection",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\IdStrategy",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Mentions\\MentionRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Messages\\MessagePipe",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Messages\\MessageRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Operations\\OperationReceiptStore",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Pins\\PinRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Presence\\PresenceStore",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Reactions\\ReactionRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Recovery\\RecoveryReader",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Repair\\ProjectionRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Telemetry\\SignalRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\UserResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Webhooks\\DnsResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Contracts\\Webhooks\\OutboundEventSink",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Attachments\\AttachmentData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Audit\\AuditRecord",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Channels\\CreateChannelData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Channels\\QueryChannelsData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Extensions\\ImageData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Extensions\\LinkCardData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Extensions\\ResolvedExtension",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Messages\\EditMessageData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Messages\\PushNotificationData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Messages\\SendMessageData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Recovery\\RecoveryNotice",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Recovery\\RecoveryRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Repair\\RepairManifest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Data\\Repair\\RepairScope",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Delivery\\DeliveryServiceProvider",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Delivery\\DispatchingOutboundSink",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\CapabilityDiagnostic",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\ConfigurationDiagnostics",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\DoctorFinding",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\DoctorReport",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\DoctorReportBuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Diagnostics\\ReceiptDiagnostics",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Broadcast\\LaravelEchoBroadcastDriver",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Broadcast\\NullBroadcastDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Broadcast\\RedisBroadcastDriver",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Push\\NullPushDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Search\\DatabaseSearchDriver",
+        "found_in": "search"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Search\\NullSearchDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Storage\\FlysystemStorageDriver",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Drivers\\Storage\\NullStorageDriver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Attachments\\AttachmentType",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Attachments\\MediaState",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Audit\\AuditAction",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\ChannelTypes\\ChannelAction",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Channels\\ChannelTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Errors\\ErrorCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Members\\MemberRole",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Members\\MembershipTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Members\\ReadMarkTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Messages\\DeleteScope",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Messages\\MessageStatus",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Messages\\MessageTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Messages\\MessageType",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Messages\\PositionSource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Operations\\ReceiptCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Pins\\PinTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Reactions\\ReactionTransitionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Repair\\RepairOutcome",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Telemetry\\MetricOperation",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Telemetry\\MetricOutcome",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Telemetry\\ProjectionCode",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Telemetry\\SignalName",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Webhooks\\DeliveryScope",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Webhooks\\SuppressionReason",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Enums\\Webhooks\\WebhookEvent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Channels\\ChannelArchived",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Channels\\ChannelCreated",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Channels\\ChannelUpdated",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\EventAudience",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\EventEnvelope",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\EventFamily",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\EventFamilyRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\EventKind",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Extensions\\ExtensionUpdated",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Members\\MemberAdded",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Members\\MemberRemoved",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Members\\MemberRoleChanged",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Members\\MessagesRead",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Messages\\MessageDeleted",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Messages\\MessageEdited",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Messages\\MessageSending",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Messages\\MessageSent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Pins\\MessagePinned",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Pins\\MessageUnpinned",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Presence\\PresenceChanged",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Presence\\TypingStarted",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Presence\\TypingStopped",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Reactions\\ReactionAdded",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\Reactions\\ReactionRemoved",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Events\\UnknownEventException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\ActionNotAllowedException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Attachments\\AttachmentTooLargeException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Attachments\\AttachmentsDisabledException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Capabilities\\CapabilityAbsentException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\ChannelTypes\\InvalidChannelTypeException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Channels\\ChannelNotFoundException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Channels\\ChannelTransitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Channels\\DirectChannelsUnsupportedException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\ChatomException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Configuration\\FrozenDefinitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Configuration\\InvalidConfigurationException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Configuration\\SharedStorageException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Configuration\\StaleScopeException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Configuration\\UnknownPanelConnectionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Drivers\\StorageDriverUnavailableException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Extensions\\DuplicateExtensionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Extensions\\ExtensionInstanceNotFoundException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Extensions\\ExtensionNotInteractiveException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Extensions\\InvalidExtensionDefinitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Extensions\\UnknownExtensionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Members\\MembershipTransitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Messages\\MessageNotFoundException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Messages\\MessageRejectedException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Messages\\MessageTransitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\NotAMemberException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Operations\\ReceiptConflictException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Operations\\ReceiptContentionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Operations\\ReceiptIntentException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Operations\\ReceiptIsolationException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Operations\\UnknownFingerprintVersionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Panels\\UnknownPanelException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Pins\\PinTransitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Pipeline\\InvalidPipelineException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\RateLimitExceededException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Reactions\\ReactionNotAllowedException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Reactions\\ReactionTransitionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\RepairRefusedException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Exceptions\\Storage\\MixedConnectionException",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Facades\\Chatom",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Moderation\\FlagPostAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Moderation\\HidePostAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Moderation\\ResolveFlagAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Moderation\\RestorePostAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\ReadState\\MarkTopicReadAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Subscriptions\\DeleteSubscriptionAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Subscriptions\\SetSubscriptionAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Topics\\AcceptAnswerAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Topics\\CreateTopicAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Actions\\Votes\\CastVoteAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Console\\Commands\\RerankTopicsCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Moderation\\FlagPostCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Moderation\\HidePostCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Moderation\\RestorePostCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Ranking\\TopicSignal",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\ReadState\\MarkTopicReadCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Search\\ForumSearchQuery",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Search\\ForumSearchResults",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Subscriptions\\DeleteSubscriptionCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Subscriptions\\SetSubscriptionCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Topics\\AcceptAnswerCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Topics\\CreateTopicCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Votes\\CastVoteCommand",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Votes\\ForumVoteProjection",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Data\\Votes\\ForumVoteTally",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Enums\\Ranking\\ForumFeedSort",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Enums\\Search\\ForumSearchSort",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Enums\\Subscriptions\\ForumSubscriptionLevel",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Enums\\Subscriptions\\ForumSubscriptionTarget",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Enums\\Taxonomy\\ForumTagType",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Exceptions\\ForumPanelMisconfiguredException",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\ForumServiceProvider",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Concerns\\ResolvesForumPanel",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Moderation\\ForumModerationController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\ReadState\\ForumReadStateController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Search\\ForumSearchController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Subscriptions\\ForumSubscriptionController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Taxonomy\\ForumTaxonomyController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Topics\\ForumTopicController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Controllers\\Votes\\ForumVoteController",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Moderation\\FlagPostRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Moderation\\HidePostRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Moderation\\RestorePostRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\ReadState\\MarkTopicReadRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Search\\SearchRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Subscriptions\\DeleteSubscriptionRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Subscriptions\\SetSubscriptionRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Topics\\AcceptAnswerRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Topics\\CreateTopicRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Requests\\Votes\\CastVoteRequest",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Moderation\\ForumFlagResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\ReadState\\ForumTopicReadStateResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\ReadState\\ForumTopicViewerState",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Search\\ForumSearchResultResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Subscriptions\\ForumSubscriptionResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Taxonomy\\ForumCategoryResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Taxonomy\\ForumTagResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Topics\\ForumPostAccepted",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Topics\\ForumTopicResource",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Http\\Resources\\Votes\\ForumPostVote",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Listeners\\Ranking\\MarkTopicNeedsRerank",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Listeners\\Search\\ProjectSearchDocument",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Moderation\\Concerns\\UsesForumPanel",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Moderation\\ForumFlag",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Moderation\\ForumMemberTrust",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Moderation\\ForumModerationAction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumAttachment",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumChannel",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumMember",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumMention",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumMessage",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Panel\\ForumReaction",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\ReadState\\ForumTopicUserState",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Search\\ForumSearchDocument",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Subscriptions\\ForumSubscription",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumCategory",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumCategoryTagRule",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumTag",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumTagGroup",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumTagGroupMember",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Taxonomy\\ForumTopicTag",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Topics\\ForumTopic",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Votes\\ForumMessageVote",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Models\\Votes\\ForumMessageVoteStat",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Panels\\ForumPanelProvider",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Pipeline\\Concerns\\GatesForumPosts",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Pipeline\\Pipes\\ContentLimitsPipe",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repair\\ForumRankRebuilder",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repair\\ForumSearchRebuilder",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repair\\ForumVoteRebuilder",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumFlagReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumFlagStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumMemberTrustReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumMemberTrustStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumModerationReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumModerationStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Moderation\\ForumPostReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Ranking\\ForumRankingReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Ranking\\ForumRankingStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\ReadState\\ForumReadStateReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\ReadState\\ForumReadStateStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Search\\ForumSearchReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Search\\ForumSearchStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Subscriptions\\ForumSubscriptionReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Subscriptions\\ForumSubscriptionStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Taxonomy\\ForumCategoryReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Taxonomy\\ForumCategoryTagRuleReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Taxonomy\\ForumTagReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Taxonomy\\ForumTopicTagStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Topics\\ForumTopicReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Topics\\ForumTopicStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Votes\\ForumVoteReadRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Repositories\\Votes\\ForumVoteStoreRepository",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumIntegritySchema",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumModerationTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumReadStateTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumSchemaConnection",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumSearchTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumTrustTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Schema\\ForumVoteTables",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Moderation\\ForumDocumentInventory",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Moderation\\ForumModerationAuthorization",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Moderation\\ForumTrust",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Panels\\ForumCompanionContext",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Ranking\\ForumRankKey",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Ranking\\HotScore",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Ranking\\RecomputeTopicScoresService",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\ReadState\\ForumReadStateAuthorization",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Search\\ForumSearchService",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Subscriptions\\ForumSubscriptionTargetValidator",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Taxonomy\\ForumTagRuleValidator",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Taxonomy\\ForumTaxonomyGraph",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Topics\\ForumTopicAuthorization",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Votes\\ForumVoteAuthorization",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Forum\\Services\\Votes\\WilsonScore",
+        "found_in": "forum"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\ContractFiles",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\EntityTag",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\ErrorStatus",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\EventContractFiles",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\HistoryCursor",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\HttpError",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Contract\\PaginationQuery",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\AttachmentController",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\ChannelController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\Controller",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\ExtensionActionController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\MentionController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\MessageController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\PinController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\PresenceController",
+        "found_in": "presence"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\ReactionController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\ReadReceiptController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\RecoveryController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\SearchController",
+        "found_in": "search"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Controllers\\TypingController",
+        "found_in": "presence"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Middleware\\ResolveChatomUser",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\AddMemberRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\AddReactionRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\ChannelRevisionRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\ChatomFormRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\Concerns\\ReadsExpectedRevision",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\CreateChannelRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\DeleteMessageRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\EditMessageRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\ExtensionActionRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\MarkReadRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\SendMessageRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\UpdateChannelRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Requests\\UploadAttachmentRequest",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\AttachmentResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\ChannelResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\Concerns\\FormatsTimestamps",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\Concerns\\SendsRevisionTag",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\CursorResourceCollection",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\ExtensionResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\MemberResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\MentionResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\MessageResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\PinResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\Resources\\ReactionResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\UserResolution\\AuthUserResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Http\\UserResolution\\IdChatable",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Jobs\\DeliverWebhook",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Jobs\\ReauthorizeScopedWork",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Attachments\\Attachment",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Channels\\Channel",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Concerns\\HasChatomKey",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Concerns\\HasChatomPanel",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Concerns\\HasExtraData",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Members\\ChannelMember",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Mentions\\Mention",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Messages\\Message",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Operations\\OperationReceipt",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Pins\\Pin",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Reactions\\Reaction",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Webhooks\\OutboxMessage",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Webhooks\\WebhookDelivery",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Models\\Webhooks\\WebhookEndpoint",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ActorIdentity",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ChannelTransitionResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ConnectionOperationReceiptStore",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ExtensionActionFingerprint",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\FingerprintVersions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MembershipTransitionContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MembershipTransitionResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MessageReplayGuard",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MessageSendFingerprint",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MessageTransitionContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\MessageTransitionResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\OperationFingerprint",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\PinTransitionContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\PinTransitionResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReactionTransitionContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReactionTransitionResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReadWatermarkAdvanceResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReceiptCompletion",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReceiptIntent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReceiptResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\ReceiptRetention",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Operations\\SendMessageResult",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\ChatPanelProvider",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\DefaultChatPanel",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\Panel",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\PanelMigrationGenerator",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\PanelRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\PanelStorage",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Panels\\PanelTableResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\OperationContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\ApplyContentFilters",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\AttachExtensions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\AuthorizeSender",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\BroadcastMessage",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\EnforceRateLimit",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\NormalizeContent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\NotifyOfflineMembers",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\ParseMentions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\PersistAttachments",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\PersistMentions",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\PersistMessage",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\TriggerWebhooks",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\ValidateAttachments",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\Pipes\\ValidateContent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\SendContext",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Pipeline\\SendMessagePipeline",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Policies\\Channels\\ChannelPolicy",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Policies\\Messages\\MessagePolicy",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Policies\\Panels\\PanelPolicyResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Data\\PollData",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Data\\PollOption",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Handlers\\PollHandler",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Models\\PollExtension",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Models\\PollVote",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\PollServiceProvider",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Repair\\PollTallyRebuilder",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Schema\\PollIntegritySchema",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Poll\\Schema\\PollTables",
+        "found_in": "poll"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Presence\\ArrayPresenceStore",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Presence\\CachePresenceStore",
+        "found_in": "presence"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Presence\\Package\\PresenceServiceProvider",
+        "found_in": "presence"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Presence\\RedisPresenceStore",
+        "found_in": "presence"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Push\\PushServiceProvider",
+        "found_in": "push"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\EloquentReactionRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\Http\\AddReactionRequest",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\Http\\ReactionController",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\Http\\ReactionResource",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\Reaction",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\ReactionAdded",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\ReactionRemoved",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Reactions\\ReactionService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\ActivityRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\MemberCountRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\ProjectionRepairRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\PublicReadRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\ReactionRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\RepairService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\RestoreRehearsal",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\UnreadRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repair\\VerifyOnlyRebuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Attachments\\EloquentAttachmentStoreRepository",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Channels\\EloquentChannelRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Mentions\\EloquentMentionRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Messages\\EloquentMessageRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Pins\\EloquentPinRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Reactions\\EloquentReactionRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Repositories\\Recovery\\EloquentRecoveryReader",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\AttachmentLifecycleSchema",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\AttachmentStagingSchema",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\AutoIncrementIds",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\ChatomSchema",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\IdStrategyResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\PanelTablesBuilder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\UlidIds",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Schema\\Uuid7Ids",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Search\\SearchServiceProvider",
+        "found_in": "search"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Attachments\\AttachmentService",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\ChannelTypes\\SenderAuthorization",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Channels\\ChannelService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Extensions\\ExtensionActionService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Extensions\\ExtensionChildWriter",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Extensions\\MessageExtensionResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Members\\ReadReceiptService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Mentions\\MentionService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Messages\\MessageService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Messages\\SearchService",
+        "found_in": "search"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Pins\\PinService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Presence\\PresenceService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Presence\\TypingService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Reactions\\ReactionService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Recovery\\RecoveryConvergence",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Recovery\\RecoveryService",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Viewer\\ViewerProjection",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\DeliveryAttempt",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\DeliveryGate",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\DeliveryIntent",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\DlqRedrive",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\EgressDecision",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\EndpointAudience",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\EventIntentFanout",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\FanoutOutcome",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\OutboxRelay",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\PayloadAudience",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\SignatureVerdict",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\SystemDnsResolver",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\WebhookDispatcher",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\WebhookEgress",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\WebhookSignature",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Services\\Webhooks\\WebhookStorage",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\Attachments\\NullAttachmentProbe",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\Attachments\\NullAttachmentStoreRepository",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ChannelTypeDefinition",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ChannelTypePresets",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ChannelTypeRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\Config",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ErrorRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ExtensionPresets",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ExtensionRegistry",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ExtensionTypeDefinition",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\PanelTransaction",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\RestoredScope",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ScopeIdentity",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ScopeRehydrator",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\ScopeResolver",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\Webhooks\\NullOutboundEventSink",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Support\\Webhooks\\OutboundIntent",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Telemetry\\LabelGuard",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Telemetry\\NullSignalRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Telemetry\\RecordingSignalRecorder",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Telemetry\\Redactor",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Telemetry\\Signals",
+        "found_in": "core"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Voice\\Data\\VoiceData",
+        "found_in": "voice"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Voice\\Exceptions\\MediaProbeUnavailableException",
+        "found_in": "voice"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Voice\\Probes\\FfprobeAttachmentProbe",
+        "found_in": "voice"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Voice\\Testing\\FakeAttachmentProbe",
+        "found_in": "voice"
+    },
+    {
+        "kind": "namespace",
+        "object": "Chatom\\Voice\\VoiceServiceProvider",
+        "found_in": "voice"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/client",
+        "found_in": "core"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/forum",
+        "found_in": "forum"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/poll",
+        "found_in": "poll"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/react",
+        "found_in": "core"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/voice",
+        "found_in": "voice"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/vue",
+        "found_in": "core"
+    },
+    {
+        "kind": "npm",
+        "object": "@chatom/widget",
+        "found_in": "core"
+    },
+    {
+        "kind": "npm",
+        "object": "playground",
+        "found_in": "-"
+    },
+    {
+        "kind": "publish-tags",
+        "object": "chatom-attachments-migrations",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "publish-tags",
+        "object": "chatom-config",
+        "found_in": "core"
+    },
+    {
+        "kind": "publish-tags",
+        "object": "chatom-delivery-migrations",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "publish-tags",
+        "object": "chatom-migrations",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.archive",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.attachments",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.destroy",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.index",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.members.destroy",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.members.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.pins",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.recovery",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.search",
+        "found_in": "search"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.show",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.unarchive",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.channels.update",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.extensions.actions",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.categories.index",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.flags.resolve",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.messages.flag",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.messages.hide",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.messages.restore",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.messages.vote",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.search",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.subscriptions.destroy",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.subscriptions.index",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.subscriptions.store",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.subscriptions.update",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.tags.index",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.accept",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.flags",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.index",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.read",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.show",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.forum.topics.store",
+        "found_in": "forum"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.mentions.index",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.messages.destroy",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.messages.index",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.messages.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.messages.update",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.pins.destroy",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.pins.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.presence.heartbeat",
+        "found_in": "presence"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.presence.online",
+        "found_in": "presence"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.reactions.destroy",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.reactions.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.reads.store",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.reads.unread",
+        "found_in": "core"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.typing.start",
+        "found_in": "presence"
+    },
+    {
+        "kind": "routes",
+        "object": "chatom.typing.stop",
+        "found_in": "presence"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_attachments",
+        "found_in": "attachments"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_audit_records",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_channels",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_categories",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_category_tag_rules",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_flags",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_member_trust",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_message_vote_stats",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_message_votes",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_moderation",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_search_document",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_subscriptions",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_tag_group_members",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_tag_groups",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_tags",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_topic_tags",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_topic_user_state",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_forum_topics",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_members",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_mentions",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_messages",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_outbox",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_pins",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_poll_extensions",
+        "found_in": "poll"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_poll_votes",
+        "found_in": "poll"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_reactions",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_receipts",
+        "found_in": "core"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_webhook_deliveries",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "tables",
+        "object": "chatom_webhook_endpoints",
+        "found_in": "delivery"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_attachments",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_channels",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_members",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_mentions",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_messages",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_reactions",
+        "found_in": "forum"
+    },
+    {
+        "kind": "tables",
+        "object": "forum_receipts",
+        "found_in": "forum"
+    }
+]

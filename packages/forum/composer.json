@@ -46,6 +46,29 @@
             "providers": [
                 "Chatom\\Forum\\ForumServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Forum\\"
+                ],
+                "tables": [
+                    "chatom_forum_*",
+                    "forum_*"
+                ],
+                "config": [
+                    "forum"
+                ],
+                "commands": [
+                    "chatom:forum:*"
+                ],
+                "routes": [
+                    "chatom.forum.*"
+                ],
+                "npm": [
+                    "@chatom/forum"
+                ]
+            }
         }
     },
     "require-dev": {

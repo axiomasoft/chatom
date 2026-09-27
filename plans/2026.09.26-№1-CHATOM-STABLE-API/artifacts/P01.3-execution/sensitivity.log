@@ -1,0 +1,10 @@
+[gate-sensitivity] commit=bd022024a953f2042dee0fc335d057e74575b686
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects grown baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects new baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE accepts reduced count
+[gate-sensitivity] GATE-OWNERSHIP all four negative fixtures reject violations
+[gate-sensitivity] GATE-OWNERSHIP baseline deletion exposes live violation
+[gate-sensitivity] GATE-OWNERSHIP CI seed guard rejects write
+[gate-sensitivity] GATE-SNAPSHOT controlled symbol drift diff bytes=32823
+[gate-sensitivity] GATE-FIXTURE negative control passes
+[gate-sensitivity] FAIL: GATE-REGRESSION self-check did not fail on mutation

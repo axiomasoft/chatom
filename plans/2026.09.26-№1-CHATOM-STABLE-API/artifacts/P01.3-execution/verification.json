@@ -1,0 +1,109 @@
+{
+  "item": "P01.3",
+  "executor": "codex/gpt-6-sol/high",
+  "review": {
+    "actor": "cursor/grok-4.6/high",
+    "status": "GREEN",
+    "fresh_session_id": "675bed7c-813c-4219-b085-26c8000634fc",
+    "request_id": "24d3eb0a-0865-41e3-9419-4f461c22e46b",
+    "evidence": "review-round1.json",
+    "required_findings": 0,
+    "optional_nits": 3
+  },
+  "validation": {
+    "ownership": {
+      "passed": 12,
+      "assertions": 88,
+      "exit_code": 0,
+      "log": "ownership.log"
+    },
+    "arch": {
+      "passed": 73,
+      "assertions": 185,
+      "exit_code": 0,
+      "log": "arch.log"
+    },
+    "root_test": {
+      "passed": 1741,
+      "skipped": 34,
+      "assertions": 7381,
+      "exit_code": 0,
+      "log": "test.log"
+    },
+    "manifests": {
+      "valid": 10,
+      "exit_code": 0,
+      "log": "manifests.log"
+    },
+    "lint": {
+      "exit_code": 0,
+      "log": "lint.log"
+    },
+    "analyse": {
+      "exit_code": 0,
+      "log": "analyse.log"
+    },
+    "refactor": {
+      "exit_code": 0,
+      "log": "refactor.log"
+    },
+    "sensitivity": {
+      "exit_code": 0,
+      "database": "owned PostgreSQL17 _test identity with preflight",
+      "log": "sensitivity-pg.log",
+      "legacy_optional_skip": "GATE-DB-GUARD unit absent"
+    },
+    "isolation": {
+      "exit_code": 0,
+      "unreachable_input_profile": "pgsql / ownership-must-not-connect.invalid / not_a_test_database",
+      "actual": "SQLite :memory: before provider boot",
+      "log": "isolation.log"
+    },
+    "baseline": {
+      "namespace": 37,
+      "other": 0,
+      "unresolved": 0,
+      "reference_comparison": "exact match"
+    },
+    "inventory": {
+      "commands": 13,
+      "config": 3,
+      "event-types": 21,
+      "namespace": 537,
+      "npm": 8,
+      "publish-tags": 4,
+      "routes": 47,
+      "tables": 36
+    }
+  },
+  "product_sha256": {
+    "composer.json": "8298c6bb9da0a70e491fad49b787b8b0ff7349ef7c3c239bc8a722aebe5bcaa4",
+    "packages/attachments/composer.json": "f2ff02c8f9eeb418079c02dc9f61851b7a24cf90818b58ac57ee22680480813c",
+    "packages/core/composer.json": "2bdffc8357e7b72ecb81ebe9db93984843dca2b30ca00467ac23928b5dc15cc9",
+    "packages/delivery/composer.json": "7127f7dab126705af228b263d331f6e278d97f5da167a6b58e11879a6521a6ef",
+    "packages/forum/composer.json": "5225211b3a678d84b03aff90bc20334489b648da88cde1644df206badaea2369",
+    "packages/poll/composer.json": "219e15d15ee7407cdd619cc1501e4f50702555d15735573ae3e43abb62dc4efd",
+    "packages/presence/composer.json": "ddd396d53db7af6cb97d4cbd7cb857a123c187a2df3b4aad1a7a4d1e3f6ae22c",
+    "packages/push/composer.json": "3831047d80297e8fb1b2c85b4227949071f6d67738e75ce73bc891cf1d2b4893",
+    "packages/search/composer.json": "6f27850cd43da43d0d4bf5020486150af3b3e1b8c6f6c6ab7570e38e1c44cb91",
+    "packages/voice/composer.json": "e1c40c82b48697297adda8b75fad6dd006ebb260f66dd2f54797868320be629f",
+    "scripts/test-quality-sensitivity.sh": "6989c11c30b8b04b7cc909b072d00013ee503ff4dc4c3228355117a8fa87b255",
+    "tests/Arch/OwnershipGateTest.php": "73167cc91aceb83c879bcec773e536dd7ed950873491b84dbea2d4a844adb2cd",
+    "tests/Arch/Support/OwnershipRegistry.php": "070dd071bc7e4ba8e0706c1d4aeb185e707c83408b6c0223284033eedb30591d",
+    "tests/Arch/Support/OwnershipReport.php": "2f66bff4f7beb23c4f3613580df13c229a53866086d213ed85ad36a73ea4fc92",
+    "tests/Arch/Support/OwnershipTestCase.php": "d468b39ccf892d7a4abb22dba598689573ebf66693bd5929a24a2b96e04e16f3",
+    "tests/Arch/fixtures/ownership/double-table/packages/core/composer.json": "a87648536824f8c3c694ceb7cc67a528f38e45fe36160d4afe872a3e7643ef8b",
+    "tests/Arch/fixtures/ownership/double-table/packages/poll/composer.json": "84bb332791a75c5839f9b8f242c65f5a6a37b6b86bbc6a6d9834bf97dfe8e5f9",
+    "tests/Arch/fixtures/ownership/foreign-namespace/packages/core/composer.json": "e2496938fb0cda24ef1c0a65d1a24adac60b12de6fc33562289a2827f1ae8a5c",
+    "tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/composer.json": "c5981691fd4041ac9e9fbc475acba7969882056bc0a42df97d84f0c42b307970",
+    "tests/Arch/fixtures/ownership/foreign-namespace/packages/poll/src/X.php": "d3d5d2ab149c8501771fd379fcff5ec93df7f8ce7666faafc5c70a7b74e6fcfb",
+    "tests/Arch/fixtures/ownership/stale-baseline/ownership-baseline.json": "c2ded8d63b3525e1273a0a7f84e65ee2197254db82e615ae5c33e468e2e0817c",
+    "tests/Arch/fixtures/ownership/stale-baseline/packages/core/composer.json": "e2496938fb0cda24ef1c0a65d1a24adac60b12de6fc33562289a2827f1ae8a5c",
+    "tests/Arch/fixtures/ownership/stale-baseline/packages/poll/composer.json": "c5981691fd4041ac9e9fbc475acba7969882056bc0a42df97d84f0c42b307970",
+    "tests/Arch/fixtures/ownership/undeclared-command/packages/core/composer.json": "e2496938fb0cda24ef1c0a65d1a24adac60b12de6fc33562289a2827f1ae8a5c",
+    "tests/Arch/fixtures/ownership/undeclared-command/packages/poll/composer.json": "c5981691fd4041ac9e9fbc475acba7969882056bc0a42df97d84f0c42b307970",
+    "tests/Arch/fixtures/ownership/undeclared-command/packages/poll/src/C.php": "08bd589dab3164ac3df03dd15a833c7c34b818de61c37b184c3af0fc96b20cca",
+    "tests/Arch/ownership-baseline.json": "96361e0c6a84ce367ff7efde05eb6a25fa151454a18b354a25233470737312e8"
+  },
+  "recorded_at": "2026-09-27T16:04:05.162173+00:00"
+}

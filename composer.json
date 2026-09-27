@@ -97,10 +97,20 @@
             "@refactor"
         ],
         "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
-        "test:packages": "bash scripts/test-packages.sh"
+        "test:packages": "bash scripts/test-packages.sh",
+        "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",
         "fix": "Auto-fix code style (Pint) and apply Rector refactorings."
+    },
+    "extra": {
+        "chatom": {
+            "unowned_allowed": {
+                "npm": [
+                    "playground"
+                ]
+            }
+        }
     }
 }

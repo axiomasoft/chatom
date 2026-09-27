@@ -40,6 +40,19 @@
             "providers": [
                 "Chatom\\Voice\\VoiceServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Voice\\"
+                ],
+                "config": [
+                    "voice"
+                ],
+                "npm": [
+                    "@chatom/voice"
+                ]
+            }
         }
     },
     "require-dev": {

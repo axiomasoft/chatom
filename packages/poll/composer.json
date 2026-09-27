@@ -38,6 +38,19 @@
             "providers": [
                 "Chatom\\Poll\\PollServiceProvider"
             ]
+        },
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Poll\\"
+                ],
+                "tables": [
+                    "chatom_poll_*"
+                ],
+                "npm": [
+                    "@chatom/poll"
+                ]
+            }
         }
     },
     "require-dev": {

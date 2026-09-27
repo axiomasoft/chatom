@@ -1,0 +1,11 @@
+{
+    "extra": {
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Poll\\"
+                ]
+            }
+        }
+    }
+}
