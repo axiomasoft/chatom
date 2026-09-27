@@ -1,0 +1,18 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790522776_1112882_578_test","actual_database":"chatom_1790522776_1112882_578_test","configured_user":"chatom","select1":true}
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+Package operations: 0 installs, 9 updates, 0 removals
+    0 [>---------------------------]    0 [->--------------------------]
+  - Upgrading axioma-studio/chatom (0.5.0 8933109 => 0.5.0 0733b8e): Source already present
+  - Upgrading axioma-studio/chatom-presence (0.5.0 d2b3706 => 0.5.0 bca118a): Source already present
+  - Upgrading axioma-studio/chatom-delivery (0.5.0 92dca54 => 0.5.0 5eb2bea): Source already present
+  - Upgrading axioma-studio/chatom-attachments (0.5.0 7717543 => 0.5.0 d819ca9): Source already present
+  - Upgrading axioma-studio/chatom-push (0.5.0 2f4f7f1 => 0.5.0 7e4dd7f): Source already present
+  - Upgrading axioma-studio/chatom-search (0.5.0 46763ab => 0.5.0 4100f4c): Source already present
+  - Upgrading chatom/forum (0.5.0 7b57a91 => 0.5.0 2d2b149): Source already present
+  - Upgrading chatom/poll (0.5.0 c080091 => 0.5.0 e3b8186): Source already present
+  - Upgrading chatom/voice (0.5.0 0ca9373 => 0.5.0 32a0581): Source already present
+    0 [>---------------------------]    0 [->--------------------------]
+Generating autoload files
+96 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!

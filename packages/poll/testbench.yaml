@@ -1,0 +1,3 @@
+providers:
+  - Chatom\ChatomServiceProvider
+  - Chatom\Poll\PollServiceProvider

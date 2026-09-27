@@ -1,0 +1,21 @@
+  ✓ it keeps extra.vote and extra.is_accepted co-resident on a post (th… 0.07s
+  ✓ it moves the single pointer from A to B when a different post is ac… 0.07s
+  ✓ it lets a seated member (holding the AcceptAnswer grant) accept an…  0.06s
+  ✓ it stamps the accepted-answer pointer, timestamp and accepter on a…  0.06s
+  ✓ it 403s an accept from a member whose role lacks the AcceptAnswer g… 0.06s
+  ✓ it flags the accepted post with extra.is_accepted on the read path…  0.07s
+  ✓ it re-accepting the same post is a no-op re-stamp keeping the one p… 0.07s
+  ✓ it 403s an accept from a non-member of the topic channel             0.07s
+  ✓ it 404s accepting a wholly unknown message id                        0.05s
+  ✓ it 422s accepting a message that belongs to another topics channel   0.07s
+  ✓ it raises needs_rerank on the topic when an answer is accepted       0.06s
+  ✓ it registers the forum accept-answer route under the chatom prefix   0.04s
+  ✓ it 401s the accept route when no actor can be resolved               0.06s
+
+   PASS  Tests\Feature\AltIdStrategyMigrationsTest
+  ✓ it builds the full default-panel schema under an alternative id str… 0.08s
+  ✓ it builds the full default-panel schema under an alternative id str… 0.08s
+
+  Tests:    38 skipped, 1725 passed (6855 assertions)
+  Duration: 83.82s
+  Random Order Seed: 1790522877

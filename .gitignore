@@ -88,3 +88,8 @@ clients/**/.playwright/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Independent package test harnesses
+/packages/*/vendor/
+/packages/*/composer.lock
+/packages/*/.phpunit.cache/

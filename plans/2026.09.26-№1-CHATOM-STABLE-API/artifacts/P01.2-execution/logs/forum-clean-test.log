@@ -1,0 +1,13 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790522870_1127591_7517_test","actual_database":"chatom_1790522870_1127591_7517_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.11s
+  ✓ it registers the package provider                                    0.03s
+  ✓ it merges the package configuration                                  0.03s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.03s
+
+  Tests:    4 passed (6 assertions)
+  Duration: 0.24s
+  Random Order Seed: 1790522954

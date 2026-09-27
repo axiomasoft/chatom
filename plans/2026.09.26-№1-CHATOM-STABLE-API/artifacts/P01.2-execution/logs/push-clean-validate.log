@@ -1,0 +1,2 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790522870_1127591_7517_test","actual_database":"chatom_1790522870_1127591_7517_test","configured_user":"chatom","select1":true}
+./composer.json is valid

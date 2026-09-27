@@ -1,0 +1,5 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790522870_1127591_7517_test","actual_database":"chatom_1790522870_1127591_7517_test","configured_user":"chatom","select1":true}
+Using config /app/var/p012-validation/clean/packages/forum/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 140 files in 0.014 s)

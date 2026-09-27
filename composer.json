@@ -96,7 +96,8 @@
             "@lint",
             "@refactor"
         ],
-        "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php"
+        "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
+        "test:packages": "bash scripts/test-packages.sh"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

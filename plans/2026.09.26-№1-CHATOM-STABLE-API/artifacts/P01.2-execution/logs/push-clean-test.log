@@ -1,0 +1,8 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790522870_1127591_7517_test","actual_database":"chatom_1790522870_1127591_7517_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.05s
+
+  Tests:    1 passed (1 assertions)
+  Duration: 0.09s
+  Random Order Seed: 1790522999
