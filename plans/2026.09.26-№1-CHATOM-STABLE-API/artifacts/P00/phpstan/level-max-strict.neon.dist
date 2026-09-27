@@ -1,0 +1,10 @@
+# PLAN2.P00.1: level-10 measurement plus phpstan-strict-rules (installed only in the disposable
+# worktree). baseline.sh copies it to <worktree>/phpstan-p00-strict.neon.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+    checkModelProperties: true
+    checkPhpDocMissingReturn: true
+    reportUnmatchedIgnoredErrors: false

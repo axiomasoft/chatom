@@ -1,0 +1,930 @@
+{
+  "commit": "87417ea685d767e56146960c192af407a801e52b",
+  "drift": [],
+  "environment": {
+    "composer": "Composer version 2.10.3 2026-08-27 13:34:23",
+    "image_id": "sha256:8c49553e926aaa79e2fab3eb7c3ff22fea64116872daef820189543ae90fb997",
+    "node": "v24.12.0",
+    "npm": "11.6.2",
+    "pcov": "1.0.12",
+    "php": "PHP 8.4.25 (cli) (built: Sep 15 2026 21:23:51) (NTS)"
+  },
+  "js": {
+    "client": {
+      "build": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "dist_bytes": 738655,
+      "entry_gzip_bytes": 17109,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 0,
+        "exit_code": 0
+      }
+    },
+    "forum": {
+      "build": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "dist_bytes": 313980,
+      "entry_gzip_bytes": 2599,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 2,
+        "exit_code": 0
+      }
+    },
+    "playground": {
+      "build": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "dist_bytes": 293688,
+      "entry_gzip_bytes": null,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 0,
+        "exit_code": 0
+      }
+    },
+    "poll": {
+      "build": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "dist_bytes": 34224,
+      "entry_gzip_bytes": 2106,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 1,
+        "exit_code": 0
+      }
+    },
+    "react": {
+      "build": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "dist_bytes": 147425,
+      "entry_gzip_bytes": 5840,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 1,
+        "exit_code": 0
+      }
+    },
+    "voice": {
+      "build": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "dist_bytes": 37535,
+      "entry_gzip_bytes": 2379,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 0,
+        "exit_code": 0
+      }
+    },
+    "vue": {
+      "build": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "dist_bytes": 484309,
+      "entry_gzip_bytes": 17022,
+      "test": {
+        "duration_s": 1,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 1,
+        "exit_code": 0
+      }
+    },
+    "widget": {
+      "build": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "dist_bytes": 2325647,
+      "entry_gzip_bytes": 77685,
+      "test": {
+        "duration_s": 0,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 1,
+        "exit_code": 0
+      }
+    }
+  },
+  "js_install": {
+    "command": "npm --prefix clients install --no-audit --no-fund",
+    "duration_s": 23,
+    "exit_code": 0,
+    "result": null
+  },
+  "observed_at": "2026-09-27T11:06:46Z",
+  "php": {
+    "coverage_lines": {
+      "command": "php -d memory_limit=1G vendor/bin/pest --coverage-clover <raw>/clover.xml",
+      "duration_s": 90,
+      "exit_code": 2,
+      "result": 89.62
+    },
+    "infection_as_configured": {
+      "command": "cd tools/quality && composer exec infection -- run --configuration=infection.json5 --only-covered --min-msi=0 --no-progress",
+      "duration_s": 0,
+      "exit_code": 1,
+      "result": {
+        "first_error_line": "Script infection handling the __exec_command event returned with error code 1"
+      }
+    },
+    "mutation": {
+      "budget_s": 1800,
+      "method": "pest --mutate --everything --covered-only --parallel --class=<zone>",
+      "scope": "full",
+      "zones": [
+        {
+          "duration_s": 11,
+          "exit_code": 2,
+          "msi": null,
+          "status": "ok",
+          "zone": "Chatom\\Services\\ChannelTypes"
+        },
+        {
+          "duration_s": 12,
+          "exit_code": 2,
+          "msi": null,
+          "status": "ok",
+          "zone": "Chatom\\Pipeline\\Pipes"
+        },
+        {
+          "duration_s": 12,
+          "exit_code": 2,
+          "msi": null,
+          "status": "ok",
+          "zone": "Chatom\\Http\\Resources"
+        },
+        {
+          "duration_s": 13,
+          "exit_code": 2,
+          "msi": null,
+          "status": "ok",
+          "zone": "Chatom\\Services\\Extensions"
+        }
+      ]
+    },
+    "phpstan": {
+      "attachments": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/attachments/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 3,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 10,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 5,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 1,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "encapsedStringPart.nonString"
+              },
+              {
+                "count": 1,
+                "identifier": "property.notFound"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/attachments/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 4,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 23,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 7,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 5,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 3,
+                "identifier": "cast.useless"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 1,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "booleanNot.exprNotBoolean"
+              },
+              {
+                "count": 1,
+                "identifier": "encapsedStringPart.nonString"
+              },
+              {
+                "count": 1,
+                "identifier": "property.notFound"
+              },
+              {
+                "count": 1,
+                "identifier": "ternary.shortNotAllowed"
+              },
+              {
+                "count": 1,
+                "identifier": "varTag.type"
+              }
+            ]
+          }
+        }
+      },
+      "core": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/core/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 3,
+          "exit_code": 1,
+          "result": {
+            "first_line": "{\"totals\":{\"errors\":1,\"file_errors\":0},\"files\":{},\"errors\":[\"Internal error: Chatom\\\\Support\\\\Config::table(): Return value must be of type string, null returned while analysing file /app/packages/core/src/Models/Messages/Message.php\\n\\nRun PHPStan with -v option and post the stack trace to:\\nhttps:",
+            "status": "crash"
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/core/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 4,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 599,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 172,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 106,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 74,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 58,
+                "identifier": "cast.useless"
+              },
+              {
+                "count": 53,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 49,
+                "identifier": "return.type"
+              },
+              {
+                "count": 17,
+                "identifier": "encapsedStringPart.nonString"
+              },
+              {
+                "count": 14,
+                "identifier": "binaryOp.invalid"
+              },
+              {
+                "count": 13,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 7,
+                "identifier": "function.alreadyNarrowedType"
+              }
+            ]
+          }
+        }
+      },
+      "delivery": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/delivery/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 5,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 62,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 45,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 5,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 3,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 3,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 2,
+                "identifier": "binaryOp.invalid"
+              },
+              {
+                "count": 2,
+                "identifier": "return.type"
+              },
+              {
+                "count": 1,
+                "identifier": "foreach.nonIterable"
+              },
+              {
+                "count": 1,
+                "identifier": "property.notFound"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/delivery/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 4,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 91,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 45,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 25,
+                "identifier": "cast.useless"
+              },
+              {
+                "count": 5,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 3,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 3,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 3,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 2,
+                "identifier": "binaryOp.invalid"
+              },
+              {
+                "count": 2,
+                "identifier": "return.type"
+              },
+              {
+                "count": 1,
+                "identifier": "booleanNot.exprNotBoolean"
+              },
+              {
+                "count": 1,
+                "identifier": "foreach.nonIterable"
+              }
+            ]
+          }
+        }
+      },
+      "forum": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/forum/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 4,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 162,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 123,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 15,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 11,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 6,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 4,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 2,
+                "identifier": "cast.double"
+              },
+              {
+                "count": 1,
+                "identifier": "return.type"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/forum/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 4,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 330,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 123,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 103,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 65,
+                "identifier": "cast.useless"
+              },
+              {
+                "count": 15,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 11,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 6,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 4,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 2,
+                "identifier": "cast.double"
+              },
+              {
+                "count": 1,
+                "identifier": "return.type"
+              }
+            ]
+          }
+        }
+      },
+      "poll": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/poll/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 25,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 11,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 5,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 3,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 2,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 2,
+                "identifier": "return.type"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/poll/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 37,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 11,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 7,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 5,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 4,
+                "identifier": "cast.useless"
+              },
+              {
+                "count": 3,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 2,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 2,
+                "identifier": "return.type"
+              },
+              {
+                "count": 1,
+                "identifier": "notEqual.notAllowed"
+              }
+            ]
+          }
+        }
+      },
+      "presence": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/presence/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 2,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 1,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.string"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/presence/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 2,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 1,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.string"
+              }
+            ]
+          }
+        }
+      },
+      "push": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/push/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 1,
+          "exit_code": 0,
+          "result": {
+            "errors": 0,
+            "file_errors": 0,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 1,
+                "identifier": "none"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/push/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 1,
+          "exit_code": 0,
+          "result": {
+            "errors": 0,
+            "file_errors": 0,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 1,
+                "identifier": "none"
+              }
+            ]
+          }
+        }
+      },
+      "search": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/search/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 3,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 4,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 2,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 1,
+                "identifier": "return.type"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/search/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 3,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 8,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 4,
+                "identifier": "staticMethod.dynamicCall"
+              },
+              {
+                "count": 2,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.string"
+              },
+              {
+                "count": 1,
+                "identifier": "return.type"
+              }
+            ]
+          }
+        }
+      },
+      "voice": {
+        "max": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00.neon packages/voice/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 8,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 2,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 2,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 1,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.double"
+              }
+            ]
+          }
+        },
+        "max_strict": {
+          "command": "vendor/bin/phpstan analyse -c phpstan-p00-strict.neon packages/voice/src --level=10 --no-progress --error-format=json --memory-limit=2G",
+          "duration_s": 2,
+          "exit_code": 1,
+          "result": {
+            "errors": 0,
+            "file_errors": 9,
+            "status": "ok",
+            "top_identifiers": [
+              {
+                "count": 2,
+                "identifier": "cast.int"
+              },
+              {
+                "count": 2,
+                "identifier": "method.nonObject"
+              },
+              {
+                "count": 2,
+                "identifier": "offsetAccess.nonOffsetAccessible"
+              },
+              {
+                "count": 1,
+                "identifier": "argument.type"
+              },
+              {
+                "count": 1,
+                "identifier": "cast.double"
+              },
+              {
+                "count": 1,
+                "identifier": "ternary.shortNotAllowed"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tests": {
+      "command": "php -d memory_limit=1G vendor/bin/pest --log-junit <raw>/junit.xml",
+      "duration_s": 68,
+      "exit_code": 2,
+      "result": {
+        "errors": 20,
+        "failures": 2,
+        "first_failed": [
+          "FAILED \u001b[49;22m \u001b[1mTests\\Unit\\Voice\\FfprobeAttachmentProbeTest\u001b[22m \u001b[90m>\u001b[39m it…  \u001b[41;1m LogicException \u001b[49;22m  ",
+          "FAILED \u001b[49;22m \u001b[1mTests\\Feature\\AttachmentUploadTest\u001b[22m \u001b[90m>\u001b[39m it accepts a… \u001b[41;1m LogicException \u001b[49;22m  ",
+          "FAILED \u001b[49;22m \u001b[1mTests\\Feature\\AttachmentUploadTest\u001b[22m \u001b[90m>\u001b[39m it applies channel membershi…   "
+        ],
+        "skipped": 36,
+        "tests": 1763
+      }
+    },
+    "type_coverage": {
+      "command": "vendor/bin/pest --type-coverage --min=0",
+      "duration_s": 14,
+      "exit_code": 0,
+      "result": 99.8
+    }
+  },
+  "resolution": {
+    "composer_update": {
+      "command": "composer update --no-interaction --prefer-dist --no-progress",
+      "duration_s": 38,
+      "exit_code": 0,
+      "result": null
+    },
+    "lock_sha256": "de17683235be202a7a649cbe8b60151c97b6c83b1e7ebbc45142f2a2f353e35a",
+    "observed_at": "2026-09-27T11:00:56Z",
+    "packages": {
+      "larastan/larastan": "v3.12.2",
+      "laravel/framework": "v13.33.0",
+      "nikic/php-parser": "v5.9.0",
+      "orchestra/testbench": "v11.3.0",
+      "pestphp/pest": "v4.7.8",
+      "pestphp/pest-plugin-mutate": "v4.0.1",
+      "phpstan/phpstan": "2.2.16",
+      "phpunit/phpunit": "12.5.33",
+      "rector/rector": "2.6.7"
+    }
+  },
+  "size": {
+    "attachments": {
+      "files": 8,
+      "lines": 906
+    },
+    "clients_client": {
+      "files": 21
+    },
+    "clients_forum": {
+      "files": 25
+    },
+    "clients_playground": {
+      "files": 12
+    },
+    "clients_poll": {
+      "files": 4
+    },
+    "clients_react": {
+      "files": 25
+    },
+    "clients_voice": {
+      "files": 4
+    },
+    "clients_vue": {
+      "files": 71
+    },
+    "clients_widget": {
+      "files": 5
+    },
+    "core": {
+      "files": 342,
+      "lines": 26855
+    },
+    "delivery": {
+      "files": 27,
+      "lines": 3117
+    },
+    "forum": {
+      "files": 136,
+      "lines": 11332
+    },
+    "poll": {
+      "files": 9,
+      "lines": 1205
+    },
+    "presence": {
+      "files": 5,
+      "lines": 442
+    },
+    "push": {
+      "files": 1,
+      "lines": 16
+    },
+    "search": {
+      "files": 4,
+      "lines": 330
+    },
+    "voice": {
+      "files": 5,
+      "lines": 559
+    }
+  }
+}

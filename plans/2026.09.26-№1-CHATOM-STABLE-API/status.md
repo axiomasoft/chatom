@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-27
-inputs_sha256: b6fde0be539976b6cd3fd0a51650fd50ff0523cb2b2d069cb65d46bafa65b339
+inputs_sha256: e614b39de8540888ee4a457f327316f571d4d57b55d4716806e4d2f892250f94
 generated_by: task plan-views status
 -->
 
@@ -16,14 +16,14 @@ generated_by: task plan-views status
 | Поле | Значение |
 |:--|:--|
 | Version | — |
-| Status | ⬜ Not started |
+| Status | 🔴 Blocked |
 | Last Updated | 2026-09-27 |
 
 ## 4. Phase Index & Status Board
 
 | Phase | Title | Items 🟢/всего | Status |
 |:--|:--|:--|:--|
-| P00 | Baseline, верификация и решения | 0/5 | ⬜ Not started |
+| P00 | Baseline, верификация и решения | 1/5 | 🔴 Blocked |
 | P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
@@ -36,8 +36,8 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P00.1 | Baseline на коммите | ⬜ Not started | — |
-| P00.2 | Каталог поверхности и зависимостей | ⬜ Not started | — |
+| P00.1 | Baseline на коммите | 🟢 Done | 2026-09-27 |
+| P00.2 | Каталог поверхности и зависимостей | 🔴 Blocked | 2026-09-27 |
 | P00.3 | Glossary v1 | ⬜ Not started | — |
 | P00.4 | Decision reconciliation | ⬜ Not started | — |
 | P00.5 | Финализация target architecture и карт переносов | ⬜ Not started | — |
@@ -170,7 +170,12 @@ generated_by: task plan-views status
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | codex/gpt-6-astra/xhigh | plan-audit · audit-green · GREEN routing delta: 32 admissions/47 items; unchanged technical proof reused. Minor preauthor-manifest limit. findings/09-execution-routing-audit.md. Execution not started. |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · closed-green · 11 Validation carriers GREEN; measured @87417ea. Exact copies, dry-run58/PHPStan18, 3 sampled rows reproduced, worktree removed. Baseline/limits: findings/P00/baseline.{md,json}. GD failures, core crash, absent MSI and Infection option failure are measurements; no fixes. |
+| 2026-09-27 | codex | plan-run · in-progress · — |
+| 2026-09-27 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-27 | codex | plan-run · escalated · F12 stop: identical catalogue script crashes at getArgs() assertion (exit255, twice). Independent confirmation JUSTIFIED. Owner exception for php -d zend.assertions=-1 pending; no catalogue JSON. Checkpoint: findings/P00/surface-catalog.md. |
 
 ## Owner Gates
 
-- —
+- P00.2: escalation
