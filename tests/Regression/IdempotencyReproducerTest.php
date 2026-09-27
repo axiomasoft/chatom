@@ -110,7 +110,7 @@ it('REG-N01: unique-violation loser re-reads the winner instead of 25P02', funct
     expect($count)->toBe(1);
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 /**

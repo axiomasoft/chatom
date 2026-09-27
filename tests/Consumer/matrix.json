@@ -1,22 +1,12 @@
 {
   "$schema": "urn:chatom:consumer-matrix:v1",
   "schema_version": "1.0.0",
-  "pairwise_rationale": "Covers the owner-updated floor (PHP 8.3 × Laravel 11), a Laravel 12 seam (PHP 8.3), the current lock profile (PHP 8.4 × Laravel 13), SQLite and PostgreSQL database profiles, core-only and full-stack discovery, and each companion with artifact-backed core. Historical PHP 8.2 receipts remain archived but are outside the supported matrix.",
+  "pairwise_rationale": "Covers the D18 floor (PHP 8.4 \u00d7 Laravel 12), the current Laravel 13 profile, SQLite development and PostgreSQL primary database profiles, core-only and full-stack discovery, and every companion with artifact-backed core.",
   "rows": [
     {
-      "id": "cell-php83-l11-sqlite-core",
-      "baseline": "D03-owner-update-2026-09-25",
-      "php": "8.3",
-      "laravel": "11.*",
-      "database": "sqlite",
-      "profile": "core-only",
-      "resolution_mode": "lower",
-      "expect": "green"
-    },
-    {
-      "id": "cell-php83-l12-sqlite-core",
+      "id": "cell-php84-l12-sqlite-core",
       "baseline": "B-SUPPORT-laravel-12",
-      "php": "8.3",
+      "php": "8.4",
       "laravel": "12.*",
       "database": "sqlite",
       "profile": "core-only",

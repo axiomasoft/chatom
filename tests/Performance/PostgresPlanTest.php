@@ -54,4 +54,4 @@ it('records a PostgreSQL plan for each critical QRY-* owner', function (): void 
     }
 
     expect($owners)->toHaveKeys(['QRY-CHANNEL-LIST', 'QRY-HISTORY-FIRST', 'QRY-UNREAD', 'QRY-MEMBERSHIP']);
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);

@@ -44,5 +44,5 @@ it('does not let a stale PostgreSQL token overwrite the newer lease', function (
         ->and($delivery->refresh()->status)->toBe('delivered');
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );

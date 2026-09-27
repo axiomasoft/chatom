@@ -189,7 +189,7 @@ Each panel chooses how its primary keys and references are typed, via `idStrateg
 
 | Strategy | Key column | References / actors | Eloquent cast | Model concern |
 | --- | --- | --- | --- | --- |
-| `uuid7` | `uuid` primary | `uuid` (indexed) | `string` | `HasUuids` (Laravel 11/12 emits ordered UUIDv7) |
+| `uuid7` | `uuid` primary | `uuid` (indexed) | `string` | `HasUuids` (Laravel 12/13 emits ordered UUIDv7) |
 | `ulid` | `ulid` primary | `ulid` (indexed) | `string` | `HasUlids` |
 | `bigint` | `id` auto-increment | `foreignId` (unsigned bigint) | `integer` | — (none) |
 

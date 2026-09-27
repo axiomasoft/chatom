@@ -20,14 +20,14 @@ it('linearizes concurrent duplicate mark as one created and one unchanged', func
         expectPosition: 2,
         expectCodes: ['created', 'unchanged'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('keeps the greater watermark when low and high marks race', function (): void {
     assertReadWatermarkRace(
         scenario: 'high_low',
         expectPosition: 2,
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 /**
  * @param  list<string>|null  $expectCodes

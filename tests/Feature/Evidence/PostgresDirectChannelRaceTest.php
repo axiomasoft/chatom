@@ -65,7 +65,7 @@ it('converges on one direct channel after two concurrent inserts contend on its 
         }
         $race->select('select pg_advisory_unlock(?)', [$lockKey]);
     }
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 /** @param array<string, mixed> $config */
 function startDirectChannelRaceActor(array $config, string $role, int $lockKey, string $actorA, string $actorB): Process

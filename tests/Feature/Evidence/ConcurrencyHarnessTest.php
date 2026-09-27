@@ -107,7 +107,7 @@ it('skips PostgreSQL concurrency proof on the default sqlite profile with an exp
         return;
     }
 
-    expect(TestDatabaseGuard::SQLITE_SKIP_REASON)->toContain('SQLite cannot provide that proof');
+    expect(TestDatabaseGuard::PGSQL_ONLY_REASON)->toContain('SQLite cannot provide that proof');
 })->skip(
     TestDatabaseGuard::isPostgresProfile(),
     'This skip-reason assertion is for the default sqlite profile; PostgreSQL runs the live harness instead.',
@@ -153,7 +153,7 @@ it('two process actors expose distinct backend PIDs and meet a named barrier', f
     expect($repeat['A']->backendPid)->not->toBe($repeat['B']->backendPid);
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 it('releasing in a controlled order selects the unique-winner without sleeps', function (): void {
@@ -189,7 +189,7 @@ it('releasing in a controlled order selects the unique-winner without sleeps', f
     expect($count)->toBe(1)->and($winner)->toBe('A');
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 it('a deliberately unreleased barrier times out, cleans up and fails diagnostically', function (): void {
@@ -215,7 +215,7 @@ it('a deliberately unreleased barrier times out, cleans up and fails diagnostica
     expect($scenario->leftoverHarnessBackends())->toBe([]);
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 it('a killed worker leaves no hanging child or open test transaction', function (): void {
@@ -249,7 +249,7 @@ it('a killed worker leaves no hanging child or open test transaction', function 
     expect($scenario->leftoverHarnessBackends())->toBe([]);
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 it('detects a negative control that reuses one physical connection', function (): void {
@@ -267,5 +267,5 @@ it('detects a negative control that reuses one physical connection', function ()
     PhysicalConnection::assertIndependentBackendPids($one->backendPid(), $fresh->backendPid());
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );

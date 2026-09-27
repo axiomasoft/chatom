@@ -96,7 +96,7 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
         } catch (Throwable) {
         }
     }
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 /**
  * @param  array<string, mixed>  $config

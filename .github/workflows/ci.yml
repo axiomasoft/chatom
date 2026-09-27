@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -51,6 +53,17 @@ jobs:
       - name: Static analysis (PHPStan)
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
+      - name: PHPStan baseline shrink guard
+        run: php scripts/phpstan-baseline-guard.php --base=origin/${{ github.base_ref || 'main' }}
+
+      - name: Ownership gate
+        run: composer test:ownership
+
+      - name: Support matrix claim gate
+        run: |
+          composer test:support-matrix
+          php scripts/support-matrix-gate.php negative
+
       - name: Public API snapshot (compare only)
         run: composer test:api-snapshot
 
@@ -60,7 +73,7 @@ jobs:
       - name: Setup Node (docs)
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
           cache-dependency-path: docs/package-lock.json
 
@@ -78,15 +91,10 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: clients/package-lock.json
+          node-version: '24'
 
       - name: Shared contract fixtures and client surface (TypeScript)
-        working-directory: clients/client
-        run: |
-          npm ci
-          npm test -- --run src/__tests__/contractFixtures.test.ts src/__tests__/clientSurface.test.ts
+        run: bash scripts/check-clients.sh
 
   test:
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
@@ -94,15 +102,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
-        laravel: ['11.*', '12.*', '13.*']
+        php: ['8.4', '8.5']
+        laravel: ['12.*', '13.*']
         include:
-          - laravel: '11.*'
-            testbench: '9.*'
           - laravel: '12.*'
-            testbench: '10.*'
+            testbench: '^10.12'
           - laravel: '13.*'
-            testbench: '11.*'
+            testbench: '^11.3'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -220,11 +226,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - row: cell-php83-l11-sqlite-core
-            php: '8.3'
-            laravel: '11'
-          - row: cell-php83-l12-sqlite-core
-            php: '8.3'
+          - row: cell-php84-l12-sqlite-core
+            php: '8.4'
             laravel: '12'
     steps:
       - name: Checkout
@@ -250,10 +253,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.3'
-            laravel: '11'
-            id_strategy: uuid7
-          - php: '8.3'
+          - php: '8.4'
             laravel: '12'
             id_strategy: uuid7
           - php: '8.4'
@@ -286,11 +286,11 @@ jobs:
         run: bash scripts/test-consumer-upgrade.sh
 
   consumer-install-postgres:
-    name: Artifact consumer · Postgres 16
+    name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: chatom
           POSTGRES_PASSWORD: secret
@@ -317,9 +317,12 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: dom, mbstring, pdo_pgsql, pgsql
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
           coverage: none
           tools: composer:v2
+
+      - name: Verify disposable database identity
+        run: php scripts/db-preflight.php
 
       - name: Run Postgres consumer row
         env:
@@ -331,6 +334,7 @@ jobs:
           for strategy in uuid7 ulid bigint; do
             database="chatom_upgrade_${strategy}_test"
             PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" "$database"
+            DB_DATABASE="$database" php scripts/db-preflight.php
             CHATOM_UPGRADE_DB=pgsql CHATOM_UPGRADE_ID_STRATEGY="$strategy" DB_DATABASE="$database" bash scripts/test-consumer-upgrade.sh
           done
 
@@ -388,9 +392,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: clients/package-lock.json
+          node-version: '24'
 
       - name: Install monorepo PHP deps
         run: composer install --prefer-dist --no-interaction --no-progress
@@ -402,19 +404,19 @@ jobs:
         run: vendor/bin/pest --colors=always tests/Consumers/TypeScript
 
   test-postgres:
-    name: PHP ${{ matrix.php }} · locked Laravel (Postgres 16)
+    name: PHP 8.4 · PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
-    # The suite runs against a real Postgres 16 service: tests/TestCase reads
+    # The suite runs against a real Postgres 18 service: tests/TestCase reads
     # DB_CONNECTION=pgsql from this job's env and wires the `testing` connection
     # to the `chatom_test` database (SQLite stays the default for every other
     # job), proving the package's Postgres-first portability (D5).
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4']
+        postgres: ['17', '18']
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: chatom
           POSTGRES_PASSWORD: secret
@@ -440,8 +442,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php }}
-          extensions: dom, mbstring, pdo_pgsql, pgsql
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql
           coverage: none
           tools: composer:v2
 
@@ -462,8 +464,14 @@ jobs:
             *) echo "::error::DB_DATABASE='${DB_DATABASE}' must end with _test" && exit 1 ;;
           esac
 
+      - name: Verify actual disposable database identity
+        run: php scripts/db-preflight.php
+
       - name: Run tests (Pest, Postgres)
         run: php -d memory_limit=1G vendor/bin/pest --colors=always
+
+      - name: PostgreSQL schema golden
+        run: php scripts/db-preflight.php && composer test:golden
 
       - name: Create isolated forum test database
         run: PGPASSWORD="${DB_PASSWORD}" createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USERNAME}" chatom_forum_test
@@ -472,19 +480,21 @@ jobs:
         env:
           CHATOM_TEST_FORUM_CONNECTION: forum_testing
           CHATOM_TEST_FORUM_DATABASE: chatom_forum_test
-        run: php -d memory_limit=1G vendor/bin/pest tests/Feature/Forum/ForumNamedPostgresTest.php
+        run: |
+          DB_DATABASE="$CHATOM_TEST_FORUM_DATABASE" php scripts/db-preflight.php
+          php -d memory_limit=1G vendor/bin/pest tests/Feature/Forum/ForumNamedPostgresTest.php
 
-      # Repeat the harness on the existing Postgres 16 job. This is not a second
+      # Repeat the harness on the existing Postgres 18 job. This is not a second
       # workflow: CH-303 closes by extending test-postgres with real two-session
       # races, not by adding another service.
       - name: Re-run concurrency harness (repeatability)
-        run: vendor/bin/pest --colors=always tests/Feature/Evidence/ConcurrencyHarnessTest.php
+        run: php scripts/db-preflight.php && vendor/bin/pest --colors=always tests/Feature/Evidence/ConcurrencyHarnessTest.php
 
       # Commit-bound known-red catalog. Not part of default Pest: a generic xfail
       # would stay green while the protected behaviour drifted. CH-303 still uses
       # this existing test-postgres job rather than a second Postgres workflow.
       - name: Commit-bound regression baseline
-        run: bash scripts/test-regression-baseline.sh
+        run: php scripts/db-preflight.php && bash scripts/test-regression-baseline.sh
 
   gate-sensitivity:
     name: Gate sensitivity controls
@@ -526,12 +536,79 @@ jobs:
       - name: Install monorepo test dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Install isolated quality tooling
-        working-directory: tools/quality
-        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Run targeted Pest mutation on high-risk core paths
+        run: >-
+          php -d memory_limit=2G vendor/bin/pest --mutate --parallel --covered-only --min=0
+          --class=Chatom\\Services\\ChannelTypes --class=Chatom\\Pipeline\\Pipes
+          --class=Chatom\\Http\\Resources --class=Chatom\\Services\\Extensions
 
-      - name: Run targeted Infection on high-risk core paths
-        working-directory: tools/quality
-        run: |
-          mkdir -p var
-          composer exec infection -- run --configuration=infection.json5 --only-covered --min-msi=0 --no-progress
+  packages:
+    name: Isolated package · ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [attachments, core, delivery, forum, poll, presence, push, search, voice]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+      - working-directory: packages/${{ matrix.package }}
+        run: composer install --prefer-dist --no-interaction --no-progress && composer test && composer deps
+
+  test-mysql:
+    name: PHP 8.4 · MySQL ${{ matrix.mysql }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ['8.4', '9.7']
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: chatom_ci_test
+          MYSQL_USER: chatom
+          MYSQL_PASSWORD: secret
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uchatom -psecret"
+          --health-interval 10s --health-timeout 5s --health-retries 20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: chatom_ci_test
+      DB_USERNAME: chatom
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pdo_mysql
+          coverage: none
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify actual disposable database identity before suite
+        run: php scripts/db-preflight.php
+      - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
+      - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
+
+  js:
+    name: JS clients · Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: bash scripts/check-clients.sh

@@ -21,7 +21,7 @@ it('linearizes concurrent rejoin so member_count matches the active roster', fun
         expectActive: 2,
         expectCount: 2,
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('linearizes concurrent duplicate add as one created and one unchanged', function (): void {
     assertMembershipRace(
@@ -30,7 +30,7 @@ it('linearizes concurrent duplicate add as one created and one unchanged', funct
         expectCount: 2,
         expectCodes: ['created', 'unchanged'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('linearizes add after remove as a single active rejoin seat', function (): void {
     assertMembershipRace(
@@ -38,7 +38,7 @@ it('linearizes add after remove as a single active rejoin seat', function (): vo
         expectActive: 2,
         expectCount: 2,
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('rejects role change on a seat removed under lock ordering', function (): void {
     assertMembershipRace(
@@ -47,7 +47,7 @@ it('rejects role change on a seat removed under lock ordering', function (): voi
         expectCount: 1,
         expectCodes: ['created', 'unauthorized'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('rejects removing the last owner under concurrency', function (): void {
     assertMembershipRace(
@@ -56,7 +56,7 @@ it('rejects removing the last owner under concurrency', function (): void {
         expectCount: 1,
         expectCodes: ['created', 'invalid_intent'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 /**
  * @param  list<string>|null  $expectCodes

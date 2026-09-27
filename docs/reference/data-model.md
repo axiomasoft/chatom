@@ -186,7 +186,7 @@ Target index set — the current, intended form, per table.
 | `chatom_mentions` | unique `(message_id, actor_id)` | one mention per actor per message; also covers cascade |
 | `TBL-EXT` | unique `(message_id, instance_id)` | extension instance address; also serves as the index for extension state lookups |
 
-Indexes objectively lead with the container column (`channel_id`, `message_id`, `actor_id`, `thread_root_id`) — never with `panel`, since isolation is physical, not column-based. All core indexes are **full** (never partial): the package supports PostgreSQL, MySQL and SQLite identically, and MySQL has no partial-index syntax — a partial index would make the query plan diverge by driver.
+Indexes objectively lead with the container column (`channel_id`, `message_id`, `actor_id`, `thread_root_id`) — never with `panel`, since isolation is physical, not column-based. All core indexes are **full** (never partial): PostgreSQL is primary, MySQL is supported, and SQLite is dev-only (see [support matrix](../support-matrix.json)); MySQL has no partial-index syntax — a partial index would make the query plan diverge by driver.
 
 ## Keyset pagination keys
 

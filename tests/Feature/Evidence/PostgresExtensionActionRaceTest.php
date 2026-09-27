@@ -134,7 +134,7 @@ it('gives one session the extension transition and the other a replay', function
     }
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 afterEach(function (): void {

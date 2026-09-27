@@ -60,7 +60,7 @@ it('REG-N02: crash after claim and before fan-out leaves recoverable work', func
     expect($status === 'pending' || $count > 0)->toBeTrue();
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 /**
@@ -83,5 +83,5 @@ it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active ros
     expect($process->isSuccessful())->toBeTrue($process->getErrorOutput().$process->getOutput());
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );

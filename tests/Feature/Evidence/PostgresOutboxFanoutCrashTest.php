@@ -65,5 +65,5 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     DB::purge('fanout_b');
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );

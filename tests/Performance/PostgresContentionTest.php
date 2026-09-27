@@ -66,7 +66,7 @@ it('records independent-session lock wait on OPS-SEND and none on QRY-HISTORY', 
     expect($historyWaited)->toBeFalse();
 
     $pdoA->rollBack();
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('records SKIP LOCKED so a second due-claim session does not wait (QRY-OUTBOX-DUE)', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
@@ -101,4 +101,4 @@ it('records SKIP LOCKED so a second due-claim session does not wait (QRY-OUTBOX-
     $pdoA->rollBack();
     $pdoB->rollBack();
     expect(DB::getDriverName())->toBe('pgsql');
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);

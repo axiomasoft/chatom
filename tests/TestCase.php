@@ -115,7 +115,7 @@ abstract class TestCase extends Orchestra
     {
         $config = TestDatabaseGuard::connectionConfigFromEnvironment();
 
-        if (($config['driver'] ?? '') === 'pgsql') {
+        if (in_array($config['driver'] ?? '', ['pgsql', 'mysql'], true)) {
             TestDatabaseGuard::assertSafeForDestructiveWork($config);
         }
 

@@ -13,14 +13,16 @@ Install chatom into an existing Laravel application with Composer, then run a si
 
 | Requirement | Constraint |
 | --- | --- |
-| PHP | `^8.3` |
-| Laravel | `^11.0`, `^12.0` or `^13.0` (`illuminate/*` `^11.0\|^12.0\|^13.0`) |
-| Database | **Postgres-first**; SQLite works (including `:memory:` for tests) |
+| PHP | 8.4 or 8.5 (`^8.4`) |
+| Laravel | 12 or 13 (`illuminate/*` `^12.0\|^13.0`) |
+| Database | PostgreSQL 17/18 primary; MySQL 8.4/9.7 supported; SQLite 3.45+ dev-only; MariaDB unsupported |
+
+The platform source of truth is [support-matrix.json](../support-matrix.json). Node 22 or 24 is used for the TypeScript clients.
 
 chatom ships no third-party runtime dependencies beyond the framework — it requires only `illuminate/console`, `illuminate/contracts`, `illuminate/database`, `illuminate/http`, `illuminate/queue` and `illuminate/support`.
 
 ::: tip Database choice
-The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the recommended production target; SQLite is fully supported and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
+The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the primary production target; SQLite is dev-only and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
 :::
 
 ## Step 1 — Require the package

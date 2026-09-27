@@ -21,7 +21,7 @@ it('linearizes concurrent duplicate reaction add as one created and one unchange
         expectSummary: ['👍' => 1],
         expectCodes: ['created', 'unchanged'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('linearizes concurrent remove and add on the same reaction key', function (): void {
     assertReactionPinRace(
@@ -29,7 +29,7 @@ it('linearizes concurrent remove and add on the same reaction key', function ():
         expectReactionRows: 1,
         expectSummary: ['👍' => 1],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('linearizes concurrent duplicate pin as one created and one unchanged', function (): void {
     assertReactionPinRace(
@@ -37,14 +37,14 @@ it('linearizes concurrent duplicate pin as one created and one unchanged', funct
         expectPinRows: 1,
         expectCodes: ['created', 'unchanged'],
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 it('linearizes concurrent pin and unpin on the same message', function (): void {
     assertReactionPinRace(
         scenario: 'pin_unpin',
         expectPinRows: 1,
     );
-})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::SQLITE_SKIP_REASON);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
 /**
  * @param  array<string, int>|null  $expectSummary

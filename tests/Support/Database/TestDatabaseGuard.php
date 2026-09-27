@@ -7,7 +7,7 @@ namespace Chatom\Tests\Support\Database;
 use PDO;
 
 /**
- * Fail-closed identification of a disposable PostgreSQL test database.
+ * Fail-closed identification of a disposable PostgreSQL or MySQL test database.
  *
  * A `_test` suffix is never enough: application environment, an explicit
  * test-only opt-in and a live `current_database()` match must all agree
@@ -19,11 +19,13 @@ final class TestDatabaseGuard
 
     public const SQLITE_SKIP_REASON = 'PostgreSQL concurrency proof requires DB_CONNECTION=pgsql with independent backend sessions; SQLite cannot provide that proof.';
 
-    /** @var list<string> */
-    private const SYSTEM_DATABASES = ['postgres', 'template0', 'template1'];
+    public const PGSQL_ONLY_REASON = 'PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.';
 
     /** @var list<string> */
-    private const ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '::1', 'pgsql', 'postgres'];
+    private const SYSTEM_DATABASES = ['postgres', 'template0', 'template1', 'mysql', 'information_schema', 'performance_schema', 'sys'];
+
+    /** @var list<string> */
+    private const ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '::1', 'pgsql', 'postgres', 'mysql'];
 
     public static function isPostgresProfile(): bool
     {
@@ -35,6 +37,22 @@ final class TestDatabaseGuard
      */
     public static function connectionConfigFromEnvironment(): array
     {
+        if (self::envValue('DB_CONNECTION') === 'mysql') {
+            return [
+                'driver' => 'mysql',
+                'host' => self::envValue('DB_HOST') ?: '127.0.0.1',
+                'port' => (int) (self::envValue('DB_PORT') ?: '3306'),
+                'database' => self::envValue('DB_DATABASE') ?: 'chatom_test',
+                'username' => self::envValue('DB_USERNAME') ?: 'root',
+                'password' => self::envValue('DB_PASSWORD'),
+                'charset' => 'utf8mb4',
+                'collation' => 'utf8mb4_unicode_ci',
+                'prefix' => '',
+                'strict' => true,
+                'engine' => 'InnoDB',
+            ];
+        }
+
         if (! self::isPostgresProfile()) {
             return [
                 'driver' => 'sqlite',
@@ -67,9 +85,9 @@ final class TestDatabaseGuard
 
         $driver = (string) ($config['driver'] ?? '');
 
-        if ($driver !== 'pgsql') {
+        if (! in_array($driver, ['pgsql', 'mysql'], true)) {
             throw new UnsafeTestDatabaseException(
-                'Refusing destructive work against the repository default non-PostgreSQL profile (driver ['.$driver.']).',
+                'Refusing destructive work against the repository default non-server profile (driver ['.$driver.']).',
             );
         }
 
@@ -84,7 +102,7 @@ final class TestDatabaseGuard
 
         if (! self::isTestDatabaseName($database)) {
             throw new UnsafeTestDatabaseException(
-                "Refusing destructive work against Postgres database [{$database}]: name is not a positively identified test identity.",
+                "Refusing destructive work against database [{$database}]: name is not a positively identified test identity.",
             );
         }
 
@@ -110,12 +128,14 @@ final class TestDatabaseGuard
      */
     public static function probeLiveIdentity(array $config): TestDatabaseIdentity
     {
+        self::assertConfiguredIdentity($config);
+        $mysql = $config['driver'] === 'mysql';
         $pdo = self::connect($config);
 
         try {
-            $current = (string) $pdo->query('select current_database()')->fetchColumn();
-            $version = (string) $pdo->query('show server_version')->fetchColumn();
-            $pid = (int) $pdo->query('select pg_backend_pid()')->fetchColumn();
+            $current = (string) $pdo->query($mysql ? 'select database()' : 'select current_database()')->fetchColumn();
+            $version = (string) $pdo->query($mysql ? 'select version()' : 'show server_version')->fetchColumn();
+            $pid = (int) $pdo->query($mysql ? 'select connection_id()' : 'select pg_backend_pid()')->fetchColumn();
         } finally {
             $pdo = null;
         }
@@ -135,7 +155,7 @@ final class TestDatabaseGuard
         }
 
         return new TestDatabaseIdentity(
-            driver: 'pgsql',
+            driver: $mysql ? 'mysql' : 'pgsql',
             host: (string) $config['host'],
             port: (int) $config['port'],
             database: $database,
@@ -151,7 +171,7 @@ final class TestDatabaseGuard
     public static function connect(array $config): PDO
     {
         $dsn = sprintf(
-            'pgsql:host=%s;port=%d;dbname=%s',
+            $config['driver'] === 'mysql' ? 'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4' : 'pgsql:host=%s;port=%d;dbname=%s',
             (string) $config['host'],
             (int) $config['port'],
             (string) $config['database'],

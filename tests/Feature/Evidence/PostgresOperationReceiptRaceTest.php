@@ -82,7 +82,7 @@ it('gives one session the receipt and the other a replay without 25P02', functio
     'serializable',
 ])->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 /**

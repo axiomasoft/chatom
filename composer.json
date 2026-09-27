@@ -1,6 +1,6 @@
 {
     "name": "axioma-studio/chatom-monorepo",
-    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
+    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -98,7 +98,8 @@
         ],
         "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
         "test:packages": "bash scripts/test-packages.sh",
-        "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php"
+        "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php",
+        "test:support-matrix": "@php scripts/support-matrix-gate.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

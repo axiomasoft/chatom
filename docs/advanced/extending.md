@@ -451,7 +451,7 @@ Three strategies ship out of the box:
 
 | Key | Class | Column shape | Model concern |
 | --- | --- | --- | --- |
-| `uuid7` (default) | `Schema\Uuid7Ids` | `uuid` primary, time-sortable | `HasUuids` (generates UUIDv7 on Laravel 11/12) |
+| `uuid7` (default) | `Schema\Uuid7Ids` | `uuid` primary, time-sortable | `HasUuids` (generates UUIDv7 on Laravel 12/13) |
 | `ulid` | `Schema\UlidIds` | `ulid` primary (26-char Crockford base32) | `HasUlids` |
 | `bigint` | `Schema\AutoIncrementIds` | `id()` auto-increment; `foreignId()` references | none |
 

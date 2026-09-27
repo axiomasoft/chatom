@@ -1,0 +1,207 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+use Symfony\Component\Yaml\Yaml;
+
+function loadMatrix(string $path): array
+{
+    $matrix = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+    if (($matrix['schema'] ?? '') !== 'chatom-support-matrix/v1') {
+        throw new RuntimeException('Invalid support matrix schema');
+    }
+
+    return $matrix;
+}
+
+function checkManifests(string $root, array $matrix): array
+{
+    $errors = [];
+    $php = '^'.$matrix['php'][0];
+    $laravel = implode('|', array_map(fn ($version) => '^'.$version.'.0', $matrix['laravel']));
+    foreach ([$root.'/composer.json', ...glob($root.'/packages/*/composer.json')] as $path) {
+        $manifest = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+        if (($manifest['require']['php'] ?? null) !== $php) {
+            $errors[] = "{$path}: PHP constraint must be {$php}";
+        }
+        foreach ($manifest['require'] ?? [] as $package => $constraint) {
+            if (str_starts_with($package, 'illuminate/') && $constraint !== $laravel) {
+                $errors[] = "{$path}: {$package} constraint must be {$laravel}";
+            }
+        }
+
+        if (isset($manifest['require-dev']['orchestra/testbench'])
+            && $manifest['require-dev']['orchestra/testbench'] !== implode('|', $matrix['testbench'])) {
+            $errors[] = "{$path}: Testbench constraint differs from support matrix";
+        }
+    }
+
+    return $errors;
+}
+
+function matrixSetEqual(array $actual, array $expected): bool
+{
+    $actual = array_map('strval', $actual);
+    $expected = array_map('strval', $expected);
+    sort($actual);
+    sort($expected);
+
+    return $actual === $expected;
+}
+
+function checkWorkflow(array $workflow, array $matrix): array
+{
+    $errors = [];
+    $jobs = $workflow['jobs'] ?? [];
+    foreach ([['test', 'php', $matrix['php']], ['test', 'laravel', array_map(fn ($v) => $v.'.*', $matrix['laravel'])],
+        ['test-postgres', 'postgres', $matrix['databases']['pgsql']['versions']],
+        ['test-mysql', 'mysql', $matrix['databases']['mysql']['versions']], ['js', 'node', $matrix['node']]] as [$job, $axis, $expected]) {
+        if (! matrixSetEqual($jobs[$job]['strategy']['matrix'][$axis] ?? [], $expected)) {
+            $errors[] = "workflow: {$job}.{$axis} differs from support matrix";
+        }
+    }
+    foreach (['test-postgres' => 'postgres', 'test-mysql' => 'mysql'] as $job => $service) {
+        $expected = $service.':${{ matrix.'.$service.' }}';
+
+        if (($jobs[$job]['services'][$service]['image'] ?? '') !== $expected) {
+            $errors[] = "workflow: {$job} service must use {$expected}";
+        }
+    }
+    $testbench = [];
+    foreach ($jobs['test']['strategy']['matrix']['include'] ?? [] as $row) {
+        $testbench[str_replace('.*', '', $row['laravel'])] = $row['testbench'];
+    }
+
+    if ($testbench !== $matrix['testbench']) {
+        $errors[] = 'workflow: Testbench rows differ from support matrix';
+    }
+    foreach ($jobs as $id => $job) {
+        foreach ($job['services'] ?? [] as $service) {
+            if (preg_match('/^(postgres|mysql):(.+)$/', $service['image'] ?? '', $match)
+                && ! str_contains($match[2], '${{')
+                && ! in_array($match[2], $matrix['databases'][$match[1] === 'postgres' ? 'pgsql' : 'mysql']['versions'], true)) {
+                $errors[] = "workflow: {$id} unsupported service image";
+            }
+        }
+        foreach ($job['strategy']['matrix']['include'] ?? [] as $row) {
+            foreach (['php', 'laravel'] as $axis) {
+                if (isset($row[$axis]) && ! in_array(str_replace('.*', '', (string) $row[$axis]), $matrix[$axis], true)) {
+                    $errors[] = "workflow: {$id} unsupported {$axis} row";
+                }
+            }
+        }
+        foreach ($job['steps'] ?? [] as $step) {
+            foreach (['php-version' => 'php', 'node-version' => 'node'] as $key => $axis) {
+                $value = (string) ($step['with'][$key] ?? '');
+
+                if ($value !== '' && ! str_contains($value, '${{') && ! in_array($value, $matrix[$axis], true)) {
+                    $errors[] = "workflow: {$id} unsupported {$key} {$value}";
+                }
+            }
+        }
+    }
+
+    return $errors;
+}
+
+function checkConsumerMatrix(string $path, array $matrix): array
+{
+    $errors = [];
+    $consumer = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+    foreach ($consumer['rows'] as $row) {
+        foreach (['php', 'laravel'] as $axis) {
+            if (! in_array(str_replace('.*', '', $row[$axis]), $matrix[$axis], true)) {
+                $errors[] = "consumer: {$row['id']} unsupported {$axis}";
+            }
+        }
+    }
+
+    return $errors;
+}
+
+function checkDocs(string $directory, array $matrix): array
+{
+    $errors = [];
+    $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        fn ($file) => ! in_array($file->getFilename(), ['node_modules', '.vitepress'], true),
+    ));
+    foreach ($files as $file) {
+        if ($file->getExtension() !== 'md') {
+            continue;
+        }
+        foreach (file($file->getPathname()) as $lineNumber => $line) {
+            foreach (['PHP' => $matrix['php'], 'Laravel' => $matrix['laravel'],
+                'PostgreSQL' => $matrix['databases']['pgsql']['versions'], 'MySQL' => $matrix['databases']['mysql']['versions']] as $name => $versions) {
+                preg_match_all('/\b'.$name.'\s+(\d+(?:\.\d+)?)(?:\+)?\b/i', $line, $matches);
+                foreach ($matches[1] as $version) {
+                    if (! in_array($version, $versions, true)) {
+                        $errors[] = $file->getPathname().':'.($lineNumber + 1).": unsupported {$name} {$version}";
+                    }
+                }
+            }
+
+            if (preg_match('/MariaDB/i', $line) && ! preg_match('/not supported|unsupported|не поддерживается/i', $line)) {
+                $errors[] = $file->getPathname().':'.($lineNumber + 1).': MariaDB must be explicitly unsupported';
+            }
+
+            if (preg_match('/SQLite.*(?:fully supported|production|identically)|supports PostgreSQL, MySQL and SQLite identically/i', $line)
+                && ! preg_match('/dev-only|development.only|not supported/i', $line)) {
+                $errors[] = $file->getPathname().':'.($lineNumber + 1).': SQLite must be dev-only';
+            }
+        }
+    }
+
+    return $errors;
+}
+
+function negative(string $root, array $matrix, array $workflow): array
+{
+    $errors = [];
+    $bad = $matrix;
+    $bad['php'] = ['8.3', '8.4'];
+
+    if (checkManifests($root, $bad) === []) {
+        $errors[] = 'negative: PHP 8.3 matrix accepted';
+    }
+    $badWorkflow = $workflow;
+    $badWorkflow['jobs']['test-mysql']['strategy']['matrix']['mysql'] = ['8.4'];
+
+    if (checkWorkflow($badWorkflow, $matrix) === []) {
+        $errors[] = 'negative: missing mysql:9.7 accepted';
+    }
+    $directory = sys_get_temp_dir().'/chatom-support-'.bin2hex(random_bytes(8));
+    mkdir($directory);
+
+    try {
+        file_put_contents($directory.'/negative.md', 'Chatom supports MariaDB');
+
+        if (checkDocs($directory, $matrix) === []) {
+            $errors[] = 'negative: MariaDB support accepted';
+        }
+    } finally {
+        unlink($directory.'/negative.md');
+        rmdir($directory);
+    }
+
+    return $errors;
+}
+
+try {
+    $root = dirname(__DIR__);
+    $matrix = loadMatrix($root.'/docs/support-matrix.json');
+    $workflow = Yaml::parseFile($root.'/.github/workflows/ci.yml');
+    $errors = ($argv[1] ?? '') === 'negative' ? negative($root, $matrix, $workflow) : [
+        ...checkManifests($root, $matrix), ...checkWorkflow($workflow, $matrix),
+        ...checkConsumerMatrix($root.'/tests/Consumer/matrix.json', $matrix), ...checkDocs($root.'/docs', $matrix),
+    ];
+    echo json_encode(['ok' => $errors === [], 'errors' => $errors], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;
+    exit($errors === [] ? 0 : 1);
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage().PHP_EOL);
+    exit(1);
+}

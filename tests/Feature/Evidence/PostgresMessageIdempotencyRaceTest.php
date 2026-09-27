@@ -93,7 +93,7 @@ it('gives one session the message and the other a replay without a second intent
     }
 })->skip(
     ! TestDatabaseGuard::isPostgresProfile(),
-    TestDatabaseGuard::SQLITE_SKIP_REASON,
+    TestDatabaseGuard::PGSQL_ONLY_REASON,
 );
 
 afterEach(function (): void {

@@ -1,0 +1,42 @@
+{
+  "schema": "chatom-support-matrix/v1",
+  "php": [
+    "8.4",
+    "8.5"
+  ],
+  "laravel": [
+    "12",
+    "13"
+  ],
+  "testbench": {
+    "12": "^10.12",
+    "13": "^11.3"
+  },
+  "databases": {
+    "pgsql": {
+      "versions": [
+        "17",
+        "18"
+      ],
+      "tier": "primary"
+    },
+    "mysql": {
+      "versions": [
+        "8.4",
+        "9.7"
+      ],
+      "tier": "supported"
+    },
+    "sqlite": {
+      "min": "3.45",
+      "tier": "dev-only"
+    },
+    "mariadb": {
+      "tier": "unsupported"
+    }
+  },
+  "node": [
+    "22",
+    "24"
+  ]
+}
