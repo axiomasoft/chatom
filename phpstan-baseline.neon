@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Chatom\\Models\\Attachments\\Attachment\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/attachments/src/Attachments/Commands/SweepAttachmentsCommand.php

@@ -33,12 +33,12 @@ use Throwable;
  */
 final readonly class ConnectionOperationReceiptStore implements OperationReceiptStore
 {
-    private const SAVEPOINT = 'chatom_receipt';
+    private const string SAVEPOINT = 'chatom_receipt';
 
-    private const WORK = 'chatom_receipt_work';
+    private const string WORK = 'chatom_receipt_work';
 
     /** @var list<string> */
-    private const KEY_COLUMNS = [
+    private const array KEY_COLUMNS = [
         'panel_id',
         'actor_namespace',
         'actor_id',
@@ -48,10 +48,10 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
     ];
 
     /** @var list<string> */
-    private const ISOLATION_LEVELS = ['read committed', 'repeatable read', 'serializable'];
+    private const array ISOLATION_LEVELS = ['read committed', 'repeatable read', 'serializable'];
 
     /** @var list<string> */
-    private const CONTENTION_SQLSTATES = ['40001', '40P01', '55P03', '57014'];
+    private const array CONTENTION_SQLSTATES = ['40001', '40P01', '55P03', '57014'];
 
     public function __construct(
         private PanelTablesBuilder $tables,

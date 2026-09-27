@@ -26,48 +26,48 @@ final readonly class ExtensionTypeDefinition
     /**
      * State lives in a per-kind typed child table (Slice 4) keyed by instanceId.
      */
-    public const STORAGE_CHILD_TABLE = 'child_table';
+    public const string STORAGE_CHILD_TABLE = 'child_table';
 
     /**
      * The whole payload lives inline in the document node's attrs — no row, no join.
      */
-    public const STORAGE_INLINE = 'inline';
+    public const string STORAGE_INLINE = 'inline';
 
     /**
      * The node points at an existing chatom attachment; carries no state of its own.
      */
-    public const STORAGE_ATTACHMENT = 'attachment';
+    public const string STORAGE_ATTACHMENT = 'attachment';
 
-    public const STORAGES = [self::STORAGE_CHILD_TABLE, self::STORAGE_INLINE, self::STORAGE_ATTACHMENT];
+    public const array STORAGES = [self::STORAGE_CHILD_TABLE, self::STORAGE_INLINE, self::STORAGE_ATTACHMENT];
 
     /**
      * A self-contained frozen copy of the shared object travels in the node.
      */
-    public const POLICY_SNAPSHOT = 'snapshot';
+    public const string POLICY_SNAPSHOT = 'snapshot';
 
     /**
      * A live pointer to the consumer's own model is kept; render reads through.
      */
-    public const POLICY_REFERENCE = 'reference';
+    public const string POLICY_REFERENCE = 'reference';
 
     /**
      * Both a frozen snapshot and a live pointer are kept (per-kind hybrid, Q4).
      */
-    public const POLICY_BOTH = 'both';
+    public const string POLICY_BOTH = 'both';
 
-    public const REFERENCE_POLICIES = [self::POLICY_SNAPSHOT, self::POLICY_REFERENCE, self::POLICY_BOTH];
+    public const array REFERENCE_POLICIES = [self::POLICY_SNAPSHOT, self::POLICY_REFERENCE, self::POLICY_BOTH];
 
     /**
      * The extension node sits between blocks (its own line).
      */
-    public const NODE_BLOCK = 'block';
+    public const string NODE_BLOCK = 'block';
 
     /**
      * The extension node sits inline within a paragraph.
      */
-    public const NODE_INLINE = 'inline';
+    public const string NODE_INLINE = 'inline';
 
-    public const NODE_KINDS = [self::NODE_BLOCK, self::NODE_INLINE];
+    public const array NODE_KINDS = [self::NODE_BLOCK, self::NODE_INLINE];
 
     /**
      * @param  string  $slug  `vendor.kind`, e.g. chatom.image

@@ -87,13 +87,7 @@ final class Redactor
             return true;
         }
 
-        foreach (['secret', 'token', 'password', 'authorization'] as $needle) {
-            if (str_contains($key, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(['secret', 'token', 'password', 'authorization'], fn (string $needle): bool => str_contains($key, $needle));
     }
 
     private static function looksSecret(string $value): bool

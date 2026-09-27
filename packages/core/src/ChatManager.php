@@ -31,7 +31,7 @@ use InvalidArgumentException;
  */
 final class ChatManager
 {
-    private const TYPE_CONTRACTS = [
+    private const array TYPE_CONTRACTS = [
         'broadcast' => BroadcastDriver::class,
         'storage' => StorageDriver::class,
         'push' => PushDriver::class,

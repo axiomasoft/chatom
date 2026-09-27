@@ -73,16 +73,7 @@ final readonly class DoctorReportBuilder
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
         }
-
-        $ok = true;
-
-        foreach ($findings as $finding) {
-            if ($finding->severity === 'error') {
-                $ok = false;
-
-                break;
-            }
-        }
+        $ok = array_all($findings, fn (DoctorFinding $finding): bool => $finding->severity !== 'error');
 
         return new DoctorReport(
             ok: $ok,

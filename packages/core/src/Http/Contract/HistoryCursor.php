@@ -15,9 +15,9 @@ use JsonException;
  */
 final class HistoryCursor
 {
-    public const VERSION = 1;
+    public const int VERSION = 1;
 
-    public const MAX_BYTES = 4096;
+    public const int MAX_BYTES = 4096;
 
     public static function wrap(string $scope, string $laravelCursor): string
     {

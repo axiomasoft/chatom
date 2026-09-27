@@ -25,7 +25,7 @@ final readonly class ChatomDocument
      * The current chatom document schema version. Bumped when the node set or
      * attribute contract changes incompatibly; readers branch on it.
      */
-    public const SCHEMA_VERSION = 1;
+    public const int SCHEMA_VERSION = 1;
 
     /**
      * @param  array<int, array<string, mixed>>  $content  the ordered block nodes

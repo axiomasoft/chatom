@@ -14,6 +14,37 @@ fail() { log "FAIL: $*"; exit 1; }
 
 log "commit=$(git -C "$ROOT" rev-parse HEAD)"
 
+# GATE-PHPSTAN-BASELINE — reject higher counts and new keys, accept reductions
+copy="$TMP/phpstan-baseline"
+mkdir -p "$copy"
+cp "$ROOT/phpstan-baseline.neon" "$copy/base.neon"
+php -r '
+require $argv[1]."/vendor/autoload.php";
+$baseline = Nette\Neon\Neon::decode(file_get_contents($argv[2]."/base.neon"));
+$entries = &$baseline["parameters"]["ignoreErrors"];
+if ($entries === []) { throw new RuntimeException("Baseline negative control requires an entry"); }
+$original = $entries[0]["count"] ?? 1;
+$entries[0]["count"] = $original + 1;
+file_put_contents($argv[2]."/grown.neon", Nette\Neon\Neon::encode($baseline, Nette\Neon\Neon::BLOCK));
+$entries[0]["count"] = $original;
+$entries[] = ["message" => "#^Baseline guard negative control$#", "identifier" => "guard.negativeControl", "count" => 1, "path" => "packages/core/src/NegativeControl.php"];
+file_put_contents($argv[2]."/new.neon", Nette\Neon\Neon::encode($baseline, Nette\Neon\Neon::BLOCK));
+array_pop($entries);
+$entries[0]["count"] = $original - 1;
+file_put_contents($argv[2]."/shrunk.neon", Nette\Neon\Neon::encode($baseline, Nette\Neon\Neon::BLOCK));
+' "$ROOT" "$copy"
+for mutation in grown new; do
+  if php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/$mutation.neon" --baseline-base-file="$copy/base.neon" > "$copy/$mutation.log" 2>&1; then
+    fail "GATE-PHPSTAN-BASELINE accepted $mutation baseline"
+  fi
+  if ! grep -q '^+1 ' "$copy/$mutation.log"; then
+    fail "GATE-PHPSTAN-BASELINE failed without detecting $mutation growth"
+  fi
+  log "GATE-PHPSTAN-BASELINE rejects $mutation baseline"
+done
+php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/shrunk.neon" --baseline-base-file="$copy/base.neon" >/dev/null
+log "GATE-PHPSTAN-BASELINE accepts reduced count"
+
 # GATE-SNAPSHOT — mutating the golden must produce a readable diff (compare-only gate)
 copy="$TMP/snapshot-drift"
 mkdir -p "$copy"

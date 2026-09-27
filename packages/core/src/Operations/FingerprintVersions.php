@@ -14,10 +14,10 @@ use Chatom\Exceptions\Operations\UnknownFingerprintVersionException;
  */
 final class FingerprintVersions
 {
-    public const CURRENT = 1;
+    public const int CURRENT = 1;
 
     /** @var list<int> */
-    public const SUPPORTED = [1];
+    public const array SUPPORTED = [1];
 
     public static function supports(int $version): bool
     {

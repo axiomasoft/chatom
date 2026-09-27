@@ -1,0 +1,6 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790520866_852432_28964_test","actual_database":"chatom_1790520866_852432_28964_test","configured_user":"chatom","select1":true}
+array (
+  0 => 'sqlite',
+  1 => 'mysql',
+  2 => 'pgsql',
+) gd=yes

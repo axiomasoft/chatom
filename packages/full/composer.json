@@ -7,6 +7,7 @@
         "axioma-studio/chatom": "self.version",
         "axioma-studio/chatom-delivery": "self.version",
         "axioma-studio/chatom-attachments": "self.version",
-        "axioma-studio/chatom-presence": "self.version"
+        "axioma-studio/chatom-presence": "self.version",
+        "php": "^8.4"
     }
 }

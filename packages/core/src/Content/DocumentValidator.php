@@ -46,23 +46,23 @@ final class DocumentValidator
      * Block-level node types permitted at the document root and as block
      * children. `extension` is block-or-inline, validated by shape (see below).
      */
-    private const BLOCK_NODES = ['paragraph', 'extension'];
+    private const array BLOCK_NODES = ['paragraph', 'extension'];
 
     /**
      * Inline node types permitted inside a block's content array.
      */
-    private const INLINE_NODES = ['text', 'mention', 'link', 'emoji', 'extension'];
+    private const array INLINE_NODES = ['text', 'mention', 'link', 'emoji', 'extension'];
 
     /**
      * Inline marks permitted on a `text` node.
      */
-    private const ALLOWED_MARKS = ['bold', 'italic', 'code'];
+    private const array ALLOWED_MARKS = ['bold', 'italic', 'code'];
 
     /**
      * URL schemes a `link` node may target. Anything else (javascript:, data:,
      * file:, …) is rejected at the write boundary — never rendered.
      */
-    private const ALLOWED_LINK_PROTOCOLS = ['http', 'https', 'mailto'];
+    private const array ALLOWED_LINK_PROTOCOLS = ['http', 'https', 'mailto'];
 
     /**
      * Upper bound for an extension node's `instanceId`, kept well under the
@@ -71,14 +71,14 @@ final class DocumentValidator
      * than truncated, and the updateOrCreate(panel, message_id, instance_id) key
      * surface stays tight (FIX 2).
      */
-    private const MAX_INSTANCE_ID_LENGTH = 128;
+    private const int MAX_INSTANCE_ID_LENGTH = 128;
 
     /**
      * Charset an extension node's `instanceId` may use — an opaque slug-like token
      * (alphanumerics plus dot, underscore, hyphen). Anything else is rejected, so
      * the id is safe as a composite-key segment and a stable resolver lookup (FIX 2).
      */
-    private const INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/';
+    private const string INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/';
 
     /**
      * Running count of nodes visited in the current validation walk, checked

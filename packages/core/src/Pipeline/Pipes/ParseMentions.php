@@ -23,7 +23,7 @@ final class ParseMentions implements MessagePipe
      * Matches @handle / @user_id tokens: a letter/underscore start then word
      * characters, dots or hyphens (handles and slug-ish ids).
      */
-    private const MENTION_PATTERN = '/(?<![\\w@])@([a-zA-Z0-9_][\\w.\\-]*)/';
+    private const string MENTION_PATTERN = '/(?<![\\w@])@([a-zA-Z0-9_][\\w.\\-]*)/';
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {

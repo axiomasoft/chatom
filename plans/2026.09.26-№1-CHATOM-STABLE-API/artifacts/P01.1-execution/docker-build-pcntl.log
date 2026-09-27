@@ -1,0 +1,12 @@
+#12 4.541 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#12 4.542 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#12 4.544 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#12 DONE 4.8s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 writing image sha256:3ca63ddb3915889e0ed3c986217c237d28e15a4b82117e21ef4fd3b9cc075cf8 done
+#13 naming to docker.io/library/chatom-test-php84 0.0s done
+#13 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/default/default/brk5p5q5qinza26dj8n5npxti

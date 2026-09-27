@@ -51,7 +51,7 @@ final class RecoveryController extends Controller
         $snapshot['history_cursor'] = $snapshot['history_continuation'] !== null && is_array($oldest)
             ? HistoryCursor::wrap(
                 'messages:'.$panelId.':'.$channel,
-                (new Cursor(['position' => $oldest['position'], 'id' => $oldest['id']], true))->encode(),
+                new Cursor(['position' => $oldest['position'], 'id' => $oldest['id']], true)->encode(),
             )
             : null;
 

@@ -14,7 +14,7 @@ namespace Chatom\Events;
 final class EventEnvelope
 {
     /** @var list<string> */
-    public const VIEWER_KEYS = [
+    public const array VIEWER_KEYS = [
         'unread_count',
         'viewer_state',
         'voted',
@@ -25,7 +25,7 @@ final class EventEnvelope
     ];
 
     /** @var list<string> */
-    public const ENVELOPE_KEYS = [
+    public const array ENVELOPE_KEYS = [
         'event',
         'event_id',
         'version',

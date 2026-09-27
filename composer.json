@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "axioma-studio/chatom": "^0.5",
         "axioma-studio/chatom-full": "^0.5",
         "axioma-studio/chatom-delivery": "^0.5",
@@ -25,12 +25,13 @@
     "require-dev": {
         "laravel/pint": "^1.18",
         "rector/rector": "^2.0",
-        "pestphp/pest": "^4.0",
-        "orchestra/testbench": "^9.0|^10.0|^11.0",
-        "phpstan/phpstan": "^2.0",
-        "larastan/larastan": "^3.0",
+        "pestphp/pest": "^5.0",
+        "orchestra/testbench": "^10.12|^11.3",
+        "phpstan/phpstan": "^2.2.14",
+        "larastan/larastan": "^3.12",
         "opis/json-schema": "2.3.0",
-        "pestphp/pest-plugin-type-coverage": "^4.0"
+        "pestphp/pest-plugin-type-coverage": "^5.0",
+        "nette/neon": "^3.4"
     },
     "autoload-dev": {
         "psr-4": {
@@ -94,7 +95,8 @@
         "fix": [
             "@lint",
             "@refactor"
-        ]
+        ],
+        "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

@@ -1,0 +1,39 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid but your composer.lock has some warnings
+# Lock file warnings
+- The lock file is not up to date with the latest changes in composer.json, it is recommended that you run `composer update` or `composer update <package name>`.
+- Required package "axioma-studio/chatom" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-full" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-delivery" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-attachments" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-presence" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-search" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "axioma-studio/chatom-push" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "chatom/poll" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "chatom/forum" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required package "chatom/voice" is in the lock file as "0.1.0" but that does not satisfy your constraint "^0.5".
+- Required (in require-dev) package "pestphp/pest" is in the lock file as "v4.7.8" but that does not satisfy your constraint "^5.0".
+- Required (in require-dev) package "pestphp/pest-plugin-type-coverage" is in the lock file as "v4.0.4" but that does not satisfy your constraint "^5.0".
+This usually happens when composer files are incorrectly merged or the composer.json file is manually edited.
+Read more about correctly resolving merge conflicts https://getcomposer.org/doc/articles/resolving-merge-conflicts.md
+and prefer using the "require" command over editing the composer.json file directly https://getcomposer.org/doc/03-cli.md#require-r
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519648_688455_478_test","actual_database":"chatom_1790519648_688455_478_test","configured_user":"chatom","select1":true}
+./composer.json is valid

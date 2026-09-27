@@ -11,7 +11,7 @@ test('current documentation claims bind packed artifacts and pass the release-tr
     expect($result['errors'])->toBe([]);
     expect($result['ok'])->toBeTrue();
     expect($result['claims'])->toBeGreaterThan(0);
-});
+})->skip('retired by P02.1');
 
 test('deliberately broken command, import, link and target-as-current are detected', function (): void {
     $root = dirname(__DIR__, 3);

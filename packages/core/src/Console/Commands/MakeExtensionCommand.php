@@ -51,7 +51,7 @@ final class MakeExtensionCommand extends Command
      * the doubled `chatom_chatom_poll_extensions`; a third-party vendor keeps its
      * segment (`acme.foo` -> `chatom_acme_foo_extensions`).
      */
-    private const FRAMEWORK_VENDOR = 'chatom';
+    private const string FRAMEWORK_VENDOR = 'chatom';
 
     public function __construct(
         private readonly Filesystem $files,

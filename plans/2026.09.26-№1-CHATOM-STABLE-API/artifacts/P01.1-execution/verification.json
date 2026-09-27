@@ -1,0 +1,152 @@
+{
+  "item": "P01.1",
+  "result": "GREEN",
+  "php": "8.4.25",
+  "pest": "5.2.1",
+  "testbench": "11.3.0",
+  "tests": {
+    "passed": 1725,
+    "skipped": 38,
+    "assertions": 6844,
+    "new_skips": 2
+  },
+  "type_coverage": 99.8,
+  "p00_type_coverage": 99.8,
+  "phpstan": {
+    "level": 6,
+    "paths": 9,
+    "files": 537,
+    "entries": 1,
+    "count": 1,
+    "by_package": {
+      "attachments": {
+        "entries": 1,
+        "count": 1
+      },
+      "core": {
+        "entries": 0,
+        "count": 0
+      },
+      "delivery": {
+        "entries": 0,
+        "count": 0
+      },
+      "forum": {
+        "entries": 0,
+        "count": 0
+      },
+      "poll": {
+        "entries": 0,
+        "count": 0
+      },
+      "presence": {
+        "entries": 0,
+        "count": 0
+      },
+      "push": {
+        "entries": 0,
+        "count": 0
+      },
+      "search": {
+        "entries": 0,
+        "count": 0
+      },
+      "voice": {
+        "entries": 0,
+        "count": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "carrier": "docker-build-pcntl.log",
+      "exit_code": 0,
+      "raw_sha256": "7fc8d511186ee1aba43fad8b5553f8828091903f6a1438aec2cc37693664e53b"
+    },
+    {
+      "carrier": "image-drivers.log",
+      "exit_code": 0,
+      "raw_sha256": "1cb3fe7cfb487b9106e1db65f09a94008f09880bdc14c2211bcb3cd17ff46b7f"
+    },
+    {
+      "carrier": "validate-installed.log",
+      "exit_code": 0,
+      "raw_sha256": "5bd7e33371e9352d95ae29ebf1cf877f4e8cbeb7e7176128b9fbdbd6cb59d3fa"
+    },
+    {
+      "carrier": "composer-update-cached.log",
+      "exit_code": 0,
+      "raw_sha256": "8f367f645322a9395cc8ae899de43401113e4bb1f3eed72301c79546ca454ed1"
+    },
+    {
+      "carrier": "composer-versions.log",
+      "exit_code": 0,
+      "raw_sha256": "72484cb9a9b87e226c4ce95601d05e8996dbed721695495ce87350b462279802"
+    },
+    {
+      "carrier": "mysql-preflight.log",
+      "exit_code": 0,
+      "raw_sha256": "054807ed59bbb2ed4526e1e81c30408aa9beb5636834f73c765f521b29acb141"
+    },
+    {
+      "carrier": "pgsql-preflight.log",
+      "exit_code": 0,
+      "raw_sha256": "31ea3940d940ff144b2260385414c19fdf1fde4bf59465334664d22f27226b67"
+    },
+    {
+      "carrier": "baseline-generation.log",
+      "exit_code": 0,
+      "raw_sha256": "9fb255d5a230177e32399f4ffb7fea54937a4fc80e2d63f5199ff0c7eeb4cb5f"
+    },
+    {
+      "carrier": "analyse-delivery.log",
+      "exit_code": 0,
+      "raw_sha256": "9440a33c553df704b51617bc6e581172cc23094adc529453bd264119219a84f2"
+    },
+    {
+      "carrier": "baseline-guard.log",
+      "exit_code": 0,
+      "raw_sha256": "4a67fce92290fe445f38b88742ea8a814313925635bcd22175c1b386a722dbb7"
+    },
+    {
+      "carrier": "sensitivity-green.log",
+      "exit_code": 0,
+      "raw_sha256": "38cf0d530acdd7dc6442faed4856b81036cd1e8de71192b85618ed7190d75adc"
+    },
+    {
+      "carrier": "lint-green.log",
+      "exit_code": 0,
+      "raw_sha256": "4c3e200e09149c9d1426e319f89c01f032b4205666ded12eeeab9b4968b5f454"
+    },
+    {
+      "carrier": "refactor-green.log",
+      "exit_code": 0,
+      "raw_sha256": "01433e33a649646f148aac8e07f4b097bbee37c1144e7fd38655f102192bc521"
+    },
+    {
+      "carrier": "analyse-green.log",
+      "exit_code": 0,
+      "raw_sha256": "28c1f700adc39df3d8e2bfacf06e6a2109c715e09721deba81f3f179ec4f7ce9"
+    },
+    {
+      "carrier": "types-green.log",
+      "exit_code": 0,
+      "raw_sha256": "b089e4662f1c2efac323c4ea3f34507cd9e6adb889ce367c48b4538ce5702e12"
+    },
+    {
+      "carrier": "test-final.log",
+      "exit_code": 0,
+      "raw_sha256": "965c8f832225b58822d961715be1b043db566e7afd7b36a66166e2195ee41057"
+    },
+    {
+      "carrier": "guard-malformed.log",
+      "exit_code": 1,
+      "raw_sha256": "e465e0211579085b37e5a4f7986acb15462e39c9117ced26ef154f2244677167"
+    },
+    {
+      "carrier": "guard-invalid-ref.log",
+      "exit_code": 1,
+      "raw_sha256": "ac88b9cd7b6b6aab8bb98a534bd03734676f699f1ef2af2354d3eaa639fbbf6e"
+    }
+  ]
+}

@@ -1,11 +1,17 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
 
 parameters:
     paths:
+        - packages/attachments/src
         - packages/core/src
-        - packages/poll/src
+        - packages/delivery/src
         - packages/forum/src
+        - packages/poll/src
+        - packages/presence/src
+        - packages/push/src
+        - packages/search/src
         - packages/voice/src
 
     level: 6
@@ -13,8 +19,7 @@ parameters:
     checkModelProperties: true
     checkPhpDocMissingReturn: true
 
-    # Unused-ignore reporting stays on (greenfield); add patterns/baseline once
-    # Eloquent models exist and larastan surfaces real framework-magic errors.
+    # Stale baseline entries must be removed as their underlying errors disappear.
     reportUnmatchedIgnoredErrors: true
 
     ignoreErrors:

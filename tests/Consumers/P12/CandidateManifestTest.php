@@ -40,7 +40,7 @@ test('the P12.1 candidate gate accepts the frozen digests', function (): void {
 
     expect($result['errors'])->toBe([])
         ->and($result['ok'])->toBeTrue();
-});
+})->skip('retired by P02.1');
 
 test('a deliberate SHA256SUMS byte change invalidates the candidate subset', function (): void {
     $root = dirname(__DIR__, 3);

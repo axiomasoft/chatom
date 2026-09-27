@@ -1,0 +1,11 @@
+  ✓ it builds the full prefixed schema under the ulid id strategy        0.01s
+  ✓ it omits the attachments table when the attachments feature is off   0.01s
+  ✓ it drops every prefixed table via dropAll                            0.01s
+  ✓ it carries the panel discriminator on the prefixed channels and mes… 0.01s
+  ✓ it carries the panel discriminator on the prefixed channels and mes… 0.01s
+  ✓ it adds extra_data when the panel has the extra_data feature enable… 0.01s
+  ✓ it omits extra_data when the panel disables the extra_data feature   0.01s
+
+  Tests:    38 skipped, 1725 passed (6844 assertions)
+  Duration: 81.89s
+  Random Order Seed: 1790521448

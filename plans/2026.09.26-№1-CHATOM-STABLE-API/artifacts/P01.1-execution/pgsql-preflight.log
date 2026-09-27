@@ -1,0 +1,2 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790519749_702106_5040_test","actual_database":"chatom_1790519749_702106_5040_test","configured_user":"chatom","select1":true}
+Postgres preflight accepted

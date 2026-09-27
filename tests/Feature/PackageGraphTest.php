@@ -26,6 +26,7 @@ it('pins the batteries metapackage to engine, delivery, attachments, and presenc
             'axioma-studio/chatom-delivery' => 'self.version',
             'axioma-studio/chatom-attachments' => 'self.version',
             'axioma-studio/chatom-presence' => 'self.version',
+            'php' => '^8.4',
         ]);
 });
 

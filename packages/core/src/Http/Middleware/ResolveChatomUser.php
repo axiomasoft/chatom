@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class ResolveChatomUser
 {
-    public const ATTRIBUTE = 'chatom_user';
+    public const string ATTRIBUTE = 'chatom_user';
 
     public function __construct(
         private Container $container,

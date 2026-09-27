@@ -70,7 +70,7 @@ it('REG-N02: crash after claim and before fan-out leaves recoverable work', func
 it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active roster', function (): void {
     $root = dirname(__DIR__, 2);
     $process = new Process(
-        [PHP_BINARY, 'vendor/bin/pest', 'tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=remove_rejoin', '--no-coverage'],
+        [PHP_BINARY, 'vendor/bin/pest', 'tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=linearizes concurrent rejoin', '--no-coverage'],
         $root,
         array_merge($_ENV, $_SERVER, [
             'APP_ENV' => 'testing',

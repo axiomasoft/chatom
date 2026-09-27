@@ -45,7 +45,7 @@ final class MakePanelCommand extends Command
      *
      * @var array<string, array{0: string, 1: class-string}>
      */
-    private const ENTITIES = [
+    private const array ENTITIES = [
         'channels' => ['Channel', Channel::class],
         'members' => ['Member', ChannelMember::class],
         'messages' => ['Message', Message::class],
