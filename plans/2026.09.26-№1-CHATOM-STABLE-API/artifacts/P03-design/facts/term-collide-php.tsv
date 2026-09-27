@@ -1,0 +1,7 @@
+ACTOR	<- CHATABLE	packages/core/src/Events/Extensions/ExtensionUpdated.php,packages/delivery/src/Broadcasting/BroadcastDomainEvents.php,packages/forum/src/Actions/Topics/AcceptAnswerAction.php
+Actor	<- Chatable	examples/laravel-comments/app/Chatom/HeaderUserResolver.php,packages/core/database/migrations/2024_01_01_000013_scope_chatom_message_client_key_to_sender.php,packages/core/src/Operations/ActorIdentity.php
+Agent	<- ChatAgent	scripts/build-agent-docs.sh
+member	<- participant	examples/laravel-comments/app/Chatom/SiteAPanelProvider.php,examples/laravel-comments/app/Chatom/SiteBPanelProvider.php,packages/attachments/src/Http/Controllers/AttachmentController.php
+memberModel	<- participantModel	packages/core/src/Repositories/Recovery/EloquentRecoveryReader.php
+members	<- participants	composer.json,examples/laravel-comments/app/Chatom/SiteA/Member.php,examples/laravel-comments/app/Chatom/SiteB/Member.php
+space	<- panel,panel_id	packages/core/src/Support/ChannelTypePresets.php,tests/Unit/DocumentValidatorRegistryTest.php,tests/Unit/ExtensionTypeDefinitionTest.php

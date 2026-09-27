@@ -1,0 +1,16 @@
+file	line	package	final_fqcn	method	webhook_event	operation
+packages/core/src/Pipeline/Pipes/TriggerWebhooks.php	34	core	Chatom\Messages\Pipeline\RecordOutboxEvent	handle	MessageCreated	-
+packages/core/src/Reactions/ReactionService.php	92	core	Chatom\Reactions\Internal\Services\ReactionService	add	ReactionAdded	reaction.add
+packages/core/src/Reactions/ReactionService.php	160	core	Chatom\Reactions\Internal\Services\ReactionService	remove	ReactionRemoved	reaction.remove
+packages/core/src/Services/Channels/ChannelService.php	117	core	Chatom\Channels\Internal\Services\ChannelService	create	ChannelCreated	channel.create
+packages/core/src/Services/Channels/ChannelService.php	127	core	Chatom\Channels\Internal\Services\ChannelService	create	MemberAdded	channel.create
+packages/core/src/Services/Channels/ChannelService.php	316	core	Chatom\Channels\Internal\Services\ChannelService	addMember	MemberAdded	member.add
+packages/core/src/Services/Channels/ChannelService.php	355	core	Chatom\Channels\Internal\Services\ChannelService	removeMember	MemberRemoved	member.remove
+packages/core/src/Services/Channels/ChannelService.php	419	core	Chatom\Channels\Internal\Services\ChannelService	updateRole	MemberRoleChanged	member.change-role
+packages/core/src/Services/Channels/ChannelService.php	573	core	Chatom\Channels\Internal\Services\ChannelService	channelMutation	ChannelArchived	channel.update|archive|unarchive|delete
+packages/core/src/Services/Extensions/ExtensionActionService.php	304	core	Chatom\Documents\Internal\Services\ExtensionActionService	apply	ExtensionUpdated	node.act
+packages/core/src/Services/Members/ReadReceiptService.php	96	core	Chatom\ReadState\ReadReceiptService	markRead	MessageRead	read.mark
+packages/core/src/Services/Messages/MessageService.php	193	core	Chatom\Messages\Internal\Services\MessageService	edit	MessageUpdated	message.edit
+packages/core/src/Services/Messages/MessageService.php	255	core	Chatom\Messages\Internal\Services\MessageService	delete	MessageDeleted	message.delete
+packages/core/src/Services/Pins/PinService.php	92	core	Chatom\Pins\Internal\Services\PinService	pin	MessagePinned	pin.add
+packages/core/src/Services/Pins/PinService.php	161	core	Chatom\Pins\Internal\Services\PinService	unpin	MessageUnpinned	pin.remove

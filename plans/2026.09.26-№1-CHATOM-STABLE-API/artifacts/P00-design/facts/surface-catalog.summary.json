@@ -1,0 +1,118 @@
+{
+  "generator": {
+    "commit": "18fdea865ad077df9d311ab15e6d6c3cc8968887",
+    "parser": "nikic/php-parser v5.9.0",
+    "script_sha256": "7295d1902336d90dfc6a954997777005f7d360b13e1651079fd57fbf012f86ca"
+  },
+  "summary": {
+    "abstract": 4,
+    "by_kind": {
+      "class": 462,
+      "enum": 34,
+      "interface": 31,
+      "trait": 10
+    },
+    "by_layer": {
+      "contract": 31,
+      "data": 14,
+      "facade": 1,
+      "implementer-public": 221,
+      "internal-core": 59,
+      "unknown": 211
+    },
+    "by_package": {
+      "attachments": 8,
+      "core": 342,
+      "delivery": 27,
+      "forum": 136,
+      "poll": 9,
+      "presence": 5,
+      "push": 1,
+      "search": 4,
+      "voice": 5
+    },
+    "external_refs": 0,
+    "final": 436,
+    "foreign_namespace": {
+      "attachments": 8,
+      "delivery": 27,
+      "presence": 5,
+      "search": 4
+    },
+    "imports_php": {
+      "attachments": {
+        "core": 45
+      },
+      "core": {
+        "attachments": 4
+      },
+      "delivery": {
+        "core": 66
+      },
+      "forum": {
+        "attachments": 1,
+        "core": 225
+      },
+      "poll": {
+        "core": 21
+      },
+      "presence": {
+        "core": 14
+      },
+      "search": {
+        "core": 22
+      },
+      "voice": {
+        "core": 8
+      }
+    },
+    "imports_ts": {
+      "forum": {
+        "client": 5,
+        "poll": 1,
+        "vue": 4
+      },
+      "playground": {
+        "client": 9,
+        "forum": 4,
+        "poll": 3,
+        "voice": 2,
+        "vue": 9
+      },
+      "poll": {
+        "client": 3,
+        "vue": 4
+      },
+      "react": {
+        "client": 17,
+        "vue": 1
+      },
+      "voice": {
+        "client": 3,
+        "vue": 2
+      },
+      "vue": {
+        "client": 45
+      },
+      "widget": {
+        "client": 2,
+        "vue": 3
+      }
+    },
+    "in_api_snapshot": 99,
+    "ownership": {
+      "artisan": 13,
+      "config_keys": 35,
+      "event_wire": 37,
+      "publish_tags": 4,
+      "routes": 47,
+      "tables": 28
+    },
+    "readonly": 207,
+    "types": 537,
+    "unresolved": {
+      "config": 9,
+      "table": 5
+    }
+  }
+}

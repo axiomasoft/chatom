@@ -1,0 +1,64 @@
+{
+    "tree": "pre-P02 (projected)",
+    "tx_sites": 126,
+    "tx_by_kind": {
+        "afterCommit": 6,
+        "raw-savepoint": 14,
+        "static:assertDeclared": 2,
+        "static:assertSame": 17,
+        "static:connection": 43,
+        "static:run": 33,
+        "static:schema": 7,
+        "transaction": 4
+    },
+    "tx_by_item": {
+        "P06.2": 110,
+        "P06.4": 16
+    },
+    "tx_by_package": {
+        "attachments": 8,
+        "core": 83,
+        "delivery": 11,
+        "forum": 24
+    },
+    "outbox_sites": 15,
+    "outbox_by_operation": {
+        "-": 1,
+        "channel.create": 2,
+        "channel.update|archive|unarchive|delete": 1,
+        "member.add": 1,
+        "member.change-role": 1,
+        "member.remove": 1,
+        "message.delete": 1,
+        "message.edit": 1,
+        "node.act": 1,
+        "pin.add": 1,
+        "pin.remove": 1,
+        "reaction.add": 1,
+        "reaction.remove": 1,
+        "read.mark": 1
+    },
+    "event_sites": 23,
+    "events_by_operation": {
+        "-": 4,
+        "channel.archive": 1,
+        "channel.create": 2,
+        "channel.open-direct": 2,
+        "channel.unarchive": 1,
+        "channel.update": 1,
+        "member.add": 1,
+        "member.change-role": 1,
+        "member.remove": 1,
+        "message.delete": 1,
+        "message.edit": 1,
+        "message.send": 1,
+        "node.act": 1,
+        "pin.add": 1,
+        "pin.remove": 1,
+        "reaction.add": 1,
+        "reaction.remove": 1,
+        "read.mark": 1
+    },
+    "send_pipes": 17,
+    "unprojected_files": 6
+}

@@ -1,0 +1,49 @@
+{
+    "tree": "design(pre-P02, projected)",
+    "discriminator_column": "panel",
+    "discriminator": {
+        "rows": 158,
+        "src_rows": 92,
+        "test_rows": 66,
+        "files": 87,
+        "kinds": {
+            "array-read": 9,
+            "filter": 3,
+            "property-read-other": 61,
+            "property-read-row": 4,
+            "read-attribute": 26,
+            "write-or-array-key": 55
+        }
+    },
+    "actor": {
+        "rows": 650,
+        "src_rows": 188,
+        "test_rows": 462,
+        "files": 180,
+        "kinds": {
+            "array-key": 402,
+            "property": 46,
+            "query": 78,
+            "string": 124
+        }
+    },
+    "legacy": {
+        "rows": 367,
+        "src_rows": 191,
+        "test_rows": 176,
+        "files": 94,
+        "kinds": {
+            "legacy-schema": 367
+        }
+    },
+    "table": {
+        "rows": 160,
+        "src_rows": 120,
+        "test_rows": 40,
+        "files": 44,
+        "kinds": {
+            "table-constant": 160
+        }
+    },
+    "unprojected_src_files": 2
+}

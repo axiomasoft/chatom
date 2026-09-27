@@ -1,0 +1,11 @@
+R1 Chatom\Tests\Fixtures\Api\Messages\Internal\Leaky internal type carries #[Api]
+R2 Chatom\Tests\Fixtures\Api\Messages\Data\Unmarked unclassified
+R3 Chatom\Tests\Fixtures\Api\Support\Bad invalid-marker: Spi kind [weird] must be Spi::IMPLEMENT or Spi::CALL.
+R4 Chatom\Tests\Fixtures\Api\Messages\Data\NotFinal #[Api] class must be final (only exceptions may be extended)
+R4 Chatom\Tests\Fixtures\Api\Messages\Enums\Status #[Spi(IMPLEMENT)] on a final class or enum cannot be implemented
+R5 Chatom\Tests\Fixtures\Api\Messages\Data\ApiUsesSpi all() -> Illuminate\Support\Collection (external type not allowed for #[Api])
+R5 Chatom\Tests\Fixtures\Api\Messages\Data\ApiUsesSpi tx() -> Chatom\Tests\Fixtures\Api\Spaces\Contracts\SpaceTransactions (spi in api signature)
+R5 Chatom\Tests\Fixtures\Api\Messages\Data\LeakyView many() -> Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService (internal)
+R5 Chatom\Tests\Fixtures\Api\Messages\Data\LeakyView service() -> Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService (internal)
+R6 packages/forum/src/Topics/Internal/Uses.php forum -> core:Chatom\Tests\Fixtures\Api\Messages\Data\Unmarked (unclassified)
+R6 packages/forum/src/Topics/Internal/Uses.php forum -> core:Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService (internal)

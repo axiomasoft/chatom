@@ -1,0 +1,9 @@
+# PLAN2.P00.1 measurement config: no ignoreErrors, no baseline; level and path come from the CLI
+# (`--level=10 packages/<p>/src`). baseline.sh copies it to <worktree>/phpstan-p00.neon.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    checkModelProperties: true
+    checkPhpDocMissingReturn: true
+    reportUnmatchedIgnoredErrors: false

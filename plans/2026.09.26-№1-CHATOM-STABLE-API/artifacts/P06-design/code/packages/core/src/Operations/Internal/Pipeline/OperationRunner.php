@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Operations\Internal\Pipeline;
+
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationTransactions;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
+use Throwable;
+
+/**
+ * Runs one operation through its compiled pipeline:
+ *
+ *   Prepare → Authorize → Validate            (no transaction; a throw writes nothing)
+ *   [transaction] Lock → [receipt] Reauthorize → Persist → Project → Record [/receipt] [/transaction]
+ *   AfterCommit                                (after the outermost commit; failures are reported, not thrown)
+ *
+ * Project and Record are skipped when Persist marked the operation unchanged; AfterCommit is skipped for
+ * unchanged and replayed operations, so a retry with the same client key has no second side effect.
+ */
+final readonly class OperationRunner
+{
+    private const BEFORE_TRANSACTION = [Phase::Prepare, Phase::Authorize, Phase::Validate];
+
+    public function __construct(
+        private CompiledPipelines $pipelines,
+        private StageResolver $resolver,
+        private OperationTransactions $transactions,
+        private ReceiptGate $receipts,
+        private OperationObserver $observer,
+    ) {}
+
+    public function run(OperationStart $start): RunningOperation
+    {
+        $pipeline = $this->pipelines->get($start->operation);
+        $operation = new RunningOperation($start);
+
+        foreach (self::BEFORE_TRANSACTION as $phase) {
+            $this->runPhase($pipeline, $phase, $operation);
+        }
+
+        $policy = $pipeline->receipts === null ? null : $this->resolver->make($pipeline->receipts);
+        assert($policy === null || $policy instanceof ReceiptPolicy);
+
+        $outcome = $this->transactions->transaction(
+            $operation->connection(),
+            function () use ($pipeline, $operation, $policy): ReceiptOutcome {
+                $this->runPhase($pipeline, Phase::Lock, $operation);
+                $work = function () use ($pipeline, $operation): void {
+                    $this->runPhase($pipeline, Phase::Reauthorize, $operation);
+                    $this->runPhase($pipeline, Phase::Persist, $operation);
+
+                    if ($operation->changed()) {
+                        $this->runPhase($pipeline, Phase::Project, $operation);
+                        $this->runPhase($pipeline, Phase::Record, $operation);
+                    }
+                };
+
+                if ($policy === null) {
+                    $work();
+
+                    return ReceiptOutcome::ran();
+                }
+
+                return $this->receipts->execute($policy, $operation, $work);
+            },
+        );
+
+        $operation->finish();
+
+        if ($outcome->deferred instanceof Throwable) {
+            throw $outcome->deferred;
+        }
+
+        if ($outcome->ran && $operation->changed()) {
+            $this->transactions->afterCommit(
+                $operation->connection(),
+                fn () => $this->afterCommit($pipeline, $operation),
+            );
+        }
+
+        $this->observer->completed($operation);
+
+        return $operation;
+    }
+
+    private function runPhase(CompiledPipeline $pipeline, Phase $phase, RunningOperation $operation): void
+    {
+        foreach ($pipeline->phase($phase) as $stage) {
+            if (! $this->applies($stage, $operation)) {
+                continue;
+            }
+
+            $operation->enter($phase, $stage->id);
+            $level = $this->transactions->level($operation->connection());
+            $this->stage($stage)->handle($operation);
+            $after = $this->transactions->level($operation->connection());
+
+            if ($after !== $level) {
+                throw $operation->violation("left the transaction level at {$after}, expected {$level}");
+            }
+        }
+    }
+
+    private function afterCommit(CompiledPipeline $pipeline, RunningOperation $operation): void
+    {
+        foreach ($pipeline->phase(Phase::AfterCommit) as $stage) {
+            if (! $this->applies($stage, $operation)) {
+                continue;
+            }
+
+            $operation->enter(Phase::AfterCommit, $stage->id);
+
+            try {
+                $this->stage($stage)->handle($operation);
+            } catch (Throwable $exception) {
+                $this->observer->afterCommitFailed($operation, $stage->id, $exception);
+            }
+        }
+    }
+
+    private function applies(CompiledStage $stage, RunningOperation $operation): bool
+    {
+        if ($stage->spaces !== [] && ! in_array($operation->space()->value, $stage->spaces, true)) {
+            return false;
+        }
+
+        if ($stage->channelTypes !== [] && ! in_array($operation->channelType(), $stage->channelTypes, true)) {
+            return false;
+        }
+
+        return $stage->requires === null || in_array($stage->requires, $operation->capabilities(), true);
+    }
+
+    private function stage(CompiledStage $stage): Stage
+    {
+        $instance = $this->resolver->make($stage->handler);
+        assert($instance instanceof Stage);
+
+        return $instance;
+    }
+}

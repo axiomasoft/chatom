@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Configuration\Contracts;
+
+use Chatom\Attributes\Spi;
+use Chatom\Configuration\Data\CompileContext;
+
+/**
+ * Typed, validating view of one config subtree. Every accessor returns a valid value: when the raw value
+ * is wrong it records a problem under the full key path and returns the default, so a section reports all
+ * of its problems in one pass. A missing key or an explicit null (an unset env()) yields the default.
+ * Every key a section may read must be read through this reader: keys nobody reads are reported as unknown.
+ */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+interface ConfigReader
+{
+    /** Full dotted path of this subtree, e.g. 'chatom.messages'. */
+    public function path(): string;
+
+    public function context(): CompileContext;
+
+    public function has(string $key): bool;
+
+    /** @param non-empty-string|null $pattern PCRE the value must match */
+    public function string(string $key, string $default, bool $allowEmpty = false, ?string $pattern = null, string $doc = ''): string;
+
+    public function nullableString(string $key, ?string $default = null, string $doc = ''): ?string;
+
+    public function int(string $key, int $default, int $min, int $max, string $doc = ''): int;
+
+    /** Null is a valid, documented value here (a feature toggle, never a safety limit). */
+    public function nullableInt(string $key, ?int $default, int $min, int $max, string $doc = ''): ?int;
+
+    public function float(string $key, float $default, float $min, float $max, string $doc = ''): float;
+
+    public function bool(string $key, bool $default, string $doc = ''): bool;
+
+    /**
+     * A flag that switches a safety limit off. Defaults to false; true is recorded as an unsafe setting,
+     * which fails compilation in production unless the application explicitly allows unsafe settings.
+     */
+    public function unsafeBool(string $key, string $doc = ''): bool;
+
+    /** @param non-empty-list<string> $allowed */
+    public function oneOf(string $key, string $default, array $allowed, string $doc = ''): string;
+
+    /**
+     * @param  list<string>  $default
+     * @param  list<string>|null  $allowed
+     * @return list<string>
+     */
+    public function stringList(string $key, array $default, ?array $allowed = null, string $doc = ''): array;
+
+    /**
+     * @param  list<int>  $default
+     * @return list<int>
+     */
+    public function intList(string $key, array $default, int $min, int $max, bool $nonEmpty = true, string $doc = ''): array;
+
+    /**
+     * @param  array<string, string>  $default
+     * @return array<string, string>
+     */
+    public function stringMap(string $key, array $default, string $doc = ''): array;
+
+    /**
+     * @param  array<string, int>  $default
+     * @param  list<string>|null  $allowedKeys
+     * @return array<string, int>
+     */
+    public function intMap(string $key, array $default, int $min, int $max, ?array $allowedKeys = null, string $doc = ''): array;
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string  $default
+     * @param  class-string<T>  $parent
+     * @return class-string<T>
+     */
+    public function className(string $key, string $default, string $parent, string $doc = ''): string;
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string|null  $default
+     * @param  class-string<T>  $parent
+     * @return class-string<T>|null
+     */
+    public function nullableClassName(string $key, ?string $default, string $parent, string $doc = ''): ?string;
+
+    /**
+     * @template T of object
+     *
+     * @param  list<class-string>  $default
+     * @param  class-string<T>  $parent
+     * @return list<class-string<T>>
+     */
+    public function classList(string $key, array $default, string $parent, string $doc = ''): array;
+
+    /**
+     * Compile a map whose keys are data (type slugs, table keys). The callback gets a reader scoped to
+     * '<key>.<name>'; an InvalidConfigurationException it throws becomes a problem at that path.
+     *
+     * @template T
+     *
+     * @param  callable(ConfigReader, string): T  $compile
+     * @return array<string, T>
+     */
+    public function each(string $key, callable $compile, string $doc = ''): array;
+
+    /**
+     * Take a subtree as-is (consumed whole). Only for definitions validated by their own factory;
+     * prefer each().
+     *
+     * @param  array<array-key, mixed>  $default
+     * @return array<array-key, mixed>
+     */
+    public function subtree(string $key, array $default = [], string $doc = ''): array;
+
+    /** Record a cross-field problem at '<path>.<key>'. */
+    public function fail(string $key, string $message): void;
+}

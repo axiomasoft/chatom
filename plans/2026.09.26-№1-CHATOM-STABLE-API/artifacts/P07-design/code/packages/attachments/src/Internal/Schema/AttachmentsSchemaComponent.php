@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Attachments\Internal\Schema;
+
+use Chatom\Attachments\Internal\Schema\Steps\V1;
+use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Data\SchemaSpace;
+
+/** Attachment rows of every space (catalog: research/P07-design.md §3.3). */
+final class AttachmentsSchemaComponent implements SchemaComponent
+{
+    public function id(): string
+    {
+        return 'attachments';
+    }
+
+    public function tables(): array
+    {
+        return ['attachments'];
+    }
+
+    public function steps(): array
+    {
+        return [
+            '2026_10_01_000101_create_attachments' => V1\CreateAttachments::class,
+        ];
+    }
+
+    public function dependsOn(): array
+    {
+        return ['core'];
+    }
+
+    public function appliesTo(SchemaSpace $space): bool
+    {
+        return true;
+    }
+}

@@ -1,0 +1,6 @@
+path	moved_fqcn	stays_fqcn_unqualified	first_line
+packages/attachments/src/Http/Controllers/AttachmentController.php	Chatom\Http\Controllers\AttachmentController	Chatom\Http\Controllers\Controller	27
+packages/attachments/src/Http/Requests/UploadAttachmentRequest.php	Chatom\Http\Requests\UploadAttachmentRequest	Chatom\Http\Requests\ChatomFormRequest	13
+packages/presence/src/Http/Controllers/PresenceController.php	Chatom\Http\Controllers\PresenceController	Chatom\Http\Controllers\Controller	20
+packages/presence/src/Http/Controllers/TypingController.php	Chatom\Http\Controllers\TypingController	Chatom\Http\Controllers\Controller	20
+packages/search/src/Http/Controllers/SearchController.php	Chatom\Http\Controllers\SearchController	Chatom\Http\Controllers\Controller	24

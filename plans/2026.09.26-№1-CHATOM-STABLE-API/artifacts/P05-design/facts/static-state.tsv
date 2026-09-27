@@ -1,0 +1,3 @@
+file	line	declaration
+packages/core/src/Events/EventFamilyRegistry.php	15	private static ?array $byWire = null;
+packages/core/src/Events/EventFamilyRegistry.php	18	private static ?array $byFamily = null;

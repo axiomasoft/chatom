@@ -1,0 +1,149 @@
+<!-- plan-projection
+projection: status-view
+projection_version: v1
+source_scope: plan core + phases + journal
+through: 2026-09-27
+inputs_sha256: f2c4ffe7e61fe522690f25d08e4a96ac7aa13ed96c0a0444b173faf9093dd1dc
+generated_by: task plan-views status
+-->
+
+# Статус плана
+
+> Не править руками: это генерируемый вид.
+
+## 0. Meta
+
+| Поле | Значение |
+|:--|:--|
+| Version | — |
+| Status | ⬜ Not started |
+| Last Updated | 2026-09-27 |
+
+## 4. Phase Index & Status Board
+
+| Phase | Title | Items 🟢/всего | Status |
+|:--|:--|:--|:--|
+| P00 | Baseline, верификация и решения | 0/5 | ⬜ Not started |
+| P01 | Страховочная сетка и инженерные гейты | 0/5 | ⬜ Not started |
+| P02 | Топология пакетов, независимость, vendor, колокация JS | 0/8 | ⬜ Not started |
+| P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
+| P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
+| P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
+| P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
+| P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
+
+## Phase P00
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P00.1 | Baseline на коммите | ⬜ Not started | — |
+| P00.2 | Каталог поверхности и зависимостей | ⬜ Not started | — |
+| P00.3 | Glossary v1 | ⬜ Not started | — |
+| P00.4 | Decision reconciliation | ⬜ Not started | — |
+| P00.5 | Финализация target architecture и карт переносов | ⬜ Not started | — |
+
+## Phase P01
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P01.1 | Платформа D18 + PHPStan на всех пакетах + baseline guard | ⬜ Not started | — |
+| P01.2 | Per-package test harness + composer-dependency-analyser | ⬜ Not started | — |
+| P01.3 | Ownership/boundary gate v2 (report-mode с baseline нарушений + негативные фикстуры) | ⬜ Not started | — |
+| P01.4 | CI-платформа по D18/D19 + support-matrix claim gate | ⬜ Not started | — |
+| P01.5 | Golden characterization (REST/events/schema) + `check-affected.sh` | ⬜ Not started | — |
+
+## Phase P02
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P02.1 | Composer vendor/имена, версии lockstep, удаление push, ретайр артефактов 0.5.0 | ⬜ Not started | — |
+| P02.2 | Namespace-корни attachments/presence/search (move-map + move-classes) | ⬜ Not started | — |
+| P02.3 | Разделение delivery → core Outbox + webhooks + broadcasting | ⬜ Not started | — |
+| P02.4 | Вынос attachments из core через временные швы LegacyRegistration | ⬜ Not started | — |
+| P02.5 | Config per package + LegacyRegistration (единственная точка записи в chatom.*) | ⬜ Not started | — |
+| P02.6 | Перенос тестов по пакетам + testkit + tests/Integration | ⬜ Not started | — |
+| P02.7 | JS-колокация: pnpm workspace, перенос `clients/*`, сборка/тесты/exports, `apps/playground` | ⬜ Not started | — |
+| P02.8 | Docs/topology + ownership strict + core-residue гейт + reconciliation | ⬜ Not started | — |
+
+## Phase P03
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P03.1 | Модульная раскладка core (карта модулей + relayout) + удаление bridge-классов | ⬜ Not started | — |
+| P03.2 | Модульная раскладка companions + voice → voice-message | ⬜ Not started | — |
+| P03.3 | Термин Space: panel → space во всех поверхностях (PHP, схема, wire, config, TS/CSS, docs) | ⬜ Not started | — |
+| P03.4 | Прочие термины D23/D31 и glossary v1 во всех поверхностях | ⬜ Not started | — |
+| P03.5 | Glossary-гейт (tests/Arch/GlossaryTest.php) с негативным контролем | ⬜ Not started | — |
+| P03.6 | Reconciliation: полнота переименований, финальные FQCN, покрытие rename-map | ⬜ Not started | — |
+
+## Phase P04
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | ⬜ Not started | — |
+| P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | ⬜ Not started | — |
+| P04.3 | Исключения и `ErrorCode` | ⬜ Not started | — |
+| P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | ⬜ Not started | — |
+| P04.5 | Snapshot/docs/semver-policy + reconciliation | ⬜ Not started | — |
+| P04.6 | События и HTTP Resources на views (один mapper, D24) | ⬜ Not started | — |
+
+## Phase P05
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P05.1 | `ConfigSection` SPI, компилятор с агрегированием ошибок, кэш + `optimizes()` | ⬜ Not started | — |
+| P05.2 | Typed sections core; удаление runtime `config()` в core | ⬜ Not started | — |
+| P05.3 | Typed sections companions; удаление `Configuration\Config`, strict-гейт | ⬜ Not started | — |
+| P05.4 | Safe defaults/unsafe flags + production guard | ⬜ Not started | — |
+| P05.5 | Lifecycle-правила, удаление static state, leakage-тесты, cache-комбинации | ⬜ Not started | — |
+
+## Phase P06
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P06.1 | Модель: `Phase`, `StageDefinition`, `Stage`, `OperationContext`, компилятор + кэш | ⬜ Not started | — |
+| P06.2 | `SpaceTransaction` + receipts-обёртка для всех команд | ⬜ Not started | — |
+| P06.3 | Send на новой модели (перенос пайпов), удаление старого `SendMessagePipeline` | ⬜ Not started | — |
+| P06.4 | Остальные команды (edit/delete/react/pin/extension-action/channel/membership/read) | ⬜ Not started | — |
+| P06.5 | Перенос side-effects в after-commit стадии пакетов (broadcasting, webhooks, push-contract, search) | ⬜ Not started | — |
+| P06.6 | Негативная матрица, docs (`docs/advanced/pipelines.md`), reconciliation | ⬜ Not started | — |
+
+## Phase P07
+
+| ID | Title | Status | Updated |
+|:--|:--|:--|:--|
+| P07.1 | SPI `SchemaComponent/SchemaStep/SpaceSchema`, детерминированный нейминг, compile-коллизии | ⬜ Not started | — |
+| P07.2 | Исполнитель по D25 + `sync/status` | ⬜ Not started | — |
+| P07.3 | Baseline v1 core (сквош, bigint, индексы, дискриминатор, enum→string) | ⬜ Not started | — |
+| P07.4 | Baseline v1 companions (attachments, webhooks, poll, forum, …) | ⬜ Not started | — |
+| P07.5 | `doctor/repair`, partial-failure поведение | ⬜ Not started | — |
+| P07.6 | Two-space матрица + fresh≡upgraded (PG/MySQL/SQLite) + docs data-model | ⬜ Not started | — |
+
+## 6. Update Log
+
+| Дата | Кто (role/model) | Что |
+|:--|:--|:--|
+| 2026-09-26 | claude-opus-5-5/high | plan-design · no-op · top layer authored: P00-P14 skeletons, evidence, research captures, D01-D15 proposed |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5/xhigh | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+
+## Owner Gates
+
+- —

@@ -1,0 +1,203 @@
+{
+  "drift": [],
+  "host_node": "v22.11.0",
+  "js": {
+    "client": {
+      "build": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "dist_bytes": 738655,
+      "entry_gzip_bytes": 17109,
+      "test": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 2,
+        "exit_code": 0
+      }
+    },
+    "forum": {
+      "build": {
+        "duration_s": 6,
+        "exit_code": 0
+      },
+      "dist_bytes": 313980,
+      "entry_gzip_bytes": 2599,
+      "test": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 5,
+        "exit_code": 0
+      }
+    },
+    "playground": {
+      "build": {
+        "duration_s": 6,
+        "exit_code": 0
+      },
+      "dist_bytes": 293688,
+      "entry_gzip_bytes": null,
+      "test": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 1,
+        "exit_code": 0
+      }
+    },
+    "poll": {
+      "build": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "dist_bytes": 34224,
+      "entry_gzip_bytes": 2106,
+      "test": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 3,
+        "exit_code": 0
+      }
+    },
+    "react": {
+      "build": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "dist_bytes": 147425,
+      "entry_gzip_bytes": 5840,
+      "test": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 2,
+        "exit_code": 0
+      }
+    },
+    "voice": {
+      "build": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "dist_bytes": 37535,
+      "entry_gzip_bytes": 2379,
+      "test": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 3,
+        "exit_code": 0
+      }
+    },
+    "vue": {
+      "build": {
+        "duration_s": 6,
+        "exit_code": 0
+      },
+      "dist_bytes": 484309,
+      "entry_gzip_bytes": 17022,
+      "test": {
+        "duration_s": 3,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 6,
+        "exit_code": 0
+      }
+    },
+    "widget": {
+      "build": {
+        "duration_s": 5,
+        "exit_code": 0
+      },
+      "dist_bytes": 2325647,
+      "entry_gzip_bytes": 77685,
+      "test": {
+        "duration_s": 2,
+        "exit_code": 0
+      },
+      "typecheck": {
+        "duration_s": 3,
+        "exit_code": 0
+      }
+    }
+  },
+  "js_install": {
+    "command": "npm --prefix clients install --no-audit --no-fund",
+    "duration_s": 5,
+    "exit_code": 0,
+    "result": null
+  },
+  "observed_at_design": "2026-09-27",
+  "size": {
+    "attachments": {
+      "files": 8,
+      "lines": 906
+    },
+    "clients_client": {
+      "files": 21
+    },
+    "clients_forum": {
+      "files": 25
+    },
+    "clients_playground": {
+      "files": 12
+    },
+    "clients_poll": {
+      "files": 4
+    },
+    "clients_react": {
+      "files": 25
+    },
+    "clients_voice": {
+      "files": 4
+    },
+    "clients_vue": {
+      "files": 71
+    },
+    "clients_widget": {
+      "files": 5
+    },
+    "core": {
+      "files": 342,
+      "lines": 26855
+    },
+    "delivery": {
+      "files": 27,
+      "lines": 3117
+    },
+    "forum": {
+      "files": 136,
+      "lines": 11332
+    },
+    "poll": {
+      "files": 9,
+      "lines": 1205
+    },
+    "presence": {
+      "files": 5,
+      "lines": 442
+    },
+    "push": {
+      "files": 1,
+      "lines": 16
+    },
+    "search": {
+      "files": 4,
+      "lines": 330
+    },
+    "voice": {
+      "files": 5,
+      "lines": 559
+    }
+  }
+}

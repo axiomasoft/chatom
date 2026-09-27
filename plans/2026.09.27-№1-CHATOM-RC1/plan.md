@@ -1,0 +1,231 @@
+# 2026.09.27-№1-CHATOM-RC1 — План №1 — Chatom 1.0.0-rc.1: плагины, security, wire, performance, качество, docs и квалификация
+
+## 0. Meta
+
+| Поле | Значение |
+|:--|:--|
+| Plan ID | 2026.09.27-№1-CHATOM-RC1 |
+| Short ID | PLAN3 |
+| Title | План №1 — Chatom 1.0.0-rc.1: плагины, security, wire, performance, качество, docs и квалификация |
+| Layout | v2 |
+| Document Type | Executable Master Plan (top layer; фазы — скелеты, катящийся дизайн PLAN2.D33) |
+| Authoring Model | claude-opus-5-5/high (Claude Code, 2026-09-27) |
+| Repository | chatom |
+| Related Packages | все `packages/*` (после PLAN2), `examples/*`, `docs/`, CI, tooling, release |
+| Input | PLAN2 `plans/2026.09.26-№1-CHATOM-STABLE-API/` (фундамент `PLAN2.P00`–`PLAN2.P07`, решения `PLAN2.D16`–`PLAN2.D33`, research, findings, brief) |
+| Predecessor | PLAN2 — `plans/2026.09.26-№1-CHATOM-STABLE-API` (D33: фазы P08–P14 перенесены без смены номеров) |
+| Execution Mode | после закрытия `PLAN2.P07`: design по одной фазе по фактическому коду (P08 → … → P14) → finish → независимый whole-plan design audit (GREEN) → execute; допустим поэтапный finish/audit по фазам по решению владельца |
+| Target Operator Classes | per-item class/effort — §3 Routing; конкретные модели, дизайн фаз и аудиты — `session-routing.md` |
+| Approval Owner | repository owner |
+| Home | repo:chatom |
+| visibility | private |
+| supersedes | — |
+| Paused By | — |
+
+## 1. Context
+
+PLAN2 (`plans/2026.09.26-№1-CHATOM-STABLE-API`) строит фундамент 1.0: пакеты (`PLAN2.P02`–`PLAN2.P03`), классифицированный
+Application API / Extension SPI (`PLAN2.P04`), typed config (`PLAN2.P05`), operation pipelines
+(`PLAN2.P06`), schema steps и baseline v1 (`PLAN2.P07`). Решением `PLAN2.D33` (катящийся дизайн,
+2026-09-27) фазы, которые строятся на фактическом результате фундамента, вынесены в этот план
+с сохранением номеров: детальный дизайн «вперёд» требовал бы проекций на непостроенный код, а до
+`1.0.0-rc.1` ничего не публикуется (`PLAN2.D16`) — переделка дешёвая.
+
+Цель плана — **квалифицированный кандидат `1.0.0-rc.1`** экосистемы: плагинная модель, на
+которой построены все first-party companions и синтетический сторонний плагин без правки core
+(P08, включая Agent SPI `PLAN2.D31`), некомпрометируемая безопасность (P09), стандартные
+wire-форматы CloudEvents / Standard Webhooks / problem+json и TS-типы из схем (P10), измеренный
+performance envelope (P11), максимальная планка статического анализа и mutation (P12), docs и DX
+(P13), RC-квалификация на артефактах и dry-run публикации (P14). Публикация
+(Packagist/npm/split repos/теги) — только owner-gate `[OWNER-GATE:PUBLISH-1.0-RC]` (P14.5).
+
+Нормативные источники остаются в PLAN2 и цитируются квалифицированно: целевая архитектура —
+`plans/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` (норма по `PLAN2.D16`–`PLAN2.D33`), внешние факты —
+`plans/2026.09.26-№1-CHATOM-STABLE-API/research/01-external-research.md`, чек-лист готовности — `plans/2026.09.26-№1-CHATOM-STABLE-API/research/03-global-acceptance.md`,
+верификация аудита — `plans/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`, бриф — `plans/2026.09.26-№1-CHATOM-STABLE-API/brief/`. Досье фаз
+PLAN2 (`plans/2026.09.26-№1-CHATOM-STABLE-API/research/P0*-design.md`, §6 «Для последующих фаз») — вход дизайна фаз этого плана.
+Решения, риски и отложенное PLAN2 (`PLAN2.D-P0x-*`, `PLAN2.F-P0x-*`) — там же.
+
+## 2. Execution Rules
+
+- **Неприкасаемого кода нет** (PLAN2 `brief/00-brief.md` №2). Любое имя/namespace/таблица/wire-поле меняется, если
+  это приближает к целевой архитектуре. Критерий — качество продукта, не объём диффа.
+- **Без алиасов и deprecated-мостов** (PLAN2.D16). Перенос = перемещение + правка
+  всех ссылок + тесты + docs в одном item. Остаточная ссылка на старое имя — дефект.
+- **Катящийся дизайн (PLAN2.D33).** Фаза детализируется (`task:plan-design <ID> <Pn>`) по
+  фактическому коду после закрытия фаз-предшественников; первой — P08 после закрытия
+  `PLAN2.P07`. Порядок фаз: P08 → (P09 ∥ P10) → P11 → P12 → P13 → P14 (`roadmap.md`).
+- Решения PLAN3 — `decisions/D##-*.md` (append-only, собственная нумерация с D01). Решения
+  PLAN2 (`PLAN2.D16`–`PLAN2.D33`) действуют и цитируются квалифицированно. Proposal в PLAN2
+  `research/02-target-architecture.md` не является нормой, пока не подтверждён D#.
+- Страховочная сетка `PLAN2.P01` и гейты `PLAN2.P04`–`PLAN2.P07` остаются зелёными после
+  каждого item (`composer check` + per-package тесты + JS-проверки затронутых пакетов).
+- Механические массовые переносы выполняются **инструментом** (Rector `RenameClassRector` /
+  `RenameNamespaceRector` с картой, `git mv`, скрипт), карта переносов коммитится как
+  артефакт фазы; ручные правки — только остаток, который инструмент не покрыл.
+- Каждый item закрывается только по своим Validation-командам; «тест есть» ≠ доказательство
+  поведения; негативный контроль (тест, который падает на внедрённом нарушении) обязателен для
+  каждого нового гейта.
+- Комментарии в коде объясняют «почему», не историю плана. Ссылки на работу вне каталога плана —
+  только квалифицированные (`PLAN3.D05`, `PLAN2.D25`) и только когда без них решение непонятно.
+- Документация меняется в том же item, что и код (docs claim gate в CI).
+- Repository-grounded утверждения — `RAG:—`; внешние — `RAG:✅` с источником; непроверенное —
+  `[UNVERIFIED]`. Версии инструментов перепроверяются исполнителем фазы на дату исполнения.
+- **Внешний ресерч обязателен и сохраняется** (требование владельца): каждая фаза при дизайне и
+  исполнении использует perplexity-web / context7 / web-поиск для решений, зависящих от внешних
+  фактов, и **каждый ответ** сохраняет дословно в `artifacts/<Pn>-design-rag/<tool>-NN-<topic>.md`
+  (запрос, дата, инструмент, ответ, источники) + строка в индексе `README.md` этого каталога;
+  синтез — в `research/<Pn>-design-rag.md`. Captures верхнего слоя —
+  `plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/`. Ответ поисковика — провенанс, не доказательство.
+- **Ресерч при дизайне фазы — обязательный шаг до записи item-контрактов** (владелец,
+  2026-09-26, после пропуска в дизайне PLAN2.P00). Для полной уверенности, но только там, где нужно:
+  1. Дизайнер выписывает решения фазы, зависящие от внешних фактов: версии и совместимость
+     пакетов/инструментов, флаги и поведение CLI, наличие адаптеров/расширений/образов,
+     спецификации и стандарты, поддержка PHP/Laravel/СУБД/Node, поведение внешних API.
+  2. По каждому такому решению — **perplexity-web** (для документации библиотек дополнительно
+     context7); утверждение, меняющее контракт, подтверждается первичным источником (реестр
+     Packagist/npm/PECL, официальная документация, исходники нужной версии) — capture `http-NN`.
+  3. Вывод и влияние на контракт — строкой в `research/<Pn>-design-rag.md`; item, опирающийся
+     на вывод, ссылается на него в `Inputs`.
+  Не нужно искать: факты репозитория (`RAG:—`, проверяются кодом/командами), внутренние решения
+  плана и владельца, то, что уже покрыто captures `plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/` и не устарело.
+  «Исполнитель перепроверит» не заменяет ресерч при дизайне. No-search record допустим, только
+  если список п.1 пуст, и тогда он перечисляет проверенные решения с их `RAG:—`-источниками.
+- **Стандарт детализации фазы — план самодостаточен для младших моделей** (владелец,
+  2026-09-26, после дизайна PLAN2.P00/PLAN2.P01). Цель: implementation/economy-item исполняет codex/cursor
+  (`gpt-6-sol`, `composer-2.5`, `haiku`) без поиска по репозиторию сверх Required Reads и без
+  собственных решений. Дизайнер делает работу «найти и решить», исполнитель — «применить и
+  проверить». Обязательно для каждой фазы с implementation/economy items:
+  1. **Досье** `research/<Pn>-design.md`: (a) карта кода — каждый затрагиваемый файл с якорями
+     (строки/функции) и что в нём сейчас; (b) **предвычисленные факты** репозитория, которые
+     исполнитель иначе искал бы сам (списки классов/таблиц/маршрутов/событий/команд/ключей,
+     зависимости) — полученные командой или runtime-дампом, с командой воспроизведения и сырым
+     выводом в `artifacts/<Pn>-design/`; (c) **runbook на item**: нумерованные шаги «команда →
+     ожидаемый результат → что делать при расхождении»; (d) **failure playbook**: типовые
+     падения (по классам ошибок) и предписанная реакция, включая «стоп и эскалация»; (e)
+     решения по всем развилкам — формулировки «выбрать одно», «по образцу», «аналогично»,
+     «при необходимости» без конкретики запрещены для implementation/economy.
+  2. **Примеры** `artifacts/<Pn>-design/examples.md`: готовые к вставке скелеты каждого нового
+     файла (конфиги, YAML, скрипты с сигнатурами и ядром алгоритма), before/after для каждого
+     изменяемого manifest/конфига, worked examples «вход → ожидаемый выход» для каждого
+     нормализатора/гейта/парсера, эталонные ожидаемые выходы гейтов на текущем коде.
+  3. **Item-контракт** ссылается на досье/примеры в `Inputs` и `Required Reads` (с якорем
+     секции); Validation — точные команды с ожидаемым выводом (число, строка, exit code).
+  4. **Объём (ориентир, не квота):** implementation-item — контракт 80–150 строк + своя секция
+     досье 100–300 строк + примеры; economy-item — каждое изменение перечислено (файл, якорь,
+     before/after); frontier-item — варианты, критерии выбора и acceptance, без runbook.
+  5. **Тест самодостаточности** перед `finalize-design`: дизайнер перечитывает каждый
+     implementation/economy item «холодно» и отвечает в досье (§Self-check) на три вопроса:
+     какие факты исполнитель должен найти сам (цель — ни одного); какие решения ему остаются
+     (цель — ни одного); чем он докажет готовность (точные команды). Непустой ответ на первые
+     два — доработать дизайн.
+  Факты репозитория собираются при дизайне (worktree + runtime-дамп разрешены — это evidence,
+  не исполнение); если нужно окружение, недоступное при дизайне, — факт помечается
+  `VERIFY-AT-EXEC` с командой проверки и предписанной реакцией на каждый исход.
+- **Пропорциональность дизайна** (владелец, 2026-09-27, после дизайна PLAN2.P03; исполнители — codex/grok,
+  приоритет — качество при разумном расходе мощностей). Экономится работа дизайнера, **не** содержимое
+  для исполнителя: стандарт детализации для implementation/economy items не ослабляется.
+  1. **Сухой прогон** (scratch-worktree + полный suite) обязателен только для массовых механических
+     items (перенос/переименование/перегенерация по карте ≥ ~20 файлов, сквош/перевод по образцу).
+     Для items с новым кодом (гейт, сервис, SPI, скрипт) вместо прогона — готовый код и тесты
+     (с негативным контролем) в `artifacts/<Pn>-design/examples.md` и worked example «вход → выход».
+  2. **Инструменты переиспользуются** (`plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P02-design/scripts/*`, `plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P03-design/scripts/*`):
+     новый скрипт пишется, только если существующий не покрывает задачу; доработка — с записью в досье.
+  3. **Досье — в форме таблиц, команд и кода**; проза — только для обоснования решений.
+  4. **Frontier-items** — варианты, критерии выбора и acceptance (без runbook); runbook/playbook — только
+     для implementation/economy.
+  5. Маршруты items (class/effort/review) при дизайне не понижаются ради экономии; понижение — только D#.
+- Внешние действия (Packagist, npm, GitHub repos/orgs, теги, push) запрещены без явного
+  owner-gate; P14.1–P14.4 готовят, публикация — только P14.5 `[OWNER-GATE:PUBLISH-1.0-RC]`.
+- Canonical statuses: `⬜ Not started`, `🟡 In progress`, `🟢 Done`, `🟠 Done with deviations`,
+  `🔴 Blocked`, `⛔ Skipped by decision`.
+- Generated carriers (state, status, bundles, decision views, journal) — только через Task tooling.
+- **Маршрут запуска (обязателен).** Модель/effort — строго по §3 Routing через пины
+  `session-routing.md` (claude-code: economy=`haiku`, implementation=`sonnet`, frontier=`opus`).
+  `Exec = plan-exec` только для `implementation/medium` (команда сама ставит sonnet/medium);
+  всё остальное — `Exec = manual`: `/model <пин>` → `/effort <effort>` → `/task:plan-run <ID> <items>`.
+  Запуск на более слабом классе/effort, чем у любого члена батча, запрещён (runtime:
+  `ROUTE_UNDERSHOOT`); понижение — только новым D#.
+- **frontier-items не смешиваются в батче с implementation/economy** — решения и дизайн API/SPI
+  исполняет только frontier-модель в своей сессии.
+- **Review `full` = независимое ревью другой моделью (обязательно для GREEN).** После реализации и
+  зелёной Validation, до `finalize`, исполнитель запускает отдельный контекст ревью на
+  **frontier-модели, отличной от модели исполнителя**: claude-code — subagent `chatom-reviewer`
+  (или `general-purpose`) с `model: opus`; codex — `gpt-6-astra`; cursor — `grok-4.7`. Если
+  исполнитель сам на `opus` (frontier-item) — ревьюер другого провайдера (`gpt-6-astra`) либо
+  `chatom-reviewer` на `opus` в чистом контексте с запретом видеть рассуждения исполнителя.
+  Вход ревьюера: item-spec + diff + вывод Validation. Итог записывается в Completion Notes строкой
+  `review: <provider>/<model> <GREEN|findings:N>`; findings чинятся в том же item и ревью
+  повторяется (≤2 раунда, дальше — эскалация). Item с Review `full` без этой строки не GREEN.
+  Review `light` — self-check + affected tests той же сессией.
+- Каждая фаза при `task:plan-design` переносит эти правила в Validation своих items (строка
+  «Independent review: …» для `full`) — дизайн фазы без неё неполон.
+
+## 3. Routing
+
+Items ещё не детализированы: class/effort/review ниже — исходный маршрут исполнения каждого item
+(риск-оценка верхнего слоя PLAN2, перенесена без изменений по `PLAN2.D33`); Batch уточняется при
+`task:plan-design <ID> <Pn>`, окончательная группировка — execution-sheet в `roadmap.md` при
+`finish`. Маршрут дизайна фаз, аудитов и конкретные модели провайдеров — `session-routing.md`.
+
+| Batch | Items | Model class/effort | Exec | Review | Почему |
+|:--|:--|:--|:--|:--|:--|
+| solo | P08.1 | frontier/high | manual | full | Отдельный маршрут модели (frontier/high, review full) несовместим с соседними items: Plugin SPI и компилятор графа. |
+| solo | P08.2 | implementation/xhigh | manual | full | Отдельный маршрут модели (implementation/xhigh, review full) несовместим с соседними items: codecs/upgraders/unknown nodes — целостность данных. |
+| solo | P08.3 | implementation/high | manual | full | Отдельный маршрут модели (implementation/high, review full) несовместим с соседними items: attachments + voice-message на SPI. |
+| solo | P08.4 | implementation/xhigh | manual | full | Отдельный маршрут модели (implementation/xhigh, review full) несовместим с соседними items: forum (11k строк) вскроет пробелы SPI. |
+| solo | P08.5 | implementation/high | manual | full | Отдельный маршрут модели (implementation/high, review full) несовместим с соседними items: перевод остальных companions. |
+| B08-F | P08.6 | implementation/high | manual | light | recommended: frontend registry. |
+| B08-F | P08.7 | implementation/high | manual | light | recommended: testkit по контрактам. |
+| solo | P08.8 | frontier/high | manual | full | Отдельный маршрут модели (frontier/high, review full) несовместим с соседними items: внешнее доказательство SPI без правки core. |
+| solo | P08.9 | frontier/high | manual | full | Отдельный маршрут модели (frontier/high, review full) несовместим с соседними items: Agent SPI (PLAN2.D31) — новая публичная точка расширения, анти-цикл и асинхронность. |
+| solo | P09.1 | implementation/xhigh | manual | full | Отдельный маршрут модели (implementation/xhigh, review full) несовместим с соседними items: SSRF/egress — security boundary. |
+| B09-B | P09.2 | implementation/high | manual | full | recommended: секреты и no-leak. |
+| B09-B | P09.3 | implementation/high | manual | full | recommended: probe/uploads hardening. |
+| B09-B | P09.4 | implementation/high | manual | full | recommended: матрица авторизации. |
+| solo | P09.5 | implementation/medium | plan-exec | light | Отдельный маршрут модели (implementation/medium, review light) несовместим с соседними items: fuzz + CI-гейты. |
+| B10-A | P10.1 | implementation/high | manual | full | recommended: envelope — вечный wire-контракт. |
+| B10-A | P10.2 | implementation/high | manual | full | recommended: подпись вебхуков. |
+| B10-A | P10.3 | implementation/high | manual | full | recommended: problem+json + conformance. |
+| B10-B | P10.4 | implementation/medium | manual | light | recommended: генерация TS-типов. |
+| B10-B | P10.5 | implementation/high | manual | light | recommended: клиенты: recovery/unknown-event. |
+| B10-B | P10.6 | implementation/medium | manual | light | recommended: policy/docs. |
+| B11-A | P11.1 | implementation/medium | manual | light | recommended: окружение/датасеты. |
+| B11-A | P11.2 | implementation/high | manual | light | recommended: профили и метрики. |
+| B11-A | P11.3 | implementation/high | manual | light | recommended: plan-регресс. |
+| solo | P11.4 | frontier/high | manual | full | Отдельный маршрут модели (frontier/high, review full) несовместим с соседними items: диагностика hotspots по доказательствам. |
+| solo | P11.5 | implementation/medium | plan-exec | light | Отдельный маршрут модели (implementation/medium, review light) несовместим с соседними items: CI-гейт + публикация. |
+| solo | P12.1 | implementation/high | manual | light | Отдельный маршрут модели (implementation/high, review light) несовместим с соседними items: PHPStan max по пакетам, серийно. |
+| solo | P12.2 | economy/high | manual | light | Отдельный маршрут модели (economy/high, review light) несовместим с соседними items: Rector/type coverage — механика. |
+| solo | P12.3 | implementation/medium | plan-exec | light | Отдельный маршрут модели (implementation/medium, review light) несовместим с соседними items: Infection конфиги и пороги. |
+| solo | P12.4 | economy/high | manual | light | Отдельный маршрут модели (economy/high, review light) несовместим с соседними items: гигиена комментариев/dead code. |
+| solo | P12.5 | implementation/medium | plan-exec | light | Отдельный маршрут модели (implementation/medium, review light) несовместим с соседними items: JS lint + Roave prep. |
+| B13-A | P13.1 | implementation/medium | manual | light | recommended: генераторы reference. |
+| B13-A | P13.2 | implementation/medium | manual | light | recommended: tutorials/how-to. |
+| B13-A | P13.3 | implementation/high | manual | light | recommended: plugin author guide. |
+| solo | P13.4 | economy/high | manual | light | Отдельный маршрут модели (economy/high, review light) несовместим с соседними items: README/policies. |
+| solo | P13.5 | implementation/medium | plan-exec | light | Отдельный маршрут модели (implementation/medium, review light) несовместим с соседними items: DX-сообщения, about. |
+| B14-A | P14.1 | implementation/high | manual | light | recommended: freeze + manifest. |
+| B14-A | P14.2 | implementation/high | manual | full | recommended: матрица комбинаций на артефактах. |
+| B14-A | P14.3 | implementation/high | manual | full | recommended: BC baseline + release dry-run. |
+| solo | P14.4 | frontier/high | manual | full | Отдельный маршрут модели (frontier/high, review full) несовместим с соседними items: readiness verdict. |
+| solo | P14.5 | frontier/high | manual | full | Owner-gate `[OWNER-GATE:PUBLISH-1.0-RC]`: необратимая публикация, несовместимый Exec=manual. |
+
+## 5. Decision Log
+
+Каталог решений: `decisions/` (пока пуст; решения PLAN2 — `plans/2026.09.26-№1-CHATOM-STABLE-API/decisions/`); собрать: `python3 <task-package>/scripts/plan-views.py decisions --plan-dir <plan-dir>`.
+
+## 7. Contracts
+
+### Exported
+
+| Контракт | Версия | Статус | Потребители | Уведомлены |
+|:--|:--|:--|:--|:--|
+| `resources/contracts/php-api.json` (Application API + Extension SPI) | 1.0.0-rc.1 (цель P14) | draft | внешние приложения/плагины | — |
+| `resources/contracts/{openapi.json,events/}` (wire) | 1 (цель P10) | draft | HTTP/realtime/webhook клиенты | — |
+
+### Consumed
+
+| Контракт | Донор-план | Pinned | Замечено | Реакция |
+|:--|:--|:--|:--|:--|
+| `resources/contracts/php-api.json` (foundation), `config-schema.json` пакетов, schema baseline v1 + golden DDL | `chatom:PLAN2` | закрытие `PLAN2.P07` (commit фиксируется при дизайне P08) | 2026-09-27 | Вход P08; отклонения фундамента — через решения PLAN2 (`D-P0x-X*`) до его закрытия, после — D# этого плана. |

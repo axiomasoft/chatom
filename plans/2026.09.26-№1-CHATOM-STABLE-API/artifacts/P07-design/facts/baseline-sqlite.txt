@@ -1,0 +1,1222 @@
+== testing:chatom_attachments
+  C id:varchar
+  C message_id:varchar?
+  C channel_id:varchar?
+  C actor_type:varchar?
+  C actor_id:varchar?
+  C type:varchar
+  C url:varchar
+  C size_bytes:integer
+  C name:varchar?
+  C meta:text?
+  C state:varchar='finalized'
+  C storage_key:varchar?
+  C storage_driver:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_attachments_channel_id_idx (channel_id)
+  I chatom_attachments_message_id_idx (message_id)
+  I chatom_attachments_state_created_at_idx (state,created_at)
+  I (primary) (id)
+  F (channel_id) -> chatom_channels(id) cascade
+  F (message_id) -> chatom_messages(id) cascade
+== testing:chatom_audit_records
+  C id:varchar
+  C action:varchar
+  C actor_type:varchar
+  C actor_id:varchar
+  C target:text
+  C outcome:varchar
+  C correlation_id:varchar?
+  C occurred_at:datetime
+  I chatom_audit_records_action_occurred_at_idx (action,occurred_at)
+  I (primary) (id)
+== testing:chatom_channels
+  C id:varchar
+  C type:varchar
+  C name:varchar?
+  C title:varchar?
+  C description:text?
+  C avatar_url:varchar?
+  C created_by_type:varchar
+  C created_by_id:varchar
+  C settings:text?
+  C extra_data:text?
+  C frozen:tinyint(1)='0'
+  C revision:integer='1'
+  C next_message_position:integer='0'
+  C last_message_id:varchar?
+  C last_message_at:datetime?
+  C member_count:integer='0'
+  C archived_at:datetime?
+  C locked_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_channels_last_message_at_idx (last_message_at)
+  I chatom_channels_last_message_id_idx (last_message_id)
+  I chatom_channels_type_idx (type)
+  I (primary) (id)
+== testing:chatom_forum_attachments
+  C id:varchar
+  C message_id:varchar?
+  C channel_id:varchar?
+  C actor_type:varchar?
+  C actor_id:varchar?
+  C type:varchar
+  C url:varchar
+  C size_bytes:integer
+  C name:varchar?
+  C meta:text?
+  C state:varchar='finalized'
+  C storage_key:varchar?
+  C storage_driver:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_attachments_channel_id_idx (channel_id)
+  I chatom_forum_attachments_message_id_idx (message_id)
+  I chatom_forum_attachments_state_created_at_idx (state,created_at)
+  I (primary) (id)
+  F (channel_id) -> chatom_forum_channels(id) cascade
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_categories
+  C id:varchar
+  C parent_id:varchar?
+  C slug:varchar
+  C title:varchar
+  C position:integer='0'
+  C config:text?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_categories_parent_id_idx (parent_id)
+  I chatom_forum_categories_slug_unique (slug) unique
+  I (primary) (id)
+  F (parent_id) -> chatom_forum_categories(id) set null
+== testing:chatom_forum_category_tag_rules
+  C id:varchar
+  C category_id:varchar
+  C tag_group_id:varchar
+  C required:tinyint(1)='0'
+  C min_count:integer?
+  C max_count:integer?
+  C exclusive:tinyint(1)='0'
+  C display_order:integer='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_category_tag_rules_category_id_idx (category_id)
+  I chatom_forum_category_tag_rules_tag_group_id_idx (tag_group_id)
+  I (primary) (id)
+  F (tag_group_id) -> chatom_forum_tag_groups(id) cascade
+  F (category_id) -> chatom_forum_categories(id) cascade
+== testing:chatom_forum_channels
+  C id:varchar
+  C type:varchar
+  C name:varchar?
+  C title:varchar?
+  C description:text?
+  C avatar_url:varchar?
+  C created_by_type:varchar
+  C created_by_id:varchar
+  C settings:text?
+  C extra_data:text?
+  C frozen:tinyint(1)='0'
+  C revision:integer='1'
+  C next_message_position:integer='0'
+  C last_message_id:varchar?
+  C last_message_at:datetime?
+  C member_count:integer='0'
+  C archived_at:datetime?
+  C locked_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_channels_last_message_at_idx (last_message_at)
+  I chatom_forum_channels_last_message_id_idx (last_message_id)
+  I chatom_forum_channels_type_idx (type)
+  I (primary) (id)
+== testing:chatom_forum_flags
+  C id:varchar
+  C message_id:varchar
+  C flagger_member_type:varchar
+  C flagger_member_id:varchar
+  C reason:varchar
+  C resolved_at:datetime?
+  C resolved_by_member_type:varchar?
+  C resolved_by_member_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_flags_message_flagger_unique (message_id,flagger_member_type,flagger_member_id) unique
+  I chatom_forum_flags_message_resolved_idx (message_id,resolved_at)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_member_trust
+  C member_type:varchar
+  C member_id:varchar
+  C level:integer='0'
+  C posts_read:integer='0'
+  C replies:integer='0'
+  C likes_received:integer='0'
+  C last_recalc_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (member_type,member_id)
+== testing:chatom_forum_members
+  C id:varchar
+  C channel_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C channel_role:varchar
+  C revision:integer='1'
+  C joined_at:datetime
+  C left_at:datetime?
+  C muted_until:datetime?
+  C last_read_message_id:varchar?
+  C last_read_at:datetime?
+  C last_read_position:integer?
+  C unread_count:integer='0'
+  C notifications:tinyint(1)='1'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I chatom_forum_members_last_read_message_id_idx (last_read_message_id)
+  I chatom_forum_members_roster_idx (channel_id,id)
+  I chatom_forum_members_user_left_at_idx (user_type,user_id,left_at)
+  I (primary) (id)
+  F (channel_id) -> chatom_forum_channels(id) cascade
+== testing:chatom_forum_mentions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C created_at:datetime?
+  I chatom_forum_mentions_message_user_unique (message_id,user_type,user_id) unique
+  I chatom_forum_mentions_user_idx (user_type,user_id)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_message_vote_stats
+  C message_id:varchar
+  C up_count:integer='0'
+  C down_count:integer='0'
+  C score:integer='0'
+  C wilson:double='0'
+  C controversy:double?
+  C last_vote_at:datetime?
+  C needs_rerank:tinyint(1)='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_message_vote_stats_wilson_idx (wilson)
+  I (primary) (message_id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_message_votes
+  C message_id:varchar
+  C member_type:varchar
+  C member_id:varchar
+  C vote:integer
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_message_votes_member_message_idx (member_type,member_id,message_id)
+  I (primary) (message_id,member_type,member_id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_messages
+  C id:varchar
+  C channel_id:varchar
+  C position:integer
+  C position_source:varchar
+  C revision:integer='1'
+  C sender_type:varchar
+  C sender_id:varchar
+  C type:varchar
+  C content:text?
+  C body:text?
+  C status:varchar
+  C silent:tinyint(1)='0'
+  C reply_to_id:varchar?
+  C parent_id:varchar?
+  C thread_root_id:varchar?
+  C reply_count:integer='0'
+  C quoted_message_id:varchar?
+  C client_message_id:varchar?
+  C reaction_summary:text?
+  C extra_data:text?
+  C edited_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_messages_channel_created_at_idx (channel_id,created_at)
+  I chatom_forum_messages_channel_position_unique (channel_id,position) unique
+  I chatom_forum_messages_channel_sender_client_unique (channel_id,sender_type,sender_id,client_message_id) unique
+  I chatom_forum_messages_parent_id_idx (parent_id)
+  I chatom_forum_messages_quoted_message_id_idx (quoted_message_id)
+  I chatom_forum_messages_reply_to_id_idx (reply_to_id)
+  I chatom_forum_messages_thread_root_id_idx (thread_root_id)
+  I (primary) (id)
+  F (channel_id) -> chatom_forum_channels(id) cascade
+== testing:chatom_forum_moderation
+  C id:varchar
+  C message_id:varchar
+  C action:varchar
+  C reason_code:varchar?
+  C note:text?
+  C actor_type:varchar
+  C actor_id:varchar
+  C prev_status:varchar?
+  C new_status:varchar?
+  C created_at:datetime?
+  I chatom_forum_moderation_message_created_idx (message_id,created_at)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_outbox
+  C id:varchar
+  C event_id:varchar
+  C space:varchar
+  C topic:varchar?
+  C event:varchar
+  C payload:text
+  C available_at:datetime
+  C dispatched_at:datetime?
+  C attempts:integer='0'
+  C status:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_outbox_event_id_unique (event_id) unique
+  I chatom_forum_outbox_status_available_at_idx (status,available_at)
+  I (primary) (id)
+== testing:chatom_forum_pins
+  C id:varchar
+  C channel_id:varchar
+  C message_id:varchar
+  C pinned_by_type:varchar
+  C pinned_by_id:varchar
+  C pinned_at:datetime
+  I chatom_forum_pins_channel_message_unique (channel_id,message_id) unique
+  I chatom_forum_pins_message_id_idx (message_id)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+  F (channel_id) -> chatom_forum_channels(id) cascade
+== testing:chatom_forum_poll_extensions
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_poll_extensions_instance_id_idx (instance_id)
+  I chatom_forum_poll_extensions_message_instance_unique (message_id,instance_id) unique
+  I chatom_forum_poll_extensions_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I chatom_forum_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I chatom_forum_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
+  I (primary) (id)
+  F (poll_instance_id) -> chatom_forum_poll_extensions(id) cascade
+== testing:chatom_forum_reactions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C emoji:varchar
+  C created_at:datetime?
+  I chatom_forum_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_receipts
+  C actor_type:varchar
+  C actor_id:varchar
+  C operation:varchar
+  C target_key:varchar
+  C client_key:varchar
+  C fingerprint_version:integer
+  C fingerprint:varchar
+  C state:varchar
+  C outcome:varchar?
+  C resource_type:varchar?
+  C resource_id:varchar?
+  C delivery_intent_id:varchar?
+  C retention:varchar
+  C attempt:integer
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_receipts_receipt_key (actor_type,actor_id,operation,target_key,client_key) unique
+== testing:chatom_forum_search_document
+  C message_id:varchar
+  C channel_id:varchar
+  C category_id:varchar?
+  C author_type:varchar
+  C author_id:varchar
+  C body_text:text
+  C created_at:datetime?
+  I chatom_forum_search_document_author_idx (author_type,author_id)
+  I chatom_forum_search_document_category_idx (category_id)
+  I chatom_forum_search_document_recent_idx (channel_id,created_at,message_id)
+  I (primary) (message_id)
+  F (message_id) -> chatom_forum_messages(id) cascade
+== testing:chatom_forum_space_state
+  C space:varchar
+  C id_strategy:varchar
+  C table_prefix:varchar
+  C table_map:text?
+  C fingerprint:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (space)
+== testing:chatom_forum_subscriptions
+  C id:varchar
+  C member_type:varchar
+  C member_id:varchar
+  C target_type:varchar
+  C target_id:varchar
+  C level:varchar='normal'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_subscriptions_member_target_unique (member_type,member_id,target_type,target_id) unique
+  I chatom_forum_subscriptions_target_idx (target_type,target_id)
+  I (primary) (id)
+== testing:chatom_forum_tag_group_members
+  C tag_group_id:varchar
+  C tag_id:varchar
+  I chatom_forum_tag_group_members_tag_id_idx (tag_id)
+  I (primary) (tag_group_id,tag_id)
+  F (tag_id) -> chatom_forum_tags(id) cascade
+  F (tag_group_id) -> chatom_forum_tag_groups(id) cascade
+== testing:chatom_forum_tag_groups
+  C id:varchar
+  C name:varchar
+  C parent_tag_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_tag_groups_parent_tag_id_idx (parent_tag_id)
+  I (primary) (id)
+  F (parent_tag_id) -> chatom_forum_tags(id) set null
+== testing:chatom_forum_tags
+  C id:varchar
+  C parent_id:varchar?
+  C slug:varchar
+  C title:varchar
+  C type:varchar='facet'
+  C is_restricted:tinyint(1)='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_tags_parent_id_idx (parent_id)
+  I chatom_forum_tags_slug_unique (slug) unique
+  I (primary) (id)
+  F (parent_id) -> chatom_forum_tags(id) set null
+== testing:chatom_forum_topic_tags
+  C channel_id:varchar
+  C tag_id:varchar
+  I chatom_forum_topic_tags_tag_id_idx (tag_id)
+  I (primary) (channel_id,tag_id)
+  F (tag_id) -> chatom_forum_tags(id) cascade
+  F (channel_id) -> chatom_forum_topics(channel_id) cascade
+== testing:chatom_forum_topic_user_state
+  C member_type:varchar
+  C member_id:varchar
+  C channel_id:varchar
+  C last_seen_post_number:integer='0'
+  C last_read_at:datetime?
+  C notification_level:varchar='normal'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_topic_user_state_channel_id_idx (channel_id)
+  I (primary) (member_type,member_id,channel_id)
+  F (channel_id) -> chatom_forum_channels(id) cascade
+== testing:chatom_forum_topics
+  C channel_id:varchar
+  C slug:varchar
+  C first_message_id:varchar?
+  C accepted_message_id:varchar?
+  C accepted_at:datetime?
+  C accepted_by_member_type:varchar?
+  C accepted_by_member_id:varchar?
+  C forum_mode:varchar='flat'
+  C sort_mode:varchar?
+  C view_count:integer='0'
+  C pinned_at:datetime?
+  C closed_at:datetime?
+  C category_id:varchar?
+  C hot_score:double='0'
+  C top_score:double='0'
+  C hot_rank_key:varchar='100000000000.00000000'
+  C top_rank_key:varchar='100000000000.00000000'
+  C needs_rerank:tinyint(1)='0'
+  C score_updated_at:datetime?
+  C seo_meta:text?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_topics_accepted_message_id_idx (accepted_message_id)
+  I chatom_forum_topics_category_id_idx (category_id)
+  I chatom_forum_topics_first_message_id_idx (first_message_id)
+  I chatom_forum_topics_hot_idx (hot_score,channel_id)
+  I chatom_forum_topics_hot_key_idx (hot_rank_key,channel_id)
+  I chatom_forum_topics_needs_rerank_idx (needs_rerank)
+  I chatom_forum_topics_slug_unique (slug) unique
+  I chatom_forum_topics_top_idx (top_score,channel_id)
+  I chatom_forum_topics_top_key_idx (top_rank_key,channel_id)
+  I (primary) (channel_id)
+  F (category_id) -> chatom_forum_categories(id) set null
+  F (accepted_message_id) -> chatom_forum_messages(id) set null
+  F (first_message_id) -> chatom_forum_messages(id) set null
+  F (channel_id) -> chatom_forum_channels(id) cascade
+== testing:chatom_forum_webhook_deliveries
+  C id:varchar
+  C endpoint_id:varchar
+  C event_id:varchar?
+  C destination_revision:varchar?
+  C event:varchar
+  C payload:text
+  C status:varchar
+  C attempts:integer='0'
+  C next_retry_at:datetime?
+  C last_error:text?
+  C lease_token:varchar?
+  C lease_expires_at:datetime?
+  C failure_class:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_webhook_deliveries_endpoint_id_idx (endpoint_id)
+  I chatom_forum_webhook_deliveries_event_destination_unique (event_id,destination_revision) unique
+  I chatom_forum_webhook_deliveries_status_lease_idx (status,lease_expires_at)
+  I chatom_forum_webhook_deliveries_status_next_retry_idx (status,next_retry_at)
+  I (primary) (id)
+  F (endpoint_id) -> chatom_forum_webhook_endpoints(id) cascade
+== testing:chatom_forum_webhook_endpoints
+  C id:varchar
+  C url:varchar
+  C events:text
+  C data_allowlist:text?
+  C signing_secret:text
+  C previous_signing_secret:text?
+  C secret_version:integer='1'
+  C previous_secret_version:integer?
+  C previous_secret_expires_at:datetime?
+  C is_active:tinyint(1)='1'
+  C revision:integer='1'
+  C space:varchar
+  C storage_connection:varchar?
+  C delivery_scope:varchar='storage'
+  C scope_allowlist:text?
+  C allow_cross_scope:tinyint(1)='0'
+  C allow_private_network:tinyint(1)='0'
+  C revoked_at:datetime?
+  C last_triggered_at:datetime?
+  C failure_count:integer='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+== testing:chatom_members
+  C id:varchar
+  C channel_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C channel_role:varchar
+  C revision:integer='1'
+  C joined_at:datetime
+  C left_at:datetime?
+  C muted_until:datetime?
+  C last_read_message_id:varchar?
+  C last_read_at:datetime?
+  C last_read_position:integer?
+  C unread_count:integer='0'
+  C notifications:tinyint(1)='1'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I chatom_members_last_read_message_id_idx (last_read_message_id)
+  I chatom_members_roster_idx (channel_id,id)
+  I chatom_members_user_left_at_idx (user_type,user_id,left_at)
+  I (primary) (id)
+  F (channel_id) -> chatom_channels(id) cascade
+== testing:chatom_mentions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C created_at:datetime?
+  I chatom_mentions_message_user_unique (message_id,user_type,user_id) unique
+  I chatom_mentions_user_idx (user_type,user_id)
+  I (primary) (id)
+  F (message_id) -> chatom_messages(id) cascade
+== testing:chatom_messages
+  C id:varchar
+  C channel_id:varchar
+  C position:integer
+  C position_source:varchar
+  C revision:integer='1'
+  C sender_type:varchar
+  C sender_id:varchar
+  C type:varchar
+  C content:text?
+  C body:text?
+  C status:varchar
+  C silent:tinyint(1)='0'
+  C reply_to_id:varchar?
+  C parent_id:varchar?
+  C thread_root_id:varchar?
+  C reply_count:integer='0'
+  C quoted_message_id:varchar?
+  C client_message_id:varchar?
+  C reaction_summary:text?
+  C extra_data:text?
+  C edited_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_messages_channel_created_at_idx (channel_id,created_at)
+  I chatom_messages_channel_position_unique (channel_id,position) unique
+  I chatom_messages_channel_sender_client_unique (channel_id,sender_type,sender_id,client_message_id) unique
+  I chatom_messages_parent_id_idx (parent_id)
+  I chatom_messages_quoted_message_id_idx (quoted_message_id)
+  I chatom_messages_reply_to_id_idx (reply_to_id)
+  I chatom_messages_thread_root_id_idx (thread_root_id)
+  I (primary) (id)
+  F (channel_id) -> chatom_channels(id) cascade
+== testing:chatom_outbox
+  C id:varchar
+  C event_id:varchar
+  C space:varchar
+  C topic:varchar?
+  C event:varchar
+  C payload:text
+  C available_at:datetime
+  C dispatched_at:datetime?
+  C attempts:integer='0'
+  C status:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_outbox_event_id_unique (event_id) unique
+  I chatom_outbox_status_available_at_idx (status,available_at)
+  I (primary) (id)
+== testing:chatom_pins
+  C id:varchar
+  C channel_id:varchar
+  C message_id:varchar
+  C pinned_by_type:varchar
+  C pinned_by_id:varchar
+  C pinned_at:datetime
+  I chatom_pins_channel_message_unique (channel_id,message_id) unique
+  I chatom_pins_message_id_idx (message_id)
+  I (primary) (id)
+  F (message_id) -> chatom_messages(id) cascade
+  F (channel_id) -> chatom_channels(id) cascade
+== testing:chatom_poll_extensions
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_poll_extensions_instance_id_idx (instance_id)
+  I chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
+  I chatom_poll_extensions_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> chatom_messages(id) cascade
+== testing:chatom_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
+  I (primary) (id)
+  F (poll_instance_id) -> chatom_poll_extensions(id) cascade
+== testing:chatom_reactions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C emoji:varchar
+  C created_at:datetime?
+  I chatom_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I (primary) (id)
+  F (message_id) -> chatom_messages(id) cascade
+== testing:chatom_receipts
+  C actor_type:varchar
+  C actor_id:varchar
+  C operation:varchar
+  C target_key:varchar
+  C client_key:varchar
+  C fingerprint_version:integer
+  C fingerprint:varchar
+  C state:varchar
+  C outcome:varchar?
+  C resource_type:varchar?
+  C resource_id:varchar?
+  C delivery_intent_id:varchar?
+  C retention:varchar
+  C attempt:integer
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_receipts_receipt_key (actor_type,actor_id,operation,target_key,client_key) unique
+== testing:chatom_space_state
+  C space:varchar
+  C id_strategy:varchar
+  C table_prefix:varchar
+  C table_map:text?
+  C fingerprint:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (space)
+== testing:chatom_webhook_deliveries
+  C id:varchar
+  C endpoint_id:varchar
+  C event_id:varchar?
+  C destination_revision:varchar?
+  C event:varchar
+  C payload:text
+  C status:varchar
+  C attempts:integer='0'
+  C next_retry_at:datetime?
+  C last_error:text?
+  C lease_token:varchar?
+  C lease_expires_at:datetime?
+  C failure_class:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_webhook_deliveries_endpoint_id_idx (endpoint_id)
+  I chatom_webhook_deliveries_event_destination_unique (event_id,destination_revision) unique
+  I chatom_webhook_deliveries_status_lease_idx (status,lease_expires_at)
+  I chatom_webhook_deliveries_status_next_retry_idx (status,next_retry_at)
+  I (primary) (id)
+  F (endpoint_id) -> chatom_webhook_endpoints(id) cascade
+== testing:chatom_webhook_endpoints
+  C id:varchar
+  C url:varchar
+  C events:text
+  C data_allowlist:text?
+  C signing_secret:text
+  C previous_signing_secret:text?
+  C secret_version:integer='1'
+  C previous_secret_version:integer?
+  C previous_secret_expires_at:datetime?
+  C is_active:tinyint(1)='1'
+  C revision:integer='1'
+  C space:varchar
+  C storage_connection:varchar?
+  C delivery_scope:varchar='storage'
+  C scope_allowlist:text?
+  C allow_cross_scope:tinyint(1)='0'
+  C allow_private_network:tinyint(1)='0'
+  C revoked_at:datetime?
+  C last_triggered_at:datetime?
+  C failure_count:integer='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+== testing:crm_chat_channels
+  C id:integer ai
+  C type:varchar
+  C name:varchar?
+  C title:varchar?
+  C description:text?
+  C avatar_url:varchar?
+  C created_by_type:varchar
+  C created_by_id:varchar
+  C settings:text?
+  C extra_data:text?
+  C frozen:tinyint(1)='0'
+  C revision:integer='1'
+  C next_message_position:integer='0'
+  C last_message_id:integer?
+  C last_message_at:datetime?
+  C member_count:integer='0'
+  C archived_at:datetime?
+  C locked_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_channels_last_message_at_idx (last_message_at)
+  I crm_chat_channels_last_message_id_idx (last_message_id)
+  I crm_chat_channels_type_idx (type)
+  I (primary) (id)
+== testing:crm_chat_members
+  C id:integer ai
+  C channel_id:integer
+  C user_type:varchar
+  C user_id:varchar
+  C channel_role:varchar
+  C revision:integer='1'
+  C joined_at:datetime
+  C left_at:datetime?
+  C muted_until:datetime?
+  C last_read_message_id:integer?
+  C last_read_at:datetime?
+  C last_read_position:integer?
+  C unread_count:integer='0'
+  C notifications:tinyint(1)='1'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I crm_chat_members_last_read_message_id_idx (last_read_message_id)
+  I crm_chat_members_roster_idx (channel_id,id)
+  I crm_chat_members_user_left_at_idx (user_type,user_id,left_at)
+  I (primary) (id)
+  F (channel_id) -> crm_chat_channels(id) cascade
+== testing:crm_chat_mentions
+  C id:integer ai
+  C message_id:integer
+  C user_type:varchar
+  C user_id:varchar
+  C created_at:datetime?
+  I crm_chat_mentions_message_user_unique (message_id,user_type,user_id) unique
+  I crm_chat_mentions_user_idx (user_type,user_id)
+  I (primary) (id)
+  F (message_id) -> crm_chat_messages(id) cascade
+== testing:crm_chat_messages
+  C id:integer ai
+  C channel_id:integer
+  C position:integer
+  C position_source:varchar
+  C revision:integer='1'
+  C sender_type:varchar
+  C sender_id:varchar
+  C type:varchar
+  C content:text?
+  C body:text?
+  C status:varchar
+  C silent:tinyint(1)='0'
+  C reply_to_id:integer?
+  C parent_id:integer?
+  C thread_root_id:integer?
+  C reply_count:integer='0'
+  C quoted_message_id:integer?
+  C client_message_id:varchar?
+  C reaction_summary:text?
+  C extra_data:text?
+  C edited_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_messages_channel_created_at_idx (channel_id,created_at)
+  I crm_chat_messages_channel_position_unique (channel_id,position) unique
+  I crm_chat_messages_channel_sender_client_unique (channel_id,sender_type,sender_id,client_message_id) unique
+  I crm_chat_messages_parent_id_idx (parent_id)
+  I crm_chat_messages_quoted_message_id_idx (quoted_message_id)
+  I crm_chat_messages_reply_to_id_idx (reply_to_id)
+  I crm_chat_messages_thread_root_id_idx (thread_root_id)
+  I (primary) (id)
+  F (channel_id) -> crm_chat_channels(id) cascade
+== testing:crm_chat_outbox
+  C id:integer ai
+  C event_id:varchar
+  C space:varchar
+  C topic:varchar?
+  C event:varchar
+  C payload:text
+  C available_at:datetime
+  C dispatched_at:datetime?
+  C attempts:integer='0'
+  C status:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_outbox_event_id_unique (event_id) unique
+  I crm_chat_outbox_status_available_at_idx (status,available_at)
+  I (primary) (id)
+== testing:crm_chat_pins
+  C id:integer ai
+  C channel_id:integer
+  C message_id:integer
+  C pinned_by_type:varchar
+  C pinned_by_id:varchar
+  C pinned_at:datetime
+  I crm_chat_pins_channel_message_unique (channel_id,message_id) unique
+  I crm_chat_pins_message_id_idx (message_id)
+  I (primary) (id)
+  F (message_id) -> crm_chat_messages(id) cascade
+  F (channel_id) -> crm_chat_channels(id) cascade
+== testing:crm_chat_poll_extensions
+  C id:integer ai
+  C message_id:integer
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_poll_extensions_instance_id_idx (instance_id)
+  I crm_chat_poll_extensions_message_instance_unique (message_id,instance_id) unique
+  I crm_chat_poll_extensions_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> crm_chat_messages(id) cascade
+== testing:crm_chat_poll_votes
+  C id:integer ai
+  C poll_instance_id:integer
+  C user_type:varchar
+  C user_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I crm_chat_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I crm_chat_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
+  I (primary) (id)
+  F (poll_instance_id) -> crm_chat_poll_extensions(id) cascade
+== testing:crm_chat_reactions
+  C id:integer ai
+  C message_id:integer
+  C user_type:varchar
+  C user_id:varchar
+  C emoji:varchar
+  C created_at:datetime?
+  I crm_chat_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I (primary) (id)
+  F (message_id) -> crm_chat_messages(id) cascade
+== testing:crm_chat_receipts
+  C actor_type:varchar
+  C actor_id:varchar
+  C operation:varchar
+  C target_key:varchar
+  C client_key:varchar
+  C fingerprint_version:integer
+  C fingerprint:varchar
+  C state:varchar
+  C outcome:varchar?
+  C resource_type:varchar?
+  C resource_id:varchar?
+  C delivery_intent_id:varchar?
+  C retention:varchar
+  C attempt:integer
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_receipts_receipt_key (actor_type,actor_id,operation,target_key,client_key) unique
+== testing:crm_chat_space_state
+  C space:varchar
+  C id_strategy:varchar
+  C table_prefix:varchar
+  C table_map:text?
+  C fingerprint:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (space)
+== testing:crm_chat_webhook_deliveries
+  C id:integer ai
+  C endpoint_id:integer
+  C event_id:varchar?
+  C destination_revision:varchar?
+  C event:varchar
+  C payload:text
+  C status:varchar
+  C attempts:integer='0'
+  C next_retry_at:datetime?
+  C last_error:text?
+  C lease_token:varchar?
+  C lease_expires_at:datetime?
+  C failure_class:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_webhook_deliveries_endpoint_id_idx (endpoint_id)
+  I crm_chat_webhook_deliveries_event_destination_unique (event_id,destination_revision) unique
+  I crm_chat_webhook_deliveries_status_lease_idx (status,lease_expires_at)
+  I crm_chat_webhook_deliveries_status_next_retry_idx (status,next_retry_at)
+  I (primary) (id)
+  F (endpoint_id) -> crm_chat_webhook_endpoints(id) cascade
+== testing:crm_chat_webhook_endpoints
+  C id:integer ai
+  C url:varchar
+  C events:text
+  C data_allowlist:text?
+  C signing_secret:text
+  C previous_signing_secret:text?
+  C secret_version:integer='1'
+  C previous_secret_version:integer?
+  C previous_secret_expires_at:datetime?
+  C is_active:tinyint(1)='1'
+  C revision:integer='1'
+  C space:varchar
+  C storage_connection:varchar?
+  C delivery_scope:varchar='storage'
+  C scope_allowlist:text?
+  C allow_cross_scope:tinyint(1)='0'
+  C allow_private_network:tinyint(1)='0'
+  C revoked_at:datetime?
+  C last_triggered_at:datetime?
+  C failure_count:integer='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+== testing:crm_files
+  C id:integer ai
+  C message_id:integer?
+  C channel_id:integer?
+  C actor_type:varchar?
+  C actor_id:varchar?
+  C type:varchar
+  C url:varchar
+  C size_bytes:integer
+  C name:varchar?
+  C meta:text?
+  C state:varchar='finalized'
+  C storage_key:varchar?
+  C storage_driver:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_files_channel_id_idx (channel_id)
+  I crm_files_message_id_idx (message_id)
+  I crm_files_state_created_at_idx (state,created_at)
+  I (primary) (id)
+  F (channel_id) -> crm_chat_channels(id) cascade
+  F (message_id) -> crm_chat_messages(id) cascade
+== second:x_chatom_attachments
+  C id:varchar
+  C message_id:varchar?
+  C channel_id:varchar?
+  C actor_type:varchar?
+  C actor_id:varchar?
+  C type:varchar
+  C url:varchar
+  C size_bytes:integer
+  C name:varchar?
+  C meta:text?
+  C state:varchar='finalized'
+  C storage_key:varchar?
+  C storage_driver:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_attachments_channel_id_idx (channel_id)
+  I x_chatom_attachments_message_id_idx (message_id)
+  I x_chatom_attachments_state_created_at_idx (state,created_at)
+  F (channel_id) -> x_chatom_channels(id) cascade
+  F (message_id) -> x_chatom_messages(id) cascade
+== second:x_chatom_channels
+  C id:varchar
+  C type:varchar
+  C name:varchar?
+  C title:varchar?
+  C description:text?
+  C avatar_url:varchar?
+  C created_by_type:varchar
+  C created_by_id:varchar
+  C settings:text?
+  C extra_data:text?
+  C frozen:tinyint(1)='0'
+  C revision:integer='1'
+  C next_message_position:integer='0'
+  C last_message_id:varchar?
+  C last_message_at:datetime?
+  C member_count:integer='0'
+  C archived_at:datetime?
+  C locked_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_channels_last_message_at_idx (last_message_at)
+  I x_chatom_channels_last_message_id_idx (last_message_id)
+  I x_chatom_channels_type_idx (type)
+== second:x_chatom_members
+  C id:varchar
+  C channel_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C channel_role:varchar
+  C revision:integer='1'
+  C joined_at:datetime
+  C left_at:datetime?
+  C muted_until:datetime?
+  C last_read_message_id:varchar?
+  C last_read_at:datetime?
+  C last_read_position:integer?
+  C unread_count:integer='0'
+  C notifications:tinyint(1)='1'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I x_chatom_members_last_read_message_id_idx (last_read_message_id)
+  I x_chatom_members_roster_idx (channel_id,id)
+  I x_chatom_members_user_left_at_idx (user_type,user_id,left_at)
+  F (channel_id) -> x_chatom_channels(id) cascade
+== second:x_chatom_mentions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C created_at:datetime?
+  I (primary) (id)
+  I x_chatom_mentions_message_user_unique (message_id,user_type,user_id) unique
+  I x_chatom_mentions_user_idx (user_type,user_id)
+  F (message_id) -> x_chatom_messages(id) cascade
+== second:x_chatom_messages
+  C id:varchar
+  C channel_id:varchar
+  C position:integer
+  C position_source:varchar
+  C revision:integer='1'
+  C sender_type:varchar
+  C sender_id:varchar
+  C type:varchar
+  C content:text?
+  C body:text?
+  C status:varchar
+  C silent:tinyint(1)='0'
+  C reply_to_id:varchar?
+  C parent_id:varchar?
+  C thread_root_id:varchar?
+  C reply_count:integer='0'
+  C quoted_message_id:varchar?
+  C client_message_id:varchar?
+  C reaction_summary:text?
+  C extra_data:text?
+  C edited_at:datetime?
+  C deleted_at:datetime?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_messages_channel_created_at_idx (channel_id,created_at)
+  I x_chatom_messages_channel_position_unique (channel_id,position) unique
+  I x_chatom_messages_channel_sender_client_unique (channel_id,sender_type,sender_id,client_message_id) unique
+  I x_chatom_messages_parent_id_idx (parent_id)
+  I x_chatom_messages_quoted_message_id_idx (quoted_message_id)
+  I x_chatom_messages_reply_to_id_idx (reply_to_id)
+  I x_chatom_messages_thread_root_id_idx (thread_root_id)
+  F (channel_id) -> x_chatom_channels(id) cascade
+== second:x_chatom_outbox
+  C id:varchar
+  C event_id:varchar
+  C space:varchar
+  C topic:varchar?
+  C event:varchar
+  C payload:text
+  C available_at:datetime
+  C dispatched_at:datetime?
+  C attempts:integer='0'
+  C status:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_outbox_event_id_unique (event_id) unique
+  I x_chatom_outbox_status_available_at_idx (status,available_at)
+== second:x_chatom_pins
+  C id:varchar
+  C channel_id:varchar
+  C message_id:varchar
+  C pinned_by_type:varchar
+  C pinned_by_id:varchar
+  C pinned_at:datetime
+  I (primary) (id)
+  I x_chatom_pins_channel_message_unique (channel_id,message_id) unique
+  I x_chatom_pins_message_id_idx (message_id)
+  F (message_id) -> x_chatom_messages(id) cascade
+  F (channel_id) -> x_chatom_channels(id) cascade
+== second:x_chatom_poll_extensions
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_poll_extensions_instance_id_idx (instance_id)
+  I x_chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
+  I x_chatom_poll_extensions_source_idx (source_type,source_id)
+  F (message_id) -> x_chatom_messages(id) cascade
+== second:x_chatom_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I (primary) (id)
+  I x_chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I x_chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
+  F (poll_instance_id) -> x_chatom_poll_extensions(id) cascade
+== second:x_chatom_reactions
+  C id:varchar
+  C message_id:varchar
+  C user_type:varchar
+  C user_id:varchar
+  C emoji:varchar
+  C created_at:datetime?
+  I (primary) (id)
+  I x_chatom_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  F (message_id) -> x_chatom_messages(id) cascade
+== second:x_chatom_receipts
+  C actor_type:varchar
+  C actor_id:varchar
+  C operation:varchar
+  C target_key:varchar
+  C client_key:varchar
+  C fingerprint_version:integer
+  C fingerprint:varchar
+  C state:varchar
+  C outcome:varchar?
+  C resource_type:varchar?
+  C resource_id:varchar?
+  C delivery_intent_id:varchar?
+  C retention:varchar
+  C attempt:integer
+  C created_at:datetime?
+  C updated_at:datetime?
+  I x_chatom_receipts_receipt_key (actor_type,actor_id,operation,target_key,client_key) unique
+== second:x_chatom_space_state
+  C space:varchar
+  C id_strategy:varchar
+  C table_prefix:varchar
+  C table_map:text?
+  C fingerprint:varchar
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (space)
+== second:x_chatom_webhook_deliveries
+  C id:varchar
+  C endpoint_id:varchar
+  C event_id:varchar?
+  C destination_revision:varchar?
+  C event:varchar
+  C payload:text
+  C status:varchar
+  C attempts:integer='0'
+  C next_retry_at:datetime?
+  C last_error:text?
+  C lease_token:varchar?
+  C lease_expires_at:datetime?
+  C failure_class:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_webhook_deliveries_endpoint_id_idx (endpoint_id)
+  I x_chatom_webhook_deliveries_event_destination_unique (event_id,destination_revision) unique
+  I x_chatom_webhook_deliveries_status_lease_idx (status,lease_expires_at)
+  I x_chatom_webhook_deliveries_status_next_retry_idx (status,next_retry_at)
+  F (endpoint_id) -> x_chatom_webhook_endpoints(id) cascade
+== second:x_chatom_webhook_endpoints
+  C id:varchar
+  C url:varchar
+  C events:text
+  C data_allowlist:text?
+  C signing_secret:text
+  C previous_signing_secret:text?
+  C secret_version:integer='1'
+  C previous_secret_version:integer?
+  C previous_secret_expires_at:datetime?
+  C is_active:tinyint(1)='1'
+  C revision:integer='1'
+  C space:varchar
+  C storage_connection:varchar?
+  C delivery_scope:varchar='storage'
+  C scope_allowlist:text?
+  C allow_cross_scope:tinyint(1)='0'
+  C allow_private_network:tinyint(1)='0'
+  C revoked_at:datetime?
+  C last_triggered_at:datetime?
+  C failure_count:integer='0'
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)

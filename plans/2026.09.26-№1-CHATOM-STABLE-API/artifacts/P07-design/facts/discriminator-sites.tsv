@@ -1,0 +1,159 @@
+path	line	package	final_name	kind	detail	item
+packages/core/src/Console/Commands/DoctorCommand.php	35	core	Chatom\Diagnostics\Internal\Console\DoctorCommand	property-read-other	$this->components->info("chatom doctor panel={$report->panel}");	P07.3
+packages/core/src/Data/Messages/SendMessageData.php	78	core	Chatom\Messages\Data\SendMessageData	property-read-other	panel: $this->panel,	P07.3
+packages/core/src/Data/Repair/RepairManifest.php	57	core	Chatom\Repair\Data\RepairManifest	write-or-array-key	'panel' => $this->panelId,	P07.3
+packages/core/src/Diagnostics/DoctorReport.php	31	core	Chatom\Diagnostics\Data\DoctorReport	write-or-array-key	'panel' => $this->panel,	P07.3
+packages/core/src/Diagnostics/DoctorReport.php	31	core	Chatom\Diagnostics\Data\DoctorReport	property-read-other	'panel' => $this->panel,	P07.3
+packages/core/src/Diagnostics/DoctorReportBuilder.php	129	core	Chatom\Diagnostics\Internal\Services\DoctorReportBuilder	write-or-array-key	return [$findings, ['capability_rows' => count($findings), 'panel' => $panel->getId()]];	P07.3
+packages/core/src/Diagnostics/DoctorReportBuilder.php	410	core	Chatom\Diagnostics\Internal\Services\DoctorReportBuilder	write-or-array-key	'panel' => $panel->getId(),	P07.3
+packages/core/src/Events/EventEnvelope.php	64	core	Chatom\Events\EventEnvelope	array-read	unset($payload['event_id'], $payload['checkpoint'], $payload['panel']);	P07.3
+packages/core/src/Events/EventEnvelope.php	71	core	Chatom\Events\EventEnvelope	write-or-array-key	'panel' => $panel,	P07.3
+packages/core/src/Http/Requests/CreateChannelRequest.php	26	core	Chatom\Channels\Internal\Http\Requests\CreateChannelRequest	write-or-array-key	'panel' => ['sometimes', 'nullable', 'string'],	P07.3
+packages/core/src/Http/Resources/MessageResource.php	156	core	Chatom\Messages\Http\Resources\MessageResource	read-attribute	$panel = $message->getAttribute('panel');	P07.3
+packages/core/src/Models/Concerns/HasChatomKey.php	141	core	Chatom\Support\Models\Concerns\HasChatomKey	array-read	$panel = $this->attributes['panel'] ?? null;	P07.3
+packages/core/src/Operations/ConnectionOperationReceiptStore.php	470	core	Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore	write-or-array-key	'panel_id' => $panel->getId(),	P07.3
+packages/core/src/Operations/ExtensionActionFingerprint.php	37	core	Chatom\Documents\Internal\Services\ExtensionActionFingerprint	write-or-array-key	'panel_id' => $panelId,	P07.3
+packages/core/src/Operations/MessageSendFingerprint.php	29	core	Chatom\Operations\Internal\Services\MessageSendFingerprint	write-or-array-key	'panel_id' => $panelId,	P07.3
+packages/core/src/Pipeline/Pipes/AttachExtensions.php	46	core	Chatom\Messages\Pipeline\AttachExtensions	property-read-other	panel: $data->panel ?? 'default',	P07.3
+packages/core/src/Pipeline/Pipes/AuthorizeSender.php	41	core	Chatom\Messages\Pipeline\AuthorizeSender	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/AuthorizeSender.php	50	core	Chatom\Messages\Pipeline\AuthorizeSender	property-read-other	$channel = $this->channels->find(id: $data->channelId, panel: $data->panel);	P07.3
+packages/core/src/Pipeline/Pipes/BroadcastMessage.php	40	core	Chatom\Messages\Pipeline\BroadcastMessage	property-read-other	$panel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Pipeline/Pipes/EnforceRateLimit.php	47	core	Chatom\Messages\Pipeline\EnforceRateLimit	property-read-other	$channel = $this->channels->find(id: $data->channelId, panel: $data->panel);	P07.3
+packages/core/src/Pipeline/Pipes/EnforceRateLimit.php	49	core	Chatom\Messages\Pipeline\EnforceRateLimit	property-read-other	$panel = $this->scopes->panel($data->panel);	P07.3
+packages/core/src/Pipeline/Pipes/EnforceRateLimit.php	81	core	Chatom\Messages\Pipeline\EnforceRateLimit	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/NormalizeContent.php	28	core	Chatom\Messages\Pipeline\NormalizeContent	property-read-other	$panel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Pipeline/Pipes/NotifyOfflineMembers.php	50	core	Chatom\Messages\Pipeline\NotifyOfflineMembers	property-read-other	$pushDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('push');	P07.3
+packages/core/src/Pipeline/Pipes/NotifyOfflineMembers.php	72	core	Chatom\Messages\Pipeline\NotifyOfflineMembers	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/PersistAttachments.php	41	core	Chatom\Attachments\Internal\Pipeline\PersistAttachments	property-read-other	$panel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Pipeline/Pipes/PersistAttachments.php	54	core	Chatom\Attachments\Internal\Pipeline\PersistAttachments	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/PersistMentions.php	38	core	Chatom\Messages\Pipeline\PersistMentions	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/PersistMessage.php	50	core	Chatom\Messages\Pipeline\PersistMessage	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/TriggerWebhooks.php	45	core	Chatom\Messages\Pipeline\RecordOutboxEvent	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Pipeline/Pipes/ValidateAttachments.php	37	core	Chatom\Attachments\Internal\Pipeline\ValidateAttachments	property-read-other	$panel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Pipeline/SendMessagePipeline.php	79	core	Chatom\Messages\Internal\Pipeline\SendMessagePipeline	property-read-other	$panelId = $data->panel ?? 'default';	P07.3
+packages/core/src/Pipeline/SendMessagePipeline.php	104	core	Chatom\Messages\Internal\Pipeline\SendMessagePipeline	property-read-other	$this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);	P07.3
+packages/core/src/Pipeline/SendMessagePipeline.php	121	core	Chatom\Messages\Internal\Pipeline\SendMessagePipeline	property-read-other	$this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);	P07.3
+packages/core/src/Pipeline/SendMessagePipeline.php	262	core	Chatom\Messages\Internal\Pipeline\SendMessagePipeline	property-read-other	$panel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Policies/Channels/ChannelPolicy.php	138	core	Chatom\Authorization\Policies\ChannelPolicy	read-attribute	$panel = $channel->getAttribute('panel');	P07.3
+packages/core/src/Policies/Messages/MessagePolicy.php	99	core	Chatom\Authorization\Internal\Policies\MessagePolicy	read-attribute	$panel = $message->getAttribute('panel');	P07.3
+packages/core/src/Reactions/EloquentReactionRepository.php	89	core	Chatom\Reactions\Internal\Persistence\EloquentReactionRepository	property-read-other	$reaction = $this->query(panel: $context->panel);	P07.3
+packages/core/src/Reactions/EloquentReactionRepository.php	104	core	Chatom\Reactions\Internal\Persistence\EloquentReactionRepository	property-read-other	$existing = $this->query(panel: $context->panel)->newQuery()	P07.3
+packages/core/src/Reactions/EloquentReactionRepository.php	138	core	Chatom\Reactions\Internal\Persistence\EloquentReactionRepository	property-read-other	$summary = $this->summaryFor(messageId: $messageId, panel: $context->panel);	P07.3
+packages/core/src/Reactions/ReactionService.php	311	core	Chatom\Reactions\Internal\Services\ReactionService	read-attribute	$panel = $message->getAttribute('panel');	P07.3
+packages/core/src/Repair/RepairService.php	169	core	Chatom\Repair\Internal\Services\RepairService	write-or-array-key	'panel_id' => $manifest->panelId,	P07.3
+packages/core/src/Repositories/Channels/EloquentChannelRepository.php	383	core	Chatom\Channels\Internal\Persistence\EloquentChannelRepository	read-attribute	$panel = $channel->getAttribute('panel');	P07.3
+packages/core/src/Repositories/Channels/EloquentChannelRepository.php	417	core	Chatom\Channels\Internal\Persistence\EloquentChannelRepository	property-read-other	$member = $this->member(panel: $context->panel)->newQuery()->create([	P07.3
+packages/core/src/Repositories/Channels/EloquentChannelRepository.php	576	core	Chatom\Channels\Internal\Persistence\EloquentChannelRepository	property-read-other	$active = $this->member(panel: $context->panel)->newQuery()	P07.3
+packages/core/src/Repositories/Channels/EloquentChannelRepository.php	586	core	Chatom\Channels\Internal\Persistence\EloquentChannelRepository	property-read-other	return $this->member(panel: $context->panel)->newQuery()	P07.3
+packages/core/src/Repositories/Pins/EloquentPinRepository.php	84	core	Chatom\Pins\Internal\Persistence\EloquentPinRepository	property-read-other	$pin = $this->query(panel: $context->panel);	P07.3
+packages/core/src/Repositories/Pins/EloquentPinRepository.php	99	core	Chatom\Pins\Internal\Persistence\EloquentPinRepository	property-read-other	$existing = $this->query(panel: $context->panel)->newQuery()	P07.3
+packages/core/src/Repositories/Recovery/EloquentRecoveryReader.php	180	core	Chatom\Messages\Internal\Persistence\EloquentRecoveryReader	write-or-array-key	'panel_id' => $panelId,	P07.3
+packages/core/src/Repositories/Recovery/EloquentRecoveryReader.php	267	core	Chatom\Messages\Internal\Persistence\EloquentRecoveryReader	write-or-array-key	'panel_id' => $panelId,	P07.3
+packages/core/src/Services/Channels/ChannelService.php	90	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	$this->assertChannelTypeAllowed($data->type, $data->panel);	P07.3
+packages/core/src/Services/Channels/ChannelService.php	93	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	$result = PanelTransaction::run($this->panels->get($data->panel ?? 'default'), function () use ($data): array {	P07.3
+packages/core/src/Services/Channels/ChannelService.php	103	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	panel: $data->panel,	P07.3
+packages/core/src/Services/Channels/ChannelService.php	107	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	$this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, panel: $data->panel),	P07.3
+packages/core/src/Services/Channels/ChannelService.php	111	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	$seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, panel: $data->panel);	P07.3
+packages/core/src/Services/Channels/ChannelService.php	114	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	$panelModel = $this->panels->get($data->panel ?? 'default');	P07.3
+packages/core/src/Services/Channels/ChannelService.php	258	core	Chatom\Channels\Internal\Services\ChannelService	property-read-other	panel: $criteria->panel,	P07.3
+packages/core/src/Services/Channels/ChannelService.php	787	core	Chatom\Channels\Internal\Services\ChannelService	read-attribute	$panel = $channel->getAttribute('panel');	P07.3
+packages/core/src/Services/Extensions/ExtensionActionService.php	301	core	Chatom\Documents\Internal\Services\ExtensionActionService	read-attribute	$panelId = (string) ($message->getAttribute('panel') ?: 'default');	P07.3
+packages/core/src/Services/Extensions/ExtensionActionService.php	440	core	Chatom\Documents\Internal\Services\ExtensionActionService	filter	->where('panel', $panel)	P07.3
+packages/core/src/Services/Extensions/ExtensionChildWriter.php	88	core	Chatom\Documents\Internal\Services\ExtensionChildWriter	filter	->where('panel', $panel);	P07.3
+packages/core/src/Services/Extensions/ExtensionChildWriter.php	140	core	Chatom\Documents\Internal\Services\ExtensionChildWriter	write-or-array-key	'panel' => $panel,	P07.3
+packages/core/src/Services/Extensions/MessageExtensionResolver.php	212	core	Chatom\Messages\MessageExtensionResolver	filter	$query->where('panel', $panel);	P07.3
+packages/core/src/Services/Members/ReadReceiptService.php	172	core	Chatom\ReadState\ReadReceiptService	read-attribute	$panel = $message->getAttribute('panel');	P07.3
+packages/core/src/Services/Members/ReadReceiptService.php	205	core	Chatom\ReadState\ReadReceiptService	read-attribute	$panel = $channel->getAttribute('panel');	P07.3
+packages/core/src/Services/Messages/MessageService.php	386	core	Chatom\Messages\Internal\Services\MessageService	read-attribute	panel: $channel->getAttribute('panel'),	P07.3
+packages/core/src/Services/Messages/MessageService.php	397	core	Chatom\Messages\Internal\Services\MessageService	read-attribute	$panel = $message->getAttribute('panel');	P07.3
+packages/core/src/Services/Pins/PinService.php	315	core	Chatom\Pins\Internal\Services\PinService	read-attribute	$panel = $model->getAttribute('panel');	P07.3
+packages/core/src/Services/Presence/PresenceService.php	86	core	Chatom\Realtime\Internal\Services\PresenceService	read-attribute	$panel = $channel->getAttribute('panel');	P07.3
+packages/core/src/Support/ScopeIdentity.php	30	core	Chatom\Spaces\Data\ScopeIdentity	write-or-array-key	'panel_id' => $this->panelId,	P07.3
+packages/core/src/Support/ScopeIdentity.php	43	core	Chatom\Spaces\Data\ScopeIdentity	array-read	$panelId = $payload['panel_id'] ?? null;	P07.3
+packages/core/src/Support/ScopeResolver.php	55	core	Chatom\Spaces\ScopeResolver	read-attribute	$name = $model->getAttribute('panel');	P07.3
+packages/delivery/src/Services/Webhooks/EndpointAudience.php	64	delivery	Chatom\Webhooks\Internal\Services\EndpointAudience	write-or-array-key	'panel' => $panel ?? 'default',	P07.4
+packages/delivery/src/Services/Webhooks/EndpointAudience.php	122	delivery	Chatom\Webhooks\Internal\Services\EndpointAudience	write-or-array-key	'panel' => array_key_exists('panel', $changes) ? $changes['panel'] : $endpoint->panel,	P07.4
+packages/delivery/src/Services/Webhooks/EndpointAudience.php	122	delivery	Chatom\Webhooks\Internal\Services\EndpointAudience	array-read	'panel' => array_key_exists('panel', $changes) ? $changes['panel'] : $endpoint->panel,	P07.4
+packages/delivery/src/Services/Webhooks/EndpointAudience.php	122	delivery	Chatom\Webhooks\Internal\Services\EndpointAudience	property-read-row	'panel' => array_key_exists('panel', $changes) ? $changes['panel'] : $endpoint->panel,	P07.4
+packages/delivery/src/Services/Webhooks/EventIntentFanout.php	124	delivery	?	write-or-array-key	'panel' => $panel->getId(),	P07.4
+packages/delivery/src/Services/Webhooks/EventIntentFanout.php	195	delivery	?	property-read-row	$samePanel = ! isset($row->panel) || (string) $row->panel === '' || (string) $row->panel === $panel->getId();	P07.4
+packages/delivery/src/Services/Webhooks/EventIntentFanout.php	195	delivery	?	property-read-row	$samePanel = ! isset($row->panel) || (string) $row->panel === '' || (string) $row->panel === $panel->getId();	P07.4
+packages/delivery/src/Services/Webhooks/EventIntentFanout.php	195	delivery	?	property-read-row	$samePanel = ! isset($row->panel) || (string) $row->panel === '' || (string) $row->panel === $panel->getId();	P07.4
+packages/forum/src/Actions/Moderation/HidePostAction.php	169	forum	Chatom\Forum\Moderation\Internal\Actions\HidePostAction	read-attribute	$panel = $message->getAttribute('panel');	P07.4
+packages/forum/src/Actions/Moderation/RestorePostAction.php	55	forum	Chatom\Forum\Moderation\Internal\Actions\RestorePostAction	read-attribute	$panelValue = $command->message->getAttribute('panel');	P07.4
+packages/forum/src/Actions/Topics/CreateTopicAction.php	110	forum	Chatom\Forum\Topics\Internal\Actions\CreateTopicAction	property-read-other	panel: $command->panel ?? $this->context->panel()->getId(),	P07.4
+packages/forum/src/Actions/Topics/CreateTopicAction.php	132	forum	Chatom\Forum\Topics\Internal\Actions\CreateTopicAction	property-read-other	panel: $command->panel ?? $this->context->panel()->getId(),	P07.4
+packages/forum/src/Listeners/Ranking/MarkTopicNeedsRerank.php	34	forum	Chatom\Forum\Ranking\Internal\Listeners\MarkTopicNeedsRerank	property-read-other	if ($event->data->panel !== $this->forumPanel()) {	P07.4
+packages/forum/src/Listeners/Search/ProjectSearchDocument.php	50	forum	Chatom\Forum\Search\Internal\Listeners\ProjectSearchDocument	property-read-other	if ($event->data->panel !== $this->forumPanel()) {	P07.4
+packages/forum/src/Pipeline/Concerns/GatesForumPosts.php	35	forum	Chatom\Forum\Internal\Pipeline\GatesForumPosts	property-read-other	return $data->panel === $this->forumPanel();	P07.4
+packages/forum/src/Services/Moderation/ForumModerationAuthorization.php	89	forum	Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization	read-attribute	$panel = $channel->getAttribute('panel');	P07.4
+packages/forum/src/Services/ReadState/ForumReadStateAuthorization.php	52	forum	Chatom\Forum\ReadState\Internal\Services\ForumReadStateAuthorization	read-attribute	$panel = $channel->getAttribute('panel');	P07.4
+packages/forum/src/Services/Topics/ForumTopicAuthorization.php	109	forum	Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization	read-attribute	$panel = $channel->getAttribute('panel');	P07.4
+packages/forum/src/Services/Votes/ForumVoteAuthorization.php	66	forum	Chatom\Forum\Votes\Internal\Services\ForumVoteAuthorization	read-attribute	$panel = $channel->getAttribute('panel');	P07.4
+packages/search/src/Services/Messages/SearchService.php	99	search	Chatom\Search\Internal\Services\SearchService	read-attribute	$panel = $channel->getAttribute('panel');	P07.4
+tests/Consumer/upgrade.php	48	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/Diagnostics/DoctorCommandTest.php	57	tests	-	array-read	->and($payload['panel'])->toBe('default')	P07.3/P07.4 (tests)
+tests/Feature/Evidence/PostgresExtensionActionRaceTest.php	55	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/Evidence/PostgresExtensionActionRaceTest.php	83	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php	38	tests	-	write-or-array-key	'panel' => 'fanout',	P07.3/P07.4 (tests)
+tests/Feature/ExtensionActionRoundTripTest.php	432	tests	-	array-read	->and($calls[0]['payload']['panel'])->toBe('default')	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumAcceptAnswerTest.php	156	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumCanAcceptCapabilityTest.php	163	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumModerationTest.php	172	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumPanelRenameTest.php	102	tests	-	read-attribute	->and((string) $channel->getAttribute('panel'))->toBe('community')	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumPublishGateTest.php	192	tests	-	write-or-array-key	$payload = ['panel' => 'forum'];	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumRankingTest.php	168	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumReadStateTest.php	167	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumSearchTest.php	182	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumSearchTest.php	197	tests	-	write-or-array-key	'panel' => 'forum',	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumTopicCrudTest.php	135	tests	-	write-or-array-key	['body' => $body, 'panel' => 'forum'],	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumTopicCrudTest.php	222	tests	-	read-attribute	->and($channel->getAttribute('panel'))->toBe('forum');	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumVoteTest.php	385	tests	-	write-or-array-key	$second = test()->postJson($messageUrl, ['body' => 'post 2', 'panel' => 'forum'], voteHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertCreated();	P07.3/P07.4 (tests)
+tests/Feature/Forum/ForumVoteTest.php	389	tests	-	write-or-array-key	$third = test()->postJson($messageUrl, ['body' => 'post 3', 'panel' => 'forum'], voteHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertCreated();	P07.3/P07.4 (tests)
+tests/Feature/OperationReceiptRetentionTest.php	35	tests	-	write-or-array-key	'panel_id' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/OutboxRelayTest.php	38	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareModelTest.php	27	tests	-	property-read-other	$this->panel = (new Panel)->id('demo')->tablePrefix('demo_chat');	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareModelTest.php	30	tests	-	property-read-other	$registry->register($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareModelTest.php	33	tests	-	property-read-other	(new PanelTablesBuilder)->createAll($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareModelTest.php	37	tests	-	property-read-other	(new PanelTablesBuilder)->dropAll($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	37	tests	-	property-read-other	$this->panel = (new Panel)	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	49	tests	-	property-read-other	$registry->register($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	52	tests	-	property-read-other	(new PanelTablesBuilder)->createAll($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	56	tests	-	property-read-other	(new PanelTablesBuilder)->dropAll($this->panel);	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	115	tests	-	property-read-other	$outbox = DB::table($this->panel->table('outbox'))->where('event', 'message.created')->first();	P07.3/P07.4 (tests)
+tests/Feature/PanelAwareSendTest.php	118	tests	-	property-read-other	->and($outbox->panel)->toBe('crm')	P07.3/P07.4 (tests)
+tests/Feature/PanelDriverOverrideTest.php	82	tests	-	write-or-array-key	'panel' => $panel,	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	127	tests	-	write-or-array-key	'panel' => $panel,	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	195	tests	-	write-or-array-key	overrideUrl('channels.show', ['channel' => $channel->getKey(), 'panel' => 'locked']),	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	233	tests	-	write-or-array-key	'panel' => 'open',	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	237	tests	-	write-or-array-key	overrideUrl('channels.show', ['channel' => $channel->getKey(), 'panel' => 'open']),	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	253	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	280	tests	-	write-or-array-key	'panel' => 'strict',	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	284	tests	-	write-or-array-key	overrideUrl('messages.update', ['message' => $message->getKey(), 'panel' => 'strict']),	P07.3/P07.4 (tests)
+tests/Feature/PanelPolicyOverrideTest.php	309	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/PanelRecoverySnapshotTest.php	43	tests	-	write-or-array-key	'panel' => 'audit',	P07.3/P07.4 (tests)
+tests/Feature/PanelRecoverySnapshotTest.php	60	tests	-	write-or-array-key	'panel' => 'audit',	P07.3/P07.4 (tests)
+tests/Feature/PanelScopeBoundaryTest.php	186	tests	-	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channel->getKey(), 'panel' => 'ghost']),	P07.3/P07.4 (tests)
+tests/Feature/PanelScopeBoundaryTest.php	245	tests	-	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channelId, 'panel' => 'beta']),	P07.3/P07.4 (tests)
+tests/Feature/PanelScopeBoundaryTest.php	263	tests	-	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channelId, 'panel' => 'alpha']),	P07.3/P07.4 (tests)
+tests/Feature/PanelScopeBoundaryTest.php	347	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/PanelScopeBoundaryTest.php	353	tests	-	array-read	->and($spy->channelCalls[0]['payload']['panel'])->toBe('default');	P07.3/P07.4 (tests)
+tests/Feature/PanelSettingsPipelineTest.php	420	tests	-	write-or-array-key	'panel' => 'cooled',	P07.3/P07.4 (tests)
+tests/Feature/PanelWorkerRehydrationTest.php	128	tests	-	property-read-other	->and($restored->panel->getId())->toBe('default')	P07.3/P07.4 (tests)
+tests/Feature/PanelWorkerRehydrationTest.php	205	tests	-	array-read	$payload['panel_id'] = 'ghost';	P07.3/P07.4 (tests)
+tests/Feature/Poll/PollMigrationsTest.php	63	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/StatefulExtensionStorageTest.php	183	tests	-	read-attribute	->and($row->getAttribute('panel'))->toBe('default')	P07.3/P07.4 (tests)
+tests/Feature/StatefulExtensionStorageTest.php	567	tests	-	read-attribute	->and(StatefulCrmCounterExtension::query()->firstOrFail()->getAttribute('panel'))->toBe('crm')	P07.3/P07.4 (tests)
+tests/Feature/StatefulExtensionStorageTest.php	620	tests	-	write-or-array-key	'panel' => 'other',	P07.3/P07.4 (tests)
+tests/Feature/ViewerProjectionReadPathTest.php	187	tests	-	array-read	$payload['panel'] = $panel;	P07.3/P07.4 (tests)
+tests/Fixtures/Extensions/CounterHandler.php	159	tests	-	read-attribute	$panel = $instance->getAttribute('panel');	P07.3/P07.4 (tests)
+tests/Fixtures/Performance/PerformanceDataset.php	146	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Fixtures/Performance/PerformanceDataset.php	200	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Fixtures/Performance/PerformanceDataset.php	272	tests	-	write-or-array-key	'panel' => 'default',	P07.3/P07.4 (tests)
+tests/Regression/OperationContextReproducerTest.php	187	tests	-	property-read-other	panel: $data->panel,	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	59	tests	-	property-read-other	->and($data->panel)->toBeNull()	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	89	tests	-	property-read-other	->and($data->panel)->toBe('support')	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	150	tests	-	property-read-other	->and($data->panel)->toBeNull()	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	169	tests	-	property-read-other	->and($data->panel)->toBe('crm')	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	242	tests	-	property-read-other	->and($data->panel)->toBeNull()	P07.3/P07.4 (tests)
+tests/Unit/DataTest.php	258	tests	-	property-read-other	->and($data->panel)->toBe('crm')	P07.3/P07.4 (tests)

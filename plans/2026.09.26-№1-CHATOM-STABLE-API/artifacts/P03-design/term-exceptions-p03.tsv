@@ -1,0 +1,17 @@
+rule	path	contains	from	to	reason
+S02	apps/playground/e2e/helpers.ts	while the panel is open	Panel	Window	UI: widget dialog
+S02	apps/playground/e2e/widget.spec.ts		Panel	Widget	UI: local var holding the widget dialog (all lines); not `window` (shadows the DOM global)
+S02	apps/playground/src/ForumDemo.vue	forum-demo__panel	Panel	Card	UI: demo layout box CSS class
+S02	apps/playground/src/VoiceDemo.vue	the panel renders nothing	Panel	Pane	UI: demo pane
+S02	apps/playground/src/mock.ts	demo panel	Panel	Pane	UI: demo pane
+S02	packages/core/js/vue/components/MessageActions.vue	is panel state	Panel State	View State	UI: view state
+S02	packages/core/js/vue/components/registry.ts	thread panel	Panel	Pane	UI: thread pane
+S02	packages/core/js/react/components/registry.tsx	thread panel	Panel	Pane	UI: thread pane
+S02	packages/core/js/vue/__tests__/widget.test.ts	the panel is the dialog	Panel	Window	UI: widget window
+S02	packages/core/js/vue/widget/ChatLauncher.vue		Panel	Window	UI: widget window (all lines)
+S02	packages/core/js/vue/widget/ChatWindow.vue		Panel	Window	UI: widget window (all lines; panelRef -> windowRef)
+S02	packages/core/js/vue/widget/ChatomWidget.vue		Panel	Window	UI: widget window (all lines)
+S02	packages/core/js/vue/widget/PopupShell.vue		Panel	Window	UI: widget window (all lines)
+S02	packages/core/js/vue/widget/useFocusTrap.ts		Panel	Window	UI: widget window (all lines)
+S02	packages/core/js/widget/config.ts	Panel heading	Panel	Window	UI: window heading
+S02	ROADMAP.md	admin / dashboard panel	Panel	Console	UI: Filament admin console, not the Space domain term
