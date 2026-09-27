@@ -6,8 +6,9 @@
 
 0. **Гейт старта:** `PLAN2.P07` закрыта (`plans/2026.09.26-№1-CHATOM-STABLE-API/status.md`: P07 🟢/🟠). До этого
    фазы плана не детализируются — дизайн строится на фактическом коде фундамента, не на проекциях.
-1. `task:plan-design 2026.09.27-№1-CHATOM-RC1 P08` … `P14` — по одной фазе, по порядку карты ниже, каждая — по
-   фактическому коду после закрытия её предшественников. Каждая фаза: 11-польные item-контракты, Routing Batch,
+1. `task:plan-design 2026.09.27-№1-CHATOM-RC1 P08` … `P14` — подряд, по порядку карты ниже, на фактическом коде
+   фундамента PLAN2 и спроектированных контрактах предыдущих фаз (D01: исполнение Task допускает только после
+   finish по всем фазам). Каждая фаза: 11-польные item-контракты, Routing Batch,
    Required Reads, Validation, dossier (`research/Pn-design.md`, `research/Pn-design-rag.md`,
    `artifacts/Pn-design/examples.md`, `artifacts/Pn-design-rag/*`) по стандарту детализации (`plan.md` §2).
 2. `task:plan-design 2026.09.27-№1-CHATOM-RC1 finish` — execution-sheet.

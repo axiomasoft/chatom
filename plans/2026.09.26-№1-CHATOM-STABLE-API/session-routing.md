@@ -49,6 +49,32 @@ Review launch использует ту же native shell-form и reviewer model
 - Ресурсы считаются по числу launches, переиспользованию context и delta evidence. Непроверенные цены/скорости моделей не сравниваются.
 - Если selector недоступен, явный fallback возможен только среди этих пяти моделей, с той же role и same-or-higher effort; reviewer model всё равно отличается от executor. Иначе `route-unavailable`, без подмены route evidence.
 
+## Эстафета: Next после каждой команды
+
+Любой агент (codex, cursor, claude-code; любая машина, запуск из корня клона после `git pull --ff-only`) завершает
+свою команду переписанным `handoff.md` с ровно одним semantic Next и launch-block (model/effort и native-команда — из
+строки execution-sheet по §«Native launch»). Следующий агент стартует только по этому Next.
+
+1. Исполнение — первая незакрытая строка execution-sheet `roadmap.md` (порядок строк = порядок исполнения);
+   группировку не придумывать, ready-подмножество — только внутри своей строки `recommended:`.
+2. Закрыт последний item фазы → `close: task:plan-close 2026.09.26-№1-CHATOM-STABLE-API Pn`, затем следующая строка.
+   Checkpoint-ревью — только те, что стоят в sheet (§«Full review и checkpoint runbook»); сверх них Next аудит не называет.
+3. Не-GREEN или блок → Next = владеющее продолжение (repair того же item, `design-item`), не пропуск строки;
+   `waiting:` — только внешний/owner-гейт с проверяемым условием.
+4. Закрыта P07 → `archive: task:plan-close archive 2026.09.26-№1-CHATOM-STABLE-API` и в том же шаге переход ниже.
+
+### Переход PLAN2 → PLAN3 (выполняет агент `plan-close archive`, одним шагом)
+
+1. `task:plan-close archive 2026.09.26-№1-CHATOM-STABLE-API` (план переезжает в `plans/archive/`).
+2. Пути PLAN3 на PLAN2 → архивные:
+   `grep -rl 'plans/2026.09.26-№1-CHATOM-STABLE-API/' plans/2026.09.27-№1-CHATOM-RC1 | xargs sed -i 's|plans/2026.09.26-№1-CHATOM-STABLE-API/|plans/archive/2026.09.26-№1-CHATOM-STABLE-API/|g'`
+   → ожидание: `grep -rn 'plans/2026.09.26-№1' plans/2026.09.27-№1-CHATOM-RC1` пуст.
+3. `plans/ACTIVE.md`: `**Active:** 2026.09.27-№1-CHATOM-RC1`.
+4. Handoff PLAN3: `waiting: …` → `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P08` (frontier/high,
+   claude-code `opus`: дизайн PLAN3 — `PLAN3.D01`, `plans/2026.09.27-№1-CHATOM-RC1/session-routing.md` этап A);
+   `Context: continue-root`. Финальный handoff PLAN2 — `Remaining`: «продолжение — `plans/2026.09.27-№1-CHATOM-RC1/handoff.md`».
+5. `plan-lint` обоих планов — 0 ошибок; commit + push.
+
 ## Post-finish independent design audit
 
 Исторический GREEN относится к прежнему fingerprint. После текущего finish root запускает один узкий design audit routing-risk delta, без product tests:

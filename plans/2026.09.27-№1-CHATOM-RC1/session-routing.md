@@ -35,6 +35,33 @@ Task-пакет (swissknifeman `packages/task`) должен быть устан
 (команды `task:plan-*` доступны в codex как `$ task:…`). Итог аудита/исполнения — коммит и push
 в `origin/main`, чтобы следующая сессия (на любой машине) начинала с `git pull`.
 
+## Эстафета (любой агент → любой агент)
+
+Норма — `plan.md` §2 «Эстафета между агентами». Здесь — как превратить Next в запуск у любого провайдера.
+Пин модели — таблица «Пины классов» по `Model class` из handoff; effort — `Effort` из handoff.
+Запуск — из корня клона после `git pull` (§«Запуск на другой машине»).
+
+```text
+# claude-code
+/model <пин claude>
+/effort <effort>
+/task:<команда> <аргументы>
+```
+
+```bash
+# codex
+codex -C "$(git rev-parse --show-toplevel)" -m <пин codex> -c 'model_reasoning_effort="<effort>"' -a never -s danger-full-access '$ task:<команда> <аргументы>'
+# cursor (effort задаёт селектор модели; implementation = composer-2.5, frontier = grok-4.7 / claude-opus-5-thinking-high)
+agent --workspace "$(git rev-parse --show-toplevel)" --model <пин cursor> --force --sandbox disabled --trust --approve-mcps 'task:<команда> <аргументы>'
+```
+
+- `<команда> <аргументы>` — ровно Next из handoff (`run-items: task:plan-run <ID> P…` → `task:plan-run <ID> P…`).
+- `plan-exec` (implementation/medium) у codex/cursor запускается той же формой с пином implementation и effort `medium`.
+- Независимое ревью `full`: исполнитель claude → ревьюер codex `gpt-6-astra`; исполнитель codex → claude `opus`
+  или cursor `grok-4.7`; исполнитель cursor → codex `gpt-6-astra` или claude `opus`.
+- Handoff, который пишет агент, содержит launch-block (таблица + команды трёх провайдеров) для **своего** Next;
+  блоки `E##` ниже — справочные эквиваленты строк execution-sheet для claude-code.
+
 ## Правила
 
 1. **Батч = максимум членов.** Сессия, закрывающая несколько items, берёт max class, max effort

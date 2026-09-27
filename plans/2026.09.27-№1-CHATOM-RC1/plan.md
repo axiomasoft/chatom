@@ -14,7 +14,7 @@
 | Related Packages | все `packages/*` (после PLAN2), `examples/*`, `docs/`, CI, tooling, release |
 | Input | PLAN2 `plans/2026.09.26-№1-CHATOM-STABLE-API/` (фундамент `PLAN2.P00`–`PLAN2.P07`, решения `PLAN2.D16`–`PLAN2.D33`, research, findings, brief) |
 | Predecessor | PLAN2 — `plans/2026.09.26-№1-CHATOM-STABLE-API` (D33: фазы P08–P14 перенесены без смены номеров) |
-| Execution Mode | после закрытия `PLAN2.P07`: design по одной фазе по фактическому коду (P08 → … → P14) → finish → независимый whole-plan design audit (GREEN) → execute; допустим поэтапный finish/audit по фазам по решению владельца |
+| Execution Mode | после закрытия `PLAN2.P07` и архивации PLAN2: design P08 → … → P14 подряд на фактическом коде фундамента (D01) → finish → независимый whole-plan design audit (GREEN) → execute |
 | Target Operator Classes | per-item class/effort — §3 Routing; конкретные модели, дизайн фаз и аудиты — `session-routing.md` |
 | Approval Owner | repository owner |
 | Home | repo:chatom |
@@ -52,9 +52,10 @@ PLAN2 (`plans/2026.09.26-№1-CHATOM-STABLE-API/research/P0*-design.md`, §6 «�
   это приближает к целевой архитектуре. Критерий — качество продукта, не объём диффа.
 - **Без алиасов и deprecated-мостов** (PLAN2.D16). Перенос = перемещение + правка
   всех ссылок + тесты + docs в одном item. Остаточная ссылка на старое имя — дефект.
-- **Катящийся дизайн (PLAN2.D33).** Фаза детализируется (`task:plan-design <ID> <Pn>`) по
-  фактическому коду после закрытия фаз-предшественников; первой — P08 после закрытия
-  `PLAN2.P07`. Порядок фаз: P08 → (P09 ∥ P10) → P11 → P12 → P13 → P14 (`roadmap.md`).
+- **Катящийся дизайн (PLAN2.D33, D01).** Граница волны — между планами: фазы PLAN3 проектируются
+  (`task:plan-design <ID> <Pn>`) подряд P08 → … → P14 после закрытия `PLAN2.P07`, на фактическом коде
+  фундамента и спроектированных контрактах предыдущих фаз; затем finish → audit → исполнение.
+  Порядок исполнения фаз: P08 → (P09 ∥ P10) → P11 → P12 → P13 → P14 (`roadmap.md`).
 - Решения PLAN3 — `decisions/D##-*.md` (append-only, собственная нумерация с D01). Решения
   PLAN2 (`PLAN2.D16`–`PLAN2.D33`) действуют и цитируются квалифицированно. Proposal в PLAN2
   `research/02-target-architecture.md` не является нормой, пока не подтверждён D#.
@@ -146,6 +147,22 @@ PLAN2 (`plans/2026.09.26-№1-CHATOM-STABLE-API/research/P0*-design.md`, §6 «�
   всё остальное — `Exec = manual`: `/model <пин>` → `/effort <effort>` → `/task:plan-run <ID> <items>`.
   Запуск на более слабом классе/effort, чем у любого члена батча, запрещён (runtime:
   `ROUTE_UNDERSHOOT`); понижение — только новым D#.
+- **Эстафета между агентами (обязательна; claude-code, codex, cursor равноправны, машины любые).**
+  Каждая команда Task (design, audit, plan-run/plan-exec, plan-close) завершается переписанным
+  `handoff.md` с ровно одним semantic Next и launch-block — следующий агент стартует только по нему:
+  1. Следующее исполнение — первая незакрытая строка execution-sheet `roadmap.md` (порядок строк =
+     порядок исполнения); группировку не придумывать, ready-подмножество — только внутри своей
+     строки `recommended:`.
+  2. Закрыт последний item фазы → `close: task:plan-close <ID> Pn` (все фазы `direct-close-eligible`),
+     затем следующая строка sheet. Фазовый аудит в цепочку не входит: только по явному решению
+     владельца (audit-admission); без него Next аудит не называет.
+  3. Launch-block содержит команды всех трёх провайдеров по пинам класса Next
+     (`session-routing.md` §«Эстафета»); ревью `full` — модель другой линии, чем исполнитель.
+  4. Не-GREEN или блок → Next = владеющее продолжение (repair того же item или `design-item`),
+     не пропуск строки; `waiting:` — только для внешнего/owner-гейта с проверяемым условием.
+  5. Порядок PLAN3 (`D01`): design P08 → P09 → … → P14 → `design-finish` → `audit-design` (другой
+     провайдер) → строки execution-sheet → `close` фаз; P14.5 — `waiting:` owner-gate
+     `[OWNER-GATE:PUBLISH-1.0-RC]`; затем `archive: task:plan-close archive 2026.09.27-№1-CHATOM-RC1`.
 - **frontier-items не смешиваются в батче с implementation/economy** — решения и дизайн API/SPI
   исполняет только frontier-модель в своей сессии.
 - **Review `full` = независимое ревью другой моделью (обязательно для GREEN).** После реализации и

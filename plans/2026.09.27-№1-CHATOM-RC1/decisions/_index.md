@@ -2,8 +2,8 @@
 projection: decision-index
 projection_version: v1
 source_scope: decisions/
-through: empty
-inputs_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+through: 2026-09-27/D01
+inputs_sha256: 2bded80ef69c9d81e19a6885689e2d9d2719630d9e1a44dc2d201aa600461a69
 generated_by: task plan-views decisions
 -->
 
@@ -13,4 +13,4 @@ generated_by: task plan-views decisions
 
 | ID | Date | Status | Items | Решение |
 |:--|:--|:--|:--|:--|
-| — | — | — | — | Нет записей |
+| D01 | 2026-09-27 | accepted | P08, P09, P10, P11, P12, P13, P14 | 1. После закрытия `PLAN2.P07` (и архивации PLAN2) фазы P08 → P09 → P10 → P11 → P12 → P13 → P14 проектируются **подряд**, каждая — на фактическом коде фундамента PLAN2 и на спроектированных контрактах предыдущих фаз PLAN3; затем `design-finish` → `audit-design` (другой провайдер) → исполнение по execution-sheet. 2. Формулировка «по фактическому коду после закрытия фаз-предшественников» (`plan.md` §0/§2, `roadmap.md`) заменяется п.1: катящаяся граница `PLAN2.D33` проходит между планами, не внутри PLAN3. 3. Отклонение исполнения от спроектированного контракта P08 — механизм `D-P08-X*` (как `D-P04-X*` в PLAN2); поправка дизайна зависимых фаз — `task:plan-design <ID> <Pn>` до их исполнения с повторным `finish` и аудитом. 4. Поэтапный finish/audit по отдельным фазам не используется (канон Task его не поддерживает). |
