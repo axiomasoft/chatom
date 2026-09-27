@@ -361,3 +361,14 @@ Playbook P04.5: `public-api.md --check` дрейфует между прогон
 - PLAN3.P10: Resources сериализуют views (P04.6) → envelope/problem+json; `ErrorCategory` → статус, `errorCode()` → `code`; companion-коды с точкой.
 - PLAN3.P12.5: Roave baseline `#\\Internal\\#`; манифест — источник проверки BC вместе с Roave.
 - PLAN3.P13: `public-api.md` — часть reference.
+
+
+## DA-01: два строго типизированных порта
+
+Нормативные SPI declarations: `artifacts/P04-design/code/packages/core/src/Spaces/Contracts/{SpaceTransactions,SpaceDefinitions}.php`.
+Публичный `afterCommit(SpaceId, Closure)` сохраняет space semantics; внутренний
+`OperationTransactions::afterCommitOnConnection(string, Closure)` принимает уже разрешённый connection name.
+ConnectionSpaceTransactions::afterCommit делегирует после `SpaceDefinitions::get($space)->connectionName()`;
+OperationRunner вызывает afterCommitOnConnection. Все companions/outbox callers остаются на публичном afterCommit.
+FakeDb worked example согласован, но acceptance дополнен загрузкой реального dual-port adapter с Laravel connection
+и DatabaseTransactionsManager (outer commit, nested rollback, два соединения, space id отличается от connection name).

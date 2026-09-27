@@ -20,7 +20,7 @@ interface OperationTransactions
     public function transaction(string $connection, Closure $work): mixed;
 
     /** Runs after the outermost commit on the connection (at once when no transaction is open). */
-    public function afterCommit(string $connection, Closure $callback): void;
+    public function afterCommitOnConnection(string $connection, Closure $callback): void;
 
     public function level(string $connection): int;
 }

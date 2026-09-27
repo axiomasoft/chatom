@@ -125,10 +125,15 @@ orphaned: 2026_10_01_000099_chatom_old_core_create_legacy
 {"applied":2,"applied-without-file":1,"missing-file":68,"orphaned":1,"pending":1}
 
 ## 9 comparator (pgsql, synthetic actual)
+column-definition-unverified chatom_pins.note
 column-nullable chatom_pins.channel_id expected [not null] actual [null]
-column-type chatom_pins.channel_id expected [uuid] actual [varchar]
-column-type chatom_pins.note expected [unmapped:geometry] actual [geometry]
-foreign-key-shape chatom_pins.chatom_pins_channel_id_fk expected [(channel_id) -> chatom_channels(id) on delete cascade] actual [(channel_id) -> chatom_channels(id) on delete set null]
+column-type chatom_pins.channel_id expected [uuid] actual [varchar(64)]
+foreign-key-shape chatom_pins.chatom_pins_channel_id_fk expected [(channel_id) -> chatom_channels(id) on delete cascade on update no action] actual [(channel_id) -> chatom_channels(id) on delete set null on update cascade]
+index-definition-unverified chatom_pins.chatom_pins_channel_id_index
+index-definition-unverified chatom_pins.chatom_pins_channel_message_unique
+index-definition-unverified chatom_pins.chatom_pins_channel_message_unique
+index-definition-unverified chatom_pins.chatom_pins_message_id_idx
+index-definition-unverified chatom_pins.chatom_pins_pkey
 index-shape chatom_pins.chatom_pins_channel_message_unique expected [unique (channel_id,message_id)] actual [unique (message_id,channel_id)]
 missing-index chatom_pins.chatom_pins_message_id_idx
 missing-object chatom_pins.chatom_pins_state_check expected [check] actual []
@@ -138,4 +143,5 @@ unexpected-index chatom_pins.chatom_pins_channel_id_index expected [] actual [(c
 unexpected-object chatom_pins.chatom_pins_old_check expected [] actual [check]
 unexpected-table chatom_scratch.*
 sqlite FK match by signature:
-(none: matched by (channel_id)->chatom_channels)
+foreign-key-definition-unverified chatom_pins.chatom_pins_channel_id_fk
+(signature matched; SQLite deferrability is unverified, repair refused)

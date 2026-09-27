@@ -244,25 +244,25 @@ namespace Example {
         'columns' => ['id' => ['type' => 'uuid', 'nullable' => false], 'channel_id' => ['type' => 'uuid', 'nullable' => false], 'pinned_at' => ['type' => 'dateTime', 'nullable' => false], 'note' => ['type' => 'geometry', 'nullable' => true]],
         'primary' => ['id'],
         'indexes' => ['chatom_pins_channel_message_unique' => ['columns' => ['channel_id', 'message_id'], 'unique' => true], 'chatom_pins_message_id_idx' => ['columns' => ['message_id'], 'unique' => false]],
-        'foreign' => ['chatom_pins_channel_id_fk' => ['columns' => ['channel_id'], 'on' => 'chatom_channels', 'references' => ['id'], 'on_delete' => 'cascade']],
-        'objects' => ['chatom_pins_state_check' => 'check'],
+        'foreign' => ['chatom_pins_channel_id_fk' => ['columns' => ['channel_id'], 'on' => 'chatom_channels', 'references' => ['id'], 'on_delete' => 'cascade', 'on_update' => 'no action', 'definition' => ['name' => 'foreign', 'columns' => ['channel_id'], 'references' => ['id'], 'on' => 'chatom_channels', 'onDelete' => 'cascade']]],
+        'objects' => ['chatom_pins_state_check' => ['kind' => 'check', 'definition' => 'score >= 0']],
     ];
     $expected->tables['chatom_mentions'] = ['columns' => [], 'primary' => [], 'indexes' => [], 'foreign' => [], 'objects' => []];
     $actual = ['chatom_pins' => [
         'columns' => [
-            ['name' => 'id', 'type_name' => 'uuid', 'nullable' => false],
-            ['name' => 'channel_id', 'type_name' => 'varchar', 'nullable' => true],
-            ['name' => 'pinned_at', 'type_name' => 'timestamp', 'nullable' => false],
-            ['name' => 'note', 'type_name' => 'geometry', 'nullable' => true],
-            ['name' => 'legacy', 'type_name' => 'text', 'nullable' => true],
+            ['name' => 'id', 'type_name' => 'uuid', 'type' => 'uuid', 'nullable' => false],
+            ['name' => 'channel_id', 'type_name' => 'varchar', 'type' => 'varchar(64)', 'nullable' => true],
+            ['name' => 'pinned_at', 'type_name' => 'timestamp', 'type' => 'timestamp without time zone', 'nullable' => false],
+            ['name' => 'note', 'type_name' => 'geometry', 'type' => 'geometry', 'nullable' => true],
+            ['name' => 'legacy', 'type_name' => 'text', 'type' => 'text', 'nullable' => true],
         ],
         'indexes' => [
             ['name' => 'chatom_pins_pkey', 'columns' => ['id'], 'unique' => true, 'primary' => true],
             ['name' => 'chatom_pins_channel_message_unique', 'columns' => ['message_id', 'channel_id'], 'unique' => true, 'primary' => false],
             ['name' => 'chatom_pins_channel_id_index', 'columns' => ['channel_id'], 'unique' => false, 'primary' => false],
         ],
-        'foreign_keys' => [['name' => 'chatom_pins_channel_id_fk', 'columns' => ['channel_id'], 'foreign_table' => 'chatom_channels', 'foreign_columns' => ['id'], 'on_delete' => 'set null']],
-        'objects' => ['chatom_pins_old_check' => 'check'],
+        'foreign_keys' => [['name' => 'chatom_pins_channel_id_fk', 'columns' => ['channel_id'], 'foreign_table' => 'chatom_channels', 'foreign_columns' => ['id'], 'on_delete' => 'set null', 'on_update' => 'cascade', 'definition_verified' => true]],
+        'objects' => ['chatom_pins_old_check' => ['kind' => 'check', 'definition' => 'score >= 0', 'enforced' => true]],
     ]];
     foreach ((new SchemaComparator)->compare($expected, $actual, 'pgsql', ['chatom_pins', 'chatom_scratch']) as $finding) {
         echo $finding->line(), "\n";
@@ -270,11 +270,12 @@ namespace Example {
     echo "sqlite FK match by signature:\n";
     $sqliteActual = $actual;
     $sqliteActual['chatom_pins']['foreign_keys'][0]['name'] = null;
+    $sqliteActual['chatom_pins']['foreign_keys'][0]['definition_verified'] = false;
     $sqliteActual['chatom_pins']['foreign_keys'][0]['on_delete'] = 'cascade';
     foreach ((new SchemaComparator)->compare($expected, $sqliteActual, 'sqlite') as $finding) {
         if (str_contains($finding->kind, 'foreign')) {
             echo $finding->line(), "\n";
         }
     }
-    echo "(none: matched by (channel_id)->chatom_channels)\n";
+    echo "(signature matched; SQLite deferrability is unverified, repair refused)\n";
 }

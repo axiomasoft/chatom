@@ -8,7 +8,7 @@
 
 **Файлы ядра из `code/`** (P07.1): `Schema/{Contracts/*,Data/SchemaSpace,Enums/IdStrategy,SpaceSchema,Exceptions/*}`,
 `Schema/Internal/{Contracts/SchemaWriter,Data/{CompiledSchema,PlannedStep,SchemaObject,ExpectedSchema},Services/{SchemaNames,ConnectionIdentity,
-StorageCollisionDetector,SchemaCompiler,SchemaSpaces,LiveSchemaWriter,RecordingSchemaWriter,TypeMap}}`.
+StorageCollisionDetector,SchemaCompiler,SchemaSpaces,LiveSchemaWriter,RecordingSchemaWriter,TypeMap,ColumnShape,ObjectDefinition}}`.
 
 `CompileContext` (P05) — два новых promoted-поля, заполняются loader-ом из `config('database.connections')` (compile stage читает config — разрешено):
 
@@ -156,7 +156,7 @@ if ($this->confirm('Run migrations now?', default: true)) { $this->call('migrate
 
 Код — `scripts/generate-schema-migrations.php` этого каталога (копия в `scripts/`). Ожидаемый вывод:
 P07.2 (компонентов нет): `core: 0 files (ok)` … `total: 0 files`, exit 0.
-После P07.3: `core: 10 files (10 written)`, затем `--check` → `core: 10 files (ok)`; после P07.4: `attachments: 1`, `webhooks: 2`, `poll: 2`, `total: 15 files`.
+В общей B07-C генератор даёт `core: 10 files (ok)`, `attachments: 1`, `webhooks: 2`, `poll: 2`, `total: 15 files`; все эти строки проверяются до закрытия P07.3/P07.4.
 CI: добавить `php scripts/generate-schema-migrations.php --check` в `composer check` (рядом с `generate-api-manifest.php --check`).
 
 ## §P07.2-testcase — миграции spaces в тестах
@@ -350,7 +350,7 @@ $rows = $votes->newQuery()->getQuery()->join($instances->getTable(), …)
 
 | # | Конфигурация | Проверка |
 |:--|:--|:--|
-| M1 | shared DB, spaces `a` (prefix `a`) и `b` (prefix `b`) | миграция обоих; doctor 0/0; сообщение в `a` не видно в `b` |
+| M1 | shared DB, spaces `a` (prefix `a`) и `b` (prefix `b`) | миграция обоих; doctor: только ожидаемые unverified DA-03 в обоих spaces; сообщение в `a` не видно в `b` |
 | M2 | разные connections, одинаковый prefix | коллизии нет; таблицы на своих соединениях |
 | M3 | одинаковые/разные модели: prefixed space с per-space моделями + alias default space с default-моделями | канал с `title` создаётся в prefixed space (F-P07-01); строка alias лежит в таблицах владельца, `chatomSpaceId()` = владелец |
 | M4 | uuid7 vs bigint | типы ключей по `TypeMap`; FK работают; `chatomSpaceId()` верен |
@@ -397,3 +397,76 @@ $rows = $votes->newQuery()->getQuery()->join($instances->getTable(), …)
 | staging GC вложений | attachments | `state_created_at_idx` |
 | лента форума hot/top | topics | `hot_key_idx`, `top_key_idx` |
 | поиск форума | search_document | `recent_idx`, `search_vector_idx` (PG) |
+
+## DA-02: общая граница baseline
+
+DA-02: P07.3 + P07.4 — обязательная группа B07-C с общей атомарной приёмкой. До первого закрытия обоих items
+выполнить объединение Scope/Files и Validation .3/.4. Разделение ниже обозначает владельцев файлов, а не допустимый промежуточный продукт.
+P07.4 implementation начинается от принятого P07.2 совместно с P07.3, без ожидания GREEN P07.3; оба состояния остаются незакрытыми
+до общего зелёного diff и full review. Закрытие .3, затем .4 допускается только с одной общей evidence-ссылкой; принимать сломанный suite запрещено.
+
+Fresh order проверяется по объединению реальных Laravel migrator paths: core/audit 2026_10_01_000001–000010;
+attachments 000101; webhooks 000201/202; poll 000301/302; forum sync 000401–000415.
+Все старые 2024/2026-06 migrations удалены до свежего migrate; legacy-schema-refs.tsv — карта удаления, не allowlist.
+FreshMigrationOrderTest сверяет порядок и выполняет migrate на собственных PG/MySQL `_test` БД.
+
+## DA-03: границы доказательства doctor/repair (нормативно)
+
+RecordingSchemaWriter сохраняет все атрибуты Blueprint колонок и `{kind, definition}` объектов.
+ColumnShape сравнивает полный physical type: varchar/char length, numeric precision/scale, temporal precision/timezone,
+MySQL unsigned и effective collation (PG schema-qualified identity / MySQL collation name); auto_increment сравнивается отдельно. Неизвестный тип/модификатор, generated column или отсутствующая
+полная metadata даёт `column-definition-unverified`, а не совпадение. Defaults/comments исключены явно (проверяет fresh≡upgraded).
+SchemaInspector получает полный `type` Laravel introspection, PG pg_get_expr/pg_get_triggerdef/pg_get_functiondef,
+MySQL check_clause + enforced и action_statement. Только CHECK с одним lowercase identifier, оператором сравнения и integer
+имеет доказанную нормализацию (внешние скобки/кавычки identifier); другая SQL-форма, IN/ANY/casts, trigger/function
+возвращает `object-definition-unverified`, даже при одинаковом имени/тексте. Это намеренное сужение auto-repair;
+неподдерживаемая эквивалентность не предполагается. CHECK NOT ENFORCED/NOT VALID тоже не совпадает.
+SQLite не доказывает varchar/decimal limits: такие колонки дают unverified. Пробелы/скобки внутри произвольного SQL не стираются.
+
+Каждый finding, включая unverified, блокирует repairStep и acceptDefinition (`repair_refused`); journal не меняется.
+На полностью доказуемой fixture doctor = 0, repair пишет ровно один migration row. На полном V1 baseline возможны
+unverified findings (IN checks, cycle guard, SQLite lengths); doctor сообщает их и exit 1. Это не повод переписать DDL
+или пометить их как совпадающие: оператору доступна диагностика/ручная проверка, автоматическое принятие запрещено.
+Контракт DoctorCleanTest теперь означает: 0 на доказуемой fixture; на V1 — точный ожидаемый список unverified без других
+расхождений. DoctorCapabilitiesTest отдельно фиксирует эти границы; fresh≡upgraded остаётся обязательным независимым DDL-тестом.
+Текущий harness.out перегенерирован на SQLite с unverified/refusal; прежний вывод сохранён как artifacts/design-remediation-2026-09-27/harness-before-da03.out и больше не является эталоном.
+
+PG/MySQL acceptance: RepairProofTest содержит positive exact schema; varchar(64)→varchar(1), decimal scale, timestamp precision, collation,
+same-name CHECK(true), same-name CHECK(score >= -1), missing metadata, unsupported identical definition; дополнительно
+MySQL unsigned и NOT ENFORCED, PG NOT VALID. Каждый negative — repair_refused и неизменный migrations journal.
+Дизайн-проба: `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27/schema-proof.php pgsql` (или mysql)
+в тестовом PHP-образе P01, на собственных БД по README evidence. Не заменяет full product suite.
+
+Remediation code/probe bundle: `artifacts/design-remediation-2026-09-27-round2/authored-code-sha256.json`, SHA-256 `cfd57bb6d71595ac9ff9c399c7472902990d13b6f9c29cda76574e97700c1d36`. Проверить hashes перед использованием; digest связывает code/ и worked examples с finished design fingerprint.
+
+## DA03 round2 — FK actions и граница constraint proof
+
+Recorder сохраняет полные FK `definition` attrs и обе actions (неявная action = NO ACTION только в expected Blueprint,
+никогда не подставлять default вместо отсутствующей actual metadata). Inspector читает обе actions через Laravel,
+дополняет catalog metadata: schema target, MATCH, deferrability/deferred, validation/enforcement, inheritance и
+PG delete-column subset. Comparator: mismatch → foreign-key-shape; missing/unsupported → foreign-key-definition-unverified;
+оба пути → repair_refused до записи MigrationJournal. MySQL InnoDB RESTRICT ≡ NO ACTION (немедленные constraints);
+для PostgreSQL эквивалентность не заявляется. Обычный validated/nondeferrable MATCH SIMPLE FK поддержан;
+expected deferrable/notValid/любые неизвестные attrs (даже если грамматика их проигнорировала) консервативно refused.
+SQLite pragma не доказывает deferrability: FK unverified. Defaults/comments остаются вне proof scope.
+
+Иные modifiers не теряются: recorder хранит index_definitions. Ordinary nonunique btree индекс доказуем только с catalog
+проверкой отсутствия predicate/expression/INCLUDE/custom opclass/collation/order/prefix/invisible/invalid flags.
+PK/UNIQUE modifiers (включая deferrable и NULLS NOT DISTINCT) пока не имеют полного proof: **все PK/UNIQUE unverified**,
+даже при совпадении имени/колонок. Это сознательное сужение repair; ordinary FK positive fixture имеет только nonunique
+индекс, referenced parent — уже существующая fixture dependency. Полный baseline doctor=0 / auto-repair не обещается.
+CHECK сохраняет прежнюю узкую grammar + enforcement и теперь отказывает для PG NO INHERIT/inherited metadata.
+Functions/triggers и недоказуемые catalog definitions также refused, общего SQL parser нет.
+
+Future `tests/Integration/Schema/RepairProofTest.php` и `DoctorCapabilitiesTest.php` обязаны покрывать PG/MySQL:
+положительный ordinary FK, same-name ON UPDATE CASCADE vs expected NO ACTION, ON DELETE drift, отсутствующие action/proof
+metadata, неизвестные expected attrs; PG deferrable/deferred/NOT VALID/MATCH FULL/delete-column subset и NO INHERIT CHECK;
+PK/UNIQUE unsupported modifiers; journal до/после каждого отказа идентичен. Идти через настоящий
+RecordingSchemaWriter → SchemaInspector → SchemaComparator → SchemaDoctor → SchemaRepairCommand → MigrationJournal.
+Сохраняются length/precision/scale/collation/CHECK regression proofs. Local env — P01 dossier §1, exact PHP84/PHP85 wrapper;
+CI — `php scripts/db-preflight.php` с теми же DB_* перед suites.
+
+Исполнимые design proofs и точные логи — `artifacts/design-remediation-2026-09-27-round2/`; прежние evidence исторические,
+их hashes не перезаписываются. PHP8.5/PG18/MySQL9.7 и future product suites остаются execution commitments.
+
+Catalog positive proof ограничен проверенными server families PG17 / MySQL8.4. PG18/MySQL9.7 остаются matrix targets; пока их metadata proof не подтверждён в P07.6, inspector возвращает unverified для constraints, а не молча переносит equivalence.

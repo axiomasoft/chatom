@@ -1,0 +1,72 @@
+{
+  "work_estimate": {
+    "route_attested": true,
+    "capabilities_attested": true,
+    "capabilities_sufficient": true,
+    "context_attested": false,
+    "context_health": "unavailable",
+    "batch_receipt_valid": true,
+    "remaining_batch_digest": "baedd7d7635c772d254d87a85d19446c72c2ab314efcfd166dbb40ba7b6654c6",
+    "loaded_inputs_reusable": true,
+    "cold_start_cost": 0,
+    "lifecycle": "scope-complete",
+    "isolated_review": false,
+    "reviewer_task": null,
+    "checkpoint": "findings/03-design-audit.md#sha256:83bcb7eb6dd2180951b7381c6260d50f6903f888cfc64937c6d18ef2f3499ea1",
+    "external_pause": null,
+    "schema_version": "session-work-estimate/v1"
+  },
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "batch:baedd7d7635c772d254d87a85d19446c72c2ab314efcfd166dbb40ba7b6654c6",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:findings/03-design-audit.md#sha256:83bcb7eb6dd2180951b7381c6260d50f6903f888cfc64937c6d18ef2f3499ea1"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "semantic_next": {
+    "kind": "manual",
+    "command_id": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "arguments": [],
+    "context_kind": "continue-root",
+    "item_ids": [],
+    "cold_start_scope": [],
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "batch:baedd7d7635c772d254d87a85d19446c72c2ab314efcfd166dbb40ba7b6654c6",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:findings/03-design-audit.md#sha256:83bcb7eb6dd2180951b7381c6260d50f6903f888cfc64937c6d18ef2f3499ea1"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    }
+  },
+  "scope": {
+    "kind": "design-phase",
+    "phase": "P01",
+    "fingerprint": "64bda0657934c25417ce06e38a29eea95bee3defdcf519908f55f5b6b609bea6",
+    "finding_ids": [
+      "DA-04",
+      "DA-05"
+    ]
+  },
+  "evidence": {
+    "route": "route-evidence.json",
+    "admission": "non-product design audit; completed finish fingerprint and 32/32 compiled Routing rows in verification.json",
+    "capabilities": "session filesystem unrestricted; audit artifacts successfully read and written",
+    "context": "no context telemetry claimed",
+    "cold_start_cost": "0 is a conservative estimate; no positive switching cost is used to decide continuity",
+    "authorization": "audit scope complete; successor design command is a recommendation only"
+  },
+  "delivery_rejection": "delivery-rejection.json"
+}

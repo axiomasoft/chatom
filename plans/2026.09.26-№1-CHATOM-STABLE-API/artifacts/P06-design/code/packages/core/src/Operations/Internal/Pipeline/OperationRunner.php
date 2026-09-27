@@ -78,7 +78,7 @@ final readonly class OperationRunner
         }
 
         if ($outcome->ran && $operation->changed()) {
-            $this->transactions->afterCommit(
+            $this->transactions->afterCommitOnConnection(
                 $operation->connection(),
                 fn () => $this->afterCommit($pipeline, $operation),
             );

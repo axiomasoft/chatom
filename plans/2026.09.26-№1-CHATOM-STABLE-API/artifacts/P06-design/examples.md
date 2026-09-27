@@ -118,7 +118,7 @@ $this->app->bind(OperationRunner::class, static fn (Application $app): Operation
 ));
 ```
 P06.1 биндит временно `OperationTransactions` → адаптер над существующим `SpaceTransactions`-сервисом P04.4 **только если** он уже реализует
-`transaction/afterCommit/level`; иначе — P06.1 добавляет эти три метода в существующую реализацию (код методов — из
+`transaction/afterCommitOnConnection/level`; иначе — P06.1 добавляет эти три метода в существующую реализацию (код методов — из
 `$D/code/…/ConnectionSpaceTransactions.php`), P06.2 переименовывает/сводит реализацию. `ReceiptGate` в P06.1 — `StoreReceiptGate` не нужен
 (каталог пуст); бинд появляется в P06.2. `commands([PipelinesCommand::class])` в `boot()` под `runningInConsole()`.
 
@@ -654,3 +654,16 @@ final readonly class PublishMessageCreated implements Stage
 7. Testing: `UnsafePipelineOverrides` (tests of chatom only), `chatom:pipelines`.
 Прочие docs: `docs/guide/channels-and-messages.md` (упоминания `pipeline.send_message`, `MessageSending`), `docs/reference/config-schema.md`
 (генерируется), `docs/architecture/*` (раздел operations), `examples/laravel-comments/README`. `php scripts/docs-claim-gate.php` → OK.
+
+
+## DA-01: два строго типизированных порта
+
+Нормативные SPI declarations: `artifacts/P04-design/code/packages/core/src/Spaces/Contracts/{SpaceTransactions,SpaceDefinitions}.php`.
+Публичный `afterCommit(SpaceId, Closure)` сохраняет space semantics; внутренний
+`OperationTransactions::afterCommitOnConnection(string, Closure)` принимает уже разрешённый connection name.
+ConnectionSpaceTransactions::afterCommit делегирует после `SpaceDefinitions::get($space)->connectionName()`;
+OperationRunner вызывает afterCommitOnConnection. Все companions/outbox callers остаются на публичном afterCommit.
+FakeDb worked example согласован, но acceptance дополнен загрузкой реального dual-port adapter с Laravel connection
+и DatabaseTransactionsManager (outer commit, nested rollback, два соединения, space id отличается от connection name).
+
+Remediation code/probe bundle: `artifacts/design-remediation-2026-09-27-round2/authored-code-sha256.json`, SHA-256 `cfd57bb6d71595ac9ff9c399c7472902990d13b6f9c29cda76574e97700c1d36`. Проверить hashes перед использованием; digest связывает code/ и worked examples с finished design fingerprint.

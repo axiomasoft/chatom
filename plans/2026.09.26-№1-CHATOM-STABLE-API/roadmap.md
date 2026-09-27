@@ -1,128 +1,96 @@
 # Roadmap — 2026.09.26-№1-CHATOM-STABLE-API
 
-**Обновлён:** 2026-09-27 · **Соответствует plan.md:** P00–P07 детализированы (D33: фазы `PLAN3.P08`–`PLAN3.P14` — в преемнике)
+**Обновлён:** 2026-09-27 · **Соответствует plan.md:** P00–P07 детализированы (D33: `PLAN3.P08`–`PLAN3.P14` — в преемнике; D34: execution routing/checkpoints)
 
 ## Жизненный цикл плана
 
-1. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P00` … `P07` — ✓ (по одной фазе; досье
-   `research/Pn-design.md`, `research/Pn-design-rag.md`, `artifacts/Pn-design/examples.md`, `artifacts/Pn-design-rag/*`).
-2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — ✓ 2026-09-27: execution-sheet ниже (группы предложения приняты без изменений).
-3. `task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design` — независимый аудит, GREEN.
-4. Исполнение по execution-sheet.
+1. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P00` … `P07` — ✓ (досье `research/Pn-design.md`, `research/Pn-design-rag.md`, `artifacts/Pn-design/examples.md`, `artifacts/Pn-design-rag/*`).
+2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — routing-only revision D34; execution-sheet ниже, B07-C = P07.3/P07.4 (required), B07-D = P07.5/P07.6; текущий fingerprint записывает finish.
+3. Один независимый `task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design` на `codex/gpt-6-astra/xhigh` — только routing-risk delta нового fingerprint, без product tests; до GREEN исполнение закрыто.
+4. Исполнение строго по `execution-sheet/v1`; checkpoints — acceptance checks, не Task phase audits.
 5. После закрытия P07 — дизайн преемника `PLAN3.P08` (`plans/2026.09.27-№1-CHATOM-RC1`, D33).
 
-Решения D16–D31 приняты владельцем 2026-09-26 до дизайна; D33 (2026-09-27) — катящийся дизайн и разделение.
+Решения D16–D31 приняты владельцем 2026-09-26; D33 (2026-09-27) — катящийся дизайн и разделение; D34 (2026-09-27) — конкретные модели, checkpoints и bounded auto-fix.
 
 ## Карта фаз
 
-| Фаза | Суть | Маршрут (детали и модели — `session-routing.md`) | Зависимости | Owner gate |
+| Фаза | Суть | Маршрут (детали — execution-sheet) | Зависимости | Owner gate |
 |:--|:--|:--|:--|:--|
-| P00 | baseline, верификация, glossary, сверка D16–D31 | design fr/high · exec impl/medium–fr/high | — | решения приняты 2026-09-26 |
-| P01 | страховочная сетка: анализ всех пакетов, per-package тесты, ownership gate, CI, golden | design fr/high · exec impl/medium–high | P00 | — |
-| P02 | пакеты: namespace-корни, vendor, split delivery, вынос attachments, config per package, JS колокация, тесты по пакетам | design fr/xhigh · exec econ/high–impl/high | P01 | — |
-| P03 | глоссарий-переименования, feature modules | design fr/high · exec impl/medium–high | P02 | — |
-| P04 | `#[Api]/#[Spi]`, модульные API, DTO, ErrorCode, 0 internal-импортов | design fr/xhigh · exec impl/medium–fr/high | P03 | — |
-| P05 | typed config sections, optimize-кэш, lifecycle/Octane | design fr/high · exec impl/medium–high | P04 | — |
-| P06 | operation pipelines, фазы, stages DAG, инварианты | design fr/xhigh · exec impl/high–xhigh, fr/high | P05 | — |
-| P07 | schema steps, baseline v1 сквош, sync/status/doctor/repair, two-space | design fr/xhigh · exec impl/high–xhigh, fr/high | P05, **P06** (DoR P07: `SpaceTransactions`, receipt store, операции на раннере) | — |
+| P00 | baseline, верификация, glossary, сверка D16–D31 | impl/medium–fr/high | — | решения приняты 2026-09-26 |
+| P01 | страховочная сетка: packages, tests, ownership, CI, golden | impl/medium–high | P00 | — |
+| P02 | namespace/vendor/split/config/JS/тесты по пакетам | impl/medium–high | P01 | — |
+| P03 | glossary-переименования, feature modules | impl/medium–high | P02 | — |
+| P04 | `#[Api]/#[Spi]`, API, DTO, ErrorCode, 0 internal-импортов | impl/medium–fr/high | P03 | — |
+| P05 | typed config, optimize-кэш, lifecycle/Octane | impl/medium–high | P04 | — |
+| P06 | operation pipelines, phases, stages DAG, инварианты | impl/high–xhigh, fr/high | P05 | — |
+| P07 | schema steps, baseline v1, sync/status/doctor/repair, two-space | impl/high–xhigh, fr/high | P05, **P06** | — |
 
-Порядок строго последовательный: P00 → P01 → … → P07 (P07 строится на коде P06; прежнее «P06 ∥ P07» снято — `findings/02-p00-p07-consistency.md` C1).
-Фазы `PLAN3.P08`–`PLAN3.P14` — `plans/2026.09.27-№1-CHATOM-RC1/roadmap.md`.
+Порядок: P00 → P01 → … → P07. Фазы `PLAN3.P08`–`PLAN3.P14` — `plans/2026.09.27-№1-CHATOM-RC1/roadmap.md`.
 
 ## Критический путь и риски
 
 | Риск | Где | Митигация |
 |:--|:--|:--|
-| Массовые переносы ломают поведение незаметно | P02, P03 | golden P01, per-package тесты, Rector-карты, check-affected |
-| Сквош схемы теряет инвариант | P07 | fresh≡upgraded, doctor, существующие race-тесты |
-| Frontier-items отклоняются от предложений досье | P04.2, P04.4, P06.1, P07.1 | механизмы `D-P04-X*`/`D-P06-X*`/`D-P07-X*`; дизайн PLAN3 — после P07 по фактическому коду (D33) |
-| Нет docker у исполнителя | P00–P07 | окружение `artifacts/P00/env/Dockerfile` (P00.1) → `$PHP84` P01; без docker — стоп и эскалация |
+| Массовые переносы ломают поведение | P02, P03 | golden, per-package тесты, Rector-карты, check-affected |
+| Сквош схемы теряет инвариант | P07 | required B07-C, A07 fresh≡upgraded/repair/two-space |
+| API/SPI и transaction lifecycle расходятся | P04, P06 | full reviews + A04/A06 |
+| Нет docker у исполнителя | P00–P07 | окружение P00.1 → `$PHP84`; без docker — стоп/эскалация |
 
-## Группировка и порядок исполнения (пересчитано при finish по полному графу)
+## Порядок исполнения
 
-Finish 2026-09-27: граф зависимостей линеен по фазам (P00 → … → P07; §Dependencies фаз), внутрифазный порядок — D-P01 Phase Context,
-D-P02-01 … D-P07-01; кросс-фазные группы канон не допускает, поэтому пересчёт по полному графу не меняет состав групп.
-Проверено компилятором Routing (`task_contract.compile_batch_routing`) на текущем `plan.md` §3: группы смежны по номерам,
-один Exec и одна фаза на группу; маршрут и ревью группы — максимум членов. Порядок строк = порядок исполнения.
-Внутри группы команда перечисляет items по номеру; фактический порядок — колонка «Порядок» (группы `recommended:`
-допускают dependency-safe порядок и ready-подмножество).
-
-| № | Batch | Items (команда) | Порядок | Exec | Route | Review |
-|--:|:--|:--|:--|:--|:--|:--|
-| 1 | B00-A | P00.1 P00.2 | P00.1 → P00.2 (P00.2 использует окружение P00.1) | plan-run | implementation/high | light |
-| 2 | B00-B | P00.3 P00.4 P00.5 | по номеру | plan-run | frontier/high | full |
-| 3 | B01-A | P01.1 P01.2 | по номеру | plan-run | implementation/high | light |
-| 4 | solo | P01.3 | — | plan-run | implementation/high | full |
-| 5 | B01-C | P01.4 P01.5 | **P01.5 → P01.4** (CI-интегратор последним) | plan-run | implementation/high | light |
-| 6 | B02-A | P02.1 P02.2 | по номеру | plan-exec | implementation/medium | light |
-| 7 | solo | P02.5 | до B02-C (D-P02-01) | plan-exec | implementation/medium | light |
-| 8 | B02-C | P02.3 P02.4 | по номеру | plan-run | implementation/high | full |
-| 9 | solo | P02.6 | — | plan-run | economy/high | light |
-| 10 | solo | P02.7 | — | plan-run | implementation/high | full |
-| 11 | solo | P02.8 | — | plan-exec | implementation/medium | light |
-| 12 | B03-A | P03.1 P03.2 | по номеру | plan-exec | implementation/medium | light |
-| 13 | solo | P03.3 | — | plan-run | implementation/high | full |
-| 14 | solo | P03.4 | — | plan-run | implementation/high | full |
-| 15 | B03-D | P03.5 P03.6 | по номеру | plan-exec | implementation/medium | light |
-| 16 | solo | P04.1 | D-P04-01 №1 | plan-run | implementation/high | full |
-| 17 | solo | P04.3 | D-P04-01 №2 | plan-run | implementation/high | light |
-| 18 | solo | P04.2 | D-P04-01 №3 | plan-run | frontier/high | full |
-| 19 | solo | P04.6 | D-P04-01 №4 | plan-run | implementation/high | full |
-| 20 | solo | P04.4 | D-P04-01 №5 | plan-run | frontier/high | full |
-| 21 | solo | P04.5 | D-P04-01 №6 | plan-exec | implementation/medium | light |
-| 22 | solo | P05.1 | — | plan-run | implementation/high | full |
-| 23 | B05-B | P05.2 P05.3 P05.4 | по номеру | plan-run | implementation/high | light |
-| 24 | solo | P05.5 | — | plan-run | implementation/high | full |
-| 25 | solo | P06.1 | — | plan-run | frontier/high | full |
-| 26 | solo | P06.2 | — | plan-run | implementation/xhigh | full |
-| 27 | B06-C | P06.3 P06.4 | по номеру | plan-run | implementation/high | full |
-| 28 | B06-D | P06.5 P06.6 | по номеру | plan-run | implementation/high | full |
-| 29 | solo | P07.1 | — | plan-run | frontier/high | full |
-| 30 | solo | P07.2 | — | plan-run | implementation/high | full |
-| 31 | solo | P07.3 | — | plan-run | implementation/xhigh | full |
-| 32 | B07-D | P07.4 P07.5 P07.6 | по номеру | plan-run | implementation/high | full |
-
-Отклонённые объединения (канон: batch — только смежные номера одной фазы, один Exec, frontier не смешивается):
-P02.5 с B02-A (номер не смежен), P04.1+P04.3 (не смежны), P01.3 с B01-A/B01-C и P03.3+P03.4, P05.1/P05.5 с B05-B
-(граница контекста — Почему в §3 Routing), P07.2+P07.3 (xhigh поднял бы P07.2 и объединил необратимый сквош с исполнителем миграций).
+Finish сохраняет 32 admissions и 47 items. Команда хранит канонический порядок членов; фактический порядок B01-C — P01.5 → P01.4. P04: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5. Required B07-C всегда принимается атомарно.
 
 <!-- execution-sheet/v1 -->
 
-Итоговая группировка `finish` (2026-09-27): единственный источник команд исполнения. Строки — в порядке исполнения;
-внутри группы фактический порядок — колонка «Порядок» таблицы выше. Route/Review строки — максимум членов;
-провайдер выбирает одну модель на admission (`session-routing.md`).
+Эта таблица — **единственное конкретное per-admission execution-расписание**. `Route`/`Review` — Task-поля; provider/model и actual effort — в следующих колонках. `—` в Checkpoint = нет отдельного integration audit.
 
-| Admission | Command | Route | Review |
-|:--|:--|:--|:--|
-| 1 · B00-A | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2` | `implementation/high` | `light` |
-| 2 · B00-B | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.3 P00.4 P00.5` | `frontier/high` | `full` |
-| 3 · B01-A | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2` | `implementation/high` | `light` |
-| 4 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3` | `implementation/high` | `full` |
-| 5 · B01-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.4 P01.5` | `implementation/high` | `light` |
-| 6 · B02-A | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2` | `implementation/medium` | `light` |
-| 7 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.5` | `implementation/medium` | `light` |
-| 8 · B02-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.3 P02.4` | `implementation/high` | `full` |
-| 9 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6` | `economy/high` | `light` |
-| 10 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.7` | `implementation/high` | `full` |
-| 11 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8` | `implementation/medium` | `light` |
-| 12 · B03-A | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1 P03.2` | `implementation/medium` | `light` |
-| 13 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3` | `implementation/high` | `full` |
-| 14 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4` | `implementation/high` | `full` |
-| 15 · B03-D | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6` | `implementation/medium` | `light` |
-| 16 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1` | `implementation/high` | `full` |
-| 17 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3` | `implementation/high` | `light` |
-| 18 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2` | `frontier/high` | `full` |
-| 19 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6` | `implementation/high` | `full` |
-| 20 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4` | `frontier/high` | `full` |
-| 21 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.5` | `implementation/medium` | `light` |
-| 22 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1` | `implementation/high` | `full` |
-| 23 · B05-B | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4` | `implementation/high` | `light` |
-| 24 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5` | `implementation/high` | `full` |
-| 25 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1` | `frontier/high` | `full` |
-| 26 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2` | `implementation/xhigh` | `full` |
-| 27 · B06-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4` | `implementation/high` | `full` |
-| 28 · B06-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6` | `implementation/high` | `full` |
-| 29 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1` | `frontier/high` | `full` |
-| 30 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2` | `implementation/high` | `full` |
-| 31 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3` | `implementation/xhigh` | `full` |
-| 32 · B07-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.4 P07.5 P07.6` | `implementation/high` | `full` |
+| Admission | Command | Route | Review | Executor (provider/model + effort) | Independent Reviewer + effort or self-check | Auto-fix executor + effort/limit | Checkpoint | Order / short risk reason |
+|:--|:--|:--|:--|:--|:--|:--|:--|:--|
+| 1 · B00-A | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check, same executor | `codex/gpt-6-sol/high`, ≤2 rounds | — | P00.1 → P00.2; baseline feeds catalog |
+| 2 · B00-B | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.3 P00.4 P00.5` | `frontier/high` | `full` | `codex/gpt-5.6-sol/high` | `cursor/grok-4.6/high`, fresh | `codex/gpt-5.6-sol/high`, ≤2 rounds | — | glossary/decisions/architecture |
+| 3 · B01-A | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check, same executor | `codex/gpt-6-sol/high`, ≤2 rounds | — | test platform + isolated harness |
+| 4 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.6/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | ownership tool/gate |
+| 5 · B01-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.4 P01.5` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check + A01 `codex/gpt-5.6-sol/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | A01 | **P01.5 → P01.4**; CI closes phase |
+| 6 · B02-A | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check, same executor | `codex/gpt-6-sol/medium`, ≤2 rounds | — | package names then namespace moves |
+| 7 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.5` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check, same executor | `codex/gpt-6-sol/medium`, ≤2 rounds | — | config seam before split |
+| 8 · B02-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.3 P02.4` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.6/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | bounded package split rows |
+| 9 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check, same executor | `codex/gpt-6-sol/high`, ≤2 rounds | — | D34: testkit + 253 test moves |
+| 10 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.7` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | npm exports/peers public API |
+| 11 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check + A02 `cursor/grok-4.6/high`, fresh | `codex/gpt-6-sol/medium`, ≤2 rounds | A02 | package consumer boundary |
+| 12 · B03-A | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1 P03.2` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check, same executor | `codex/gpt-6-sol/medium`, ≤2 rounds | — | mechanical module relayout |
+| 13 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.6/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | panel→space rename |
+| 14 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.6/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | glossary rename set |
+| 15 · B03-D | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check, same executor | `codex/gpt-6-sol/medium`, ≤2 rounds | — | gate then reconciliation |
+| 16 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | API SemVer gate |
+| 17 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check, same executor | `codex/gpt-6-sol/high`, ≤2 rounds | — | P04 order #2; typed errors |
+| 18 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2` | `frontier/high` | `full` | `codex/gpt-5.6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-5.6-sol/high`, ≤2 rounds | — | P04 order #3; Application API |
+| 19 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | P04 order #4; wire/views |
+| 20 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4` | `frontier/high` | `full` | `cursor/grok-4.7/high` | `codex/gpt-5.6-sol/high`, fresh | `cursor/grok-4.7/high`, ≤2 rounds | — | P04 order #5; SPI/0 internal imports |
+| 21 · solo | `task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.5` | `implementation/medium` | `light` | `codex/gpt-6-sol/medium` | self-check + A04 `codex/gpt-5.6-sol/high`, fresh | `codex/gpt-6-sol/medium`, ≤2 rounds | A04 | P04 order #6; API/SPI seam |
+| 22 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | ConfigSection SPI/compiler |
+| 23 · B05-B | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4` | `implementation/high` | `light` | `codex/gpt-6-sol/high` | self-check, same executor | `codex/gpt-6-sol/high`, ≤2 rounds | — | typed sections + guard |
+| 24 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | lifecycle/leakage |
+| 25 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1` | `frontier/high` | `full` | `cursor/grok-4.7/high` | `codex/gpt-5.6-sol/high`, fresh | `cursor/grok-4.7/high`, ≤2 rounds | — | operation SPI/compiler |
+| 26 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2` | `implementation/xhigh` | `full` | `codex/gpt-6-sol/xhigh` | `codex/gpt-6-astra/high`, fresh | `codex/gpt-6-sol/xhigh`, ≤2 rounds | — | transactions/receipts risk |
+| 27 · B06-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | operation auth/lifecycle |
+| 28 · B06-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `codex/gpt-6-astra/high`, fresh context; P06.5 receipt, resume P06.6 + A06 | `codex/gpt-6-sol/high`, ≤2 rounds/item/checkpoint | A06 | P06.5 finalize → required state → P06.6; seam on last review |
+| 29 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1` | `frontier/high` | `full` | `cursor/grok-4.7/high` | `codex/gpt-5.6-sol/high`, fresh | `cursor/grok-4.7/high`, ≤2 rounds | — | schema SPI/compiler |
+| 30 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | migration lifecycle |
+| 31 · B07-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3 P07.4` | `implementation/xhigh` | `full` | `codex/gpt-6-sol/xhigh` | `codex/gpt-6-astra/high`, fresh | `codex/gpt-6-sol/xhigh`, ≤2 rounds | — | **required atomic** irreversible baseline |
+| 32 · B07-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.5 P07.6` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `codex/gpt-6-astra/xhigh`, fresh context; P07.5 receipt, resume P07.6 + A07 | `codex/gpt-6-sol/high`, ≤2 rounds/item/checkpoint | A07 | P07.5 finalize → required state → P07.6; seam on last review |
+
+### Checkpoint integration audits (acceptance checks; не execution admissions)
+
+| ID | Gate / when | Independent auditor | Bounded acceptance seam | Blocking rule |
+|:--|:--|:--|:--|:--|
+| A01 | До finalize фактически последнего B01-C member P01.4 / close P01 | `codex/gpt-5.6-sol/high` | test isolation; топологически Node 22/24; CI consistency | Старт P02 запрещён до GREEN; P01.4 open |
+| A02 | До finalize P02.8 / close P02 | `cursor/grok-4.6/high` | package consumer installs; dependency direction; wire/client exports | Старт P03 запрещён до GREEN; не гонять всю P01 без gap |
+| A04 | До finalize P04.5 / close P04 | `codex/gpt-5.6-sol/high` | API/SPI; 0 internal imports; совместимость публичного afterCommit SPI contract/design (без требования к будущему P06 adapter) | Старт P05 запрещён до GREEN; не гонять всю P03 без gap |
+| A06 | В full-review P06.6 до его finalize / close P06 | `codex/gpt-6-astra/high` | реальный dual-port; rollback; afterCommit; receipts; side-effect parity | После P06.5 GREEN/finalize reviewer context resume-ится на P06.6 + seam; старт P07 запрещён до GREEN |
+| A07 | В full-review P07.6 до его finalize / close P07 | `codex/gpt-6-astra/xhigh` | fresh≡upgraded; required atomic B07-C; fail-closed repair; type/CHECK/FK; two-space PG/MySQL | После P07.5 GREEN/finalize reviewer context resume-ится на P07.6 + seam; P07.6 open до GREEN |
+
+Checkpoint reviewer read-only: он находит и перепроверяет. Owning executor из исходной execution row применяет поправки только в current declared Scope и запускает affected Validation; ранее Done producer возвращается через owning Task re-entry/states на своём исходном route, а не route last consumer. Reviewer перепроверяет CHANGED findings. Максимум 2 fix/recheck-раунда на item/checkpoint; затем stop и эскалация с exact evidence. Нельзя ослаблять validation, расширять product scope или запускать неограниченные repeated full audits.
+
+В recommended B06-D/B07-D один свежий reviewer actor/context переиспользуется инкрементально и может потребовать несколько invocations: review producer .5 → GREEN receipt → finalize .5 → consumer получает `.state.md` → resume reviewer на consumer .6 delta + A06/A07 seam. Required B07-C — исключение: общая atomic Validation/full-review до первого close.
+
+Каждый full/checkpoint receipt фиксирует exact candidate/code + validation hash, provider/model/effort/thread, `findings → files → checks`, round и final GREEN. Повторяются только changed checks; неизменённые fresh hashes переиспользуются. Grok effort/cwd/model берутся из provider state; `auto` и self-attestation запрещены. При недоступном пине допустим только явный fallback из этого же pool с той же role, same-or-higher effort и моделью не executor; иначе `route-unavailable` без притворного запуска.

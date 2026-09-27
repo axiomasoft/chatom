@@ -1,0 +1,1103 @@
+[
+    {
+        "Id": "f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772",
+        "Created": "2026-09-27T09:32:29.920326669Z",
+        "Path": "docker-entrypoint.sh",
+        "Args": [
+            "postgres"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 547255,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-09-27T09:32:30.079017136Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-09-27T12:32:43.877217601+03:00",
+                        "End": "2026-09-27T12:32:43.949155045+03:00",
+                        "ExitCode": 0,
+                        "Output": "/var/run/postgresql:5432 - accepting connections\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:44.94961749+03:00",
+                        "End": "2026-09-27T12:32:45.011686912+03:00",
+                        "ExitCode": 0,
+                        "Output": "/var/run/postgresql:5432 - accepting connections\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:46.012239745+03:00",
+                        "End": "2026-09-27T12:32:46.058685535+03:00",
+                        "ExitCode": 0,
+                        "Output": "/var/run/postgresql:5432 - accepting connections\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:47.059974709+03:00",
+                        "End": "2026-09-27T12:32:47.097305588+03:00",
+                        "ExitCode": 0,
+                        "Output": "/var/run/postgresql:5432 - accepting connections\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:48.098467302+03:00",
+                        "End": "2026-09-27T12:32:48.151325479+03:00",
+                        "ExitCode": 0,
+                        "Output": "/var/run/postgresql:5432 - accepting connections\n"
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:212aeeeb8faaef6c46498d86cbec6b9344d8d9492996b174664ff82c562ab685",
+        "ResolvConfPath": "/var/lib/docker/containers/f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772/hostname",
+        "HostsPath": "/var/lib/docker/containers/f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772/hosts",
+        "LogPath": "/var/lib/docker/containers/f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772/f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772-json.log",
+        "Name": "/chatom-reaudit-r2-metadata-pg17-547156",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "f723b14b1651f72eddba5b57d5f3dd395dbd580ab098a27cbbdb58d92f061772",
+                "LowerDir": "/var/lib/docker/overlay2/9af593d338be0ad5dadb36dd9cc6b1118183e4d50b8ed343581c04bc84e1ed5b-init/diff:/var/lib/docker/overlay2/6bc3393af02406b0452d572474453c307a8a642ac945fd128bbb12bef9b03fed/diff:/var/lib/docker/overlay2/970e4a8e71ba64db95b3f9c612196de408a01c3437f937690f35f2ab60282fd5/diff:/var/lib/docker/overlay2/17e13600ac5585a6e0cafc80b47002859a11d194bb22bf8926ec7b9852a93452/diff:/var/lib/docker/overlay2/e349722972839733fdb99efa25432b490540c3a8af99ec33bf2ad99b13208568/diff:/var/lib/docker/overlay2/6da8acd204aac48a5f4c95c1d2938f9e0805b2ffc7d1ab72243f2d2acde6f09d/diff:/var/lib/docker/overlay2/475f26bf1c86f1950dc2c57da90a895591aad100aa7972ace0ad91206d343059/diff:/var/lib/docker/overlay2/5f81800908b8c0e7e6016e36a7ab0b6150aad938f3ed45255a94359fd9ecca7d/diff:/var/lib/docker/overlay2/e5ee80854fab44bc9ef4734942b880157c0d9851ef0b47583edcf6db6d737db5/diff:/var/lib/docker/overlay2/c9a2c93928ab593a24fbed17bcea5f07afc94f7068ce15bd11f83f521920014f/diff:/var/lib/docker/overlay2/52b5fd172d92cb305629a36036d6c0152b66ee7a1a3c212236033fa5e4051201/diff:/var/lib/docker/overlay2/ec355da115439819d5c81f9678a9e1cdad9358f03b7aa0592eaa3453e1fc244b/diff:/var/lib/docker/overlay2/50dc885c3a16c337ce32968e963eb3400d1c673693f8aee131bf3fdca9de290e/diff:/var/lib/docker/overlay2/b1e83e50216fcaf46bfc75737b84fd9df3df23d3621c2d103f90ea57727dab33/diff:/var/lib/docker/overlay2/37f0a02ec50db8fd38577fb71237e11341c293959cb5a93410455b4d534652fd/diff",
+                "MergedDir": "/var/lib/docker/overlay2/9af593d338be0ad5dadb36dd9cc6b1118183e4d50b8ed343581c04bc84e1ed5b/merged",
+                "UpperDir": "/var/lib/docker/overlay2/9af593d338be0ad5dadb36dd9cc6b1118183e4d50b8ed343581c04bc84e1ed5b/diff",
+                "WorkDir": "/var/lib/docker/overlay2/9af593d338be0ad5dadb36dd9cc6b1118183e4d50b8ed343581c04bc84e1ed5b/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "5795aa81bfb780611fbf6d8f7ae011f2dfe3dd5a3ae8aee06b26b2c9bcd13514",
+                "Source": "/var/lib/docker/volumes/5795aa81bfb780611fbf6d8f7ae011f2dfe3dd5a3ae8aee06b26b2c9bcd13514/_data",
+                "Destination": "/var/lib/postgresql/data",
+                "Driver": "local",
+                "Mode": "",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "f723b14b1651",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "5432/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "POSTGRES_DB=chatom_1790501549_547156_23288_test",
+                "POSTGRES_USER=chatom",
+                "POSTGRES_PASSWORD=design_test",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/17/bin",
+                "GOSU_VERSION=1.19",
+                "LANG=en_US.utf8",
+                "PG_MAJOR=17",
+                "PG_VERSION=17.11-1.pgdg13+2",
+                "PGDATA=/var/lib/postgresql/data"
+            ],
+            "Cmd": [
+                "postgres"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+                ],
+                "Interval": 1000000000,
+                "Timeout": 3000000000,
+                "Retries": 90
+            },
+            "Image": "postgres:17",
+            "Volumes": {
+                "/var/lib/postgresql/data": {}
+            },
+            "WorkingDir": "",
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "Labels": {},
+            "StopSignal": "SIGINT"
+        },
+        "NetworkSettings": {
+            "SandboxID": "da1ad9c5a99a26f0cd7f3d765e33cbce3106168060b3e80393faffb0a8bb6b33",
+            "SandboxKey": "/var/run/docker/netns/da1ad9c5a99a",
+            "Ports": {
+                "5432/tcp": null
+            },
+            "Networks": {
+                "chatom-round2-1790501549-547156-23288": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": [
+                        "postgres"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+                    "EndpointID": "d71716addd65daf9543ea562babfbb79a513a96a5a49bfab50193dd5d37ea65d",
+                    "Gateway": "192.168.96.1",
+                    "IPAddress": "192.168.96.2",
+                    "MacAddress": "a6:9d:a8:d7:9a:e1",
+                    "IPPrefixLen": 20,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "chatom-reaudit-r2-metadata-pg17-547156",
+                        "postgres",
+                        "f723b14b1651"
+                    ]
+                }
+            }
+        }
+    },
+    {
+        "Id": "0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa",
+        "Created": "2026-09-27T09:32:30.245719954Z",
+        "Path": "docker-entrypoint.sh",
+        "Args": [
+            "mysqld"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 547502,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-09-27T09:32:30.363238071Z",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0,
+                "Log": [
+                    {
+                        "Start": "2026-09-27T12:32:43.977862253+03:00",
+                        "End": "2026-09-27T12:32:44.000720835+03:00",
+                        "ExitCode": 1,
+                        "Output": "mysqladmin: [Warning] Using a password on the command line interface can be insecure.\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:45.001461522+03:00",
+                        "End": "2026-09-27T12:32:45.063399275+03:00",
+                        "ExitCode": 0,
+                        "Output": "mysqladmin: [Warning] Using a password on the command line interface can be insecure.\nmysqld is alive\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:46.06450115+03:00",
+                        "End": "2026-09-27T12:32:46.119663605+03:00",
+                        "ExitCode": 0,
+                        "Output": "mysqladmin: [Warning] Using a password on the command line interface can be insecure.\nmysqld is alive\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:47.120852658+03:00",
+                        "End": "2026-09-27T12:32:47.172417425+03:00",
+                        "ExitCode": 0,
+                        "Output": "mysqladmin: [Warning] Using a password on the command line interface can be insecure.\nmysqld is alive\n"
+                    },
+                    {
+                        "Start": "2026-09-27T12:32:48.173436713+03:00",
+                        "End": "2026-09-27T12:32:48.219341238+03:00",
+                        "ExitCode": 0,
+                        "Output": "mysqladmin: [Warning] Using a password on the command line interface can be insecure.\nmysqld is alive\n"
+                    }
+                ]
+            }
+        },
+        "Image": "sha256:1487abffa4fa011710f99e5ae2135537a5f894b7eb1380758b8915884df00e0c",
+        "ResolvConfPath": "/var/lib/docker/containers/0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa/hostname",
+        "HostsPath": "/var/lib/docker/containers/0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa/hosts",
+        "LogPath": "/var/lib/docker/containers/0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa/0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa-json.log",
+        "Name": "/chatom-reaudit-r2-metadata-mysql-547156",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "0d62d2cb4f38535e45fae193493f8c86302574ab8ab198aae1ed939c0210d7aa",
+                "LowerDir": "/var/lib/docker/overlay2/02131199ee4a757033fd7e558ff537beb6afe4108375efb385f0fbbe63b927e3-init/diff:/var/lib/docker/overlay2/f23a1bbd7b04f63cc474ea9ca375a79fee630ff0de91d0358ef91c0ba9efe6d2/diff:/var/lib/docker/overlay2/276233ea3e7cfc8cf76188f6848085da2a4a6a8297f40ebe740dae1711dc5e41/diff:/var/lib/docker/overlay2/c6f6c0b352527bd1f6eaf155cce1a21d44e59116da90249cc320282766186924/diff:/var/lib/docker/overlay2/6b45dbf26b42516b40b712ed906479134445c29c56e43f41be8dcbc521df6c93/diff:/var/lib/docker/overlay2/fe983f09f63d08a790e1ebe71caa28d26a1058b68e3757fb17bfc0cdc325d464/diff:/var/lib/docker/overlay2/793145ca1b96b5bc29bbb4f7331f65ec171a9ea39f77bed5dbdf6892189f8bc8/diff:/var/lib/docker/overlay2/319e898cff86d4366deebc346ad5f8eda763f7d4c9a56e9c5f8b85534e216e50/diff:/var/lib/docker/overlay2/5d6d21f01223337cb521c2a615233f421d657f293bae0ec32726213eec47cce1/diff:/var/lib/docker/overlay2/da41262715228bc61373b7fb2ffd306b8d7a7efb2ee6388197a05c4be6c1bedc/diff:/var/lib/docker/overlay2/ac60b1168db2e1dc048a2fa2a69eedfe7b4c5a5a2383b8a7b953c2a22e1152fe/diff",
+                "MergedDir": "/var/lib/docker/overlay2/02131199ee4a757033fd7e558ff537beb6afe4108375efb385f0fbbe63b927e3/merged",
+                "UpperDir": "/var/lib/docker/overlay2/02131199ee4a757033fd7e558ff537beb6afe4108375efb385f0fbbe63b927e3/diff",
+                "WorkDir": "/var/lib/docker/overlay2/02131199ee4a757033fd7e558ff537beb6afe4108375efb385f0fbbe63b927e3/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "41b980768fbb03b3a123bb268ce98887661d599f6cd26a44d4dfd741da752991",
+                "Source": "/var/lib/docker/volumes/41b980768fbb03b3a123bb268ce98887661d599f6cd26a44d4dfd741da752991/_data",
+                "Destination": "/var/lib/mysql",
+                "Driver": "local",
+                "Mode": "",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "0d62d2cb4f38",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "3306/tcp": {},
+                "33060/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "MYSQL_DATABASE=chatom_1790501549_547156_23288_test",
+                "MYSQL_USER=chatom",
+                "MYSQL_PASSWORD=design_test",
+                "MYSQL_ROOT_PASSWORD=design_root",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "GOSU_VERSION=1.19",
+                "MYSQL_MAJOR=8.4",
+                "MYSQL_VERSION=8.4.9-1.el9",
+                "MYSQL_SHELL_VERSION=8.4.9-1.el9"
+            ],
+            "Cmd": [
+                "mysqld"
+            ],
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    "mysqladmin ping -h 127.0.0.1 -u\"$MYSQL_USER\" -p\"$MYSQL_PASSWORD\" --silent"
+                ],
+                "Interval": 1000000000,
+                "Timeout": 3000000000,
+                "Retries": 90
+            },
+            "Image": "mysql:8.4",
+            "Volumes": {
+                "/var/lib/mysql": {}
+            },
+            "WorkingDir": "/",
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "SandboxID": "eb66d9b71662c61a40882dd80b3e75ed47d9ae24156bc22da19a2ca1f6ef6328",
+            "SandboxKey": "/var/run/docker/netns/eb66d9b71662",
+            "Ports": {
+                "3306/tcp": null,
+                "33060/tcp": null
+            },
+            "Networks": {
+                "chatom-round2-1790501549-547156-23288": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": [
+                        "mysql"
+                    ],
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+                    "EndpointID": "1b60ee97c2c45e20b32b1963488109843e226bf3dd1d7e356d1ee228c1164c08",
+                    "Gateway": "192.168.96.1",
+                    "IPAddress": "192.168.96.3",
+                    "MacAddress": "22:1d:50:ab:8d:36",
+                    "IPPrefixLen": 20,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "chatom-reaudit-r2-metadata-mysql-547156",
+                        "mysql",
+                        "0d62d2cb4f38"
+                    ]
+                }
+            }
+        }
+    },
+    {
+        "Id": "3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52",
+        "Created": "2026-09-27T09:32:46.028464884Z",
+        "Path": "bash",
+        "Args": [
+            "-c",
+            "php \"$1\" || exit; shift; exec \"$@\"",
+            "bash",
+            "/app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P01-design/code/scripts/db-preflight.php",
+            "php",
+            "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-reaudit-2026-09-27-round2/metadata-proof.php",
+            "pgsql"
+        ],
+        "State": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-09-27T09:32:46.276368996Z",
+            "FinishedAt": "2026-09-27T09:32:46.760497546Z"
+        },
+        "Image": "sha256:bbfd84a9a540733b4d4733ceef8e03e10b81592f48a12c8db99261f830608115",
+        "ResolvConfPath": "/var/lib/docker/containers/3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52/hostname",
+        "HostsPath": "/var/lib/docker/containers/3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52/hosts",
+        "LogPath": "/var/lib/docker/containers/3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52/3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52-json.log",
+        "Name": "/epic_franklin",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/vostrikov/projects/packages/chatom:/app"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "3c8e7533201fcee5ffa202ac11163e27b4c7f66e6d980caedddb5ed424e66f52",
+                "LowerDir": "/var/lib/docker/overlay2/aaa08ac16944cce46708cc290112e5a20a18ddd7ca712002d4cd04a2316f10fa-init/diff:/var/lib/docker/overlay2/5j38pctcpda88sco7ktpap24w/diff:/var/lib/docker/overlay2/gmjh6r6gj3rbzhuzd84tms07i/diff:/var/lib/docker/overlay2/6e7jh8eq0pyy4y3d9oxm42lcq/diff:/var/lib/docker/overlay2/j77keyo3fcbmji9ozd2huwqua/diff:/var/lib/docker/overlay2/714315b0810a553bb41662bf5ca14121630d859690d0c62d64da07a16a692537/diff:/var/lib/docker/overlay2/975779ba8883d4b5d0ff60219d5c7687e7a5a11e94340a2a01b79638ff035e2e/diff:/var/lib/docker/overlay2/295c48d39623fdac244ef15c212983ca38b2aebfec5a7e1372a28582bbe80fab/diff:/var/lib/docker/overlay2/41502383f6295a46cdccbeb9edf491df80ff24f728360bba8911d3c942972675/diff:/var/lib/docker/overlay2/3413a1a1d9ebf7cfb6bee58f2606a1f240f4f80d8a5baa33e22a7b3ea1888c9d/diff:/var/lib/docker/overlay2/077564e0e270f91b102238d76b46c4baf2f9e37f467b3bea7e464f98997f8234/diff:/var/lib/docker/overlay2/6e5fa99fa8e8c2f121121c516660ae93d52494958f2f1220c0612e8bdf2da0d9/diff:/var/lib/docker/overlay2/39075af64397e7e9aca288384aa4cf0e02efdcb9774e7b8f8b8e576ba3861152/diff:/var/lib/docker/overlay2/3132d80d326a012941baed30307d738508ea595b25dcb560d79fd9fd3cd845b1/diff:/var/lib/docker/overlay2/4ecbe2624e3c1a1efdc944dad2dcd95047bd85c9507bda0a83e17788a9401552/diff",
+                "MergedDir": "/var/lib/docker/overlay2/aaa08ac16944cce46708cc290112e5a20a18ddd7ca712002d4cd04a2316f10fa/merged",
+                "UpperDir": "/var/lib/docker/overlay2/aaa08ac16944cce46708cc290112e5a20a18ddd7ca712002d4cd04a2316f10fa/diff",
+                "WorkDir": "/var/lib/docker/overlay2/aaa08ac16944cce46708cc290112e5a20a18ddd7ca712002d4cd04a2316f10fa/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/vostrikov/projects/packages/chatom",
+                "Destination": "/app",
+                "Mode": "",
+                "RW": true,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "3c8e7533201f",
+            "Domainname": "",
+            "User": "1000:1000",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "DB_CONNECTION=pgsql",
+                "DB_HOST=postgres",
+                "DB_PORT=5432",
+                "DB_DATABASE=chatom_1790501549_547156_23288_test",
+                "DB_USERNAME=chatom",
+                "DB_PASSWORD=design_test",
+                "APP_ENV=testing",
+                "COMPOSER_HOME=/tmp/composer",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "PHPIZE_DEPS=autoconf \t\tdpkg-dev \t\tfile \t\tg++ \t\tgcc \t\tlibc-dev \t\tmake \t\tpkg-config \t\tre2c",
+                "PHP_INI_DIR=/usr/local/etc/php",
+                "PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+                "PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+                "PHP_LDFLAGS=-Wl,-O1 -pie",
+                "GPG_KEYS=AFD8691FDAEDF03BDF6E460563F15A9B715376CA 9D7F99A0CB8F05C8A6958D6256A97AF7600A39A6 0616E93D95AF471243E26761770426E17EBBB3DD",
+                "PHP_VERSION=8.4.25",
+                "PHP_URL=https://www.php.net/distributions/php-8.4.25.tar.xz",
+                "PHP_ASC_URL=https://www.php.net/distributions/php-8.4.25.tar.xz.asc",
+                "PHP_SHA256=dc1ad8b4109898d9db49744450403874858c23efc685b1032a50bd1e83906848"
+            ],
+            "Cmd": [
+                "-c",
+                "php \"$1\" || exit; shift; exec \"$@\"",
+                "bash",
+                "/app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P01-design/code/scripts/db-preflight.php",
+                "php",
+                "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-reaudit-2026-09-27-round2/metadata-proof.php",
+                "pgsql"
+            ],
+            "Image": "chatom-remediation-20260927-php84",
+            "Volumes": null,
+            "WorkingDir": "/app",
+            "Entrypoint": [
+                "bash"
+            ],
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "Networks": {
+                "chatom-round2-1790501549-547156-23288": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "epic_franklin",
+                        "3c8e7533201f"
+                    ]
+                }
+            }
+        }
+    },
+    {
+        "Id": "50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315",
+        "Created": "2026-09-27T09:32:46.953399298Z",
+        "Path": "bash",
+        "Args": [
+            "-c",
+            "php \"$1\" || exit; shift; exec \"$@\"",
+            "bash",
+            "/app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P01-design/code/scripts/db-preflight.php",
+            "php",
+            "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-reaudit-2026-09-27-round2/metadata-proof.php",
+            "mysql"
+        ],
+        "State": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-09-27T09:32:47.102993731Z",
+            "FinishedAt": "2026-09-27T09:32:47.981537066Z"
+        },
+        "Image": "sha256:bbfd84a9a540733b4d4733ceef8e03e10b81592f48a12c8db99261f830608115",
+        "ResolvConfPath": "/var/lib/docker/containers/50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315/hostname",
+        "HostsPath": "/var/lib/docker/containers/50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315/hosts",
+        "LogPath": "/var/lib/docker/containers/50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315/50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315-json.log",
+        "Name": "/boring_johnson",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/vostrikov/projects/packages/chatom:/app"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware",
+                "/sys/devices/system/cpu/cpu0/thermal_throttle",
+                "/sys/devices/system/cpu/cpu1/thermal_throttle",
+                "/sys/devices/system/cpu/cpu2/thermal_throttle",
+                "/sys/devices/system/cpu/cpu3/thermal_throttle",
+                "/sys/devices/system/cpu/cpu4/thermal_throttle",
+                "/sys/devices/system/cpu/cpu5/thermal_throttle",
+                "/sys/devices/system/cpu/cpu6/thermal_throttle",
+                "/sys/devices/system/cpu/cpu7/thermal_throttle",
+                "/sys/devices/system/cpu/cpu8/thermal_throttle",
+                "/sys/devices/system/cpu/cpu9/thermal_throttle",
+                "/sys/devices/system/cpu/cpu10/thermal_throttle",
+                "/sys/devices/system/cpu/cpu11/thermal_throttle",
+                "/sys/devices/system/cpu/cpu12/thermal_throttle",
+                "/sys/devices/system/cpu/cpu13/thermal_throttle",
+                "/sys/devices/system/cpu/cpu14/thermal_throttle",
+                "/sys/devices/system/cpu/cpu15/thermal_throttle",
+                "/sys/devices/system/cpu/cpu16/thermal_throttle",
+                "/sys/devices/system/cpu/cpu17/thermal_throttle",
+                "/sys/devices/system/cpu/cpu18/thermal_throttle",
+                "/sys/devices/system/cpu/cpu19/thermal_throttle",
+                "/sys/devices/system/cpu/cpu20/thermal_throttle",
+                "/sys/devices/system/cpu/cpu21/thermal_throttle",
+                "/sys/devices/system/cpu/cpu22/thermal_throttle",
+                "/sys/devices/system/cpu/cpu23/thermal_throttle",
+                "/sys/devices/system/cpu/cpu24/thermal_throttle",
+                "/sys/devices/system/cpu/cpu25/thermal_throttle",
+                "/sys/devices/system/cpu/cpu26/thermal_throttle",
+                "/sys/devices/system/cpu/cpu27/thermal_throttle"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "50016e9d06ddf9c20a3eb61d063f23ec0cfdd119666b9f39b0ce68b8d93aa315",
+                "LowerDir": "/var/lib/docker/overlay2/4b8699e642e1650849bfe0ea39c3ab21711639c87e9af174d54e38c98b378416-init/diff:/var/lib/docker/overlay2/5j38pctcpda88sco7ktpap24w/diff:/var/lib/docker/overlay2/gmjh6r6gj3rbzhuzd84tms07i/diff:/var/lib/docker/overlay2/6e7jh8eq0pyy4y3d9oxm42lcq/diff:/var/lib/docker/overlay2/j77keyo3fcbmji9ozd2huwqua/diff:/var/lib/docker/overlay2/714315b0810a553bb41662bf5ca14121630d859690d0c62d64da07a16a692537/diff:/var/lib/docker/overlay2/975779ba8883d4b5d0ff60219d5c7687e7a5a11e94340a2a01b79638ff035e2e/diff:/var/lib/docker/overlay2/295c48d39623fdac244ef15c212983ca38b2aebfec5a7e1372a28582bbe80fab/diff:/var/lib/docker/overlay2/41502383f6295a46cdccbeb9edf491df80ff24f728360bba8911d3c942972675/diff:/var/lib/docker/overlay2/3413a1a1d9ebf7cfb6bee58f2606a1f240f4f80d8a5baa33e22a7b3ea1888c9d/diff:/var/lib/docker/overlay2/077564e0e270f91b102238d76b46c4baf2f9e37f467b3bea7e464f98997f8234/diff:/var/lib/docker/overlay2/6e5fa99fa8e8c2f121121c516660ae93d52494958f2f1220c0612e8bdf2da0d9/diff:/var/lib/docker/overlay2/39075af64397e7e9aca288384aa4cf0e02efdcb9774e7b8f8b8e576ba3861152/diff:/var/lib/docker/overlay2/3132d80d326a012941baed30307d738508ea595b25dcb560d79fd9fd3cd845b1/diff:/var/lib/docker/overlay2/4ecbe2624e3c1a1efdc944dad2dcd95047bd85c9507bda0a83e17788a9401552/diff",
+                "MergedDir": "/var/lib/docker/overlay2/4b8699e642e1650849bfe0ea39c3ab21711639c87e9af174d54e38c98b378416/merged",
+                "UpperDir": "/var/lib/docker/overlay2/4b8699e642e1650849bfe0ea39c3ab21711639c87e9af174d54e38c98b378416/diff",
+                "WorkDir": "/var/lib/docker/overlay2/4b8699e642e1650849bfe0ea39c3ab21711639c87e9af174d54e38c98b378416/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/vostrikov/projects/packages/chatom",
+                "Destination": "/app",
+                "Mode": "",
+                "RW": true,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "50016e9d06dd",
+            "Domainname": "",
+            "User": "1000:1000",
+            "AttachStdin": false,
+            "AttachStdout": true,
+            "AttachStderr": true,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "DB_USERNAME=chatom",
+                "DB_PASSWORD=design_test",
+                "APP_ENV=testing",
+                "COMPOSER_HOME=/tmp/composer",
+                "DB_CONNECTION=mysql",
+                "DB_HOST=mysql",
+                "DB_PORT=3306",
+                "DB_DATABASE=chatom_1790501549_547156_23288_test",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "PHPIZE_DEPS=autoconf \t\tdpkg-dev \t\tfile \t\tg++ \t\tgcc \t\tlibc-dev \t\tmake \t\tpkg-config \t\tre2c",
+                "PHP_INI_DIR=/usr/local/etc/php",
+                "PHP_CFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+                "PHP_CPPFLAGS=-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+                "PHP_LDFLAGS=-Wl,-O1 -pie",
+                "GPG_KEYS=AFD8691FDAEDF03BDF6E460563F15A9B715376CA 9D7F99A0CB8F05C8A6958D6256A97AF7600A39A6 0616E93D95AF471243E26761770426E17EBBB3DD",
+                "PHP_VERSION=8.4.25",
+                "PHP_URL=https://www.php.net/distributions/php-8.4.25.tar.xz",
+                "PHP_ASC_URL=https://www.php.net/distributions/php-8.4.25.tar.xz.asc",
+                "PHP_SHA256=dc1ad8b4109898d9db49744450403874858c23efc685b1032a50bd1e83906848"
+            ],
+            "Cmd": [
+                "-c",
+                "php \"$1\" || exit; shift; exec \"$@\"",
+                "bash",
+                "/app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P01-design/code/scripts/db-preflight.php",
+                "php",
+                "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-reaudit-2026-09-27-round2/metadata-proof.php",
+                "mysql"
+            ],
+            "Image": "chatom-remediation-20260927-php84",
+            "Volumes": null,
+            "WorkingDir": "/app",
+            "Entrypoint": [
+                "bash"
+            ],
+            "Labels": {}
+        },
+        "NetworkSettings": {
+            "SandboxID": "",
+            "SandboxKey": "",
+            "Ports": {},
+            "Networks": {
+                "chatom-round2-1790501549-547156-23288": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "cffed451e053c7912966613ce575c19d4a9b14050d727245279665e103bb6729",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": [
+                        "boring_johnson",
+                        "50016e9d06dd"
+                    ]
+                }
+            }
+        }
+    }
+]

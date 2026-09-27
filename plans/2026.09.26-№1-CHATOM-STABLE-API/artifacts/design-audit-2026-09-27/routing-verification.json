@@ -1,0 +1,337 @@
+[
+  {
+    "admission": "1 · B00-A",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2",
+    "items": [
+      "P00.1",
+      "P00.2"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "2 · B00-B",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.3 P00.4 P00.5",
+    "items": [
+      "P00.3",
+      "P00.4",
+      "P00.5"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "frontier/high"
+  },
+  {
+    "admission": "3 · B01-A",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2",
+    "items": [
+      "P01.1",
+      "P01.2"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "4 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3",
+    "items": [
+      "P01.3"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "5 · B01-C",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.4 P01.5",
+    "items": [
+      "P01.4",
+      "P01.5"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "6 · B02-A",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2",
+    "items": [
+      "P02.1",
+      "P02.2"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "7 · solo",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.5",
+    "items": [
+      "P02.5"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "8 · B02-C",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.3 P02.4",
+    "items": [
+      "P02.3",
+      "P02.4"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "9 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6",
+    "items": [
+      "P02.6"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "economy/high"
+  },
+  {
+    "admission": "10 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.7",
+    "items": [
+      "P02.7"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "11 · solo",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8",
+    "items": [
+      "P02.8"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "12 · B03-A",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1 P03.2",
+    "items": [
+      "P03.1",
+      "P03.2"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "13 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3",
+    "items": [
+      "P03.3"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "14 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4",
+    "items": [
+      "P03.4"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "15 · B03-D",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6",
+    "items": [
+      "P03.5",
+      "P03.6"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "16 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1",
+    "items": [
+      "P04.1"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "17 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3",
+    "items": [
+      "P04.3"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "18 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2",
+    "items": [
+      "P04.2"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "frontier/high"
+  },
+  {
+    "admission": "19 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6",
+    "items": [
+      "P04.6"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "20 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4",
+    "items": [
+      "P04.4"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "frontier/high"
+  },
+  {
+    "admission": "21 · solo",
+    "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.5",
+    "items": [
+      "P04.5"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/medium"
+  },
+  {
+    "admission": "22 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1",
+    "items": [
+      "P05.1"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "23 · B05-B",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4",
+    "items": [
+      "P05.2",
+      "P05.3",
+      "P05.4"
+    ],
+    "matches_compiler": true,
+    "review": "light",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "24 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5",
+    "items": [
+      "P05.5"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "25 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1",
+    "items": [
+      "P06.1"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "frontier/high"
+  },
+  {
+    "admission": "26 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2",
+    "items": [
+      "P06.2"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/xhigh"
+  },
+  {
+    "admission": "27 · B06-C",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4",
+    "items": [
+      "P06.3",
+      "P06.4"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "28 · B06-D",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6",
+    "items": [
+      "P06.5",
+      "P06.6"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "29 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1",
+    "items": [
+      "P07.1"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "frontier/high"
+  },
+  {
+    "admission": "30 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2",
+    "items": [
+      "P07.2"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  },
+  {
+    "admission": "31 · solo",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3",
+    "items": [
+      "P07.3"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/xhigh"
+  },
+  {
+    "admission": "32 · B07-D",
+    "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.4 P07.5 P07.6",
+    "items": [
+      "P07.4",
+      "P07.5",
+      "P07.6"
+    ],
+    "matches_compiler": true,
+    "review": "full",
+    "route": "implementation/high"
+  }
+]

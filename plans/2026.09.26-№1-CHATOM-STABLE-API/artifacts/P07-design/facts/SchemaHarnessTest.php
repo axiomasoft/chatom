@@ -5,6 +5,7 @@
 // artifacts/P07-design/code and P04_CODE to artifacts/P04-design/code, run
 //   P07_CODE=… P04_CODE=… vendor/bin/pest tests/Feature/SchemaHarnessTest.php
 // Writes p07-out/{harness.out,baseline-sqlite.txt,ddl-pgsql.sql,ddl-mysql.sql} at the checkout root.
+// DA-03 round2: SQLite lengths, FK deferrability and index/PK/UNIQUE modifiers are unverified; repair refuses.
 // SQLite executes for real; PostgreSQL/MySQL DDL is produced with Connection::pretend() (no server needed).
 
 declare(strict_types=1);
@@ -240,7 +241,15 @@ namespace {
         p07Out('');
         p07Out('## 4 repair');
         $withoutPins = array_values(array_diff($journal, ['2026_10_01_000006_chatom_crm_core_create_pins', '2026_10_01_000004_chatom_crm_core_create_messages']));
-        p07Out('repair pins -> '.p07Doctor($schema)->repairStep('crm', 'core', '2026_10_01_000006_create_pins', $withoutPins));
+        try {
+            p07Doctor($schema)->repairStep('crm', 'core', '2026_10_01_000006_create_pins', $withoutPins);
+            throw new \RuntimeException('DA-03: SQLite actor lengths are unverified');
+        } catch (SchemaStateException $e) {
+            if ($e->errorCode() !== 'repair_refused' || ! str_contains($e->getMessage(), 'column-definition-unverified')) {
+                throw $e;
+            }
+            p07Out('repair pins -> repair_refused (unverified SQLite actor lengths)');
+        }
         try {
             p07Doctor($schema)->repairStep('crm', 'core', '2026_10_01_000004_create_messages', $withoutPins);
         } catch (SchemaStateException $e) {
@@ -278,8 +287,15 @@ namespace {
         $db->getSchemaBuilder()->table('crm_chat_mentions', fn ($t) => $t->dropColumn('legacy'));
         $db->getSchemaBuilder()->table('crm_chat_reactions', fn ($t) => $t->string('emoji', 64)->change());
         $db->getSchemaBuilder()->table('crm_chat_messages', fn ($t) => $t->index(['reply_to_id'], 'crm_chat_messages_reply_to_id_idx'));
-        p07Doctor($renamed)->acceptDefinition('crm', $journal);
-        p07Out('accept-definition after rename: ok; drift findings now: '.count(array_filter(p07Doctor($renamed)->inspect('crm', $journal), static fn ($f) => $f->kind === 'space-drift')));
+        try {
+            p07Doctor($renamed)->acceptDefinition('crm', $journal);
+            throw new \RuntimeException('DA-03: SQLite baseline lengths cannot prove accept-definition safe');
+        } catch (SchemaStateException $e) {
+            if ($e->errorCode() !== 'repair_refused' || ! str_contains($e->getMessage(), 'column-definition-unverified')) {
+                throw $e;
+            }
+            p07Out('accept-definition after rename: repair_refused (unverified SQLite lengths); state unchanged');
+        }
         p07Findings($renamed, 'crm', $journal);
 
         p07Out('');
@@ -327,10 +343,19 @@ namespace {
         } catch (SchemaStateException $e) {
             p07Out('migrate after lost journal row: '.$e->errorCode());
         }
-        $name = p07Doctor($withSales)->repairStep('sales', 'core', '2026_10_01_000005_create_reactions', DB::table('migrations')->pluck('migration')->all());
-        DB::table('migrations')->insert(['migration' => $name, 'batch' => 2]);
+        $journalBefore = DB::table('migrations')->pluck('migration')->all();
+        try {
+            p07Doctor($withSales)->repairStep('sales', 'core', '2026_10_01_000005_create_reactions', $journalBefore);
+            throw new \RuntimeException('DA-03: SQLite lengths must not be silently accepted');
+        } catch (SchemaStateException $e) {
+            expect($e->errorCode())->toBe('repair_refused');
+            expect(DB::table('migrations')->pluck('migration')->all())->toBe($journalBefore);
+            p07Out('repair after lost journal row: repair_refused; journal unchanged');
+        }
+        // Explicit manual cleanup in this isolated fixture, not automatic repair behavior.
+        DB::connection('testing')->getSchemaBuilder()->drop('sales_reactions');
         Artisan::call('migrate', ['--path' => $dir, '--realpath' => true, '--force' => true]);
-        p07Out('after repair: '.trim(Artisan::output()));
+        p07Out('after manual fixture cleanup: migrate restored missing step');
         Artisan::call('migrate:rollback', ['--path' => $dir, '--realpath' => true, '--force' => true]);
         p07Out('rollback removed sales tables: '.var_export(! DB::connection('testing')->getSchemaBuilder()->hasTable('sales_reactions'), true));
 
@@ -355,8 +380,8 @@ namespace {
             $recorded = (new SchemaStepRunner($ddlSchema, app('db')))->record($ddlSpaces[1], $ddlSchema->plan('forum'), $connection);
             $objects = [];
             foreach ($recorded->tables as $table => $definition) {
-                foreach ($definition['objects'] as $name => $kind) {
-                    $objects[] = "{$kind}:{$name}";
+                foreach ($definition['objects'] as $name => $object) {
+                    $objects[] = "{$object['kind']}:{$name}";
                 }
             }
             sort($objects);

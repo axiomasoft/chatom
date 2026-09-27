@@ -1,0 +1,16 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1790500482_377629_14094_test","actual_database":"chatom_1790500482_377629_14094_test","configured_user":"chatom","select1":true}
+PDO drivers: sqlite,mysql,pgsql
+mysql: isolated chatom_1790500482_377629_14094_test, SELECT 1 OK
+Server: {"version":"8.4.9"}
+exact length/decimal/datetime/CHECK: repair allowed 2026_10_01_000001_chatom_proof_proof_create_actors
+varchar(64) vs varchar(1): repair_refused (column-type)
+changed collation: repair_refused (column-collation)
+decimal scale 4 vs 2: repair_refused (column-type)
+datetime precision 3 vs 0: repair_refused (column-type)
+same-name CHECK(true): repair_refused (object-definition-unverified)
+same-name CHECK(score >= -1): repair_refused (object-definition)
+signed vs unsigned: repair_refused (column-type)
+not enforced CHECK: repair_refused (object-definition)
+identical unsupported CHECK definition: repair_refused (object-definition-unverified)
+missing full type metadata: unverified
+mysql: real recorder/inspector/comparator/doctor/command, journal unchanged on refusal OK

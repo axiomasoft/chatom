@@ -18,7 +18,7 @@
 
 ## 1 Окружение исполнения
 
-- Как P05 (`research/P05-design.md §1`): `$PHP84` (контейнер PHP 8.4, P01), свой `vendor/` на worktree, тесты последовательно.
+- Как P05 (`research/P05-design.md §1`): `PHP84` (Bash function из P01 dossier §1, source/setup/db_use до вызова), свой `vendor/` на worktree, тесты последовательно.
   Хост PHP 8.3 годится для read-only скриптов плана (`p06-facts.php`, worked example).
 - PostgreSQL job (P01) обязателен для Validation P06.2, P06.3, P06.4, P06.6: race-доказательства `tests/Feature/Evidence/Postgres*` не
   исполняются на sqlite. Локально — `docker compose` сервис postgres P01 (`DB_CONNECTION=pgsql`); недоступен → CI-прогон ветки, ссылка на
@@ -266,3 +266,17 @@ P05.1 round-trip); `chatom:pipelines` печатает граф; манифес�
 - PLAN3.P10.1: `origin` в envelope = `OperationContext::origin()`; F-P06-02 (outbox для `channel.open-direct`) — решение wire-событий.
 - PLAN3.P11: лишнее чтение канала для `channelType` в `OperationStarts` и pre-authorize вне tx — кандидаты профилирования.
 - PLAN3.P13: `docs/advanced/pipelines.md` — часть plugin author guide; `chatom:pipelines` — reference.
+
+
+## DA-01: два строго типизированных порта
+
+Нормативные SPI declarations: `artifacts/P04-design/code/packages/core/src/Spaces/Contracts/{SpaceTransactions,SpaceDefinitions}.php`.
+Публичный `afterCommit(SpaceId, Closure)` сохраняет space semantics; внутренний
+`OperationTransactions::afterCommitOnConnection(string, Closure)` принимает уже разрешённый connection name.
+ConnectionSpaceTransactions::afterCommit делегирует после `SpaceDefinitions::get($space)->connectionName()`;
+OperationRunner вызывает afterCommitOnConnection. Все companions/outbox callers остаются на публичном afterCommit.
+FakeDb worked example согласован, но acceptance дополнен загрузкой реального dual-port adapter с Laravel connection
+и DatabaseTransactionsManager (outer commit, nested rollback, два соединения, space id отличается от connection name).
+
+
+Окружение DB acceptance: тестовый Dockerfile P01 (`artifacts/P01-design/code/env/Dockerfile`), оба PDO драйвера и preflight research/P01-design.md §1 обязательны. P00 measurement image не подходит для DB suites.

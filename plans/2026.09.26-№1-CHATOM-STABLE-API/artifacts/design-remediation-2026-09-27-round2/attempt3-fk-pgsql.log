@@ -1,0 +1,12 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790500145_320257_30195_test","actual_database":"chatom_1790500145_320257_30195_test","configured_user":"chatom","select1":true}
+PDO drivers: sqlite,mysql,pgsql
+pgsql: isolated chatom_1790500145_320257_30195_test, SELECT 1 OK
+Server: {"version":"PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}
+
+Fatal error: Uncaught Chatom\Schema\Exceptions\SchemaStateException: Step [proof/2026_10_01_000001_create_actors] of space [proof] does not match the database; fix or drop the objects by hand (they may hold data):
+ - foreign-key-definition-unverified da03_actors.da03_actors_parent_fk in /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/Exceptions/SchemaStateException.php:73
+Stack trace:
+#0 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/SchemaDoctor.php(82): Chatom\Schema\Exceptions\SchemaStateException::repairRefused('Step [proof/202...')
+#1 /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27-round2/fk-proof.php(93): Chatom\Schema\Internal\Services\SchemaDoctor->repairStep('proof', 'proof', '2026_10_01_0000...', Array)
+#2 {main}
+  thrown in /app/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/code/packages/core/src/Schema/Exceptions/SchemaStateException.php on line 73

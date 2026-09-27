@@ -1,0 +1,43 @@
+{
+  "verdict": "GREEN",
+  "fingerprint": "de75f7ad4cd21ae85bdb0af28b29904372a457cb707d9bd60641c7bc1ae7d7db",
+  "design_gate": {
+    "allowed": true,
+    "code": "PLAN_DESIGN_AUDIT_GREEN",
+    "fingerprint": "de75f7ad4cd21ae85bdb0af28b29904372a457cb707d9bd60641c7bc1ae7d7db",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "journal_events_added": 1,
+  "prior_journal_byte_prefix_preserved": true,
+  "protected_files_unchanged": 2691,
+  "historical_files_byte_identical": 132,
+  "all_execution_states_not_started_attempt0": 47,
+  "product_changed": false,
+  "authored_design_changed": false,
+  "execution_started": false,
+  "plan_lint_exit": 0,
+  "git_diff_check_exit": 0,
+  "receipt_verified": true,
+  "next_exact": "manual: root → принять GREEN design audit и продолжить к B00-A в порядке P00.1 → P00.2; текущий audit завершён.",
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "lifecycle:scope-complete",
+      "checkpoint:findings/07-design-audit.md#sha256:72285e6214152ab9a87543ea8f2ced8f0c9e88861ad4266163d7edb91f0726a5"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "audit_owned_bookkeeping_repairs": 1
+}

@@ -1,15 +1,810 @@
 ## 1 migrate every space (runner->up in migration order)
 applied 72 steps
-doctor[crm] findings=0
-doctor[default] findings=0
-doctor[eu] findings=0
-doctor[forum] findings=0
+doctor[crm] findings=131
+  column-definition-unverified crm_chat_channels.avatar_url
+  column-definition-unverified crm_chat_channels.created_by_id
+  column-definition-unverified crm_chat_channels.created_by_type
+  column-definition-unverified crm_chat_channels.name
+  column-definition-unverified crm_chat_channels.title
+  column-definition-unverified crm_chat_channels.type
+  column-definition-unverified crm_chat_members.channel_role
+  column-definition-unverified crm_chat_members.user_id
+  column-definition-unverified crm_chat_members.user_type
+  column-definition-unverified crm_chat_mentions.user_id
+  column-definition-unverified crm_chat_mentions.user_type
+  column-definition-unverified crm_chat_messages.client_message_id
+  column-definition-unverified crm_chat_messages.position_source
+  column-definition-unverified crm_chat_messages.sender_id
+  column-definition-unverified crm_chat_messages.sender_type
+  column-definition-unverified crm_chat_messages.status
+  column-definition-unverified crm_chat_messages.type
+  column-definition-unverified crm_chat_outbox.event
+  column-definition-unverified crm_chat_outbox.event_id
+  column-definition-unverified crm_chat_outbox.space
+  column-definition-unverified crm_chat_outbox.status
+  column-definition-unverified crm_chat_outbox.topic
+  column-definition-unverified crm_chat_pins.pinned_by_id
+  column-definition-unverified crm_chat_pins.pinned_by_type
+  column-definition-unverified crm_chat_poll_extensions.instance_id
+  column-definition-unverified crm_chat_poll_extensions.source_id
+  column-definition-unverified crm_chat_poll_extensions.source_type
+  column-definition-unverified crm_chat_poll_votes.option_id
+  column-definition-unverified crm_chat_poll_votes.user_id
+  column-definition-unverified crm_chat_poll_votes.user_type
+  column-definition-unverified crm_chat_reactions.emoji
+  column-definition-unverified crm_chat_reactions.user_id
+  column-definition-unverified crm_chat_reactions.user_type
+  column-definition-unverified crm_chat_receipts.actor_id
+  column-definition-unverified crm_chat_receipts.actor_type
+  column-definition-unverified crm_chat_receipts.client_key
+  column-definition-unverified crm_chat_receipts.delivery_intent_id
+  column-definition-unverified crm_chat_receipts.fingerprint
+  column-definition-unverified crm_chat_receipts.operation
+  column-definition-unverified crm_chat_receipts.outcome
+  column-definition-unverified crm_chat_receipts.resource_id
+  column-definition-unverified crm_chat_receipts.resource_type
+  column-definition-unverified crm_chat_receipts.retention
+  column-definition-unverified crm_chat_receipts.state
+  column-definition-unverified crm_chat_receipts.target_key
+  column-definition-unverified crm_chat_space_state.fingerprint
+  column-definition-unverified crm_chat_space_state.id_strategy
+  column-definition-unverified crm_chat_space_state.space
+  column-definition-unverified crm_chat_space_state.table_prefix
+  column-definition-unverified crm_chat_webhook_deliveries.destination_revision
+  column-definition-unverified crm_chat_webhook_deliveries.event
+  column-definition-unverified crm_chat_webhook_deliveries.event_id
+  column-definition-unverified crm_chat_webhook_deliveries.failure_class
+  column-definition-unverified crm_chat_webhook_deliveries.lease_token
+  column-definition-unverified crm_chat_webhook_deliveries.status
+  column-definition-unverified crm_chat_webhook_endpoints.delivery_scope
+  column-definition-unverified crm_chat_webhook_endpoints.space
+  column-definition-unverified crm_chat_webhook_endpoints.storage_connection
+  column-definition-unverified crm_chat_webhook_endpoints.url
+  column-definition-unverified crm_files.actor_id
+  column-definition-unverified crm_files.actor_type
+  column-definition-unverified crm_files.name
+  column-definition-unverified crm_files.state
+  column-definition-unverified crm_files.storage_driver
+  column-definition-unverified crm_files.storage_key
+  column-definition-unverified crm_files.type
+  column-definition-unverified crm_files.url
+  column-type crm_chat_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified crm_chat_members.crm_chat_members_channel_id_fk
+  foreign-key-definition-unverified crm_chat_mentions.crm_chat_mentions_message_id_fk
+  foreign-key-definition-unverified crm_chat_messages.crm_chat_messages_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified crm_chat_reactions.crm_chat_reactions_message_id_fk
+  foreign-key-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_channel_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_message_id_fk
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_at_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_id_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_type_idx
+  index-definition-unverified crm_chat_channels.primary
+  index-definition-unverified crm_chat_members.crm_chat_members_channel_user_unique
+  index-definition-unverified crm_chat_members.crm_chat_members_last_read_message_id_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_roster_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_user_left_at_idx
+  index-definition-unverified crm_chat_members.primary
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_message_user_unique
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_user_idx
+  index-definition-unverified crm_chat_mentions.primary
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_created_at_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_position_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_sender_client_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_parent_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_quoted_message_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_reply_to_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_thread_root_id_idx
+  index-definition-unverified crm_chat_messages.primary
+  index-definition-unverified crm_chat_outbox.crm_chat_outbox_event_id_unique
+  index-definition-unverified crm_chat_outbox.crm_chat_outbox_status_available_at_idx
+  index-definition-unverified crm_chat_outbox.primary
+  index-definition-unverified crm_chat_pins.crm_chat_pins_channel_message_unique
+  index-definition-unverified crm_chat_pins.crm_chat_pins_message_id_idx
+  index-definition-unverified crm_chat_pins.primary
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_instance_id_idx
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_instance_unique
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_source_idx
+  index-definition-unverified crm_chat_poll_extensions.primary
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_option_idx
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_user_option_unique
+  index-definition-unverified crm_chat_poll_votes.primary
+  index-definition-unverified crm_chat_reactions.crm_chat_reactions_message_user_emoji_unique
+  index-definition-unverified crm_chat_reactions.primary
+  index-definition-unverified crm_chat_receipts.crm_chat_receipts_receipt_key
+  index-definition-unverified crm_chat_space_state.sqlite_autoindex_crm_chat_space_state_1
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_event_destination_unique
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_lease_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified crm_chat_webhook_deliveries.primary
+  index-definition-unverified crm_chat_webhook_endpoints.primary
+  index-definition-unverified crm_files.crm_files_channel_id_idx
+  index-definition-unverified crm_files.crm_files_message_id_idx
+  index-definition-unverified crm_files.crm_files_state_created_at_idx
+  index-definition-unverified crm_files.primary
+doctor[default] findings=138
+  column-definition-unverified chatom_attachments.actor_id
+  column-definition-unverified chatom_attachments.actor_type
+  column-definition-unverified chatom_attachments.name
+  column-definition-unverified chatom_attachments.state
+  column-definition-unverified chatom_attachments.storage_driver
+  column-definition-unverified chatom_attachments.storage_key
+  column-definition-unverified chatom_attachments.type
+  column-definition-unverified chatom_attachments.url
+  column-definition-unverified chatom_audit_records.action
+  column-definition-unverified chatom_audit_records.actor_id
+  column-definition-unverified chatom_audit_records.actor_type
+  column-definition-unverified chatom_audit_records.correlation_id
+  column-definition-unverified chatom_audit_records.outcome
+  column-definition-unverified chatom_channels.avatar_url
+  column-definition-unverified chatom_channels.created_by_id
+  column-definition-unverified chatom_channels.created_by_type
+  column-definition-unverified chatom_channels.name
+  column-definition-unverified chatom_channels.title
+  column-definition-unverified chatom_channels.type
+  column-definition-unverified chatom_members.channel_role
+  column-definition-unverified chatom_members.user_id
+  column-definition-unverified chatom_members.user_type
+  column-definition-unverified chatom_mentions.user_id
+  column-definition-unverified chatom_mentions.user_type
+  column-definition-unverified chatom_messages.client_message_id
+  column-definition-unverified chatom_messages.position_source
+  column-definition-unverified chatom_messages.sender_id
+  column-definition-unverified chatom_messages.sender_type
+  column-definition-unverified chatom_messages.status
+  column-definition-unverified chatom_messages.type
+  column-definition-unverified chatom_outbox.event
+  column-definition-unverified chatom_outbox.event_id
+  column-definition-unverified chatom_outbox.space
+  column-definition-unverified chatom_outbox.status
+  column-definition-unverified chatom_outbox.topic
+  column-definition-unverified chatom_pins.pinned_by_id
+  column-definition-unverified chatom_pins.pinned_by_type
+  column-definition-unverified chatom_poll_extensions.instance_id
+  column-definition-unverified chatom_poll_extensions.source_id
+  column-definition-unverified chatom_poll_extensions.source_type
+  column-definition-unverified chatom_poll_votes.option_id
+  column-definition-unverified chatom_poll_votes.user_id
+  column-definition-unverified chatom_poll_votes.user_type
+  column-definition-unverified chatom_reactions.emoji
+  column-definition-unverified chatom_reactions.user_id
+  column-definition-unverified chatom_reactions.user_type
+  column-definition-unverified chatom_receipts.actor_id
+  column-definition-unverified chatom_receipts.actor_type
+  column-definition-unverified chatom_receipts.client_key
+  column-definition-unverified chatom_receipts.delivery_intent_id
+  column-definition-unverified chatom_receipts.fingerprint
+  column-definition-unverified chatom_receipts.operation
+  column-definition-unverified chatom_receipts.outcome
+  column-definition-unverified chatom_receipts.resource_id
+  column-definition-unverified chatom_receipts.resource_type
+  column-definition-unverified chatom_receipts.retention
+  column-definition-unverified chatom_receipts.state
+  column-definition-unverified chatom_receipts.target_key
+  column-definition-unverified chatom_space_state.fingerprint
+  column-definition-unverified chatom_space_state.id_strategy
+  column-definition-unverified chatom_space_state.space
+  column-definition-unverified chatom_space_state.table_prefix
+  column-definition-unverified chatom_webhook_deliveries.destination_revision
+  column-definition-unverified chatom_webhook_deliveries.event
+  column-definition-unverified chatom_webhook_deliveries.event_id
+  column-definition-unverified chatom_webhook_deliveries.failure_class
+  column-definition-unverified chatom_webhook_deliveries.lease_token
+  column-definition-unverified chatom_webhook_deliveries.status
+  column-definition-unverified chatom_webhook_endpoints.delivery_scope
+  column-definition-unverified chatom_webhook_endpoints.space
+  column-definition-unverified chatom_webhook_endpoints.storage_connection
+  column-definition-unverified chatom_webhook_endpoints.url
+  column-type chatom_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type chatom_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type chatom_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type chatom_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type chatom_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type chatom_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified chatom_attachments.chatom_attachments_channel_id_fk
+  foreign-key-definition-unverified chatom_attachments.chatom_attachments_message_id_fk
+  foreign-key-definition-unverified chatom_members.chatom_members_channel_id_fk
+  foreign-key-definition-unverified chatom_mentions.chatom_mentions_message_id_fk
+  foreign-key-definition-unverified chatom_messages.chatom_messages_channel_id_fk
+  foreign-key-definition-unverified chatom_pins.chatom_pins_channel_id_fk
+  foreign-key-definition-unverified chatom_pins.chatom_pins_message_id_fk
+  foreign-key-definition-unverified chatom_poll_extensions.chatom_poll_extensions_message_id_fk
+  foreign-key-definition-unverified chatom_poll_votes.chatom_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified chatom_reactions.chatom_reactions_message_id_fk
+  foreign-key-definition-unverified chatom_webhook_deliveries.chatom_webhook_deliveries_endpoint_id_fk
+  index-definition-unverified chatom_attachments.chatom_attachments_channel_id_idx
+  index-definition-unverified chatom_attachments.chatom_attachments_message_id_idx
+  index-definition-unverified chatom_attachments.chatom_attachments_state_created_at_idx
+  index-definition-unverified chatom_attachments.sqlite_autoindex_chatom_attachments_1
+  index-definition-unverified chatom_audit_records.chatom_audit_records_action_occurred_at_idx
+  index-definition-unverified chatom_audit_records.sqlite_autoindex_chatom_audit_records_1
+  index-definition-unverified chatom_channels.chatom_channels_last_message_at_idx
+  index-definition-unverified chatom_channels.chatom_channels_last_message_id_idx
+  index-definition-unverified chatom_channels.chatom_channels_type_idx
+  index-definition-unverified chatom_channels.sqlite_autoindex_chatom_channels_1
+  index-definition-unverified chatom_members.chatom_members_channel_user_unique
+  index-definition-unverified chatom_members.chatom_members_last_read_message_id_idx
+  index-definition-unverified chatom_members.chatom_members_roster_idx
+  index-definition-unverified chatom_members.chatom_members_user_left_at_idx
+  index-definition-unverified chatom_members.sqlite_autoindex_chatom_members_1
+  index-definition-unverified chatom_mentions.chatom_mentions_message_user_unique
+  index-definition-unverified chatom_mentions.chatom_mentions_user_idx
+  index-definition-unverified chatom_mentions.sqlite_autoindex_chatom_mentions_1
+  index-definition-unverified chatom_messages.chatom_messages_channel_created_at_idx
+  index-definition-unverified chatom_messages.chatom_messages_channel_position_unique
+  index-definition-unverified chatom_messages.chatom_messages_channel_sender_client_unique
+  index-definition-unverified chatom_messages.chatom_messages_parent_id_idx
+  index-definition-unverified chatom_messages.chatom_messages_quoted_message_id_idx
+  index-definition-unverified chatom_messages.chatom_messages_reply_to_id_idx
+  index-definition-unverified chatom_messages.chatom_messages_thread_root_id_idx
+  index-definition-unverified chatom_messages.sqlite_autoindex_chatom_messages_1
+  index-definition-unverified chatom_outbox.chatom_outbox_event_id_unique
+  index-definition-unverified chatom_outbox.chatom_outbox_status_available_at_idx
+  index-definition-unverified chatom_outbox.sqlite_autoindex_chatom_outbox_1
+  index-definition-unverified chatom_pins.chatom_pins_channel_message_unique
+  index-definition-unverified chatom_pins.chatom_pins_message_id_idx
+  index-definition-unverified chatom_pins.sqlite_autoindex_chatom_pins_1
+  index-definition-unverified chatom_poll_extensions.chatom_poll_extensions_instance_id_idx
+  index-definition-unverified chatom_poll_extensions.chatom_poll_extensions_message_instance_unique
+  index-definition-unverified chatom_poll_extensions.chatom_poll_extensions_source_idx
+  index-definition-unverified chatom_poll_extensions.sqlite_autoindex_chatom_poll_extensions_1
+  index-definition-unverified chatom_poll_votes.chatom_poll_votes_instance_option_idx
+  index-definition-unverified chatom_poll_votes.chatom_poll_votes_instance_user_option_unique
+  index-definition-unverified chatom_poll_votes.sqlite_autoindex_chatom_poll_votes_1
+  index-definition-unverified chatom_reactions.chatom_reactions_message_user_emoji_unique
+  index-definition-unverified chatom_reactions.sqlite_autoindex_chatom_reactions_1
+  index-definition-unverified chatom_receipts.chatom_receipts_receipt_key
+  index-definition-unverified chatom_space_state.sqlite_autoindex_chatom_space_state_1
+  index-definition-unverified chatom_webhook_deliveries.chatom_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified chatom_webhook_deliveries.chatom_webhook_deliveries_event_destination_unique
+  index-definition-unverified chatom_webhook_deliveries.chatom_webhook_deliveries_status_lease_idx
+  index-definition-unverified chatom_webhook_deliveries.chatom_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified chatom_webhook_deliveries.sqlite_autoindex_chatom_webhook_deliveries_1
+  index-definition-unverified chatom_webhook_endpoints.sqlite_autoindex_chatom_webhook_endpoints_1
+doctor[eu] findings=160
+  column-definition-unverified x_chatom_attachments.actor_id
+  column-definition-unverified x_chatom_attachments.actor_type
+  column-definition-unverified x_chatom_attachments.channel_id
+  column-definition-unverified x_chatom_attachments.id
+  column-definition-unverified x_chatom_attachments.message_id
+  column-definition-unverified x_chatom_attachments.name
+  column-definition-unverified x_chatom_attachments.state
+  column-definition-unverified x_chatom_attachments.storage_driver
+  column-definition-unverified x_chatom_attachments.storage_key
+  column-definition-unverified x_chatom_attachments.type
+  column-definition-unverified x_chatom_attachments.url
+  column-definition-unverified x_chatom_channels.avatar_url
+  column-definition-unverified x_chatom_channels.created_by_id
+  column-definition-unverified x_chatom_channels.created_by_type
+  column-definition-unverified x_chatom_channels.id
+  column-definition-unverified x_chatom_channels.last_message_id
+  column-definition-unverified x_chatom_channels.name
+  column-definition-unverified x_chatom_channels.title
+  column-definition-unverified x_chatom_channels.type
+  column-definition-unverified x_chatom_members.channel_id
+  column-definition-unverified x_chatom_members.channel_role
+  column-definition-unverified x_chatom_members.id
+  column-definition-unverified x_chatom_members.last_read_message_id
+  column-definition-unverified x_chatom_members.user_id
+  column-definition-unverified x_chatom_members.user_type
+  column-definition-unverified x_chatom_mentions.id
+  column-definition-unverified x_chatom_mentions.message_id
+  column-definition-unverified x_chatom_mentions.user_id
+  column-definition-unverified x_chatom_mentions.user_type
+  column-definition-unverified x_chatom_messages.channel_id
+  column-definition-unverified x_chatom_messages.client_message_id
+  column-definition-unverified x_chatom_messages.id
+  column-definition-unverified x_chatom_messages.parent_id
+  column-definition-unverified x_chatom_messages.position_source
+  column-definition-unverified x_chatom_messages.quoted_message_id
+  column-definition-unverified x_chatom_messages.reply_to_id
+  column-definition-unverified x_chatom_messages.sender_id
+  column-definition-unverified x_chatom_messages.sender_type
+  column-definition-unverified x_chatom_messages.status
+  column-definition-unverified x_chatom_messages.thread_root_id
+  column-definition-unverified x_chatom_messages.type
+  column-definition-unverified x_chatom_outbox.event
+  column-definition-unverified x_chatom_outbox.event_id
+  column-definition-unverified x_chatom_outbox.id
+  column-definition-unverified x_chatom_outbox.space
+  column-definition-unverified x_chatom_outbox.status
+  column-definition-unverified x_chatom_outbox.topic
+  column-definition-unverified x_chatom_pins.channel_id
+  column-definition-unverified x_chatom_pins.id
+  column-definition-unverified x_chatom_pins.message_id
+  column-definition-unverified x_chatom_pins.pinned_by_id
+  column-definition-unverified x_chatom_pins.pinned_by_type
+  column-definition-unverified x_chatom_poll_extensions.id
+  column-definition-unverified x_chatom_poll_extensions.instance_id
+  column-definition-unverified x_chatom_poll_extensions.message_id
+  column-definition-unverified x_chatom_poll_extensions.source_id
+  column-definition-unverified x_chatom_poll_extensions.source_type
+  column-definition-unverified x_chatom_poll_votes.id
+  column-definition-unverified x_chatom_poll_votes.option_id
+  column-definition-unverified x_chatom_poll_votes.poll_instance_id
+  column-definition-unverified x_chatom_poll_votes.user_id
+  column-definition-unverified x_chatom_poll_votes.user_type
+  column-definition-unverified x_chatom_reactions.emoji
+  column-definition-unverified x_chatom_reactions.id
+  column-definition-unverified x_chatom_reactions.message_id
+  column-definition-unverified x_chatom_reactions.user_id
+  column-definition-unverified x_chatom_reactions.user_type
+  column-definition-unverified x_chatom_receipts.actor_id
+  column-definition-unverified x_chatom_receipts.actor_type
+  column-definition-unverified x_chatom_receipts.client_key
+  column-definition-unverified x_chatom_receipts.delivery_intent_id
+  column-definition-unverified x_chatom_receipts.fingerprint
+  column-definition-unverified x_chatom_receipts.operation
+  column-definition-unverified x_chatom_receipts.outcome
+  column-definition-unverified x_chatom_receipts.resource_id
+  column-definition-unverified x_chatom_receipts.resource_type
+  column-definition-unverified x_chatom_receipts.retention
+  column-definition-unverified x_chatom_receipts.state
+  column-definition-unverified x_chatom_receipts.target_key
+  column-definition-unverified x_chatom_space_state.fingerprint
+  column-definition-unverified x_chatom_space_state.id_strategy
+  column-definition-unverified x_chatom_space_state.space
+  column-definition-unverified x_chatom_space_state.table_prefix
+  column-definition-unverified x_chatom_webhook_deliveries.destination_revision
+  column-definition-unverified x_chatom_webhook_deliveries.endpoint_id
+  column-definition-unverified x_chatom_webhook_deliveries.event
+  column-definition-unverified x_chatom_webhook_deliveries.event_id
+  column-definition-unverified x_chatom_webhook_deliveries.failure_class
+  column-definition-unverified x_chatom_webhook_deliveries.id
+  column-definition-unverified x_chatom_webhook_deliveries.lease_token
+  column-definition-unverified x_chatom_webhook_deliveries.status
+  column-definition-unverified x_chatom_webhook_endpoints.delivery_scope
+  column-definition-unverified x_chatom_webhook_endpoints.id
+  column-definition-unverified x_chatom_webhook_endpoints.space
+  column-definition-unverified x_chatom_webhook_endpoints.storage_connection
+  column-definition-unverified x_chatom_webhook_endpoints.url
+  column-type x_chatom_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type x_chatom_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type x_chatom_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type x_chatom_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type x_chatom_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type x_chatom_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified x_chatom_attachments.x_chatom_attachments_channel_id_fk
+  foreign-key-definition-unverified x_chatom_attachments.x_chatom_attachments_message_id_fk
+  foreign-key-definition-unverified x_chatom_members.x_chatom_members_channel_id_fk
+  foreign-key-definition-unverified x_chatom_mentions.x_chatom_mentions_message_id_fk
+  foreign-key-definition-unverified x_chatom_messages.x_chatom_messages_channel_id_fk
+  foreign-key-definition-unverified x_chatom_pins.x_chatom_pins_channel_id_fk
+  foreign-key-definition-unverified x_chatom_pins.x_chatom_pins_message_id_fk
+  foreign-key-definition-unverified x_chatom_poll_extensions.x_chatom_poll_extensions_message_id_fk
+  foreign-key-definition-unverified x_chatom_poll_votes.x_chatom_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified x_chatom_reactions.x_chatom_reactions_message_id_fk
+  foreign-key-definition-unverified x_chatom_webhook_deliveries.x_chatom_webhook_deliveries_endpoint_id_fk
+  index-definition-unverified x_chatom_attachments.sqlite_autoindex_x_chatom_attachments_1
+  index-definition-unverified x_chatom_attachments.x_chatom_attachments_channel_id_idx
+  index-definition-unverified x_chatom_attachments.x_chatom_attachments_message_id_idx
+  index-definition-unverified x_chatom_attachments.x_chatom_attachments_state_created_at_idx
+  index-definition-unverified x_chatom_channels.sqlite_autoindex_x_chatom_channels_1
+  index-definition-unverified x_chatom_channels.x_chatom_channels_last_message_at_idx
+  index-definition-unverified x_chatom_channels.x_chatom_channels_last_message_id_idx
+  index-definition-unverified x_chatom_channels.x_chatom_channels_type_idx
+  index-definition-unverified x_chatom_members.sqlite_autoindex_x_chatom_members_1
+  index-definition-unverified x_chatom_members.x_chatom_members_channel_user_unique
+  index-definition-unverified x_chatom_members.x_chatom_members_last_read_message_id_idx
+  index-definition-unverified x_chatom_members.x_chatom_members_roster_idx
+  index-definition-unverified x_chatom_members.x_chatom_members_user_left_at_idx
+  index-definition-unverified x_chatom_mentions.sqlite_autoindex_x_chatom_mentions_1
+  index-definition-unverified x_chatom_mentions.x_chatom_mentions_message_user_unique
+  index-definition-unverified x_chatom_mentions.x_chatom_mentions_user_idx
+  index-definition-unverified x_chatom_messages.sqlite_autoindex_x_chatom_messages_1
+  index-definition-unverified x_chatom_messages.x_chatom_messages_channel_created_at_idx
+  index-definition-unverified x_chatom_messages.x_chatom_messages_channel_position_unique
+  index-definition-unverified x_chatom_messages.x_chatom_messages_channel_sender_client_unique
+  index-definition-unverified x_chatom_messages.x_chatom_messages_parent_id_idx
+  index-definition-unverified x_chatom_messages.x_chatom_messages_quoted_message_id_idx
+  index-definition-unverified x_chatom_messages.x_chatom_messages_reply_to_id_idx
+  index-definition-unverified x_chatom_messages.x_chatom_messages_thread_root_id_idx
+  index-definition-unverified x_chatom_outbox.sqlite_autoindex_x_chatom_outbox_1
+  index-definition-unverified x_chatom_outbox.x_chatom_outbox_event_id_unique
+  index-definition-unverified x_chatom_outbox.x_chatom_outbox_status_available_at_idx
+  index-definition-unverified x_chatom_pins.sqlite_autoindex_x_chatom_pins_1
+  index-definition-unverified x_chatom_pins.x_chatom_pins_channel_message_unique
+  index-definition-unverified x_chatom_pins.x_chatom_pins_message_id_idx
+  index-definition-unverified x_chatom_poll_extensions.sqlite_autoindex_x_chatom_poll_extensions_1
+  index-definition-unverified x_chatom_poll_extensions.x_chatom_poll_extensions_instance_id_idx
+  index-definition-unverified x_chatom_poll_extensions.x_chatom_poll_extensions_message_instance_unique
+  index-definition-unverified x_chatom_poll_extensions.x_chatom_poll_extensions_source_idx
+  index-definition-unverified x_chatom_poll_votes.sqlite_autoindex_x_chatom_poll_votes_1
+  index-definition-unverified x_chatom_poll_votes.x_chatom_poll_votes_instance_option_idx
+  index-definition-unverified x_chatom_poll_votes.x_chatom_poll_votes_instance_user_option_unique
+  index-definition-unverified x_chatom_reactions.sqlite_autoindex_x_chatom_reactions_1
+  index-definition-unverified x_chatom_reactions.x_chatom_reactions_message_user_emoji_unique
+  index-definition-unverified x_chatom_receipts.x_chatom_receipts_receipt_key
+  index-definition-unverified x_chatom_space_state.sqlite_autoindex_x_chatom_space_state_1
+  index-definition-unverified x_chatom_webhook_deliveries.sqlite_autoindex_x_chatom_webhook_deliveries_1
+  index-definition-unverified x_chatom_webhook_deliveries.x_chatom_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified x_chatom_webhook_deliveries.x_chatom_webhook_deliveries_event_destination_unique
+  index-definition-unverified x_chatom_webhook_deliveries.x_chatom_webhook_deliveries_status_lease_idx
+  index-definition-unverified x_chatom_webhook_deliveries.x_chatom_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified x_chatom_webhook_endpoints.sqlite_autoindex_x_chatom_webhook_endpoints_1
+doctor[forum] findings=237
+  column-definition-unverified chatom_forum_attachments.actor_id
+  column-definition-unverified chatom_forum_attachments.actor_type
+  column-definition-unverified chatom_forum_attachments.name
+  column-definition-unverified chatom_forum_attachments.state
+  column-definition-unverified chatom_forum_attachments.storage_driver
+  column-definition-unverified chatom_forum_attachments.storage_key
+  column-definition-unverified chatom_forum_attachments.type
+  column-definition-unverified chatom_forum_attachments.url
+  column-definition-unverified chatom_forum_categories.slug
+  column-definition-unverified chatom_forum_categories.title
+  column-definition-unverified chatom_forum_channels.avatar_url
+  column-definition-unverified chatom_forum_channels.created_by_id
+  column-definition-unverified chatom_forum_channels.created_by_type
+  column-definition-unverified chatom_forum_channels.name
+  column-definition-unverified chatom_forum_channels.title
+  column-definition-unverified chatom_forum_channels.type
+  column-definition-unverified chatom_forum_flags.flagger_member_id
+  column-definition-unverified chatom_forum_flags.flagger_member_type
+  column-definition-unverified chatom_forum_flags.reason
+  column-definition-unverified chatom_forum_flags.resolved_by_member_id
+  column-definition-unverified chatom_forum_flags.resolved_by_member_type
+  column-definition-unverified chatom_forum_member_trust.member_id
+  column-definition-unverified chatom_forum_member_trust.member_type
+  column-definition-unverified chatom_forum_members.channel_role
+  column-definition-unverified chatom_forum_members.user_id
+  column-definition-unverified chatom_forum_members.user_type
+  column-definition-unverified chatom_forum_mentions.user_id
+  column-definition-unverified chatom_forum_mentions.user_type
+  column-definition-unverified chatom_forum_message_votes.member_id
+  column-definition-unverified chatom_forum_message_votes.member_type
+  column-definition-unverified chatom_forum_messages.client_message_id
+  column-definition-unverified chatom_forum_messages.position_source
+  column-definition-unverified chatom_forum_messages.sender_id
+  column-definition-unverified chatom_forum_messages.sender_type
+  column-definition-unverified chatom_forum_messages.status
+  column-definition-unverified chatom_forum_messages.type
+  column-definition-unverified chatom_forum_moderation.action
+  column-definition-unverified chatom_forum_moderation.actor_id
+  column-definition-unverified chatom_forum_moderation.actor_type
+  column-definition-unverified chatom_forum_moderation.new_status
+  column-definition-unverified chatom_forum_moderation.prev_status
+  column-definition-unverified chatom_forum_moderation.reason_code
+  column-definition-unverified chatom_forum_outbox.event
+  column-definition-unverified chatom_forum_outbox.event_id
+  column-definition-unverified chatom_forum_outbox.space
+  column-definition-unverified chatom_forum_outbox.status
+  column-definition-unverified chatom_forum_outbox.topic
+  column-definition-unverified chatom_forum_pins.pinned_by_id
+  column-definition-unverified chatom_forum_pins.pinned_by_type
+  column-definition-unverified chatom_forum_poll_extensions.instance_id
+  column-definition-unverified chatom_forum_poll_extensions.source_id
+  column-definition-unverified chatom_forum_poll_extensions.source_type
+  column-definition-unverified chatom_forum_poll_votes.option_id
+  column-definition-unverified chatom_forum_poll_votes.user_id
+  column-definition-unverified chatom_forum_poll_votes.user_type
+  column-definition-unverified chatom_forum_reactions.emoji
+  column-definition-unverified chatom_forum_reactions.user_id
+  column-definition-unverified chatom_forum_reactions.user_type
+  column-definition-unverified chatom_forum_receipts.actor_id
+  column-definition-unverified chatom_forum_receipts.actor_type
+  column-definition-unverified chatom_forum_receipts.client_key
+  column-definition-unverified chatom_forum_receipts.delivery_intent_id
+  column-definition-unverified chatom_forum_receipts.fingerprint
+  column-definition-unverified chatom_forum_receipts.operation
+  column-definition-unverified chatom_forum_receipts.outcome
+  column-definition-unverified chatom_forum_receipts.resource_id
+  column-definition-unverified chatom_forum_receipts.resource_type
+  column-definition-unverified chatom_forum_receipts.retention
+  column-definition-unverified chatom_forum_receipts.state
+  column-definition-unverified chatom_forum_receipts.target_key
+  column-definition-unverified chatom_forum_search_document.author_id
+  column-definition-unverified chatom_forum_search_document.author_type
+  column-definition-unverified chatom_forum_space_state.fingerprint
+  column-definition-unverified chatom_forum_space_state.id_strategy
+  column-definition-unverified chatom_forum_space_state.space
+  column-definition-unverified chatom_forum_space_state.table_prefix
+  column-definition-unverified chatom_forum_subscriptions.level
+  column-definition-unverified chatom_forum_subscriptions.member_id
+  column-definition-unverified chatom_forum_subscriptions.member_type
+  column-definition-unverified chatom_forum_subscriptions.target_id
+  column-definition-unverified chatom_forum_subscriptions.target_type
+  column-definition-unverified chatom_forum_tag_groups.name
+  column-definition-unverified chatom_forum_tags.slug
+  column-definition-unverified chatom_forum_tags.title
+  column-definition-unverified chatom_forum_tags.type
+  column-definition-unverified chatom_forum_topic_user_state.member_id
+  column-definition-unverified chatom_forum_topic_user_state.member_type
+  column-definition-unverified chatom_forum_topic_user_state.notification_level
+  column-definition-unverified chatom_forum_topics.accepted_by_member_id
+  column-definition-unverified chatom_forum_topics.accepted_by_member_type
+  column-definition-unverified chatom_forum_topics.forum_mode
+  column-definition-unverified chatom_forum_topics.hot_rank_key
+  column-definition-unverified chatom_forum_topics.slug
+  column-definition-unverified chatom_forum_topics.sort_mode
+  column-definition-unverified chatom_forum_topics.top_rank_key
+  column-definition-unverified chatom_forum_webhook_deliveries.destination_revision
+  column-definition-unverified chatom_forum_webhook_deliveries.event
+  column-definition-unverified chatom_forum_webhook_deliveries.event_id
+  column-definition-unverified chatom_forum_webhook_deliveries.failure_class
+  column-definition-unverified chatom_forum_webhook_deliveries.lease_token
+  column-definition-unverified chatom_forum_webhook_deliveries.status
+  column-definition-unverified chatom_forum_webhook_endpoints.delivery_scope
+  column-definition-unverified chatom_forum_webhook_endpoints.space
+  column-definition-unverified chatom_forum_webhook_endpoints.storage_connection
+  column-definition-unverified chatom_forum_webhook_endpoints.url
+  column-type chatom_forum_category_tag_rules.exclusive expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_category_tag_rules.required expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_message_vote_stats.needs_rerank expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_tags.is_restricted expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_topics.needs_rerank expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type chatom_forum_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified chatom_forum_attachments.chatom_forum_attachments_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_attachments.chatom_forum_attachments_message_id_fk
+  foreign-key-definition-unverified chatom_forum_categories.chatom_forum_categories_parent_id_fk
+  foreign-key-definition-unverified chatom_forum_category_tag_rules.chatom_forum_category_tag_rules_category_id_fk
+  foreign-key-definition-unverified chatom_forum_category_tag_rules.chatom_forum_category_tag_rules_tag_group_id_fk
+  foreign-key-definition-unverified chatom_forum_flags.chatom_forum_flags_message_id_fk
+  foreign-key-definition-unverified chatom_forum_members.chatom_forum_members_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_mentions.chatom_forum_mentions_message_id_fk
+  foreign-key-definition-unverified chatom_forum_message_vote_stats.chatom_forum_message_vote_stats_message_id_fk
+  foreign-key-definition-unverified chatom_forum_message_votes.chatom_forum_message_votes_message_id_fk
+  foreign-key-definition-unverified chatom_forum_messages.chatom_forum_messages_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_moderation.chatom_forum_moderation_message_id_fk
+  foreign-key-definition-unverified chatom_forum_pins.chatom_forum_pins_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_pins.chatom_forum_pins_message_id_fk
+  foreign-key-definition-unverified chatom_forum_poll_extensions.chatom_forum_poll_extensions_message_id_fk
+  foreign-key-definition-unverified chatom_forum_poll_votes.chatom_forum_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified chatom_forum_reactions.chatom_forum_reactions_message_id_fk
+  foreign-key-definition-unverified chatom_forum_search_document.chatom_forum_search_document_message_id_fk
+  foreign-key-definition-unverified chatom_forum_tag_group_members.chatom_forum_tag_group_members_tag_group_id_fk
+  foreign-key-definition-unverified chatom_forum_tag_group_members.chatom_forum_tag_group_members_tag_id_fk
+  foreign-key-definition-unverified chatom_forum_tag_groups.chatom_forum_tag_groups_parent_tag_id_fk
+  foreign-key-definition-unverified chatom_forum_tags.chatom_forum_tags_parent_id_fk
+  foreign-key-definition-unverified chatom_forum_topic_tags.chatom_forum_topic_tags_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_topic_tags.chatom_forum_topic_tags_tag_id_fk
+  foreign-key-definition-unverified chatom_forum_topic_user_state.chatom_forum_topic_user_state_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_topics.chatom_forum_topics_accepted_message_id_fk
+  foreign-key-definition-unverified chatom_forum_topics.chatom_forum_topics_category_id_fk
+  foreign-key-definition-unverified chatom_forum_topics.chatom_forum_topics_channel_id_fk
+  foreign-key-definition-unverified chatom_forum_topics.chatom_forum_topics_first_message_id_fk
+  foreign-key-definition-unverified chatom_forum_webhook_deliveries.chatom_forum_webhook_deliveries_endpoint_id_fk
+  index-definition-unverified chatom_forum_attachments.chatom_forum_attachments_channel_id_idx
+  index-definition-unverified chatom_forum_attachments.chatom_forum_attachments_message_id_idx
+  index-definition-unverified chatom_forum_attachments.chatom_forum_attachments_state_created_at_idx
+  index-definition-unverified chatom_forum_attachments.sqlite_autoindex_chatom_forum_attachments_1
+  index-definition-unverified chatom_forum_categories.chatom_forum_categories_parent_id_idx
+  index-definition-unverified chatom_forum_categories.chatom_forum_categories_slug_unique
+  index-definition-unverified chatom_forum_categories.sqlite_autoindex_chatom_forum_categories_1
+  index-definition-unverified chatom_forum_category_tag_rules.chatom_forum_category_tag_rules_category_id_idx
+  index-definition-unverified chatom_forum_category_tag_rules.chatom_forum_category_tag_rules_tag_group_id_idx
+  index-definition-unverified chatom_forum_category_tag_rules.sqlite_autoindex_chatom_forum_category_tag_rules_1
+  index-definition-unverified chatom_forum_channels.chatom_forum_channels_last_message_at_idx
+  index-definition-unverified chatom_forum_channels.chatom_forum_channels_last_message_id_idx
+  index-definition-unverified chatom_forum_channels.chatom_forum_channels_type_idx
+  index-definition-unverified chatom_forum_channels.sqlite_autoindex_chatom_forum_channels_1
+  index-definition-unverified chatom_forum_flags.chatom_forum_flags_message_flagger_unique
+  index-definition-unverified chatom_forum_flags.chatom_forum_flags_message_resolved_idx
+  index-definition-unverified chatom_forum_flags.sqlite_autoindex_chatom_forum_flags_1
+  index-definition-unverified chatom_forum_member_trust.sqlite_autoindex_chatom_forum_member_trust_1
+  index-definition-unverified chatom_forum_members.chatom_forum_members_channel_user_unique
+  index-definition-unverified chatom_forum_members.chatom_forum_members_last_read_message_id_idx
+  index-definition-unverified chatom_forum_members.chatom_forum_members_roster_idx
+  index-definition-unverified chatom_forum_members.chatom_forum_members_user_left_at_idx
+  index-definition-unverified chatom_forum_members.sqlite_autoindex_chatom_forum_members_1
+  index-definition-unverified chatom_forum_mentions.chatom_forum_mentions_message_user_unique
+  index-definition-unverified chatom_forum_mentions.chatom_forum_mentions_user_idx
+  index-definition-unverified chatom_forum_mentions.sqlite_autoindex_chatom_forum_mentions_1
+  index-definition-unverified chatom_forum_message_vote_stats.chatom_forum_message_vote_stats_wilson_idx
+  index-definition-unverified chatom_forum_message_vote_stats.sqlite_autoindex_chatom_forum_message_vote_stats_1
+  index-definition-unverified chatom_forum_message_votes.chatom_forum_message_votes_member_message_idx
+  index-definition-unverified chatom_forum_message_votes.sqlite_autoindex_chatom_forum_message_votes_1
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_channel_created_at_idx
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_channel_position_unique
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_channel_sender_client_unique
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_parent_id_idx
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_quoted_message_id_idx
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_reply_to_id_idx
+  index-definition-unverified chatom_forum_messages.chatom_forum_messages_thread_root_id_idx
+  index-definition-unverified chatom_forum_messages.sqlite_autoindex_chatom_forum_messages_1
+  index-definition-unverified chatom_forum_moderation.chatom_forum_moderation_message_created_idx
+  index-definition-unverified chatom_forum_moderation.sqlite_autoindex_chatom_forum_moderation_1
+  index-definition-unverified chatom_forum_outbox.chatom_forum_outbox_event_id_unique
+  index-definition-unverified chatom_forum_outbox.chatom_forum_outbox_status_available_at_idx
+  index-definition-unverified chatom_forum_outbox.sqlite_autoindex_chatom_forum_outbox_1
+  index-definition-unverified chatom_forum_pins.chatom_forum_pins_channel_message_unique
+  index-definition-unverified chatom_forum_pins.chatom_forum_pins_message_id_idx
+  index-definition-unverified chatom_forum_pins.sqlite_autoindex_chatom_forum_pins_1
+  index-definition-unverified chatom_forum_poll_extensions.chatom_forum_poll_extensions_instance_id_idx
+  index-definition-unverified chatom_forum_poll_extensions.chatom_forum_poll_extensions_message_instance_unique
+  index-definition-unverified chatom_forum_poll_extensions.chatom_forum_poll_extensions_source_idx
+  index-definition-unverified chatom_forum_poll_extensions.sqlite_autoindex_chatom_forum_poll_extensions_1
+  index-definition-unverified chatom_forum_poll_votes.chatom_forum_poll_votes_instance_option_idx
+  index-definition-unverified chatom_forum_poll_votes.chatom_forum_poll_votes_instance_user_option_unique
+  index-definition-unverified chatom_forum_poll_votes.sqlite_autoindex_chatom_forum_poll_votes_1
+  index-definition-unverified chatom_forum_reactions.chatom_forum_reactions_message_user_emoji_unique
+  index-definition-unverified chatom_forum_reactions.sqlite_autoindex_chatom_forum_reactions_1
+  index-definition-unverified chatom_forum_receipts.chatom_forum_receipts_receipt_key
+  index-definition-unverified chatom_forum_search_document.chatom_forum_search_document_author_idx
+  index-definition-unverified chatom_forum_search_document.chatom_forum_search_document_category_idx
+  index-definition-unverified chatom_forum_search_document.chatom_forum_search_document_recent_idx
+  index-definition-unverified chatom_forum_search_document.sqlite_autoindex_chatom_forum_search_document_1
+  index-definition-unverified chatom_forum_space_state.sqlite_autoindex_chatom_forum_space_state_1
+  index-definition-unverified chatom_forum_subscriptions.chatom_forum_subscriptions_member_target_unique
+  index-definition-unverified chatom_forum_subscriptions.chatom_forum_subscriptions_target_idx
+  index-definition-unverified chatom_forum_subscriptions.sqlite_autoindex_chatom_forum_subscriptions_1
+  index-definition-unverified chatom_forum_tag_group_members.chatom_forum_tag_group_members_tag_id_idx
+  index-definition-unverified chatom_forum_tag_group_members.sqlite_autoindex_chatom_forum_tag_group_members_1
+  index-definition-unverified chatom_forum_tag_groups.chatom_forum_tag_groups_parent_tag_id_idx
+  index-definition-unverified chatom_forum_tag_groups.sqlite_autoindex_chatom_forum_tag_groups_1
+  index-definition-unverified chatom_forum_tags.chatom_forum_tags_parent_id_idx
+  index-definition-unverified chatom_forum_tags.chatom_forum_tags_slug_unique
+  index-definition-unverified chatom_forum_tags.sqlite_autoindex_chatom_forum_tags_1
+  index-definition-unverified chatom_forum_topic_tags.chatom_forum_topic_tags_tag_id_idx
+  index-definition-unverified chatom_forum_topic_tags.sqlite_autoindex_chatom_forum_topic_tags_1
+  index-definition-unverified chatom_forum_topic_user_state.chatom_forum_topic_user_state_channel_id_idx
+  index-definition-unverified chatom_forum_topic_user_state.sqlite_autoindex_chatom_forum_topic_user_state_1
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_accepted_message_id_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_category_id_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_first_message_id_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_hot_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_hot_key_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_needs_rerank_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_slug_unique
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_top_idx
+  index-definition-unverified chatom_forum_topics.chatom_forum_topics_top_key_idx
+  index-definition-unverified chatom_forum_topics.sqlite_autoindex_chatom_forum_topics_1
+  index-definition-unverified chatom_forum_webhook_deliveries.chatom_forum_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified chatom_forum_webhook_deliveries.chatom_forum_webhook_deliveries_event_destination_unique
+  index-definition-unverified chatom_forum_webhook_deliveries.chatom_forum_webhook_deliveries_status_lease_idx
+  index-definition-unverified chatom_forum_webhook_deliveries.chatom_forum_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified chatom_forum_webhook_deliveries.sqlite_autoindex_chatom_forum_webhook_deliveries_1
+  index-definition-unverified chatom_forum_webhook_endpoints.sqlite_autoindex_chatom_forum_webhook_endpoints_1
 space_state[crm] id_strategy=bigint table_prefix=crm_chat table_map={"attachments":"crm_files"} fingerprint=d27ce540b622b917
 baseline-sqlite.txt tables=72
 
 ## 2 negative controls (doctor must report each injected defect)
-doctor[crm] findings=4
-  column-type crm_chat_reactions.emoji expected [varchar] actual [text]
+doctor[crm] findings=133
+  column-definition-unverified crm_chat_channels.avatar_url
+  column-definition-unverified crm_chat_channels.created_by_id
+  column-definition-unverified crm_chat_channels.created_by_type
+  column-definition-unverified crm_chat_channels.name
+  column-definition-unverified crm_chat_channels.title
+  column-definition-unverified crm_chat_channels.type
+  column-definition-unverified crm_chat_members.channel_role
+  column-definition-unverified crm_chat_members.user_id
+  column-definition-unverified crm_chat_members.user_type
+  column-definition-unverified crm_chat_mentions.user_id
+  column-definition-unverified crm_chat_mentions.user_type
+  column-definition-unverified crm_chat_messages.client_message_id
+  column-definition-unverified crm_chat_messages.position_source
+  column-definition-unverified crm_chat_messages.sender_id
+  column-definition-unverified crm_chat_messages.sender_type
+  column-definition-unverified crm_chat_messages.status
+  column-definition-unverified crm_chat_messages.type
+  column-definition-unverified crm_chat_outbox.event
+  column-definition-unverified crm_chat_outbox.event_id
+  column-definition-unverified crm_chat_outbox.space
+  column-definition-unverified crm_chat_outbox.status
+  column-definition-unverified crm_chat_outbox.topic
+  column-definition-unverified crm_chat_pins.pinned_by_id
+  column-definition-unverified crm_chat_pins.pinned_by_type
+  column-definition-unverified crm_chat_poll_extensions.instance_id
+  column-definition-unverified crm_chat_poll_extensions.source_id
+  column-definition-unverified crm_chat_poll_extensions.source_type
+  column-definition-unverified crm_chat_poll_votes.option_id
+  column-definition-unverified crm_chat_poll_votes.user_id
+  column-definition-unverified crm_chat_poll_votes.user_type
+  column-definition-unverified crm_chat_reactions.emoji
+  column-definition-unverified crm_chat_reactions.user_id
+  column-definition-unverified crm_chat_reactions.user_type
+  column-definition-unverified crm_chat_receipts.actor_id
+  column-definition-unverified crm_chat_receipts.actor_type
+  column-definition-unverified crm_chat_receipts.client_key
+  column-definition-unverified crm_chat_receipts.delivery_intent_id
+  column-definition-unverified crm_chat_receipts.fingerprint
+  column-definition-unverified crm_chat_receipts.operation
+  column-definition-unverified crm_chat_receipts.outcome
+  column-definition-unverified crm_chat_receipts.resource_id
+  column-definition-unverified crm_chat_receipts.resource_type
+  column-definition-unverified crm_chat_receipts.retention
+  column-definition-unverified crm_chat_receipts.state
+  column-definition-unverified crm_chat_receipts.target_key
+  column-definition-unverified crm_chat_space_state.fingerprint
+  column-definition-unverified crm_chat_space_state.id_strategy
+  column-definition-unverified crm_chat_space_state.space
+  column-definition-unverified crm_chat_space_state.table_prefix
+  column-definition-unverified crm_chat_webhook_deliveries.destination_revision
+  column-definition-unverified crm_chat_webhook_deliveries.event
+  column-definition-unverified crm_chat_webhook_deliveries.event_id
+  column-definition-unverified crm_chat_webhook_deliveries.failure_class
+  column-definition-unverified crm_chat_webhook_deliveries.lease_token
+  column-definition-unverified crm_chat_webhook_deliveries.status
+  column-definition-unverified crm_chat_webhook_endpoints.delivery_scope
+  column-definition-unverified crm_chat_webhook_endpoints.space
+  column-definition-unverified crm_chat_webhook_endpoints.storage_connection
+  column-definition-unverified crm_chat_webhook_endpoints.url
+  column-definition-unverified crm_files.actor_id
+  column-definition-unverified crm_files.actor_type
+  column-definition-unverified crm_files.name
+  column-definition-unverified crm_files.state
+  column-definition-unverified crm_files.storage_driver
+  column-definition-unverified crm_files.storage_key
+  column-definition-unverified crm_files.type
+  column-definition-unverified crm_files.url
+  column-type crm_chat_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified crm_chat_members.crm_chat_members_channel_id_fk
+  foreign-key-definition-unverified crm_chat_mentions.crm_chat_mentions_message_id_fk
+  foreign-key-definition-unverified crm_chat_messages.crm_chat_messages_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified crm_chat_reactions.crm_chat_reactions_message_id_fk
+  foreign-key-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_channel_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_message_id_fk
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_at_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_id_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_type_idx
+  index-definition-unverified crm_chat_channels.primary
+  index-definition-unverified crm_chat_members.crm_chat_members_channel_user_unique
+  index-definition-unverified crm_chat_members.crm_chat_members_last_read_message_id_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_roster_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_user_left_at_idx
+  index-definition-unverified crm_chat_members.primary
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_message_user_unique
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_user_idx
+  index-definition-unverified crm_chat_mentions.primary
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_created_at_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_position_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_sender_client_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_parent_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_quoted_message_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_thread_root_id_idx
+  index-definition-unverified crm_chat_messages.primary
+  index-definition-unverified crm_chat_outbox.crm_chat_outbox_event_id_unique
+  index-definition-unverified crm_chat_outbox.crm_chat_outbox_status_available_at_idx
+  index-definition-unverified crm_chat_outbox.primary
+  index-definition-unverified crm_chat_pins.crm_chat_pins_channel_message_unique
+  index-definition-unverified crm_chat_pins.crm_chat_pins_message_id_idx
+  index-definition-unverified crm_chat_pins.primary
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_instance_id_idx
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_instance_unique
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_source_idx
+  index-definition-unverified crm_chat_poll_extensions.primary
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_option_idx
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_user_option_unique
+  index-definition-unverified crm_chat_poll_votes.primary
+  index-definition-unverified crm_chat_reactions.crm_chat_reactions_message_user_emoji_unique
+  index-definition-unverified crm_chat_reactions.primary
+  index-definition-unverified crm_chat_receipts.crm_chat_receipts_receipt_key
+  index-definition-unverified crm_chat_space_state.sqlite_autoindex_crm_chat_space_state_1
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_event_destination_unique
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_lease_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified crm_chat_webhook_deliveries.primary
+  index-definition-unverified crm_chat_webhook_endpoints.primary
+  index-definition-unverified crm_files.crm_files_channel_id_idx
+  index-definition-unverified crm_files.crm_files_message_id_idx
+  index-definition-unverified crm_files.crm_files_state_created_at_idx
+  index-definition-unverified crm_files.primary
   missing-index crm_chat_messages.crm_chat_messages_reply_to_id_idx
   unexpected-column crm_chat_mentions.legacy
   unexpected-table crm_chat_extra.*
@@ -18,22 +813,286 @@ doctor[crm] findings=4
 schema_conflict: Step [core/2026_10_01_000006_create_pins] of space [crm] would create [crm_chat_pins], which already exist but the step is not in the migrations journal. Inspect with `php artisan chatom:schema:doctor --space=crm`; if the objects are complete, record the step with `php artisan chatom:schema:repair --space=crm --component=core --step=2026_10_01_000006_create_pins`.
 
 ## 4 repair
-repair pins -> 2026_10_01_000006_chatom_crm_core_create_pins
+repair pins -> repair_refused (unverified SQLite actor lengths)
 repair_refused: Step [core/2026_10_01_000004_create_messages] of space [crm] does not match the database; fix or drop the objects by hand (they may hold data):
+ - column-definition-unverified crm_chat_messages.client_message_id
+ - column-definition-unverified crm_chat_messages.position_source
+ - column-definition-unverified crm_chat_messages.sender_id
+ - column-definition-unverified crm_chat_messages.sender_type
+ - column-definition-unverified crm_chat_messages.status
+ - column-definition-unverified crm_chat_messages.type
+ - column-type crm_chat_messages.silent expected [tinyint] actual [tinyint(1)]
+ - foreign-key-definition-unverified crm_chat_messages.crm_chat_messages_channel_id_fk
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_channel_created_at_idx
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_channel_position_unique
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_channel_sender_client_unique
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_parent_id_idx
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_quoted_message_id_idx
+ - index-definition-unverified crm_chat_messages.crm_chat_messages_thread_root_id_idx
+ - index-definition-unverified crm_chat_messages.primary
  - missing-index crm_chat_messages.crm_chat_messages_reply_to_id_idx
 repair_refused: Step [core/2026_10_01_000002_create_channels] of space [crm] is already in the migrations journal.
 
 ## 5 drift: crm definition changed after the first migrate
 space_definition_drift: The storage definition of space [crm] changed after its first migrate (id strategy, table prefix or table map). Restore the previous definition, or rename the database objects yourself and run `php artisan chatom:schema:repair --space=crm --accept-definition`.
-repair_refused (before rename): Space [crm] does not match its current definition: … 6 difference(s)
-accept-definition after rename: ok; drift findings now: 0
-doctor[crm] findings=0
+repair_refused (before rename): Space [crm] does not match its current definition: … 127 difference(s)
+accept-definition after rename: repair_refused (unverified SQLite lengths); state unchanged
+doctor[crm] findings=132
+  space-drift crm_chat_space_state.crm expected [3af308dd296c] actual [d27ce540b622]
+  column-definition-unverified crm_chat_channels.avatar_url
+  column-definition-unverified crm_chat_channels.created_by_id
+  column-definition-unverified crm_chat_channels.created_by_type
+  column-definition-unverified crm_chat_channels.name
+  column-definition-unverified crm_chat_channels.title
+  column-definition-unverified crm_chat_channels.type
+  column-definition-unverified crm_chat_members.channel_role
+  column-definition-unverified crm_chat_members.user_id
+  column-definition-unverified crm_chat_members.user_type
+  column-definition-unverified crm_chat_mentions.user_id
+  column-definition-unverified crm_chat_mentions.user_type
+  column-definition-unverified crm_chat_messages.client_message_id
+  column-definition-unverified crm_chat_messages.position_source
+  column-definition-unverified crm_chat_messages.sender_id
+  column-definition-unverified crm_chat_messages.sender_type
+  column-definition-unverified crm_chat_messages.status
+  column-definition-unverified crm_chat_messages.type
+  column-definition-unverified crm_chat_pins.pinned_by_id
+  column-definition-unverified crm_chat_pins.pinned_by_type
+  column-definition-unverified crm_chat_poll_extensions.instance_id
+  column-definition-unverified crm_chat_poll_extensions.source_id
+  column-definition-unverified crm_chat_poll_extensions.source_type
+  column-definition-unverified crm_chat_poll_votes.option_id
+  column-definition-unverified crm_chat_poll_votes.user_id
+  column-definition-unverified crm_chat_poll_votes.user_type
+  column-definition-unverified crm_chat_reactions.emoji
+  column-definition-unverified crm_chat_reactions.user_id
+  column-definition-unverified crm_chat_reactions.user_type
+  column-definition-unverified crm_chat_receipts.actor_id
+  column-definition-unverified crm_chat_receipts.actor_type
+  column-definition-unverified crm_chat_receipts.client_key
+  column-definition-unverified crm_chat_receipts.delivery_intent_id
+  column-definition-unverified crm_chat_receipts.fingerprint
+  column-definition-unverified crm_chat_receipts.operation
+  column-definition-unverified crm_chat_receipts.outcome
+  column-definition-unverified crm_chat_receipts.resource_id
+  column-definition-unverified crm_chat_receipts.resource_type
+  column-definition-unverified crm_chat_receipts.retention
+  column-definition-unverified crm_chat_receipts.state
+  column-definition-unverified crm_chat_receipts.target_key
+  column-definition-unverified crm_chat_space_state.fingerprint
+  column-definition-unverified crm_chat_space_state.id_strategy
+  column-definition-unverified crm_chat_space_state.space
+  column-definition-unverified crm_chat_space_state.table_prefix
+  column-definition-unverified crm_chat_webhook_deliveries.destination_revision
+  column-definition-unverified crm_chat_webhook_deliveries.event
+  column-definition-unverified crm_chat_webhook_deliveries.event_id
+  column-definition-unverified crm_chat_webhook_deliveries.failure_class
+  column-definition-unverified crm_chat_webhook_deliveries.lease_token
+  column-definition-unverified crm_chat_webhook_deliveries.status
+  column-definition-unverified crm_chat_webhook_endpoints.delivery_scope
+  column-definition-unverified crm_chat_webhook_endpoints.space
+  column-definition-unverified crm_chat_webhook_endpoints.storage_connection
+  column-definition-unverified crm_chat_webhook_endpoints.url
+  column-definition-unverified crm_events.event
+  column-definition-unverified crm_events.event_id
+  column-definition-unverified crm_events.space
+  column-definition-unverified crm_events.status
+  column-definition-unverified crm_events.topic
+  column-definition-unverified crm_files.actor_id
+  column-definition-unverified crm_files.actor_type
+  column-definition-unverified crm_files.name
+  column-definition-unverified crm_files.state
+  column-definition-unverified crm_files.storage_driver
+  column-definition-unverified crm_files.storage_key
+  column-definition-unverified crm_files.type
+  column-definition-unverified crm_files.url
+  column-type crm_chat_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified crm_chat_members.crm_chat_members_channel_id_fk
+  foreign-key-definition-unverified crm_chat_mentions.crm_chat_mentions_message_id_fk
+  foreign-key-definition-unverified crm_chat_messages.crm_chat_messages_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_id_fk
+  foreign-key-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified crm_chat_reactions.crm_chat_reactions_message_id_fk
+  foreign-key-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_channel_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_message_id_fk
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_at_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_id_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_type_idx
+  index-definition-unverified crm_chat_channels.primary
+  index-definition-unverified crm_chat_members.crm_chat_members_channel_user_unique
+  index-definition-unverified crm_chat_members.crm_chat_members_last_read_message_id_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_roster_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_user_left_at_idx
+  index-definition-unverified crm_chat_members.primary
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_message_user_unique
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_user_idx
+  index-definition-unverified crm_chat_mentions.primary
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_created_at_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_position_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_sender_client_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_parent_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_quoted_message_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_reply_to_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_thread_root_id_idx
+  index-definition-unverified crm_chat_messages.primary
+  index-definition-unverified crm_chat_pins.crm_chat_pins_channel_message_unique
+  index-definition-unverified crm_chat_pins.crm_chat_pins_message_id_idx
+  index-definition-unverified crm_chat_pins.primary
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_instance_id_idx
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_message_instance_unique
+  index-definition-unverified crm_chat_poll_extensions.crm_chat_poll_extensions_source_idx
+  index-definition-unverified crm_chat_poll_extensions.primary
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_option_idx
+  index-definition-unverified crm_chat_poll_votes.crm_chat_poll_votes_instance_user_option_unique
+  index-definition-unverified crm_chat_poll_votes.primary
+  index-definition-unverified crm_chat_reactions.crm_chat_reactions_message_user_emoji_unique
+  index-definition-unverified crm_chat_reactions.primary
+  index-definition-unverified crm_chat_receipts.crm_chat_receipts_receipt_key
+  index-definition-unverified crm_chat_space_state.sqlite_autoindex_crm_chat_space_state_1
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_event_destination_unique
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_lease_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified crm_chat_webhook_deliveries.primary
+  index-definition-unverified crm_chat_webhook_endpoints.primary
+  index-definition-unverified crm_events.crm_events_event_id_unique
+  index-definition-unverified crm_events.crm_events_status_available_at_idx
+  index-definition-unverified crm_events.primary
+  index-definition-unverified crm_files.crm_files_channel_id_idx
+  index-definition-unverified crm_files.crm_files_message_id_idx
+  index-definition-unverified crm_files.crm_files_state_created_at_idx
+  index-definition-unverified crm_files.primary
 
 ## 6 uninstall
 repair_refused: Component [attachments] is applied in space [crm] and depends on [core]; uninstall it first.
 uninstall poll: 2026_10_01_000302_create_poll_votes, 2026_10_01_000301_create_poll_extensions
 crm poll tables left: 0
-doctor[crm] findings=0
+doctor[crm] findings=117
+  space-drift crm_chat_space_state.crm expected [3af308dd296c] actual [d27ce540b622]
+  column-definition-unverified crm_chat_channels.avatar_url
+  column-definition-unverified crm_chat_channels.created_by_id
+  column-definition-unverified crm_chat_channels.created_by_type
+  column-definition-unverified crm_chat_channels.name
+  column-definition-unverified crm_chat_channels.title
+  column-definition-unverified crm_chat_channels.type
+  column-definition-unverified crm_chat_members.channel_role
+  column-definition-unverified crm_chat_members.user_id
+  column-definition-unverified crm_chat_members.user_type
+  column-definition-unverified crm_chat_mentions.user_id
+  column-definition-unverified crm_chat_mentions.user_type
+  column-definition-unverified crm_chat_messages.client_message_id
+  column-definition-unverified crm_chat_messages.position_source
+  column-definition-unverified crm_chat_messages.sender_id
+  column-definition-unverified crm_chat_messages.sender_type
+  column-definition-unverified crm_chat_messages.status
+  column-definition-unverified crm_chat_messages.type
+  column-definition-unverified crm_chat_pins.pinned_by_id
+  column-definition-unverified crm_chat_pins.pinned_by_type
+  column-definition-unverified crm_chat_reactions.emoji
+  column-definition-unverified crm_chat_reactions.user_id
+  column-definition-unverified crm_chat_reactions.user_type
+  column-definition-unverified crm_chat_receipts.actor_id
+  column-definition-unverified crm_chat_receipts.actor_type
+  column-definition-unverified crm_chat_receipts.client_key
+  column-definition-unverified crm_chat_receipts.delivery_intent_id
+  column-definition-unverified crm_chat_receipts.fingerprint
+  column-definition-unverified crm_chat_receipts.operation
+  column-definition-unverified crm_chat_receipts.outcome
+  column-definition-unverified crm_chat_receipts.resource_id
+  column-definition-unverified crm_chat_receipts.resource_type
+  column-definition-unverified crm_chat_receipts.retention
+  column-definition-unverified crm_chat_receipts.state
+  column-definition-unverified crm_chat_receipts.target_key
+  column-definition-unverified crm_chat_space_state.fingerprint
+  column-definition-unverified crm_chat_space_state.id_strategy
+  column-definition-unverified crm_chat_space_state.space
+  column-definition-unverified crm_chat_space_state.table_prefix
+  column-definition-unverified crm_chat_webhook_deliveries.destination_revision
+  column-definition-unverified crm_chat_webhook_deliveries.event
+  column-definition-unverified crm_chat_webhook_deliveries.event_id
+  column-definition-unverified crm_chat_webhook_deliveries.failure_class
+  column-definition-unverified crm_chat_webhook_deliveries.lease_token
+  column-definition-unverified crm_chat_webhook_deliveries.status
+  column-definition-unverified crm_chat_webhook_endpoints.delivery_scope
+  column-definition-unverified crm_chat_webhook_endpoints.space
+  column-definition-unverified crm_chat_webhook_endpoints.storage_connection
+  column-definition-unverified crm_chat_webhook_endpoints.url
+  column-definition-unverified crm_events.event
+  column-definition-unverified crm_events.event_id
+  column-definition-unverified crm_events.space
+  column-definition-unverified crm_events.status
+  column-definition-unverified crm_events.topic
+  column-definition-unverified crm_files.actor_id
+  column-definition-unverified crm_files.actor_type
+  column-definition-unverified crm_files.name
+  column-definition-unverified crm_files.state
+  column-definition-unverified crm_files.storage_driver
+  column-definition-unverified crm_files.storage_key
+  column-definition-unverified crm_files.type
+  column-definition-unverified crm_files.url
+  column-type crm_chat_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type crm_chat_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified crm_chat_members.crm_chat_members_channel_id_fk
+  foreign-key-definition-unverified crm_chat_mentions.crm_chat_mentions_message_id_fk
+  foreign-key-definition-unverified crm_chat_messages.crm_chat_messages_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_channel_id_fk
+  foreign-key-definition-unverified crm_chat_pins.crm_chat_pins_message_id_fk
+  foreign-key-definition-unverified crm_chat_reactions.crm_chat_reactions_message_id_fk
+  foreign-key-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_channel_id_fk
+  foreign-key-definition-unverified crm_files.crm_files_message_id_fk
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_at_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_last_message_id_idx
+  index-definition-unverified crm_chat_channels.crm_chat_channels_type_idx
+  index-definition-unverified crm_chat_channels.primary
+  index-definition-unverified crm_chat_members.crm_chat_members_channel_user_unique
+  index-definition-unverified crm_chat_members.crm_chat_members_last_read_message_id_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_roster_idx
+  index-definition-unverified crm_chat_members.crm_chat_members_user_left_at_idx
+  index-definition-unverified crm_chat_members.primary
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_message_user_unique
+  index-definition-unverified crm_chat_mentions.crm_chat_mentions_user_idx
+  index-definition-unverified crm_chat_mentions.primary
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_created_at_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_position_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_channel_sender_client_unique
+  index-definition-unverified crm_chat_messages.crm_chat_messages_parent_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_quoted_message_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_reply_to_id_idx
+  index-definition-unverified crm_chat_messages.crm_chat_messages_thread_root_id_idx
+  index-definition-unverified crm_chat_messages.primary
+  index-definition-unverified crm_chat_pins.crm_chat_pins_channel_message_unique
+  index-definition-unverified crm_chat_pins.crm_chat_pins_message_id_idx
+  index-definition-unverified crm_chat_pins.primary
+  index-definition-unverified crm_chat_reactions.crm_chat_reactions_message_user_emoji_unique
+  index-definition-unverified crm_chat_reactions.primary
+  index-definition-unverified crm_chat_receipts.crm_chat_receipts_receipt_key
+  index-definition-unverified crm_chat_space_state.sqlite_autoindex_crm_chat_space_state_1
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_event_destination_unique
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_lease_idx
+  index-definition-unverified crm_chat_webhook_deliveries.crm_chat_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified crm_chat_webhook_deliveries.primary
+  index-definition-unverified crm_chat_webhook_endpoints.primary
+  index-definition-unverified crm_events.crm_events_event_id_unique
+  index-definition-unverified crm_events.crm_events_status_available_at_idx
+  index-definition-unverified crm_events.primary
+  index-definition-unverified crm_files.crm_files_channel_id_idx
+  index-definition-unverified crm_files.crm_files_message_id_idx
+  index-definition-unverified crm_files.crm_files_state_created_at_idx
+  index-definition-unverified crm_files.primary
 
 ## 7 real migrator: thin files for a new space, migrate, rerun, partial failure, repair
 sync sales: {"written":14}
@@ -56,10 +1115,171 @@ sample file:
   | };
 sync --check after writing: {"present":14}
 migrate: journal rows=14 first=2026_10_01_000001_chatom_sales_core_create_space_state last=2026_10_01_000302_chatom_sales_poll_create_poll_votes
-doctor[sales] findings=0
+doctor[sales] findings=160
+  column-definition-unverified sales_attachments.actor_id
+  column-definition-unverified sales_attachments.actor_type
+  column-definition-unverified sales_attachments.channel_id
+  column-definition-unverified sales_attachments.id
+  column-definition-unverified sales_attachments.message_id
+  column-definition-unverified sales_attachments.name
+  column-definition-unverified sales_attachments.state
+  column-definition-unverified sales_attachments.storage_driver
+  column-definition-unverified sales_attachments.storage_key
+  column-definition-unverified sales_attachments.type
+  column-definition-unverified sales_attachments.url
+  column-definition-unverified sales_channels.avatar_url
+  column-definition-unverified sales_channels.created_by_id
+  column-definition-unverified sales_channels.created_by_type
+  column-definition-unverified sales_channels.id
+  column-definition-unverified sales_channels.last_message_id
+  column-definition-unverified sales_channels.name
+  column-definition-unverified sales_channels.title
+  column-definition-unverified sales_channels.type
+  column-definition-unverified sales_members.channel_id
+  column-definition-unverified sales_members.channel_role
+  column-definition-unverified sales_members.id
+  column-definition-unverified sales_members.last_read_message_id
+  column-definition-unverified sales_members.user_id
+  column-definition-unverified sales_members.user_type
+  column-definition-unverified sales_mentions.id
+  column-definition-unverified sales_mentions.message_id
+  column-definition-unverified sales_mentions.user_id
+  column-definition-unverified sales_mentions.user_type
+  column-definition-unverified sales_messages.channel_id
+  column-definition-unverified sales_messages.client_message_id
+  column-definition-unverified sales_messages.id
+  column-definition-unverified sales_messages.parent_id
+  column-definition-unverified sales_messages.position_source
+  column-definition-unverified sales_messages.quoted_message_id
+  column-definition-unverified sales_messages.reply_to_id
+  column-definition-unverified sales_messages.sender_id
+  column-definition-unverified sales_messages.sender_type
+  column-definition-unverified sales_messages.status
+  column-definition-unverified sales_messages.thread_root_id
+  column-definition-unverified sales_messages.type
+  column-definition-unverified sales_outbox.event
+  column-definition-unverified sales_outbox.event_id
+  column-definition-unverified sales_outbox.id
+  column-definition-unverified sales_outbox.space
+  column-definition-unverified sales_outbox.status
+  column-definition-unverified sales_outbox.topic
+  column-definition-unverified sales_pins.channel_id
+  column-definition-unverified sales_pins.id
+  column-definition-unverified sales_pins.message_id
+  column-definition-unverified sales_pins.pinned_by_id
+  column-definition-unverified sales_pins.pinned_by_type
+  column-definition-unverified sales_poll_extensions.id
+  column-definition-unverified sales_poll_extensions.instance_id
+  column-definition-unverified sales_poll_extensions.message_id
+  column-definition-unverified sales_poll_extensions.source_id
+  column-definition-unverified sales_poll_extensions.source_type
+  column-definition-unverified sales_poll_votes.id
+  column-definition-unverified sales_poll_votes.option_id
+  column-definition-unverified sales_poll_votes.poll_instance_id
+  column-definition-unverified sales_poll_votes.user_id
+  column-definition-unverified sales_poll_votes.user_type
+  column-definition-unverified sales_reactions.emoji
+  column-definition-unverified sales_reactions.id
+  column-definition-unverified sales_reactions.message_id
+  column-definition-unverified sales_reactions.user_id
+  column-definition-unverified sales_reactions.user_type
+  column-definition-unverified sales_receipts.actor_id
+  column-definition-unverified sales_receipts.actor_type
+  column-definition-unverified sales_receipts.client_key
+  column-definition-unverified sales_receipts.delivery_intent_id
+  column-definition-unverified sales_receipts.fingerprint
+  column-definition-unverified sales_receipts.operation
+  column-definition-unverified sales_receipts.outcome
+  column-definition-unverified sales_receipts.resource_id
+  column-definition-unverified sales_receipts.resource_type
+  column-definition-unverified sales_receipts.retention
+  column-definition-unverified sales_receipts.state
+  column-definition-unverified sales_receipts.target_key
+  column-definition-unverified sales_space_state.fingerprint
+  column-definition-unverified sales_space_state.id_strategy
+  column-definition-unverified sales_space_state.space
+  column-definition-unverified sales_space_state.table_prefix
+  column-definition-unverified sales_webhook_deliveries.destination_revision
+  column-definition-unverified sales_webhook_deliveries.endpoint_id
+  column-definition-unverified sales_webhook_deliveries.event
+  column-definition-unverified sales_webhook_deliveries.event_id
+  column-definition-unverified sales_webhook_deliveries.failure_class
+  column-definition-unverified sales_webhook_deliveries.id
+  column-definition-unverified sales_webhook_deliveries.lease_token
+  column-definition-unverified sales_webhook_deliveries.status
+  column-definition-unverified sales_webhook_endpoints.delivery_scope
+  column-definition-unverified sales_webhook_endpoints.id
+  column-definition-unverified sales_webhook_endpoints.space
+  column-definition-unverified sales_webhook_endpoints.storage_connection
+  column-definition-unverified sales_webhook_endpoints.url
+  column-type sales_channels.frozen expected [tinyint] actual [tinyint(1)]
+  column-type sales_members.notifications expected [tinyint] actual [tinyint(1)]
+  column-type sales_messages.silent expected [tinyint] actual [tinyint(1)]
+  column-type sales_webhook_endpoints.allow_cross_scope expected [tinyint] actual [tinyint(1)]
+  column-type sales_webhook_endpoints.allow_private_network expected [tinyint] actual [tinyint(1)]
+  column-type sales_webhook_endpoints.is_active expected [tinyint] actual [tinyint(1)]
+  foreign-key-definition-unverified sales_attachments.sales_attachments_channel_id_fk
+  foreign-key-definition-unverified sales_attachments.sales_attachments_message_id_fk
+  foreign-key-definition-unverified sales_members.sales_members_channel_id_fk
+  foreign-key-definition-unverified sales_mentions.sales_mentions_message_id_fk
+  foreign-key-definition-unverified sales_messages.sales_messages_channel_id_fk
+  foreign-key-definition-unverified sales_pins.sales_pins_channel_id_fk
+  foreign-key-definition-unverified sales_pins.sales_pins_message_id_fk
+  foreign-key-definition-unverified sales_poll_extensions.sales_poll_extensions_message_id_fk
+  foreign-key-definition-unverified sales_poll_votes.sales_poll_votes_poll_instance_id_fk
+  foreign-key-definition-unverified sales_reactions.sales_reactions_message_id_fk
+  foreign-key-definition-unverified sales_webhook_deliveries.sales_webhook_deliveries_endpoint_id_fk
+  index-definition-unverified sales_attachments.sales_attachments_channel_id_idx
+  index-definition-unverified sales_attachments.sales_attachments_message_id_idx
+  index-definition-unverified sales_attachments.sales_attachments_state_created_at_idx
+  index-definition-unverified sales_attachments.sqlite_autoindex_sales_attachments_1
+  index-definition-unverified sales_channels.sales_channels_last_message_at_idx
+  index-definition-unverified sales_channels.sales_channels_last_message_id_idx
+  index-definition-unverified sales_channels.sales_channels_type_idx
+  index-definition-unverified sales_channels.sqlite_autoindex_sales_channels_1
+  index-definition-unverified sales_members.sales_members_channel_user_unique
+  index-definition-unverified sales_members.sales_members_last_read_message_id_idx
+  index-definition-unverified sales_members.sales_members_roster_idx
+  index-definition-unverified sales_members.sales_members_user_left_at_idx
+  index-definition-unverified sales_members.sqlite_autoindex_sales_members_1
+  index-definition-unverified sales_mentions.sales_mentions_message_user_unique
+  index-definition-unverified sales_mentions.sales_mentions_user_idx
+  index-definition-unverified sales_mentions.sqlite_autoindex_sales_mentions_1
+  index-definition-unverified sales_messages.sales_messages_channel_created_at_idx
+  index-definition-unverified sales_messages.sales_messages_channel_position_unique
+  index-definition-unverified sales_messages.sales_messages_channel_sender_client_unique
+  index-definition-unverified sales_messages.sales_messages_parent_id_idx
+  index-definition-unverified sales_messages.sales_messages_quoted_message_id_idx
+  index-definition-unverified sales_messages.sales_messages_reply_to_id_idx
+  index-definition-unverified sales_messages.sales_messages_thread_root_id_idx
+  index-definition-unverified sales_messages.sqlite_autoindex_sales_messages_1
+  index-definition-unverified sales_outbox.sales_outbox_event_id_unique
+  index-definition-unverified sales_outbox.sales_outbox_status_available_at_idx
+  index-definition-unverified sales_outbox.sqlite_autoindex_sales_outbox_1
+  index-definition-unverified sales_pins.sales_pins_channel_message_unique
+  index-definition-unverified sales_pins.sales_pins_message_id_idx
+  index-definition-unverified sales_pins.sqlite_autoindex_sales_pins_1
+  index-definition-unverified sales_poll_extensions.sales_poll_extensions_instance_id_idx
+  index-definition-unverified sales_poll_extensions.sales_poll_extensions_message_instance_unique
+  index-definition-unverified sales_poll_extensions.sales_poll_extensions_source_idx
+  index-definition-unverified sales_poll_extensions.sqlite_autoindex_sales_poll_extensions_1
+  index-definition-unverified sales_poll_votes.sales_poll_votes_instance_option_idx
+  index-definition-unverified sales_poll_votes.sales_poll_votes_instance_user_option_unique
+  index-definition-unverified sales_poll_votes.sqlite_autoindex_sales_poll_votes_1
+  index-definition-unverified sales_reactions.sales_reactions_message_user_emoji_unique
+  index-definition-unverified sales_reactions.sqlite_autoindex_sales_reactions_1
+  index-definition-unverified sales_receipts.sales_receipts_receipt_key
+  index-definition-unverified sales_space_state.sqlite_autoindex_sales_space_state_1
+  index-definition-unverified sales_webhook_deliveries.sales_webhook_deliveries_endpoint_id_idx
+  index-definition-unverified sales_webhook_deliveries.sales_webhook_deliveries_event_destination_unique
+  index-definition-unverified sales_webhook_deliveries.sales_webhook_deliveries_status_lease_idx
+  index-definition-unverified sales_webhook_deliveries.sales_webhook_deliveries_status_next_retry_idx
+  index-definition-unverified sales_webhook_deliveries.sqlite_autoindex_sales_webhook_deliveries_1
+  index-definition-unverified sales_webhook_endpoints.sqlite_autoindex_sales_webhook_endpoints_1
 second migrate: INFO  Nothing to migrate.
 migrate after lost journal row: schema_conflict
-after repair: INFO  Nothing to migrate.
+repair after lost journal row: repair_refused; journal unchanged
+after manual fixture cleanup: migrate restored missing step
 rollback removed sales tables: true
 
 ## 8 DDL for PostgreSQL and MySQL (pretend) + recorded objects

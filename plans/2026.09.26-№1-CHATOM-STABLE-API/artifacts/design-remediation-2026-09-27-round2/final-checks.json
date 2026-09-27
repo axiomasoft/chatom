@@ -1,0 +1,35 @@
+{
+  "fingerprint": "de75f7ad4cd21ae85bdb0af28b29904372a457cb707d9bd60641c7bc1ae7d7db",
+  "finish_event": {
+    "actor": "author-round2",
+    "attempt": 1,
+    "command": "plan-design",
+    "cost_usd": null,
+    "duration_ms": null,
+    "fingerprint": "de75f7ad4cd21ae85bdb0af28b29904372a457cb707d9bd60641c7bc1ae7d7db",
+    "friction": [],
+    "item_id": "finish",
+    "note": "Design finalized; execution has not started.",
+    "num_turns": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "result": "no-op",
+    "run_id": null,
+    "session_id": "01a0e219-a9a0-71c2-b2b1-e10bde2f91d7",
+    "ts": "2026-09-27T09:25:07Z"
+  },
+  "historical_files_byte_identical": 132,
+  "current_manifest_hashes_verified": 163,
+  "admissions": 32,
+  "items_once": 47,
+  "all_not_started": true,
+  "execution_starts_added": 0,
+  "new_design_events": 5,
+  "required_B07_C": [
+    "P07.3",
+    "P07.4"
+  ],
+  "plan_lint_exit": 0,
+  "all_owned_containers_removed": 14,
+  "own_network_removed": true,
+  "independent_audit": "not run; root next"
+}

@@ -1,0 +1,11 @@
+{
+  "outcome": "continue-root",
+  "reason": "authorized-scope-complete",
+  "evidence": [
+    "lifecycle:scope-complete",
+    "checkpoint:findings/06-design-remediation.md#sha256:f0ed616c35f372610e83b896524055d27de21c4d85da4e1256d0a495c9ca2cff",
+    "owner:independent-review-boundary;root-continues-authorized-repair-cycle"
+  ],
+  "runnable": true,
+  "schema_version": "session-continuity-decision/v1"
+}

@@ -1,0 +1,11 @@
+{
+  "cwd": "/home/vostrikov/projects/packages/chatom",
+  "effort": "xhigh",
+  "invocation": "$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design",
+  "model": "gpt-6-astra",
+  "model_class": "frontier",
+  "source": "provider-thread-state",
+  "source_version": "codex-turn-context-v1",
+  "thread_id": "01a0e1ca-97c3-7aa3-b3ee-c0c82dd5f0a7",
+  "ts": "2026-09-27T07:48:14Z"
+}

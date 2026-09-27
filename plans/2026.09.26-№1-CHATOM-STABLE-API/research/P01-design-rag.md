@@ -19,3 +19,8 @@ Captures: `artifacts/P01-design-rag/`. Версии перепроверяютс
 
 Отклонено: `research-rag/pplx-04` «shipmonk 1.8.4 от 2026-09-11» — Packagist даёт 2025-11-25
 (на контракт не влияет, версия пинится `^1.8`).
+
+
+## Design remediation 2026-09-27
+
+DA-01–05: новые внешние утверждения не добавлены. Проверка по локальному vendor, реальным design code и собственным Docker-контейнерам; provenance, версии, команды и границы — `artifacts/design-remediation-2026-09-27/README.md`. Исторические captures сохраняются.

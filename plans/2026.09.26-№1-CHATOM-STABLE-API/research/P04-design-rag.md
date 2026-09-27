@@ -19,3 +19,8 @@ Captures: `artifacts/P04-design-rag/` (индекс — `README.md`). Ответ
 - Каркас предлагал `MemberId` — отклонено дизайном (членство идентифицируется `ChannelId + ActorRef`, отдельного id в API нет; D-P04-10).
 - Внешний факт, найденный прототипом (не поиском): у `ReflectionMethod` методы трейта считаются объявленными в классе → гейт отсекает
   члены, чей файл вне `packages/` (API фреймворка, например `Dispatchable::broadcast()`).
+
+
+## Design remediation 2026-09-27
+
+DA-01–05: новые внешние утверждения не добавлены. Проверка по локальному vendor, реальным design code и собственным Docker-контейнерам; provenance, версии, команды и границы — `artifacts/design-remediation-2026-09-27/README.md`. Исторические captures сохраняются.

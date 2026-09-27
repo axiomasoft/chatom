@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "tests": 1,
+  "assertions": 3,
+  "driver": "sqlite :memory:",
+  "DDL": {
+    "baseline-sqlite.txt": {
+      "unchanged": true,
+      "sha256": "a534a5d821d17b69ff4dcce5e150ce0852c278fb65acfe5ee4ee32ffbb9f30a8"
+    },
+    "ddl-pgsql.sql": {
+      "unchanged": true,
+      "sha256": "b940db0f4eaf65037b6a25d90f72e739b399c88ea04100a91e0a47da29327a85"
+    },
+    "ddl-mysql.sql": {
+      "unchanged": true,
+      "sha256": "8a21a4a929afd522136dbe246014110cccb2f3ff8010f7267b60c237f437751d"
+    }
+  }
+}

@@ -14,7 +14,7 @@
 | Related Packages | все `packages/*`, все `clients/*` (переезжают в пакеты), `docs/`, CI, tooling |
 | Input | `audits/2026-09-25-audit.md` (входная точка, не норматив) |
 | Execution Mode | design P00–P07 по одной фазе → finish → независимый whole-plan design audit (GREEN) → execute; `PLAN3.P08`–`PLAN3.P14` — план-преемник (D33) |
-| Target Operator Classes | per-item class/effort — §3 Routing; конкретные модели, дизайн фаз и аудиты — `session-routing.md` (claude-code основной: haiku/sonnet/opus; codex и cursor — эквиваленты) |
+| Target Operator Classes | per-item class/effort — §3 Routing; единственное конкретное execution-расписание — `roadmap.md` `execution-sheet/v1`; pool/runbooks — `session-routing.md` (D34) |
 | Approval Owner | repository owner |
 | Home | repo:chatom |
 | visibility | private |
@@ -71,7 +71,7 @@ performance envelope, максимальная планка анализа, docs
 - Каждое принятое решение — `decisions/D##-*.md` (append-only). Proposal в `research/02` не
   является нормой, пока не подтверждён D#.
 - Страховочная сетка P01 должна быть зелёной перед началом P02 и оставаться зелёной после
-  каждого item (`composer check` + per-package тесты + JS-проверки затронутых пакетов).
+  каждого item (`composer check` + per-package тесты + JS-проверки затронутых пакетов). P07.3/P07.4 имеют общую атомарную границу B07-C: весь совместный diff и объединённые Validation готовы до первого закрытия; GREEN промежуточного несовместимого состояния запрещён.
 - Механические массовые переносы выполняются **инструментом** (Rector `RenameClassRector` /
   `RenameNamespaceRector` с картой, `git mv`, скрипт), карта переносов коммитится как
   артефакт фазы; ручные правки — только остаток, который инструмент не покрыл.
@@ -155,23 +155,22 @@ performance envelope, максимальная планка анализа, docs
 - Canonical statuses: `⬜ Not started`, `🟡 In progress`, `🟢 Done`, `🟠 Done with deviations`,
   `🔴 Blocked`, `⛔ Skipped by decision`.
 - Generated carriers (state, status, bundles, decision views, journal) — только через Task tooling.
-- **Маршрут запуска (обязателен).** Модель/effort — строго по §3 Routing через пины
-  `session-routing.md` (claude-code: economy=`haiku`, implementation=`sonnet`, frontier=`opus`).
-  `Exec = plan-exec` только для `implementation/medium` (команда сама ставит sonnet/medium);
-  всё остальное — `Exec = manual`: `/model <пин>` → `/effort <effort>` → `/task:plan-run <ID> <items>`.
+- **Маршрут запуска (обязателен, D34).** Семантический class/effort — §3 Routing; конкретный
+  executor/reviewer/auto-fix/checkpoint — только `roadmap.md` `execution-sheet/v1`, native launch —
+  `session-routing.md`. `Exec = plan-exec` только для `implementation/medium`; остальное —
+  `Exec = manual`/`plan-run` с provider-attested route.
   Запуск на более слабом классе/effort, чем у любого члена батча, запрещён (runtime:
   `ROUTE_UNDERSHOOT`); понижение — только новым D#.
 - **frontier-items не смешиваются в батче с implementation/economy** — решения и дизайн API/SPI
   исполняет только frontier-модель в своей сессии.
-- **Review `full` = независимое ревью другой моделью (обязательно для GREEN).** После реализации и
-  зелёной Validation, до `finalize`, исполнитель запускает отдельный контекст ревью на
-  **frontier-модели, отличной от модели исполнителя**: claude-code — subagent `chatom-reviewer`
-  (или `general-purpose`) с `model: opus`; codex — `gpt-6-astra`; cursor — `grok-4.7`. Если
-  исполнитель сам на `opus` (frontier-item) — ревьюер другого провайдера (`gpt-6-astra`) либо
-  `chatom-reviewer` на `opus` в чистом контексте с запретом видеть рассуждения исполнителя.
+- **Review `full` = независимое ревью другой моделью (обязательно для GREEN).** Нормативный
+  reviewer и effort берутся из той же строки `roadmap.md` `execution-sheet/v1`; reviewer отличается
+  от executor по модели и всегда имеет свежий actor/context без author reasoning. Вход — item-spec,
+  diff, validation evidence и для checkpoint его bounded seam. Reviewer read-only; owning executor
+  применяет поправки в текущем Scope и запускает affected Validation.
   Вход ревьюера: item-spec + diff + вывод Validation. Итог записывается в Completion Notes строкой
-  `review: <provider>/<model> <GREEN|findings:N>`; findings чинятся в том же item и ревью
-  повторяется (≤2 раунда, дальше — эскалация). Item с Review `full` без этой строки не GREEN.
+  `review: <provider>/<model> <GREEN|findings:N>`; не более 2 fix/recheck-раундов, дальше —
+  эскалация с evidence. Item с Review `full` без этой строки не GREEN.
   Review `light` — self-check + affected tests той же сессией.
 - Каждая фаза при `task:plan-design` переносит эти правила в Validation своих items (строка
   «Independent review: …» для `full`) — дизайн фазы без неё неполон.
@@ -202,8 +201,8 @@ D-P07-01). Окончательная группировка и команды �
 | solo | P02.5 | implementation/medium | plan-exec | light | Граница смежности: по D-P02-01 исполняется между B02-A и B02-C (P02.2 → P02.5 → P02.3); номер не смежен ни с одной группой — канон batch допускает только смежные номера. Тот же route, что B02-A: запускать сразу после неё в той же сессии, если хватает контекста. |
 | B02-C | P02.3 | implementation/high | manual | full | recommended: split delivery меняет семантику записи outbox (D-P02-08); первым в B02-C. |
 | B02-C | P02.4 | implementation/high | manual | full | recommended: вынос attachments + временные швы, wire-неизменность; вторым в B02-C. |
-| solo | P02.6 | economy/high | manual | light | Граница маршрута: economy/high — единственный economy-item фазы; соседи implementation (P02.4 manual, P02.7 manual full). |
-| solo | P02.7 | implementation/high | manual | full | Граница маршрута: соседи — economy (P02.6) и `plan-exec` (P02.8); JS-сборка/exports/peers — публичная поверхность npm, full-ревью. |
+| solo | P02.6 | implementation/high | manual | light | Граница контекста (D34): testkit + перенос 253 тестов + isolated install — реальная implementation-работа; solo/manual сохранён. |
+| solo | P02.7 | implementation/high | manual | full | Граница контекста: после массового переноса P02.6 и до `plan-exec` P02.8; JS-сборка/exports/peers — публичная поверхность npm, full-ревью. |
 | solo | P02.8 | implementation/medium | plan-exec | light | Граница Exec: `plan-exec` (implementation/medium) после manual P02.7; docs + перевод гейта в strict. |
 | B03-A | P03.1 | implementation/medium | plan-exec | light | recommended: перемещения по нормативной карте модулей инструментом relayout (сухой прогон при дизайне); первым в B03-A. |
 | B03-A | P03.2 | implementation/medium | plan-exec | light | recommended: раскладка companions + voice-message тем же инструментом и V-правилами; вторым в B03-A. |
@@ -230,10 +229,10 @@ D-P07-01). Окончательная группировка и команды �
 | B06-D | P06.6 | implementation/high | manual | full | recommended: негативная матрица M1–M14, docs, reconciliation; вторым в B06-D. |
 | solo | P07.1 | frontier/high | manual | full | Граница маршрута: frontier-item (SPI схемы, нейминг, компиляция и коллизии); готовое ядро + worked example в досье, отклонения — `D-P07-X*`. |
 | solo | P07.2 | implementation/high | manual | full | Граница маршрута/контекста: implementation/high между frontier P07.1 и xhigh P07.3; исполнитель миграций D25 на реальном миграторе, full-ревью. |
-| solo | P07.3 | implementation/xhigh | manual | full | Граница маршрута: implementation/xhigh — сквош baseline core, удаление дискриминатора, пары акторов (188 src-сайтов), golden DDL; необратимо после публикации. |
-| B07-D | P07.4 | implementation/high | manual | full | recommended: baseline companions по готовым шагам (poll per space, forum по forum-space); первым в B07-D (D-P07-01). |
-| B07-D | P07.5 | implementation/high | manual | full | recommended: doctor/repair/uninstall без destructive действий, негативные контроли по харнессу; вторым в B07-D. |
-| B07-D | P07.6 | implementation/high | manual | full | recommended: two-space матрица M1–M8 + fresh≡upgraded на PG/MySQL/SQLite, G-01/G-03, data-model docs; третьим в B07-D. |
+| B07-C | P07.3 | implementation/xhigh | manual | full | required: DA-02 атомарный baseline core + companions; весь B07-C проходит объединённые Validation до первого закрытия. |
+| B07-C | P07.4 | implementation/high | manual | full | required: DA-02 перевод consumers, удаление старых migrations и timestamp order в общей границе P07.3/P07.4; отдельный ready subset запрещён. |
+| B07-D | P07.5 | implementation/high | manual | full | recommended: doctor/repair/uninstall без destructive действий, негативные контроли по харнессу; первым в B07-D после полного B07-C. |
+| B07-D | P07.6 | implementation/high | manual | full | recommended: two-space матрица M1–M8 + fresh≡upgraded на PG/MySQL/SQLite, G-01/G-03, data-model docs; вторым в B07-D. |
 
 ## 5. Decision Log
 

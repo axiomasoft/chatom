@@ -503,3 +503,6 @@ Playbook P02.7:
 F-P02-04 (найдено дизайном P03, 2026-09-27) — `git grep -F` (git 2.43, PCRE `\Q…\E`) молча не находит строки с `\E`
 (`Chatom\Enums\…`), поэтому прежний `move-classes.php verify` давал ложное «чисто» для P02.3/P02.4; `verify` переписан на PHP-скан
 (`artifacts/P02-design/scripts/move-classes.php`, `artifacts/P03-design/facts/dryrun-P03.md`). Команды items не меняются.
+
+
+DA-04 transition: сохранить общий entrypoint `scripts/check-clients.sh` из P01.5; в P02.7 заменить npm install/build на frozen pnpm install и topological build всех пакетов до typecheck/test. Local check-affected и CI вызывают этот же entrypoint; Node 22/24 clean dist acceptance сохраняется.
