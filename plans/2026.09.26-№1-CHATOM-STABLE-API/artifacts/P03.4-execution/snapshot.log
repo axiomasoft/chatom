@@ -1,0 +1,18 @@
+> bash scripts/update-api-snapshot.sh
+
+   PASS  Tests\Arch\PublicApiSnapshotTest
+  ✓ public API surface matches the frozen golden (P02.4)                 0.07s  
+
+  Tests:    1 passed (1 assertions)
+  Duration: 0.11s
+  Random Order Seed: 1790603398
+
+
+   PASS  Tests\Arch\PublicApiSnapshotTest
+  ✓ public API surface matches the frozen golden (P02.4)                 0.07s  
+
+  Tests:    1 passed (1 assertions)
+  Duration: 0.12s
+  Random Order Seed: 1790603398
+
+Golden updated: tests/Arch/__snapshots__/api-surface.snapshot.php

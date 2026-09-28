@@ -22,10 +22,10 @@ X01,regex,chatom\.extensions(?!\.actions),chatom.nodes,php|docs,,D23,config key 
 X02,literal,'extensions',"'nodes'",php,packages/core/config/chatom.php;packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php;packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php,D23,top-level config section only (wire field extensions untouched); P03.4
 G01,exact,AttachExtensions,PersistExtensionNodeState,docs|php,,D35,from P00.5 rename-map
 G02,exact,ChatomDocument,MessageDocument,docs|js|php,,D35,from P00.5 rename-map
-G03,exact,DefaultChatPanel,DefaultSpaceProvider,docs|php,,D35,from P00.5 rename-map
+G03,exact,DefaultChatSpace,DefaultSpaceProvider,docs|php,,D35,from P00.5 rename-map
 G04,exact,DeliveryAttempt,WebhookDeliveryAttempt,docs|php,,D35,from P00.5 rename-map
 G05,exact,ExtensionPayload,MessageNodePayload,docs|js|php,,D35,from P00.5 rename-map
-G06,exact,extensions,nodes,docs|php,,D23,from P00.5 rename-map
+G06,exact,extensions,nodes,docs|js|php,,D23,from P00.5 rename-map
 G07,exact,PanelRegistry,SpaceRegistry,docs|php,,D23,from P00.5 rename-map
 G08,exact,participants,members,docs|js|php,,D23,from P00.5 rename-map
 G09,exact,voice,voice-message,docs|js|php,,D23,from P00.5 rename-map

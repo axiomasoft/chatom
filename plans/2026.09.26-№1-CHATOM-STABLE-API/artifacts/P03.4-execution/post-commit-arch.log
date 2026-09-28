@@ -1,0 +1,99 @@
+
+   PASS  Tests\Arch\ArchitectureGatesTest
+  ✓ L2: engine composer.json does not require a companion
+  ✓ providers keep I/O out of register()
+  ✓ L4: core does not write companion-owned tables                       0.02s  
+  ✓ companions require the engine and only forum and voice-message may require attachments
+  ✓ L3 mutation: injected internal-core import is detected, then companions stay clean
+  ✓ L1 mutation: injected core→companion import is detected, then the l… 0.01s  
+  ✓ D21: every core file lives in a declared module and no type is declared twice
+  ✓ resources do not query or persist
+  ✓ D21 mutation: a stray top-level namespace and a duplicate short name are detected
+  ✓ invalid-provider mutation is detected, then live providers stay clean
+  ✓ L3: companions do not import internal core prefixes
+  ✓ resource-query mutation is detected, then live resources stay clean
+  ✓ L4 mutation: injected foreign-table write is detected, then core stays clean
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ negative control: double-table                                       0.06s  
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.01s  
+  ✓ negative control: undeclared-command
+  ✓ ownership gate: live surfaces have strict ownership                  0.46s  
+  ✓ surface globs cannot overlap a foreign exact declaration
+  ✓ negative control: dynamic declarations remain unresolved
+  ✓ missing ownership declarations fail closed
+  ✓ negative control: npm names are owned by their actual package directory
+  ✓ negative control: foreign-namespace
+  ✓ AST scan detects named command attributes, config keys and publish groups
+
+   PASS  Tests\Arch\PackageBoundaryTest
+  ✓ packages/core source never imports companion namespaces              0.01s  
+  ✓ negative control: a synthetic companion import would fail the boundary scan
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ core companion residue matches the shrink-only inventory             0.03s  
+  ✓ residue terminology renames preserve the inventory and reject large… 0.02s  
+
+   PASS  Tests\Arch\PublicApiSnapshotTest
+  ✓ public API surface matches the frozen golden (P02.4)                 0.01s  
+
+   PASS  Tests\Arch\LegacyRegistrationTest
+  ✓ each Legacy seam has a documented removal owner
+  ✓ negative control: a direct chatom.* write is reported
+  ✓ only LegacyRegistration writes core chatom.* configuration           0.01s  
+
+   PASS  Tests\Arch\ContractsTest
+  ✓ enums live in the Enums namespace
+  ✓ contracts are interfaces
+  ✓ domain exceptions extend the base ChatomException
+
+   PASS  Tests\Arch\ArchTest
+  ✓ strict types everywhere                                              0.41s  
+  ✓ no debugging leftovers                                               0.80s  
+
+   PASS  Tests\Arch\ForumStructureTest
+  ✓ it keeps the forum Schema namespace FLAT (no domain subfolder, like core)
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Topics\CreateTopicRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Topics\ForumTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Taxonomy\ForumTaxonomyController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Topics\CreateTopicCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumTagResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumCategoryResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteProjection"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\WilsonScore"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteTally"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryTagRuleReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTagReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Votes\ForumPostVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Topics\ForumTopicController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Actions\Topics\CreateTopicAction"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Votes\CastVoteRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\ForumVoteAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\CastVoteCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Votes\ForumVoteController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Taxonomy\ForumTagRuleValidator"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Topics\ForumTopicResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategory"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategoryTagRule"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Actions\Votes\CastVoteAction"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Topics\ForumTopicAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTopicTagStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTopicTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroupMember"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Enums\Taxonomy\ForumTagType"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVoteStat"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroup"
+  ✓ it leaves no forum class in a flat tech-folder namespace after the relocation
+  ✓ it keeps the ForumServiceProvider at the package src root namespace
+
+  Tests:    76 passed (712 assertions)
+  Duration: 1.95s
+  Random Order Seed: 1790604648
+

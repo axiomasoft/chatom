@@ -1,0 +1,12 @@
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ residue terminology renames preserve the inventory and reject large… 0.02s  
+  ✓ core companion residue matches the shrink-only inventory             0.04s  
+
+   PASS  Tests\Integration\GoldenRenameMapTest
+  ✓ golden rename maps apply cumulatively and verify the resulting fixt… 0.14s  
+
+  Tests:    3 passed (574 assertions)
+  Duration: 0.24s
+  Random Order Seed: 1790603754
+

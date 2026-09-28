@@ -109,7 +109,7 @@ function patterns(array $r): array
             continue;
         }
         $q = preg_quote($from, '/');
-        $out[$r['match'] === 'exact' ? '/(?<![A-Za-z0-9_\\-])'.$q.'(?![A-Za-z0-9_\\-])/' : '/'.$q.'/'] = $to;
+        $out[$r['match'] === 'exact' ? '/(?<![A-Za-z0-9_\\-])'.$q.'(?![A-Za-z0-9_]|-(?!>))/' : '/'.$q.'/'] = $to;
     }
 
     return $out;
@@ -176,8 +176,41 @@ function loadExceptions(string $file): array
     return $out;
 }
 
+/** Preserve explicitly documented non-domain G-rule occurrences. */
+function preserveExceptions(string $file, string $code, array $rules, array $exceptions): array
+{
+    $lines = explode("\n", $code);
+    $restore = [];
+    $active = array_flip(array_column($rules, 'id'));
+    foreach ($exceptions as $e) {
+        if ($e['path'] !== $file || ! isset($active[$e['rule']]) || $e['from'] !== $e['to']) {
+            continue;
+        }
+        $currentNeedle = $e['contains'];
+        foreach ($rules as $r) {
+            if ($r['id'] !== $e['rule'] && inScope($file, $r['scope'])) {
+                foreach (patterns($r) as $re => $to) {
+                    $currentNeedle = (string) preg_replace($re, $r['match'] === 'regex' ? $to : addcslashes($to, '\\$'), $currentNeedle);
+                }
+            }
+        }
+        foreach ($lines as $i => $line) {
+            if (! str_contains($line, $e['contains']) && ! str_contains($line, $currentNeedle)) {
+                continue;
+            }
+            $token = '__PRESERVEDTERM'.count($restore).'__';
+            $pattern = '/(?<![A-Za-z0-9_\\-])'.preg_quote($e['from'], '/').'(?![A-Za-z0-9_]|-(?!>))/';
+            $lines[$i] = (string) preg_replace($pattern, $token, $line);
+            $restore[$token] = $e['from'];
+        }
+    }
+
+    return [implode("\n", $lines), $restore];
+}
+
 function rewrite(string $file, string $code, array $rules, array $exceptions): string
 {
+    [$code, $restore] = preserveExceptions($file, $code, $rules, $exceptions);
     $active = array_flip(array_column($rules, 'id'));
     $lines = explode("\n", $code);
     foreach ($exceptions as $e) {
@@ -201,7 +234,7 @@ function rewrite(string $file, string $code, array $rules, array $exceptions): s
         }
     }
 
-    return $code;
+    return strtr($code, $restore);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -245,6 +278,12 @@ switch ($cmd) {
                 $channels = array_keys($p['channels'] + ['docs' => true]);
                 sort($channels);
                 $match = in_array($p['rule'], ['term', 'exact', 'literal'], true) ? $p['rule'] : 'exact';
+                if ($p['old'] === 'DefaultChatPanel') {
+                    $p['old'] = 'DefaultChatSpace';
+                }
+                if ($p['old'] === 'extensions') {
+                    $channels = ['docs', 'js', 'php'];
+                }
                 $id = 'G'.str_pad((string) ++$added, 2, '0', STR_PAD_LEFT);
                 $out[] = implode(',', [$id, $match, $p['old'], $p['new'], implode('|', $channels), '', $p['source'] ?: 'glossary v1', 'from P00.5 rename-map']);
             }
@@ -261,9 +300,11 @@ switch ($cmd) {
     case 'verify':
         $rules = loadRules($rulesFile, $opt['ids'] ?? null);
         $channel = $opt['channel'] ?? '';
+        $exceptions = array_merge(loadExceptions($exceptionsFile), loadExceptions($plan.'/artifacts/P03/term-exceptions-extra.tsv'));
         $bad = 0;
         foreach (channelFiles($root, $channel) as $file) {
             $code = (string) file_get_contents($root.'/'.$file);
+            [$code] = preserveExceptions($file, $code, $rules, $exceptions);
             foreach ($rules as $r) {
                 if (! in_array($channel, $r['channels'], true) || ! inScope($file, $r['scope'])) {
                     continue;

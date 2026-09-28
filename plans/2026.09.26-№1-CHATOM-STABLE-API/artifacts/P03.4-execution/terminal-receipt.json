@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:6c420f5f37689d7d76abae710f281ae09fa891a5a86f97ffd9a58c95e682b3cf",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.25.1"
+  },
+  "commit_sha": "d3689ea73b4a385eea2e6c7d2a3713f10fb578df",
+  "continuity": {
+    "evidence": [
+      "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:artifacts/P03.4-execution/checkpoint.md"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:29f881397597ddc305728d3102d631c6427611176a09c3a544fedf1986c10572",
+    "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+    "state": "sha256:56704014b56c8affdc0754db56df8369d387676935560f7c2c1dc63dfd7571cf"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 129,
+    "result": "closed-green",
+    "run_id": "cf72e682324691ac7fc395829c694cdc10e19dad408861a4aaf9f141a9c85f27",
+    "sha256": "sha256:589a6703258ce3dfb69958ec0656f1feb416b1e8f799f1608608fa045c0b3a13"
+  },
+  "next_exact": "exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "rationale": {
+    "open_risks": "The three unchanged foreign plan-lint findings and the previously accepted default-main baseline RED remain recorded. The phase-base shrink-only guard is GREEN; no suppression added. PostgreSQL Golden passed on an isolated temporary DB and its owned resources were removed.",
+    "remaining": "Authorized P03.4 scope complete. B03-D (P03.5/P03.6) is the normative recommendation outside this invocation. Consume the generated rules, precise G-exception table and repaired generator; glossary-gate/reconciliation implementation belongs to that admission."
+  },
+  "recommendation": "**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | B03-D |\n| Model | implementation |\n| Thinking | medium |\n| Context | continue-root |\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:artifacts/P03.4-execution/checkpoint.md\"], \"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "B03-D",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P03.4-execution/checkpoint.md"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "implementation",
+    "thinking": "medium"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P03.4"
+}
