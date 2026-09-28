@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Controllers;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\PaginationQuery;
@@ -26,12 +26,12 @@ use Illuminate\Routing\Controller as BaseController;
 abstract class Controller extends BaseController
 {
     /**
-     * The acting Chatable resolved by the ResolveChatomUser middleware. Protected
+     * The acting Actor resolved by the ResolveChatomUser middleware. Protected
      * routes are guaranteed to have it (the middleware 401s otherwise).
      */
-    protected function actor(Request $request): Chatable
+    protected function actor(Request $request): Actor
     {
-        /** @var Chatable $actor */
+        /** @var Actor $actor */
         $actor = $request->attributes->get(ResolveChatomUser::ATTRIBUTE);
 
         return $actor;

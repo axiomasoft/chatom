@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Minimal STATEFUL fixture payload for the in-tests `test.counter` extension
@@ -13,7 +13,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * snapshot whose `count` is the mutable tally an action handler would advance in
  * Slice 6. Hand-rolled final readonly DTO like LinkCardData — illuminate/* only.
  */
-final readonly class CounterData implements ExtensionPayload
+final readonly class CounterData implements MessageNodePayload
 {
     public function __construct(
         public string $label,

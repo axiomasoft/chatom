@@ -11,7 +11,7 @@
 
 import type {
   ChannelId,
-  ChatomDocument,
+  MessageDocument,
   CursorPage,
   Message,
   MessageAttachmentInput,
@@ -331,7 +331,7 @@ export interface CreateTopicInput {
   /** A plain-text first post. Required unless `content` is present. */
   body?: string | null;
   /** A structured first-post document. Required unless `body` is present. */
-  content?: ChatomDocument | Record<string, unknown> | null;
+  content?: MessageDocument | Record<string, unknown> | null;
   forum_mode?: string | null;
   /** The placement category slug (the visibility boundary), or null for root. */
   category?: string | null;

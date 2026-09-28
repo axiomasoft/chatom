@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import type { ChatomDocument } from "@axiomasoft/chatom";
+import type { MessageDocument } from "@axiomasoft/chatom";
 import { ChatProvider } from "@axiomasoft/chatom/vue";
 import { pollExtensions } from "@axiomasoft/chatom-poll/vue";
 import { provideExtensions } from "@axiomasoft/chatom/vue";
@@ -132,7 +132,7 @@ describe("ForumTopicList", () => {
 });
 
 /** A document with one `chatom.poll` extension node. */
-function pollDoc(): ChatomDocument {
+function pollDoc(): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",

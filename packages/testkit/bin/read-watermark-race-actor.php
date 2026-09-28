@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
@@ -124,7 +124,7 @@ function runReadWatermarkRaceActor(array $payload): array
 function runWatermarkMark(
     ReadReceiptService $service,
     Channel $channel,
-    Chatable $reader,
+    Actor $reader,
     string $messageId,
     bool $hold,
 ): string {
@@ -146,7 +146,7 @@ function runWatermarkMark(
 function runWatermarkHighLow(
     ReadReceiptService $service,
     Channel $channel,
-    Chatable $reader,
+    Actor $reader,
     string $highMessageId,
     string $lowMessageId,
     bool $hold,
@@ -164,9 +164,9 @@ function runWatermarkHighLow(
     return ReadMarkTransitionCode::Created->value;
 }
 
-function watermarkActorStub(string $id): Chatable
+function watermarkActorStub(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

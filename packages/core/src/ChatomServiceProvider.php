@@ -35,8 +35,8 @@ use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
-use Chatom\Operations\Contracts\OperationReceiptStore;
-use Chatom\Operations\Internal\Persistence\ConnectionOperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\PinRepository;
@@ -118,7 +118,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // node allowlist consulted by the DocumentValidator.
         $this->app->singleton(
             ExtensionRegistry::class,
-            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->extensions,
+            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->nodes,
         );
 
         $this->app->singleton(
@@ -138,7 +138,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(PinRepository::class, EloquentPinRepository::class);
         $this->app->bind(MentionRepository::class, EloquentMentionRepository::class);
         $this->app->bind(OutboundEventSink::class, OutboxWriter::class);
-        $this->app->bind(OperationReceiptStore::class, ConnectionOperationReceiptStore::class);
+        $this->app->bind(IdempotencyReceiptStore::class, ConnectionIdempotencyReceiptStore::class);
         $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
 
         $this->app->singleton(
@@ -261,7 +261,7 @@ final class ChatomServiceProvider extends ServiceProvider
 
     /**
      * Wire the HTTP access layer (Unit 9c): alias the chatom.user middleware that
-     * resolves the acting Chatable, and load the REST routes.
+     * resolves the acting Actor, and load the REST routes.
      */
     private function registerHttpStack(): void
     {

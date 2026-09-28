@@ -108,7 +108,7 @@ export class ChatomClient {
   readonly channels: ChannelsApi;
   readonly messages: MessagesApi;
   readonly reactions: ReactionsApi;
-  readonly extensions: ExtensionsApi;
+  readonly nodes: ExtensionsApi;
   readonly pins: PinsApi;
   readonly mentions: MentionsApi;
   readonly attachments: AttachmentsApi;
@@ -133,7 +133,7 @@ export class ChatomClient {
     this.channels = new ChannelsApi(ctx);
     this.messages = new MessagesApi(ctx);
     this.reactions = new ReactionsApi(ctx);
-    this.extensions = new ExtensionsApi(ctx);
+    this.nodes = new ExtensionsApi(ctx);
     this.pins = new PinsApi(ctx);
     this.mentions = new MentionsApi(ctx);
     this.attachments = new AttachmentsApi(ctx);
@@ -427,7 +427,7 @@ class ReactionsApi extends BaseApi {
 
 class ExtensionsApi extends BaseApi {
   /**
-   * `POST messages/{message}/extensions/{instance}/actions` — dispatch a
+   * `POST messages/{message}/nodes/{instance}/actions` — dispatch a
    * user-initiated action to a stateful extension instance. The server authorizes
    * + mutates its child row idempotently (keyed by `idempotency_key`) and returns
    * `{ data }`: the ACTOR's projected instance state (source of truth for the
@@ -442,7 +442,7 @@ class ExtensionsApi extends BaseApi {
   ): Promise<ExtensionActionResult> {
     return this.http.request<ExtensionActionResult>(
       "POST",
-      `/messages/${enc(messageId)}/extensions/${enc(instanceId)}/actions`,
+      `/messages/${enc(messageId)}/nodes/${enc(instanceId)}/actions`,
       {
         body: {
           action_id: input.actionId,

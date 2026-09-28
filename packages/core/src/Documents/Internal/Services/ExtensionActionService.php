@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
@@ -20,10 +19,11 @@ use Chatom\Documents\Events\ExtensionUpdated;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
@@ -81,14 +81,14 @@ use Throwable;
 final readonly class ExtensionActionService
 {
     public function __construct(
-        private ExtensionRegistry $extensions,
+        private ExtensionRegistry $nodes,
         private Dispatcher $events,
         private Container $container,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
         private SpaceRegistry $spaces,
         private ScopeResolver $scopes,
-        private OperationReceiptStore $receipts,
+        private IdempotencyReceiptStore $receipts,
         private MessageRepository $messages,
         private Signals $signals,
     ) {}
@@ -111,7 +111,7 @@ final readonly class ExtensionActionService
         string $instanceId,
         string $actionId,
         mixed $value,
-        Chatable $actor,
+        Actor $actor,
         ?string $idempotencyKey = null,
         ?string $space = null,
     ): array {
@@ -252,7 +252,7 @@ final readonly class ExtensionActionService
      * ActionNotAllowedException (403) — the service-level safety net that runs BEFORE
      * any instance lookup, so it never leaks whether the instance exists (FIX 1).
      */
-    private function authorize(Message $message, Chatable $actor, string $space): void
+    private function authorize(Message $message, Actor $actor, string $space): void
     {
         $channelId = (string) $message->getAttribute('channel_id');
 
@@ -269,11 +269,11 @@ final readonly class ExtensionActionService
         );
 
         if (! $member instanceof ChannelMember) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
 
         if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }
 
@@ -288,7 +288,7 @@ final readonly class ExtensionActionService
         string $instanceId,
         string $actionId,
         mixed $value,
-        Chatable $actor,
+        Actor $actor,
         int $version,
         ?string $idempotencyKey,
     ): array {
@@ -332,7 +332,7 @@ final readonly class ExtensionActionService
 
     private function intent(
         string $spaceId,
-        Chatable $actor,
+        Actor $actor,
         Message $message,
         string $instanceId,
         string $extension,
@@ -365,7 +365,7 @@ final readonly class ExtensionActionService
     /**
      * @return array<string, mixed>
      */
-    private function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Chatable $actor): array
+    private function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): array
     {
         if (! $handler instanceof ProjectsActionState) {
             throw new ReceiptIntentException('Committed extension receipt has no actor projection.');
@@ -379,7 +379,7 @@ final readonly class ExtensionActionService
 
     /**
      * The `extension` node attrs for the given instanceId in the message document, or
-     * a 404 when no node carries it. Reuses ChatomDocument::extensionNodes() so the
+     * a 404 when no node carries it. Reuses MessageDocument::extensionNodes() so the
      * walk is identical to the read/write paths.
      *
      * @return array<string, mixed>
@@ -389,7 +389,7 @@ final readonly class ExtensionActionService
         $content = $message->getAttribute('content');
 
         if (is_array($content)) {
-            foreach (ChatomDocument::fromArray($content)->extensionNodes() as $attrs) {
+            foreach (MessageDocument::fromArray($content)->extensionNodes() as $attrs) {
                 if (($attrs['instanceId'] ?? null) === $instanceId) {
                     return $attrs;
                 }
@@ -412,11 +412,11 @@ final readonly class ExtensionActionService
     {
         $slug = $node['ext'] ?? null;
 
-        if (! is_string($slug) || ! $this->extensions->has($slug)) {
+        if (! is_string($slug) || ! $this->nodes->has($slug)) {
             throw new ExtensionNotInteractiveException('The targeted extension is not registered for interaction.');
         }
 
-        $definition = $this->extensions->get($slug);
+        $definition = $this->nodes->get($slug);
 
         if (! $definition->interactive || $definition->handler === null) {
             throw new ExtensionNotInteractiveException("Extension [{$slug}] is not interactive and accepts no actions.");

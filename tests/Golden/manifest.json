@@ -162,12 +162,12 @@
             {
                 "case": "success",
                 "method": "POST",
-                "route": "chatom.extensions.actions"
+                "route": "chatom.nodes.actions"
             },
             {
                 "case": "error",
                 "method": "POST",
-                "route": "chatom.extensions.actions"
+                "route": "chatom.nodes.actions"
             },
             {
                 "case": "success",

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -48,12 +48,12 @@ beforeEach(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Fixtures — Chatable stub, channel/member/message helpers, spy driver
+// Fixtures — Actor stub, channel/member/message helpers, spy driver
 // ---------------------------------------------------------------------------
 
-function bdeActor(string|int $id, string $name = 'Actor'): Chatable
+function bdeActor(string|int $id, string $name = 'Actor'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

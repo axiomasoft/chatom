@@ -24,7 +24,7 @@ abstract class TestCase extends PackageTestCase
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
      * package and the axiomasoft/chatom-poll companion: ChatomServiceProvider wires the domain,
-     * PollServiceProvider then PUSHES the chatom.poll definition into chatom.extensions
+     * PollServiceProvider then PUSHES the chatom.poll definition into chatom.nodes
      * (before the ExtensionRegistry singleton lazily hydrates from config) and
      * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
      * chatom_poll_extensions + chatom_poll_votes alongside core's default-space schema.
@@ -45,7 +45,7 @@ abstract class TestCase extends PackageTestCase
      * core test asserts an exact channel-type count) and no tables yet.
      *
      * VoiceServiceProvider joins on the extension axis like PollServiceProvider: its
-     * register() PUSHES the chatom.voice-message definition onto chatom.extensions and binds
+     * register() PUSHES the chatom.voice-message definition onto chatom.nodes and binds
      * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
      * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
      * ffprobe binary is needed.

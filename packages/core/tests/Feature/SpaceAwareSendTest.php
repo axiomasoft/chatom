@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\SendMessageData;
@@ -55,9 +55,9 @@ afterEach(function (): void {
     (new SpaceTablesBuilder)->dropAll($this->space);
 });
 
-function crmSender(): Chatable
+function crmSender(): Actor
 {
-    return new class implements Chatable
+    return new class implements Actor
     {
         public function getChatomId(): string|int
         {

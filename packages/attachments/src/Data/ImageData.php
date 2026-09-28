@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Data;
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Payload for the `chatom.image` built-in: a render-only node that points at an
@@ -15,7 +15,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * Optional `alt` text rides along for accessibility. Hand-rolled `final readonly`
  * DTO like AttachmentData — core stays illuminate/* only.
  */
-final readonly class ImageData implements ExtensionPayload
+final readonly class ImageData implements MessageNodePayload
 {
     public function __construct(
         public int $attachmentIndex,

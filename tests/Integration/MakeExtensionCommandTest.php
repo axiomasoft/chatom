@@ -122,15 +122,15 @@ it('always emits the Vue renderer carrying the required fallbackText', function 
 
 // 2. Generated code validity -------------------------------------------------
 
-it('renders a valid payload DTO implementing ExtensionPayload with fromArray/toArray/rules', function (): void {
+it('renders a valid payload DTO implementing MessageNodePayload with fromArray/toArray/rules', function (): void {
     Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
 
     $path = app_path('Chatom/Extensions/Poll/PollData.php');
     $payload = File::get($path);
 
     expect($payload)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
-        ->toContain('use Chatom\\Documents\\Contracts\\ExtensionPayload;')
-        ->toContain('final readonly class PollData implements ExtensionPayload')
+        ->toContain('use Chatom\\Documents\\Contracts\\MessageNodePayload;')
+        ->toContain('final readonly class PollData implements MessageNodePayload')
         ->toContain('public static function fromArray(array $data): self')
         ->toContain('public function toArray(): array')
         ->toContain('public function rules(): array');
@@ -150,7 +150,7 @@ it('renders a valid handler implementing ExtensionHandler for --interactive', fu
     expect($handler)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
         ->toContain('use Chatom\\Documents\\Contracts\\ExtensionHandler;')
         ->toContain('final readonly class PollHandler implements ExtensionHandler')
-        ->toContain('public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array');
+        ->toContain('public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array');
 
     exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
 
@@ -410,7 +410,7 @@ it('overwrites an existing extension when --force is passed', function (): void 
     // A forced re-run leaves the payload intact, not half-written.
     expect($exit)->toBe(0)
         ->and(File::get(app_path('Chatom/Extensions/Poll/PollData.php')))
-        ->toContain('final readonly class PollData implements ExtensionPayload');
+        ->toContain('final readonly class PollData implements MessageNodePayload');
 });
 
 it('--force prunes the prior child-table migration: exactly one remains for the table', function (): void {

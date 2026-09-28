@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Events\ChannelCreated;
@@ -37,19 +37,19 @@ use Illuminate\Testing\TestResponse;
  * without CreateTopic), channel visibility gates reads (403 for a non-member), and
  * the FormRequest rejects an empty payload (422).
  *
- * Actor wiring mirrors HttpAccessLayerTest: a header-driven UserResolver bound via
- * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor;
+ * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
+ * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor;
  * no header => null actor => the middleware 401s.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function forumActor(string|int $id): Chatable
+function forumActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -73,16 +73,16 @@ function forumActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : forumActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return forumActor($id);
         }

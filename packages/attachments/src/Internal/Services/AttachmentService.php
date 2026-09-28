@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Services;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
@@ -52,9 +52,9 @@ final readonly class AttachmentService
      * inferred from the file's MIME; the stored path is namespaced per space and
      * channel, with the staging row's opaque ID as its final segment.
      */
-    public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Chatable $actor = null): Attachment
+    public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
     {
-        if (! $actor instanceof Chatable) {
+        if (! $actor instanceof Actor) {
             throw new MessageRejectedException(reason: 'attachment_owner_required');
         }
 

@@ -30,7 +30,7 @@ function counterExtension(count: number): MessageExtension {
 /** Seed the chat's store with one message carrying a counter extension. */
 function seedCounter(chat: ChatomChat, count = 0): void {
   chat.store.upsertMessage(
-    serverMessage({ id: "m-1", channel_id: "c", extensions: [counterExtension(count)] }),
+    serverMessage({ id: "m-1", channel_id: "c", nodes: [counterExtension(count)] }),
   );
 }
 
@@ -38,7 +38,7 @@ function extData(chat: ChatomChat): Record<string, unknown> | undefined {
   return chat.store
     .messages("c")
     .find((m) => m.id === "m-1")
-    ?.extensions?.find((e) => e.instanceId === "ext-1")?.data;
+    ?.nodes?.find((e) => e.instanceId === "ext-1")?.data;
 }
 
 function mountUnderChat(chat: ChatomChat, child: Component) {

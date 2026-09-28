@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
 use Chatom\Attachments\ImagePreset;
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\LinkCardData;
 use Chatom\Documents\ExtensionPresets;
@@ -23,7 +23,7 @@ use Chatom\Documents\ExtensionPresets;
 | Stateless, dependency-free. A Unit test.
 */
 
-it('exposes exactly the two built-in extensions as ExtensionTypeDefinition instances', function (): void {
+it('exposes exactly the two built-in nodes as ExtensionTypeDefinition instances', function (): void {
     $definitions = ['chatom.image' => ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]), ...ExtensionPresets::definitions()];
 
     expect(array_keys($definitions))->toBe(['chatom.image', 'chatom.link-card'])
@@ -68,11 +68,11 @@ it('ships only render-only built-ins (none interactive, none child_table)', func
     'chatom.link-card' => 'chatom.link-card',
 ]);
 
-it('declares every built-in payload as an ExtensionPayload implementation', function (string $slug): void {
+it('declares every built-in payload as an MessageNodePayload implementation', function (string $slug): void {
     $payload = ($slug === 'chatom.image' ? ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]) : ExtensionPresets::definitions()[$slug])->payload;
 
     expect($payload)->not->toBeNull()
-        ->and(class_implements($payload))->toHaveKey(ExtensionPayload::class);
+        ->and(class_implements($payload))->toHaveKey(MessageNodePayload::class);
 })->with([
     'chatom.image' => 'chatom.image',
     'chatom.link-card' => 'chatom.link-card',

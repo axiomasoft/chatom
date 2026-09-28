@@ -1,8 +1,8 @@
 /**
  * Slice 6b (client) tests — extension interactivity round-trip:
- *   - `applyExtensionUpdated` updates `extensions[]` by instanceId, creates a
+ *   - `applyExtensionUpdated` updates `nodes[]` by instanceId, creates a
  *     missing entry, and is idempotent;
- *   - `extensions.action` POSTs the snake_case body to the action endpoint and
+ *   - `nodes.action` POSTs the snake_case body to the action endpoint and
  *     returns the `{ data }` projected state;
  *   - `dispatchExtensionAction` applies optimistically then reconciles from the
  *     REST projected state;
@@ -54,9 +54,9 @@ function counterExtension(votes: number): MessageExtension {
 }
 
 /** Seed a store with a single message carrying one extension instance. */
-function seed(extensions: MessageExtension[] = [counterExtension(0)]): ChatomStore {
+function seed(nodes: MessageExtension[] = [counterExtension(0)]): ChatomStore {
   const store = new ChatomStore();
-  store.upsertMessage(serverMessage({ id: "m-1", extensions }));
+  store.upsertMessage(serverMessage({ id: "m-1", nodes }));
   return store;
 }
 
@@ -64,7 +64,7 @@ function extOf(store: ChatomStore, instanceId: string): MessageExtension | undef
   return store
     .messages("c")
     .find((m) => m.id === "m-1")
-    ?.extensions?.find((e) => e.instanceId === instanceId);
+    ?.nodes?.find((e) => e.instanceId === instanceId);
 }
 
 describe("ChatomStore.applyExtensionUpdated", () => {
@@ -118,11 +118,11 @@ describe("ChatomStore.applyExtensionUpdated", () => {
     // Same resolved data, and only one entry (no duplicate append).
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
     expect(
-      store.messages("c").find((m) => m.id === "m-1")?.extensions,
+      store.messages("c").find((m) => m.id === "m-1")?.nodes,
     ).toHaveLength(1);
     // Structural share: data is equal both times.
-    expect(first.messages.c?.["m-1"]?.extensions).toEqual(
-      second.messages.c?.["m-1"]?.extensions,
+    expect(first.messages.c?.["m-1"]?.nodes).toEqual(
+      second.messages.c?.["m-1"]?.nodes,
     );
   });
 
@@ -140,12 +140,12 @@ describe("ChatomStore.applyExtensionUpdated", () => {
   });
 });
 
-describe("client.extensions.action", () => {
+describe("client.nodes.action", () => {
   it("POSTs the snake_case body to the action endpoint and returns { data }", async () => {
     const fake = makeFetch([{ status: 200, json: { data: { count: 7 } } }]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
 
-    const res = await client.extensions.action("m-1", "ext-1", {
+    const res = await client.nodes.action("m-1", "ext-1", {
       actionId: "increment",
       value: 1,
       idempotencyKey: "idmp-x",
@@ -154,7 +154,7 @@ describe("client.extensions.action", () => {
     expect(res).toEqual({ data: { count: 7 } });
     const call = fake.last();
     expect(call.method).toBe("POST");
-    expect(call.url).toContain("/messages/m-1/extensions/ext-1/actions");
+    expect(call.url).toContain("/messages/m-1/nodes/ext-1/actions");
     expect(call.body).toEqual({
       action_id: "increment",
       value: 1,

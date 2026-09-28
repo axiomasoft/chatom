@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,7 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('replays a stored version 1 digest and rejects an unknown version without writing', function (): void {
-    $store = app(OperationReceiptStore::class);
+    $store = app(IdempotencyReceiptStore::class);
     $space = versionSpace();
     $intent = versionIntent(key: 'version-key', body: 'stable');
 
@@ -45,9 +45,9 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
     expect($created->code)->toBe(ReceiptCode::Created)
         ->and($replayed->code)->toBe(ReceiptCode::Replayed)
         ->and($replayed->receipt?->resource_id)->toBe('message-1')
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 
-    OperationReceipt::query()->where('client_key', 'version-key')->update(['fingerprint_version' => 2]);
+    IdempotencyReceipt::query()->where('client_key', 'version-key')->update(['fingerprint_version' => 2]);
 
     $conflict = $store->execute(
         space: $space,
@@ -60,9 +60,9 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
     );
 
     expect($conflict->code)->toBe(ReceiptCode::FingerprintVersion)
-        ->and(OperationReceipt::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->value('fingerprint_version'))->toBe(2)
-        ->and(OperationReceipt::query()->value('resource_id'))->toBe('message-1');
+        ->and(IdempotencyReceipt::query()->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->value('fingerprint_version'))->toBe(2)
+        ->and(IdempotencyReceipt::query()->value('resource_id'))->toBe('message-1');
 
     try {
         $store->execute(
@@ -82,7 +82,7 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
 
     config()->set('chatom.idempotency.ttl', 1);
 
-    expect(OperationReceipt::query()->where('client_key', 'unknown-key')->exists())->toBeFalse()
+    expect(IdempotencyReceipt::query()->where('client_key', 'unknown-key')->exists())->toBeFalse()
         ->and(FingerprintVersions::supports(1))->toBeTrue()
         ->and(OperationFingerprint::version1(['body' => 'stable'])->version)->toBe(1)
         ->and(ConfigurationCompiler::compile(config('chatom'))->digest)->not->toBe('');

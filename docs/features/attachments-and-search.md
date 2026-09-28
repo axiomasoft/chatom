@@ -25,7 +25,7 @@ This keeps message sends small and idempotent, lets the storage layer own the (c
 POST {prefix}/channels/{channel}/attachments
 ```
 
-The route prefix defaults to `api/v1/chatom` (configurable via `CHATOM_ROUTE_PREFIX`). Like every chatom route it runs the base middleware (`chatom.route.middleware`, default `['api']`) plus `chatom.user`, which resolves the acting [Chatable](/concepts/members-and-grants) and returns `401` when it cannot.
+The route prefix defaults to `api/v1/chatom` (configurable via `CHATOM_ROUTE_PREFIX`). Like every chatom route it runs the base middleware (`chatom.route.middleware`, default `['api']`) plus `chatom.user`, which resolves the acting [Actor](/concepts/members-and-grants) and returns `401` when it cannot.
 
 Route name: `chatom.channels.attachments` → `AttachmentController@store`.
 

@@ -10,7 +10,7 @@
  *   - POLL CONFIG (static) comes from the node `data` snapshot
  *     (`node.attrs.data`, also surfaced on the walker-merged `state`):
  *       `{ question: string, options: [{ id, label }], allowMultiselect: boolean }`
- *   - AGGREGATE STATE (live) comes from the resolved `extensions[]` companion via
+ *   - AGGREGATE STATE (live) comes from the resolved `nodes[]` companion via
  *     `useExtensionState(instanceId)` and the `extension.updated` broadcast:
  *       `{ tallies: { <optionId>: number }, totalVotes: number }`  (NO per-viewer
  *     `voted` on the broadcast/read — that is a documented backend limitation).
@@ -44,7 +44,7 @@ const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` config snapshot, `fallbackText`). */
   node: ChatomExtensionNode;
   /**
-   * The RESOLVED instance data the walker passes (resolved `extensions[]` aggregate
+   * The RESOLVED instance data the walker passes (resolved `nodes[]` aggregate
    * merged OVER the node snapshot). We read CONFIG from the node snapshot and the
    * live AGGREGATE from `useExtensionState`, but tolerate either appearing here too.
    */
@@ -103,7 +103,7 @@ const options = computed<PollOption[]>(() => {
   return result;
 });
 
-// The live AGGREGATE — resolved `extensions[]` data (reactive; picks up the
+// The live AGGREGATE — resolved `nodes[]` data (reactive; picks up the
 // `extension.updated` broadcast). Falls back to the walker-passed `state`, then the
 // node snapshot, so a poll with a seeded aggregate renders before any vote.
 const resolved = useExtensionState(instanceId.value);

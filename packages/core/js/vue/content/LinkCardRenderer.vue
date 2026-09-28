@@ -26,7 +26,7 @@ const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` snapshot, `fallbackText`). */
   node: ChatomExtensionNode;
   /**
-   * The RESOLVED instance data the walker passes (resolved `extensions[]` state
+   * The RESOLVED instance data the walker passes (resolved `nodes[]` state
    * merged over the node snapshot). When absent, we read the node snapshot.
    */
   state?: Record<string, unknown> | undefined;

@@ -29,7 +29,7 @@ The columns (from the `chatom_members` table) and their casts:
 
 | Column                  | Type             | Meaning |
 | ----------------------- | ---------------- | ------- |
-| `user_id`               | actor id         | The `Chatable` (see [`getChatomId()`](/concepts/members-and-grants)). |
+| `user_id`               | actor id         | The `Actor` (see [`getChatomId()`](/concepts/members-and-grants)). |
 | `channel_id`            | reference        | The channel this seat belongs to. |
 | `channel_role`          | `MemberRole`     | `owner` · `moderator` · `member` · `guest` — cast to the enum. |
 | `joined_at`             | datetime         | When the seat was created. |
@@ -79,7 +79,7 @@ rules come from the channel type's grant matrix, not from this method.
 ### Adding, removing, role changes
 
 Membership is managed through `Chatom::channels()` (`ChannelService`). The actor is always a
-`Chatable`, never an Eloquent `User` — chatom is headless.
+`Actor`, never an Eloquent `User` — chatom is headless.
 
 ```php
 use Chatom\Facades\Chatom;

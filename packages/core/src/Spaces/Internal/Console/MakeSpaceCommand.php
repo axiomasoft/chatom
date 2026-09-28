@@ -32,14 +32,14 @@ final class MakeSpaceCommand extends Command
         {name : The space id (snake/kebab), e.g. crm_tasks}
         {--host= : The host model FQCN this chat embeds into}
         {--prefix= : Table name prefix (defaults to <name>_chat)}
-        {--no-participants : Generate a participant-less space (no members model)}
+        {--no-members : Generate a member-less space (no members model)}
         {--id= : Primary key strategy for this space (uuid7|ulid|bigint)}
         {--force : Overwrite files that already exist}';
 
     protected $description = 'Scaffold a chatom space provider plus its per-space models';
 
     /**
-     * Entity key => [model suffix, base model class]. The participant-less flag
+     * Entity key => [model suffix, base model class]. The member-less flag
      * drops the members entity. channels/messages/mentions are always generated;
      * reactions/pins follow the space feature defaults (on).
      *
@@ -68,10 +68,10 @@ final class MakeSpaceCommand extends Command
         $studly = Str::studly($id);
 
         $prefix = $this->resolvePrefix(id: $id);
-        $withParticipants = ! (bool) $this->option('no-participants');
+        $withMembers = ! (bool) $this->option('no-members');
         $force = (bool) $this->option('force');
 
-        $entities = $this->entitiesFor(withParticipants: $withParticipants);
+        $entities = $this->entitiesFor(withMembers: $withMembers);
 
         $models = $this->writeModels(
             studly: $studly,
@@ -88,7 +88,7 @@ final class MakeSpaceCommand extends Command
             studly: $studly,
             id: $id,
             prefix: $prefix,
-            withParticipants: $withParticipants,
+            withMembers: $withMembers,
             modelMap: $models,
             force: $force,
         );
@@ -122,11 +122,11 @@ final class MakeSpaceCommand extends Command
     }
 
     /** @return list<string> */
-    private function entitiesFor(bool $withParticipants): array
+    private function entitiesFor(bool $withMembers): array
     {
         $keys = array_keys($this->entities());
 
-        if ($withParticipants) {
+        if ($withMembers) {
             return $keys;
         }
 
@@ -186,7 +186,7 @@ final class MakeSpaceCommand extends Command
         string $studly,
         string $id,
         string $prefix,
-        bool $withParticipants,
+        bool $withMembers,
         array $modelMap,
         bool $force,
     ): ?string {
@@ -208,7 +208,7 @@ final class MakeSpaceCommand extends Command
             class: $class,
             id: $id,
             prefix: $prefix,
-            withParticipants: $withParticipants,
+            withMembers: $withMembers,
             modelMap: $modelMap,
         ));
 
@@ -240,7 +240,7 @@ final class MakeSpaceCommand extends Command
         string $class,
         string $id,
         string $prefix,
-        bool $withParticipants,
+        bool $withMembers,
         array $modelMap,
     ): string {
         $stub = $this->files->get($this->stubPath('chat-space-provider'));
@@ -249,11 +249,11 @@ final class MakeSpaceCommand extends Command
         $host = $this->option('host') !== null && $this->option('host') !== ''
             ? PHP_EOL.'            ->host(\\'.ltrim((string) $this->option('host'), '\\').'::class)'
             : '';
-        $participants = $withParticipants ? '' : PHP_EOL.'            ->withoutParticipants()';
+        $members = $withMembers ? '' : PHP_EOL.'            ->withoutMembers()';
 
         return str_replace(
-            ['{{ namespace }}', '{{ class }}', '{{ id }}', '{{ prefix }}', '{{ id_strategy }}', '{{ host }}', '{{ models }}', '{{ participants }}'],
-            [$namespace, $class, $id, $prefix, $idStrategy, $host, $this->renderModelMap(map: $modelMap), $participants],
+            ['{{ namespace }}', '{{ class }}', '{{ id }}', '{{ prefix }}', '{{ id_strategy }}', '{{ host }}', '{{ models }}', '{{ members }}'],
+            [$namespace, $class, $id, $prefix, $idStrategy, $host, $this->renderModelMap(map: $modelMap), $members],
             $stub,
         );
     }

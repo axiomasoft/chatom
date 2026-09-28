@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
@@ -42,9 +42,9 @@ beforeEach(function (): void {
 // Fixtures
 // ---------------------------------------------------------------------------
 
-function vrActor(string|int $id, string $name = 'Actor'): Chatable
+function vrActor(string|int $id, string $name = 'Actor'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

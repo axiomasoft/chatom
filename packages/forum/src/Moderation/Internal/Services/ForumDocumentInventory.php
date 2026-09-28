@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Services;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 
 /**
  * Read-only counter of the moderation-relevant node kinds in a chatom document — the
@@ -13,7 +13,7 @@ use Chatom\Documents\ChatomDocument;
  * compares plain integers against the configured caps and never re-implements the walk.
  *
  * It persists nothing and holds no state. Mentions are counted from the document's own
- * mention nodes (reusing ChatomDocument::mentionUserIds so a mention is counted the same
+ * mention nodes (reusing MessageDocument::mentionUserIds so a mention is counted the same
  * way the durable Mention rows are resolved), so the count matches what the client
  * actually embedded, not a loose plaintext regex.
  */
@@ -23,7 +23,7 @@ final readonly class ForumDocumentInventory
      * The number of DISTINCT mention targets in the document — the same set
      * ParseMentions resolves to durable Mention rows.
      */
-    public function mentionCount(ChatomDocument $document): int
+    public function mentionCount(MessageDocument $document): int
     {
         return count($document->mentionUserIds());
     }
@@ -33,7 +33,7 @@ final readonly class ForumDocumentInventory
      * plus any dedicated link node. Counted per occurrence (two links to the same URL
      * count twice) — a flooded post is what the cap guards against.
      */
-    public function linkCount(ChatomDocument $document): int
+    public function linkCount(MessageDocument $document): int
     {
         return $this->count($document, fn (array $node): int => $this->linksIn($node));
     }
@@ -43,7 +43,7 @@ final readonly class ForumDocumentInventory
      * are not in the DocumentValidator allowlist, so they are never renderable or allowed
      * and no cap consumes this count.
      */
-    public function imageCount(ChatomDocument $document): int
+    public function imageCount(MessageDocument $document): int
     {
         return $this->count($document, fn (array $node): int => ($node['type'] ?? null) === 'image' ? 1 : 0);
     }
@@ -53,7 +53,7 @@ final readonly class ForumDocumentInventory
      *
      * @param  callable(array<string, mixed>): int  $contribution
      */
-    private function count(ChatomDocument $document, callable $contribution): int
+    private function count(MessageDocument $document, callable $contribution): int
     {
         return $this->walk(nodes: $document->content, contribution: $contribution);
     }

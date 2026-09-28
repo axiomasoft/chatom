@@ -76,7 +76,7 @@ function recovery(messages, disposition = "replace", channelId = "c") {
     schema: 1,
     checkpoint_verdict: "issued",
     checkpoint: "checkpoint-1",
-    replacement: ["channel", "members", "messages", "reactions", "pins", "extensions", "viewer"],
+    replacement: ["channel", "members", "messages", "reactions", "pins", "nodes", "viewer"],
     history_continuation: null,
     viewer: { last_read_position: null },
     history_cursor: null,
@@ -96,7 +96,7 @@ function recovery(messages, disposition = "replace", channelId = "c") {
       reply_count: m.reply_count, client_message_id: m.client_message_id,
       extra_data: m.extra_data,
     })),
-    reactions: [], pins: [], extensions: [], high_position: messages.length,
+    reactions: [], pins: [], nodes: [], high_position: messages.length,
     core_only: true,
   };
 }

@@ -314,7 +314,7 @@ final class MakeExtensionCommand extends Command
         $this->newLine();
         $this->components->info("Extension [{$slug}] scaffolded.");
 
-        $this->line("Register it in <info>config/chatom.php</info> under 'extensions':");
+        $this->line("Register it in <info>config/chatom.php</info> under 'nodes':");
         $this->line("    '{$slug}' => [");
         $this->line("        'version' => 1,");
         $this->line("        'payload' => \\{$namespace}\\{$studly}Data::class,");

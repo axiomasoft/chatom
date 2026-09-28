@@ -104,7 +104,7 @@
                     "chatom.messages.*",
                     "chatom.mentions.*",
                     "chatom.reactions.*",
-                    "chatom.extensions.*",
+                    "chatom.nodes.*",
                     "chatom.pins.*",
                     "chatom.reads.*"
                 ],

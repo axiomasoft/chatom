@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * The typed `data` payload (poll CONFIG) for the `chatom.poll` extension node —
@@ -22,7 +22,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * boundary (DocumentValidator) runs against the raw node `data` array and rejects
  * the whole send on failure (extension_payload_invalid).
  */
-final readonly class PollData implements ExtensionPayload
+final readonly class PollData implements MessageNodePayload
 {
     /**
      * The smallest and largest number of options a poll may carry — a two-way

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Models\Message;
@@ -122,7 +122,7 @@ function runReactionPinTransitionActor(array $payload): array
     ];
 }
 
-function runReactionAdd(Message $message, Chatable $actor, bool $hold): string
+function runReactionAdd(Message $message, Actor $actor, bool $hold): string
 {
     if ($hold) {
         signalReactionPinGate(app('reaction-pin-race-payload'));
@@ -138,7 +138,7 @@ function runReactionAdd(Message $message, Chatable $actor, bool $hold): string
     return $created ? ReactionTransitionCode::Created->value : ReactionTransitionCode::Unchanged->value;
 }
 
-function runReactionRemove(Message $message, Chatable $actor, bool $hold): string
+function runReactionRemove(Message $message, Actor $actor, bool $hold): string
 {
     if ($hold) {
         signalReactionPinGate(app('reaction-pin-race-payload'));
@@ -149,7 +149,7 @@ function runReactionRemove(Message $message, Chatable $actor, bool $hold): strin
     return ReactionTransitionCode::Created->value;
 }
 
-function runPin(Message $message, Chatable $actor, bool $hold): string
+function runPin(Message $message, Actor $actor, bool $hold): string
 {
     if ($hold) {
         signalReactionPinGate(app('reaction-pin-race-payload'));
@@ -165,7 +165,7 @@ function runPin(Message $message, Chatable $actor, bool $hold): string
     return $created ? PinTransitionCode::Created->value : PinTransitionCode::Unchanged->value;
 }
 
-function runUnpin(Message $message, Chatable $actor, bool $hold): string
+function runUnpin(Message $message, Actor $actor, bool $hold): string
 {
     if ($hold) {
         signalReactionPinGate(app('reaction-pin-race-payload'));
@@ -176,9 +176,9 @@ function runUnpin(Message $message, Chatable $actor, bool $hold): string
     return PinTransitionCode::Created->value;
 }
 
-function actorStub(string $id): Chatable
+function actorStub(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

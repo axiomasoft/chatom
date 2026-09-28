@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Enums\ChannelAction;
@@ -80,7 +80,7 @@ final readonly class ForumTopicAuthorization
      * ChannelMember and is denied (the controller turns that into a 403
      * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check.
      */
-    public function canAcceptAnswer(Channel $channel, Chatable $actor): bool
+    public function canAcceptAnswer(Channel $channel, Actor $actor): bool
     {
         $member = $this->sender->memberOf(
             channelId: (string) $channel->getKey(),

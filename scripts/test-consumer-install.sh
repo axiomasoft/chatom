@@ -90,7 +90,7 @@ profile_requirements() {
     full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll axiomasoft/chatom-voice-message" ;;
     forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     poll) echo "axiomasoft/chatom axiomasoft/chatom-poll" ;;
-    voice) echo "axiomasoft/chatom axiomasoft/chatom-voice-message" ;;
+    voice-message) echo "axiomasoft/chatom axiomasoft/chatom-voice-message" ;;
     *) die "unknown profile: $1" ;;
   esac
 }
@@ -108,7 +108,7 @@ profile_providers() {
     full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
     poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
-    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    voice-message) echo "Chatom\\ChatomServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     *) echo "Chatom\\ChatomServiceProvider" ;;
   esac
 }

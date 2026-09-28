@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
@@ -27,13 +27,13 @@ use Illuminate\Support\Facades\Event;
  * and the after-commit dispatch of MessagePinned / MessageUnpinned. Authorization
  * tells a non-member (NotAMemberException) apart from a seated member lacking the
  * grant (ActionNotAllowedException). Pinning is idempotent on channel+message; an
- * unpin of a non-pinned message is a no-op. The actor is a Chatable stub.
+ * unpin of a non-pinned message is a no-op. The actor is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
-function pinServiceActor(string|int $id): Chatable
+function pinServiceActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

@@ -23,7 +23,7 @@ final readonly class RuntimeDefinitions
     public function __construct(
         public SpaceRegistry $spaces,
         public ChannelTypeRegistry $channelTypes,
-        public ExtensionRegistry $extensions,
+        public ExtensionRegistry $nodes,
         public CapabilityRegistry $capabilities,
         public array $drivers,
         public string $digest,

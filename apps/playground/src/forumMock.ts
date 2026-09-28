@@ -23,7 +23,7 @@ import {
   FakeTransport,
   channelName,
   type Attachment,
-  type ChatomDocument,
+  type MessageDocument,
   type CursorPage,
   type FetchLike,
   type Message,
@@ -109,7 +109,7 @@ function emptyPost(
 // Rich body demo document (a post with mentions + a link)
 // ---------------------------------------------------------------------------
 
-const RICH_POST_DOC: ChatomDocument = {
+const RICH_POST_DOC: MessageDocument = {
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -133,7 +133,7 @@ const RICH_POST_DOC: ChatomDocument = {
 };
 
 /** The accepted answer's document — carries the interactive `chatom.poll` node. */
-const POLL_POST_DOC: ChatomDocument = {
+const POLL_POST_DOC: MessageDocument = {
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -156,7 +156,7 @@ const POLL_POST_DOC: ChatomDocument = {
   ],
 };
 
-/** The resolved `extensions[]` companion for the poll post (seeded aggregate). */
+/** The resolved `nodes[]` companion for the poll post (seeded aggregate). */
 const POLL_POST_EXTENSIONS: MessageExtension[] = [
   {
     type: "chatom.poll",
@@ -184,8 +184,8 @@ interface PostSeed {
   downCount?: number;
   myVote?: 1 | -1;
   accepted?: boolean;
-  content?: ChatomDocument;
-  extensions?: MessageExtension[];
+  content?: MessageDocument;
+  nodes?: MessageExtension[];
   attachments?: Attachment[];
 }
 
@@ -282,7 +282,7 @@ const TOPIC_SEEDS: TopicSeed[] = [
         downCount: 0,
         accepted: true,
         content: POLL_POST_DOC,
-        extensions: POLL_POST_EXTENSIONS,
+        nodes: POLL_POST_EXTENSIONS,
       },
       {
         from: "u-chloe",
@@ -435,7 +435,7 @@ class ForumDb {
           body: p.body,
           created_at: isoMinutesAgo(p.minutesAgo),
           ...(p.content ? { content: p.content } : {}),
-          ...(p.extensions ? { extensions: p.extensions } : {}),
+          ...(p.nodes ? { nodes: p.nodes } : {}),
           ...(p.attachments ? { attachments: p.attachments } : {}),
           extra: {
             vote: {
@@ -453,7 +453,7 @@ class ForumDb {
 
       // Locate the poll post's ids so the chat mock can mirror them.
       const pollPost = posts.find((p) =>
-        p.extensions?.some((e) => e.instanceId === FORUM_POLL_INSTANCE),
+        p.nodes?.some((e) => e.instanceId === FORUM_POLL_INSTANCE),
       );
       if (pollPost) {
         this.pollMessageId = pollPost.id;
@@ -997,7 +997,7 @@ export function createMockForum(): MockForum {
     status: "sent",
     body: "Which token strategy should we standardise on?",
     content: POLL_POST_DOC,
-    extensions: pollExtensions,
+    nodes: pollExtensions,
     silent: false,
     reply_to_id: null,
     parent_id: null,
@@ -1047,7 +1047,7 @@ export function createMockForum(): MockForum {
 function makeChatPollFetch(
   channelId: string,
   message: Message,
-  extensions: MessageExtension[],
+  nodes: MessageExtension[],
   emit: (channelId: string, event: string, payload: unknown) => void,
 ): FetchLike {
   /** per-actor vote record for the poll (recompute tallies). */
@@ -1065,9 +1065,9 @@ function makeChatPollFetch(
       return jsonResponse(cursorPage(forChannel ? [message] : []));
     }
 
-    // POST /messages/{id}/extensions/{instance}/actions → vote
+    // POST /messages/{id}/nodes/{instance}/actions → vote
     const action = path.match(
-      /^\/messages\/([^/]+)\/extensions\/([^/]+)\/actions$/,
+      /^\/messages\/([^/]+)\/nodes\/([^/]+)\/actions$/,
     );
     if (method === "POST" && action) {
       const instanceId = decodeURIComponent(action[2]!);
@@ -1081,7 +1081,7 @@ function makeChatPollFetch(
           : [];
       votes.set(ME, selection);
 
-      const entry = extensions.find((e) => e.instanceId === instanceId);
+      const entry = nodes.find((e) => e.instanceId === instanceId);
       if (!entry) {
         return new Response(null, { status: 404 });
       }

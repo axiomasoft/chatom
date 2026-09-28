@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Internal\Policies;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Enums\ChannelAction;
@@ -18,7 +18,7 @@ use Chatom\Messages\Models\Message;
  * channel-type grant matrix (DeleteAnyMessage) via the shared evaluator, so a
  * moderator may remove a message they did not write.
  *
- * The acting subject is a Chatable (chatom is headless), so the methods take the
+ * The acting subject is a Actor (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.
  *
  * Not final: a space may swap in its own policy via Space::policies(['message' =>
@@ -36,7 +36,7 @@ readonly class MessagePolicy
     /**
      * Editing a message requires the EditOwnMessage grant and ownership.
      */
-    public function update(Chatable $actor, Message $message): bool
+    public function update(Actor $actor, Message $message): bool
     {
         if (! $this->owns($actor, $message)) {
             return false;
@@ -49,7 +49,7 @@ readonly class MessagePolicy
      * Deleting a message: the owner needs DeleteOwnMessage; a non-owner needs
      * DeleteAnyMessage (moderation).
      */
-    public function delete(Chatable $actor, Message $message): bool
+    public function delete(Actor $actor, Message $message): bool
     {
         $action = $this->owns($actor, $message)
             ? ChannelAction::DeleteOwnMessage
@@ -58,7 +58,7 @@ readonly class MessagePolicy
         return $this->grantHolds($actor, $message, $action);
     }
 
-    private function owns(Chatable $actor, Message $message): bool
+    private function owns(Actor $actor, Message $message): bool
     {
         return (string) $message->getAttribute('sender_id') === (string) $actor->getChatomId();
     }
@@ -66,7 +66,7 @@ readonly class MessagePolicy
     /**
      * Whether the actor's role in the message's channel is granted the action.
      */
-    private function grantHolds(Chatable $actor, Message $message, ChannelAction $action): bool
+    private function grantHolds(Actor $actor, Message $message, ChannelAction $action): bool
     {
         $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');

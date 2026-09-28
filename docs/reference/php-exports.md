@@ -58,17 +58,17 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 
 ## Contracts
 
-- `Chatom\Actors\Contracts\Chatable`
-- `Chatom\Actors\Contracts\UserResolver`
+- `Chatom\Actors\Contracts\Actor`
+- `Chatom\Actors\Contracts\ActorProvider`
+- `Chatom\Agents\Contracts\Agent`
 - `Chatom\Agents\Contracts\AgentHandler`
-- `Chatom\Agents\Contracts\ChatAgent`
 - `Chatom\Attachments\Contracts\AttachmentProbe`
 - `Chatom\Attachments\Contracts\AttachmentStoreRepository`
 - `Chatom\Attachments\Contracts\FinalizesValidatedAttachments`
 - `Chatom\Audit\Contracts\AuditRecorder`
 - `Chatom\Channels\Contracts\ChannelRepository`
 - `Chatom\Documents\Contracts\ExtensionHandler`
-- `Chatom\Documents\Contracts\ExtensionPayload`
+- `Chatom\Documents\Contracts\MessageNodePayload`
 - `Chatom\Documents\Contracts\ProjectsActionState`
 - `Chatom\Documents\Contracts\ProvidesViewerProjection`
 - `Chatom\Mentions\Contracts\MentionRepository`
@@ -77,7 +77,7 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Messages\Contracts\RecoveryReader`
 - `Chatom\Messages\Contracts\SearchDriver`
 - `Chatom\Notifications\Contracts\PushDriver`
-- `Chatom\Operations\Contracts\OperationReceiptStore`
+- `Chatom\Operations\Contracts\IdempotencyReceiptStore`
 - `Chatom\Outbox\Contracts\OutboundEventSink`
 - `Chatom\Pins\Contracts\PinRepository`
 - `Chatom\Reactions\Contracts\ReactionRepository`

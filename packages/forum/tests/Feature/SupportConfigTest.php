@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Configuration\Config;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,7 +21,7 @@ it('exposes only the forum companion type on the channel-types override map', fu
     // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
     // the only entry here is forum_topic, pushed by the axiomasoft/chatom-forum companion
     // registered in the shared TestCase (an installed companion legitimately
-    // extends this surface, exactly as axiomasoft/chatom-poll extends chatom.extensions).
+    // extends this surface, exactly as axiomasoft/chatom-poll extends chatom.nodes).
     expect(Config::channelTypes())->toBe([
         ForumServiceProvider::TYPE => ForumServiceProvider::definition(),
     ]);
@@ -83,12 +83,12 @@ it('exposes only the forum companion space on the spaces list', function (): voi
     // CORE ships chatom.spaces empty — the only entry here is the forum space
     // provider, pushed by the axiomasoft/chatom-forum companion registered in the shared
     // TestCase (an installed companion legitimately extends this surface, exactly
-    // as it extends chatom.channel_types and axiomasoft/chatom-poll extends chatom.extensions).
+    // as it extends chatom.channel_types and axiomasoft/chatom-poll extends chatom.nodes).
     expect(Config::spaces())->toBe([
         ForumSpaceProvider::class,
     ]);
 });
 
 it('returns the default-space provider FQCN', function (): void {
-    expect(Config::defaultSpace())->toBe(DefaultChatSpace::class);
+    expect(Config::defaultSpace())->toBe(DefaultSpaceProvider::class);
 });

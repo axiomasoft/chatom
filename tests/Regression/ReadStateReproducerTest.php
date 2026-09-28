@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -20,16 +20,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : rstateActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return rstateActor((string) $id);
         }
@@ -43,9 +43,9 @@ afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-function rstateActor(string $id = '4ead0000-0004-4000-8000-000000000004'): Chatable
+function rstateActor(string $id = '4ead0000-0004-4000-8000-000000000004'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -14,7 +14,7 @@ use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\SendContext;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,9 +25,9 @@ beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
-function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Chatable
+function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -51,12 +51,12 @@ function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Chata
 function opctx2Register(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
     $registry->register($space);
     app()->instance(SpaceRegistry::class, $registry);
 }
 
-function opctx2Channel(Chatable $sender): Channel
+function opctx2Channel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',

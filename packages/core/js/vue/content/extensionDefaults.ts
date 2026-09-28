@@ -9,7 +9,7 @@
  * frozen shallow-merge as `provideNodes`, so an override replaces a default.
  */
 
-import type { ExtensionRegistry } from "./extensions.js";
+import type { ExtensionRegistry } from "./nodes.js";
 import LinkCardRenderer from "./LinkCardRenderer.vue";
 import ImageRenderer from "./ImageRenderer.vue";
 

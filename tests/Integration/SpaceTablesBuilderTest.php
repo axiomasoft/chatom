@@ -39,7 +39,7 @@ afterEach(function () use ($prefix, $entities): void {
     Schema::dropIfExists("{$prefix}_outbox");
 });
 
-it('creates every prefixed per-space table for a participants space', function (string $entity) use ($prefix): void {
+it('creates every prefixed per-space table for a members space', function (string $entity) use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix);
 
     (new SpaceTablesBuilder)->createAll($space);
@@ -55,8 +55,8 @@ it('creates every prefixed per-space table for a participants space', function (
     'receipts',
 ]);
 
-it('omits the members table when participants are disabled', function () use ($prefix): void {
-    $space = (new Space)->id('probe')->tablePrefix($prefix)->withoutParticipants();
+it('omits the members table when members are disabled', function () use ($prefix): void {
+    $space = (new Space)->id('probe')->tablePrefix($prefix)->withoutMembers();
 
     (new SpaceTablesBuilder)->createAll($space);
 

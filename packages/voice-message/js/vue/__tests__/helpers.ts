@@ -7,7 +7,7 @@
  * real decoding.
  */
 
-import type { Attachment, ChatomDocument } from "@axiomasoft/chatom";
+import type { Attachment, MessageDocument } from "@axiomasoft/chatom";
 
 /** A recorded stub audio element the renderer drives. */
 export class StubAudio {
@@ -100,7 +100,7 @@ export function voiceAttachment(
 export function voiceDoc(
   attachmentIndex = 0,
   fallbackText = "🎤 Voice message",
-): ChatomDocument {
+): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",

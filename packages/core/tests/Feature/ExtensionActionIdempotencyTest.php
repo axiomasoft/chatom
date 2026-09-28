@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,7 +39,7 @@ it('does not let the same client key collide across messages that share an insta
     $service->act(message: $second, instanceId: 'shared-instance', actionId: 'increment', value: null, actor: $sender, idempotencyKey: 'same-key', space: 'default');
 
     expect(CounterExtension::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(2)
+        ->and(IdempotencyReceipt::query()->count())->toBe(2)
         ->and(CounterExtension::query()->where('message_id', $first->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(CounterExtension::query()->where('message_id', $second->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
@@ -62,7 +62,7 @@ it('conflicts when the same message key changes the action value', function (): 
         space: 'default',
     ))->toThrow(ReceiptConflictException::class);
 
-    expect(OperationReceipt::query()->count())->toBe(1);
+    expect(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('writes no receipt when the action has no client key', function (): void {
@@ -74,13 +74,13 @@ it('writes no receipt when the action has no client key', function (): void {
     $service->act(message: $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
     $service->act(message: $message->fresh() ?? $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
 
-    expect(OperationReceipt::query()->count())->toBe(0)
+    expect(IdempotencyReceipt::query()->count())->toBe(0)
         ->and(CounterExtension::query()->where('instance_id', 'cnt-open')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
 
-function extensionActor(string $id): Chatable
+function extensionActor(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -101,7 +101,7 @@ function extensionActor(string $id): Chatable
     };
 }
 
-function extensionChannel(Chatable $sender): Channel
+function extensionChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -118,13 +118,13 @@ function extensionChannel(Chatable $sender): Channel
     return $channel;
 }
 
-function extensionMessage(Channel $channel, Chatable $sender, string $instanceId): Message
+function extensionMessage(Channel $channel, Actor $sender, string $instanceId): Message
 {
     return app(MessageService::class)->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[
                 'type' => 'extension',

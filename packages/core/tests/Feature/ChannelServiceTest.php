@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Data\QueryChannelsData;
 use Chatom\Channels\Events\ChannelArchived;
@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Event;
  * schema: channel + roster creation with the ChannelCreated/MemberAdded fan-out,
  * the deterministic idempotent direct() get-or-create (D15), cursor-paginated
  * listing, and the membership lifecycle (add/remove/role/mute/archive/delete).
- * The actor is a Chatable stub — no real users table.
+ * The actor is a Actor stub — no real users table.
  */
 uses(RefreshDatabase::class);
 
@@ -34,12 +34,12 @@ afterEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double mirroring MessagePipelineTest: the service takes a
- * participant object (not an id) for direct() / add / remove / role / mute.
+ * Minimal Actor test double mirroring MessagePipelineTest: the service takes a
+ * member object (not an id) for direct() / add / remove / role / mute.
  */
-function channelActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
+function channelActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -129,7 +129,7 @@ it('does not seat the creator twice when they appear in memberIds', function ():
 // direct — deterministic, idempotent, order-independent (D15)
 // ---------------------------------------------------------------------------
 
-it('creates a frozen direct channel with both participants seated', function (): void {
+it('creates a frozen direct channel with both members seated', function (): void {
     $a = channelActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
     $b = channelActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
@@ -157,7 +157,7 @@ it('is idempotent on direct(): a second call returns the same channel, no duplic
         ->and(ChannelMember::query()->where('channel_id', $first->getKey())->count())->toBe(2);
 });
 
-it('resolves the same direct channel regardless of participant order (a,b)==(b,a)', function (): void {
+it('resolves the same direct channel regardless of member order (a,b)==(b,a)', function (): void {
     $a = channelActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
     $b = channelActor('2549140f-3853-bbd8-0593-0f68ab627390');
 

@@ -20,7 +20,7 @@ namespace Chatom\Documents\Contracts;
  * SEPARATE from this payload shape: the payload describes content, the handler
  * describes interaction.
  */
-interface ExtensionPayload
+interface MessageNodePayload
 {
     /**
      * Hydrate the payload from the decoded node `data` array. Implementations

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
@@ -45,7 +45,7 @@ use Illuminate\Testing\TestResponse;
  *   4. SCOPE — the content-limits gate never touches CHAT (non-forum-space) messages.
  *
  * Actor wiring mirrors ForumModerationTest / ForumVoteTest: a header-driven
- * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
+ * ActorProvider bound via config('chatom.user.resolver') resolves the acting Actor
  * from X-Chatom-Actor. openGateTopic() seats its author as Owner (default trust 100,
  * so a topic's own first post is never gated); extra actors are seated explicitly in
  * the forum space roster with the role their scenario needs.
@@ -53,12 +53,12 @@ use Illuminate\Testing\TestResponse;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function gateActor(string|int $id): Chatable
+function gateActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -82,16 +82,16 @@ function gateActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : gateActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return gateActor($id);
         }
@@ -420,17 +420,17 @@ it('never caps a member AT/ABOVE the trust threshold posting the same over-cap c
 it('counts links, images and mentions from the document (the parse behind the caps)', function (): void {
     $inventory = app(ForumDocumentInventory::class);
 
-    $doc = ChatomDocument::fromArray(gateDocWithLinks(4));
+    $doc = MessageDocument::fromArray(gateDocWithLinks(4));
     expect($inventory->linkCount($doc))->toBe(4);
 
-    $mentions = ChatomDocument::fromArray(gateDocWithMentions(3));
+    $mentions = MessageDocument::fromArray(gateDocWithMentions(3));
     expect($inventory->mentionCount($mentions))->toBe(3);
 
     // imageCount counts `image` nodes and is asserted directly (reserved/harmless in
     // v1): an image node is NOT a v1 allowlist node, so it can never reach
     // ContentLimitsPipe over the send path (ValidateContent rejects it first) and no
     // cap consumes this count.
-    $images = ChatomDocument::fromArray([
+    $images = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'image', 'attrs' => ['src' => 'https://example.test/a.png']],

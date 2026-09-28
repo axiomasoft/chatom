@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -124,7 +124,7 @@ function runMembershipTransitionActor(array $payload): array
     ];
 }
 
-function runAdd(ChannelService $service, $channel, Chatable $target, Chatable $owner, bool $hold): string
+function runAdd(ChannelService $service, $channel, Actor $target, Actor $owner, bool $hold): string
 {
     if ($hold) {
         signalMembershipGate(app('membership-race-payload'));
@@ -146,7 +146,7 @@ function runAdd(ChannelService $service, $channel, Chatable $target, Chatable $o
     }
 }
 
-function runRemove(ChannelService $service, $channel, Chatable $target, bool $hold): string
+function runRemove(ChannelService $service, $channel, Actor $target, bool $hold): string
 {
     if ($hold) {
         signalMembershipGate(app('membership-race-payload'));
@@ -163,7 +163,7 @@ function runRemove(ChannelService $service, $channel, Chatable $target, bool $ho
     }
 }
 
-function runRole(ChannelService $service, $channel, Chatable $target, bool $hold): string
+function runRole(ChannelService $service, $channel, Actor $target, bool $hold): string
 {
     if ($hold) {
         signalMembershipGate(app('membership-race-payload'));
@@ -190,7 +190,7 @@ function runRole(ChannelService $service, $channel, Chatable $target, bool $hold
     }
 }
 
-function runLastOwner(ChannelService $service, $channel, Chatable $owner, bool $hold): string
+function runLastOwner(ChannelService $service, $channel, Actor $owner, bool $hold): string
 {
     if ($hold) {
         signalMembershipGate(app('membership-race-payload'));
@@ -207,9 +207,9 @@ function runLastOwner(ChannelService $service, $channel, Chatable $owner, bool $
     }
 }
 
-function actorStub(string $id): Chatable
+function actorStub(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

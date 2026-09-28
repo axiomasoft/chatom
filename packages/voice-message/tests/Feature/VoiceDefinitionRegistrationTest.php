@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 
 /**
  * Pins the config-path registration of the chatom.voice-message definition (voice slice 1):
- * VoiceServiceProvider PUSHES its scalar/FQCN config block into chatom.extensions in
+ * VoiceServiceProvider PUSHES its scalar/FQCN config block into chatom.nodes in
  * register(), and the lazily-built ExtensionRegistry hydrates it via
  * ExtensionTypeDefinition::fromArray — so the slug resolves from the registry EXACTLY
  * like the built-in chatom.image (render-only, storage:attachment, no child table),
@@ -41,16 +41,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : voiceSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return voiceSender($id);
         }
@@ -60,9 +60,9 @@ beforeEach(function (): void {
     app()->instance($resolver::class, $resolver);
 });
 
-function voiceSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function voiceSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -85,7 +85,7 @@ function voiceSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): C
     };
 }
 
-function voiceChannel(Chatable $sender): Channel
+function voiceChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -139,14 +139,14 @@ it('shapes chatom.voice-message as a render-only attachment-backed kind using no
         ->and($definition->usesChildTable())->toBeFalse();
 });
 
-it('pushes the voice definition into chatom.extensions config without clobbering presets', function (): void {
+it('pushes the voice definition into chatom.nodes config without clobbering presets', function (): void {
     // The provider PUSHED chatom.voice-message into the config map (the cache-safe path). The
     // slug contains a dot, so it is a LITERAL array key — read it directly, not via
     // config() dot-notation traversal.
-    $extensions = config('chatom.extensions');
+    $nodes = config('chatom.nodes');
 
-    expect($extensions)->toHaveKey('chatom.voice-message')
-        ->and($extensions['chatom.voice-message'])->toBe(VoiceMessageServiceProvider::definition());
+    expect($nodes)->toHaveKey('chatom.voice-message')
+        ->and($nodes['chatom.voice-message'])->toBe(VoiceMessageServiceProvider::definition());
 
     // Config layering is preserved: the two in-core render-only presets still resolve.
     $registry = app(ExtensionRegistry::class);
@@ -167,15 +167,15 @@ it('lets a host app pre-declaring chatom.voice-message win over the package defa
         'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
     ];
 
-    config()->set('chatom.extensions', ['chatom.voice-message' => $override]);
+    config()->set('chatom.nodes', ['chatom.voice-message' => $override]);
 
     // Re-run the provider's registration against the now-populated config map.
     (new VoiceMessageServiceProvider(app()))->register();
 
-    $extensions = config('chatom.extensions');
+    $nodes = config('chatom.nodes');
 
-    expect($extensions['chatom.voice-message'])->toBe($override)
-        ->and($extensions['chatom.voice-message']['version'])->toBe(9);
+    expect($nodes['chatom.voice-message'])->toBe($override)
+        ->and($nodes['chatom.voice-message']['version'])->toBe(9);
 });
 
 // ===========================================================================
@@ -183,9 +183,9 @@ it('lets a host app pre-declaring chatom.voice-message win over the package defa
 // ===========================================================================
 
 it('accepts a chatom.voice-message block node through the registry-aware DocumentValidator', function (): void {
-    $validator = new DocumentValidator(extensions: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -208,9 +208,9 @@ it('accepts a chatom.voice-message block node through the registry-aware Documen
 });
 
 it('rejects a chatom.voice-message node whose attachmentIndex is negative', function (): void {
-    $validator = new DocumentValidator(extensions: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -239,7 +239,7 @@ it('persists a message whose content carries a valid chatom.voice-message node a
     $sender = voiceSender();
     $channel = voiceChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [

@@ -40,7 +40,7 @@ return $reaction;
 
 All three services are space-aware: the space a message or channel lives on is read from its `space` discriminator attribute (`null` for the default space), so the right table/model map is used automatically. See [Spaces](/concepts/spaces) for the multi-module model.
 
-All REST routes below sit under the configured prefix (`api/v1/chatom` by default, `CHATOM_ROUTE_PREFIX`) and run the base middleware plus `chatom.user`, which resolves the acting `Chatable` and returns **401** if none can be resolved. See the [REST API reference](/reference/rest-api).
+All REST routes below sit under the configured prefix (`api/v1/chatom` by default, `CHATOM_ROUTE_PREFIX`) and run the base middleware plus `chatom.user`, which resolves the acting `Actor` and returns **401** if none can be resolved. See the [REST API reference](/reference/rest-api).
 
 ---
 
@@ -67,7 +67,7 @@ use Chatom\Chatom;
 // Idempotent on (message, user, emoji). Fires ReactionAdded ONLY on create.
 $reaction = Chatom::reactions()->add(
     message: $message,
-    actor: $user,        // any Chatable
+    actor: $user,        // any Actor
     emoji: '👍',
 );
 
@@ -102,9 +102,9 @@ $summary = Chatom::reactions()->summary(message: $message, for: $user);
 
 | Method | Signature | Notes |
 | ------ | --------- | ----- |
-| `add` | `add(Message $message, Chatable $actor, string $emoji): Reaction` | Idempotent; refreshes `reaction_summary`; fires `ReactionAdded` only on create. Throws `ReactionNotAllowedException`. |
-| `remove` | `remove(Message $message, Chatable $actor, string $emoji): void` | Idempotent; refreshes `reaction_summary`; fires `ReactionRemoved` only on a real delete. |
-| `summary` | `summary(Message $message, ?Chatable $for = null): Collection<string, array{count:int, me:bool}>` | Reads the denormalised counts; `$for` adds the per-actor `me` flag. |
+| `add` | `add(Message $message, Actor $actor, string $emoji): Reaction` | Idempotent; refreshes `reaction_summary`; fires `ReactionAdded` only on create. Throws `ReactionNotAllowedException`. |
+| `remove` | `remove(Message $message, Actor $actor, string $emoji): void` | Idempotent; refreshes `reaction_summary`; fires `ReactionRemoved` only on a real delete. |
+| `summary` | `summary(Message $message, ?Actor $for = null): Collection<string, array{count:int, me:bool}>` | Reads the denormalised counts; `$for` adds the per-actor `me` flag. |
 
 ::: warning Read the summary off the message, not by aggregating
 The summary is denormalised onto `message.reaction_summary` (`emoji => count`, or `null` when empty) and refreshed inside the same transaction as every add/remove. List/feed reads should expose that column directly; call `summary()` only when you also need the per-actor `me` flag.
@@ -206,8 +206,8 @@ $pins = Chatom::pins()->pinsFor(
 
 | Method | Signature | Notes |
 | ------ | --------- | ----- |
-| `pin` | `pin(Message $message, Chatable $actor): Pin` | Idempotent; fires `MessagePinned` only on create. Throws `NotAMemberException` / `ActionNotAllowedException`. |
-| `unpin` | `unpin(Message $message, Chatable $actor): void` | Idempotent; fires `MessageUnpinned` only on a real delete. Same authorization. |
+| `pin` | `pin(Message $message, Actor $actor): Pin` | Idempotent; fires `MessagePinned` only on create. Throws `NotAMemberException` / `ActionNotAllowedException`. |
+| `unpin` | `unpin(Message $message, Actor $actor): void` | Idempotent; fires `MessageUnpinned` only on a real delete. Same authorization. |
 | `pinsFor` | `pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator<Pin>` | Newest-first, message eager-loaded. View authorization is the caller's precondition. |
 
 ### REST
@@ -347,13 +347,13 @@ $inbox = app(MentionService::class)->forActor(
 
 | Method | Signature | Notes |
 | ------ | --------- | ----- |
-| `forActor` | `forActor(Chatable $actor, ?string $cursor = null, ?int $limit = null, ?string $space = null): CursorPaginator<Mention>` | Newest-first; scoped to the actor; message eager-loaded; limit clamped by the repository. |
+| `forActor` | `forActor(Actor $actor, ?string $cursor = null, ?int $limit = null, ?string $space = null): CursorPaginator<Mention>` | Newest-first; scoped to the actor; message eager-loaded; limit clamped by the repository. |
 
 ### REST
 
 | Method | Path | Route name | Notes |
 | ------ | ---- | ---------- | ----- |
-| `GET` | `mentions` | `chatom.mentions.index` | The acting Chatable's own inbox, cursor-paginated. |
+| `GET` | `mentions` | `chatom.mentions.index` | The acting Actor's own inbox, cursor-paginated. |
 
 The inbox is implicitly scoped to whoever `chatom.user` resolved — there is nothing else to authorize.
 

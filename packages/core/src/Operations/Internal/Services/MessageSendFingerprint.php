@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Services;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Data\SendMessageData;
 
 /**
@@ -32,7 +32,7 @@ final readonly class MessageSendFingerprint
             'type' => $data->type->value,
         ];
 
-        if ($data->content instanceof ChatomDocument) {
+        if ($data->content instanceof MessageDocument) {
             $intent['content'] = $data->content->toArray();
         }
 

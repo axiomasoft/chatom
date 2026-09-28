@@ -6,14 +6,14 @@ namespace Chatom\Messages;
 
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Models\Message;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Read-only evaluator that builds the unified resolved extensions[] companion for
+ * Read-only evaluator that builds the unified resolved nodes[] companion for
  * the read surface (Part A4). It walks each message's `content` document, and for
  * every `extension` node produces a ResolvedExtension keyed by the node's
  * instanceId: a render-only node passes its own attrs.data through, while a
@@ -31,12 +31,12 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class MessageExtensionResolver
 {
     public function __construct(
-        private ExtensionRegistry $extensions,
+        private ExtensionRegistry $nodes,
         private CapabilityRegistry $capabilities,
     ) {}
 
     /**
-     * Resolve the extensions[] for a single message (a one-message batch).
+     * Resolve the nodes[] for a single message (a one-message batch).
      *
      * @return array<int, ResolvedExtension>
      */
@@ -46,11 +46,11 @@ final readonly class MessageExtensionResolver
     }
 
     /**
-     * Resolve the extensions[] for many messages at once, batch-loading every
+     * Resolve the nodes[] for many messages at once, batch-loading every
      * stateful kind's child rows to avoid N+1.
      *
      * @param  iterable<int, Message>  $messages
-     * @return array<string, array<int, ResolvedExtension>> message key => resolved extensions
+     * @return array<string, array<int, ResolvedExtension>> message key => resolved nodes
      */
     public function resolveMany(iterable $messages, ?string $space = null): array
     {
@@ -79,7 +79,7 @@ final readonly class MessageExtensionResolver
     {
         $document = $this->document(message: $message);
 
-        if (! $document instanceof ChatomDocument) {
+        if (! $document instanceof MessageDocument) {
             return [];
         }
 
@@ -145,11 +145,11 @@ final readonly class MessageExtensionResolver
      */
     private function mergeChildState(string $slug, array $nodeData, string $messageKey, string $instanceId, array $state): array
     {
-        if (! $this->extensions->has($slug)) {
+        if (! $this->nodes->has($slug)) {
             return $nodeData;
         }
 
-        $definition = $this->extensions->get($slug);
+        $definition = $this->nodes->get($slug);
 
         if (! $definition->usesChildTable() || $definition->model === null) {
             return $nodeData;
@@ -240,7 +240,7 @@ final readonly class MessageExtensionResolver
     {
         $models = [];
 
-        foreach ($this->extensions->all() as $definition) {
+        foreach ($this->nodes->all() as $definition) {
             if ($definition->usesChildTable() && $definition->model !== null) {
                 /** @var class-string<Model> $model */
                 $model = $definition->model;
@@ -284,7 +284,7 @@ final readonly class MessageExtensionResolver
         return $indexed;
     }
 
-    private function document(Message $message): ?ChatomDocument
+    private function document(Message $message): ?MessageDocument
     {
         $content = $message->getAttribute('content');
 
@@ -292,7 +292,7 @@ final readonly class MessageExtensionResolver
             return null;
         }
 
-        return ChatomDocument::fromArray($content);
+        return MessageDocument::fromArray($content);
     }
 
     private function key(Message $message): string

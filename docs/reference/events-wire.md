@@ -57,7 +57,7 @@ Field lists below are the frozen `data` object for each wire key. Fields not lis
 | `member.role_changed` | `channel_id: string` · `user_id: string` · `role: string` · `previous_role: string` |
 | `message.read` | `channel_id: string` · `reader_id: string` · `last_read_message_id: string` · `unread_count: int` |
 
-`message.read` announces that a participant's read cursor **advanced** to a message — it is not "message was read" for a specific message. See [Delivery receipt vs. read receipt](#delivery-receipt-vs-read-receipt).
+`message.read` announces that a member's read cursor **advanced** to a message — it is not "message was read" for a specific message. See [Delivery receipt vs. read receipt](#delivery-receipt-vs-read-receipt).
 
 ### Messages
 
@@ -156,7 +156,7 @@ These are two different facts on the wire and must not be conflated:
 
 | | Read receipt | Delivery receipt |
 | --- | --- | --- |
-| Asserts | a participant's read cursor advanced to message X | the server delivered a message to a recipient/device |
+| Asserts | a member's read cursor advanced to message X | the server delivered a message to a recipient/device |
 | Wire event | `message.read` / `viewer.read` | reserved key `message.delivered` — **not emitted** |
 | Loss tolerance | never — the cursor is monotonic | best-effort by design, once it exists |
 

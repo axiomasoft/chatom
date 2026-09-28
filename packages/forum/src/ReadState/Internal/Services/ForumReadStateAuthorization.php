@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Models\Channel;
 
@@ -31,7 +31,7 @@ final readonly class ForumReadStateAuthorization
      * Whether $actor may advance their read watermark on $channel: they must be an
      * active member of the topic channel.
      */
-    public function canRead(Channel $channel, Chatable $actor): bool
+    public function canRead(Channel $channel, Actor $actor): bool
     {
         $member = $this->sender->memberOf(
             channelId: (string) $channel->getKey(),

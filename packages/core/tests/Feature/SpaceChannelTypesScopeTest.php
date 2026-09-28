@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,12 +31,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Fixtures — Chatable stub, space registration, service accessor
+// Fixtures — Actor stub, space registration, service accessor
 // ---------------------------------------------------------------------------
 
-function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
+function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -67,7 +67,7 @@ function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', str
 function registerScopeSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
 
     foreach ($spaces as $space) {
         $registry->register($space);

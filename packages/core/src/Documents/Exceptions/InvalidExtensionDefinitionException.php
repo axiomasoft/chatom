@@ -9,7 +9,7 @@ use Chatom\Errors\Exceptions\ChatomException;
 /**
  * Raised when an ExtensionTypeDefinition is built with a malformed slug or an
  * out-of-set enum-ish field (storage, referencePolicy, nodeKind). Caught at the
- * config boundary so a typo in the `extensions` block fails fast at boot rather
+ * config boundary so a typo in the `nodes` block fails fast at boot rather
  * than silently producing a definition the validator can never honour.
  */
 final class InvalidExtensionDefinitionException extends ChatomException {}

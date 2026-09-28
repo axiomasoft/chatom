@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
@@ -18,18 +18,18 @@ require_once PackageTestCase::supportFile('RecoveryFixtures.php');
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
-            return is_string($id) && $id !== '' ? new IdChatable($id) : null;
+            return is_string($id) && $id !== '' ? new IdActor($id) : null;
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
-            return new IdChatable((string) $id);
+            return new IdActor((string) $id);
         }
     };
     config()->set('chatom.user.resolver', $resolver::class);
@@ -42,12 +42,12 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     $channelId = (string) $channel->getKey();
     app(MessageService::class)->send(new SendMessageData(
         channelId: $channelId,
-        sender: new IdChatable($actorId),
+        sender: new IdActor($actorId),
         body: 'recover me',
     ));
     app(MessageService::class)->send(new SendMessageData(
         channelId: $channelId,
-        sender: new IdChatable($actorId),
+        sender: new IdActor($actorId),
         body: 'newer',
     ));
     $url = route('chatom.channels.recovery', ['channel' => $channelId]);

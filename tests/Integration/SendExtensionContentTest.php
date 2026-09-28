@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -34,16 +34,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : extSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return extSender($id);
         }
@@ -54,11 +54,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object.
+ * Minimal Actor test double — the send pipeline takes a member object.
  */
-function extSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function extSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -85,7 +85,7 @@ function extSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Cha
  * A persisted channel plus an active membership for the sender, so
  * AuthorizeSender lets the send through.
  */
-function extChannel(Chatable $sender): Channel
+function extChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -125,9 +125,9 @@ it('resolves the DocumentValidator from the container carrying the bound registr
     // Prove the validator the app uses is registry-aware: a fresh container-built
     // validator (the same wiring the ValidateContent pipe relies on) rejects an
     // unregistered slug, which only the BOUND registry path does.
-    $validator = new DocumentValidator(extensions: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -152,7 +152,7 @@ it('persists a message whose content carries a valid registered link-card node',
     $sender = extSender();
     $channel = extChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'look:']]],
@@ -200,7 +200,7 @@ it('rolls back the whole send when a registered extension payload is invalid', f
 
     // A chatom.link-card missing the required url — rejected by the registry's
     // payload rules() at the write boundary, before the PersistMessage boundary.
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -234,7 +234,7 @@ it('rolls back the whole send when a link-card imageUrl is a javascript: uri', f
     $sender = extSender();
     $channel = extChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -279,7 +279,7 @@ it('rolls back the whole send when the content document is nested past max_depth
     config()->set('chatom.messages.max_nodes', 0);
     config()->set('chatom.messages.max_content_bytes', 0);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [

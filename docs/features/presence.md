@@ -328,10 +328,10 @@ All three features emit transition-only domain facts. Hang listeners off these t
 
 | Event | Namespace | Fires when | Carries |
 | --- | --- | --- | --- |
-| `MessagesRead` | `Chatom\Events\Members` | The read cursor moves **forward** | `Channel $channel`, `Chatable $reader`, `string $lastReadMessageId` |
-| `TypingStarted` | `Chatom\Events\Presence` | `typing()->start()` | `Channel $channel`, `Chatable $actor` |
-| `TypingStopped` | `Chatom\Events\Presence` | `typing()->stop()` | `Channel $channel`, `Chatable $actor` |
-| `PresenceChanged` | `Chatom\Events\Presence` | Online state **transitions** | `Chatable $actor`, `bool $online` |
+| `MessagesRead` | `Chatom\Events\Members` | The read cursor moves **forward** | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` |
+| `TypingStarted` | `Chatom\Events\Presence` | `typing()->start()` | `Channel $channel`, `Actor $actor` |
+| `TypingStopped` | `Chatom\Events\Presence` | `typing()->stop()` | `Channel $channel`, `Actor $actor` |
+| `PresenceChanged` | `Chatom\Events\Presence` | Online state **transitions** | `Actor $actor`, `bool $online` |
 
 See [Events & console commands](/reference/events-and-commands) for the full event catalogue.
 
@@ -339,7 +339,7 @@ See [Events & console commands](/reference/events-and-commands) for the full eve
 
 ## Notes & related
 
-- All channel-scoped endpoints here require the acting user to pass the channel's **`view`** policy; the acting `Chatable` is resolved by the `chatom.user` middleware, which returns `401` when no user can be resolved.
+- All channel-scoped endpoints here require the acting user to pass the channel's **`view`** policy; the acting `Actor` is resolved by the `chatom.user` middleware, which returns `401` when no user can be resolved.
 - The route prefix is configurable (`route.prefix`, default `api/v1/chatom`); paths above use that default.
 - Read state, typing and presence each broadcast / fan out independently of the message tables — see [Realtime broadcasting](/realtime/broadcasting).
 - For the full HTTP surface and error-code mapping, see the [REST API reference](/reference/rest-api).

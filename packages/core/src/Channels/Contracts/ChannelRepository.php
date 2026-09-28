@@ -195,7 +195,7 @@ interface ChannelRepository
     ): ChannelMember;
 
     /**
-     * The canonical direct (1:1) channel for an ordered participant pair, or
+     * The canonical direct (1:1) channel for an ordered member pair, or
      * null (D15: a deterministic id keeps one channel per pair).
      */
     public function findDirectChannel(string $channelId, ?string $space = null): ?Channel;

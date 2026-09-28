@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -19,7 +19,7 @@ use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
-use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
+use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,9 +27,9 @@ use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
-function signalTestActor(string $id = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa'): Chatable
+function signalTestActor(string $id = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string $id,
@@ -58,7 +58,7 @@ function bindSignalRecorder(): RecordingSignalRecorder
     app()->instance(SignalRecorder::class, $recorder);
     app()->forgetInstance(MessageService::class);
     app()->forgetInstance(RecoveryService::class);
-    app()->forgetInstance(DeliveryAttempt::class);
+    app()->forgetInstance(WebhookDeliveryAttempt::class);
     app()->forgetInstance(Signals::class);
     app()->forgetInstance(SendMessagePipeline::class);
 
@@ -238,7 +238,7 @@ it('records a delivery attempt without payload or URL labels', function (): void
         'next_retry_at' => now(),
     ]);
 
-    $attempts = app(DeliveryAttempt::class);
+    $attempts = app(WebhookDeliveryAttempt::class);
     $token = $attempts->claim(delivery: $delivery);
 
     expect($token)->not->toBeNull()
@@ -246,7 +246,7 @@ it('records a delivery attempt without payload or URL labels', function (): void
 
     $rows = array_values(array_filter(
         $recorder->events(),
-        static fn (array $event): bool => ($event['signal'] ?? '') === SignalName::DeliveryAttempt->value,
+        static fn (array $event): bool => ($event['signal'] ?? '') === SignalName::DeliveryOutcome->value,
     ));
 
     expect($rows)->toHaveCount(1)

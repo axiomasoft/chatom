@@ -48,7 +48,6 @@
                     },
                     "created_at": "<ts>",
                     "edited_at": null,
-                    "extensions": [],
                     "extra": {
                         "is_accepted": false,
                         "vote": {
@@ -59,6 +58,7 @@
                     },
                     "extra_data": null,
                     "id": "<id:3>",
+                    "nodes": [],
                     "parent_id": null,
                     "position": 3,
                     "reaction_summary": null,
@@ -99,7 +99,6 @@
                     },
                     "created_at": "<ts>",
                     "edited_at": null,
-                    "extensions": [],
                     "extra": {
                         "is_accepted": false,
                         "vote": {
@@ -110,6 +109,7 @@
                     },
                     "extra_data": null,
                     "id": "<id:5>",
+                    "nodes": [],
                     "parent_id": null,
                     "position": 2,
                     "reaction_summary": null,
@@ -150,7 +150,6 @@
                     },
                     "created_at": "<ts>",
                     "edited_at": null,
-                    "extensions": [],
                     "extra": {
                         "is_accepted": false,
                         "vote": {
@@ -161,6 +160,7 @@
                     },
                     "extra_data": null,
                     "id": "<id:2>",
+                    "nodes": [],
                     "parent_id": null,
                     "position": 1,
                     "reaction_summary": null,

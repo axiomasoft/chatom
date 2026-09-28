@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
@@ -80,7 +80,7 @@ function runMessageSendActor(array $payload): array
         MessageRaceHoldPipe::waitForGate($pdo);
     }
 
-    $sender = new class((string) $payload['sender_id']) implements Chatable
+    $sender = new class((string) $payload['sender_id']) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -124,7 +124,7 @@ function runMessageSendActor(array $payload): array
         'message_id' => (string) $message->getKey(),
         'messages' => Message::query()->count(),
         'outbox' => OutboxMessage::query()->count(),
-        'receipts' => OperationReceipt::query()->count(),
+        'receipts' => IdempotencyReceipt::query()->count(),
         'message' => null,
     ];
 }

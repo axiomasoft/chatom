@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\ImagePreset;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /*
@@ -29,16 +29,16 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  */
 function registryValidator(): DocumentValidator
 {
-    return new DocumentValidator(extensions: ExtensionRegistry::fromConfig(['chatom.image' => ImagePreset::definition()]));
+    return new DocumentValidator(nodes: ExtensionRegistry::fromConfig(['chatom.image' => ImagePreset::definition()]));
 }
 
 /**
  * @param  array<int, array<string, mixed>>  $content
  */
-function registryDocOf(array $content): ChatomDocument
+function registryDocOf(array $content): MessageDocument
 {
-    return ChatomDocument::fromArray([
-        'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+    return MessageDocument::fromArray([
+        'schemaVersion' => MessageDocument::SCHEMA_VERSION,
         'type' => 'doc',
         'content' => $content,
     ]);
@@ -179,7 +179,7 @@ it('degrades to shape-only when constructed without a registry (unbound path)', 
 it('degrades to shape-only when handed an EMPTY registry', function (): void {
     // An empty registry is also treated as "no registry context" (isEmpty) — the
     // slug allowlist is skipped, shape-only check stands.
-    (new DocumentValidator(extensions: new ExtensionRegistry))->validate(registryDocOf([
+    (new DocumentValidator(nodes: new ExtensionRegistry))->validate(registryDocOf([
         [
             'type' => 'extension',
             'attrs' => [

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Requests;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Validates the open-a-topic payload before it reaches ForumTopicController. The
- * author is resolved from the request attribute (the chatom.user resolver), not
+ * author is resolved from the request attribute (the chatom.actor provider), not
  * the body — the body carries only the topic title, its first post content and the
  * forum mode. The slug is DERIVED from the title server-side, never accepted from
  * the client.
@@ -90,7 +90,7 @@ final class CreateTopicRequest extends FormRequest
      * The canonical first-post document hydrated from the structured `content`
      * payload, or null when the caller sent only a plain `body`.
      */
-    public function contentDocument(): ?ChatomDocument
+    public function contentDocument(): ?MessageDocument
     {
         $content = $this->validated('content');
 
@@ -99,7 +99,7 @@ final class CreateTopicRequest extends FormRequest
         }
 
         /** @var array<string, mixed> $content */
-        return ChatomDocument::fromArray($content);
+        return MessageDocument::fromArray($content);
     }
 
     public function forumMode(): string

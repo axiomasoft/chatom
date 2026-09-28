@@ -467,7 +467,7 @@ export class ChannelHandle {
 
   /**
    * Dispatch an interactive extension action (Slice 6b). Applies optimistically
-   * to the message's resolved `extensions[]` entry, POSTs to the action endpoint,
+   * to the message's resolved `nodes[]` entry, POSTs to the action endpoint,
    * reconciles from the actor's projected state, and reverts on failure. The
    * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns
    * a handle whose `result` settles with the projected `data`.

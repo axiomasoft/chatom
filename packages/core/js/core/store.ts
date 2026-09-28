@@ -692,12 +692,12 @@ export class ChatomStore {
     });
   }
 
-  // -- extensions ------------------------------------------------------------
+  // -- nodes ------------------------------------------------------------
 
   /**
    * Apply an `extension.updated` broadcast (or reconcile a REST action's
-   * projected state) onto a message's resolved `extensions[]` companion. Locates
-   * the message by `messageId` within `channelId`, then the `extensions[]` entry
+   * projected state) onto a message's resolved `nodes[]` companion. Locates
+   * the message by `messageId` within `channelId`, then the `nodes[]` entry
    * by `instanceId`: replaces its `data` and bumps `version` (creating the entry
    * if absent, so a stateful extension whose first state lands via the broadcast
    * still shows). No-op if the message is unknown (history not yet loaded).
@@ -725,7 +725,7 @@ export class ChatomStore {
         return s;
       }
 
-      const current = existing.extensions ?? [];
+      const current = existing.nodes ?? [];
       const index = current.findIndex(
         (entry) => entry.instanceId === patch.instanceId,
       );
@@ -754,7 +754,7 @@ export class ChatomStore {
 
       const updatedMessage: StoredMessage = {
         ...existing,
-        extensions: nextExtensions,
+        nodes: nextExtensions,
       };
       return {
         ...s,

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Spaces\SpaceRegistry;
 
-function recoveryActor(string $id): Chatable
+function recoveryActor(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -59,7 +59,7 @@ function recoveryChannel(array $memberIds): Channel
 /**
  * @param  array<string, bool>  $capabilities
  */
-function recoveryContext(Chatable $actor, string $channelId, array $capabilities = []): OperationContext
+function recoveryContext(Actor $actor, string $channelId, array $capabilities = []): OperationContext
 {
     $connection = app(SpaceRegistry::class)->get('default')->connectionName();
 

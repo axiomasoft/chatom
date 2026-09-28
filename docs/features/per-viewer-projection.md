@@ -24,7 +24,7 @@ Every read splits into two layers:
 ```php
 public function forPage(
     iterable $messages,
-    Chatable $viewer,
+    Actor $viewer,
     ?string $space = null,
     ?string $channelId = null,
 ): array // message id => viewer_state, sparse
@@ -125,13 +125,13 @@ The one rule that keeps the read path O(k): the method is handed the **whole pag
 
 ## The extension framework
 
-An extension **kind** is described by one `Chatom\Documents\Data\ExtensionTypeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar or class-string, hydrated through `fromArray()` from the `chatom.extensions` config block, and guarded at construction so a malformed definition fails fast at boot.
+An extension **kind** is described by one `Chatom\Documents\Data\ExtensionTypeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar or class-string, hydrated through `fromArray()` from the `chatom.nodes` config block, and guarded at construction so a malformed definition fails fast at boot.
 
 ```php
 new ExtensionTypeDefinition(
     slug: 'chatom.poll',        // `vendor.kind`, the registry key
     version: 1,
-    payload: PollData::class,   // ExtensionPayload contract, or null
+    payload: PollData::class,   // MessageNodePayload contract, or null
     interactive: true,          // opts into an action round-trip
     storage: 'child_table',     // where instance state lives
     referencePolicy: 'snapshot',
@@ -160,9 +160,9 @@ The `storage` field decides where a kind's instance state lives:
 | `reference_policy` | `snapshot` \| `reference` \| `both` | how a shared source object is referenced — a frozen copy, a live pointer, or both. |
 | `node_kind` | `block` \| `inline` | whether the node sits on its own line or inside a paragraph. |
 | `interactive` | `bool` | whether the kind has an action round-trip; when `true`, a `handler` is required. |
-| `payload` | class-string \| `null` | the `ExtensionPayload` that validates/hydrates the node's `data` (null for payload-less kinds). |
+| `payload` | class-string \| `null` | the `MessageNodePayload` that validates/hydrates the node's `data` (null for payload-less kinds). |
 
-Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice-message`, the poll package) pushes its definition block onto `chatom.extensions` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
+Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice-message`, the poll package) pushes its definition block onto `chatom.nodes` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
 
 ## Where it plugs in
 

@@ -87,7 +87,7 @@ final class ConfigurationDiagnostics
             Capability::Attachments->value => 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
             Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the space.',
             Capability::Pins->value => 'Set chatom.models.pin or disable pins on the space.',
-            Capability::ExtensionChildStorage->value => 'Register stateful extensions with a valid Eloquent model or remove child_table kinds.',
+            Capability::ExtensionChildStorage->value => 'Register stateful nodes with a valid Eloquent model or remove child_table kinds.',
             default => 'Fix the compiled capability inputs for this generation.',
         };
     }

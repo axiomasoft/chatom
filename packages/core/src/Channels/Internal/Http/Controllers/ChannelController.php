@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Controllers;
 
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\CreateChannelData;
@@ -140,14 +140,14 @@ final class ChannelController extends Controller
             $this->policies->forChannel($model)->addMember(
                 caller: $this->actor($request),
                 channel: $model,
-                target: new IdChatable($request->targetUserId()),
+                target: new IdActor($request->targetUserId()),
             ),
             exception: ActionNotAllowedException::class,
         );
 
         $member = $this->chatom->channels()->addMember(
             channel: $model,
-            actor: new IdChatable($request->targetUserId()),
+            actor: new IdActor($request->targetUserId()),
             role: $request->role(),
             caller: $this->actor($request),
         );
@@ -168,14 +168,14 @@ final class ChannelController extends Controller
             $this->policies->forChannel($model)->removeMember(
                 caller: $this->actor($request),
                 channel: $model,
-                target: new IdChatable($member),
+                target: new IdActor($member),
             ),
             exception: ActionNotAllowedException::class,
         );
 
         $this->chatom->channels()->removeMember(
             channel: $model,
-            actor: new IdChatable($member),
+            actor: new IdActor($member),
             caller: $this->actor($request),
         );
 

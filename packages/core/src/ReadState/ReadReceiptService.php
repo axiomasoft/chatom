@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
@@ -44,7 +44,7 @@ final readonly class ReadReceiptService
      */
     public function markRead(
         Channel $channel,
-        Chatable $reader,
+        Actor $reader,
         ?Message $upTo = null,
         ?string $requestedMessageId = null,
     ): void {
@@ -121,7 +121,7 @@ final readonly class ReadReceiptService
      * mark (F7): commit positions after last_read_position, excluding their own,
      * silent and soft-deleted messages. Zero when the actor is not an active member.
      */
-    public function unreadCount(Channel $channel, Chatable $actor): int
+    public function unreadCount(Channel $channel, Actor $actor): int
     {
         $space = $this->spaceOf($channel);
         $channelId = (string) $channel->getKey();
@@ -148,7 +148,7 @@ final readonly class ReadReceiptService
      * Total unread across every channel the actor is an active member of, summed
      * from each channel's private mark.
      */
-    public function totalUnread(Chatable $actor, ?string $space = null): int
+    public function totalUnread(Actor $actor, ?string $space = null): int
     {
         return $this->channels->totalUnreadForUser(
             userId: $actor->getChatomId(),

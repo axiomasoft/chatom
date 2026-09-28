@@ -32,12 +32,12 @@ test('L2: engine composer.json does not require a companion', function (): void 
     expect($companions)->toBe([]);
 });
 
-test('companions require the engine and only forum and voice may require attachments', function (): void {
+test('companions require the engine and only forum and voice-message may require attachments', function (): void {
     $repo = p09ArchitectureRepo();
     $edges = [
         'forum' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
         'poll' => ['axiomasoft/chatom'],
-        'voice' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
+        'voice-message' => ['axiomasoft/chatom', 'axiomasoft/chatom-attachments'],
         'webhooks' => ['axiomasoft/chatom'],
         'broadcasting' => ['axiomasoft/chatom'],
         'attachments' => ['axiomasoft/chatom'],
@@ -77,7 +77,7 @@ test('L3: companions do not import internal core prefixes', function (): void {
     $coreSrc = p09ArchitectureCoreSrc();
     $hits = [];
 
-    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
+    foreach (['forum', 'poll', 'voice-message', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::internalCoreImports($repo.'/packages/'.$package.'/src', $coreSrc));
     }
 
@@ -124,7 +124,7 @@ test('providers keep I/O out of register()', function (): void {
     $repo = p09ArchitectureRepo();
     $hits = ArchitectureGateScanner::invalidRegister($repo.'/packages/core/src');
 
-    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
+    foreach (['forum', 'poll', 'voice-message', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::invalidRegister($repo.'/packages/'.$package.'/src'));
     }
 

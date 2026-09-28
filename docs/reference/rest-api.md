@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # REST API reference
 
-chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Chatable](/concepts/members-and-grants) and `401`s when it cannot.
+chatom ships a complete, headless REST surface over the chat domain: thin controllers, Laravel `FormRequest` validation, `JsonResource` responses and a single domain-exception → HTTP-status mapping. Every route runs the configured base middleware (default `api`) plus `chatom.user`, which resolves the acting [Actor](/concepts/members-and-grants) and `401`s when it cannot.
 
 This page documents all 28 **core** routes, grouped by domain, plus authentication, the error contract and cursor pagination. Behaviour beyond the wire — grants per channel type, the send pipeline, broadcasting — lives in the [Concepts](/concepts/channels-and-messages) and [Realtime](/realtime/broadcasting) sections. Companion packages add their own surface under the same prefix and auth — see [Forum package endpoints](#forum-package-endpoints) below.
 
@@ -29,52 +29,52 @@ Write endpoints accept JSON bodies (`Content-Type: application/json`); the attac
 
 ## Authentication
 
-chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomUser`](https://github.com/axiomasoft/chatom)) resolves the acting `Chatable` for every protected route, stashes it in the `chatom_user` request attribute and hands it to the controllers. If no actor can be resolved, the request is rejected with `401`.
+chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomUser`](https://github.com/axiomasoft/chatom)) resolves the acting `Actor` for every protected route, stashes it in the `chatom_user` request attribute and hands it to the controllers. If no actor can be resolved, the request is rejected with `401`.
 
 ### How the actor is resolved
 
-Resolution goes through a `UserResolver`:
+Resolution goes through a `ActorProvider`:
 
 ```php
 namespace Chatom\Contracts;
 
 use Illuminate\Http\Request;
 
-interface UserResolver
+interface ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Chatable;
+    public function resolveFromRequest(Request $request): ?Actor;
 
-    public function resolveById(string|int $id): ?Chatable;
+    public function resolveById(string|int $id): ?Actor;
 }
 ```
 
-- **Default — `AuthUserResolver`.** When `chatom.user.resolver` (`CHATOM_USER_RESOLVER`) is `null`, the acting `Chatable` is simply the guard's authenticated user, but only when that user implements [`Chatable`](/concepts/members-and-grants). A by-id lookup (`resolveById`) goes through the configured `chatom.user.model` (`CHATOM_USER_MODEL`); if no model is configured, by-id resolution returns `null`.
-- **Custom resolver.** A headless consumer (token auth, a gateway, a service identity, a bot) binds its own `UserResolver` class name in `chatom.user.resolver`. It can read the actor from anything on the request — a bearer token, a session, or a header such as `X-Chatom-Actor`.
+- **Default — `AuthActorProvider`.** When `chatom.user.resolver` (`CHATOM_ACTOR_PROVIDER`) is `null`, the acting `Actor` is simply the guard's authenticated user, but only when that user implements [`Actor`](/concepts/members-and-grants). A by-id lookup (`resolveById`) goes through the configured `chatom.user.model` (`CHATOM_USER_MODEL`); if no model is configured, by-id resolution returns `null`.
+- **Custom resolver.** A headless consumer (token auth, a gateway, a service identity, a bot) binds its own `ActorProvider` class name in `chatom.user.resolver`. It can read the actor from anything on the request — a bearer token, a session, or a header such as `X-Chatom-Actor`.
 
 ::: warning `X-Chatom-Actor` is not built in
-There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `UserResolver` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Chatable`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.
+There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `ActorProvider` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Actor`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.
 :::
 
 ```php
 // config/chatom.php — point chatom at your resolver
 'user' => [
-    'resolver' => \App\Chat\HeaderActorResolver::class, // CHATOM_USER_RESOLVER
+    'resolver' => \App\Chat\HeaderActorResolver::class, // CHATOM_ACTOR_PROVIDER
     'model'    => \App\Models\User::class,              // CHATOM_USER_MODEL
 ],
 ```
 
 ```php
 // A minimal header-based resolver
-final class HeaderActorResolver implements \Chatom\Actors\Contracts\UserResolver
+final class HeaderActorResolver implements \Chatom\Actors\Contracts\ActorProvider
 {
-    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Actors\Contracts\Chatable
+    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Actors\Contracts\Actor
     {
         $id = $request->header('X-Chatom-Actor');
 
         return $id ? \App\Models\User::find($id) : null;
     }
 
-    public function resolveById(string|int $id): ?\Chatom\Actors\Contracts\Chatable
+    public function resolveById(string|int $id): ?\Chatom\Actors\Contracts\Actor
     {
         return \App\Models\User::find($id);
     }
@@ -83,7 +83,7 @@ final class HeaderActorResolver implements \Chatom\Actors\Contracts\UserResolver
 
 ### The 401 response
 
-When the resolver returns anything that is not a `Chatable`, the middleware short-circuits before the controller runs:
+When the resolver returns anything that is not a `Actor`, the middleware short-circuits before the controller runs:
 
 ```http
 HTTP/1.1 401 Unauthorized
@@ -761,7 +761,7 @@ To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor
 ## See also
 
 - [Channels & messages](/concepts/channels-and-messages) — the domain model and the send pipeline behind these endpoints.
-- [Members, roles & grants](/concepts/members-and-grants) — `Chatable`, roles and the grant matrix the **Auth** columns reference.
+- [Members, roles & grants](/concepts/members-and-grants) — `Actor`, roles and the grant matrix the **Auth** columns reference.
 - [Spaces](/concepts/spaces) — per-space tables, features, policies and drivers selected via the `space` parameter.
 - [Drivers reference](/reference/drivers) — the search, storage and presence drivers behind search/attachments/presence.
 - [Events & console commands](/reference/events-and-commands) — the domain events these mutations emit.

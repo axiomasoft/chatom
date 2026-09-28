@@ -39,7 +39,7 @@ Several facts fire **only when state actually changed**, so listeners never see 
 | `MessageSending` | **Cancellable** | `SendMessageData $data` | Before the send pipeline runs. No `Message` exists yet. A listener returning `false` aborts the send. |
 | `MessageSent` | Fact | `Message $message`, `SendMessageData $data` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
 | `MessageEdited` | Fact | `Message $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
-| `MessageDeleted` | Fact | `Message $message`, `Chatable $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
+| `MessageDeleted` | Fact | `Message $message`, `Actor $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
 
 Full namespace: `Chatom\Events\Messages\*`.
 
@@ -95,7 +95,7 @@ Full namespace: `Chatom\Events\Channels\*`.
 | `MemberAdded` | Fact | `Channel $channel`, `ChannelMember $member` | After an actor became (or rejoined as) an active member. Also fired once per initial member during channel creation. |
 | `MemberRemoved` | Fact | `Channel $channel`, `string\|int $userId` | After an actor left or was removed (soft, via `left_at`). Carries the actor **id**, not the now-inactive membership row. |
 | `MemberRoleChanged` | Fact | `Channel $channel`, `ChannelMember $member`, `MemberRole $previousRole` | After a role change. Carries the previous role so listeners can react to the transition. |
-| `MessagesRead` | Fact | `Channel $channel`, `Chatable $reader`, `string $lastReadMessageId` | When a reader's cursor **advanced** to a message. Read-state is a pointer (`last_read_message_id`), so this carries the message read up to — not a row per message. Silent when the cursor didn't move. |
+| `MessagesRead` | Fact | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` | When a reader's cursor **advanced** to a message. Read-state is a pointer (`last_read_message_id`), so this carries the message read up to — not a row per message. Silent when the cursor didn't move. |
 
 Full namespace: `Chatom\Events\Members\*`.
 
@@ -123,9 +123,9 @@ Presence is **ephemeral**: it lives in the `PresenceStore` (TTL-backed cache/red
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `PresenceChanged` | Fact | `Chatable $actor`, `bool $online` | Only on an online-state **transition** — offline→online on first heartbeat, online→offline on `markOffline()`. `$online` distinguishes the direction. |
-| `TypingStarted` | Fact | `Channel $channel`, `Chatable $actor` | When an actor starts typing. Derived from the typing key in the `PresenceStore`. |
-| `TypingStopped` | Fact | `Channel $channel`, `Chatable $actor` | When an actor stops typing (explicitly, or when the typing key expires). |
+| `PresenceChanged` | Fact | `Actor $actor`, `bool $online` | Only on an online-state **transition** — offline→online on first heartbeat, online→offline on `markOffline()`. `$online` distinguishes the direction. |
+| `TypingStarted` | Fact | `Channel $channel`, `Actor $actor` | When an actor starts typing. Derived from the typing key in the `PresenceStore`. |
+| `TypingStopped` | Fact | `Channel $channel`, `Actor $actor` | When an actor stops typing (explicitly, or when the typing key expires). |
 
 Full namespace: `Chatom\Events\Presence\*`. See [Read receipts, typing & presence](/features/presence).
 
@@ -273,12 +273,12 @@ First-run installer. It:
 php artisan chatom:make-space <name> \
   [--host=App\Models\YourModel] \
   [--prefix=...] \
-  [--no-participants] \
+  [--no-members] \
   [--id=uuid7|ulid|bigint] \
   [--force]
 ```
 
-Scaffolds a [space](/concepts/spaces): a consumer-owned `ChatSpaceProvider` subclass in `app/Chatom/Spaces/{Studly}ChatSpace.php` plus the **concrete per-space models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the space feature defaults (on); the `members` model is dropped with `--no-participants`.
+Scaffolds a [space](/concepts/spaces): a consumer-owned `ChatSpaceProvider` subclass in `app/Chatom/Spaces/{Studly}ChatSpace.php` plus the **concrete per-space models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the space feature defaults (on); the `members` model is dropped with `--no-members`.
 
 It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.spaces')` and running [`chatom:space:migrations`](#chatom-space-migrations) are the next steps it prints.
 
@@ -287,7 +287,7 @@ It deliberately does **not** touch the published config or generate migrations �
 | `name` (required) | Space id in snake/kebab case, e.g. `crm_tasks` (normalised to snake_case). |
 | `--host=` | The host model FQCN this chat embeds into (written into the provider's `->host(...)`). |
 | `--prefix=` | Table-name prefix. Defaults to `<name>_chat`. |
-| `--no-participants` | Generate a participant-less space — no members model, provider gets `->withoutParticipants()`. |
+| `--no-members` | Generate a member-less space — no members model, provider gets `->withoutMembers()`. |
 | `--id=` | Primary-key strategy for this space (`uuid7` \| `ulid` \| `bigint`). Falls back to `config('chatom.ids.default')`. |
 | `--force` | Overwrite existing model/provider files (otherwise the command errors and aborts on a collision). |
 
@@ -350,7 +350,7 @@ Reclaims settled webhook plumbing past the retention window:
 
 Pending/failed work and active rows are always kept — only fully settled history is removed.
 
-Operation receipts are a separate path. `chatom:prune` does not delete them. There is no measured client-retry horizon, so in-flight, rolled-back, and committed receipts stay, including rows whose resource was deleted or purged. `idempotency.ttl` is not that horizon. Webhook `--days` does not apply to receipts.
+Idempotency receipts are a separate path. `chatom:prune` does not delete them. There is no measured client-retry horizon, so in-flight, rolled-back, and committed receipts stay, including rows whose resource was deleted or purged. `idempotency.ttl` is not that horizon. Webhook `--days` does not apply to receipts.
 
 | Option | Effect |
 | --- | --- |

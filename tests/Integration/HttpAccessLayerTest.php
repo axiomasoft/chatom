@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
@@ -26,24 +26,24 @@ use Illuminate\Support\Facades\Route;
  * Resources (shape + no internal leakage), the policies (403 on a non-member /
  * insufficient grant), and the domain-exception -> 4xx mapping (404/403/429/413).
  *
- * Acting Chatable: the package owns no users table, so a test UserResolver
- * (HeaderUserResolver) is bound through config('chatom.user.resolver'). It reads
+ * Acting Actor: the package owns no users table, so a test ActorProvider
+ * (HeaderActorProvider) is bound through config('chatom.user.resolver'). It reads
  * the actor id from the X-Chatom-Actor header, so each request can act as a
- * different Chatable; absence of the header yields a null actor -> a hard 401.
+ * different Actor; absence of the header yields a null actor -> a hard 401.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
 /**
- * A minimal Chatable carrying an id (mirrors the production IdChatable but kept
+ * A minimal Actor carrying an id (mirrors the production IdActor but kept
  * local so the tests do not depend on an internal HTTP adapter).
  */
-function httpActor(string|int $id): Chatable
+function httpActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -67,22 +67,22 @@ function httpActor(string|int $id): Chatable
 }
 
 /**
- * Bind a UserResolver that resolves the acting Chatable from the X-Chatom-Actor
+ * Bind a ActorProvider that resolves the acting Actor from the X-Chatom-Actor
  * request header. With no header the actor is null, exercising the middleware's
  * 401 path. Bound through config('chatom.user.resolver') exactly as a headless
  * consumer would wire its own resolver.
  */
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : httpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return httpActor($id);
         }

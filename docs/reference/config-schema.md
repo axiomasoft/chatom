@@ -23,8 +23,8 @@ A complete inventory of the keys chatom (and its companion packages) publish und
 
 | Key | Type | Default | Env | Per-space | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `user.resolver` | `?class-string` | `null` | `CHATOM_USER_RESOLVER` | no | FQCN of a custom `UserResolver`. `null` uses the built-in `AuthUserResolver` (the guard's authenticated user). |
-| `user.model` | `?class-string` | `null` → falls back to `auth.providers.users.model` | `CHATOM_USER_MODEL` | no | The `Chatable` model used to resolve an actor by id. |
+| `user.resolver` | `?class-string` | `null` | `CHATOM_ACTOR_PROVIDER` | no | FQCN of a custom `ActorProvider`. `null` uses the built-in `AuthActorProvider` (the guard's authenticated user). |
+| `user.model` | `?class-string` | `null` → falls back to `auth.providers.users.model` | `CHATOM_USER_MODEL` | no | The `Actor` model used to resolve an actor by id. |
 
 ### `table_names` — default-space table names
 
@@ -80,7 +80,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 | Key | Type | Default | Per-space | Purpose |
 | --- | --- | --- | --- | --- |
 | `spaces` | `array<int, class-string>` | `[]` | no | List of `ChatSpaceProvider` FQCNs to register. |
-| `default_space` | class-string | `Chatom\Spaces\DefaultChatSpace` | no | Provider used when a call omits a space. |
+| `default_space` | class-string | `Chatom\Spaces\DefaultSpaceProvider` | no | Provider used when a call omits a space. |
 
 ### `migrations` — generated per-space migration output
 
@@ -121,11 +121,11 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 | --- | --- | --- | --- | --- |
 | `channel_types` | map string→array | `[]` (layered over the `messaging`/`team`/`support` presets) | partially — `Space::channelTypes()` narrows the allowed set; it cannot rewrite a type's definition | Override an existing preset wholesale or register a new channel type. Arrays only, hydrated via `ChannelTypeDefinition::fromArray` — config-cache safe. |
 
-### `extensions` — document node registry
+### `nodes` — document node registry
 
 | Key | Type | Default | Per-space | Purpose |
 | --- | --- | --- | --- | --- |
-| `extensions` | map string→array | `[]` (layered over the built-in presets) | no | Allow-list of content-document node types — the write boundary for rich content. Scalars and FQCN strings only. |
+| `nodes` | map string→array | `[]` (layered over the built-in presets) | no | Allow-list of content-document node types — the write boundary for rich content. Scalars and FQCN strings only. |
 
 ### `idempotency` — action deduplication window
 
@@ -172,7 +172,7 @@ A handful of root keys hold an array a consumer typically edits *by one entry* �
 :::
 
 ::: warning config-cache safety: scalars, arrays and FQCN strings only
-Closures and objects cannot be serialized by `config:cache`. Every chatom config value is a scalar, a string, an array, or a class-string — this is *why* spaces, channel types, extensions, id strategies and pipeline stages are declared as FQCN strings and arrays rather than fluent objects: it lets the whole config tree run under `config:cache` in production without losing behaviour.
+Closures and objects cannot be serialized by `config:cache`. Every chatom config value is a scalar, a string, an array, or a class-string — this is *why* spaces, channel types, nodes, id strategies and pipeline stages are declared as FQCN strings and arrays rather than fluent objects: it lets the whole config tree run under `config:cache` in production without losing behaviour.
 :::
 
 ::: tip `env()` only inside config files
@@ -200,13 +200,13 @@ Per-space overridability is a property of the *reader*, not the key — a `Space
 | Arbitrary setting | `Space::setting()` / `Space::settings()`, read via `Space::settingValue()` | any key in the closed list below | `messages.max_length`, `attachments.allowed_types`, `attachments.max_size`, `slow_mode`. |
 | Policies | `Space::policies(array $map)` | no config key — space-only surface | — |
 | Feature flags | `Space::features(array $flags)` / `Space::feature()` | `extra_data.enabled` and space-only flags | — |
-| Table prefix, host, participants, resource | `tablePrefix()`, `host()`, `participants()`, `resource()` | no config key — space-only surface | — |
+| Table prefix, host, members, resource | `tablePrefix()`, `host()`, `members()`, `resource()` | no config key — space-only surface | — |
 
 **What a space cannot override, and why:**
 
 - **Routing** (`route.*`) — routes register once per application; the space arrives as a request parameter, not a route-time choice.
 - **Actor resolution** (`user.*`) — the actor resolves *before* the space is known; it's an input to middleware, not a space property.
-- **The id-strategy registry** (`ids.strategies`), **extensions registry** (`extensions`), **space list** (`spaces`), **default space** (`default_space`) — a space cannot override the registry it is itself a member of.
+- **The id-strategy registry** (`ids.strategies`), **nodes registry** (`nodes`), **space list** (`spaces`), **default space** (`default_space`) — a space cannot override the registry it is itself a member of.
 - **Document ceilings** (`messages.max_nodes`, `messages.max_content_bytes`, `messages.max_depth`) and the **idempotency window** (`idempotency.*`) — these are DoS-protection ceilings, not behaviour knobs; raising them at the space level would weaken protection for the whole application, not just that space.
 - **Pagination** (`pagination.*`) — part of the wire contract; per-space variance would be observable as inconsistent API behaviour.
 

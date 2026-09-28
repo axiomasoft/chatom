@@ -20,7 +20,7 @@
  * showing the live aggregate moving.
  */
 import { computed, onMounted, ref } from "vue";
-import type { ChatomDocument } from "@axiomasoft/chatom";
+import type { MessageDocument } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions, useChatom, useMessages } from "@axiomasoft/chatom/vue";
 import CounterRenderer from "./CounterRenderer.vue";
 import type { MockChat } from "./mock.js";
@@ -39,7 +39,7 @@ provideExtensions({ "test.counter": CounterRenderer });
 const chat = useChatom();
 
 // The counter document: a single test.counter extension node.
-const doc = computed<ChatomDocument>(() => ({
+const doc = computed<MessageDocument>(() => ({
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -57,15 +57,15 @@ const doc = computed<ChatomDocument>(() => ({
 }));
 
 // Watch the channel so the action endpoint's extension.updated echo reaches the
-// store (the realtime subscription must exist), and so the resolved extensions[]
+// store (the realtime subscription must exist), and so the resolved nodes[]
 // for our target message is loaded into the store.
 const messages = useMessages(() => channelId.value);
 
-// The resolved extensions[] companion for the target message (kept live from the
+// The resolved nodes[] companion for the target message (kept live from the
 // store), handed to ChatomContent so useExtensionState resolves the count.
-const extensions = computed(() => {
+const nodes = computed(() => {
   const message = messages.messages.value.find((m) => m.id === messageId.value);
-  return message?.extensions ?? [];
+  return message?.nodes ?? [];
 });
 
 onMounted(() => {
@@ -110,7 +110,7 @@ function simulateOtherActor(): void {
     </p>
     <ChatomContent
       :doc="doc"
-      :extensions="extensions"
+      :nodes="nodes"
       :channel-id="channelId"
       :message-id="messageId"
     />

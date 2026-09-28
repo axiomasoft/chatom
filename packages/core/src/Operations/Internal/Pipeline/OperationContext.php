@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 
 /**
  * Immutable facts for one mutating operation (D07). Nested sends get a new
@@ -19,7 +19,7 @@ final readonly class OperationContext
         public string $operationId,
         public string $spaceId,
         public string $connection,
-        public Chatable $actor,
+        public Actor $actor,
         public string $channelId,
         public array $capabilities = [],
     ) {}

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -35,24 +35,24 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
  * leakage. PollHandler::projectForViewer is the worked-example contract impl; the
  * ViewerProjection service is the batched hook both controllers invoke.
  *
- * Actor wiring mirrors the poll/forum suites: a header-driven UserResolver resolves
- * the acting Chatable from X-Chatom-Actor, so each case can read AS a concrete viewer.
+ * Actor wiring mirrors the poll/forum suites: a header-driven ActorProvider resolves
+ * the acting Actor from X-Chatom-Actor, so each case can read AS a concrete viewer.
  */
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : vpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return vpActor($id);
         }
@@ -264,8 +264,8 @@ it('shows a non-voting viewer no poll viewer_state while the shared tally stays 
     expect($entry['viewer_state'])->not->toHaveKey('poll')
         ->and($entry['viewer_state']['read'])->toBeFalse();
 
-    // ...yet the SHARED aggregate (extensions[] data) is unchanged and visible to all.
-    $shared = collect($entry['extensions'])->firstWhere('instanceId', 'poll-1');
+    // ...yet the SHARED aggregate (nodes[] data) is unchanged and visible to all.
+    $shared = collect($entry['nodes'])->firstWhere('instanceId', 'poll-1');
 
     expect($shared['data']['tallies']['A'])->toBe(1)
         ->and($shared['data']['totalVotes'])->toBe(1);

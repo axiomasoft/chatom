@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Data;
 
 use Chatom\Operations\Enums\ReceiptCode;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Throwable;
 
 /**
@@ -16,7 +16,7 @@ final readonly class ReceiptResult
 {
     public function __construct(
         public ReceiptCode $code,
-        public ?OperationReceipt $receipt = null,
+        public ?IdempotencyReceipt $receipt = null,
         public ?Throwable $cause = null,
     ) {}
 

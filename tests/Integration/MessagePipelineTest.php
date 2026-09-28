@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Event;
  * SQLite schema with Null drivers: MessageService -> SendMessagePipeline -> the
  * 10 pipes -> EloquentMessageRepository / EloquentChannelRepository, plus the
  * cancellable MessageSending veto, the transactional webhook outbox and the
- * WebhookDispatcher HMAC. No real users table — the sender is a Chatable stub.
+ * WebhookDispatcher HMAC. No real users table — the sender is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
@@ -52,16 +52,16 @@ beforeEach(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Helpers — Chatable stub + channel/member fixtures on the default space
+// Helpers — Actor stub + channel/member fixtures on the default space
 // ---------------------------------------------------------------------------
 
 /**
- * Minimal Chatable test double: the send pipeline takes a participant object
+ * Minimal Actor test double: the send pipeline takes a member object
  * (not an id), so any model implementing the contract resolves uniformly.
  */
-function messageSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Chatable
+function messageSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -91,7 +91,7 @@ function messageSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', 
  * side-effect so AuthorizeSender finds it.
  */
 function messagingChannelWithMember(
-    Chatable $sender,
+    Actor $sender,
     string $type = 'messaging',
     MemberRole $role = MemberRole::Member,
     array $memberAttributes = [],

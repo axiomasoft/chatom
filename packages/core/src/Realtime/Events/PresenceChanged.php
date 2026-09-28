@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Events;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 
 /**
  * The fact that an actor's online presence changed (came online or went offline).
@@ -14,7 +14,7 @@ use Chatom\Actors\Contracts\Chatable;
 final readonly class PresenceChanged
 {
     public function __construct(
-        public Chatable $actor,
+        public Actor $actor,
         public bool $online,
     ) {}
 }

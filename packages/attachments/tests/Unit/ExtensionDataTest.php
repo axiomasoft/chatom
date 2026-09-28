@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\LinkCardData;
 use Illuminate\Support\Facades\Validator;
 
@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Validator;
  *
  * @param  array<string, mixed>  $data
  */
-function payloadFails(ExtensionPayload $payload, array $data): bool
+function payloadFails(MessageNodePayload $payload, array $data): bool
 {
     return Validator::make($data, $payload->rules())->fails();
 }

@@ -21,7 +21,7 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
     $before = Schema::getTableListing();
     $runtime = [];
 
-    foreach (['core', 'attachments', 'webhooks', 'broadcasting', 'poll', 'forum', 'voice', 'presence', 'search', 'push'] as $package) {
+    foreach (['core', 'attachments', 'webhooks', 'broadcasting', 'poll', 'forum', 'voice-message', 'presence', 'search', 'push'] as $package) {
         $path = $root.'/packages/'.$package.'/database/migrations';
 
         if (! is_dir($path)) {

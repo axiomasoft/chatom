@@ -37,7 +37,7 @@ composer require axiomasoft/chatom
 composer require axiomasoft/chatom-full
 ```
 
-`axiomasoft/chatom-core` is not an install name. Forum, poll and voice keep
+`axiomasoft/chatom-core` is not an install name. Forum, poll and voice-message keep
 `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message`.
 
 ## Operator commands that are current on the engine artifact

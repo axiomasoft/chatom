@@ -6,12 +6,12 @@ namespace Chatom\Webhooks\Legacy;
 
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\Legacy\MessagePurgeParticipant;
+use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceTransaction;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-final class WebhookPurgeGuard implements MessagePurgeParticipant
+final class WebhookPurgeGuard implements MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool
     {

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -36,9 +36,9 @@ afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();
 });
 
-function scopeBoundActor(string|int $id): Chatable
+function scopeBoundActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string|int $id) {}
 
@@ -60,16 +60,16 @@ function scopeBoundActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : scopeBoundActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return scopeBoundActor($id);
         }
@@ -138,7 +138,7 @@ function scopeBoundIsolatedPair(): array
     return [$alpha, $beta];
 }
 
-function scopeBoundSeat(string $space, Chatable $sender, string $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb'): Channel
+function scopeBoundSeat(string $space, Actor $sender, string $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb'): Channel
 {
     $channelClass = $space === 'alpha' ? ScopeBoundAlphaChannel::class : ScopeBoundBetaChannel::class;
     $memberClass = $space === 'alpha' ? ScopeBoundAlphaMember::class : ScopeBoundBetaMember::class;

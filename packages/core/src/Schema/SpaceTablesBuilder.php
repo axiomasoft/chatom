@@ -41,7 +41,7 @@ final class SpaceTablesBuilder
             $this->defineChannels(table: $table, space: $space, ids: $ids);
         });
 
-        if ($space->featureEnabled('participants')) {
+        if ($space->featureEnabled('members')) {
             $schema->create($space->table('members'), function (Blueprint $table) use ($space, $ids): void {
                 $this->defineMembers(table: $table, space: $space, ids: $ids);
             });
@@ -200,7 +200,7 @@ final class SpaceTablesBuilder
      *                                 policy — NOT a chatom hot table, never FK'd
      *   - timestamps
      *   - unique(space, message_id, instance_id)  one row per node instance, the
-     *                                 idempotency seam AttachExtensions relies on
+     *                                 idempotency seam PersistExtensionNodeState relies on
      *                                 (re-send / retry safe, like the reaction unique)
      */
     public function defineExtensionTable(Blueprint $table, Space $space): void
@@ -496,7 +496,7 @@ final class SpaceTablesBuilder
             $space->table('outbox'),
         ];
 
-        if ($space->featureEnabled('participants')) {
+        if ($space->featureEnabled('members')) {
             $tables[] = $space->table('members');
         }
 
@@ -536,7 +536,7 @@ final class SpaceTablesBuilder
             ],
         ];
 
-        if ($space->featureEnabled('participants')) {
+        if ($space->featureEnabled('members')) {
             $indexes[] = [
                 'table' => $space->table('members'),
                 'columns' => ['user_id', 'left_at'],

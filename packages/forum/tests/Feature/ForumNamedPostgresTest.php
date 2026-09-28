@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -44,7 +44,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ->and(Schema::connection('forum_testing')->hasTable(ForumTopic::TABLE))->toBeTrue()
         ->and(Schema::connection('testing')->hasTable(ForumTopic::TABLE))->toBeFalse();
 
-    $actor = new class implements Chatable
+    $actor = new class implements Actor
     {
         public function getChatomId(): string
         {

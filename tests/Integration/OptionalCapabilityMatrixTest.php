@@ -21,12 +21,12 @@ function capabilityMatrixConfig(array $overlay = []): array
 }
 
 it('maps attachments to disabled, enabled, or misconfigured from compiled inputs only', function (): void {
-    $extensions = ExtensionRegistry::fromConfig(config('chatom.extensions', []));
+    $nodes = ExtensionRegistry::fromConfig(config('chatom.nodes', []));
 
     $disabled = CapabilityCompiler::forSpace(
         spaceId: 'd',
         space: (new Space)->id('d')->feature('attachments', false),
-        extensions: $extensions,
+        nodes: $nodes,
         config: capabilityMatrixConfig(),
     );
 
@@ -35,7 +35,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
     $enabled = CapabilityCompiler::forSpace(
         spaceId: 'e',
         space: (new Space)->id('e')->feature('attachments', true),
-        extensions: $extensions,
+        nodes: $nodes,
         config: capabilityMatrixConfig(),
     );
 
@@ -44,7 +44,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
     $defaultOff = CapabilityCompiler::forSpace(
         spaceId: 'core',
         space: (new Space)->id('core')->feature('attachments', false),
-        extensions: $extensions,
+        nodes: $nodes,
         config: capabilityMatrixConfig(),
     );
 
@@ -55,7 +55,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 
     expect(fn () => CapabilityCompiler::compile(
         spaces: $registry,
-        extensions: $extensions,
+        nodes: $nodes,
         config: capabilityMatrixConfig(['models' => ['attachment' => '']]),
     ))->toThrow(InvalidConfigurationException::class);
 });
@@ -69,20 +69,20 @@ it('includes capability posture in the compiled digest generation', function ():
 });
 
 it('emits stable CAP-* diagnostics for disabled capabilities without I/O', function (): void {
-    $extensions = ExtensionRegistry::fromConfig(config('chatom.extensions', []));
+    $nodes = ExtensionRegistry::fromConfig(config('chatom.nodes', []));
     $registry = new SpaceRegistry;
     $registry->register((new Space)->id('bare')->feature('attachments', false));
 
     $capabilities = CapabilityCompiler::compile(
         spaces: $registry,
-        extensions: $extensions,
+        nodes: $nodes,
         config: capabilityMatrixConfig(),
     );
 
     $definitions = new RuntimeDefinitions(
         spaces: $registry,
         channelTypes: ChannelTypeRegistry::fromConfig(config('chatom.channel_types', [])),
-        extensions: $extensions,
+        nodes: $nodes,
         capabilities: $capabilities,
         drivers: [],
         digest: 'diagnostics-fixture',

@@ -22,7 +22,7 @@ final class CapabilityCompiler
     /**
      * @param  array<string, mixed>  $config
      */
-    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $extensions, array $config): CapabilityRegistry
+    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $nodes, array $config): CapabilityRegistry
     {
         $compiled = [];
 
@@ -30,7 +30,7 @@ final class CapabilityCompiler
             $compiled[$id] = self::forSpace(
                 spaceId: $id,
                 space: $space,
-                extensions: $extensions,
+                nodes: $nodes,
                 config: $config,
             );
         }
@@ -47,7 +47,7 @@ final class CapabilityCompiler
     public static function forSpace(
         string $spaceId,
         Space $space,
-        ExtensionRegistry $extensions,
+        ExtensionRegistry $nodes,
         array $config,
     ): SpaceCapabilities {
         return new SpaceCapabilities(
@@ -66,7 +66,7 @@ final class CapabilityCompiler
                     modelKey: 'pin',
                     config: $config,
                 ),
-                Capability::ExtensionChildStorage->value => self::extensionChildStorage(extensions: $extensions),
+                Capability::ExtensionChildStorage->value => self::extensionChildStorage(nodes: $nodes),
             ],
         );
     }
@@ -113,9 +113,9 @@ final class CapabilityCompiler
             : CapabilityState::Misconfigured;
     }
 
-    private static function extensionChildStorage(ExtensionRegistry $extensions): CapabilityState
+    private static function extensionChildStorage(ExtensionRegistry $nodes): CapabilityState
     {
-        foreach ($extensions->all() as $definition) {
+        foreach ($nodes->all() as $definition) {
             if (! $definition->usesChildTable()) {
                 continue;
             }

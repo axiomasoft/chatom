@@ -337,9 +337,9 @@ Two contracts make up the seam:
 ```php
 namespace Chatom\Contracts;
 
-// Marks a Chatable participant as an agent (bot). The handler key routes the
+// Marks a Actor member as an agent (bot). The handler key routes the
 // agent to its AgentHandler; the "brains" live in an adapter, never in core.
-interface ChatAgent extends Chatable
+interface Agent extends Actor
 {
     public function handlerKey(): string;
 }
@@ -352,8 +352,8 @@ interface AgentHandler
 }
 ```
 
-Because `ChatAgent` extends [`Chatable`](#id-strategies-and-the-chatable-seam), a bot is
-a first-class participant — it appears as a member, can send and receive, and obeys the
+Because `Agent` extends [`Actor`](#id-strategies-and-the-actor-seam), a bot is
+a first-class member — it appears as a member, can send and receive, and obeys the
 same grants as any other actor. `handlerKey()` routes the agent to its `AgentHandler`,
 whose `handle()` returns the reply body (or `null` to stay silent). The handler receives
 the incoming `SendMessageData` and the channel id, so it can reply through the normal
@@ -361,24 +361,24 @@ the incoming `SendMessageData` and the channel id, so it can reply through the n
 
 ::: tip Where the bridge lives
 chatom keeps only the contracts. A bridge such as **chatom-botkit** registers botkit
-bot-agents as `Chatable` participants and supplies the `AgentHandler` implementations —
+bot-agents as `Actor` members and supplies the `AgentHandler` implementations —
 it depends on both chatom and botkit, while the core never depends on botkit. This
 preserves the dependency direction: domain core stays free of any specific agent
 framework.
 :::
 
-## Id strategies and the Chatable seam
+## Id strategies and the Actor seam
 
-### Chatable
+### Actor
 
-chatom never owns the identity layer. Any participant — a user, a bot, a guest —
-implements `Chatable` on the consumer's own model (the `InteractsWithChatom` trait gives
+chatom never owns the identity layer. Any member — a user, a bot, a guest —
+implements `Actor` on the consumer's own model (the `InteractsWithChatom` trait gives
 a default implementation):
 
 ```php
 namespace Chatom\Contracts;
 
-interface Chatable
+interface Actor
 {
     public function getChatomId(): string|int;
     public function getChatomName(): string;
@@ -386,27 +386,27 @@ interface Chatable
 }
 ```
 
-For headless setups where chatom does not own authentication, the acting `Chatable` is
-produced by a `UserResolver`. The default `AuthUserResolver` returns the guard's
-authenticated user when it implements `Chatable`, and looks an id up via the configured
+For headless setups where chatom does not own authentication, the acting `Actor` is
+produced by a `ActorProvider`. The default `AuthActorProvider` returns the guard's
+authenticated user when it implements `Actor`, and looks an id up via the configured
 `chatom.user.model`. To plug a custom auth layer, implement the contract and bind it via
 config:
 
 ```php
 namespace App\Chat;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Illuminate\Http\Request;
 
-final readonly class ApiTokenUserResolver implements UserResolver
+final readonly class ApiTokenActorProvider implements ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Chatable
+    public function resolveFromRequest(Request $request): ?Actor
     {
-        return $request->user(); // your model implements Chatable
+        return $request->user(); // your model implements Actor
     }
 
-    public function resolveById(string|int $id): ?Chatable
+    public function resolveById(string|int $id): ?Actor
     {
         return \App\Models\User::find($id);
     }
@@ -416,7 +416,7 @@ final readonly class ApiTokenUserResolver implements UserResolver
 ```php
 // config/chatom.php
 'user' => [
-    'resolver' => \App\Chat\ApiTokenUserResolver::class, // env CHATOM_USER_RESOLVER
+    'resolver' => \App\Chat\ApiTokenActorProvider::class, // env CHATOM_ACTOR_PROVIDER
     'model' => \App\Models\User::class,                  // env CHATOM_USER_MODEL
 ],
 ```
@@ -559,7 +559,7 @@ composer refactor:check       # Rector (dry-run)
 
 :::
 
-### Testing your extensions
+### Testing your nodes
 
 For your own pipes, drivers, resolvers and id strategies, mirror the package's layering:
 
@@ -602,7 +602,7 @@ pipe — exactly the extension points documented above.
 ## Roadmap
 
 For what is planned versus what ships today — the UI / View SDK, the **chatom-botkit**
-bridge that registers botkit agents as `Chatable` participants, threads v2, polls and the
+bridge that registers botkit agents as `Actor` members, threads v2, polls and the
 scale levers above — see the
 [ROADMAP](https://github.com/axiomasoft/chatom/blob/main/ROADMAP.md).
 

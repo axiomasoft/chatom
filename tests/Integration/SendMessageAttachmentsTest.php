@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -42,16 +42,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : attachSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return attachSender($id);
         }
@@ -62,11 +62,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object.
+ * Minimal Actor test double — the send pipeline takes a member object.
  */
-function attachSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function attachSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -93,7 +93,7 @@ function attachSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): 
  * A persisted channel plus an active membership for the sender, so AuthorizeSender
  * lets the send through.
  */
-function attachChannel(Chatable $sender): Channel
+function attachChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -117,7 +117,7 @@ function attachService(): MessageService
 }
 
 /** Seed a server-owned validated upload; this suite exercises send/read, not storage. */
-function attachStaged(AttachmentData $data, Chatable $sender, Channel $channel): AttachmentData
+function attachStaged(AttachmentData $data, Actor $sender, Channel $channel): AttachmentData
 {
     $identity = ActorIdentity::from($sender);
     $row = Attachment::query()->create([
@@ -158,7 +158,7 @@ function attachReadBack(Message $message): array
     $fresh->load('attachments');
 
     // Resolve through the resource's JSON response so nested resource collections
-    // (attachments[], extensions[]) are fully materialised into arrays — a raw
+    // (attachments[], nodes[]) are fully materialised into arrays — a raw
     // toArray() leaves them as unresolved JsonResource objects.
     /** @var array<string, mixed> $data */
     $data = MessageResource::make($fresh)->response(Request::create('/'))->getData(true)['data'];
@@ -352,7 +352,7 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -389,7 +389,7 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
     $payload = attachReadBack($message);
 
     // The voice extension node carries attachmentIndex 0.
-    $voiceNode = collect($payload['extensions'])
+    $voiceNode = collect($payload['nodes'])
         ->first(fn (array $ext): bool => ($ext['type'] ?? null) === 'chatom.voice-message');
 
     expect($voiceNode)->not->toBeNull()
@@ -407,7 +407,7 @@ it('resolves a chatom.image node attachmentIndex to the persisted image attachme
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -441,7 +441,7 @@ it('resolves a chatom.image node attachmentIndex to the persisted image attachme
 
     $payload = attachReadBack($message);
 
-    $imageNode = collect($payload['extensions'])
+    $imageNode = collect($payload['nodes'])
         ->first(fn (array $ext): bool => ($ext['type'] ?? null) === 'chatom.image');
 
     expect($imageNode)->not->toBeNull()
@@ -584,7 +584,7 @@ it('leaves no attachment rows when the send is rejected before the boundary', fu
 
     // A javascript: link is rejected by ValidateContent BEFORE the PersistMessage
     // boundary, rolling back the whole send — no message, hence no attachment rows.
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [

@@ -29,7 +29,7 @@ final class CounterExtensionFixture
     /**
      * Register the kind into the bound registry AND create its child table, so a
      * send carrying a `test.counter` node validates, attaches a child row, and
-     * surfaces in extensions[].
+     * surfaces in nodes[].
      */
     public static function install(): void
     {
@@ -44,7 +44,7 @@ final class CounterExtensionFixture
 
     /**
      * Push the kind onto the container-bound ExtensionRegistry singleton so the
-     * DocumentValidator allowlists it and AttachExtensions resolves its child
+     * DocumentValidator allowlists it and PersistExtensionNodeState resolves its child
      * model. (The registry is built from config at boot; the fixture registers
      * directly on the resolved instance to keep the test independent of config
      * cache timing.)
@@ -79,7 +79,7 @@ final class CounterExtensionFixture
 
     /**
      * The config-block shape (config-cache safe) a consumer would drop into
-     * chatom.extensions to register the same kind — handy for a config-path test.
+     * chatom.nodes to register the same kind — handy for a config-path test.
      *
      * @return array<string, mixed>
      */

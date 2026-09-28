@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
@@ -33,9 +33,9 @@ afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();
 });
 
-function scopeWorkActor(string|int $id): Chatable
+function scopeWorkActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string|int $id) {}
 
@@ -57,16 +57,16 @@ function scopeWorkActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : scopeWorkActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             if ((string) $id === 'missing-actor') {
                 return null;

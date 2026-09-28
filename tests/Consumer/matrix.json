@@ -70,7 +70,7 @@
       "php": "8.4",
       "laravel": "13.*",
       "database": "sqlite",
-      "profile": "voice",
+      "profile": "voice-message",
       "resolution_mode": "pairwise",
       "expect": "green"
     },

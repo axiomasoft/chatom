@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 /**
  * Validates the delete-subscription payload before it reaches
  * ForumSubscriptionController. The subscriber is resolved from the request attribute
- * (the chatom.user resolver), not the body; the body carries only the target (type +
+ * (the chatom.actor provider), not the body; the body carries only the target (type +
  * id) identifying which subscription to remove. Level is irrelevant to a delete.
  */
 final class DeleteSubscriptionRequest extends FormRequest

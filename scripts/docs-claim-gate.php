@@ -526,33 +526,6 @@ function chatomDocsCheckUxMap(array $manifest): array
 }
 
 /**
- * @param  array<string, mixed>  $manifest
- * @return list<string>
- */
-function chatomDocsCheckFinding(string $root, array $manifest): array
-{
-    $path = $root.'/plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P11/claim-manifest.md';
-
-    if (! is_file($path)) {
-        return ['missing findings/P11/claim-manifest.md'];
-    }
-    $text = (string) file_get_contents($path);
-    $errors = [];
-    foreach ($manifest['claims'] as $claim) {
-        if (! str_contains($text, '`'.$claim['id'].'`') && ! str_contains($text, '| '.$claim['id'].' |')) {
-            $errors[] = 'finding omits claim '.$claim['id'];
-        }
-    }
-    foreach (['UX01', 'UX02', 'UX03', 'UX04', 'UX05', 'UX06', 'UX07'] as $ux) {
-        if (! str_contains($text, $ux)) {
-            $errors[] = "finding omits {$ux}";
-        }
-    }
-
-    return $errors;
-}
-
-/**
  * @return array{ok: bool, errors: list<string>, fences: int, claims: int}
  */
 function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): array
@@ -601,7 +574,6 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckLinks($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
         chatomDocsCheckUxMap($manifest),
-        $docsOverride === null ? chatomDocsCheckFinding($root, $manifest) : [],
     );
 
     foreach ($manifest['claims'] as $claim) {

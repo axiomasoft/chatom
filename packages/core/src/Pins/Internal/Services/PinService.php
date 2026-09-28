@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
@@ -59,7 +59,7 @@ final readonly class PinService
      * @throws NotAMemberException when the actor is not a member of the channel
      * @throws ActionNotAllowedException when the member lacks the PinMessage grant
      */
-    public function pin(Message $message, Chatable $actor): Pin
+    public function pin(Message $message, Actor $actor): Pin
     {
         $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
@@ -128,7 +128,7 @@ final readonly class PinService
      * @throws NotAMemberException when the actor is not a member of the channel
      * @throws ActionNotAllowedException when the member lacks the PinMessage grant
      */
-    public function unpin(Message $message, Chatable $actor): void
+    public function unpin(Message $message, Actor $actor): void
     {
         $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
@@ -208,7 +208,7 @@ final readonly class PinService
     private function finishPinMutation(
         Channel $channel,
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         PinTransitionResult $result,
         Closure $onCreated,
     ): Pin {
@@ -234,7 +234,7 @@ final readonly class PinService
     private function finishPinRemove(
         Channel $channel,
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         PinTransitionResult $result,
         Closure $onCreated,
     ): void {
@@ -248,7 +248,7 @@ final readonly class PinService
     private function assertPinOutcome(
         Channel $channel,
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         PinTransitionResult $result,
     ): void {
         if ($result->code === PinTransitionCode::Unauthorized) {
@@ -279,7 +279,7 @@ final readonly class PinService
 
     private function authorizeAtLinearization(
         PinTransitionContext $context,
-        Chatable $actor,
+        Actor $actor,
     ): ?PinTransitionResult {
         if (! $context->message instanceof Message) {
             return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);

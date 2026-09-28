@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -38,16 +38,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : waveformSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return waveformSender($id);
         }
@@ -57,9 +57,9 @@ beforeEach(function (): void {
     app()->instance($resolver::class, $resolver);
 });
 
-function waveformSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function waveformSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -82,7 +82,7 @@ function waveformSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a')
     };
 }
 
-function waveformChannel(Chatable $sender): Channel
+function waveformChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -131,7 +131,7 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
     $sender = waveformSender();
     $channel = waveformChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -172,7 +172,7 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
     $payload = waveformReadBack($message);
 
     // The voice node carries attachmentIndex 0...
-    $voiceNode = collect($payload['extensions'])
+    $voiceNode = collect($payload['nodes'])
         ->first(fn (array $ext): bool => ($ext['type'] ?? null) === 'chatom.voice-message');
 
     expect($voiceNode)->not->toBeNull()
@@ -200,7 +200,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
     $sender = waveformSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = waveformChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
@@ -24,10 +24,10 @@ function documentValidator(): DocumentValidator
 /**
  * @param  array<int, array<string, mixed>>  $content
  */
-function validatorDocOf(array $content, ?int $schemaVersion = null): ChatomDocument
+function validatorDocOf(array $content, ?int $schemaVersion = null): MessageDocument
 {
-    return ChatomDocument::fromArray([
-        'schemaVersion' => $schemaVersion ?? ChatomDocument::SCHEMA_VERSION,
+    return MessageDocument::fromArray([
+        'schemaVersion' => $schemaVersion ?? MessageDocument::SCHEMA_VERSION,
         'type' => 'doc',
         'content' => $content,
     ]);
@@ -315,7 +315,7 @@ it('rejects a malformed extension node whose data is not an object', function ()
 
 it('rejects a document whose schemaVersion is from the future', function (): void {
     try {
-        documentValidator()->validate(validatorDocOf([], schemaVersion: ChatomDocument::SCHEMA_VERSION + 1));
+        documentValidator()->validate(validatorDocOf([], schemaVersion: MessageDocument::SCHEMA_VERSION + 1));
 
         throw new RuntimeException('Expected a rejection for an unsupported schemaVersion.');
     } catch (MessageRejectedException $e) {

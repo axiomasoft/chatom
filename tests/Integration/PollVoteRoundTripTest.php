@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -29,8 +29,8 @@ use Illuminate\Testing\TestResponse;
  * PollExtension child row, and routes a `vote` action to PollHandler — the
  * ExtensionActionRoundTripTest discipline applied to the real worked example.
  *
- * The HTTP edge POSTs {prefix}/messages/{message}/extensions/{instance}/actions in
- * the chatom.user group; a header-driven UserResolver (X-Chatom-Actor) lets each case
+ * The HTTP edge POSTs {prefix}/messages/{message}/nodes/{instance}/actions in
+ * the chatom.user group; a header-driven ActorProvider (X-Chatom-Actor) lets each case
  * act as a concrete member, and a spy BroadcastDriver records the after-commit
  * extension.updated fan-out so its exact payload — and its ABSENCE on a no-op re-vote
  * — is asserted. The poll tables ride RefreshDatabase (owned migrations), so no
@@ -42,16 +42,16 @@ beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
     config()->set('chatom.drivers.broadcast', 'spy');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : pollActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return pollActor($id);
         }
@@ -64,12 +64,12 @@ beforeEach(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Fixtures — Chatable stub, channel/member helpers, poll document, spy driver
+// Fixtures — Actor stub, channel/member helpers, poll document, spy driver
 // ---------------------------------------------------------------------------
 
-function pollActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
+function pollActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -132,7 +132,7 @@ function pollService(): MessageService
  */
 function sendPollMessage(
     Channel $channel,
-    Chatable $sender,
+    Actor $sender,
     string $instanceId = 'poll-1',
     bool $allowMultiselect = false,
     array $options = [
@@ -145,7 +145,7 @@ function sendPollMessage(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
                 [
@@ -223,7 +223,7 @@ function pollCallsFor(stdClass $spy, string $event): array
 function postVote(Message $message, string $instanceId, string|array $value, string $actor, string $idempotencyKey = 'k1'): TestResponse
 {
     return test()->postJson(
-        route('chatom.extensions.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
+        route('chatom.nodes.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
         ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $idempotencyKey],
         ['X-Chatom-Actor' => $actor],
     );

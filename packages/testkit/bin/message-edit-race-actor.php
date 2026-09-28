@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Data\EditMessageData;
@@ -121,7 +121,7 @@ function runMessageEditRaceActor(array $payload): array
         $message = app(MessageService::class)->edit(
             message: $current,
             data: new EditMessageData(body: $body, expectedRevision: $expectedRevision),
-            actor: new IdChatable((string) $current->sender_id),
+            actor: new IdActor((string) $current->sender_id),
         );
 
         return [

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Realtime\Internal\Services;
 
 use Carbon\CarbonInterface;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
@@ -38,7 +38,7 @@ final readonly class PresenceService
      * Refresh an actor's online heartbeat (TTL). Fires PresenceChanged(online)
      * only when this is the transition from offline to online.
      */
-    public function heartbeat(Chatable $actor): void
+    public function heartbeat(Actor $actor): void
     {
         $key = $this->key($actor);
 
@@ -55,7 +55,7 @@ final readonly class PresenceService
      * Force an actor offline (clears the heartbeat key) and fire
      * PresenceChanged(offline) when they were online.
      */
-    public function markOffline(Chatable $actor): void
+    public function markOffline(Actor $actor): void
     {
         $key = $this->key($actor);
 
@@ -71,7 +71,7 @@ final readonly class PresenceService
     /**
      * Whether the actor's heartbeat is still live.
      */
-    public function isOnline(Chatable $actor): bool
+    public function isOnline(Actor $actor): bool
     {
         return $this->presence->exists($this->key($actor));
     }
@@ -96,12 +96,12 @@ final readonly class PresenceService
      * When the actor was last seen online (their last heartbeat), or null when
      * never seen / expired.
      */
-    public function lastSeen(Chatable $actor): ?CarbonInterface
+    public function lastSeen(Actor $actor): ?CarbonInterface
     {
         return $this->presence->lastTouchedAt($this->key($actor));
     }
 
-    private function key(Chatable $actor): string
+    private function key(Actor $actor): string
     {
         return "online:{$actor->getChatomId()}";
     }

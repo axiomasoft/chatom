@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
@@ -38,7 +38,7 @@ final readonly class ForumVoteAuthorization
      * and their seat role must be granted InteractWithExtension (and not be muted).
      * Self-vote is permitted — the author is not special-cased.
      */
-    public function canVote(Channel $channel, Chatable $actor): bool
+    public function canVote(Channel $channel, Actor $actor): bool
     {
         $member = $this->sender->memberOf(
             channelId: (string) $channel->getKey(),

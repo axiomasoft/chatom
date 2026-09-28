@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
@@ -11,7 +11,7 @@ use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Outbox\Models\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -41,16 +41,16 @@ it('rolls back the message and delivery intent when a later pipe fails, then acc
 
     expect(Message::query()->count())->toBe(0)
         ->and(OutboxMessage::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->value('state'))->toBe('rolled_back');
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back');
 
     AtomicityFailurePipe::$armed = false;
     $message = app(MessageService::class)->send($payload);
 
     expect(Message::query()->count())->toBe(1)
         ->and(OutboxMessage::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->value('state'))->toBe('committed')
-        ->and(OperationReceipt::query()->value('resource_id'))->toBe((string) $message->getKey());
+        ->and(IdempotencyReceipt::query()->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed')
+        ->and(IdempotencyReceipt::query()->value('resource_id'))->toBe((string) $message->getKey());
 });
 
 it('does not keep a receipt when authorization fails before the claim', function (): void {
@@ -68,7 +68,7 @@ it('does not keep a receipt when authorization fails before the claim', function
     )))->toThrow(NotAMemberException::class);
 
     expect(Message::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->count())->toBe(0);
+        ->and(IdempotencyReceipt::query()->count())->toBe(0);
 });
 
 it('rechecks membership after the channel lock before persisting a send', function (): void {
@@ -87,12 +87,12 @@ it('rechecks membership after the channel lock before persisting a send', functi
     )))->toThrow(NotAMemberException::class);
 
     expect(Message::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->value('state'))->toBe('rolled_back');
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back');
 });
 
-function atomicitySender(string $id): Chatable
+function atomicitySender(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -113,7 +113,7 @@ function atomicitySender(string $id): Chatable
     };
 }
 
-function atomicityChannel(Chatable $sender): Channel
+function atomicityChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',

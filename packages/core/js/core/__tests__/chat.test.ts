@@ -42,7 +42,7 @@ function recovery(messages: Message[], disposition: "replace" | "clear" = "repla
   return {
     disposition, reason: disposition === "clear" ? "not_member" : null,
     schema: 1, checkpoint_verdict: "issued", checkpoint: "checkpoint-1",
-    replacement: ["channel", "members", "messages", "reactions", "pins", "extensions", "viewer"],
+    replacement: ["channel", "members", "messages", "reactions", "pins", "nodes", "viewer"],
     history_continuation: null, viewer: { last_read_position: null },
     history_cursor: null,
     channel: disposition === "clear" ? null : { id: "c", type: "messaging", name: null, revision: 1, frozen: false, member_count: 0, settings: null, extra_data: null, last_message_at: null, archived_at: null, created_at: null, updated_at: null },
@@ -56,7 +56,7 @@ function recovery(messages: Message[], disposition: "replace" | "clear" = "repla
       reply_count: m.reply_count, client_message_id: m.client_message_id,
       extra_data: m.extra_data,
     })),
-    reactions: [], pins: [], extensions: [], high_position: messages.length,
+    reactions: [], pins: [], nodes: [], high_position: messages.length,
     core_only: true,
   };
 }

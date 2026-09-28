@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Data;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -17,7 +17,7 @@ final readonly class FlagPostCommand
 {
     public function __construct(
         public Message $message,
-        public Chatable $flagger,
+        public Actor $flagger,
         public string $reason,
     ) {}
 }

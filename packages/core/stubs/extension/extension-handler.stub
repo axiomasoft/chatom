@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,7 +27,7 @@ final readonly class {{ class }} implements ExtensionHandler
     /**
      * @return array<string, mixed> the actor's projected state after the action
      */
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
     {
         // TODO: authorize $actor for $actionId on $instance (membership + grant)
         //       BEFORE any mutation — throw on denial, do not fall through.
@@ -44,7 +44,7 @@ final readonly class {{ class }} implements ExtensionHandler
      * repeat action by the same actor leaves the row unsaved (no double-count) and
      * the service sees no change to broadcast — exactly the reaction-add discipline.
      */
-    private function increment(Model $instance, Chatable $actor): void
+    private function increment(Model $instance, Actor $actor): void
     {
         $data = $this->data(instance: $instance);
         $voters = $this->voters(data: $data);
@@ -71,7 +71,7 @@ final readonly class {{ class }} implements ExtensionHandler
      *
      * @return array<string, mixed>
      */
-    private function projection(Model $instance, Chatable $actor): array
+    private function projection(Model $instance, Actor $actor): array
     {
         $voters = $this->voters(data: $this->data(instance: $instance));
 

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
@@ -35,18 +35,18 @@ use Illuminate\Testing\TestResponse;
  *  - GET /forum/topics?category=&tag= filters correctly (latest order); GET
  *    /forum/categories and /forum/tags return the taxonomy.
  *
- * Actor wiring mirrors ForumTopicCrudTest: a header-driven UserResolver bound via
- * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor.
+ * Actor wiring mirrors ForumTopicCrudTest: a header-driven ActorProvider bound via
+ * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function taxoActor(string|int $id): Chatable
+function taxoActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -70,16 +70,16 @@ function taxoActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : taxoActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return taxoActor($id);
         }

@@ -75,7 +75,7 @@ function onSearchResult(result: { channel_id: string }): void {
 // drive `mock.chat` DIRECTLY (not `useChatom()`), because ForumDemo's own component
 // context sits ABOVE the poll `<ChatProvider>` in its template — so injecting here
 // would resolve the wrong (outer chat-demo) store. `watch()` loads the first history
-// page, which seeds the poll message + its resolved extensions[] into this store, so
+// page, which seeds the poll message + its resolved nodes[] into this store, so
 // `useExtensionState(instanceId)` inside the renderer resolves live and votes apply.
 onMounted(() => {
   const target = mock.pollTarget();

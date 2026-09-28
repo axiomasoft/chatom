@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
@@ -31,23 +31,23 @@ use Illuminate\Http\Request;
  *    assert they differ; the privileged actor performing the same grant action
  *    succeeds, proving the 403 is about the missing grant and not a blanket denial.
  *
- * Actor wiring mirrors HttpAccessLayerTest: a header-driven UserResolver bound via
- * config('chatom.user.resolver') reads the acting Chatable id from X-Chatom-Actor,
+ * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
+ * config('chatom.user.resolver') reads the acting Actor id from X-Chatom-Actor,
  * so each request can act as a different subject (absent header => null => 401).
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
 /**
- * A minimal Chatable carrying an id (local to this suite to avoid coupling to an
+ * A minimal Actor carrying an id (local to this suite to avoid coupling to an
  * internal HTTP adapter).
  */
-function errorContractActor(string|int $id): Chatable
+function errorContractActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -71,16 +71,16 @@ function errorContractActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : errorContractActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return errorContractActor($id);
         }

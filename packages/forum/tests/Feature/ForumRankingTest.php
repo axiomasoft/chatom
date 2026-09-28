@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Ranking\Enums\ForumFeedSort;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
@@ -28,19 +28,19 @@ use Illuminate\Testing\TestResponse;
  * filters plus the unchanged default when ?sort is absent/unknown.
  *
  * Actor wiring mirrors ForumVoteTest / ForumAcceptAnswerTest: a header-driven
- * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
+ * ActorProvider bound via config('chatom.user.resolver') resolves the acting Actor
  * from X-Chatom-Actor. openRankedTopic() seats its author as Owner; extra voters are
  * seated as Members so the forum vote gate admits them.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function rankActor(string|int $id): Chatable
+function rankActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -64,16 +64,16 @@ function rankActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : rankActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return rankActor($id);
         }

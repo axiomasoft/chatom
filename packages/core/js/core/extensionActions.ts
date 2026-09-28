@@ -6,10 +6,10 @@
  * Flow (mirrors {@link sendOptimistic}):
  *   1. Generate a stable `idempotencyKey` for this user-initiated attempt (the
  *      core dedups on it) and record it on the store as "mine".
- *   2. Apply the action OPTIMISTICALLY to the message's resolved `extensions[]`
+ *   2. Apply the action OPTIMISTICALLY to the message's resolved `nodes[]`
  *      entry so the UI reflects it instantly — the `optimistic(prev) → next data`
  *      reducer the caller supplies decides the local change.
- *   3. POST via `client.extensions.action`.
+ *   3. POST via `client.nodes.action`.
  *   4a. On the `{ data }` response → reconcile: replace the instance's `data`
  *       with the ACTOR's projected state (server truth).
  *   4b. The actor-tagged `extension.updated` broadcast for the SAME
@@ -115,7 +115,7 @@ export function dispatchExtensionAction(
 
   const spaceOpts = options.space !== undefined ? { space: options.space } : {};
 
-  const result = client.extensions
+  const result = client.nodes
     .action(
       messageId,
       instanceId,
@@ -174,5 +174,5 @@ function findExtension(
   const message = store
     .snapshot()
     .messages[channelId]?.[messageId];
-  return message?.extensions?.find((e) => e.instanceId === instanceId);
+  return message?.nodes?.find((e) => e.instanceId === instanceId);
 }

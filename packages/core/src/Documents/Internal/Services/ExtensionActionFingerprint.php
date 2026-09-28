@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 
 /**
@@ -19,7 +19,7 @@ final readonly class ExtensionActionFingerprint
 {
     public static function version1(
         string $spaceId,
-        Chatable $actor,
+        Actor $actor,
         string $messageId,
         string $instanceId,
         string $extension,

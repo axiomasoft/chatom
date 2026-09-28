@@ -87,7 +87,7 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(store.messages("c")[0]?.reaction_summary).toBeNull();
   });
 
-  it("extension.updated updates the message's extensions[] by instanceId", () => {
+  it("extension.updated updates the message's nodes[] by instanceId", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {
       id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
@@ -104,7 +104,7 @@ describe("realtime → store (each event maps to a mutation)", () => {
     });
     const ext = store
       .messages("c")[0]
-      ?.extensions?.find((e) => e.instanceId === "ext-1");
+      ?.nodes?.find((e) => e.instanceId === "ext-1");
     expect(ext?.data).toEqual({ count: 4 });
     expect(ext?.version).toBe(2);
   });

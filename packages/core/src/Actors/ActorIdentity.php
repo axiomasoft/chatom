@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Actors;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The Actor half of a D19 receipt key. Eloquent participants use their morph
- * class. Any other Chatable uses its concrete class, so two types that share
+ * The Actor half of a D19 receipt key. Eloquent members use their morph
+ * class. Any other Actor uses its concrete class, so two types that share
  * a numeric id do not share a receipt.
  */
 final readonly class ActorIdentity
@@ -20,7 +20,7 @@ final readonly class ActorIdentity
         public string $id,
     ) {}
 
-    public static function from(Chatable $actor): self
+    public static function from(Actor $actor): self
     {
         // PHP includes a NUL byte in anonymous-class names. PostgreSQL text
         // cannot store that byte, so encode it before persisting an identity.

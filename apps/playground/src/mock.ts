@@ -19,7 +19,7 @@ import {
   channelName,
   type Attachment,
   type Channel,
-  type ChatomDocument,
+  type MessageDocument,
   type FetchLike,
   type Message,
   type MessageExtension,
@@ -99,9 +99,9 @@ interface SeedLine {
   reactions?: Record<string, number>;
   attachments?: Attachment[];
   /** Optional canonical JSON document — renders through ChatomContent (Slice 2). */
-  content?: ChatomDocument;
-  /** Optional resolved extensions[] companion (Slice 4/5) — keyed by instanceId. */
-  extensions?: MessageExtension[];
+  content?: MessageDocument;
+  /** Optional resolved nodes[] companion (Slice 4/5) — keyed by instanceId. */
+  nodes?: MessageExtension[];
 }
 
 /**
@@ -146,7 +146,7 @@ export const POLL_MULTI_CONFIG = {
  * an UNREGISTERED extension slug (`chatom.poll`) that still falls through to its
  * `fallbackText`. `body` is the derived plaintext fallback.
  */
-const RICH_DEMO_DOC: ChatomDocument = {
+const RICH_DEMO_DOC: MessageDocument = {
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -186,7 +186,7 @@ const RICH_DEMO_DOC: ChatomDocument = {
     } as never,
     // A render-only link-card extension (Slice 5) — renders richly via the
     // default LinkCardRenderer (no consumer registration needed). The node
-    // snapshot carries the whole payload; the resolved extensions[] entry below
+    // snapshot carries the whole payload; the resolved nodes[] entry below
     // overrides it (here with the same data).
     {
       type: "extension",
@@ -195,13 +195,13 @@ const RICH_DEMO_DOC: ChatomDocument = {
         instanceId: "demo-card-1",
         version: 1,
         data: {
-          url: "https://chatom.dev/docs/extensions",
-          title: "chatom extensions — one registry, many engines",
+          url: "https://chatom.dev/docs/nodes",
+          title: "chatom nodes — one registry, many engines",
           description:
             "Custom nodes inside the message document render through a per-slug renderer registry, falling back to fallbackText.",
           imageUrl: "https://i.pravatar.cc/300?img=5",
         },
-        fallbackText: "🔗 chatom extensions — one registry, many engines",
+        fallbackText: "🔗 chatom nodes — one registry, many engines",
       },
     },
     // A render-only image extension (Slice 5) — references attachments[0] via
@@ -254,7 +254,7 @@ const RICH_DEMO_DOC: ChatomDocument = {
 };
 
 /**
- * The resolved `extensions[]` companion for the rich-demo message (Slice 4 shape).
+ * The resolved `nodes[]` companion for the rich-demo message (Slice 4 shape).
  * Each entry is keyed by the document node's `instanceId`; the resolved `data`
  * OVERRIDES the node snapshot. Render-only kinds simply pass their snapshot
  * through (here the same payload), proving the merge path end-to-end. The
@@ -266,10 +266,10 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     type: "chatom.link-card",
     version: 1,
     instanceId: "demo-card-1",
-    fallbackText: "🔗 chatom extensions — one registry, many engines",
+    fallbackText: "🔗 chatom nodes — one registry, many engines",
     data: {
-      url: "https://chatom.dev/docs/extensions",
-      title: "chatom extensions — one registry, many engines",
+      url: "https://chatom.dev/docs/nodes",
+      title: "chatom nodes — one registry, many engines",
       description:
         "Custom nodes inside the message document render through a per-slug renderer registry, falling back to fallbackText.",
       imageUrl: "https://i.pravatar.cc/300?img=5",
@@ -386,7 +386,7 @@ const VOICE_NOTE_ATTACHMENT: Attachment = {
  * `@axiomasoft/chatom-voice-message/vue` `VoiceMessageRenderer` resolves it and plays it locally. An engine
  * WITHOUT the renderer falls through to `fallbackText`.
  */
-const VOICE_DEMO_DOC: ChatomDocument = {
+const VOICE_DEMO_DOC: MessageDocument = {
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -455,11 +455,11 @@ const SEEDS: ChannelSeed[] = [
           "This message is a JSON document — bold, italic and code all walk one " +
           "registry. 🎉 @Anna Schmidt see the renderer docs — both nest inside " +
           "paragraphs. ℹ️ Unknown node type → rendered via the fallback. " +
-          "🔗 chatom extensions — one registry, many engines 🖼 Token ramp preview " +
+          "🔗 chatom nodes — one registry, many engines 🖼 Token ramp preview " +
           "📊 Poll: Lunch on Friday? (Pizza / Sushi)",
         minutesAgo: 14,
         content: RICH_DEMO_DOC,
-        extensions: RICH_DEMO_EXTENSIONS,
+        nodes: RICH_DEMO_EXTENSIONS,
         attachments: [RICH_DEMO_IMAGE],
       },
       {
@@ -542,7 +542,7 @@ class MockDb {
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
           ...(line.attachments ? { attachments: line.attachments } : {}),
           ...(line.content ? { content: line.content } : {}),
-          ...(line.extensions ? { extensions: line.extensions } : {}),
+          ...(line.nodes ? { nodes: line.nodes } : {}),
         }),
       );
       const last = messages[messages.length - 1];
@@ -663,10 +663,10 @@ class MockDb {
     instanceId: string,
   ): { data: Record<string, unknown>; version: number; channelId: string } | undefined {
     const message = this.findMessage(messageId);
-    if (!message || !Array.isArray(message.extensions)) {
+    if (!message || !Array.isArray(message.nodes)) {
       return undefined;
     }
-    const entry = message.extensions.find((e) => e.instanceId === instanceId);
+    const entry = message.nodes.find((e) => e.instanceId === instanceId);
     if (!entry) {
       return undefined;
     }
@@ -707,10 +707,10 @@ class MockDb {
       }
     | undefined {
     const message = this.findMessage(messageId);
-    if (!message || !Array.isArray(message.extensions)) {
+    if (!message || !Array.isArray(message.nodes)) {
       return undefined;
     }
-    const entry = message.extensions.find((e) => e.instanceId === instanceId);
+    const entry = message.nodes.find((e) => e.instanceId === instanceId);
     if (!entry) {
       return undefined;
     }
@@ -934,14 +934,14 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         : new Response(null, { status: 204 });
     }
 
-    // POST /messages/{message}/extensions/{instance}/actions → interactive
+    // POST /messages/{message}/nodes/{instance}/actions → interactive
     // round-trip (Slice 6a/7c). The mock mutates the instance's aggregate state,
     // returns `{ data }` (the actor's projected state — source of truth for the
     // optimistic reconcile) AND emits an actor-tagged `extension.updated` echo
     // carrying the same idempotency_key, so the own-echo dedup is exercised.
     // Dispatches by `action_id`: `vote` → a chatom.poll (Slice 7c), else the
     // test.counter `increment` (Slice 6a).
-    const action = path.match(/^\/messages\/([^/]+)\/extensions\/([^/]+)\/actions$/);
+    const action = path.match(/^\/messages\/([^/]+)\/nodes\/([^/]+)\/actions$/);
     if (method === "POST" && action) {
       const messageId = decodeURIComponent(action[1]!);
       const instanceId = decodeURIComponent(action[2]!);
@@ -1117,7 +1117,7 @@ export function createMockChat(): MockChat {
   ): { channelId: string; messageId: string; instanceId: string } | undefined {
     for (const row of db.channels) {
       for (const message of row.messages) {
-        const entry = message.extensions?.find((e) => e.instanceId === instanceId);
+        const entry = message.nodes?.find((e) => e.instanceId === instanceId);
         if (entry) {
           return {
             channelId: message.channel_id,
@@ -1145,7 +1145,7 @@ export function createMockChat(): MockChat {
   /**
    * Locate the seeded voice message by scanning message documents for a
    * `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice
-   * instance is render-only with NO `extensions[]` companion (it reads from
+   * instance is render-only with NO `nodes[]` companion (it reads from
    * `attachments[]`), so we match on the document node's `instanceId` instead.
    */
   function voiceTarget():

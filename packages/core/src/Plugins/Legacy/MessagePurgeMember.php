@@ -8,7 +8,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-interface MessagePurgeParticipant
+interface MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool;
 

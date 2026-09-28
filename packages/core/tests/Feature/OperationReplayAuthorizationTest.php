@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -16,7 +16,7 @@ use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,7 +43,7 @@ it('returns the same message when the sender may still see it', function (): voi
     expect((string) $second->getKey())->toBe((string) $first->getKey())
         ->and($second->body)->toBe('visible-body')
         ->and(Message::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('does not return the body after membership is revoked and does not write again', function (): void {
@@ -64,7 +64,7 @@ it('does not return the body after membership is revoked and does not write agai
     expect(Message::query()->count())->toBe(1)
         ->and(Message::query()->value('body'))->toBe('secret-body')
         ->and((string) Message::query()->value('id'))->toBe((string) $first->getKey())
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('does not disclose a soft-deleted message and does not restore it', function (): void {
@@ -82,7 +82,7 @@ it('does not disclose a soft-deleted message and does not restore it', function 
         ->and($replay->content)->toBeNull()
         ->and(Message::withTrashed()->whereKey($first->getKey())->value('body'))->toBe('soft-body')
         ->and(Message::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('withholds the body after delete-for-self and delete-for-everyone', function (DeleteScope $scope): void {
@@ -104,7 +104,7 @@ it('withholds the body after delete-for-self and delete-for-everyone', function 
         ->and($stored)->not->toBeNull()
         ->and($stored->body)->toBeNull()
         ->and($stored->deleted_at)->not->toBeNull()
-        ->and(OperationReceipt::query()->value('retention'))->toBe('resource_deleted')
+        ->and(IdempotencyReceipt::query()->value('retention'))->toBe('resource_deleted')
         ->and(Message::withTrashed()->count())->toBe(1);
 })->with([
     DeleteScope::SelfOnly,
@@ -127,9 +127,9 @@ it('answers not_found after purge and does not create another message', function
     }
 
     expect(Message::withTrashed()->count())->toBe(0)
-        ->and(OperationReceipt::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->value('retention'))->toBe('resource_purged')
-        ->and(OperationReceipt::query()->value('state'))->toBe('committed');
+        ->and(IdempotencyReceipt::query()->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->value('retention'))->toBe('resource_purged')
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed');
 });
 
 it('does not return another actor\'s message for the same client key', function (): void {
@@ -150,7 +150,7 @@ it('does not return another actor\'s message for the same client key', function 
     expect((string) $second->getKey())->not->toBe((string) $first->getKey())
         ->and($second->body)->toBe('actor-b')
         ->and(Message::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(2);
+        ->and(IdempotencyReceipt::query()->count())->toBe(2);
 });
 
 it('does not project an extension action after the actor loses membership', function (): void {
@@ -182,7 +182,7 @@ it('does not project an extension action after the actor loses membership', func
     ))->toThrow(ActionNotAllowedException::class);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-revoke')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('does not project an extension action after the message is deleted', function (): void {
@@ -216,9 +216,9 @@ it('does not project an extension action after the message is deleted', function
     expect(CounterExtension::query()->where('instance_id', 'cnt-deleted')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
 
-function replayActor(string $id): Chatable
+function replayActor(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -239,7 +239,7 @@ function replayActor(string $id): Chatable
     };
 }
 
-function replayChannel(Chatable $sender): Channel
+function replayChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -257,7 +257,7 @@ function replayChannel(Chatable $sender): Channel
     return $channel;
 }
 
-function replaySend(Channel $channel, Chatable $sender, string $body, string $key): SendMessageData
+function replaySend(Channel $channel, Actor $sender, string $body, string $key): SendMessageData
 {
     return new SendMessageData(
         channelId: (string) $channel->getKey(),
@@ -267,13 +267,13 @@ function replaySend(Channel $channel, Chatable $sender, string $body, string $ke
     );
 }
 
-function replayExtensionMessage(Channel $channel, Chatable $sender, string $instanceId): Message
+function replayExtensionMessage(Channel $channel, Actor $sender, string $instanceId): Message
 {
     return app(MessageService::class)->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[
                 'type' => 'extension',

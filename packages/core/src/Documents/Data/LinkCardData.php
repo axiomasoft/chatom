@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Inline, render-only payload for the `chatom.link-card` built-in: a frozen URL
@@ -15,7 +15,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * Hand-rolled `final readonly` DTO using readonly values — core stays illuminate/*
  * only, no spatie/laravel-data.
  */
-final readonly class LinkCardData implements ExtensionPayload
+final readonly class LinkCardData implements MessageNodePayload
 {
     public function __construct(
         public string $url,

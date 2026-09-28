@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,19 +35,19 @@ use Illuminate\Testing\TestResponse;
  *   - Member                     : DeleteAnyMessage ✗ (delete is own-only)
  *
  * Actor wiring mirrors ForumAcceptAnswerTest / ForumVoteTest: a header-driven
- * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
+ * ActorProvider bound via config('chatom.user.resolver') resolves the acting Actor
  * from X-Chatom-Actor. openCapTopic() seats its author as Owner (the store path seats
  * the creator); extra viewers are seated explicitly in the forum space roster.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function capActor(string|int $id): Chatable
+function capActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -71,16 +71,16 @@ function capActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : capActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return capActor($id);
         }

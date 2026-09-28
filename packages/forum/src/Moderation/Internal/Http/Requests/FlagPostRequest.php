@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validates the flag-a-post payload before it reaches ForumModerationController::flag.
- * The reporter is resolved from the request attribute (the chatom.user resolver), not
+ * The reporter is resolved from the request attribute (the chatom.actor provider), not
  * the body; the body carries only the free-text report reason.
  */
 final class FlagPostRequest extends FormRequest

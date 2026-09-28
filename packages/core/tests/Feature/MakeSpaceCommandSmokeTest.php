@@ -42,15 +42,15 @@ it('scaffolds a space provider and per-space models', function (): void {
         ->toContain("protected string \$chatomEntity = 'messages';");
 });
 
-it('omits the members model for a participant-less space', function (): void {
-    Artisan::call('chatom:make-space', ['name' => 'feed', '--no-participants' => true]);
+it('omits the members model for a member-less space', function (): void {
+    Artisan::call('chatom:make-space', ['name' => 'feed', '--no-members' => true]);
 
     expect(File::exists(app_path('Chatom/Models/FeedChannel.php')))->toBeTrue()
         ->and(File::exists(app_path('Chatom/Models/FeedMember.php')))->toBeFalse();
 
     $provider = File::get(app_path('Chatom/Spaces/FeedChatSpace.php'));
 
-    expect($provider)->toContain('->withoutParticipants()');
+    expect($provider)->toContain('->withoutMembers()');
 });
 
 it('refuses to overwrite without force', function (): void {

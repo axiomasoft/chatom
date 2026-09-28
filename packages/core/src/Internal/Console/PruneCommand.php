@@ -42,7 +42,7 @@ final class PruneCommand extends Command
         }
         $protected = $this->protectedReceipts(spaces: $spaces);
 
-        $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} operation receipt(s).");
+        $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} idempotency receipt(s).");
 
         foreach (LegacyRegistration::pruners(app()) as $pruner) {
             $this->components->info($pruner->prune($spaces, $cutoff));

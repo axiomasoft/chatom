@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Data;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Spaces\Space;
 
 /**
@@ -16,6 +16,6 @@ final readonly class RestoredScope
     public function __construct(
         public ScopeIdentity $identity,
         public Space $space,
-        public Chatable $actor,
+        public Actor $actor,
     ) {}
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Data\CreateChannelData;
@@ -13,12 +13,12 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Notifications\Data\PushNotificationData;
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object,
+ * Minimal Actor test double — the send pipeline takes a member object,
  * not an id, so any model that implements the contract resolves uniformly.
  */
-function makeChatable(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', string $name = 'Alice', ?string $avatar = null): Chatable
+function makeActor(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', string $name = 'Alice', ?string $avatar = null): Actor
 {
-    return new class($id, $name, $avatar) implements Chatable
+    return new class($id, $name, $avatar) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -44,7 +44,7 @@ function makeChatable(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', s
 }
 
 it('builds SendMessageData from named arguments and applies defaults', function (): void {
-    $sender = makeChatable();
+    $sender = makeActor();
 
     $data = new SendMessageData(
         channelId: 'ch-1',
@@ -67,7 +67,7 @@ it('builds SendMessageData from named arguments and applies defaults', function 
 });
 
 it('keeps every explicit value passed to SendMessageData', function (): void {
-    $sender = makeChatable(id: 7, name: 'Bot');
+    $sender = makeActor(id: 7, name: 'Bot');
     $attachment = new AttachmentData(type: AttachmentType::Image, url: 'https://cdn/x.png', sizeBytes: 10);
 
     $data = new SendMessageData(

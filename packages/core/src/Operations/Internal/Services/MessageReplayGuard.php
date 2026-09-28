@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 
 /**
@@ -29,10 +29,10 @@ final readonly class MessageReplayGuard
 
     public function message(
         Space $space,
-        Chatable $actor,
+        Actor $actor,
         string $channelId,
         ?Message $message,
-        OperationReceipt $receipt,
+        IdempotencyReceipt $receipt,
     ): Message {
         $member = $this->authorization->memberOf(
             channelId: $channelId,

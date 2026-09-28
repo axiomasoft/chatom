@@ -20,7 +20,7 @@ composer require axiomasoft/chatom-poll
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered. It:
 
-1. **Registers the `chatom.poll` extension kind** in `register()` by pushing its scalar/FQCN definition block onto `chatom.extensions` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.poll` node, `AttachExtensions` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`. A host app that pre-declares `chatom.poll` in its own config **wins** (an explicit override is never clobbered).
+1. **Registers the `chatom.poll` extension kind** in `register()` by pushing its scalar/FQCN definition block onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.poll` node, `PersistExtensionNodeState` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`. A host app that pre-declares `chatom.poll` in its own config **wins** (an explicit override is never clobbered).
 2. **Loads the two migrations** in `boot()` (`loadMigrationsFrom`) — the instance child table and the per-ballot votes table.
 
 The package depends on `chatom/core`; core never depends back.
@@ -87,7 +87,7 @@ The poll **config** (question / options / `allowMultiselect`) lives only in the 
 ## Voting
 
 ```
-POST {prefix}/messages/{message}/extensions/{instance}/actions   → chatom.extensions.actions
+POST {prefix}/messages/{message}/nodes/{instance}/actions   → chatom.nodes.actions
 ```
 
 The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. A denied actor gets a **uniform `403`** raised *before* the instance is resolved (no info leak); an unknown node/child row is `404`; a non-interactive kind is `422`.
@@ -204,7 +204,7 @@ The source of truth the aggregate is recomputed from (modeled on `chatom_reactio
 | --- | --- |
 | `id` | per-space id-strategy primary key |
 | `poll_instance_id` | FK → `chatom_poll_extensions.id`, **`cascadeOnDelete`** — ballots die with the poll |
-| `user_id` | the voter (a `Chatable` key) |
+| `user_id` | the voter (a `Actor` key) |
 | `option_id` | the chosen `PollData` option id (the tally key), indexed |
 | `created_at` | when the ballot was cast — **no `updated_at`** (a ballot is immutable, toggled by delete/insert) |
 

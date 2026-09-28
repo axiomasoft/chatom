@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validates the mark-topic-read payload before it reaches ForumReadStateController.
- * The reader is resolved from the request attribute (the chatom.user resolver), not the
+ * The reader is resolved from the request attribute (the chatom.actor provider), not the
  * body; the body carries the target position — EITHER a post_number (>= 0) OR a
  * message_id to resolve to its ordinal within the topic. Exactly one is required:
  * required_without keeps the pair mutually sufficient without forcing both.

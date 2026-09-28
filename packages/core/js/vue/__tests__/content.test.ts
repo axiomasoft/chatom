@@ -11,14 +11,14 @@
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import type { ChatomDocument } from "@axiomasoft/chatom";
+import type { MessageDocument } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
 import { provideNodes } from "../content/registry.js";
 import MessageBody from "../components/MessageBody.vue";
 import { serverMessage } from "./helpers.js";
 
 /** A doc with one paragraph wrapping the given inline nodes. */
-function paragraphDoc(inline: unknown[]): ChatomDocument {
+function paragraphDoc(inline: unknown[]): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
@@ -224,7 +224,7 @@ describe("ChatomContent — links + nesting", () => {
 
 describe("ChatomContent — fallback path", () => {
   it("renders an unknown node type via unknownNode without throwing or blanking", () => {
-    const doc: ChatomDocument = {
+    const doc: MessageDocument = {
       schemaVersion: 99,
       type: "doc",
       content: [
@@ -244,7 +244,7 @@ describe("ChatomContent — fallback path", () => {
   });
 
   it("renders an unknown node with no fallbackText as a neutral placeholder", () => {
-    const doc: ChatomDocument = {
+    const doc: MessageDocument = {
       schemaVersion: 99,
       type: "doc",
       content: [{ type: "mystery" } as never],
@@ -307,7 +307,7 @@ describe("ChatomContent — fallback path", () => {
         content: [inner],
       };
     }
-    const doc: ChatomDocument = {
+    const doc: MessageDocument = {
       schemaVersion: 1,
       type: "doc",
       content: [{ type: "paragraph", content: [inner] } as never],

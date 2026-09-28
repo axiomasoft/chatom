@@ -11,7 +11,7 @@
  *  - Each poll renders through `ChatomContent`, which threads `(channelId,
  *    messageId, instanceId)` so the renderer's `useExtensionAction(instanceId)`
  *    resolves its action target with no host shim.
- *  - The resolved aggregate `extensions[]` is read LIVE from the store (via
+ *  - The resolved aggregate `nodes[]` is read LIVE from the store (via
  *    `useMessages`), so an optimistic vote, the REST reconcile and a foreign
  *    `extension.updated` all flow to the bars.
  *
@@ -22,7 +22,7 @@
  * tally live, proving multi-client convergence.
  */
 import { computed, onMounted, ref } from "vue";
-import type { ChatomDocument, MessageExtension } from "@axiomasoft/chatom";
+import type { MessageDocument, MessageExtension } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions, useChatom, useMessages } from "@axiomasoft/chatom/vue";
 import { PollRenderer } from "@axiomasoft/chatom-poll/vue";
 import MapRenderer from "./MapRenderer.vue";
@@ -55,7 +55,7 @@ function pollDoc(
   instanceId: string,
   config: Record<string, unknown>,
   fallbackText: string,
-): ChatomDocument {
+): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
@@ -74,15 +74,15 @@ function pollDoc(
   };
 }
 
-const singleDoc = computed<ChatomDocument>(() =>
+const singleDoc = computed<MessageDocument>(() =>
   pollDoc(SINGLE_INSTANCE, { ...POLL_SINGLE_CONFIG }, "📊 Lunch on Friday?"),
 );
-const multiDoc = computed<ChatomDocument>(() =>
+const multiDoc = computed<MessageDocument>(() =>
   pollDoc(MULTI_INSTANCE, { ...POLL_MULTI_CONFIG }, "📊 Which days work?"),
 );
 
 // A render-only `chatom.map` document (no aggregate, no action — the cheap tier).
-const mapDoc = computed<ChatomDocument>(() => ({
+const mapDoc = computed<MessageDocument>(() => ({
   schemaVersion: 1,
   type: "doc",
   content: [
@@ -105,12 +105,12 @@ const mapDoc = computed<ChatomDocument>(() => ({
   ],
 }));
 
-// The live resolved extensions[] for the target message (kept fresh from the
+// The live resolved nodes[] for the target message (kept fresh from the
 // store), handed to ChatomContent so useExtensionState resolves each poll aggregate.
 const messages = useMessages(() => channelId.value);
-const extensions = computed<readonly MessageExtension[]>(() => {
+const nodes = computed<readonly MessageExtension[]>(() => {
   const message = messages.messages.value.find((m) => m.id === messageId.value);
-  return message?.extensions ?? [];
+  return message?.nodes ?? [];
 });
 
 onMounted(() => {
@@ -142,7 +142,7 @@ function otherVoterMulti(): void {
         <span class="poll-demo__col-title">Single-select</span>
         <ChatomContent
           :doc="singleDoc"
-          :extensions="extensions"
+          :nodes="nodes"
           :channel-id="channelId"
           :message-id="messageId"
         />
@@ -160,7 +160,7 @@ function otherVoterMulti(): void {
         <span class="poll-demo__col-title">Multiselect</span>
         <ChatomContent
           :doc="multiDoc"
-          :extensions="extensions"
+          :nodes="nodes"
           :channel-id="channelId"
           :message-id="messageId"
         />

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
@@ -16,7 +16,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,9 +39,9 @@ beforeEach(function (): void {
     PipelineMarkerRecorder::reset();
 });
 
-function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9'): Chatable
+function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string|int $id) {}
 
@@ -69,7 +69,7 @@ function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9')
 function registerOverrideSpace(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
     $registry->register($space);
 
     app()->instance(SpaceRegistry::class, $registry);
@@ -80,7 +80,7 @@ function registerOverrideSpace(Space $space): void
  * RefreshDatabase already built. The custom spaces in this file carry no table
  * prefix/model map, so they resolve to the same default chatom_* tables.
  */
-function overrideChannelWithMember(Chatable $sender, string $type = 'messaging'): Channel
+function overrideChannelWithMember(Actor $sender, string $type = 'messaging'): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,

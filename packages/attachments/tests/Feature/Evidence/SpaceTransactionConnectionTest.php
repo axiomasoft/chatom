@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\SendMessageData;
@@ -29,9 +29,9 @@ afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();
 });
 
-function txnSender(): Chatable
+function txnSender(): Actor
 {
-    return new class implements Chatable
+    return new class implements Actor
     {
         public function getChatomId(): string|int
         {
@@ -58,7 +58,7 @@ function txnBind(Space $space): void
     app()->instance(SpaceRegistry::class, $registry);
 }
 
-function txnSeat(Chatable $sender): Channel
+function txnSeat(Actor $sender): Channel
 {
     $channel = TxnAlphaChannel::query()->create([
         'type' => 'messaging',

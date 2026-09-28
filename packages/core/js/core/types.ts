@@ -168,7 +168,7 @@ export type ChatomNode =
  * The canonical message body document. `schemaVersion` lets engines detect a
  * newer document shape; `content` is the ordered list of block nodes.
  */
-export interface ChatomDocument {
+export interface MessageDocument {
   schemaVersion: number;
   type: "doc";
   content: ChatomNode[];
@@ -234,7 +234,7 @@ export interface RecoverySnapshot {
     visible: boolean;
     deleted: boolean;
     body: string | null;
-    content: ChatomDocument | null;
+    content: MessageDocument | null;
     created_at: string | null;
     updated_at: string | null;
     edited_at: string | null;
@@ -247,7 +247,7 @@ export interface RecoverySnapshot {
   }>;
   reactions: Array<{ id: string; message_id: MessageId; user_id: UserId; emoji: string }>;
   pins: Array<{ id: string; message_id: MessageId }>;
-  extensions: Array<{ message_id: MessageId; revision: number; content: ChatomDocument }>;
+  nodes: Array<{ message_id: MessageId; revision: number; content: MessageDocument }>;
   high_position: number;
   core_only: boolean;
 }
@@ -268,8 +268,8 @@ export interface Attachment {
  * Mirror of `ExtensionResource` / `Chatom\Documents\Data\ResolvedExtension`
  * (Slice 4) — one resolved extension instance carried alongside the message.
  *
- * The server emits a `extensions[]` companion on each message: for every
- * `extension` node in {@link ChatomDocument} content, the kind's resolved
+ * The server emits a `nodes[]` companion on each message: for every
+ * `extension` node in {@link MessageDocument} content, the kind's resolved
  * instance state keyed by {@link instanceId}. The frontend matches each entry to
  * its `content` extension node by `instanceId` and renders the kind's per-engine
  * component; `data` is the RESOLVED instance state — for a stateful kind the
@@ -312,9 +312,9 @@ export interface Message {
    * The canonical message body as a structured JSON document (plan §0). Optional
    * on the wire: older data and plain-string sends have no document — the UI then
    * falls back to rendering {@link body}. When present, engines render it through
-   * the node→component registry. See {@link ChatomDocument}.
+   * the node→component registry. See {@link MessageDocument}.
    */
-  content?: ChatomDocument | null;
+  content?: MessageDocument | null;
   silent: boolean;
   reply_to_id: MessageId | null;
   parent_id: MessageId | null;
@@ -339,10 +339,10 @@ export interface Message {
    * `MessageResource` emits this companion via `ExtensionResource`; the UI matches
    * each entry to its content node by `instanceId` and renders the kind's
    * component, the resolved `data` overriding the node's `attrs.data` snapshot.
-   * `undefined`/`null` means "no resolved extensions" — render-only nodes then
+   * `undefined`/`null` means "no resolved nodes" — render-only nodes then
    * draw from their own snapshot. Each item mirrors {@link MessageExtension}.
    */
-  extensions?: MessageExtension[] | null;
+  nodes?: MessageExtension[] | null;
   /** `null` unless the active space enriches via presentMessage(). */
   extra: Record<string, unknown> | null;
 }
@@ -455,7 +455,7 @@ export interface MarkReadInput {
 }
 
 /**
- * Body of `POST messages/{message}/extensions/{instance}/actions` (Slice 6a) —
+ * Body of `POST messages/{message}/nodes/{instance}/actions` (Slice 6a) —
  * a user-initiated interactive action on a stateful extension instance, routed
  * server-side by the kind's stable `slug`+`actionId` (never positional). The
  * `idempotencyKey` collapses a retried/duplicated attempt to one transition and

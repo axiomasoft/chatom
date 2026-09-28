@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -20,8 +20,8 @@ use Illuminate\Support\Facades\Event;
 /**
  * Drives the chatom Pins HTTP slice (Unit F1) end-to-end against the real
  * registered routes on SQLite + Null drivers, mirroring HttpAccessLayerTest and
- * ErrorContractTest: a header-driven UserResolver bound via config reads the
- * acting Chatable id from X-Chatom-Actor, so each request acts as a distinct
+ * ErrorContractTest: a header-driven ActorProvider bound via config reads the
+ * acting Actor id from X-Chatom-Actor, so each request acts as a distinct
  * subject. The three endpoints under test are:
  *
  *   - POST   messages/{message}/pin   (chatom.pins.store    -> 201 PinResource)
@@ -35,12 +35,12 @@ use Illuminate\Support\Facades\Event;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function pinHttpActor(string|int $id): Chatable
+function pinHttpActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -64,16 +64,16 @@ function pinHttpActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : pinHttpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return pinHttpActor($id);
         }

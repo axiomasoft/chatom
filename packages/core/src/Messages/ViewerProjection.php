@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Messages;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Contracts\ReactionRepository;
@@ -41,7 +41,7 @@ final readonly class ViewerProjection
 {
     public function __construct(
         private ReactionRepository $reactions,
-        private ExtensionRegistry $extensions,
+        private ExtensionRegistry $nodes,
         private Container $container,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
@@ -60,7 +60,7 @@ final readonly class ViewerProjection
      * @param  iterable<int, Message>  $messages
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forPage(iterable $messages, Chatable $viewer, ?string $space = null, ?string $channelId = null): array
+    public function forPage(iterable $messages, Actor $viewer, ?string $space = null, ?string $channelId = null): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -312,7 +312,7 @@ final readonly class ViewerProjection
         foreach ($messages as $messageId => $message) {
             $document = $this->document(message: $message);
 
-            if (! $document instanceof ChatomDocument) {
+            if (! $document instanceof MessageDocument) {
                 continue;
             }
 
@@ -364,12 +364,12 @@ final readonly class ViewerProjection
                 $state['own_reactions'] = array_values($reactions);
             }
 
-            $extensions = $this->extensionStateFor(
+            $nodes = $this->extensionStateFor(
                 messageId: $messageId,
                 extensionState: $extensionState,
             );
 
-            foreach ($extensions as $group => $byInstance) {
+            foreach ($nodes as $group => $byInstance) {
                 $state[$group] = $byInstance;
             }
 
@@ -419,11 +419,11 @@ final readonly class ViewerProjection
      */
     private function viewerHandler(string $slug): ?ProvidesViewerProjection
     {
-        if (! $this->extensions->has($slug)) {
+        if (! $this->nodes->has($slug)) {
             return null;
         }
 
-        $definition = $this->extensions->get($slug);
+        $definition = $this->nodes->get($slug);
 
         if ($definition->handler === null) {
             return null;
@@ -464,7 +464,7 @@ final readonly class ViewerProjection
         return $indexed;
     }
 
-    private function document(Message $message): ?ChatomDocument
+    private function document(Message $message): ?MessageDocument
     {
         $content = $message->getAttribute('content');
 
@@ -472,6 +472,6 @@ final readonly class ViewerProjection
             return null;
         }
 
-        return ChatomDocument::fromArray($content);
+        return MessageDocument::fromArray($content);
     }
 }

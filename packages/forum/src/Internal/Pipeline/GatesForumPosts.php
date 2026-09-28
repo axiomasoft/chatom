@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageType;
 
@@ -40,9 +40,9 @@ trait GatesForumPosts
      * wrapped into a single-paragraph doc (the same back-compat wrap the core pipeline
      * applies), so a gate can inspect a document regardless of how the caller sent it.
      */
-    protected function documentOf(SendMessageData $data): ChatomDocument
+    protected function documentOf(SendMessageData $data): MessageDocument
     {
-        return $data->content ?? ChatomDocument::fromPlainText($data->body);
+        return $data->content ?? MessageDocument::fromPlainText($data->body);
     }
 
     /**

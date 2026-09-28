@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
@@ -25,9 +25,9 @@ afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-function typingActor(string|int $id, string $name = 'Typer'): Chatable
+function typingActor(string|int $id, string $name = 'Typer'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

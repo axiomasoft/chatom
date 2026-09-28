@@ -8,7 +8,7 @@ use Illuminate\Database\Migrations\Migration;
 
 /**
  * Default-space members table. Column source is SpaceTablesBuilder (shared with
- * generated per-space schema). The default space keeps participants enabled.
+ * generated per-space schema). The default space keeps members enabled.
  */
 return new class extends Migration
 {

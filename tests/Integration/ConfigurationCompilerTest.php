@@ -8,7 +8,7 @@ use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Messages\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +48,7 @@ it('yields the same digest for a json-round-tripped config array', function (): 
 
 it('does not let a retained builder mutate the compiled snapshot', function (): void {
     $originalMessagesTable = config('chatom.table_names.messages');
-    $builder = (new DefaultChatSpace)->resolve();
+    $builder = (new DefaultSpaceProvider)->resolve();
     $definitions = ConfigurationCompiler::compile(compilerConfig());
     $frozen = $definitions->spaces->default();
     $digest = $definitions->digest;
@@ -86,14 +86,14 @@ it('accepts a namespaced extension config key', function (): void {
 it('rejects a second shared-table space that is not an alias', function (): void {
     ConfigurationCompiler::compile(compilerConfig([
         'spaces' => [CompilerSharedSpaceProvider::class],
-        'default_space' => DefaultChatSpace::class,
+        'default_space' => DefaultSpaceProvider::class,
     ]));
 })->throws(SharedStorageException::class);
 
 it('accepts an explicit alias of the default space', function (): void {
     $definitions = ConfigurationCompiler::compile(compilerConfig([
         'spaces' => [CompilerAliasSpaceProvider::class],
-        'default_space' => DefaultChatSpace::class,
+        'default_space' => DefaultSpaceProvider::class,
     ]));
 
     expect($definitions->spaces->get('shared-crm')->aliasOfId())->toBe('default')
@@ -108,7 +108,7 @@ it('accepts two spaces with the same table names on distinct named connections',
 
     $definitions = ConfigurationCompiler::compile(compilerConfig([
         'spaces' => [CompilerTenantASpaceProvider::class, CompilerTenantBSpaceProvider::class],
-        'default_space' => DefaultChatSpace::class,
+        'default_space' => DefaultSpaceProvider::class,
     ]));
 
     expect($definitions->spaces->get('tenant-a')->connectionName())->toBe('tenant_a')
@@ -129,7 +129,7 @@ it('freezes the compiled connection so a later database.default change cannot mo
 it('rejects an invalid SQL table identifier', function (): void {
     ConfigurationCompiler::compile(compilerConfig([
         'spaces' => [CompilerBadPrefixSpaceProvider::class],
-        'default_space' => DefaultChatSpace::class,
+        'default_space' => DefaultSpaceProvider::class,
     ]));
 })->throws(InvalidConfigurationException::class, 'is not a valid SQL identifier');
 

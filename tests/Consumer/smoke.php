@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Executed inside a disposable Laravel application (not the monorepo testbench).
  */
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Messages\Data\SendMessageData;
@@ -77,7 +77,7 @@ if (! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider'])) {
     );
 
     if (! isset($loaded['Chatom\\Attachments\\AttachmentsServiceProvider'])) {
-        $actor = new class implements Chatable
+        $actor = new class implements Actor
         {
             public function getChatomId(): string
             {

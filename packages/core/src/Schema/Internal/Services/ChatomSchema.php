@@ -34,7 +34,7 @@ final class ChatomSchema
     }
 
     /**
-     * Define an actor/participant reference (Chatable key) — no DB-level FK,
+     * Define an actor/member reference (Actor key) — no DB-level FK,
      * because the consuming application owns the users table.
      */
     public static function actor(Blueprint $table, string $column, bool $nullable = false): void

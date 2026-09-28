@@ -102,7 +102,7 @@ final readonly class AcceptAnswerAction
     }
 
     /**
-     * The stored acceptor is the Chatable key. A channel-membership row id is a
+     * The stored acceptor is the Actor key. A channel-membership row id is a
      * different identity and is rejected (D23 DATA-ACTOR).
      */
     private function assertActorKey(ForumTopic $topic, string|int $acceptorId): void

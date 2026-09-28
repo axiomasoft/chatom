@@ -71,7 +71,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             return $empty;
         }
 
-        $members = $space->featureEnabled('participants')
+        $members = $space->featureEnabled('members')
             ? $connection->table($space->table('members'))->where('channel_id', $channelId)->get()->map(
                 fn (object $row): ChannelMember => $memberModel->newFromBuilder((array) $row, $space->connectionName()),
             )
@@ -134,14 +134,14 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             )->values()->all()
             : [];
 
-        $extensions = [];
+        $nodes = [];
 
         foreach ($projectedMessages as $row) {
             if ($row['visible'] !== true || ! is_array($row['content'])) {
                 continue;
             }
 
-            $extensions[] = [
+            $nodes[] = [
                 'message_id' => $row['id'],
                 'revision' => $row['revision'],
                 'content' => $row['content'],
@@ -199,7 +199,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'history_continuation' => $continuation,
             'reactions' => $reactions,
             'pins' => $pins,
-            'extensions' => $extensions,
+            'nodes' => $nodes,
             'viewer_read_position' => $actor->last_read_position !== null ? (int) $actor->last_read_position : null,
             'high_position' => $high,
         ];
@@ -273,7 +273,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'history_continuation' => null,
             'reactions' => [],
             'pins' => [],
-            'extensions' => [],
+            'nodes' => [],
             'viewer_read_position' => null,
             'high_position' => 0,
         ];

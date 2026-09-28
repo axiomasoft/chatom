@@ -214,9 +214,9 @@
         "responses": { "204": { "description": "Removed" } }
       }
     },
-    "/messages/{message}/extensions/{instance}/actions": {
+    "/messages/{message}/nodes/{instance}/actions": {
       "post": {
-        "operationId": "chatom.extensions.actions",
+        "operationId": "chatom.nodes.actions",
         "responses": {
           "200": { "description": "Action result" },
           "422": { "$ref": "#/components/responses/Error" }

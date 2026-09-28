@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
@@ -42,7 +42,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
     /**
      * @return array<string, mixed>
      */
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
     {
         $this->authorize(instance: $instance, actor: $actor);
 
@@ -53,7 +53,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         return $this->projectAction(instance: $instance, actor: $actor);
     }
 
-    public function projectAction(Model $instance, Chatable $actor): array
+    public function projectAction(Model $instance, Actor $actor): array
     {
         return $this->projection(instance: $instance, actor: $actor);
     }
@@ -63,7 +63,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
      * increment by the same actor is a no-op (the row is not re-saved), so the
      * service fires no ExtensionUpdated — exactly the reaction add discipline.
      */
-    private function increment(Model $instance, Chatable $actor): void
+    private function increment(Model $instance, Actor $actor): void
     {
         $data = $this->data(instance: $instance);
         $voters = $this->voters(data: $data);
@@ -90,7 +90,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
      *
      * @return array<string, mixed>
      */
-    private function projection(Model $instance, Chatable $actor): array
+    private function projection(Model $instance, Actor $actor): array
     {
         $data = $this->data(instance: $instance);
         $voters = $this->voters(data: $data);
@@ -106,7 +106,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
      * Membership + grant gate (NotAMember -> 403, member-without-grant -> 403),
      * resolving the instance's channel and type first.
      */
-    private function authorize(Model $instance, Chatable $actor): void
+    private function authorize(Model $instance, Actor $actor): void
     {
         $message = $instance->getAttribute('message') ?? $instance->message;
         $channelId = (string) $message->getAttribute('channel_id');
@@ -125,7 +125,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         }
 
         if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }
 

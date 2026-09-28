@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 uses(RefreshDatabase::class);
 
-function schemaActor(string $id): Chatable
+function schemaActor(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -41,16 +41,16 @@ function schemaActor(string $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : schemaActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return schemaActor((string) $id);
         }

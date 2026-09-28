@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Data;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Documents\MessageDocument;
 
 /**
  * Command describing a forum topic to open: its title, the author, the first
@@ -15,7 +15,7 @@ use Chatom\Documents\ChatomDocument;
  * The first post is sent through MessageService::send, so it carries the same
  * content shape a message does: a structured `content` document OR a plain `body`
  * string (the send pipeline wraps a plain string into a single-paragraph
- * document). The author is a Chatable object (not an id) so it flows straight into
+ * document). The author is a Actor object (not an id) so it flows straight into
  * the send command.
  */
 final readonly class CreateTopicCommand
@@ -25,9 +25,9 @@ final readonly class CreateTopicCommand
      */
     public function __construct(
         public string $title,
-        public Chatable $author,
+        public Actor $author,
         public string $body = '',
-        public ?ChatomDocument $content = null,
+        public ?MessageDocument $content = null,
         public string $forumMode = 'flat',
         public ?string $space = null,
         public ?string $categorySlug = null,

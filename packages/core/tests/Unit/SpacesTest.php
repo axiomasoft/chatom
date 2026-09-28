@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Services\SpaceTableResolver;
 use Chatom\Spaces\Space;
@@ -23,8 +23,8 @@ it('returns the same instance from every fluent setter', function (string $metho
 })->with([
     'id' => ['id', ['crm']],
     'host' => ['host', [Channel::class]],
-    'participants' => ['participants', [Message::class]],
-    'withoutParticipants' => ['withoutParticipants', []],
+    'members' => ['members', [Message::class]],
+    'withoutMembers' => ['withoutMembers', []],
     'channelType' => ['channelType', ['team']],
     'idStrategy' => ['idStrategy', ['ulid']],
     'aliasOf' => ['aliasOf', ['default']],
@@ -41,9 +41,9 @@ it('applies the documented builder defaults', function (): void {
     $space = new Space;
 
     expect($space->channelTypeKey())->toBe('messaging')
-        ->and($space->featureEnabled('participants'))->toBeTrue()
+        ->and($space->featureEnabled('members'))->toBeTrue()
         ->and($space->featureEnabled('threads'))->toBeFalse()
-        ->and($space->featureEnabled('mixed_participants'))->toBeFalse();
+        ->and($space->featureEnabled('mixed_members'))->toBeFalse();
 });
 
 /*
@@ -113,14 +113,14 @@ it('falls back to the global config model when the space has no override', funct
 it('returns the documented per-feature defaults', function (string $feature, bool $expected): void {
     expect((new Space)->featureEnabled($feature))->toBe($expected);
 })->with([
-    'participants' => ['participants', true],
+    'members' => ['members', true],
     'reactions' => ['reactions', true],
     'attachments' => ['attachments', true],
     'pins' => ['pins', true],
     'reads' => ['reads', true],
     'extra_data' => ['extra_data', true],
     'threads' => ['threads', false],
-    'mixed_participants' => ['mixed_participants', false],
+    'mixed_members' => ['mixed_members', false],
     'unknown feature' => ['nope', false],
 ]);
 
@@ -137,15 +137,15 @@ it('lets a single feature toggle override the default', function (): void {
     expect($space->featureEnabled('threads'))->toBeTrue();
 });
 
-it('ties the participants feature flag to withoutParticipants()', function (): void {
-    expect((new Space)->withoutParticipants()->featureEnabled('participants'))->toBeFalse()
-        ->and((new Space)->participants(Message::class)->featureEnabled('participants'))->toBeTrue();
+it('ties the members feature flag to withoutMembers()', function (): void {
+    expect((new Space)->withoutMembers()->featureEnabled('members'))->toBeFalse()
+        ->and((new Space)->members(Message::class)->featureEnabled('members'))->toBeTrue();
 });
 
-it('lets an explicit features map override the participants flag', function (): void {
-    $space = (new Space)->withoutParticipants()->features(['participants' => true]);
+it('lets an explicit features map override the members flag', function (): void {
+    $space = (new Space)->withoutMembers()->features(['members' => true]);
 
-    expect($space->featureEnabled('participants'))->toBeTrue();
+    expect($space->featureEnabled('members'))->toBeTrue();
 });
 
 /*
@@ -165,23 +165,23 @@ it('falls back to the global default id strategy', function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| Space::participantModel()
+| Space::memberModel()
 |--------------------------------------------------------------------------
 */
 
-it('returns null for the participant model when participants are disabled', function (): void {
-    expect((new Space)->withoutParticipants()->participantModel())->toBeNull();
+it('returns null for the member model when members are disabled', function (): void {
+    expect((new Space)->withoutMembers()->memberModel())->toBeNull();
 });
 
-it('prefers an explicit participant model over the auth user model', function (): void {
-    expect((new Space)->participants(Channel::class)->participantModel())->toBe(Channel::class);
+it('prefers an explicit member model over the auth user model', function (): void {
+    expect((new Space)->members(Channel::class)->memberModel())->toBe(Channel::class);
 });
 
-it('falls back to the configured auth user model for participants', function (): void {
+it('falls back to the configured auth user model for members', function (): void {
     config()->set('auth.providers.users.model', 'App\\Models\\User');
 
-    expect((new Space)->participantModel())->toBe('App\\Models\\User')
-        ->and((new Space)->participantModel())->toBe(config('auth.providers.users.model'));
+    expect((new Space)->memberModel())->toBe('App\\Models\\User')
+        ->and((new Space)->memberModel())->toBe(config('auth.providers.users.model'));
 });
 
 /*
@@ -213,12 +213,12 @@ it('round-trips extra pipes through extraPipes()', function (): void {
 
 /*
 |--------------------------------------------------------------------------
-| DefaultChatSpace
+| DefaultSpaceProvider
 |--------------------------------------------------------------------------
 */
 
 it('resolves the built-in default space', function (): void {
-    $space = (new DefaultChatSpace)->resolve();
+    $space = (new DefaultSpaceProvider)->resolve();
 
     expect($space)->toBeInstanceOf(Space::class)
         ->and($space->getId())->toBe('default')
@@ -244,7 +244,7 @@ it('round-trips a registered space through get()', function (): void {
 it('registers a space from its provider', function (): void {
     $registry = new SpaceRegistry;
 
-    $registry->registerProvider(new DefaultChatSpace);
+    $registry->registerProvider(new DefaultSpaceProvider);
 
     expect($registry->get('default'))->toBeInstanceOf(Space::class)
         ->and($registry->get('default')->getId())->toBe('default');
@@ -270,7 +270,7 @@ it('lists every registered space via all()', function (): void {
 });
 
 it('exposes the default space via default()', function (): void {
-    $registry = SpaceRegistry::fromConfig([], DefaultChatSpace::class);
+    $registry = SpaceRegistry::fromConfig([], DefaultSpaceProvider::class);
 
     expect($registry->default())->toBe($registry->get('default'))
         ->and($registry->default()->getId())->toBe('default');
@@ -281,7 +281,7 @@ it('throws UnknownSpaceException for an unknown space', function (): void {
 })->throws(UnknownSpaceException::class, 'Unknown chatom space [unknown].');
 
 it('registers only the default space from an empty config list', function (): void {
-    $registry = SpaceRegistry::fromConfig([], DefaultChatSpace::class);
+    $registry = SpaceRegistry::fromConfig([], DefaultSpaceProvider::class);
 
     expect($registry->has('default'))->toBeTrue()
         ->and($registry->default()->getId())->toBe('default')
@@ -289,7 +289,7 @@ it('registers only the default space from an empty config list', function (): vo
 });
 
 it('builds custom spaces from a config provider list', function (): void {
-    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultChatSpace::class);
+    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultSpaceProvider::class);
 
     expect($registry->has('default'))->toBeTrue()
         ->and($registry->has('crm'))->toBeTrue()
@@ -304,7 +304,7 @@ it('builds custom spaces from a config provider list', function (): void {
 */
 
 it('delegates table resolution to the registry', function (): void {
-    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultChatSpace::class);
+    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultSpaceProvider::class);
     $resolver = new SpaceTableResolver($registry);
 
     expect($resolver->table('default', 'messages'))->toBe('chatom_messages')
@@ -313,7 +313,7 @@ it('delegates table resolution to the registry', function (): void {
 
 it('resolves a directly registered space through the table resolver', function (): void {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
 
     $resolver = new SpaceTableResolver($registry);
 

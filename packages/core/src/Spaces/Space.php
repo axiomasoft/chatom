@@ -33,8 +33,8 @@ final class Space
     public function __construct(
         private string $id = '',
         private ?string $hostModel = null,
-        private bool $hasParticipants = true,
-        private ?string $participantModel = null,
+        private bool $hasMembers = true,
+        private ?string $memberModel = null,
         private string $channelType = 'messaging',
         private ?string $idStrategy = null,
         private ?string $tablePrefix = null,
@@ -69,20 +69,20 @@ final class Space
         return $this;
     }
 
-    public function participants(string $model): self
+    public function members(string $model): self
     {
         $this->assertMutable();
-        $this->hasParticipants = true;
-        $this->participantModel = $model;
+        $this->hasMembers = true;
+        $this->memberModel = $model;
 
         return $this;
     }
 
-    public function withoutParticipants(): self
+    public function withoutMembers(): self
     {
         $this->assertMutable();
-        $this->hasParticipants = false;
-        $this->participantModel = null;
+        $this->hasMembers = false;
+        $this->memberModel = null;
 
         return $this;
     }
@@ -538,24 +538,24 @@ final class Space
         }
 
         return match ($name) {
-            'participants' => $this->hasParticipants,
+            'members' => $this->hasMembers,
             'reactions', 'attachments', 'pins', 'reads', 'extra_data' => true,
-            'threads', 'mixed_participants' => false,
+            'threads', 'mixed_members' => false,
             default => false,
         };
     }
 
     /**
-     * The participant model for this space, or null when participants are
+     * The member model for this space, or null when members are
      * disabled. Defaults to the application's user model.
      */
-    public function participantModel(): ?string
+    public function memberModel(): ?string
     {
-        if (! $this->hasParticipants) {
+        if (! $this->hasMembers) {
             return null;
         }
 
-        return $this->participantModel ?? config('auth.providers.users.model');
+        return $this->memberModel ?? config('auth.providers.users.model');
     }
 
     public function channelTypeKey(): string

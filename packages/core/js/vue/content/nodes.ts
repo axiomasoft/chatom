@@ -20,7 +20,7 @@
  * (`ExtensionFallbackNode`, which renders `fallbackText`) — never blank, never
  * throws.
  *
- * RESOLVED STATE: the server emits a `extensions[]` companion on each message
+ * RESOLVED STATE: the server emits a `nodes[]` companion on each message
  * (Slice 4) — one resolved instance per extension node, keyed by `instanceId`.
  * `useExtensionState(instanceId)` looks that list up and returns the resolved
  * `data`, FALLING BACK to the node's `attrs.data` snapshot when no resolved entry
@@ -51,13 +51,13 @@ export interface ExtensionRegistry {
 
 /** Injection key carrying the merged extension-renderer map down the tree. */
 const extensionsKey: InjectionKey<Readonly<ExtensionRegistry>> = Symbol(
-  "chatom:extensions",
+  "chatom:nodes",
 );
 
 /**
- * Injection key carrying the current message's resolved `extensions[]` down the
+ * Injection key carrying the current message's resolved `nodes[]` down the
  * tree, so `useExtensionState` (and the walker) can resolve an instance's state
- * by `instanceId`. `<ChatomContent>` provides this from its `extensions` prop.
+ * by `instanceId`. `<ChatomContent>` provides this from its `nodes` prop.
  */
 const extensionStateKey: InjectionKey<
   ComputedRef<readonly MessageExtension[]>
@@ -124,24 +124,24 @@ export function useExtensions(): Readonly<ExtensionRegistry> {
 }
 
 /**
- * Provide the current message's resolved `extensions[]` to the subtree. Called by
+ * Provide the current message's resolved `nodes[]` to the subtree. Called by
  * `<ChatomContent>` so renderers can resolve their own state by `instanceId`.
- * Internal seam — consumers use the `extensions` prop on `<ChatomContent>`.
+ * Internal seam — consumers use the `nodes` prop on `<ChatomContent>`.
  */
 export function provideExtensionState(
-  extensions: ComputedRef<readonly MessageExtension[]>,
+  nodes: ComputedRef<readonly MessageExtension[]>,
 ): void {
-  provide(extensionStateKey, extensions);
+  provide(extensionStateKey, nodes);
 }
 
 /**
  * Resolve one extension instance's state by `instanceId`. Returns the resolved
- * `data` from the message's `extensions[]` companion when an entry matches;
+ * `data` from the message's `nodes[]` companion when an entry matches;
  * otherwise `undefined` so the caller falls back to the node's `attrs.data`
- * snapshot. Reactive — re-resolves when the provided `extensions[]` changes.
+ * snapshot. Reactive — re-resolves when the provided `nodes[]` changes.
  *
- * Render-only extensions have no child-row state, so no entry exists and the
- * caller renders from the node snapshot. Stateful extensions resolve to the
+ * Render-only nodes have no child-row state, so no entry exists and the
+ * caller renders from the node snapshot. Stateful nodes resolve to the
  * child-row state merged onto the snapshot (resolved OVERRIDES snapshot).
  */
 export function useExtensionState(
@@ -157,7 +157,7 @@ export function useExtensionState(
 
 /**
  * Resolve an extension instance's effective render data: the resolved
- * `extensions[]` state when present, else the node's `attrs.data` snapshot. This
+ * `nodes[]` state when present, else the node's `attrs.data` snapshot. This
  * is the data the walker hands a renderer; resolved state OVERRIDES the snapshot.
  *
  * Pure helper (no inject) so the walker can call it per node with the snapshot it
@@ -166,13 +166,13 @@ export function useExtensionState(
 export function resolveExtensionData(
   instanceId: string | undefined,
   snapshot: Record<string, unknown> | undefined,
-  extensions: readonly MessageExtension[] | null | undefined,
+  nodes: readonly MessageExtension[] | null | undefined,
 ): Record<string, unknown> {
   const snap = snapshot ?? {};
-  if (instanceId === undefined || extensions == null) {
+  if (instanceId === undefined || nodes == null) {
     return snap;
   }
-  const match = extensions.find((entry) => entry.instanceId === instanceId);
+  const match = nodes.find((entry) => entry.instanceId === instanceId);
   if (!match) {
     return snap;
   }

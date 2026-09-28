@@ -43,6 +43,6 @@ parameters:
         -
             message: "#Relation 'attachments' is not found in Chatom\\\\Messages\\\\Models\\\\Message model\\.#"
             paths:
-                - packages/attachments/src/Legacy/AttachmentPurgeParticipant.php
+                - packages/attachments/src/Legacy/AttachmentPurgeMember.php
                 - packages/attachments/src/Internal/Pipeline/PersistAttachments.php
                 - packages/search/src/Internal/Drivers/DatabaseSearchDriver.php

@@ -20,7 +20,7 @@ namespace Chatom\Messages\Contracts;
  *     history_continuation: string|null,
  *     reactions: list<array<string, mixed>>,
  *     pins: list<array<string, mixed>>,
- *     extensions: list<array<string, mixed>>,
+ *     nodes: list<array<string, mixed>>,
  *     viewer_read_position: int|null,
  *     high_position: int
  * }

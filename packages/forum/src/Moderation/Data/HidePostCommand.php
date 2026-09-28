@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Data;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -17,7 +17,7 @@ final readonly class HidePostCommand
 {
     public function __construct(
         public Message $message,
-        public Chatable $actor,
+        public Actor $actor,
         public int $expectedRevision,
         public ?string $reasonCode = null,
         public ?string $note = null,

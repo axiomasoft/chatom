@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Configuration\Config;
 use Chatom\Mentions\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
@@ -24,14 +24,14 @@ final readonly class MentionService
     ) {}
 
     /**
-     * Cursor-paginated mentions of the acting Chatable, newest first, each with
+     * Cursor-paginated mentions of the acting Actor, newest first, each with
      * its message eager-loaded. The limit is clamped to the configured maximum by
      * the repository.
      *
      * @return CursorPaginator<int, Mention>
      */
     public function forActor(
-        Chatable $actor,
+        Actor $actor,
         ?string $cursor = null,
         ?int $limit = null,
         ?string $space = null,

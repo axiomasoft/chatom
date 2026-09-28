@@ -55,7 +55,7 @@ $lines = [
     'SESSION_DRIVER=file',
     'BROADCAST_CONNECTION=log',
     'CHATOM_ID_STRATEGY=uuid7',
-    'CHATOM_USER_RESOLVER=App\\Chatom\\HeaderUserResolver',
+    'CHATOM_ACTOR_PROVIDER=App\\Chatom\\HeaderActorProvider',
     'CHATOM_USER_MODEL=App\\Models\\User',
 ];
 $current = is_file($env) ? (string) file_get_contents($env) : '';

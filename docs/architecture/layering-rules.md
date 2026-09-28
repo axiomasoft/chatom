@@ -15,9 +15,9 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 | Layer | Allowed to know | Not allowed to know |
 | --- | --- | --- |
 | **Core** | Laravel (`illuminate/*`) and its own public module types (outside `\Internal\`) | Nothing about feature-package namespaces; nothing about a specific host application |
-| **Feature package** (forum, poll, voice, webhooks, broadcasting, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
+| **Feature package** (forum, poll, voice-message, webhooks, broadcasting, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
 | **Consumer** | The public surface of *every installed package* — contracts, facades, config, resources | The internal implementation of any package, beyond what that package declares public |
-| **Host application** | Is the source of `auth`/entities (a `Chatable`, a `UserResolver`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
+| **Host application** | Is the source of `auth`/entities (a `Actor`, a `ActorProvider`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
@@ -46,8 +46,8 @@ Every legitimate way a feature package reaches into the core is one of these; an
 | **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; extendable at runtime via `ChatManager::extend()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
 | **Space provider** | An abstract `ChatSpaceProvider` base class, listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe); registrable at runtime via `Chatom::registerSpace()` | A forum space provider extending `ChatSpaceProvider` |
 | **Named pipeline positions** | `chatom.pipeline.send_message` (the full base list) plus a channel type's `extra_pipes` plus a space's `pipes()` (append) / `pipeline()` (full replacement); governed by the `MessagePipe` contract | Companion-package pipes anchored `after:<core pipe>` |
-| **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.extensions`; each entry names a handler class and a payload class | Built-in document presets; poll and voice packages register their own node types |
-| **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `UserResolver` (`chatom.user.resolver`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
+| **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.nodes`; each entry names a handler class and a payload class | Built-in document presets; poll and voice-message packages register their own node types |
+| **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `ActorProvider` (`chatom.user.resolver`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
 | **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The core channel/message/reaction/pin/mention repository contracts; attachment repositories belong to attachments |
 | **Container tags** | A class constant names the tag; multiple implementations of one role are collected under it | Available as a mechanism; not every axis in the package uses it today, but it is the sanctioned way to add a "list of providers" seam |
 

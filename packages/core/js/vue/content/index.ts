@@ -1,7 +1,7 @@
 /**
  * Content renderer barrel (Slice 2). The document walker, the node-renderer
  * registry API, and the base node components — so a consumer can render a
- * `ChatomDocument` and override any node type via `provideNodes`.
+ * `MessageDocument` and override any node type via `provideNodes`.
  */
 
 export { default as ChatomContent } from "./ChatomContent.vue";
@@ -41,7 +41,7 @@ export {
   messageContextKey,
   type ExtensionRegistry,
   type MessageContext,
-} from "./extensions.js";
+} from "./nodes.js";
 
 // Default extension renderers + the default map (override any via provideExtensions).
 export {

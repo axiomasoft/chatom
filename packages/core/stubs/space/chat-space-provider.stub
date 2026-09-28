@@ -25,6 +25,6 @@ final class {{ class }} extends ChatSpaceProvider
             ->idStrategy('{{ id_strategy }}')
             ->models([
 {{ models }}
-            ]){{ participants }};
+            ]){{ members }};
     }
 }

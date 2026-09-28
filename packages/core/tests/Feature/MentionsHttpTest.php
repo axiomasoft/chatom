@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Carbon\CarbonInterface;
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
@@ -16,8 +16,8 @@ use Illuminate\Http\Request;
 /**
  * Drives the chatom mentions-inbox HTTP slice (Unit F2) end-to-end against the
  * real registered route on SQLite + Null drivers, mirroring HttpAccessLayerTest /
- * PinHttpTest: a header-driven UserResolver bound via config reads the acting
- * Chatable id from X-Chatom-Actor, so each request acts as a distinct subject
+ * PinHttpTest: a header-driven ActorProvider bound via config reads the acting
+ * Actor id from X-Chatom-Actor, so each request acts as a distinct subject
  * (absent header => null => 401).
  *
  *   - GET mentions  (chatom.mentions.index -> 200 cursor-paginated collection)
@@ -29,12 +29,12 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function mentionsHttpActor(string|int $id): Chatable
+function mentionsHttpActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -58,16 +58,16 @@ function mentionsHttpActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : mentionsHttpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return mentionsHttpActor($id);
         }

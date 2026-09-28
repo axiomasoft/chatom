@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Audit\Data;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
 
@@ -33,7 +33,7 @@ final readonly class AuditRecord
      */
     public static function forActor(
         AuditAction $action,
-        Chatable $actor,
+        Actor $actor,
         array $target,
         string $outcome,
         ?string $correlationId = null,

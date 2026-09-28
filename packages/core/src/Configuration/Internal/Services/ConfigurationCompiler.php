@@ -48,7 +48,7 @@ final class ConfigurationCompiler
         'content_filters',
         'pipeline',
         'channel_types',
-        'extensions',
+        'nodes',
         'idempotency',
         'operations',
     ];
@@ -106,8 +106,8 @@ final class ConfigurationCompiler
         }
 
         /** @var array<string, array<string, mixed>> $extensionConfig */
-        $extensionConfig = is_array($config['extensions'] ?? null) ? $config['extensions'] : [];
-        $extensions = ExtensionRegistry::fromConfig($extensionConfig);
+        $extensionConfig = is_array($config['nodes'] ?? null) ? $config['nodes'] : [];
+        $nodes = ExtensionRegistry::fromConfig($extensionConfig);
 
         $spaces = self::compileSpaces(
             config: $config,
@@ -120,7 +120,7 @@ final class ConfigurationCompiler
 
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
-            extensions: $extensions,
+            nodes: $nodes,
             config: $config,
         );
 
@@ -131,7 +131,7 @@ final class ConfigurationCompiler
             'drivers' => $drivers,
             'pipeline' => self::pipelinePipes($config),
             'channel_types' => array_keys($channelTypes->all()),
-            'extensions' => array_keys($extensions->all()),
+            'nodes' => array_keys($nodes->all()),
             'spaces' => self::spaceDigest($spaces->all()),
             'capabilities' => self::capabilityDigest($capabilities),
         ]);
@@ -139,7 +139,7 @@ final class ConfigurationCompiler
         return new RuntimeDefinitions(
             spaces: $spaces,
             channelTypes: $channelTypes,
-            extensions: $extensions,
+            nodes: $nodes,
             capabilities: $capabilities,
             drivers: $drivers,
             digest: $digest,

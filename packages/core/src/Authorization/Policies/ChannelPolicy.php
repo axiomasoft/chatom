@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Policies;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
@@ -16,7 +16,7 @@ use Chatom\Members\Models\ChannelMember;
  * channel roster, and management actions (update/delete/addMember) consult the
  * ChannelTypeDefinition grant matrix (F4) — the rules are not re-implemented here.
  *
- * The acting subject is a Chatable (chatom is headless), so the methods take the
+ * The acting subject is a Actor (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.
  *
  * Not final: a space may swap in its own policy via Space::policies(['channel' =>
@@ -33,7 +33,7 @@ readonly class ChannelPolicy
     /**
      * A member may view the channel.
      */
-    public function view(Chatable $actor, Channel $channel): bool
+    public function view(Actor $actor, Channel $channel): bool
     {
         return $this->memberOf($actor, $channel) instanceof ChannelMember;
     }
@@ -41,7 +41,7 @@ readonly class ChannelPolicy
     /**
      * Updating the channel requires the UpdateChannel grant for the actor's role.
      */
-    public function update(Chatable $actor, Channel $channel): bool
+    public function update(Actor $actor, Channel $channel): bool
     {
         return $this->allows($actor, $channel, ChannelAction::UpdateChannel);
     }
@@ -50,7 +50,7 @@ readonly class ChannelPolicy
      * Deleting (and archiving) the channel requires the UpdateChannel grant: it is
      * a channel-management action reserved for privileged roles.
      */
-    public function delete(Chatable $actor, Channel $channel): bool
+    public function delete(Actor $actor, Channel $channel): bool
     {
         return $this->allows($actor, $channel, ChannelAction::UpdateChannel);
     }
@@ -58,7 +58,7 @@ readonly class ChannelPolicy
     /**
      * Adding (or removing) members requires the AddMembers grant.
      */
-    public function addMember(Chatable $caller, Channel $channel, Chatable $target): bool
+    public function addMember(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
             return $this->memberOf($caller, $channel) instanceof ChannelMember;
@@ -71,7 +71,7 @@ readonly class ChannelPolicy
      * Removing members requires the RemoveMembers grant, except a member may leave
      * their own seat.
      */
-    public function removeMember(Chatable $caller, Channel $channel, Chatable $target): bool
+    public function removeMember(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
             return true;
@@ -84,7 +84,7 @@ readonly class ChannelPolicy
      * Changing a member's role requires AddMembers when the caller is not the target;
      * self role changes require an active seat.
      */
-    public function changeMemberRole(Chatable $caller, Channel $channel, Chatable $target): bool
+    public function changeMemberRole(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
             return $this->memberOf($caller, $channel) instanceof ChannelMember;
@@ -96,7 +96,7 @@ readonly class ChannelPolicy
     /**
      * Muting requires the MuteMembers grant, except a member may mute themselves.
      */
-    public function muteMember(Chatable $caller, Channel $channel, Chatable $target): bool
+    public function muteMember(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
             return $this->memberOf($caller, $channel) instanceof ChannelMember;
@@ -109,7 +109,7 @@ readonly class ChannelPolicy
      * Whether the actor's role is granted the action in the channel (membership +
      * grant + not-muted), via the shared evaluator.
      */
-    private function allows(Chatable $actor, Channel $channel, ChannelAction $action): bool
+    private function allows(Actor $actor, Channel $channel, ChannelAction $action): bool
     {
         $member = $this->memberOf($actor, $channel);
 
@@ -124,7 +124,7 @@ readonly class ChannelPolicy
         );
     }
 
-    private function memberOf(Chatable $actor, Channel $channel): ?ChannelMember
+    private function memberOf(Actor $actor, Channel $channel): ?ChannelMember
     {
         return $this->authorization->memberOf(
             channelId: (string) $channel->getKey(),

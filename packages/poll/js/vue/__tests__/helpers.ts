@@ -45,7 +45,7 @@ function emptyPage(): unknown {
 
 /**
  * Build an injectable fetch. The queued `responses` are the EXTENSION-ACTION POST
- * responses, consumed in order ONLY for `/extensions/{id}/actions` calls — so they
+ * responses, consumed in order ONLY for `/nodes/{id}/actions` calls — so they
  * are not stolen by the incidental GETs a real `useMessages`/channel-watch fires
  * (channel list, message history). All other calls return a benign empty page /
  * 204 so the chat never crashes on an unhandled route. Every call is captured.
@@ -66,7 +66,7 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
     const method = (init?.method ?? "GET").toUpperCase();
     calls.push({ url, method, body });
 
-    const isAction = /\/extensions\/[^/]+\/actions(\?|$)/.test(url);
+    const isAction = /\/nodes\/[^/]+\/actions(\?|$)/.test(url);
     if (isAction && method === "POST") {
       const queued = responses[index] ?? {};
       index += 1;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Data;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 
 /**
@@ -14,7 +14,7 @@ use Chatom\Channels\Models\Channel;
  * for MarkTopicReadAction — built by the controller from the resolved channel +
  * validated request, never a Request itself.
  *
- * The reader is a Chatable object (not an id) so the Action reads its key directly; the
+ * The reader is a Actor object (not an id) so the Action reads its key directly; the
  * channel is the already-resolved, already-authorized Channel, so the Action never
  * re-queries it. When $messageId is set the Action resolves it to a post ordinal
  * (space-aware) and rejects a message not in the topic (422).
@@ -23,7 +23,7 @@ final readonly class MarkTopicReadCommand
 {
     public function __construct(
         public Channel $channel,
-        public Chatable $reader,
+        public Actor $reader,
         public ?int $postNumber = null,
         public ?string $messageId = null,
     ) {}

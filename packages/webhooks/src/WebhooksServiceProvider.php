@@ -26,7 +26,7 @@ final class WebhooksServiceProvider extends ServiceProvider
         LegacyRegistration::spaceTables($this->app, (array) config('chatom-webhooks.table_names'));
         LegacyRegistration::spaceModels($this->app, (array) config('chatom-webhooks.models'));
         LegacyRegistration::outboxConsumer($this->app, WebhookFanout::class);
-        LegacyRegistration::purgeParticipant($this->app, WebhookPurgeGuard::class);
+        LegacyRegistration::purgeMember($this->app, WebhookPurgeGuard::class);
         LegacyRegistration::pruner($this->app, WebhookDeliveryPruner::class);
         LegacyRegistration::doctorSlice($this->app, WebhookBacklogDoctorSlice::class);
         LegacyRegistration::doctorSlice($this->app, WebhookWorkerDoctorSlice::class);

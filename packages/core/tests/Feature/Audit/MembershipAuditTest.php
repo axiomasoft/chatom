@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-function auditChannelActor(string $id, string $name = 'Actor'): Chatable
+function auditChannelActor(string $id, string $name = 'Actor'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string $id,

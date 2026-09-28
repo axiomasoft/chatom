@@ -54,7 +54,7 @@ Two capabilities that used to live on the facade — `typing()` and `presence()`
 
 ### Freezing rule: services, not interfaces
 
-A proxy method is frozen by **return type of a concrete `final readonly` service class**, not by an interface. Services are orchestration, not a swap-seam: replacing `MessageService` would let a consumer bypass the send pipeline and, with it, channel-type grants, slow-mode and content validation — exactly the guarantees the core promises. Extension happens through the declared seams (pipes, spaces, extensions), never by swapping the orchestrator out from under the facade.
+A proxy method is frozen by **return type of a concrete `final readonly` service class**, not by an interface. Services are orchestration, not a swap-seam: replacing `MessageService` would let a consumer bypass the send pipeline and, with it, channel-type grants, slow-mode and content validation — exactly the guarantees the core promises. Extension happens through the declared seams (pipes, spaces, nodes), never by swapping the orchestrator out from under the facade.
 
 Storage is the one place a swap-seam does exist, and that is precisely why repositories are **not** exposed on the facade at all (see below) — the seam is `bind()` in the container, not a facade proxy.
 
@@ -90,19 +90,19 @@ Every contract is transport-agnostic and, wherever it addresses a chat entity, w
 
 | Interface | Purpose | Side |
 |---|---|---|
-| `Chatable` | Minimal actor projection a host model implements to participate in chatom (`getChatomId`, `getChatomName`, `getChatomAvatar`) — chatom is deliberately not an identity system, so it never requires inheriting a chatom user model. | core |
-| `ChatAgent` (extends `Chatable`) | Marks an actor as a bot/agent and supplies a `handlerKey()` resolved through the agent handler registry. | core |
+| `Actor` | Minimal actor projection a host model implements to participate in chatom (`getChatomId`, `getChatomName`, `getChatomAvatar`) — chatom is deliberately not an identity system, so it never requires inheriting a chatom user model. | core |
+| `Agent` (extends `Actor`) | Marks an actor as a bot/agent and supplies a `handlerKey()` resolved through the agent handler registry. | core |
 | `AgentHandler` | The seam a bot integration implements to answer an incoming message; response travels as a `SendMessageData`, not a raw string, so it goes through the same send path as a human reply. | core |
 | `IdStrategy` | Defines the identifier representation for chat tables (`key()`, `reference()`, `actor()`, `cast()`, `modelConcern()`) — the seam behind the id-strategy configuration axis (UUID, ULID, auto-increment bigint). | core |
-| `UserResolver` | Resolves an actor from an inbound HTTP request (`resolveFromRequest`). | core |
+| `ActorProvider` | Resolves an actor from an inbound HTTP request (`resolveFromRequest`). | core |
 | `Channels\ChannelRepository` | Channel storage: create/update/delete/find, direct-channel lookup, pagination, archive/unarchive. | core |
 | `Channels\ChannelMemberRepository` | Channel membership and read-cursor storage: add/remove member, role changes, mute, membership queries, read-marking — split out from `ChannelRepository` so a consumer replacing channel storage is not forced to also reimplement membership. | core |
 | `Drivers\BroadcastDriver` | Realtime fan-out to a channel, a user, or a presence channel; `void` returns are a deliberate "fire-and-forget after commit" guarantee, not an omission. | core (contract) / chatom-delivery (broadcast drivers) |
 | `Drivers\PushDriver` | Push notification delivery, single and bulk (`send`, `sendBulk`). | core (contract) / chatom-push |
 | `Drivers\SearchDriver` | Full-text indexing and search over messages; `search()` returns message identifiers, not hydrated models — hydration is the caller's job so the contract works for both DB-backed and external search engines. | core (contract) / chatom-search |
 | `Drivers\StorageDriver` | File storage: `store()` returns an opaque locator (not necessarily a public URL), `delete()` and `temporaryUrl()` take that locator. | core (contract) / chatom-attachments |
-| `Extensions\ExtensionHandler` | Handles an interactive extension action against an extension instance and an acting `Chatable`, returning an array payload. | core |
-| `Extensions\ExtensionPayload` | The data-object contract an extension payload implements: static `rules()` (available before hydration), static `fromArray()`, instance `toArray()`. | core |
+| `Extensions\ExtensionHandler` | Handles an interactive extension action against an extension instance and an acting `Actor`, returning an array payload. | core |
+| `Extensions\MessageNodePayload` | The data-object contract an extension payload implements: static `rules()` (available before hydration), static `fromArray()`, instance `toArray()`. | core |
 | `Extensions\ProvidesViewerProjection` | Batched per-viewer projection of extension instances on a page — one call per page render, not one call per instance. | core |
 | `Mentions\MentionRepository` | Mention storage: paginated mentions for a user, storing mentions for a sent message. | core |
 | `Messages\MessagePipe` | One stage of the send pipeline: `handle(SendMessageData $data, Closure $next): Message`. Rejection is expressed by throwing, not by returning a falsy value. | core |
@@ -131,7 +131,7 @@ These `Chatom\Data\**` classes travel through facade and contract signatures and
 | `Channels\CreateChannelData` | The command for creating a channel. |
 | `Channels\QueryChannelsData` | The query/filter object for listing channels. |
 | `Attachments\AttachmentData` | The value object describing a stored attachment (belongs to the attachments domain; ships with `chatom-attachments`). |
-| `Extensions\ImageData`, `Extensions\LinkCardData` | Built-in `ExtensionPayload` implementations for the image and link-card extensions. |
+| `Extensions\ImageData`, `Extensions\LinkCardData` | Built-in `MessageNodePayload` implementations for the image and link-card nodes. |
 
 See [Events and commands](/reference/events-and-commands) for how `SendMessageData` and friends flow through the event system, and [REST API reference](/reference/rest-api) for how these map onto request/response bodies.
 

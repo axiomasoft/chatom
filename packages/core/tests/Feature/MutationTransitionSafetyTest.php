@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Events\ChannelArchived;
@@ -24,7 +24,7 @@ uses(RefreshDatabase::class);
 
 it('linearizes channel changes, ignores repeated intent and rejects stale revisions', function (): void {
     Event::fake([ChannelUpdated::class, ChannelArchived::class]);
-    $actor = new IdChatable('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $service = app(ChannelService::class);
     $channel = $service->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId(), name: 'Before'));
 
@@ -53,7 +53,7 @@ it('linearizes channel changes, ignores repeated intent and rejects stale revisi
 });
 
 it('rechecks the actor after loading a channel or message for mutation', function (): void {
-    $actor = new IdChatable('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channels = app(ChannelService::class);
     $messages = app(MessageService::class);
     $channel = $channels->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId()));
@@ -73,7 +73,7 @@ it('rechecks the actor after loading a channel or message for mutation', functio
 
 it('deletes a message once and rejects an edit based on an old revision', function (): void {
     Event::fake([MessageDeleted::class]);
-    $actor = new IdChatable('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channel = app(ChannelService::class)->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId()));
     $service = app(MessageService::class);
     $message = $service->send(new SendMessageData(channelId: (string) $channel->getKey(), sender: $actor, body: 'secret'));

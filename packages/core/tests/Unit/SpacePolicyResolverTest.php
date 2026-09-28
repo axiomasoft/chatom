@@ -7,7 +7,7 @@ use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -32,7 +32,7 @@ use Chatom\Spaces\SpaceRegistry;
 function registerPolicySpaces(Space ...$spaces): SpaceRegistry
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
 
     foreach ($spaces as $space) {
         $registry->register($space);

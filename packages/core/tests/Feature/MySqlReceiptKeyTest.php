@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
@@ -15,7 +15,7 @@ uses(RefreshDatabase::class);
 
 it('preserves full utf8 receipt keys and replays only the exact six-part identity', function (): void {
     $space = app(SpaceRegistry::class)->get('default');
-    $store = app(OperationReceiptStore::class);
+    $store = app(IdempotencyReceiptStore::class);
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
         $calls++;

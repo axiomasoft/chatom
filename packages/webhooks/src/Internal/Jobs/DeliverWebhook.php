@@ -7,10 +7,10 @@ namespace Chatom\Webhooks\Internal\Jobs;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\SpaceRegistry;
-use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
+use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
@@ -58,7 +58,7 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $attempts = app(DeliveryAttempt::class);
+        $attempts = app(WebhookDeliveryAttempt::class);
         $token = $attempts->claim(delivery: $delivery);
 
         if ($token === null) {

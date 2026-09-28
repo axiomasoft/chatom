@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * handler class-string.
  *
  * Two deliberate separations (the Telegram + Matrix lessons):
- *   - The action contract is SEPARATE from the payload shape (ExtensionPayload):
+ *   - The action contract is SEPARATE from the payload shape (MessageNodePayload):
  *     a payload describes content, a handler describes a state transition routed
  *     by a stable `actionId` (never a positional index).
  *   - AUTHORIZATION lives in the handler, not in the transport. handle() is
@@ -34,5 +34,5 @@ interface ExtensionHandler
      *
      * @return array<string, mixed> the actor's projected state after the action
      */
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array;
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array;
 }

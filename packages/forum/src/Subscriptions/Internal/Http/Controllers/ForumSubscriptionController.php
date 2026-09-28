@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * SetSubscriptionAction (create/update, POST + PUT) and DeleteSubscriptionAction
  * (DELETE), each its own transactional boundary — reads through the
  * ForumSubscriptionReadRepository. A subscription is a per-viewer object, so there is
- * no cross-member authorization gate here beyond the acting-Chatable resolution (the
+ * no cross-member authorization gate here beyond the acting-Actor resolution (the
  * chatom.user middleware 401s a no-actor request); the SetSubscriptionAction validates
  * target EXISTENCE and, for a topic, channel membership (422 / not-a-member). Every
  * read/write is scoped to the acting member — a member only ever touches their OWN

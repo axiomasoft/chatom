@@ -22,10 +22,10 @@
             },
             "created_at": "<ts>",
             "edited_at": "<ts>",
-            "extensions": [],
             "extra": null,
             "extra_data": null,
             "id": "<id:2>",
+            "nodes": [],
             "parent_id": null,
             "position": 1,
             "reaction_summary": {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -33,7 +33,7 @@ final readonly class ResolveFlagAction
         private ForumModerationStoreRepository $audit,
     ) {}
 
-    public function execute(ForumFlag $flag, Chatable $resolver): void
+    public function execute(ForumFlag $flag, Actor $resolver): void
     {
         $flagId = (string) $flag->getKey();
         $messageId = (string) $flag->getAttribute('message_id');

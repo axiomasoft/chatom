@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Documents\Contracts\ExtensionHandler;
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\LinkCardData;
 use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
@@ -38,7 +38,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 
 /**
- * A class that exists but implements NEITHER ExtensionPayload, ExtensionHandler nor
+ * A class that exists but implements NEITHER MessageNodePayload, ExtensionHandler nor
  * Model — the wrong-contract case the #4 guard must reject (is_a fails).
  */
 it('applies the documented constructor defaults', function (): void {
@@ -335,11 +335,11 @@ it('rejects a model class-string that does not exist', function (): void {
     'The model class [App\\Extensions\\GhostExtension] declared by extension [acme.poll] does not exist.',
 );
 
-it('rejects a payload class that exists but is not an ExtensionPayload', function (): void {
+it('rejects a payload class that exists but is not an MessageNodePayload', function (): void {
     new ExtensionTypeDefinition(slug: 'acme.poll', payload: NotAnExtensionContract::class);
 })->throws(
     InvalidExtensionDefinitionException::class,
-    'must implement '.ExtensionPayload::class,
+    'must implement '.MessageNodePayload::class,
 );
 
 it('rejects a handler class that exists but is not an ExtensionHandler', function (): void {

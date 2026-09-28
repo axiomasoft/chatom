@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
@@ -18,7 +18,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Storage\Contracts\StorageDriver;
@@ -33,8 +33,8 @@ use Illuminate\Support\Str;
 /**
  * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
  * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
- * / PinHttpTest: a header-driven UserResolver bound via config reads the acting
- * Chatable id from X-Chatom-Actor, so each request acts as a distinct subject.
+ * / PinHttpTest: a header-driven ActorProvider bound via config reads the acting
+ * Actor id from X-Chatom-Actor, so each request acts as a distinct subject.
  *
  *   POST channels/{channel}/attachments   (chatom.channels.attachments -> 201 AttachmentResource)
  *
@@ -50,12 +50,12 @@ use Illuminate\Support\Str;
 uses(DatabaseMigrations::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function attachmentActor(string|int $id): Chatable
+function attachmentActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -79,16 +79,16 @@ function attachmentActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : attachmentActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return attachmentActor($id);
         }
@@ -164,14 +164,14 @@ function attachmentChannelWithMember(
 function attachmentRegisterDefaultSpace(callable $mutate): void
 {
     $registry = new SpaceRegistry;
-    $registry->register($mutate((new DefaultChatSpace)->resolve()));
+    $registry->register($mutate((new DefaultSpaceProvider)->resolve()));
 
     app()->instance(SpaceRegistry::class, $registry);
     app()->instance(
         CapabilityRegistry::class,
         CapabilityCompiler::compile(
             spaces: $registry,
-            extensions: app(ExtensionRegistry::class),
+            nodes: app(ExtensionRegistry::class),
             config: config('chatom', []),
         ),
     );

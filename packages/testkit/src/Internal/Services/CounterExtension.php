@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * mirroring the Attachment / Reaction child models: HasChatomKey, $guarded, a
  * message() relation resolved through the config model map, and casts for the
  * jsonb `data` and the smallint `version`. Its row is keyed by the document
- * node's instance_id and written by AttachExtensions; an action handler would
+ * node's instance_id and written by PersistExtensionNodeState; an action handler would
  * advance its `data.count` in Slice 6 — TODO(slice-6).
  *
  * A real stateful kind (chatom.poll, Slice 7) ships exactly this shape in its own

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Actors\Internal\Http\Middleware;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Actors\Internal\Http\Resolvers\AuthUserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Internal\Http\Resolvers\AuthActorProvider;
 use Chatom\Configuration\Config;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -15,10 +15,10 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Resolves the acting Chatable for every protected chatom route and stashes it in
+ * Resolves the acting Actor for every protected chatom route and stashes it in
  * the `chatom_user` request attribute, where the controllers read it. Resolution
- * goes through the configured UserResolver (chatom.user.resolver) or the default
- * AuthUserResolver. On a protected route an unresolved actor is a hard 401 — the
+ * goes through the configured ActorProvider (chatom.user.resolver) or the default
+ * AuthActorProvider. On a protected route an unresolved actor is a hard 401 — the
  * access layer never falls through to a null sender.
  */
 final readonly class ResolveChatomUser
@@ -36,7 +36,7 @@ final readonly class ResolveChatomUser
     {
         $actor = $this->resolver()->resolveFromRequest($request);
 
-        if (! $actor instanceof Chatable) {
+        if (! $actor instanceof Actor) {
             return new JsonResponse(
                 data: ['error' => 'unauthenticated', 'message' => 'No chatom actor could be resolved for this request.'],
                 status: Response::HTTP_UNAUTHORIZED,
@@ -49,14 +49,14 @@ final readonly class ResolveChatomUser
     }
 
     /**
-     * The configured UserResolver, or the default AuthUserResolver.
+     * The configured ActorProvider, or the default AuthActorProvider.
      */
-    private function resolver(): UserResolver
+    private function resolver(): ActorProvider
     {
-        $resolver = Config::userResolver();
+        $resolver = Config::actorProvider();
 
         if ($resolver === null) {
-            return $this->container->make(AuthUserResolver::class);
+            return $this->container->make(AuthActorProvider::class);
         }
 
         return $this->container->make($resolver);

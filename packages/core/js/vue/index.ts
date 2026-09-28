@@ -96,7 +96,7 @@ export {
   EmojiNode,
   ExtensionFallbackNode,
   UnknownNode,
-  // -- extensions (Slice 5) — per-slug renderer registry + resolved state ------
+  // -- nodes (Slice 5) — per-slug renderer registry + resolved state ------
   provideExtensions,
   useExtensions,
   useExtensionState,

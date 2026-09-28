@@ -36,8 +36,8 @@ that remains.
   avatars), virtualization, i18n/RTL, Inertia SSR, the `@axiomasoft/chatom/widget` Web
   Component, Playwright e2e; then the React adapter.
 - **chatom-botkit** — bridge adapter that registers botkit bot-agents as
-  `Chatable` participants. The core already exposes the backend-agnostic seam
-  (`ChatAgent` / `AgentHandler` / agent registry); the bridge depends on both
+  `Actor` members. The core already exposes the backend-agnostic seam
+  (`Agent` / `AgentHandler` / agent registry); the bridge depends on both
   chatom and botkit (core never depends on botkit).
 - **chatom/filament** — admin / dashboard console (separate package).
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Event;
  * a cursor on the membership row (last_read_message_id / last_read_at + a zeroed
  * unread_count), never a row per recipient (F7). unreadCount is computed on demand
  * and MUST exclude the reader's own messages, silent messages and soft-deleted
- * rows. The actor is a Chatable stub.
+ * rows. The actor is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
@@ -29,9 +29,9 @@ afterEach(function (): void {
     Carbon::setTestNow();
 });
 
-function readReceiptActor(string|int $id, string $name = 'Reader'): Chatable
+function readReceiptActor(string|int $id, string $name = 'Reader'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

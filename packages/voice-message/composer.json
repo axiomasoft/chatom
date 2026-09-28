@@ -7,7 +7,7 @@
         "laravel",
         "chat",
         "chatom",
-        "voice",
+        "voice-message",
         "audio",
         "extension"
     ],

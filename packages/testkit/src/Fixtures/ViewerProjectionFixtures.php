@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -16,9 +16,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
-function vpActor(string|int $id): Chatable
+function vpActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string|int $id) {}
 
@@ -72,7 +72,7 @@ function vpService(): MessageService
 /**
  * Send a plain message (no extension node) in the channel.
  */
-function vpPlainMessage(Channel $channel, Chatable $sender, string $body = 'plain post'): Message
+function vpPlainMessage(Channel $channel, Actor $sender, string $body = 'plain post'): Message
 {
     return vpService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
@@ -88,7 +88,7 @@ function vpPlainMessage(Channel $channel, Chatable $sender, string $body = 'plai
  */
 function vpPollMessage(
     Channel $channel,
-    Chatable $sender,
+    Actor $sender,
     string $instanceId = 'poll-1',
     bool $allowMultiselect = false,
     array $options = [
@@ -102,7 +102,7 @@ function vpPollMessage(
         sender: $sender,
         body: '',
         space: $space,
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[
                 'type' => 'extension',
@@ -137,7 +137,7 @@ function vpVote(Message $message, string $instanceId, string|array $value, strin
     }
 
     return test()->postJson(
-        route('chatom.extensions.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
+        route('chatom.nodes.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
         $payload,
         ['X-Chatom-Actor' => $actor],
     );
@@ -196,7 +196,7 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
  * Send a plain message with an explicit created_at so a page carries messages at
  * distinct, orderable moments the cursor can straddle.
  */
-function vpMessageAt(Channel $channel, Chatable $sender, Carbon $at, string $body = 'post'): Message
+function vpMessageAt(Channel $channel, Actor $sender, Carbon $at, string $body = 'post'): Message
 {
     Carbon::setTestNow($at);
 

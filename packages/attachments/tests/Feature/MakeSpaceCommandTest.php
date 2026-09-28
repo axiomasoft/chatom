@@ -156,18 +156,18 @@ it('injects the host model into the provider via --host', function (): void {
     expect($provider)->toContain('->host(\\App\\Models\\Order::class)');
 });
 
-it('omits the host call and withoutParticipants for a plain space', function (): void {
+it('omits the host call and withoutMembers for a plain space', function (): void {
     $this->artisan('chatom:make-space', ['name' => 'plain', '--prefix' => 'plain_chat'])
         ->assertExitCode(0);
 
     $provider = File::get(app_path('Chatom/Spaces/PlainChatSpace.php'));
 
     expect($provider)->not->toContain('->host(')
-        ->and($provider)->not->toContain('->withoutParticipants()');
+        ->and($provider)->not->toContain('->withoutMembers()');
 });
 
-it('drops the members entity from the model map and files for --no-participants', function (): void {
-    $this->artisan('chatom:make-space', ['name' => 'feed', '--no-participants' => true])
+it('drops the members entity from the model map and files for --no-members', function (): void {
+    $this->artisan('chatom:make-space', ['name' => 'feed', '--no-members' => true])
         ->assertExitCode(0);
 
     expect(File::exists(app_path('Chatom/Models/FeedMember.php')))->toBeFalse()
@@ -176,7 +176,7 @@ it('drops the members entity from the model map and files for --no-participants'
 
     $provider = File::get(app_path('Chatom/Spaces/FeedChatSpace.php'));
 
-    expect($provider)->toContain('->withoutParticipants()')
+    expect($provider)->toContain('->withoutMembers()')
         ->and($provider)->not->toContain('FeedMember::class');
 });
 

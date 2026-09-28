@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Actors\Internal\Http\Resolvers\AuthUserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Internal\Http\Resolvers\AuthActorProvider;
 use Chatom\Configuration\Config;
 use Chatom\Spaces\Data\RestoredScope;
 use Chatom\Spaces\Data\ScopeIdentity;
@@ -58,24 +58,24 @@ final readonly class ScopeRehydrator
         return $this->restore(ScopeIdentity::fromArray($payload));
     }
 
-    private function actor(string $actorId): Chatable
+    private function actor(string $actorId): Actor
     {
-        $resolver = $this->userResolver();
+        $resolver = $this->actorProvider();
         $actor = $resolver->resolveById($actorId);
 
-        if (! $actor instanceof Chatable) {
+        if (! $actor instanceof Actor) {
             throw new StaleScopeException("Unknown chatom actor [{$actorId}].");
         }
 
         return $actor;
     }
 
-    private function userResolver(): UserResolver
+    private function actorProvider(): ActorProvider
     {
-        $class = Config::userResolver();
+        $class = Config::actorProvider();
 
         if ($class === null) {
-            return $this->container->make(AuthUserResolver::class);
+            return $this->container->make(AuthActorProvider::class);
         }
 
         return $this->container->make($class);

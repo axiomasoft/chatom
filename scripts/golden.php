@@ -147,6 +147,26 @@ try {
         if ($command === 'apply-map') {
             $payload = $rename($payload);
 
+            // Key sorting can change first-seen identity order. Preserve identity
+            // equivalence while numbering fixture placeholders in the new order.
+            $identities = [];
+            $renumber = function (mixed $value) use (&$renumber, &$identities): mixed {
+                if (is_array($value)) {
+                    foreach ($value as $key => $child) {
+                        $value[$key] = $renumber($child);
+                    }
+
+                    return $value;
+                }
+
+                return is_string($value)
+                    ? preg_replace_callback('/<id:[1-9][0-9]*>/', static function (array $match) use (&$identities): string {
+                        return $identities[$match[0]] ??= '<id:'.(count($identities) + 1).'>';
+                    }, $value)
+                    : $value;
+            };
+            $payload = $renumber($payload);
+
             // SQL queries order schema facts by identifiers, whose spelling changed.
             if (dirname($file) === $directory.'/schema') {
                 $orders = [

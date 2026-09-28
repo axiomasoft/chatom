@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -26,20 +26,20 @@ use Illuminate\Testing\TestResponse;
  * returns ({ myVote, score, up_count, down_count }), and the BATCHED, per-viewer
  * myVote merged under viewer_state.vote on the topic read page.
  *
- * Actor wiring mirrors ForumTopicCrudTest: a header-driven UserResolver bound via
- * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor.
+ * Actor wiring mirrors ForumTopicCrudTest: a header-driven ActorProvider bound via
+ * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
  * openTopic() seats its author as Owner; extra voters are seated as Members so the
  * forum vote gate (membership + InteractWithExtension grant) admits them.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function voteActor(string|int $id): Chatable
+function voteActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -63,16 +63,16 @@ function voteActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : voteActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return voteActor($id);
         }

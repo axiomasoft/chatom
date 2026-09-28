@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Typed `data` payload for the `{{ slug }}` extension.
@@ -15,7 +15,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * node `data` array. Replace the example fields below with your real payload shape.
  *{{ sourceReference }}
  */
-final readonly class {{ class }} implements ExtensionPayload
+final readonly class {{ class }} implements MessageNodePayload
 {
     public function __construct(
         public string $label,

@@ -9,7 +9,7 @@ namespace Chatom\Actors\Contracts;
  * implement this on their own model (the InteractsWithChatom trait provides a
  * default implementation) so chatom never owns the identity layer.
  */
-interface Chatable
+interface Actor
 {
     public function getChatomId(): string|int;
 

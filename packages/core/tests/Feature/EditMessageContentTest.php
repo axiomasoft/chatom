@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\EditMessageData;
@@ -38,18 +38,18 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    // A header-driven UserResolver (mirrors HttpAccessLayerTest) so the HTTP-edge
+    // A header-driven ActorProvider (mirrors HttpAccessLayerTest) so the HTTP-edge
     // edit cases below can act as the message owner via X-Chatom-Actor.
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : editSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return editSender($id);
         }
@@ -60,11 +60,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object.
+ * Minimal Actor test double — the send pipeline takes a member object.
  */
-function editSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function editSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -91,7 +91,7 @@ function editSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Ch
  * A persisted channel plus an active membership for the sender, so AuthorizeSender
  * lets the seed send through.
  */
-function editChannel(Chatable $sender): Channel
+function editChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -117,7 +117,7 @@ function editService(): MessageService
 /**
  * Send a seed message (plain body) so an edit has something to mutate.
  */
-function editSeedMessage(Chatable $sender, Channel $channel, string $body = 'original'): Message
+function editSeedMessage(Actor $sender, Channel $channel, string $body = 'original'): Message
 {
     return editService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
@@ -135,7 +135,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -159,7 +159,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
         ->and($fresh->body)->toBe("edited @Bob\n\nline two")
         // ...and the canonical content column is the new document.
         ->and($fresh->content)->toBe([
-            'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+            'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => $document->content,
         ]);
@@ -182,7 +182,7 @@ it('wraps a plain-string edit into a single-paragraph doc and updates both colum
 
     expect($fresh->body)->toBe('just plain text')
         ->and($fresh->content)->toBe([
-            'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+            'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => [
                 ['type' => 'paragraph', 'content' => [
@@ -203,7 +203,7 @@ it('rejects an invalid edit document and does not mutate the message', function 
 
     $before = $message->fresh();
 
-    $document = ChatomDocument::fromArray(['type' => 'doc', 'content' => $content]);
+    $document = MessageDocument::fromArray(['type' => 'doc', 'content' => $content]);
 
     try {
         editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
@@ -251,7 +251,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
     // edit() reuses the DocumentValidator which enforces it inside validate().
     config()->set('chatom.messages.max_content_bytes', 256);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -288,7 +288,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
                 ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'first version']]],
@@ -296,7 +296,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
         ]),
     ));
 
-    $newDocument = ChatomDocument::fromArray([
+    $newDocument = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -311,7 +311,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
     $fresh = $message->fresh();
 
     // The stored body equals the renderer's projection of the STORED content doc.
-    $storedDocument = ChatomDocument::fromArray($fresh->content);
+    $storedDocument = MessageDocument::fromArray($fresh->content);
 
     expect($fresh->body)->toBe(app(PlainTextRenderer::class)->render($storedDocument))
         ->and($fresh->body)->toBe('rewritten 🎉')
@@ -347,7 +347,7 @@ it('edits content + body through the real PATCH route', function (): void {
     )->assertOk()
         ->assertJsonPath('data.body', 'after edit')
         ->assertJsonPath('data.content.type', 'doc')
-        ->assertJsonPath('data.content.schemaVersion', ChatomDocument::SCHEMA_VERSION);
+        ->assertJsonPath('data.content.schemaVersion', MessageDocument::SCHEMA_VERSION);
 
     $fresh = $message->fresh();
 

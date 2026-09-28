@@ -12,7 +12,7 @@ use Chatom\Poll\PollServiceProvider;
 /**
  * Pins the config-path registration of the chatom.poll definition (Slice 7c-php,
  * criterion 8): PollServiceProvider PUSHES its scalar/FQCN config block into
- * chatom.extensions in register(), and the lazily-built ExtensionRegistry hydrates
+ * chatom.nodes in register(), and the lazily-built ExtensionRegistry hydrates
  * it via ExtensionTypeDefinition::fromArray — so the slug resolves from the registry
  * EXACTLY like a consumer-declared extension, WITHOUT clobbering the in-core presets.
  *
@@ -52,15 +52,15 @@ it('lets a host app pre-declaring chatom.poll win over the package default', fun
         'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
     ];
 
-    config()->set('chatom.extensions', ['chatom.poll' => $override]);
+    config()->set('chatom.nodes', ['chatom.poll' => $override]);
 
     // Re-run the provider's registration against the now-populated config map.
     (new PollServiceProvider(app()))->register();
 
     // The host block survives untouched — the provider skipped its push (the dotted
     // slug is a literal key, read directly).
-    $extensions = config('chatom.extensions');
+    $nodes = config('chatom.nodes');
 
-    expect($extensions['chatom.poll'])->toBe($override)
-        ->and($extensions['chatom.poll']['version'])->toBe(7);
+    expect($nodes['chatom.poll'])->toBe($override)
+        ->and($nodes['chatom.poll']['version'])->toBe(7);
 });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Config;
@@ -38,7 +38,7 @@ final readonly class TypingService
      * Mark an actor as typing in a channel (refreshes the TTL), fire TypingStarted
      * and broadcast it on the channel's presence channel.
      */
-    public function start(Channel $channel, Chatable $actor): void
+    public function start(Channel $channel, Actor $actor): void
     {
         $this->presence->touch(
             key: $this->key(channel: $channel, actor: $actor),
@@ -54,7 +54,7 @@ final readonly class TypingService
      * Clear an actor's typing key in a channel, fire TypingStopped and broadcast
      * it.
      */
-    public function stop(Channel $channel, Chatable $actor): void
+    public function stop(Channel $channel, Actor $actor): void
     {
         $this->presence->forget(key: $this->key(channel: $channel, actor: $actor));
 
@@ -82,7 +82,7 @@ final readonly class TypingService
      * Broadcast a typing event on the channel's presence channel over the space's
      * broadcast driver (space-override ?? configured).
      */
-    private function broadcast(Channel $channel, Chatable $actor, string $event): void
+    private function broadcast(Channel $channel, Actor $actor, string $event): void
     {
         $space = $this->scopes->spaceFromModel($channel);
 
@@ -110,7 +110,7 @@ final readonly class TypingService
         );
     }
 
-    private function key(Channel $channel, Chatable $actor): string
+    private function key(Channel $channel, Actor $actor): string
     {
         return $this->prefix($channel).$actor->getChatomId();
     }

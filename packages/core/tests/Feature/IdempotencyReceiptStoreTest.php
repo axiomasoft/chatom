@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Data\ReceiptResult;
@@ -10,7 +10,7 @@ use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Schema\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -51,13 +51,13 @@ function receiptIntent(string $key = 'client-1', string $body = 'same', int $ver
     );
 }
 
-function receiptStore(): OperationReceiptStore
+function receiptStore(): IdempotencyReceiptStore
 {
-    return app(OperationReceiptStore::class);
+    return app(IdempotencyReceiptStore::class);
 }
 
 /**
- * @param  Closure(OperationReceipt):ReceiptCompletion  $work
+ * @param  Closure(IdempotencyReceipt):ReceiptCompletion  $work
  */
 function receiptRun(ReceiptIntent $intent, Closure $work, ?Space $space = null): ReceiptResult
 {

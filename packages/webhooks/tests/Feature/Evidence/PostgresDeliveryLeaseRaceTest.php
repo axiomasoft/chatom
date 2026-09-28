@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
-use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
+use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ it('does not let a stale PostgreSQL token overwrite the newer lease', function (
         'attempts' => 0,
         'next_retry_at' => now(),
     ]);
-    $attempts = app(DeliveryAttempt::class);
+    $attempts = app(WebhookDeliveryAttempt::class);
     $first = $attempts->claim(delivery: $delivery);
     $delivery->getConnection()->table($delivery->getTable())->where('id', $delivery->getKey())->update([
         'status' => 'pending',

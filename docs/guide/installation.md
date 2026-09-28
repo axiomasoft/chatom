@@ -5,7 +5,7 @@ release_truth: mixed
 
 # Installation
 
-Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Chatable`](#step-3-make-your-user-chatable-headless-identity) contract on your actor model. Current versus illustrative claims: [Release truth](/reference/release-truth).
+Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Actor`](#step-3-make-your-user-actor-headless-identity) contract on your actor model. Current versus illustrative claims: [Release truth](/reference/release-truth).
 
 [[toc]]
 
@@ -21,7 +21,7 @@ On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its 
 
 The platform source of truth is [support-matrix.json](../support-matrix.json). Node 22 or 24 is used for the TypeScript clients.
 
-The engine's runtime dependencies are declared in `packages/core/composer.json`: Laravel and Illuminate components, Carbon, Ramsey UUID, Symfony HttpFoundation and the required PHP extensions. It has no dependency on companion packages.
+The engine's runtime dependencies are declared in `packages/core/composer.json`: Laravel and Illuminate components, Carbon, Ramsey UUID, Symfony HttpFoundation and the required PHP nodes. It has no dependency on companion packages.
 
 ::: tip Database choice
 The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the primary production target; SQLite is dev-only and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
@@ -36,7 +36,7 @@ composer config minimum-stability RC
 composer config prefer-stable true
 ```
 
-Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message`. Forum and voice also require attachments. See [Package structure](/architecture/structure) for the graph.
+Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice-message are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message`. Forum and voice-message also require attachments. See [Package structure](/architecture/structure) for the graph.
 
 The current engine version is `1.0.0-rc.1`.
 
@@ -102,17 +102,17 @@ Overwrites already-published files (config and migrations). Without it, existing
 chatom calls `loadMigrationsFrom(...)` on its own migration directory in `boot()`, so migrations run even if you never publish them. Publishing (what `chatom:install` does) is what lets you **edit** them — e.g. to change table names or columns. Re-running `php artisan migrate` after publish will not double-create tables, because published files replace the package-loaded ones by name.
 :::
 
-## Step 3 — Make your user Chatable (headless identity)
+## Step 3 — Make your user Actor (headless identity)
 
-chatom does not own authentication or a users table. Any model that should send or receive messages implements the `Chatom\Actors\Contracts\Chatable` contract:
+chatom does not own authentication or a users table. Any model that should send or receive messages implements the `Chatom\Actors\Contracts\Actor` contract:
 
-```php chatom-claim=EXT-CHATABLE-SNIPPET class=illustrative
+```php chatom-claim=EXT-ACTOR-SNIPPET class=illustrative
 namespace App\Models;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-final class User extends Authenticatable implements Chatable
+final class User extends Authenticatable implements Actor
 {
     public function getChatomId(): string|int
     {
@@ -131,37 +131,37 @@ final class User extends Authenticatable implements Chatable
 }
 ```
 
-That is the entire identity seam — three methods. A user, a bot, or a guest can all be `Chatable`.
+That is the entire identity seam — three methods. A user, a bot, or a guest can all be `Actor`.
 
 ## Step 4 — Resolve the acting user for the REST API
 
-If you use chatom's bundled REST API, every protected route runs the `chatom.user` middleware, which resolves the acting `Chatable` and stashes it on the request. An unresolved actor on a protected route is a hard **401** (`{"error": "unauthenticated", ...}`) — the access layer never falls through to a null sender.
+If you use chatom's bundled REST API, every protected route runs the `chatom.user` middleware, which resolves the acting `Actor` and stashes it on the request. An unresolved actor on a protected route is a hard **401** (`{"error": "unauthenticated", ...}`) — the access layer never falls through to a null sender.
 
 ::: code-group
 
 ```php [Default — guard's user]
 // No configuration needed.
-// AuthUserResolver resolves the acting Chatable from the active
-// auth guard whenever the authenticated user implements Chatable.
+// AuthActorProvider resolves the acting Actor from the active
+// auth guard whenever the authenticated user implements Actor.
 // (resolveById uses chatom.user.model — see below.)
 ```
 
-```php [Custom — bind a UserResolver]
+```php [Custom — bind a ActorProvider]
 namespace App\Chat;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Illuminate\Http\Request;
 
-final class TokenUserResolver implements UserResolver
+final class TokenActorProvider implements ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Chatable
+    public function resolveFromRequest(Request $request): ?Actor
     {
-        // e.g. read a bearer token / API key and return your Chatable
-        return $request->user(); // when it implements Chatable
+        // e.g. read a bearer token / API key and return your Actor
+        return $request->user(); // when it implements Actor
     }
 
-    public function resolveById(string|int $id): ?Chatable
+    public function resolveById(string|int $id): ?Actor
     {
         return \App\Models\User::query()->find($id);
     }
@@ -173,18 +173,18 @@ final class TokenUserResolver implements UserResolver
 Point chatom at your resolver via env (read by `config('chatom.user.resolver')`):
 
 ```dotenv
-# Custom acting-user resolution (FQCN of your UserResolver)
-CHATOM_USER_RESOLVER="App\Chat\TokenUserResolver"
+# Custom acting-user resolution (FQCN of your ActorProvider)
+CHATOM_ACTOR_PROVIDER="App\Chat\TokenActorProvider"
 
-# Chatable model used to resolve an actor by id (defaults to none).
-# AuthUserResolver::resolveById() returns null unless this is set.
+# Actor model used to resolve an actor by id (defaults to none).
+# AuthActorProvider::resolveById() returns null unless this is set.
 CHATOM_USER_MODEL="App\Models\User"
 ```
 
-When `CHATOM_USER_RESOLVER` is unset, chatom uses the bundled `AuthUserResolver`, which returns the guard's authenticated user when it implements `Chatable`.
+When `CHATOM_ACTOR_PROVIDER` is unset, chatom uses the bundled `AuthActorProvider`, which returns the guard's authenticated user when it implements `Actor`.
 
 ::: warning Pure-domain / no-REST use
-If you call the domain services directly (e.g. `Chatom::messages()->send(...)`) instead of the REST API, you pass the `Chatable` actor in yourself and **no** `UserResolver` is needed — the middleware and resolver only exist for the HTTP access layer.
+If you call the domain services directly (e.g. `Chatom::messages()->send(...)`) instead of the REST API, you pass the `Actor` actor in yourself and **no** `ActorProvider` is needed — the middleware and resolver only exist for the HTTP access layer.
 :::
 
 ## Publish tags

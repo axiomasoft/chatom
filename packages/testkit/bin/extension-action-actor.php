@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
@@ -93,7 +93,7 @@ function runExtensionActionActor(array $payload): array
         MessageRaceHoldPipe::waitForGate($pdo);
     }
 
-    $sender = new class((string) $payload['sender_id']) implements Chatable
+    $sender = new class((string) $payload['sender_id']) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * The poll INSTANCE child row (`chatom_poll_extensions`), keyed by the document
- * node's instance_id and created by core's AttachExtensions / ExtensionChildWriter.
+ * node's instance_id and created by core's PersistExtensionNodeState / ExtensionChildWriter.
  * Thin, mirroring the Attachment / Reaction / CounterExtension child models:
  * HasChatomKey, $guarded, a message() relation through the config model map, casts
  * for the jsonb `data` and the smallint `version`.

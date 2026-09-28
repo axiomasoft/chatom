@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Models\Message;
 
@@ -17,7 +17,7 @@ final readonly class MessageDeleted
 {
     public function __construct(
         public Message $message,
-        public Chatable $actor,
+        public Actor $actor,
         public DeleteScope $scope,
     ) {}
 }

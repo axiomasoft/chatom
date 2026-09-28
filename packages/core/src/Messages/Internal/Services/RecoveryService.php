@@ -27,7 +27,7 @@ final readonly class RecoveryService
         'messages',
         'reactions',
         'pins',
-        'extensions',
+        'nodes',
         'viewer',
     ];
 
@@ -90,7 +90,7 @@ final readonly class RecoveryService
             'messages' => $read['messages'],
             'reactions' => $read['reactions'],
             'pins' => $read['pins'],
-            'extensions' => $read['extensions'],
+            'nodes' => $read['nodes'],
             'high_position' => $read['high_position'],
             'core_only' => $context->capabilities === [],
         ];
@@ -116,7 +116,7 @@ final readonly class RecoveryService
             'messages' => [],
             'reactions' => [],
             'pins' => [],
-            'extensions' => [],
+            'nodes' => [],
             'high_position' => 0,
             'core_only' => $context->capabilities === [],
         ];

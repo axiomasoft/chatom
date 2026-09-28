@@ -43,7 +43,7 @@
             "http_isolated": true
         },
         "ux05": {
-            "identity": "App\\Chatom\\HeaderUserResolver",
+            "identity": "App\\Chatom\\HeaderActorProvider",
             "model": "App\\Chatom\\SiteA\\Channel",
             "policy": "App\\Policies\\CommentsChannelPolicy",
             "driver": "App\\Chatom\\RecordingBroadcastDriver",

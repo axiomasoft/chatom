@@ -9,14 +9,14 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\Legacy\MessagePurgeParticipant;
+use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Eloquent\Collection;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-final class AttachmentPurgeParticipant implements MessagePurgeParticipant
+final class AttachmentPurgeMember implements MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool
     {
@@ -25,8 +25,8 @@ final class AttachmentPurgeParticipant implements MessagePurgeParticipant
 
     public function purge(Space $space, Message $message): void
     {
-        foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
-            if ($participant->blocksPurge($space, (string) $message->getKey())) {
+        foreach (LegacyRegistration::purgeMembers(app()) as $member) {
+            if ($member->blocksPurge($space, (string) $message->getKey())) {
                 throw new MessageRejectedException(reason: 'attachment_purge_blocked');
             }
         }

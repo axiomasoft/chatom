@@ -9,7 +9,7 @@
       "environment": "pgsql",
       "expected": "green",
       "fingerprint": null,
-      "promotion": "P04.2 loser re-reads only after ROLLBACK TO SAVEPOINT chatom_receipt. The assertion stays in the regression catalog; the product proof is tests/Feature/Evidence/PostgresOperationReceiptRaceTest.php."
+      "promotion": "P04.2 loser re-reads only after ROLLBACK TO SAVEPOINT chatom_receipt. The assertion stays in the regression catalog; the product proof is tests/Feature/Evidence/PostgresIdempotencyReceiptRaceTest.php."
     },
     {
       "id": "REG-N02",

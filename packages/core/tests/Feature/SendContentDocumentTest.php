@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
@@ -38,18 +38,18 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    // A header-driven UserResolver (mirrors HttpAccessLayerTest) so the HTTP-edge
+    // A header-driven ActorProvider (mirrors HttpAccessLayerTest) so the HTTP-edge
     // cases below can act as a member via X-Chatom-Actor.
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : contentSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return contentSender($id);
         }
@@ -60,12 +60,12 @@ beforeEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object,
+ * Minimal Actor test double — the send pipeline takes a member object,
  * not an id.
  */
-function contentSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function contentSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -92,7 +92,7 @@ function contentSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'):
  * A persisted channel plus an active membership for the sender, so AuthorizeSender
  * lets the send through.
  */
-function contentChannel(Chatable $sender): Channel
+function contentChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -123,7 +123,7 @@ it('persists the content document and its derived plaintext body', function (): 
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -146,7 +146,7 @@ it('persists the content document and its derived plaintext body', function (): 
     $fresh = $message->fresh();
 
     expect($fresh->content)->toBe([
-        'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+        'schemaVersion' => MessageDocument::SCHEMA_VERSION,
         'type' => 'doc',
         'content' => $document->content,
     ])
@@ -159,7 +159,7 @@ it('persists mention rows extracted from the content document', function (): voi
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -206,7 +206,7 @@ it('wraps a plain-string body into a document and persists content + body', func
 
     expect($fresh->body)->toBe('just a plain string')
         ->and($fresh->content)->toBe([
-            'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+            'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => [
                 ['type' => 'paragraph', 'content' => [
@@ -225,7 +225,7 @@ it('rolls back the whole send when the content document is invalid', function ()
     $channel = contentChannel($sender);
 
     // A javascript: link is rejected by the write-boundary allowlist.
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -253,7 +253,7 @@ it('rejects an unknown node type before persisting anything', function (): void 
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'heading', 'content' => [['type' => 'text', 'text' => 'nope']]],
@@ -282,7 +282,7 @@ it('rejects an empty content document with no attachments as empty_message', fun
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray(['type' => 'doc', 'content' => []]);
+    $document = MessageDocument::fromArray(['type' => 'doc', 'content' => []]);
 
     try {
         contentService()->send(new SendMessageData(
@@ -306,7 +306,7 @@ it('rejects an extension node whose slug is not registered (registry allowlist)'
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -339,7 +339,7 @@ it('persists a content doc carrying a registered built-in extension node', funct
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -381,7 +381,7 @@ it('emits the content document in the MessageResource payload', function (): voi
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'render me']]],
@@ -399,7 +399,7 @@ it('emits the content document in the MessageResource payload', function (): voi
 
     expect($payload)->toHaveKey('content')
         ->and($payload['content'])->toBe([
-            'schemaVersion' => ChatomDocument::SCHEMA_VERSION,
+            'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => $document->content,
         ])
@@ -416,7 +416,7 @@ it('rolls back the send when an unknown node is nested under a link', function (
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [
@@ -452,7 +452,7 @@ it('rolls back the send when a content array sits on a leaf inline node', functi
 
     // A text node carrying a content[] is a smuggling vector for a nested
     // forbidden node — rejected at the domain layer with the precise reason.
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => [

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -21,13 +21,13 @@ use Chatom\Messages\Models\Message;
 final readonly class EditMessageData
 {
     /**
-     * @param  ChatomDocument|null  $content  the canonical document; null on a
-     *                                        plain-string edit (wrapped by the request)
+     * @param  MessageDocument|null  $content  the canonical document; null on a
+     *                                         plain-string edit (wrapped by the request)
      * @param  array<string, mixed>|null  $extraData  null = leave extra data untouched
      */
     public function __construct(
         public string $body,
-        public ?ChatomDocument $content = null,
+        public ?MessageDocument $content = null,
         public ?array $extraData = null,
         public ?int $expectedRevision = null,
     ) {}
@@ -38,7 +38,7 @@ final readonly class EditMessageData
     public static function forMessage(
         Message $message,
         string $body,
-        ?ChatomDocument $content = null,
+        ?MessageDocument $content = null,
         ?array $extraData = null,
     ): self {
         return new self(
@@ -60,7 +60,7 @@ final readonly class EditMessageData
 
         return new self(
             body: $attributes['body'],
-            content: $content instanceof ChatomDocument ? $content : null,
+            content: $content instanceof MessageDocument ? $content : null,
             extraData: $attributes['extra_data'] ?? $attributes['extraData'] ?? null,
             expectedRevision: is_numeric($revision) ? (int) $revision : null,
         );

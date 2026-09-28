@@ -21,7 +21,7 @@
             "value": "A"
         },
         "method": "POST",
-        "uri_template": "api/v1/chatom/messages/{message}/extensions/{instance}/actions"
+        "uri_template": "api/v1/chatom/messages/{message}/nodes/{instance}/actions"
     },
     "status": 200
 }

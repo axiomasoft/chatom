@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -26,7 +26,7 @@ use Illuminate\Testing\TestResponse;
  * path is pg-only and not testable here (it degrades to the recent cursor page).
  *
  * Actor wiring mirrors ForumModerationTest / ForumAcceptAnswerTest: a header-driven
- * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
+ * ActorProvider bound via config('chatom.user.resolver') resolves the acting Actor
  * from X-Chatom-Actor. openSearchTopic() seats its author as Owner (the store path
  * seats the creator, who therefore holds DeleteAnyMessage — the moderator seat and the
  * hide capability); extra actors are seated explicitly.
@@ -48,12 +48,12 @@ use Illuminate\Testing\TestResponse;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function fsearchActor(string|int $id): Chatable
+function fsearchActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -77,16 +77,16 @@ function fsearchActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : fsearchActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return fsearchActor($id);
         }

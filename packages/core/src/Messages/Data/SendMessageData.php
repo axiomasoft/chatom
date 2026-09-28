@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Data;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Enums\MessageType;
 
 /**
  * Command describing a message to send. The single input shape for the send
- * pipeline; the sender is a Chatable object (not an id) so participants of any
+ * pipeline; the sender is a Actor object (not an id) so members of any
  * model resolve uniformly.
  *
  * The canonical body is the `content` JSON document (Q5). `body` is the
@@ -27,17 +27,17 @@ final readonly class SendMessageData
     /**
      * @param  string  $body  plaintext: the caller's plain-string body on input,
      *                        and the document's derived plaintext after ValidateContent
-     * @param  ChatomDocument|null  $content  the canonical document; null on a
-     *                                        plain-string send (wrapped by the pipeline)
+     * @param  MessageDocument|null  $content  the canonical document; null on a
+     *                                         plain-string send (wrapped by the pipeline)
      * @param  array<string, list<object>>  $contributions
      * @param  array<string, mixed>  $extraData
-     * @param  array<int, string|int>  $mentions  durable mention targets (Chatable ids); stored as strings
+     * @param  array<int, string|int>  $mentions  durable mention targets (Actor ids); stored as strings
      */
     public function __construct(
         public string $channelId,
-        public Chatable $sender,
+        public Actor $sender,
         public string $body,
-        public ?ChatomDocument $content = null,
+        public ?MessageDocument $content = null,
         public MessageType $type = MessageType::Regular,
         public ?string $space = null,
         public ?string $replyToId = null,
@@ -70,7 +70,7 @@ final readonly class SendMessageData
      */
     public function with(
         ?string $body = null,
-        ?ChatomDocument $content = null,
+        ?MessageDocument $content = null,
         ?array $mentions = null,
     ): self {
         return new self(

@@ -28,7 +28,7 @@
 
 import { readonly, ref, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 import type { ChannelId, MessageId } from "@axiomasoft/chatom";
-import { injectMessageContext } from "../content/extensions.js";
+import { injectMessageContext } from "../content/nodes.js";
 import { useChatom } from "./useChatom.js";
 
 /** An optimistic reducer: current resolved `data` → the next `data` to show. */

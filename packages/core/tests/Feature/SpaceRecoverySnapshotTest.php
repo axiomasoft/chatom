@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Messages\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
@@ -86,16 +86,16 @@ it('reads a registered non-default space on its own connection and clears after 
         ->and($snapshot['messages'][0]['body'])->toBe('space secret')
         ->and($snapshot['members'][0]['user_id'])->toBe($actorId);
 
-    $resolver = new class($actor) implements UserResolver
+    $resolver = new class($actor) implements ActorProvider
     {
-        public function __construct(private readonly Chatable $actor) {}
+        public function __construct(private readonly Actor $actor) {}
 
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return (string) $id === (string) $this->actor->getChatomId() ? $this->actor : null;
         }

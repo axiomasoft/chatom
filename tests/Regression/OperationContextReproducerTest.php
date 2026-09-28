@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Members\Enums\MemberRole;
@@ -17,7 +17,7 @@ use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -32,9 +32,9 @@ beforeEach(function (): void {
     RegCh004RecordingPipe::$ran = false;
 });
 
-function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Chatable
+function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -58,12 +58,12 @@ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Chatab
 function opctxRegister(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
     $registry->register($space);
     app()->instance(SpaceRegistry::class, $registry);
 }
 
-function opctxChannel(Chatable $sender): Channel
+function opctxChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -164,7 +164,7 @@ it('REG-CH-005: send transaction uses a named space connection', function (): vo
 it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', function (): void {
     $config = config('chatom');
     $config['spaces'] = [RegCh006SharedSpaceProvider::class];
-    $config['default_space'] = DefaultChatSpace::class;
+    $config['default_space'] = DefaultSpaceProvider::class;
 
     expect(fn () => ConfigurationCompiler::compile($config))
         ->toThrow(SharedStorageException::class);

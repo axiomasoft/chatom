@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -16,8 +16,8 @@ use Illuminate\Http\Request;
 /**
  * Drives the chatom channel-search HTTP slice (Unit F2) end-to-end against the
  * real registered route on SQLite + the default DatabaseSearchDriver, mirroring
- * HttpAccessLayerTest / PinHttpTest: a header-driven UserResolver bound via config
- * reads the acting Chatable id from X-Chatom-Actor, so each request acts as a
+ * HttpAccessLayerTest / PinHttpTest: a header-driven ActorProvider bound via config
+ * reads the acting Actor id from X-Chatom-Actor, so each request acts as a
  * distinct subject (absent header => null => 401).
  *
  *   - GET channels/{channel}/search?q=...  (chatom.channels.search -> 200 collection)
@@ -31,12 +31,12 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function searchHttpActor(string|int $id): Chatable
+function searchHttpActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -60,16 +60,16 @@ function searchHttpActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : searchHttpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return searchHttpActor($id);
         }

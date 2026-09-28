@@ -512,7 +512,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, core, delivery, forum, poll, presence, search, voice]
+        package: [attachments, core, delivery, forum, poll, presence, search, voice-message]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

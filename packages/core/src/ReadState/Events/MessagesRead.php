@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Events;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 
 /**
@@ -16,7 +16,7 @@ final readonly class MessagesRead
 {
     public function __construct(
         public Channel $channel,
-        public Chatable $reader,
+        public Actor $reader,
         public string $lastReadMessageId,
     ) {}
 }

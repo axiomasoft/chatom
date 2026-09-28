@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Search\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Enums\ForumSearchSort;
@@ -157,7 +157,7 @@ it('pages QRY-PIN without a per-pin query', function (): void {
 });
 
 it('keeps QRY-EXT-VIEWER query count flat as the page grows (A15)', function (): void {
-    $viewer = new class implements Chatable
+    $viewer = new class implements Actor
     {
         public function getChatomId(): string
         {

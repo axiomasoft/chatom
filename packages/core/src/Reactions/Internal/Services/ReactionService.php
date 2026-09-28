@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -53,7 +53,7 @@ readonly class ReactionService
      * @throws ReactionNotAllowedException when the actor may not react (member,
      *                                     flag and grant rules in canReact).
      */
-    public function add(Message $message, Chatable $actor, string $emoji): Reaction
+    public function add(Message $message, Actor $actor, string $emoji): Reaction
     {
         $spaceId = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
@@ -121,7 +121,7 @@ readonly class ReactionService
      * row was actually deleted. Removing a reaction that was never there succeeds
      * without firing the event (event = state transition, not request).
      */
-    public function remove(Message $message, Chatable $actor, string $emoji): void
+    public function remove(Message $message, Actor $actor, string $emoji): void
     {
         $spaceId = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
@@ -191,14 +191,14 @@ readonly class ReactionService
      *
      * @return Collection<string, array{count: int, me: bool}>
      */
-    public function summary(Message $message, ?Chatable $for = null): Collection
+    public function summary(Message $message, ?Actor $for = null): Collection
     {
         $space = $this->spaceOf($message);
         $messageId = (string) $message->getKey();
 
         $counts = $this->reactions->summaryFor(messageId: $messageId, space: $space);
 
-        $mine = $for instanceof Chatable
+        $mine = $for instanceof Actor
             ? $this->reactions->forMessage(messageId: $messageId, space: $space)
                 ->where('user_id', $for->getChatomId())
                 ->pluck('emoji')
@@ -216,7 +216,7 @@ readonly class ReactionService
      */
     private function finishReactionMutation(
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         ReactionTransitionResult $result,
         Closure $onCreated,
     ): Reaction {
@@ -241,7 +241,7 @@ readonly class ReactionService
      */
     private function finishReactionRemove(
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         ReactionTransitionResult $result,
         Closure $onCreated,
     ): void {
@@ -254,7 +254,7 @@ readonly class ReactionService
 
     private function assertReactionOutcome(
         Message $message,
-        Chatable $actor,
+        Actor $actor,
         ReactionTransitionResult $result,
     ): void {
         if ($result->code === ReactionTransitionCode::Unauthorized) {
@@ -276,7 +276,7 @@ readonly class ReactionService
      */
     private function authorizeAtLinearization(
         ReactionTransitionContext $context,
-        Chatable $actor,
+        Actor $actor,
     ): ?ReactionTransitionResult {
         if (! $context->message instanceof Message) {
             return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);

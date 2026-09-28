@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 | The forum REST surface, mounted UNDER the same prefix and base middleware as
 | core's chatom routes (chatom.route.prefix + chatom.route.middleware + the
 | 'chatom.user' resolver) so a forum endpoint is indistinguishable from a core
-| one to the client and shares the acting-Chatable resolution.
+| one to the client and shares the acting-Actor resolution.
 |
 | This scaffold slice registers the group only; topic/moderation endpoints
 | (lock a topic, hide/restore a message) are added by later forum slices as

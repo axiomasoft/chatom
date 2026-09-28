@@ -7,24 +7,24 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\ApplyContentFilters;
-use Chatom\Messages\Pipeline\AttachExtensions;
 use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\BroadcastMessage;
 use Chatom\Messages\Pipeline\EnforceRateLimit;
 use Chatom\Messages\Pipeline\NormalizeContent;
 use Chatom\Messages\Pipeline\NotifyOfflineMembers;
 use Chatom\Messages\Pipeline\ParseMentions;
+use Chatom\Messages\Pipeline\PersistExtensionNodeState;
 use Chatom\Messages\Pipeline\PersistMentions;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\RecordOutboxEvent;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Telemetry\NullSignalRecorder;
 
 return [
@@ -44,12 +44,12 @@ return [
     | Acting user resolution (headless / HTTP access layer)
     |--------------------------------------------------------------------------
     | chatom never owns authentication. The ResolveChatomUser middleware resolves
-    | the acting Chatable through the configured resolver, falling back to the
-    | guard's authenticated user (AuthUserResolver). `model` is the Chatable model
+    | the acting Actor through the configured resolver, falling back to the
+    | guard's authenticated user (AuthActorProvider). `model` is the Actor model
     | used to resolve an actor by id; it defaults to the application user model.
     */
     'user' => [
-        'resolver' => env('CHATOM_USER_RESOLVER'),
+        'resolver' => env('CHATOM_ACTOR_PROVIDER'),
         'model' => env('CHATOM_USER_MODEL'),
     ],
 
@@ -85,7 +85,7 @@ return [
         'reaction' => Reaction::class,
         'pin' => Pin::class,
         'mention' => Mention::class,
-        'receipt' => OperationReceipt::class,
+        'receipt' => IdempotencyReceipt::class,
         'outbox' => 'Chatom\\Outbox\\Models\\OutboxMessage',
     ],
 
@@ -147,7 +147,7 @@ return [
     */
     'spaces' => [],
 
-    'default_space' => DefaultChatSpace::class,
+    'default_space' => DefaultSpaceProvider::class,
 
     /*
     |--------------------------------------------------------------------------
@@ -226,7 +226,7 @@ return [
     | and derives the plaintext `body`. NormalizeContent then enforces the length
     | ceiling on that plaintext. The PersistMessage boundary stores the message;
     | PersistMentions then writes the parsed mention rows synchronously in the same
-    | transaction, and AttachExtensions writes the typed child row for every
+    | transaction, and PersistExtensionNodeState writes the typed child row for every
     | stateful (storage:child_table) extension node keyed by its instanceId — both
     | inside the send transaction. PersistAttachments writes one attachment row per
     | client-attached AttachmentData (its upload-validated meta stored as-is, not
@@ -251,7 +251,7 @@ return [
             EnforceRateLimit::class,
             PersistMessage::class,
             PersistMentions::class,
-            AttachExtensions::class,
+            PersistExtensionNodeState::class,
             BroadcastMessage::class,
             RecordOutboxEvent::class,
             NotifyOfflineMembers::class,
@@ -320,7 +320,7 @@ return [
     | Keys (per slug):
     |   version:          int schema version of the node (default 1).
     |   payload:          FQCN implementing Chatom\Contracts\Extensions\
-    |                     ExtensionPayload; its rules() validate the node `data`.
+    |                     MessageNodePayload; its rules() validate the node `data`.
     |                     Omit (null) for a payload-less node.
     |   interactive:      bool — does the node accept a server action round-trip?
     |                     An interactive kind REQUIRES a handler.
@@ -329,7 +329,7 @@ return [
     |   handler:          FQCN implementing Chatom\Contracts\Extensions\
     |                     ExtensionHandler (interactive kinds only; Slice 6).
     |   node_kind:        block | inline.
-    |   model:            FQCN of the typed child Eloquent model AttachExtensions
+    |   model:            FQCN of the typed child Eloquent model PersistExtensionNodeState
     |                     writes the instance row through (REQUIRED for a
     |                     storage:child_table kind, FORBIDDEN otherwise — its state
     |                     rides inline in the document node). The kind's own package
@@ -353,7 +353,7 @@ return [
     |     'model' => \Chatom\Poll\Models\PollExtension::class,
     | ],
     */
-    'extensions' => [],
+    'nodes' => [],
 
     /*
     |--------------------------------------------------------------------------

@@ -34,7 +34,7 @@ extendable until they land with a contract and a test.
 | [Extension nodes](#extension-nodes) | Registry + config | Custom message-content node kinds (polls, badges, …) |
 | [Send-pipeline pipes](#send-pipeline-pipes) | Registry + config | Steps run on every message send |
 | [Id strategies](#id-strategies) | Config-swappable FQCN | Primary-key shape (uuid7 / ulid / bigint / your own) |
-| [User resolver](#user-resolver) | Config-swappable FQCN | How the acting `Chatable` is resolved from a request |
+| [Actor provider](#actor-provider) | Config-swappable FQCN | How the acting `Actor` is resolved from a request |
 | [Attachment metadata probe](#attachment-metadata-probe) | Contract + bind | Server-authoritative enrichment of upload metadata |
 | [Models and table names](#models-and-table-names) | Config-swappable FQCN | Eloquent model classes and physical table names |
 | [Authorization policies](#authorization-policies) | Config-swappable FQCN, per space | Channel/message authorization rules |
@@ -139,16 +139,16 @@ A space narrows which types it accepts via `Space::channelTypes([...])` — see
 ## Extension nodes
 
 An extension node is a custom kind of content a message can carry beyond plain
-text — a poll, a badge, a voice clip. Nodes are declared in `chatom.extensions`
+text — a poll, a badge, a voice clip. Nodes are declared in `chatom.nodes`
 — a map keyed by a `vendor.kind` slug — and the registry doubles as the
 write-boundary allowlist: a document node whose slug isn't registered is
 rejected with `content_invalid:extension_not_registered`.
 
 ```php
 // config/chatom.php
-'extensions' => [
+'nodes' => [
     'acme.badge' => [
-        'payload' => \Acme\Chatom\BadgeData::class,   // implements ExtensionPayload
+        'payload' => \Acme\Chatom\BadgeData::class,   // implements MessageNodePayload
         'storage' => 'inline',                         // rides in the node's attrs
     ],
     'chatom.poll' => [
@@ -172,7 +172,7 @@ Two contracts back a node kind:
 namespace Chatom\Contracts\Extensions;
 
 // Content shape: hydrates/validates the node's `data` payload.
-interface ExtensionPayload
+interface MessageNodePayload
 {
     public static function fromArray(array $data): self;
     public function toArray(): array;
@@ -191,7 +191,7 @@ interface ExtensionHandler
      *
      * @return array<string, mixed>
      */
-    public function handle(string $actionId, mixed $value, \Illuminate\Database\Eloquent\Model $instance, \Chatom\Actors\Contracts\Chatable $actor): array;
+    public function handle(string $actionId, mixed $value, \Illuminate\Database\Eloquent\Model $instance, \Chatom\Actors\Contracts\Actor $actor): array;
 }
 ```
 
@@ -203,7 +203,7 @@ unregistered slug throws `UnknownExtensionException`.
 per-engine renderer, and — unless `--render-only` is passed — the typed
 child-table migration, child model, and (with `--interactive`) an action
 handler under `app/Chatom/Extensions/<Studly>`. It prints the
-`chatom.extensions` registration snippet rather than writing config for you,
+`chatom.nodes` registration snippet rather than writing config for you,
 so config-cache safety is preserved. See `php artisan chatom:make-extension --help`
 for the full flag set (`--interactive`, `--render-only`, `--source=`, `--force`).
 :::
@@ -242,12 +242,12 @@ call `ChatomSchema` helpers that delegate to the resolved strategy. An unknown
 key fails loud with `InvalidArgumentException`.
 
 Fully documented, with the contract and the three built-in strategies, in
-[Extending chatom → Id strategies and the Chatable seam](/advanced/extending#id-strategies-and-the-chatable-seam).
+[Extending chatom → Id strategies and the Actor seam](/advanced/extending#id-strategies-and-the-actor-seam).
 
-## User resolver
+## Actor provider
 
-chatom never owns the identity layer. The acting `Chatable` for an inbound
-request is produced by a `UserResolver`; the default `AuthUserResolver` reads
+chatom never owns the identity layer. The acting `Actor` for an inbound
+request is produced by a `ActorProvider`; the default `AuthActorProvider` reads
 the guard's authenticated user. A headless consumer (token auth, a gateway, a
 bot identity) implements its own resolver and points `chatom.user.resolver` at
 it:
@@ -255,13 +255,13 @@ it:
 ```php
 namespace Chatom\Contracts;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Illuminate\Http\Request;
 
-interface UserResolver
+interface ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Chatable;
-    public function resolveById(string|int $id): ?Chatable;
+    public function resolveFromRequest(Request $request): ?Actor;
+    public function resolveById(string|int $id): ?Actor;
 }
 ```
 
@@ -269,7 +269,7 @@ An unresolved actor on a protected route is a hard `401` — that is not an
 exception path, it is the normal unauthenticated response. See
 [REST API reference → Authentication](/reference/rest-api) for the full
 resolution flow and the `chatom.user` middleware, and
-[Extending chatom](/advanced/extending#id-strategies-and-the-chatable-seam) for
+[Extending chatom](/advanced/extending#id-strategies-and-the-actor-seam) for
 a worked custom-resolver example.
 
 ## Attachment metadata probe
@@ -417,7 +417,7 @@ optional read/write seam so absence-safe behaviour stays centralized.
 
 ## See also
 
-- [Extending chatom](/advanced/extending) — worked examples for pipes, drivers, spaces, id strategies, the agent seam and testing your own extensions
+- [Extending chatom](/advanced/extending) — worked examples for pipes, drivers, spaces, id strategies, the agent seam and testing your own nodes
 - [Drivers reference](/reference/drivers) — every driver contract and built-in implementation
 - [Spaces (embeddable modules)](/concepts/spaces) — the full per-space override surface
 - [Public API surface](/reference/public-surface)

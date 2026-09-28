@@ -20,7 +20,7 @@ import { mount } from "@vue/test-utils";
 import {
   channelName,
   type ChatomChat,
-  type ChatomDocument,
+  type MessageDocument,
   type MessageExtension,
 } from "@axiomasoft/chatom";
 import {
@@ -51,7 +51,7 @@ function pollConfig(
 }
 
 /** A doc with one `chatom.poll` extension node carrying the given config. */
-function pollDoc(config: Record<string, unknown>): ChatomDocument {
+function pollDoc(config: Record<string, unknown>): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
@@ -73,24 +73,24 @@ function pollDoc(config: Record<string, unknown>): ChatomDocument {
 /**
  * Mount `ChatomContent` (with the poll renderer registered) under `ChatProvider`,
  * threading the channel/message ids so the renderer's `useExtensionAction` resolves
- * its action target. The resolved aggregate `extensions` is derived REACTIVELY from
+ * its action target. The resolved aggregate `nodes` is derived REACTIVELY from
  * the live store (via `useMessages`), exactly as the real playground demo does — so
  * an optimistic apply, a REST reconcile and a foreign `extension.updated` broadcast
  * all flow through to the renderer.
  */
-function mountPoll(chat: ChatomChat, doc: ChatomDocument) {
+function mountPoll(chat: ChatomChat, doc: MessageDocument) {
   const Host = defineComponent({
     setup() {
       provideExtensions(pollExtensions);
       const messages = useMessages(() => CHANNEL);
-      const extensions = computed<readonly MessageExtension[]>(() => {
+      const nodes = computed<readonly MessageExtension[]>(() => {
         const message = messages.messages.value.find((m) => m.id === MESSAGE);
-        return message?.extensions ?? [];
+        return message?.nodes ?? [];
       });
       return () =>
         h(ChatomContent as Component, {
           doc,
-          extensions: extensions.value,
+          nodes: nodes.value,
           channelId: CHANNEL,
           messageId: MESSAGE,
         });
@@ -114,7 +114,7 @@ function seed(chat: ChatomChat, aggregate: Record<string, unknown>): void {
     serverMessage({
       id: MESSAGE,
       channel_id: CHANNEL,
-      extensions: [pollExtension(INSTANCE, aggregate)],
+      nodes: [pollExtension(INSTANCE, aggregate)],
     }),
   );
 }
@@ -215,7 +215,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     await flushAll();
     const post = calls.find((c) => c.method === "POST");
     expect(post).toBeDefined();
-    expect(post!.url).toContain(`/extensions/${INSTANCE}/actions`);
+    expect(post!.url).toContain(`/nodes/${INSTANCE}/actions`);
     expect(post!.body.action_id).toBe("vote");
     expect(post!.body.value).toBe("pizza");
   });
@@ -347,7 +347,7 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
   it("never throws on a missing/empty data and renders an inert card", () => {
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
     chat.store.upsertMessage(
-      serverMessage({ id: MESSAGE, channel_id: CHANNEL, extensions: [] }),
+      serverMessage({ id: MESSAGE, channel_id: CHANNEL, nodes: [] }),
     );
     let wrapper!: ReturnType<typeof mount>;
     expect(() => {

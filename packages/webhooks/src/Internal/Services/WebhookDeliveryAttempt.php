@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  * Database-owned claim and fenced completion for one delivery row.
  * A stale token updates nothing.
  */
-final class DeliveryAttempt
+final class WebhookDeliveryAttempt
 {
     public function __construct(
         private readonly SignalRecorder $signals,
@@ -122,7 +122,7 @@ final class DeliveryAttempt
                 $labels['failure_class'] = $failureClass;
             }
 
-            $this->signals->count(signal: SignalName::DeliveryAttempt, value: 1, labels: $labels);
+            $this->signals->count(signal: SignalName::DeliveryOutcome, value: 1, labels: $labels);
 
             if (($values['status'] ?? null) === 'dead') {
                 $this->signals->count(signal: SignalName::Dlq, value: 1, labels: $labels);

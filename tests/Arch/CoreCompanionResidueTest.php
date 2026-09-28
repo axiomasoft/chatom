@@ -8,7 +8,7 @@ function coreCompanionResidueTermRenames(): array
 {
     // Golden owns the historical spellings of the accepted wire terminology.
     $map = json_decode((string) file_get_contents(__DIR__.'/../Golden/rename-map.json'), true, flags: JSON_THROW_ON_ERROR);
-    $terms = [];
+    $terms = ['AttachExtensions' => 'PersistExtensionNodeState'];
     foreach ($map['keys'] as $old => $new) {
         $terms[$old] = $new;
         $terms[ucfirst($old)] = ucfirst($new);

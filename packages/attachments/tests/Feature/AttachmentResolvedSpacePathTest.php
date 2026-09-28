@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
@@ -12,7 +12,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
@@ -76,9 +76,9 @@ function capturingStorageDriver(): AddressableStorageDriver
     };
 }
 
-function pathActor(): Chatable
+function pathActor(): Actor
 {
-    return new class implements Chatable
+    return new class implements Actor
     {
         public function getChatomId(): string
         {
@@ -154,7 +154,7 @@ function attachmentChannel(): Channel
 // ===========================================================================
 
 it('produces the byte-identical default-space prefix', function (): void {
-    $default = (new DefaultChatSpace)->resolve();
+    $default = (new DefaultSpaceProvider)->resolve();
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 
@@ -168,7 +168,7 @@ it('produces the byte-identical default-space prefix', function (): void {
 });
 
 it('produces the default prefix when no space is passed (null -> default)', function (): void {
-    $default = (new DefaultChatSpace)->resolve();
+    $default = (new DefaultSpaceProvider)->resolve();
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 

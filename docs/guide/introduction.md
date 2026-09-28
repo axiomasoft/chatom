@@ -20,11 +20,11 @@ chatom owns the **chat domain** and nothing more. It models the things every cha
 - **Read receipts, typing & presence** — a cursor-based read state plus ephemeral typing / online presence through a `PresenceStore` (Redis / Cache / Array — never the database).
 - **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and space-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
 - **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axiomasoft/chatom-delivery`**, driven by `chatom:relay`. See [Webhooks & the outbox](/realtime/webhooks).
-- **Headless identity** — no bundled users table; you plug in your own model via the `Chatable` contract and a `UserResolver`, with an agnostic agent / bot seam (`ChatAgent`, `AgentHandler`) for automated participants.
+- **Headless identity** — no bundled users table; you plug in your own model via the `Actor` contract and a `ActorProvider`, with an agnostic agent / bot seam (`Agent`, `AgentHandler`) for automated members.
 - **REST API out of the box** — 28 routes with thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
 
 ::: tip Headless by design
-You never get a `users` table from chatom. Anything that implements the `Chatable` contract — a `User`, a `Bot`, an agent — can be a sender or a member. chatom stays out of authentication entirely.
+You never get a `users` table from chatom. Anything that implements the `Actor` contract — a `User`, a `Bot`, an agent — can be a sender or a member. chatom stays out of authentication entirely.
 :::
 
 ## What chatom is NOT
@@ -35,7 +35,7 @@ Being a *core* means deliberately leaving things out. chatom is **not**:
 - **A UI.** There is no bundled frontend, dashboard or chat widget; the REST API and PHP services are there to drive whatever frontend you build.
 - **A SaaS.** It is a self-hosted package that stores everything in your own relational database via Eloquent migrations.
 - **A high-load datastore.** ScyllaDB / ClickHouse / Manticore-class storage is a SaaS concern (see below), reached by swapping repositories — not a core responsibility.
-- **AI moderation / summarisation, WebRTC, billing or an authentication system.** Identity lives on the consumer side through `Chatable`; the rest are out of scope by design.
+- **AI moderation / summarisation, WebRTC, billing or an authentication system.** Identity lives on the consumer side through `Actor`; the rest are out of scope by design.
 
 The boundary is intentional: chatom keeps everything in a relational DB, emits events and *implements* the driver contracts; a downstream product can replace the `MessageRepository`, `BroadcastDriver` or `SearchDriver` — **without patching the core**.
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\VoiceMessage\Data;
 
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
  * Payload for the `chatom.voice-message` extension: a render-only voice_message node that
@@ -19,7 +19,7 @@ use Chatom\Documents\Contracts\ExtensionPayload;
  * server-authoritative probe (never the client). Hand-rolled `final readonly` DTO
  * like ImageData / AttachmentData — the package stays illuminate/* only.
  */
-final readonly class VoiceMessageData implements ExtensionPayload
+final readonly class VoiceMessageData implements MessageNodePayload
 {
     public function __construct(
         public int $attachmentIndex,

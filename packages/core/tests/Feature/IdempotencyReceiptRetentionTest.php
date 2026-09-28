@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Diagnostics\Internal\Services\ReceiptDiagnostics;
 use Chatom\Members\Enums\MemberRole;
@@ -10,7 +10,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -31,7 +31,7 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
 
     $message = app(MessageService::class)->send($payload);
 
-    OperationReceipt::query()->insert([
+    IdempotencyReceipt::query()->insert([
         'space' => 'default',
         'actor_namespace' => 'user',
         'actor_id' => 'inflight-actor',
@@ -51,7 +51,7 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
         'updated_at' => now()->subDays(90),
     ]);
 
-    OperationReceipt::query()->where('client_key', 'retention-key')->update([
+    IdempotencyReceipt::query()->where('client_key', 'retention-key')->update([
         'created_at' => now()->subDays(90),
         'updated_at' => now()->subDays(90),
     ]);
@@ -61,9 +61,9 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();
 
-    expect(OperationReceipt::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->where('state', 'in_flight')->count())->toBe(1)
-        ->and(OperationReceipt::query()->where('client_key', 'retention-key')->value('state'))->toBe('committed');
+    expect(IdempotencyReceipt::query()->count())->toBe(2)
+        ->and(IdempotencyReceipt::query()->where('state', 'in_flight')->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->where('client_key', 'retention-key')->value('state'))->toBe('committed');
 
     $replay = app(MessageService::class)->send($payload);
 
@@ -88,9 +88,9 @@ it('does not put client keys, actor ids or fingerprints on receipt diagnostics',
         ->and($labels['outcome'])->toBeNull();
 });
 
-function retentionActor(string $id): Chatable
+function retentionActor(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -111,7 +111,7 @@ function retentionActor(string $id): Chatable
     };
 }
 
-function retentionChannel(Chatable $sender): Channel
+function retentionChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',

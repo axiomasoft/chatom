@@ -19,7 +19,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  * Core stays illuminate/* only: this is a hand-rolled final readonly DTO, like
  * readonly DTOs — no spatie/laravel-data.
  */
-final readonly class ChatomDocument
+final readonly class MessageDocument
 {
     /**
      * The current chatom document schema version. Bumped when the node set or
@@ -155,8 +155,8 @@ final readonly class ChatomDocument
     /**
      * Every `extension` node carried by the document, in document order. Each entry
      * is the node's raw `attrs` array enriched only by an always-present `ext`
-     * (slug) key — exactly what AttachExtensions needs to resolve a definition and
-     * what MessageResource needs to build the resolved extensions[] companion.
+     * (slug) key — exactly what PersistExtensionNodeState needs to resolve a definition and
+     * what MessageResource needs to build the resolved nodes[] companion.
      * Mirrors mentionUserIds(): a single walk over the (already-validated on write,
      * loss­lessly preserved on read) node tree, descending into every node's
      * children so a block-OR-inline extension node is found wherever it sits.

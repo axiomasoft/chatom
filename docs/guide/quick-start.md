@@ -1,25 +1,25 @@
 ---
 title: Quick start
-description: A five-minute, end-to-end tour of chatom — make a model Chatable, create a channel, add members, send a message, read history, react and pin — via both the PHP API and the REST surface.
+description: A five-minute, end-to-end tour of chatom — make a model Actor, create a channel, add members, send a message, read history, react and pin — via both the PHP API and the REST surface.
 ---
 
 # Quick start
 
-This is a five-minute, end-to-end tour of chatom: you make one of your models a chat participant, create a channel, add a member, send a message, page through history, then react and pin. Everything below is runnable and uses the real API — the [`Chatom`](/reference/rest-api) facade with its services and DTOs, and the equivalent [REST](/reference/rest-api) calls.
+This is a five-minute, end-to-end tour of chatom: you make one of your models a chat member, create a channel, add a member, send a message, page through history, then react and pin. Everything below is runnable and uses the real API — the [`Chatom`](/reference/rest-api) facade with its services and DTOs, and the equivalent [REST](/reference/rest-api) calls.
 
 ::: tip Before you start
 This page assumes the package is installed and migrated. If not, run `php artisan chatom:install` first — see [Installation](./installation). The default space uses the `uuid7` id strategy and the `chatom_*` tables, which is what every snippet here relies on.
 :::
 
-## 0. Make a model `Chatable`
+## 0. Make a model `Actor`
 
-chatom owns no users table — any model that can take part in a chat implements the [`Chatable`](/concepts/members-and-grants) contract. That is the only coupling between your identity layer and the chat domain.
+chatom owns no users table — any model that can take part in a chat implements the [`Actor`](/concepts/members-and-grants) contract. That is the only coupling between your identity layer and the chat domain.
 
 ```php
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Illuminate\Database\Eloquent\Model;
 
-final class User extends Model implements Chatable
+final class User extends Model implements Actor
 {
     public function getChatomId(): string|int
     {
@@ -38,7 +38,7 @@ final class User extends Model implements Chatable
 }
 ```
 
-That is the whole contract — three methods. From here on, every chatom call that needs an actor takes a `Chatable` object (not a bare id), so participants of any model resolve uniformly.
+That is the whole contract — three methods. From here on, every chatom call that needs an actor takes a `Actor` object (not a bare id), so members of any model resolve uniformly.
 
 ::: tip Channel types
 `create()` takes a `type` string — a key into the channel-type registry. The examples below use `'messaging'`; use whatever types you have registered, or the built-in `direct` type via [`channels()->direct()`](#bonus-direct-1-1-channels). See [Channel types & grants](/concepts/channels-and-messages#the-type-discriminator). The built-in presets are `messaging`, `team`, and `support` — there is no `group` type.
@@ -100,7 +100,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 :::
 
 ::: tip Who is the actor over REST?
-Every REST route runs the configured base middleware (`api` by default) plus `chatom.user`, which resolves the acting `Chatable` from your configured resolver — by default the authenticated guard user — and returns `401` when it cannot. The `created_by` of a channel is always the resolved actor, never a body field, so it cannot be spoofed. The route prefix is `api/v1/chatom` by default (`CHATOM_ROUTE_PREFIX`).
+Every REST route runs the configured base middleware (`api` by default) plus `chatom.user`, which resolves the acting `Actor` from your configured resolver — by default the authenticated guard user — and returns `401` when it cannot. The `created_by` of a channel is always the resolved actor, never a body field, so it cannot be spoofed. The route prefix is `api/v1/chatom` by default (`CHATOM_ROUTE_PREFIX`).
 :::
 
 ## 2. Add a member
@@ -350,7 +350,7 @@ A non-member throws `NotAMemberException` (`403 not_a_member`); a member without
 
 ## Bonus: direct (1:1) channels {#bonus-direct-1-1-channels}
 
-For a one-to-one conversation, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted participant pair, so concurrent or repeated calls converge on exactly one frozen channel.
+For a one-to-one conversation, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
 
 ```php
 $dm = Chatom::channels()->direct($alice, $bob);

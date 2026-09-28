@@ -71,7 +71,7 @@ final class LabelGuard
 
         return match ($signal) {
             SignalName::SendOutcome, SignalName::RecoveryFail => MetricOutcome::fromReceipt($raw)->value,
-            SignalName::DeliveryAttempt, SignalName::Dlq => MetricOutcome::fromDeliveryStatus($raw)->value,
+            SignalName::DeliveryOutcome, SignalName::Dlq => MetricOutcome::fromDeliveryStatus($raw)->value,
             default => null,
         };
     }

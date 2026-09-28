@@ -7,7 +7,7 @@ namespace Chatom\Operations\Contracts;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Data\ReceiptResult;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Closure;
 
@@ -15,10 +15,10 @@ use Closure;
  * Connection-bound claim, finalize and replay for one D19 receipt.
  * The store joins the caller's space transaction when one is already open.
  */
-interface OperationReceiptStore
+interface IdempotencyReceiptStore
 {
     /**
-     * @param  Closure(OperationReceipt):ReceiptCompletion  $work
+     * @param  Closure(IdempotencyReceipt):ReceiptCompletion  $work
      */
     public function execute(
         Space $space,

@@ -29,7 +29,7 @@ Two spaces are never allowed to share one physical set of tables — isolation i
 | `type` | string | no | — | Key into the `ChannelTypeDefinition` registry — drives role grants, limits and enabled features for the channel. |
 | `name` | string | yes | — | Machine name of the channel. |
 | `title` | string | yes | — | Human-readable title. |
-| `created_by` | actor (`uuid` / `char(26)` / `bigint`) | no | — | Author of the channel. No FK — actor columns never carry one; the acting entity's table belongs to the host application ([`Chatable`](/concepts/members-and-grants) contract, not a chatom table). |
+| `created_by` | actor (`uuid` / `char(26)` / `bigint`) | no | — | Author of the channel. No FK — actor columns never carry one; the acting entity's table belongs to the host application ([`Actor`](/concepts/members-and-grants) contract, not a chatom table). |
 | `settings` | json | yes | — | Per-channel overrides on top of `ChannelTypeDefinition`, read by the core. |
 | `extra_data` | json | yes | — | Consumer/feature-package escape hatch, enabled per space by the `extra_data` flag. The core never reads this column or makes any decision from its contents. |
 | `frozen` | bool | no | `false` | `true` means the member set is immutable. Written by the core (e.g. direct channels are frozen on creation); enforcement of the invariant on membership changes is a package obligation still being closed out. |
@@ -40,7 +40,7 @@ Two spaces are never allowed to share one physical set of tables — isolation i
 | `deleted_at` | timestamp | yes | — | Soft delete (tombstone) — see [Tombstones](#tombstones-and-deletion). |
 | `host_type` | string | yes | — | Together with `host_id`, binds a channel to an arbitrary host entity (e.g. a CRM task). Both nullable — a channel without a host leaves them empty. No FK: the host's table belongs to the consumer. |
 | `host_id` | string | yes | — | Second half of the host binding, above. |
-| `participants_hash` | string | yes | — | Deterministic fold of the sorted, deduplicated actor-id set of a **direct** channel; used for idempotent get-or-create instead of a computed channel id. `NULL` for non-direct channels. |
+| `members_hash` | string | yes | — | Deterministic fold of the sorted, deduplicated actor-id set of a **direct** channel; used for idempotent get-or-create instead of a computed channel id. `NULL` for non-direct channels. |
 | `created_at` | timestamp | **no** | — | `NOT NULL` — every row must have a position in history; several feed keys tie-break on it implicitly via `id`. |
 | `updated_at` | timestamp | yes | — | Not part of any key. |
 
@@ -54,7 +54,7 @@ No `space` discriminator column — a membership row is only ever reached throug
 | --- | --- | --- | --- | --- |
 | `id` | key | no | — | Primary key. The natural pair `(channel_id, actor_id)` is unique but does not become the PK — a composite PK is a breaking-change hazard for future partitioning. |
 | `channel_id` | reference | no | — | FK to `channels`, cascade on delete. |
-| `actor_id` | actor | no | — | The member (any [`Chatable`](/concepts/members-and-grants) — human or bot). No FK. |
+| `actor_id` | actor | no | — | The member (any [`Actor`](/concepts/members-and-grants) — human or bot). No FK. |
 | `member_role` | string | no | — | Backed by `MemberRole`. |
 | `joined_at` | timestamp | no | — | Set on join; a re-join after leaving **reuses** the same row rather than inserting a new one, so history (courser, notification setting) is preserved. |
 | `left_at` | timestamp | yes | — | Soft leave — filtered by `whereNull('left_at')` throughout the repository. |
@@ -159,7 +159,7 @@ The key strategy is subject to consumer config (`chatom.ids.default`) and comes 
 
 Composite primary keys are never used in the core schema; adding a column to a PK after release is treated as a breaking migration.
 
-**Direct channels.** A direct channel's identifier is *not* computed from the participant set. Instead, `participants_hash` (a deterministic fold of the sorted, deduplicated actor-id set) carries the deduplication concern behind a unique index, and `id` is issued normally by the space's ID strategy. This makes direct channels available on all three ID-strategy branches and keeps the id-derivation algorithm out of the public contract.
+**Direct channels.** A direct channel's identifier is *not* computed from the member set. Instead, `members_hash` (a deterministic fold of the sorted, deduplicated actor-id set) carries the deduplication concern behind a unique index, and `id` is issued normally by the space's ID strategy. This makes direct channels available on all three ID-strategy branches and keeps the id-derivation algorithm out of the public contract.
 
 **Host binding.** `channels.host_type` + `channels.host_id` (both nullable, no FK) let a channel attach to an arbitrary host record (e.g. a CRM task); resolution is idempotent through a unique index on `(host_type, host_id, type)` — the channel `type` is part of the key because one host record can carry a *set* of channels (discussion, questions, internal).
 
@@ -172,7 +172,7 @@ Target index set — the current, intended form, per table.
 | `chatom_channels` | `(last_message_at DESC, id DESC)` | channel-list feed |
 | `chatom_channels` | `(type, last_message_at DESC, id DESC)` | channel-list feed filtered by type |
 | `chatom_channels` | unique `(host_type, host_id, type)` | idempotent "channel for this host record" resolution (also covers the reverse lookup by leading-prefix) |
-| `chatom_channels` | unique `(participants_hash)` | direct-channel deduplication |
+| `chatom_channels` | unique `(members_hash)` | direct-channel deduplication |
 | `chatom_members` | `(actor_id, left_at)` | active memberships of an actor |
 | `chatom_members` | unique `(channel_id, actor_id)` | one membership row per actor per channel |
 | `chatom_messages` | `(channel_id, id DESC)` | channel feed, last message, unread range-count, cascade delete |
@@ -217,9 +217,9 @@ Denormalized fields are never a source of truth — each is recomputable from th
 | `messages.reaction_summary` | reaction rows | recomputed under a row lock on a real reaction transition | no (locks the message row, not the channel) |
 | `members.unread_count` | not stored | recovering it would require a fan-out write on every message (forbidden) | n/a |
 | `messages.body` | `content` of the same row | recomputed in the same `INSERT`/`UPDATE` | yes, but zero cross-row contention |
-| `channels.participants_hash` | direct channel's member set | written once at direct-channel creation; immutable after | no |
+| `channels.members_hash` | direct channel's member set | written once at direct-channel creation; immutable after | no |
 
-The `chatom:reconcile` artisan command recovers any of the stored denormalized fields (`--field=last-message|member-count|reaction-summary|body|participants-hash`) from their source rows. It exists as a repair tool for after an incident or a data migration — the package makes no promise about it running on a schedule.
+The `chatom:reconcile` artisan command recovers any of the stored denormalized fields (`--field=last-message|member-count|reaction-summary|body|members-hash`) from their source rows. It exists as a repair tool for after an incident or a data migration — the package makes no promise about it running on a schedule.
 
 ## Unread model
 
@@ -249,7 +249,7 @@ Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_k
 | Join channel | natural key of the row | `(channel_id, actor_id)` | Naturally idempotent — rejoin reuses the row. |
 | Mark as read | monotonic predicate on `id` | — | Naturally idempotent; a stale ack never moves the cursor backwards. |
 | Extension action | client-supplied `idempotency_key` | space receipt key: space, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
-| Create direct channel | `participants_hash` | `(participants_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
+| Create direct channel | `members_hash` | `(members_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
 | Resolve channel for host record | `(host_type, host_id)` + channel type | `(host_type, host_id, type)` | Returns the existing channel. |
 
 The idempotency-action cache store must be a genuinely **shared** store in production (`database` and `file` qualify; `array`/`null` do not) — the core fails fast at boot in production if the resolved store isn't shared, and only warns in other environments.
@@ -303,7 +303,7 @@ A post-migration self-check command, `chatom:doctor`, verifies (among other thin
 
 - [Spaces (embeddable modules)](/concepts/spaces) — the storage/isolation axis this schema is generated under.
 - [Channels and messages](/concepts/channels-and-messages) — behavioural concepts built on top of this schema.
-- [Members and grants](/concepts/members-and-grants) — the `Chatable`/actor contract referenced throughout.
+- [Members and grants](/concepts/members-and-grants) — the `Actor`/actor contract referenced throughout.
 - [Drivers reference](/reference/drivers) — the infrastructure seams (storage, broadcast, presence) that sit alongside this schema.
 - [ADR-0001: package structure canon](/reference/adr/0001-package-structure-canon)
 - [ADR-0002: partitioning and upgrade path](/reference/adr/0002-partitioning-and-upgrade-path)

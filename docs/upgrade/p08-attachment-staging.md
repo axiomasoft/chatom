@@ -12,7 +12,7 @@ stored name, metadata, and blob locator always come from the upload row. Sending
 an arbitrary external URL or reusing another actor's token is rejected. Existing
 finalized attachments remain readable, but cannot be reattached as new uploads.
 
-PHP anonymous `Chatable` class names contain a NUL byte. Actor namespaces now
+PHP anonymous `Actor` class names contain a NUL byte. Actor namespaces now
 escape that byte before persistence so PostgreSQL can compare upload and send
 identities. Named actor classes are unchanged. If an older SQLite deployment
 has an unfinished upload from an anonymous actor class, upload that file again

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
@@ -48,8 +48,8 @@ try {
     $hold->execute([(int) $payload['lock_key']]);
 
     $channel = app(ChannelService::class)->direct(
-        new IdChatable((string) $payload['actor_a']),
-        new IdChatable((string) $payload['actor_b']),
+        new IdActor((string) $payload['actor_a']),
+        new IdActor((string) $payload['actor_b']),
     );
 
     fwrite(STDOUT, json_encode([

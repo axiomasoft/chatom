@@ -134,7 +134,7 @@
       "notes": "Composer name axiomasoft/chatom-poll is current."
     },
     {
-      "path": "docs/features/voice.md",
+      "path": "docs/features/voice-message.md",
       "class": "current",
       "kinds": [
         "install"
@@ -230,7 +230,7 @@
       ]
     },
     {
-      "id": "EXT-CHATABLE",
+      "id": "EXT-ACTOR",
       "class": "current",
       "kind": "extension",
       "page": "docs/guide/installation.md",
@@ -242,7 +242,7 @@
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-contract-methods",
       "symbols": [
-        "Chatom\\Actors\\Contracts\\Chatable"
+        "Chatom\\Actors\\Contracts\\Actor"
       ],
       "methods": [
         "getChatomId(): int|string",
@@ -351,7 +351,7 @@
       "symbols": []
     },
     {
-      "id": "EXT-CHATABLE-SNIPPET",
+      "id": "EXT-ACTOR-SNIPPET",
       "class": "illustrative",
       "kind": "extension",
       "page": "docs/guide/installation.md",
@@ -359,9 +359,9 @@
       "fixture": "docs/guide/installation.md",
       "assertion": null,
       "symbols": [
-        "Chatom\\Actors\\Contracts\\Chatable"
+        "Chatom\\Actors\\Contracts\\Actor"
       ],
-      "notes": "App\\Models\\User example is intentionally partial. Contract methods are proven by EXT-CHATABLE."
+      "notes": "App\\Models\\User example is intentionally partial. Contract methods are proven by EXT-ACTOR."
     },
     {
       "id": "QS-SEND-TOUR",

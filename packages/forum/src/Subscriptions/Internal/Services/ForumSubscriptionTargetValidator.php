@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
@@ -40,7 +40,7 @@ final readonly class ForumSubscriptionTargetValidator
      * @throws ValidationException
      */
     public function assertValid(
-        Chatable $subscriber,
+        Actor $subscriber,
         ForumSubscriptionTarget $targetType,
         string $targetId,
         ?string $space,
@@ -58,7 +58,7 @@ final readonly class ForumSubscriptionTargetValidator
      *
      * @throws ValidationException
      */
-    private function assertTopic(Chatable $subscriber, string $channelId, ?string $space): void
+    private function assertTopic(Actor $subscriber, string $channelId, ?string $space): void
     {
         $topic = $this->topics->findByChannelId($channelId);
 

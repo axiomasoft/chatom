@@ -2,7 +2,7 @@
 /**
  * `ChatomContent` (Slice 2, plan §0.3 + §B) — the document walker.
  *
- * Renders a `ChatomDocument` by walking its tree and dispatching each node's
+ * Renders a `MessageDocument` by walking its tree and dispatching each node's
  * `type` to a component from the node-renderer registry. This is the one
  * mechanism that draws both rich text and (later) extension nodes — one map, not
  * two.
@@ -17,7 +17,7 @@
  *   4. the registry's `unknownNode` fallback (always present via `BASE_NODES`).
  *
  * An extension renderer additionally receives the RESOLVED instance `state`
- * (the message's `extensions[]` companion data, keyed by `instanceId`, merged
+ * (the message's `nodes[]` companion data, keyed by `instanceId`, merged
  * OVER the node's `attrs.data` snapshot) and the message `attachments[]`.
  *
  * Container nodes (`paragraph`, `link`, and any unknown node carrying `content`)
@@ -42,7 +42,7 @@ import {
 } from "vue";
 import type {
   Attachment,
-  ChatomDocument,
+  MessageDocument,
   ChatomExtensionNode,
   ChatomNode,
   ChatomTextNode,
@@ -56,19 +56,19 @@ import {
   resolveExtensionData,
   useExtensions,
   type MessageContext,
-} from "./extensions.js";
+} from "./nodes.js";
 import { DEFAULT_EXTENSIONS } from "./extensionDefaults.js";
 
 const props = defineProps<{
   /** The document to render. A `null`/absent doc renders nothing. */
-  doc: ChatomDocument | null | undefined;
+  doc: MessageDocument | null | undefined;
   /**
-   * The message's resolved `extensions[]` companion (Slice 4). Each extension
+   * The message's resolved `nodes[]` companion (Slice 4). Each extension
    * node resolves its state by `instanceId`; the resolved `data` OVERRIDES the
    * node's `attrs.data` snapshot. Absent → render-only nodes draw from their own
    * snapshot.
    */
-  extensions?: readonly MessageExtension[] | null | undefined;
+  nodes?: readonly MessageExtension[] | null | undefined;
   /**
    * The message's `attachments[]`, threaded to extension renderers that reference
    * an attachment (e.g. `chatom.image` via `attachmentIndex`).
@@ -121,7 +121,7 @@ const registry = computed<Readonly<NodeRegistry>>(() => ({
 // Resolved extension state for the subtree, so a renderer (or `useExtensionState`)
 // can resolve its own instance by `instanceId`. Kept reactive via a computed.
 const extensionState = computed<readonly MessageExtension[]>(
-  () => props.extensions ?? [],
+  () => props.nodes ?? [],
 );
 provideExtensionState(extensionState);
 
@@ -227,7 +227,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
     case "extension": {
       // Per-slug renderer (Slice 5) or the base extension fallback — both take
       // the whole node. The renderer also receives the RESOLVED instance `state`
-      // (resolved `extensions[]` data merged OVER the node snapshot by
+      // (resolved `nodes[]` data merged OVER the node snapshot by
       // `instanceId`) and the message `attachments[]` (for attachment-backed
       // kinds). `mention-click` is forwarded for renderers that emit it.
       //
@@ -242,7 +242,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       const state = resolveExtensionData(
         attrs?.instanceId,
         attrs?.data,
-        props.extensions,
+        props.nodes,
       );
       return h(component, {
         key,

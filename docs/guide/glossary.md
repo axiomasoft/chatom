@@ -12,7 +12,7 @@ Public language follows CH-201 (D04). The live PHP class `ChannelMember` remains
 | --- | --- | --- |
 | **Space** | Named, compiled chat configuration with its own table map, connection and feature flags. | A tenant row or a runtime morph discriminator. |
 | **Actor** | Host-resolved subject `(namespace, id)`. | Membership. Viewer. |
-| **Participant** | The Actor while a Membership exists. | A table or identity model. |
+| **Member** | The Actor while a Membership exists. | A table or identity model. |
 | **Membership** | One Actor's seat in one Channel `(channel id, actor id)`. | The Actor. The Viewer. |
 | **Viewer** | The Actor a projection is rendered for (authorization at read time). | A stored identity. |
 | **Channel** | Conversation container addressed by id. | A forum topic (forum topic *is* a channel). |

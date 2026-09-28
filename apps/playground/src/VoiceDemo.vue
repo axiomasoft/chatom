@@ -17,7 +17,7 @@
  * If the seeded message is somehow absent, the pane renders nothing.
  */
 import { computed } from "vue";
-import type { Attachment, ChatomDocument } from "@axiomasoft/chatom";
+import type { Attachment, MessageDocument } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions } from "@axiomasoft/chatom/vue";
 import { voiceExtensions } from "@axiomasoft/chatom-voice-message/vue";
 import type { MockChat } from "./mock.js";
@@ -37,7 +37,7 @@ const message = computed(() => {
   return props.mock.db.row(target.channelId)?.messages.find((m) => m.id === target.messageId);
 });
 
-const doc = computed<ChatomDocument | undefined>(() => message.value?.content ?? undefined);
+const doc = computed<MessageDocument | undefined>(() => message.value?.content ?? undefined);
 const attachments = computed<readonly Attachment[]>(() => message.value?.attachments ?? []);
 </script>
 

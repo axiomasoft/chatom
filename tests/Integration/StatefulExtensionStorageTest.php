@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Schema;
  * Drives the STATEFUL extension tier end-to-end (Slice 4, Part A2/A3/A4/A6)
  * through the in-tests `test.counter` fixture kind (storage:child_table, policy
  * both, payload CounterData, child model CounterExtension/chatom_test_counter_
- * extensions). It proves the write path (AttachExtensions writes one typed child
+ * nodes). It proves the write path (PersistExtensionNodeState writes one typed child
  * row keyed by the document node's instanceId, idempotently), the render-only
  * passthrough (inline/attachment kinds write NO row), and the unified read
  * surface (MessageExtensionResolver merges live child-row state over the node
@@ -50,16 +50,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : statefulSender($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return statefulSender($id);
         }
@@ -70,7 +70,7 @@ beforeEach(function (): void {
 
     // Register the test.counter kind into the bound registry AND create its typed
     // child table, so a send carrying a test.counter node validates, attaches a
-    // child row, and surfaces in extensions[].
+    // child row, and surfaces in nodes[].
     CounterExtensionFixture::install();
 });
 
@@ -79,11 +79,11 @@ afterEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object.
+ * Minimal Actor test double — the send pipeline takes a member object.
  */
-function statefulSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function statefulSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -110,7 +110,7 @@ function statefulSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a')
  * A persisted channel plus an active membership for the sender, so AuthorizeSender
  * lets the send through.
  */
-function statefulChannel(Chatable $sender): Channel
+function statefulChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -135,13 +135,13 @@ function statefulService(): MessageService
 
 /**
  * A single counter `extension` node wrapped in a full document — the canonical
- * shape AttachExtensions / the resolver walk.
+ * shape PersistExtensionNodeState / the resolver walk.
  *
  * @param  array<string, mixed>  $data
  */
-function counterDocument(string $instanceId, array $data, int $version = 1): ChatomDocument
+function counterDocument(string $instanceId, array $data, int $version = 1): MessageDocument
 {
-    return ChatomDocument::fromArray([
+    return MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             [
@@ -188,7 +188,7 @@ it('writes one row per distinct instanceId carried by the document', function ()
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -240,7 +240,7 @@ it('keeps exactly one child row across an idempotent re-send (same client_messag
     $second = $send();
 
     // The idempotent send path returns the already-stored message, and
-    // AttachExtensions re-writes the same (space, message_id, instance_id) row via
+    // PersistExtensionNodeState re-writes the same (space, message_id, instance_id) row via
     // updateOrCreate — never a duplicate (mirrors the reaction unique guarantee).
     expect((string) $second->getKey())->toBe((string) $first->getKey())
         ->and(Message::query()->count())->toBe(1)
@@ -255,7 +255,7 @@ it('writes no child row for a render-only inline link-card node', function (): v
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -283,7 +283,7 @@ it('writes no child row for a render-only attachment image node', function (): v
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -308,10 +308,10 @@ it('writes no child row for a render-only attachment image node', function (): v
 });
 
 // ===========================================================================
-// 4. unified extensions[] read with live child-row state merge
+// 4. unified nodes[] read with live child-row state merge
 // ===========================================================================
 
-it('surfaces the live child-row state in extensions[], overriding the node snapshot', function (): void {
+it('surfaces the live child-row state in nodes[], overriding the node snapshot', function (): void {
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
@@ -348,7 +348,7 @@ it('passes a render-only node through with its own node data and merges only the
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -391,7 +391,7 @@ it('passes a render-only node through with its own node data and merges only the
         ->and($byInstance['lc-1']->data)->toBe(['url' => 'https://chatom.dev', 'title' => 'Chatom']);
 });
 
-it('emits the ExtensionResource shape in the message API extensions[]', function (): void {
+it('emits the ExtensionResource shape in the message API nodes[]', function (): void {
     $sender = statefulSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = statefulChannel($sender);
 
@@ -412,14 +412,14 @@ it('emits the ExtensionResource shape in the message API extensions[]', function
     )
         ->assertOk()
         ->assertJsonPath('data.0.id', (string) $message->getKey())
-        ->assertJsonPath('data.0.extensions.0.type', CounterExtensionFixture::SLUG)
-        ->assertJsonPath('data.0.extensions.0.instanceId', 'cnt-1')
-        ->assertJsonPath('data.0.extensions.0.version', 1)
-        ->assertJsonPath('data.0.extensions.0.fallbackText', '[counter]')
-        ->assertJsonPath('data.0.extensions.0.data.count', 9)
+        ->assertJsonPath('data.0.nodes.0.type', CounterExtensionFixture::SLUG)
+        ->assertJsonPath('data.0.nodes.0.instanceId', 'cnt-1')
+        ->assertJsonPath('data.0.nodes.0.version', 1)
+        ->assertJsonPath('data.0.nodes.0.fallbackText', '[counter]')
+        ->assertJsonPath('data.0.nodes.0.data.count', 9)
         ->assertJsonStructure([
             'data' => [
-                ['extensions' => [['type', 'version', 'instanceId', 'fallbackText', 'data']]],
+                ['nodes' => [['type', 'version', 'instanceId', 'fallbackText', 'data']]],
             ],
         ]);
 });
@@ -437,7 +437,7 @@ it('maps the reference policy onto the persisted child columns', function (strin
     // snapshot/reference variants directly on the bound registry for this test).
     registerPolicyKind(slug: "test.policy-{$policy}", policy: $policy);
 
-    $document = ChatomDocument::fromArray([
+    $document = MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -516,7 +516,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
     (new SpaceTablesBuilder)->createExtensionTable(space: $space, tableName: $crmTable);
 
     // A per-space child model bound to the crm table, registered as a distinct
-    // stateful kind so AttachExtensions routes its rows there.
+    // stateful kind so PersistExtensionNodeState routes its rows there.
     app(ExtensionRegistry::class)->register(new ExtensionTypeDefinition(
         slug: 'test.crm-counter',
         version: 1,
@@ -546,7 +546,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
                 ['type' => 'extension', 'attrs' => [
@@ -591,10 +591,10 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 
 // ===========================================================================
 // 6b. read-resolver fallback (FIX 3) — a standalone MessageResource resolves
-//     extensions[] space-scoped from the message's OWN space, NOT message_id alone
+//     nodes[] space-scoped from the message's OWN space, NOT message_id alone
 // ===========================================================================
 
-it('resolves extensions[] space-scoped from the message when no batch is stashed (FIX 3)', function (): void {
+it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX 3)', function (): void {
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
@@ -632,10 +632,10 @@ it('resolves extensions[] space-scoped from the message when no batch is stashed
         ->response(Request::create('/'))
         ->getData(assoc: true)['data'];
 
-    expect($payload['extensions'])->toHaveCount(1)
-        ->and($payload['extensions'][0]['instanceId'])->toBe('cnt-1')
+    expect($payload['nodes'])->toHaveCount(1)
+        ->and($payload['nodes'][0]['instanceId'])->toBe('cnt-1')
         // the message's OWN space row (count 3) — NOT the cross-space row (count 999)
-        ->and($payload['extensions'][0]['data'])->toBe(['label' => 'Votes', 'count' => 3]);
+        ->and($payload['nodes'][0]['data'])->toBe(['label' => 'Votes', 'count' => 3]);
 });
 
 // ===========================================================================

@@ -37,7 +37,7 @@ final readonly class Signals
             $labels['failure_class'] = $failureClass;
         }
 
-        $this->recorder->count(signal: SignalName::DeliveryAttempt, value: 1, labels: $labels);
+        $this->recorder->count(signal: SignalName::DeliveryOutcome, value: 1, labels: $labels);
 
         if ($status === 'dead') {
             $this->recorder->count(signal: SignalName::Dlq, value: 1, labels: $labels);

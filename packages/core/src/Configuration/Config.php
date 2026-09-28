@@ -65,9 +65,9 @@ final class Config
      *
      * @return array<string, array<string, mixed>>
      */
-    public static function extensions(): array
+    public static function nodes(): array
     {
-        return config('chatom.extensions', []);
+        return config('chatom.nodes', []);
     }
 
     /**
@@ -144,18 +144,18 @@ final class Config
     }
 
     /**
-     * The configured UserResolver FQCN, or null to use the default
-     * AuthUserResolver.
+     * The configured ActorProvider FQCN, or null to use the default
+     * AuthActorProvider.
      *
      * @return class-string|null
      */
-    public static function userResolver(): ?string
+    public static function actorProvider(): ?string
     {
         return config('chatom.user.resolver');
     }
 
     /**
-     * The Chatable model used to resolve an acting actor by id, falling back to
+     * The Actor model used to resolve an acting actor by id, falling back to
      * the application's user model.
      *
      * @return class-string|null

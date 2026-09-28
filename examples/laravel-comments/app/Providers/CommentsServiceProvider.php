@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Chatom\CommentsSpaceProvider;
-use App\Chatom\HeaderUserResolver;
+use App\Chatom\HeaderActorProvider;
 use App\Chatom\RecordingBroadcastDriver;
 use App\Chatom\SiteASpaceProvider;
 use App\Chatom\SiteBSpaceProvider;
@@ -61,7 +61,7 @@ final class CommentsServiceProvider extends ServiceProvider
                 SiteASpaceProvider::class,
                 SiteBSpaceProvider::class,
             ])),
-            'chatom.user.resolver' => HeaderUserResolver::class,
+            'chatom.user.resolver' => HeaderActorProvider::class,
             'chatom.user.model' => User::class,
         ]);
     }

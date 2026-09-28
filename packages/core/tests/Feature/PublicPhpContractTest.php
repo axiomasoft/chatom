@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
@@ -35,7 +35,7 @@ it('keeps facade @method lines identical to the manager public proxies', functio
 });
 
 it('stores public mention and channel ids as strings', function (): void {
-    $sender = new IdChatable('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $sender = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $data = new SendMessageData(
         channelId: '9007199254740993',
         sender: $sender,
@@ -73,8 +73,8 @@ it('returns an explicit absence outcome instead of a missing class', function ()
     }
 });
 
-it('exposes Chatable implementer ids without closing them to string-only', function (): void {
-    $intId = new class implements Chatable
+it('exposes Actor implementer ids without closing them to string-only', function (): void {
+    $intId = new class implements Actor
     {
         public function getChatomId(): int|string
         {

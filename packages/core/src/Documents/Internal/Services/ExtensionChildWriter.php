@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * The single owner of the stateful-extension child-row write (Part A3/A6). Both
- * the send pipe (AttachExtensions) and the edit path (MessageService::edit) drive
+ * the send pipe (PersistExtensionNodeState) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
  * live in ONE place — the per-node updateOrCreate keyed by (space, message_id,
  * instance_id) is not duplicated across the two callers (review finding #3).
@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class ExtensionChildWriter
 {
     public function __construct(
-        private ExtensionRegistry $extensions,
+        private ExtensionRegistry $nodes,
     ) {}
 
     /**
@@ -41,7 +41,7 @@ final readonly class ExtensionChildWriter
      *
      * @return array<int, string>
      */
-    public function persist(ChatomDocument $document, string $messageId, string $space): array
+    public function persist(MessageDocument $document, string $messageId, string $space): array
     {
         $kept = [];
 
@@ -78,7 +78,7 @@ final readonly class ExtensionChildWriter
      * extension's row dies with the edit, a new instance's row is created, an
      * existing instance's row is refreshed. Runs inside the edit transaction.
      */
-    public function reconcile(ChatomDocument $document, string $messageId, string $space): void
+    public function reconcile(MessageDocument $document, string $messageId, string $space): void
     {
         $survivors = $this->persist(document: $document, messageId: $messageId, space: $space);
 
@@ -106,11 +106,11 @@ final readonly class ExtensionChildWriter
     {
         $slug = $attrs['ext'] ?? null;
 
-        if (! is_string($slug) || ! $this->extensions->has($slug)) {
+        if (! is_string($slug) || ! $this->nodes->has($slug)) {
             return null;
         }
 
-        $definition = $this->extensions->get($slug);
+        $definition = $this->nodes->get($slug);
 
         return $definition->usesChildTable() ? $definition : null;
     }
@@ -120,7 +120,7 @@ final readonly class ExtensionChildWriter
      * CREATE from UPDATE (review FIX 3): a body-only edit that re-carries the same
      * extension node must NOT reset the row's accumulated state.
      *
-     *   - CREATE (no row yet, the send / AttachExtensions path): SEED `data` from the
+     *   - CREATE (no row yet, the send / PersistExtensionNodeState path): SEED `data` from the
      *     node snapshot (attrs.data per the payload contract).
      *   - UPDATE (the row already exists, an edit re-carrying the instance): PRESERVE
      *     the accumulated `data` (e.g. poll votes / the counter tally) and refresh only
@@ -248,7 +248,7 @@ final readonly class ExtensionChildWriter
     {
         $models = [];
 
-        foreach ($this->extensions->all() as $definition) {
+        foreach ($this->nodes->all() as $definition) {
             if ($definition->usesChildTable() && $definition->model !== null) {
                 /** @var class-string<Model> $model */
                 $model = $definition->model;
@@ -262,7 +262,7 @@ final readonly class ExtensionChildWriter
     /**
      * A fresh instance of the kind's typed child Eloquent model (guaranteed non-null
      * by ExtensionTypeDefinition::guard for a child_table kind). A prefixed space
-     * supplies its own per-space child subclass through that space's `extensions`
+     * supplies its own per-space child subclass through that space's `nodes`
      * config block, so resolving the class from the definition keeps the write
      * space-aware without a hardcoded table name.
      */

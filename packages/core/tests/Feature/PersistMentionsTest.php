@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Contracts\MentionRepository;
@@ -36,12 +36,12 @@ beforeEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double — the send pipeline takes a participant object,
+ * Minimal Actor test double — the send pipeline takes a member object,
  * not an id.
  */
-function persistMentionsSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Chatable
+function persistMentionsSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -68,7 +68,7 @@ function persistMentionsSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5
  * A persisted channel plus an active membership for the sender, so AuthorizeSender
  * lets the send through.
  */
-function persistMentionsChannel(Chatable $sender): Channel
+function persistMentionsChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -97,7 +97,7 @@ function persistMentionsService(): MessageService
  *
  * @param  array<int, string>  $userIds
  */
-function persistMentionsDocument(array $userIds): ChatomDocument
+function persistMentionsDocument(array $userIds): MessageDocument
 {
     $inline = [['type' => 'text', 'text' => 'ping ']];
 
@@ -106,7 +106,7 @@ function persistMentionsDocument(array $userIds): ChatomDocument
         $inline[] = ['type' => 'text', 'text' => ' '];
     }
 
-    return ChatomDocument::fromArray([
+    return MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'paragraph', 'content' => $inline],

@@ -45,7 +45,7 @@ final class ForumModerationTables
      * Columns of chatom_forum_flags — a community report on a post:
      *   - id          (key)      space IdStrategy surrogate key (uuid7 | ulid | bigint)
      *   - message_id  (reference) the flagged post (Message key type)
-     *   - flagger_member_id (actor) the member who reported it (Chatable key type)
+     *   - flagger_member_id (actor) the member who reported it (Actor key type)
      *   - reason      (string)   the free-text report reason
      *   - resolved_at (timestamp, nullable) null while OPEN; stamped when a moderator
      *                            clears it (directly or implicitly on hide)

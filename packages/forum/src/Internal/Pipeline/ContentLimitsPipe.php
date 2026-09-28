@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
 use Chatom\Messages\Contracts\MessagePipe;
@@ -80,7 +80,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
      * Reject the send when the document exceeds any configured cap. Each cap is null =
      * no cap (skipped); a set cap that is exceeded throws a 422 with a machine reason.
      */
-    private function enforce(ChatomDocument $document): void
+    private function enforce(MessageDocument $document): void
     {
         $this->assertUnderCap(
             actual: $this->inventory->linkCount($document),

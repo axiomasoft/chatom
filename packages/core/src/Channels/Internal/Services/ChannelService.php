@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Internal\Services;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
@@ -52,7 +52,7 @@ use RuntimeException;
  * repository's job.
  *
  * Direct (1:1) channels are deterministic (D15): the channel id is a stable hash
- * of the sorted participant pair, so direct() is an idempotent get-or-create and
+ * of the sorted member pair, so direct() is an idempotent get-or-create and
  * there is exactly one canonical DM per pair. Direct channels are frozen (no
  * membership churn).
  */
@@ -151,7 +151,7 @@ final readonly class ChannelService
 
     /**
      * The canonical direct (1:1) channel for two actors, get-or-create. The id is
-     * deterministic from the sorted participant pair (D15), so concurrent or
+     * deterministic from the sorted member pair (D15), so concurrent or
      * repeated calls converge on one frozen channel. Both actors are seated.
      *
      * D15 constraint — uuid-only: the deterministic id is a UUIDv5 hash, which
@@ -165,7 +165,7 @@ final readonly class ChannelService
      *
      * @throws DirectChannelsUnsupportedException when the space is not uuid-keyed
      */
-    public function direct(Chatable $a, Chatable $b, ?string $space = null): Channel
+    public function direct(Actor $a, Actor $b, ?string $space = null): Channel
     {
         $this->assertSupportsDirectChannels($space);
 
@@ -247,7 +247,7 @@ final readonly class ChannelService
      *
      * @return CursorPaginator<int, Channel>
      */
-    public function query(Chatable $actor, QueryChannelsData $criteria): CursorPaginator
+    public function query(Actor $actor, QueryChannelsData $criteria): CursorPaginator
     {
         return $this->channels->paginateForUser(
             userId: $actor->getChatomId(),
@@ -265,7 +265,7 @@ final readonly class ChannelService
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function update(Channel $channel, array $attributes, Chatable $actor, int $expectedRevision): Channel
+    public function update(Channel $channel, array $attributes, Actor $actor, int $expectedRevision): Channel
     {
         $result = $this->channelMutation(
             channel: $channel,
@@ -289,9 +289,9 @@ final readonly class ChannelService
      */
     public function addMember(
         Channel $channel,
-        Chatable $actor,
+        Actor $actor,
         MemberRole $role = MemberRole::Member,
-        ?Chatable $caller = null,
+        ?Actor $caller = null,
     ): ChannelMember {
         $space = $this->spaceOf($channel);
         $caller ??= $actor;
@@ -330,7 +330,7 @@ final readonly class ChannelService
     /**
      * Soft-remove an actor's membership (left_at) and fire MemberRemoved.
      */
-    public function removeMember(Channel $channel, Chatable $actor, ?Chatable $caller = null): void
+    public function removeMember(Channel $channel, Actor $actor, ?Actor $caller = null): void
     {
         $space = $this->spaceOf($channel);
         $caller ??= $actor;
@@ -383,10 +383,10 @@ final readonly class ChannelService
      */
     public function updateRole(
         Channel $channel,
-        Chatable $actor,
+        Actor $actor,
         MemberRole $role,
         ?int $expectedRevision = null,
-        ?Chatable $caller = null,
+        ?Actor $caller = null,
     ): ChannelMember {
         $space = $this->spaceOf($channel);
         $caller ??= $actor;
@@ -453,9 +453,9 @@ final readonly class ChannelService
      */
     public function mute(
         Channel $channel,
-        Chatable $actor,
+        Actor $actor,
         ?DateTimeInterface $until = null,
-        ?Chatable $caller = null,
+        ?Actor $caller = null,
     ): ChannelMember {
         $space = $this->spaceOf($channel);
         $caller ??= $actor;
@@ -486,7 +486,7 @@ final readonly class ChannelService
     /**
      * Clear an actor's mute in a channel.
      */
-    public function unmute(Channel $channel, Chatable $actor, ?Chatable $caller = null): ChannelMember
+    public function unmute(Channel $channel, Actor $actor, ?Actor $caller = null): ChannelMember
     {
         return $this->mute(channel: $channel, actor: $actor, caller: $caller);
     }
@@ -494,7 +494,7 @@ final readonly class ChannelService
     /**
      * Archive a channel (soft, via archived_at) and fire ChannelArchived.
      */
-    public function archive(Channel $channel, Chatable $actor, int $expectedRevision): Channel
+    public function archive(Channel $channel, Actor $actor, int $expectedRevision): Channel
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'archive');
         $channel = $this->finishChannelMutation($channel, $result);
@@ -509,7 +509,7 @@ final readonly class ChannelService
     /**
      * Unarchive a channel (clears archived_at) and fire ChannelArchived(false).
      */
-    public function unarchive(Channel $channel, Chatable $actor, int $expectedRevision): Channel
+    public function unarchive(Channel $channel, Actor $actor, int $expectedRevision): Channel
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'unarchive');
         $channel = $this->finishChannelMutation($channel, $result);
@@ -524,7 +524,7 @@ final readonly class ChannelService
     /**
      * Soft-delete a channel.
      */
-    public function delete(Channel $channel, Chatable $actor, int $expectedRevision): void
+    public function delete(Channel $channel, Actor $actor, int $expectedRevision): void
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'delete');
         $this->audits->record(
@@ -545,7 +545,7 @@ final readonly class ChannelService
      */
     private function channelMutation(
         Channel $channel,
-        Chatable $actor,
+        Actor $actor,
         int $expectedRevision,
         string $operation,
         array $attributes = [],
@@ -749,11 +749,11 @@ final readonly class ChannelService
 
     /**
      * The deterministic direct-channel id for a pair (D15): a UUIDv5 over the
-     * sorted set of the two participant ids under a fixed namespace. Stable across
+     * sorted set of the two member ids under a fixed namespace. Stable across
      * processes, order-independent, and a valid uuid-strategy key. The hash maps
      * the unordered pair to one canonical channel.
      */
-    private function directChannelId(Chatable $a, Chatable $b): string
+    private function directChannelId(Actor $a, Actor $b): string
     {
         $ids = [(string) $a->getChatomId(), (string) $b->getChatomId()];
 
@@ -763,7 +763,7 @@ final readonly class ChannelService
     }
 
     /**
-     * The participant ids to seat besides the creator (deduplicated, creator
+     * The member ids to seat besides the creator (deduplicated, creator
      * excluded so they are not seated twice).
      *
      * @param  array<int, string|int>  $memberIds

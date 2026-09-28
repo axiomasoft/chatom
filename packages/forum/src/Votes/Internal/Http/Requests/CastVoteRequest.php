@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Validates the cast-a-vote payload before it reaches ForumVoteController. The voter
- * is resolved from the request attribute (the chatom.user resolver), not the body;
+ * is resolved from the request attribute (the chatom.actor provider), not the body;
  * the body carries only the signed vote value (+1 up, -1 down, 0 clear).
  */
 final class CastVoteRequest extends FormRequest

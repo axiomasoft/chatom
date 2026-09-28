@@ -63,7 +63,7 @@ final class ForumTopicController extends Controller
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
         private readonly SpacePolicyResolver $policies,
-        private readonly MessageExtensionResolver $extensions,
+        private readonly MessageExtensionResolver $nodes,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
         private readonly MessageRepository $messages,
@@ -207,17 +207,17 @@ final class ForumTopicController extends Controller
 
         $space = $this->space($request);
 
-        // Batch-resolve the page's extensions[] once (one query per stateful kind,
+        // Batch-resolve the page's nodes[] once (one query per stateful kind,
         // no N+1), mirroring MessageController::index, then stash each resolved set
         // onto its message resource so the collection never per-message resolves.
-        $resolved = $this->extensions->resolveMany(
+        $resolved = $this->nodes->resolveMany(
             messages: $posts->items(),
             space: $space,
         );
 
         // Batch-compute the acting viewer's per-viewer projection for the page
         // (own_reactions + per-extension viewer state) alongside the shared
-        // extensions, keyed by the acting actor — viewer-scoped, never stored (OQ#4).
+        // nodes, keyed by the acting actor — viewer-scoped, never stored (OQ#4).
         // channelId is passed so core also populates viewer_state.capabilities
         // (can_edit/can_delete, forum_topic grant matrix) — page-size-independent,
         // ONE membership cursor shared across the whole page (no per-post query).

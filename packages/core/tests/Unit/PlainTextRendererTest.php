@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\MessageDocument;
 
 /**
  * Unit-level proof of the plaintext projection (slice 1, Q5: never index or
@@ -27,7 +27,7 @@ function renderer(): PlainTextRenderer
  */
 function renderDoc(array $content): string
 {
-    return renderer()->render(ChatomDocument::fromArray([
+    return renderer()->render(MessageDocument::fromArray([
         'type' => 'doc',
         'content' => $content,
     ]));

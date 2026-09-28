@@ -278,17 +278,17 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReceiptStoreTest::it commits the receipt and the business row together and replays without a second write",
+            "test": "Tests.Feature.IdempotencyReceiptStoreTest::it commits the receipt and the business row together and replays without a second write",
             "reason": "Fixture DDL inside RefreshDatabase transaction implicitly commits on MySQL, invalidating savepoints and rollback assertions.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReceiptStoreTest::it rethrows another unique, foreign-key or check failure with data set \"('unique')\"",
+            "test": "Tests.Feature.IdempotencyReceiptStoreTest::it rethrows another unique, foreign-key or check failure with data set \"('unique')\"",
             "reason": "Fixture DDL inside RefreshDatabase transaction implicitly commits on MySQL, invalidating savepoints and rollback assertions.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReceiptStoreTest::it rolls a domain failure back to one rolled_back row and allows a later attempt",
+            "test": "Tests.Feature.IdempotencyReceiptStoreTest::it rolls a domain failure back to one rolled_back row and allows a later attempt",
             "reason": "Fixture DDL inside RefreshDatabase transaction implicitly commits on MySQL, invalidating savepoints and rollback assertions.",
             "owner": "P07.6"
         },
@@ -373,37 +373,37 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('channels')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('channels')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('members')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('members')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('mentions')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('mentions')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('messages')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('messages')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('pins')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('pins')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('reactions')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('reactions')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('receipts')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a members space with data set \"('receipts')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -423,7 +423,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the members table when participants are disabled",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the members table when members are disabled",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -508,7 +508,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.StatefulExtensionStorageTest::it emits the ExtensionResource shape in the message API extensions[]",
+            "test": "Tests.Feature.StatefulExtensionStorageTest::it emits the ExtensionResource shape in the message API nodes[]",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -538,12 +538,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.StatefulExtensionStorageTest::it resolves extensions[] space-scoped from the message when no batch is stashed (FIX 3)",
+            "test": "Tests.Feature.StatefulExtensionStorageTest::it resolves nodes[] space-scoped from the message when no batch is stashed (FIX 3)",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.StatefulExtensionStorageTest::it surfaces the live child-row state in extensions[], overriding the node snapshot",
+            "test": "Tests.Feature.StatefulExtensionStorageTest::it surfaces the live child-row state in nodes[], overriding the node snapshot",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },

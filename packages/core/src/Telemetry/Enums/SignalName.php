@@ -13,7 +13,7 @@ enum SignalName: string
 {
     case SendOutcome = 'SIG-SEND-OUTCOME';
     case OutboxAge = 'SIG-OUTBOX-AGE';
-    case DeliveryAttempt = 'SIG-DELIVERY-ATTEMPT';
+    case DeliveryOutcome = 'SIG-DELIVERY-ATTEMPT';
     case Dlq = 'SIG-DLQ';
     case ProjDrift = 'SIG-PROJ-DRIFT';
     case RecoveryFail = 'SIG-RECOVERY-FAIL';
@@ -36,7 +36,7 @@ enum SignalName: string
         return match ($this) {
             self::SendOutcome => ['operation', 'outcome'],
             self::OutboxAge => ['outcome'],
-            self::DeliveryAttempt => ['outcome', 'failure_class'],
+            self::DeliveryOutcome => ['outcome', 'failure_class'],
             self::Dlq => ['failure_class'],
             self::ProjDrift => ['projection'],
             self::RecoveryFail => ['outcome'],

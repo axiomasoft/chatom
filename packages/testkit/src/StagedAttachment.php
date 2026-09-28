@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
@@ -15,7 +15,7 @@ use Chatom\Spaces\SpaceRegistry;
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 final class StagedAttachment
 {
-    public static function forSend(AttachmentData $data, Chatable $sender, Channel $channel, ?string $space = null): AttachmentData
+    public static function forSend(AttachmentData $data, Actor $sender, Channel $channel, ?string $space = null): AttachmentData
     {
         $resolved = app(SpaceRegistry::class)->get($space ?? 'default');
         /** @var class-string<Attachment> $class */

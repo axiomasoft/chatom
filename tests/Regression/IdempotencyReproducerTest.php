@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -27,9 +27,9 @@ beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
-function idemActor(string $id = '1de901d0-0001-4000-8000-000000000001'): Chatable
+function idemActor(string $id = '1de901d0-0001-4000-8000-000000000001'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -50,7 +50,7 @@ function idemActor(string $id = '1de901d0-0001-4000-8000-000000000001'): Chatabl
     };
 }
 
-function idemChannel(Chatable $sender): Channel
+function idemChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
@@ -185,7 +185,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
-            content: ChatomDocument::fromArray([
+            content: MessageDocument::fromArray([
                 'type' => 'doc',
                 'content' => [[
                     'type' => 'extension',
@@ -237,7 +237,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
 
 final class RegN03BoomHandler implements ExtensionHandler
 {
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
     {
         throw new RuntimeException('REG-N03 handler boom after cache claim');
     }

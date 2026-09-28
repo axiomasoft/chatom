@@ -45,10 +45,10 @@ Route::prefix(Config::routePrefix())
     ->group(/* … */);
 ```
 
-So the effective stack is **your `route.middleware` first, then `chatom.user`** (the `ResolveChatomUser` middleware, aliased by the service provider). `chatom.user` resolves the acting `Chatable` and returns `401` when it cannot — chatom never owns authentication, only actor resolution.
+So the effective stack is **your `route.middleware` first, then `chatom.user`** (the `ResolveChatomUser` middleware, aliased by the service provider). `chatom.user` resolves the acting `Actor` and returns `401` when it cannot — chatom never owns authentication, only actor resolution.
 
 ::: warning Don't drop the base middleware
-`route.middleware` is *prepended*; `chatom.user` is always appended. If you replace `['api']`, make sure your stack still establishes the auth context that your [user resolver](#user-acting-actor-resolution) relies on (e.g. `auth:sanctum`).
+`route.middleware` is *prepended*; `chatom.user` is always appended. If you replace `['api']`, make sure your stack still establishes the auth context that your [actor provider](#user-acting-actor-resolution) relies on (e.g. `auth:sanctum`).
 :::
 
 To mount chatom elsewhere:
@@ -64,31 +64,31 @@ See the [REST API reference](/reference/rest-api) for the full route table.
 
 ## `user` — acting actor resolution
 
-chatom is headless: it has no users table and no login flow. The `chatom.user` middleware resolves the acting `Chatable` through the configured resolver, falling back to the guard's authenticated user.
+chatom is headless: it has no users table and no login flow. The `chatom.user` middleware resolves the acting `Actor` through the configured resolver, falling back to the guard's authenticated user.
 
 ```php
 'user' => [
-    'resolver' => env('CHATOM_USER_RESOLVER'),
+    'resolver' => env('CHATOM_ACTOR_PROVIDER'),
     'model' => env('CHATOM_USER_MODEL'),
 ],
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `user.resolver` | `null` | FQCN of a custom `UserResolver`. `null` uses the built-in `AuthUserResolver` (the guard's authenticated user). Env: `CHATOM_USER_RESOLVER`. |
-| `user.model` | `null` → falls back to `auth.providers.users.model` | The `Chatable` model used to resolve an actor **by id**. Env: `CHATOM_USER_MODEL`. |
+| `user.resolver` | `null` | FQCN of a custom `ActorProvider`. `null` uses the built-in `AuthActorProvider` (the guard's authenticated user). Env: `CHATOM_ACTOR_PROVIDER`. |
+| `user.model` | `null` → falls back to `auth.providers.users.model` | The `Actor` model used to resolve an actor **by id**. Env: `CHATOM_USER_MODEL`. |
 
 `Config::userModel()` resolves `user.model` first and only then `auth.providers.users.model`, so leaving `user.model` unset transparently reuses your application's user model.
 
 ```php
 'user' => [
-    'resolver' => \App\Chat\TenantUserResolver::class,
+    'resolver' => \App\Chat\TenantActorProvider::class,
     'model' => \App\Models\User::class,
 ],
 ```
 
 ::: tip Plug your own identity
-Your actor model must implement `Chatom\Actors\Contracts\Chatable`. Custom resolution (multi-tenant, API tokens, bot actors) goes in a `UserResolver`. See [Members, roles & grants](/concepts/members-and-grants).
+Your actor model must implement `Chatom\Actors\Contracts\Actor`. Custom resolution (multi-tenant, API tokens, bot actors) goes in a `ActorProvider`. See [Members, roles & grants](/concepts/members-and-grants).
 :::
 
 ## `models` — swappable Eloquent models
@@ -224,15 +224,15 @@ The id strategy decides the column type of every primary and foreign key. `php a
 
 ```php
 'spaces' => [],
-'default_space' => DefaultChatSpace::class,
+'default_space' => DefaultSpaceProvider::class,
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `spaces` | `[]` | List of `ChatSpaceProvider` FQCNs to register (config-cache safe — class-strings only). |
-| `default_space` | `Chatom\Spaces\DefaultChatSpace` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
+| `default_space` | `Chatom\Spaces\DefaultSpaceProvider` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
 
-The `DefaultChatSpace` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
+The `DefaultSpaceProvider` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
 
 Register custom spaces by listing their providers:
 

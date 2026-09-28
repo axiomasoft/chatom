@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Data;
 
 use Chatom\Documents\Contracts\ExtensionHandler;
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * (interactive kinds) the handler that owns its action round-trip.
  *
  * Like ChannelTypeDefinition it is config-cache safe: every field is a scalar or
- * a class-string, hydrated through fromArray() from the `extensions` config block.
+ * a class-string, hydrated through fromArray() from the `nodes` config block.
  * The slug format (`vendor.kind`) and the enum-ish fields are guarded at
  * construction so a malformed definition fails fast at boot.
  */
@@ -71,11 +71,11 @@ final readonly class ExtensionTypeDefinition
 
     /**
      * @param  string  $slug  `vendor.kind`, e.g. chatom.image
-     * @param  class-string<ExtensionPayload>|null  $payload  payload contract, null for payload-less kinds
+     * @param  class-string<MessageNodePayload>|null  $payload  payload contract, null for payload-less kinds
      * @param  class-string<ExtensionHandler>|null  $handler  handler contract, null for render-only kinds
      * @param  class-string|null  $model  the typed child Eloquent model for a
      *                                    storage:child_table kind (Slice 4) — the row
-     *                                    AttachExtensions writes keyed by instanceId
+     *                                    PersistExtensionNodeState writes keyed by instanceId
      *                                    and the read surface merges state back from;
      *                                    null (and forbidden) for inline/attachment kinds
      */
@@ -128,7 +128,7 @@ final readonly class ExtensionTypeDefinition
             throw new InvalidExtensionDefinitionException('An extension definition requires a non-empty string "slug".');
         }
 
-        /** @var class-string<ExtensionPayload>|null $payload */
+        /** @var class-string<MessageNodePayload>|null $payload */
         $payload = self::nullableClassString(value: $config['payload'] ?? null);
 
         /** @var class-string<ExtensionHandler>|null $handler */
@@ -154,7 +154,7 @@ final readonly class ExtensionTypeDefinition
      * Immutable copy with the provided fields overridden — the layering primitive
      * used by ExtensionRegistry::fromConfig when config tweaks a preset.
      *
-     * @param  class-string<ExtensionPayload>|null  $payload
+     * @param  class-string<MessageNodePayload>|null  $payload
      * @param  class-string<ExtensionHandler>|null  $handler
      * @param  class-string|null  $model
      */
@@ -211,14 +211,14 @@ final readonly class ExtensionTypeDefinition
     /**
      * Verify the declared class-strings exist and implement the right contract
      * (Slice 3 carry-forward, review finding #4): a payload must be an
-     * ExtensionPayload, a handler an ExtensionHandler, a child model an Eloquent
+     * MessageNodePayload, a handler an ExtensionHandler, a child model an Eloquent
      * Model. A class that does not exist or does not satisfy its contract is a
      * boot-time misconfiguration — fail fast here rather than fataling deep in the
      * write/read/action path when the class is finally instantiated.
      */
     private function guardContracts(): void
     {
-        $this->guardContract(class: $this->payload, contract: ExtensionPayload::class, role: 'payload');
+        $this->guardContract(class: $this->payload, contract: MessageNodePayload::class, role: 'payload');
         $this->guardContract(class: $this->handler, contract: ExtensionHandler::class, role: 'handler');
         $this->guardContract(class: $this->model, contract: Model::class, role: 'model');
     }
@@ -250,7 +250,7 @@ final readonly class ExtensionTypeDefinition
     /**
      * Tie the child-model reference to the storage tier (Slice 4): a
      * storage:child_table kind MUST name the typed child Eloquent model
-     * AttachExtensions writes its instance row through, while an inline/attachment
+     * PersistExtensionNodeState writes its instance row through, while an inline/attachment
      * kind (whose whole payload rides in the document node) must NOT — a model on
      * a rowless kind is a misconfiguration that would silently never be used.
      */

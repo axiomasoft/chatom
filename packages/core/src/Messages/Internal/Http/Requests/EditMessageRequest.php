@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Http\Requests;
 
 use Chatom\Configuration\Config;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Data\EditMessageData;
@@ -60,16 +60,16 @@ final class EditMessageRequest extends ChatomFormRequest
      * (back-compat). Deep re-validation and `body` re-derivation are
      * MessageService::edit()'s job — here the envelope is only structurally coerced.
      */
-    private function contentDocument(): ChatomDocument
+    private function contentDocument(): MessageDocument
     {
         $content = $this->validated('content');
 
         if (is_array($content) && $content !== []) {
             /** @var array<string, mixed> $content */
-            return ChatomDocument::fromArray($content);
+            return MessageDocument::fromArray($content);
         }
 
-        return ChatomDocument::fromPlainText($this->plainBody());
+        return MessageDocument::fromPlainText($this->plainBody());
     }
 
     /**

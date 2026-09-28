@@ -83,10 +83,10 @@ If a decision can differ between consumers, the core does not choose for them �
 | Attachment storage | The disk driver and file policy | Config-swappable + contract seam |
 | Notifications and push | Who and how to notify outside the session | Contract seam (optional package) |
 | Message content representation | A structured document or plain text at the bottom of the pyramid | Config-swappable implementation |
-| Conversation projection for the viewer | Exactly what a given participant sees | Open pipeline |
+| Conversation projection for the viewer | Exactly what a given member sees | Open pipeline |
 | Inbound/outbound message processing | Extra steps (mention parsing, filters, enrichment) | Open pipeline |
 | Attaching the conversation to a host entity | Which entity, and with which tables, a set of channels is attached to | A space, registered by fully-qualified class name in configuration |
-| Permission model | How "can this participant do X" is decided | Config-swappable implementation |
+| Permission model | How "can this member do X" is decided | Config-swappable implementation |
 | Domain models | Which model classes the package uses | Config-swappable implementation |
 
 ## Layers: core → feature packages → consumer
@@ -94,7 +94,7 @@ If a decision can differ between consumers, the core does not choose for them �
 The architecture reads in one direction only: **core → feature packages → consumer**.
 
 - **The core** knows the conversation domain and knows nothing about any layer above it. It is aware of optional packages only through declared contract seams and a non-binding installation recommendation.
-- **Feature packages** depend on the core and do not depend on each other without a declared seam. They add a domain (forum, polls, voice) or infrastructure (delivery, search, presence) — and are the main proof of extensibility: if a layer cannot be built from the core's public surface, extensibility does not actually work.
+- **Feature packages** depend on the core and do not depend on each other without a declared seam. They add a domain (forum, polls, voice-message) or infrastructure (delivery, search, presence) — and are the main proof of extensibility: if a layer cannot be built from the core's public surface, extensibility does not actually work.
 - **The consumer** is the application assembling whatever combination it needs. It is not obliged to install what it doesn't need, and is not obliged to fork what it needs to change.
 
 Dependencies point strictly downward; moving up the scale pyramid means adding a layer, not editing the core. See [Layer dependency rules](./layering-rules) for the checkable form of this principle.

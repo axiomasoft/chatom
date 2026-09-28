@@ -25,7 +25,7 @@ interface IdStrategy
     public function reference(Blueprint $table, string $column, bool $nullable = false): void;
 
     /**
-     * Define a reference to an actor/participant (Chatable key).
+     * Define a reference to an actor/member (Actor key).
      */
     public function actor(Blueprint $table, string $column, bool $nullable = false): void;
 

@@ -50,7 +50,7 @@ final class PollTables
      *   - key()                            per-space id strategy primary key
      *   - poll_instance_id (reference, FK) the instance row this ballot belongs to,
      *                                      cascadeOnDelete — ballots die with the poll
-     *   - user_id (actor)                  the voter (Chatable key)
+     *   - user_id (actor)                  the voter (Actor key)
      *   - option_id (string, index)        the chosen PollData option id (the tally key)
      *   - created_at                       when the ballot was cast (no updated_at —
      *                                      a ballot is immutable, toggled by delete/insert)

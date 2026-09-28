@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\SendMessageData;
@@ -34,7 +34,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     Schema::connection('testing')->dropAllTables();
     expect(Artisan::call('migrate', ['--database' => 'testing', '--force' => true]))->toBe(0);
 
-    $actor = new class implements Chatable
+    $actor = new class implements Actor
     {
         public function getChatomId(): string
         {
@@ -68,7 +68,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[
                 'type' => 'extension',

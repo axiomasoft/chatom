@@ -39,7 +39,7 @@ features:
     linkText: Webhooks (historical)
   - icon: 🪪
     title: Headless identity
-    details: No bundled users table. Plug in your own model via Chatable and a UserResolver, plus an agnostic agent / bot seam (ChatAgent, AgentHandler) for automated participants.
+    details: No bundled users table. Plug in your own model via Actor and a ActorProvider, plus an agnostic agent / bot seam (Agent, AgentHandler) for automated members.
     link: /concepts/members-and-grants
     linkText: Members & grants
   - icon: 🌐

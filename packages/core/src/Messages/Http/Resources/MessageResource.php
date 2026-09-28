@@ -21,7 +21,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * those extra attributes are merged under `extra` when the controller supplies
  * them through withSpaceExtras(), so the package core stays space-agnostic.
  *
- * The unified extensions[] companion (Part A4) carries one resolved entry per
+ * The unified nodes[] companion (Part A4) carries one resolved entry per
  * `extension` node in `content`, the child-row state merged onto each stateful
  * node's instanceId. A list endpoint pre-resolves the batch (one query per
  * stateful kind, no N+1) and stashes it via withResolvedExtensions(); a single
@@ -45,7 +45,7 @@ final class MessageResource extends JsonResource
     private array $spaceExtras = [];
 
     /**
-     * Pre-resolved extensions[] for this message, supplied by a list endpoint that
+     * Pre-resolved nodes[] for this message, supplied by a list endpoint that
      * batch-loaded the visible page. Null means "not stashed" — toArray then
      * resolves this single message on demand.
      *
@@ -90,14 +90,14 @@ final class MessageResource extends JsonResource
     }
 
     /**
-     * Attach the pre-resolved extensions[] for this message (batch path), avoiding
+     * Attach the pre-resolved nodes[] for this message (batch path), avoiding
      * a per-message resolve across a list.
      *
-     * @param  array<int, ResolvedExtension>  $extensions
+     * @param  array<int, ResolvedExtension>  $nodes
      */
-    public function withResolvedExtensions(array $extensions): self
+    public function withResolvedExtensions(array $nodes): self
     {
-        $this->resolvedExtensions = $extensions;
+        $this->resolvedExtensions = $nodes;
 
         return $this;
     }
@@ -115,7 +115,7 @@ final class MessageResource extends JsonResource
             'status' => $this->status->value,
             'content' => $this->content,
             ...$this->contributedFields($request),
-            'extensions' => ExtensionResource::collection($this->resolvedExtensionsFor()),
+            'nodes' => ExtensionResource::collection($this->resolvedExtensionsFor()),
             'body' => $this->body,
             'silent' => (bool) $this->silent,
             'reply_to_id' => $this->stringId('reply_to_id'),
@@ -146,7 +146,7 @@ final class MessageResource extends JsonResource
     }
 
     /**
-     * The resolved extensions[] for this message: the batch-stashed entries when a
+     * The resolved nodes[] for this message: the batch-stashed entries when a
      * list endpoint pre-resolved them, else a single-message resolve through the
      * container-bound resolver (the graceful fallback for a standalone or nested
      * resource). The fallback derives the space from the message itself so the

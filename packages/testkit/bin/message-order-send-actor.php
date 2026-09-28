@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
@@ -78,7 +78,7 @@ function runMessageOrderSendActor(array $payload): array
         MessageRaceHoldPipe::waitForGate($pdo);
     }
 
-    $sender = new class((string) $payload['sender_id']) implements Chatable
+    $sender = new class((string) $payload['sender_id']) implements Actor
     {
         public function __construct(private readonly string $id) {}
 

@@ -41,7 +41,7 @@ final class ForumVoteTables
     /**
      * Columns of chatom_forum_message_votes — the per-voter ballot:
      *   - message_id (reference) the voted post (Message key type)
-     *   - member_id  (actor)     the voter (Chatable key type)
+     *   - member_id  (actor)     the voter (Actor key type)
      *   - vote       (smallInteger) +1 (up) or -1 (down); a value of 0 NEVER persists
      *                              (it clears the row), so a present row is always a
      *                              live vote

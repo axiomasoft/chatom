@@ -39,7 +39,7 @@
     },
     {
       "path": "packages/core/src/Documents/Data/ExtensionTypeDefinition.php",
-      "pattern": "~^(?:\\*                                    null \\(and forbidden\\) for inline/attachment kinds|\\* AttachExtensions writes its instance row through, while an inline/attachment|\\* The node points at an existing chatom attachment; carries no state of its own\\.|\\* kinds that point at attachments \\(chatom\\.image\\) carry no payload contract\\.|\\* table \\(Slice 4\\), keyed by the node's instanceId\\. inline/attachment kinds|public const array STORAGES \\= \\[self\\:\\:STORAGE_CHILD_TABLE, self\\:\\:STORAGE_INLINE, self\\:\\:STORAGE_ATTACHMENT\\];|public const string STORAGE_ATTACHMENT \\= 'attachment';)$~",
+      "pattern": "~^(?:\\*                                    null \\(and forbidden\\) for inline/attachment kinds|\\* PersistExtensionNodeState writes its instance row through, while an inline/attachment|\\* The node points at an existing chatom attachment; carries no state of its own\\.|\\* kinds that point at attachments \\(chatom\\.image\\) carry no payload contract\\.|\\* table \\(Slice 4\\), keyed by the node's instanceId\\. inline/attachment kinds|public const array STORAGES \\= \\[self\\:\\:STORAGE_CHILD_TABLE, self\\:\\:STORAGE_INLINE, self\\:\\:STORAGE_ATTACHMENT\\];|public const string STORAGE_ATTACHMENT \\= 'attachment';)$~",
       "max": 7,
       "owner": "PLAN3.P08.2"
     },

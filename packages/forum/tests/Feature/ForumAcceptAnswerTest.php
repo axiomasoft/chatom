@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
@@ -25,20 +25,20 @@ use Illuminate\Testing\TestResponse;
  * show() merge that flags the accepted post with extra.is_accepted WITHOUT clobbering
  * the co-resident extra.vote block.
  *
- * Actor wiring mirrors ForumVoteTest: a header-driven UserResolver bound via
- * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor.
+ * Actor wiring mirrors ForumVoteTest: a header-driven ActorProvider bound via
+ * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
  * openAnswerTopic() seats its author as Owner (the store path seats the creator);
  * extra accepters are seated explicitly in the forum space roster.
  */
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Test actor wiring — a header-driven UserResolver bound via config
+// Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function acceptActor(string|int $id): Chatable
+function acceptActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -62,16 +62,16 @@ function acceptActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : acceptActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return acceptActor($id);
         }

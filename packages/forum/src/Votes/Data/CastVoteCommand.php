@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Data;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -13,7 +13,7 @@ use Chatom\Messages\Models\Message;
  * by the controller from the resolved message + validated request, never a Request
  * itself.
  *
- * The voter is a Chatable object (not an id) so the Action reads its key directly; the
+ * The voter is a Actor object (not an id) so the Action reads its key directly; the
  * message is the already-resolved Message (the controller resolved + authorized it),
  * so the Action never re-queries it.
  */
@@ -21,7 +21,7 @@ final readonly class CastVoteCommand
 {
     public function __construct(
         public Message $message,
-        public Chatable $voter,
+        public Actor $voter,
         public int $value,
     ) {}
 }

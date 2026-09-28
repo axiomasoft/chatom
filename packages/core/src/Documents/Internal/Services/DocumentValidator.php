@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Configuration\Config;
-use Chatom\Documents\ChatomDocument;
-use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -19,7 +19,7 @@ use Throwable;
  * precise per-field reason — node types, marks, link protocols and the shape of
  * an extension node. Validation is strict: a client may only SEND a document
  * built from the registered node set (unknown nodes are preserved by
- * ChatomDocument but never accepted on write).
+ * MessageDocument but never accepted on write).
  *
  * Validation is TOTAL: every node reached anywhere in the tree passes through
  * type + attrs + children validation — there is no branch that stops descending
@@ -92,7 +92,7 @@ final class DocumentValidator
      * The `instanceId` of every extension node seen so far in the current walk,
      * used as a set to reject a document carrying two extension nodes that share
      * one instanceId (FIX 1). A collision would silently collapse on write
-     * (AttachExtensions' updateOrCreate is last-write-win on
+     * (PersistExtensionNodeState' updateOrCreate is last-write-win on
      * (space, message_id, instance_id)) and desync the resolved read surface, so
      * it is turned away at the write boundary. Reset per validate() call.
      *
@@ -107,7 +107,7 @@ final class DocumentValidator
      * same behaviour as before the registry existed.
      */
     public function __construct(
-        private readonly ?ExtensionRegistry $extensions = null,
+        private readonly ?ExtensionRegistry $nodes = null,
     ) {}
 
     /**
@@ -116,14 +116,14 @@ final class DocumentValidator
      * visited node and rejects past the configured node ceiling (folded into this
      * single traversal — no extra pass).
      */
-    public function validate(ChatomDocument $document): void
+    public function validate(MessageDocument $document): void
     {
         $this->nodeCount = 0;
         $this->seenInstanceIds = [];
 
         $this->enforceByteBound(document: $document);
 
-        if ($document->schemaVersion > ChatomDocument::SCHEMA_VERSION) {
+        if ($document->schemaVersion > MessageDocument::SCHEMA_VERSION) {
             $this->reject(
                 detail: 'unsupported_schema_version',
                 message: "Unsupported chatom document schemaVersion [{$document->schemaVersion}].",
@@ -141,7 +141,7 @@ final class DocumentValidator
      * body is turned away without paying the traversal cost (DoS guard, FIX 2).
      * 0 disables the bound.
      */
-    private function enforceByteBound(ChatomDocument $document): void
+    private function enforceByteBound(MessageDocument $document): void
     {
         $max = Config::messagesMaxContentBytes();
 
@@ -438,7 +438,7 @@ final class DocumentValidator
      * extension node — at any depth, nested under a link or paragraph, since this
      * runs from validateExtensionNode which both the block and inline paths call —
      * so no separate full pass is needed. A collision would silently collapse on
-     * write (AttachExtensions' updateOrCreate is last-write-win on
+     * write (PersistExtensionNodeState' updateOrCreate is last-write-win on
      * (space, message_id, instance_id)) and emit two ResolvedExtension entries
      * carrying the same merged state on read — a real desync — so it is turned
      * away here at the write boundary, before persist.
@@ -465,11 +465,11 @@ final class DocumentValidator
      */
     private function validateAgainstRegistry(string $slug, array $attrs): void
     {
-        if (! $this->extensions instanceof ExtensionRegistry || $this->extensions->isEmpty()) {
+        if (! $this->nodes instanceof ExtensionRegistry || $this->nodes->isEmpty()) {
             return;
         }
 
-        if (! $this->extensions->has($slug)) {
+        if (! $this->nodes->has($slug)) {
             $this->reject(
                 detail: "extension_not_registered:{$slug}",
                 message: "Extension [{$slug}] is not registered.",
@@ -477,7 +477,7 @@ final class DocumentValidator
         }
 
         // has() proved the slug is registered, so get() cannot throw here.
-        $definition = $this->extensions->get($slug);
+        $definition = $this->nodes->get($slug);
 
         if (! $definition->hasPayload()) {
             return;
@@ -499,7 +499,7 @@ final class DocumentValidator
         /** @var array<string, mixed> $data */
         $data = is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
 
-        /** @var class-string<ExtensionPayload> $payloadClass */
+        /** @var class-string<MessageNodePayload> $payloadClass */
         $payloadClass = $definition->payload;
 
         try {

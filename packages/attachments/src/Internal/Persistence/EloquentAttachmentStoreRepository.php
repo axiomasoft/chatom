@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Persistence;
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
@@ -42,7 +42,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
     public function finalizeForMessage(
         string $messageId,
         array $attachments,
-        Chatable $actor,
+        Actor $actor,
         string $channelId,
         ?string $space = null,
     ): void {

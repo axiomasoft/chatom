@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
@@ -37,7 +37,7 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
  *
  * Reuses the vp* fixtures (vpActor/vpService/vpPlainMessage/vpHistory/vpEntry/
  * vpCountHistoryQueries) explicitly loaded from ViewerProjectionFixtures.php.
- * Each file configures its own header-driven UserResolver so it also runs alone.
+ * Each file configures its own header-driven ActorProvider so it also runs alone.
  */
 uses(RefreshDatabase::class);
 
@@ -47,16 +47,16 @@ beforeEach(function (): void {
     // Header-driven actor resolution (mirrors the poll/forum/read-path suites) so a
     // case can read AS a concrete viewer via X-Chatom-Actor. Declared per-file because
     // Pest binds beforeEach to the file, not globally.
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : vpActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return vpActor($id);
         }
@@ -104,7 +104,7 @@ function vpcChannel(array $roles): Channel
  *
  * @return array{can_edit: bool, can_delete: bool}
  */
-function vpcPolicyDecision(Chatable $actor, Message $message): array
+function vpcPolicyDecision(Actor $actor, Message $message): array
 {
     $policy = app(SpacePolicyResolver::class)->forMessage($message);
 

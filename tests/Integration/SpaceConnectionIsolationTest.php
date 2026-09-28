@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
@@ -87,9 +87,9 @@ it('keeps forum moderation and flag rows in the forum space transaction', functi
         ->and(DB::connection('space_forum')->table(ForumModerationAction::TABLE)->count())->toBe(0);
 });
 
-function isolationSender(): Chatable
+function isolationSender(): Actor
 {
-    return new class implements Chatable
+    return new class implements Actor
     {
         public function getChatomId(): string|int
         {
@@ -119,7 +119,7 @@ function isolationBindSpaces(Space $alpha, Space $beta): SpaceRegistry
     return $registry;
 }
 
-function isolationSeat(string $space, Chatable $sender): Channel
+function isolationSeat(string $space, Actor $sender): Channel
 {
     $channelClass = $space === 'alpha' ? IsolationAlphaChannel::class : IsolationBetaChannel::class;
     $memberClass = $space === 'alpha' ? IsolationAlphaMember::class : IsolationBetaMember::class;

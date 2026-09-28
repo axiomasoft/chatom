@@ -15,7 +15,7 @@ use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\SendContext;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Data\ReceiptResult;
@@ -27,7 +27,7 @@ use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -66,7 +66,7 @@ final readonly class SendMessagePipeline
         private Container $container,
         private SpaceRegistry $spaces,
         private ChannelTypeRegistry $types,
-        private OperationReceiptStore $receipts,
+        private IdempotencyReceiptStore $receipts,
         private MessageRepository $messages,
         private MessageReplayGuard $replays,
         private ChannelRepository $channels,
@@ -175,7 +175,7 @@ final readonly class SendMessagePipeline
 
         $receipt = $result->receipt;
 
-        if (! $receipt instanceof OperationReceipt) {
+        if (! $receipt instanceof IdempotencyReceipt) {
             throw new ReceiptIntentException('Committed send receipt has no message.');
         }
 

@@ -14,7 +14,7 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\SpaceTablesBuilder;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -39,7 +39,7 @@ function coreOnlyRegisterSpace(Space $space): void
         CapabilityRegistry::class,
         CapabilityCompiler::compile(
             spaces: $registry,
-            extensions: app(ExtensionRegistry::class),
+            nodes: app(ExtensionRegistry::class),
             config: config('chatom', []),
         ),
     );
@@ -109,7 +109,7 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
 
     $capabilities = CapabilityCompiler::compile(
         spaces: $registry,
-        extensions: $definitions->extensions,
+        nodes: $definitions->nodes,
         config: config('chatom', []),
     );
 
@@ -119,7 +119,7 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
 });
 
 it('does not treat disabled attachments as readable in the capability registry', function (): void {
-    $space = (new DefaultChatSpace)->resolve()->feature('attachments', false);
+    $space = (new DefaultSpaceProvider)->resolve()->feature('attachments', false);
     coreOnlyRegisterSpace($space);
 
     expect(app(CapabilityRegistry::class)->forSpace('default')->allowsRead(Capability::Attachments))

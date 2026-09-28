@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Data\EditMessageData;
 use Chatom\Messages\Data\SendMessageData;
@@ -122,7 +122,7 @@ final readonly class MessageService
      * existing ones are refreshed, and a row whose instanceId no longer appears in
      * the document is DELETED — so an edit that removes an extension cleans up its
      * row. The per-node write reuses the SAME ExtensionChildWriter the send pipe
-     * (AttachExtensions) drives, never a duplicate.
+     * (PersistExtensionNodeState) drives, never a duplicate.
      *
      * TODO(realtime-slice): the message.updated broadcast still carries only the
      * derived `body`; add the `content` document to the payload there (DEFER #4 —
@@ -130,7 +130,7 @@ final readonly class MessageService
      *
      * @throws MessageRejectedException
      */
-    public function edit(Message $message, EditMessageData $data, Chatable $actor): Message
+    public function edit(Message $message, EditMessageData $data, Actor $actor): Message
     {
         if ($data->expectedRevision === null) {
             throw new MessageTransitionException(
@@ -139,7 +139,7 @@ final readonly class MessageService
             );
         }
 
-        $document = $data->content ?? ChatomDocument::fromPlainText($data->body);
+        $document = $data->content ?? MessageDocument::fromPlainText($data->body);
 
         $this->documentValidator->validate(document: $document);
 
@@ -220,7 +220,7 @@ final readonly class MessageService
      * Soft-delete a message at the given scope (self-only vs everyone) and fire
      * MessageDeleted carrying the actor and scope so listeners fan out correctly.
      */
-    public function delete(Message $message, Chatable $actor, DeleteScope $scope, int $expectedRevision): void
+    public function delete(Message $message, Actor $actor, DeleteScope $scope, int $expectedRevision): void
     {
         // Core does not store a per-viewer hide. Both scopes leave a content-free
         // tombstone and keep the receipt so a retry cannot restore the body.
@@ -285,8 +285,8 @@ final readonly class MessageService
         $messageId = (string) $message->getKey();
 
         SpaceTransaction::run($space, function () use ($message, $space, $messageId): void {
-            foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
-                $participant->purge($space, $message);
+            foreach (LegacyRegistration::purgeMembers(app()) as $member) {
+                $member->purge($space, $message);
             }
             $this->retention->mark(
                 space: $space,
@@ -317,7 +317,7 @@ final readonly class MessageService
     /**
      * The space a message lives on, read from its discriminator column — the
      * 'default' space name when the column is null (the child-row write keys on the
-     * concrete space name, mirroring AttachExtensions).
+     * concrete space name, mirroring PersistExtensionNodeState).
      */
     private function spaceOf(Message $message): string
     {

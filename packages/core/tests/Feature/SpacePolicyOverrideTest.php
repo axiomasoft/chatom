@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Models\Channel;
@@ -12,7 +12,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,12 +33,12 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Actor wiring — a header-driven UserResolver bound via config
+// Actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------
 
-function overrideActor(string|int $id): Chatable
+function overrideActor(string|int $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -62,16 +62,16 @@ function overrideActor(string|int $id): Chatable
 }
 
 beforeEach(function (): void {
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : overrideActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return overrideActor($id);
         }
@@ -104,7 +104,7 @@ function overrideUrl(string $name, array $parameters = []): string
 function registerOverrideSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
 
     foreach ($spaces as $space) {
         $registry->register($space);

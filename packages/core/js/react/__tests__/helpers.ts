@@ -98,7 +98,7 @@ export function recovery(
     schema: 1,
     checkpoint_verdict: "issued",
     checkpoint: `checkpoint-${channelId}`,
-    replacement: ["channel", "members", "messages", "reactions", "pins", "extensions", "viewer"],
+    replacement: ["channel", "members", "messages", "reactions", "pins", "nodes", "viewer"],
     history_continuation: nextCursor,
     history_cursor: nextCursor,
     viewer: { last_read_position: null },
@@ -129,7 +129,7 @@ export function recovery(
     })),
     reactions: [],
     pins: [],
-    extensions: [],
+    nodes: [],
     high_position: messages.length,
     core_only: true,
   };

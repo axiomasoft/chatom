@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Handlers;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
+use Chatom\Documents\MessageDocument;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\PollExtension;
@@ -53,7 +53,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     /**
      * @return array<string, mixed> the actor's projected state after the action
      */
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
     {
         $locked = $this->lockInstance($instance);
 
@@ -70,7 +70,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         return $this->projectAction(instance: $locked, actor: $actor);
     }
 
-    public function projectAction(Model $instance, Chatable $actor): array
+    public function projectAction(Model $instance, Actor $actor): array
     {
         return $this->projection(instance: $instance, actor: $actor);
     }
@@ -199,7 +199,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         $instance->save();
     }
 
-    private function vote(Model $instance, Chatable $actor, mixed $value): void
+    private function vote(Model $instance, Actor $actor, mixed $value): void
     {
         if (($this->data(instance: $instance)['closed'] ?? false) === true) {
             throw ValidationException::withMessages([
@@ -232,7 +232,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      *
      * @param  array<int, string>  $chosen  validated, non-empty option ids
      */
-    private function writeVotes(Model $instance, Chatable $actor, array $chosen, bool $allowMultiselect): void
+    private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
     {
         $instanceId = (string) $instance->getKey();
         $userId = (string) $actor->getChatomId();
@@ -352,7 +352,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      *
      * @return array<string, mixed>
      */
-    private function projection(Model $instance, Chatable $actor): array
+    private function projection(Model $instance, Actor $actor): array
     {
         $config = $this->config(instance: $instance);
         $aggregate = $this->computeAggregate(instance: $instance, config: $config);
@@ -449,7 +449,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         $instanceId = (string) $instance->getAttribute('instance_id');
 
         if (is_array($content)) {
-            foreach (ChatomDocument::fromArray($content)->extensionNodes() as $attrs) {
+            foreach (MessageDocument::fromArray($content)->extensionNodes() as $attrs) {
                 if (($attrs['instanceId'] ?? null) === $instanceId) {
                     return PollData::fromArray($this->nodeData(attrs: $attrs));
                 }

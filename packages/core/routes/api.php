@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | The REST surface over the chat domain. Every route runs the configured base
 | middleware (chatom.route.middleware, default 'api') plus 'chatom.user', which
-| resolves the acting Chatable and 401s when it cannot. Controllers stay thin —
+| resolves the acting Actor and 401s when it cannot. Controllers stay thin —
 | reads go through services/repositories, writes through services, responses
 | through Resources.
 */
@@ -56,7 +56,7 @@ Route::prefix(Config::routePrefix())
         Route::delete('messages/{message}/reactions', [ReactionController::class, 'destroy'])->name('reactions.destroy');
 
         // Interactive extension actions (server-authoritative round-trip)
-        Route::post('messages/{message}/extensions/{instance}/actions', [ExtensionActionController::class, 'store'])->name('extensions.actions');
+        Route::post('messages/{message}/nodes/{instance}/actions', [ExtensionActionController::class, 'store'])->name('nodes.actions');
 
         // Pins
         Route::post('messages/{message}/pin', [PinController::class, 'store'])->name('pins.store');

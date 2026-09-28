@@ -1,7 +1,7 @@
 {
     "body": {
         "error": "action_not_allowed",
-        "message": "Actor [<id:1>] may not interact with extensions in channel [<id:2>]."
+        "message": "Actor [<id:1>] may not interact with nodes in channel [<id:2>]."
     },
     "headers": {
         "content-type": "application/json"
@@ -13,7 +13,7 @@
             "value": "A"
         },
         "method": "POST",
-        "uri_template": "api/v1/chatom/messages/{message}/extensions/{instance}/actions"
+        "uri_template": "api/v1/chatom/messages/{message}/nodes/{instance}/actions"
     },
     "status": 403
 }

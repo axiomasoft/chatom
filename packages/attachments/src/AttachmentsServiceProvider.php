@@ -13,7 +13,7 @@ use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Legacy\AttachmentMessageContribution;
-use Chatom\Attachments\Legacy\AttachmentPurgeParticipant;
+use Chatom\Attachments\Legacy\AttachmentPurgeMember;
 use Chatom\Attachments\Legacy\AttachmentsCapabilityEvaluator;
 use Chatom\Attachments\Legacy\AttachmentSpaceSchema;
 use Chatom\Attachments\Models\Attachment;
@@ -37,7 +37,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
         LegacyRegistration::spaceModels($this->app, config('chatom-attachments.models', []));
         LegacyRegistration::spaceEntity($this->app, 'attachments', 'Attachment', Attachment::class);
         LegacyRegistration::messageContribution($this->app, AttachmentMessageContribution::class);
-        LegacyRegistration::purgeParticipant($this->app, AttachmentPurgeParticipant::class);
+        LegacyRegistration::purgeMember($this->app, AttachmentPurgeMember::class);
         LegacyRegistration::spaceSchema($this->app, AttachmentSpaceSchema::class);
         LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
         LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: AuthorizeSender::class);

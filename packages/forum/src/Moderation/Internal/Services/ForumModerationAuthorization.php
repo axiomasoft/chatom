@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
@@ -40,7 +40,7 @@ final readonly class ForumModerationAuthorization
      * non-member is denied (403). Flagging your own post is permitted — the gate is
      * membership, not authorship.
      */
-    public function canFlag(Channel $channel, Chatable $actor): bool
+    public function canFlag(Channel $channel, Actor $actor): bool
     {
         return $this->memberOf($channel, $actor) !== null;
     }
@@ -51,7 +51,7 @@ final readonly class ForumModerationAuthorization
      * ChannelAction::DeleteAnyMessage on the forum_topic type. A non-member or a member
      * lacking the grant is denied (403).
      */
-    public function canModerate(Channel $channel, Chatable $actor): bool
+    public function canModerate(Channel $channel, Actor $actor): bool
     {
         $member = $this->memberOf($channel, $actor);
 
@@ -70,7 +70,7 @@ final readonly class ForumModerationAuthorization
      * The acting actor's ChannelMember seat on $channel, resolved on the RIGHT per-space
      * roster, or null when they are not a member.
      */
-    private function memberOf(Channel $channel, Chatable $actor): ?ChannelMember
+    private function memberOf(Channel $channel, Actor $actor): ?ChannelMember
     {
         return $this->sender->memberOf(
             channelId: (string) $channel->getKey(),

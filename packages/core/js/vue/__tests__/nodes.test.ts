@@ -2,14 +2,14 @@
  * Slice 5 tests — Vue extension nodes: the per-slug extension-renderer registry
  * (`provideExtensions`/`useExtensions`/`useExtensionState`), the two render-only
  * built-ins (`LinkCardRenderer`, `ImageRenderer`), and how the resolved
- * `extensions[]` companion overrides the node snapshot by `instanceId`.
+ * `nodes[]` companion overrides the node snapshot by `instanceId`.
  *
  * Asserts the contract end-to-end (reusing the Slice-2 harness: `ChatomContent`
  * + a `provide`-wrapping host + `mount`):
  *  - link-card renders title/description and a SAFE url;
  *  - an unsafe/absent `url`/`imageUrl` renders inert and does NOT throw;
  *  - image renders from the referenced attachment and degrades on a missing index;
- *  - `useExtensionState` returns resolved `extensions[]` data by instanceId and
+ *  - `useExtensionState` returns resolved `nodes[]` data by instanceId and
  *    falls back to the node snapshot when absent;
  *  - an UNREGISTERED extension slug still renders `fallbackText`;
  *  - a `provideExtensions` override replaces a default renderer.
@@ -19,7 +19,7 @@ import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type {
   Attachment,
-  ChatomDocument,
+  MessageDocument,
   MessageExtension,
 } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
@@ -29,10 +29,10 @@ import {
   provideExtensions,
   useExtensionState,
   resolveExtensionData,
-} from "../content/extensions.js";
+} from "../content/nodes.js";
 
 /** A doc with one extension node at the top level. */
-function extensionDoc(attrs: Record<string, unknown>): ChatomDocument {
+function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
@@ -226,9 +226,9 @@ describe("ImageRenderer (chatom.image)", () => {
   });
 });
 
-describe("extensions[] resolved state — override by instanceId", () => {
+describe("nodes[] resolved state — override by instanceId", () => {
   it("resolveExtensionData merges resolved data OVER the node snapshot", () => {
-    const extensions: MessageExtension[] = [
+    const nodes: MessageExtension[] = [
       {
         type: "chatom.link-card",
         version: 1,
@@ -240,7 +240,7 @@ describe("extensions[] resolved state — override by instanceId", () => {
     const merged = resolveExtensionData(
       "card-1",
       { url: "https://snapshot.example/old", title: "Snap", description: "Keep me" },
-      extensions,
+      nodes,
     );
     // Resolved keys win; snapshot-only keys are kept.
     expect(merged.url).toBe("https://resolved.example/new");
@@ -256,11 +256,11 @@ describe("extensions[] resolved state — override by instanceId", () => {
   });
 
   it("the walker hands an extension renderer the RESOLVED data (overrides snapshot)", () => {
-    // Snapshot says one title; the resolved extensions[] entry overrides it.
+    // Snapshot says one title; the resolved nodes[] entry overrides it.
     const doc = extensionDoc(
       linkCardAttrs({ url: "https://snapshot.example", title: "Snapshot title" }),
     );
-    const extensions: MessageExtension[] = [
+    const nodes: MessageExtension[] = [
       {
         type: "chatom.link-card",
         version: 1,
@@ -269,7 +269,7 @@ describe("extensions[] resolved state — override by instanceId", () => {
         data: { url: "https://resolved.example", title: "Resolved title" },
       },
     ];
-    const wrapper = mount(ChatomContent, { props: { doc, extensions } });
+    const wrapper = mount(ChatomContent, { props: { doc, nodes } });
     expect(wrapper.find("a.chatom-link-card").attributes("href")).toBe(
       "https://resolved.example",
     );
@@ -280,8 +280,8 @@ describe("extensions[] resolved state — override by instanceId", () => {
     const doc = extensionDoc(
       linkCardAttrs({ url: "https://snapshot.example", title: "Snapshot title" }),
     );
-    // extensions[] present but for a DIFFERENT instance.
-    const extensions: MessageExtension[] = [
+    // nodes[] present but for a DIFFERENT instance.
+    const nodes: MessageExtension[] = [
       {
         type: "chatom.link-card",
         version: 1,
@@ -290,7 +290,7 @@ describe("extensions[] resolved state — override by instanceId", () => {
         data: { url: "https://resolved.example", title: "Resolved" },
       },
     ];
-    const wrapper = mount(ChatomContent, { props: { doc, extensions } });
+    const wrapper = mount(ChatomContent, { props: { doc, nodes } });
     expect(wrapper.find("a.chatom-link-card").attributes("href")).toBe(
       "https://snapshot.example",
     );
@@ -310,9 +310,9 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
     });
   }
 
-  it("returns the resolved extensions[] data for a matching instanceId", () => {
+  it("returns the resolved nodes[] data for a matching instanceId", () => {
     const Probe = probe("card-1");
-    const extensions: MessageExtension[] = [
+    const nodes: MessageExtension[] = [
       {
         type: "chatom.link-card",
         version: 1,
@@ -324,17 +324,17 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
     // Mount the probe as an extension renderer so it lives under ChatomContent's
     // provided extension state.
     const Host = defineComponent({
-      props: { extensions: { type: Array, required: true } },
+      props: { nodes: { type: Array, required: true } },
       setup(props) {
         provideExtensions({ "chatom.link-card": Probe });
         return () =>
           h(ChatomContent, {
             doc: extensionDoc(linkCardAttrs({ url: "https://snapshot.example" })),
-            extensions: props.extensions as never,
+            nodes: props.nodes as never,
           });
       },
     });
-    const wrapper = mount(Host, { props: { extensions } });
+    const wrapper = mount(Host, { props: { nodes } });
     const parsed = JSON.parse(wrapper.find(".probe").text());
     expect(parsed).toEqual({
       url: "https://resolved.example",
@@ -350,7 +350,7 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
         return () =>
           h(ChatomContent, {
             doc: extensionDoc(linkCardAttrs({ url: "https://snapshot.example" })),
-            extensions: [],
+            nodes: [],
           });
       },
     });

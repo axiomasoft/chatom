@@ -97,7 +97,7 @@ it('preserves the REST contract', function (array $case): void {
         case 'chatom.reactions.destroy': $body = ['emoji' => '👍'];
 
             break;
-        case 'chatom.extensions.actions': $parameters['message'] = $world->poll;
+        case 'chatom.nodes.actions': $parameters['message'] = $world->poll;
             $body = ['action_id' => 'vote', 'value' => 'A', 'idempotency_key' => 'golden-vote'];
 
             break;

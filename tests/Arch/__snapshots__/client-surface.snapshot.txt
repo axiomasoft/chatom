@@ -6,7 +6,7 @@ type // error contract
 type // identifiers
   ChannelId from ./types.js
 type // message content document (plan §0.1)
-  ChatomDocument from ./types.js
+  MessageDocument from ./types.js
 type // pagination
   CursorPage from ./types.js
 type // request payloads

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
+use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Chatom\Webhooks\WebhooksConfig;
@@ -33,7 +33,7 @@ function attemptDelivery(): WebhookDelivery
 
 it('rejects a stale token and keeps the newer lease', function (): void {
     $delivery = attemptDelivery();
-    $attempts = app(DeliveryAttempt::class);
+    $attempts = app(WebhookDeliveryAttempt::class);
     $first = $attempts->claim(delivery: $delivery);
     $delivery->refresh();
     $delivery->forceFill([
@@ -60,7 +60,7 @@ it('fails early when the lease does not outlive the HTTP timeout', function (): 
 
 it('reclaims an expired lease and refuses a retry before its due time', function (): void {
     $delivery = attemptDelivery();
-    $attempts = app(DeliveryAttempt::class);
+    $attempts = app(WebhookDeliveryAttempt::class);
     $first = $attempts->claim(delivery: $delivery);
 
     expect($first)->not->toBeNull()

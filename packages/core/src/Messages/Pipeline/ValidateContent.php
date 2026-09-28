@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -46,9 +46,9 @@ final readonly class ValidateContent implements MessagePipe
     public function __construct(
         ?DocumentValidator $validator = null,
         ?PlainTextRenderer $renderer = null,
-        ?ExtensionRegistry $extensions = null,
+        ?ExtensionRegistry $nodes = null,
     ) {
-        $this->validator = $validator ?? new DocumentValidator(extensions: $extensions);
+        $this->validator = $validator ?? new DocumentValidator(nodes: $nodes);
         $this->renderer = $renderer ?? new PlainTextRenderer;
     }
 
@@ -71,8 +71,8 @@ final readonly class ValidateContent implements MessagePipe
      * The canonical document for this send: the supplied content, or a
      * single-paragraph wrapper around the plain-string body (back-compat).
      */
-    private function resolveDocument(SendMessageData $data): ChatomDocument
+    private function resolveDocument(SendMessageData $data): MessageDocument
     {
-        return $data->content ?? ChatomDocument::fromPlainText($data->body);
+        return $data->content ?? MessageDocument::fromPlainText($data->body);
     }
 }

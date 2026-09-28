@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Golden\Support;
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
-final class GoldenWorld implements UserResolver
+final class GoldenWorld implements ActorProvider
 {
     public string $channel;
 
@@ -83,7 +83,7 @@ final class GoldenWorld implements UserResolver
         $this->request('chatom.reads.store', ['channel' => $this->channel], ['up_to' => $this->messages[1]])->assertSuccessful();
         $message = app(MessageService::class)->send(new SendMessageData(
             channelId: $this->channel, sender: $this->actor('alice'), body: '',
-            content: ChatomDocument::fromArray(['type' => 'doc', 'content' => [[
+            content: MessageDocument::fromArray(['type' => 'doc', 'content' => [[
                 'type' => 'extension', 'attrs' => ['ext' => 'chatom.poll', 'instanceId' => 'poll-1', 'version' => 1, 'fallbackText' => '[poll] Pick a fruit', 'data' => ['question' => 'Pick a fruit', 'options' => [['id' => 'A', 'label' => 'Apple'], ['id' => 'B', 'label' => 'Banana']], 'allowMultiselect' => false]],
             ]]]),
         ));
@@ -101,14 +101,14 @@ final class GoldenWorld implements UserResolver
         }
     }
 
-    public function actor(string $label): Chatable
+    public function actor(string $label): Actor
     {
         return $this->resolveById(fakeId($label));
     }
 
-    public function resolveById(string|int $id): Chatable
+    public function resolveById(string|int $id): Actor
     {
-        return new class($id) implements Chatable
+        return new class($id) implements Actor
         {
             public function __construct(private readonly string|int $id) {}
 
@@ -129,7 +129,7 @@ final class GoldenWorld implements UserResolver
         };
     }
 
-    public function resolveFromRequest(Request $request): ?Chatable
+    public function resolveFromRequest(Request $request): ?Actor
     {
         $id = $request->header('X-Chatom-Actor');
 

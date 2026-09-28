@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Events;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 
 /**
@@ -15,6 +15,6 @@ final readonly class TypingStopped
 {
     public function __construct(
         public Channel $channel,
-        public Chatable $actor,
+        public Actor $actor,
     ) {}
 }

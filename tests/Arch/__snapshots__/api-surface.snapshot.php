@@ -5,24 +5,24 @@ declare(strict_types=1);
 return array (
   'contracts' =>
   array (
-    'Chatom\\Actors\\Contracts\\Chatable' =>
+    'Chatom\\Actors\\Contracts\\Actor' =>
     array (
       0 => 'getChatomAvatar(): ?string',
       1 => 'getChatomId(): int|string',
       2 => 'getChatomName(): string',
     ),
-    'Chatom\\Actors\\Contracts\\UserResolver' =>
+    'Chatom\\Actors\\Contracts\\ActorProvider' =>
     array (
-      0 => 'resolveById(int|string $id): ?\\Chatom\\Actors\\Contracts\\Chatable',
-      1 => 'resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Actors\\Contracts\\Chatable',
+      0 => 'resolveById(int|string $id): ?\\Chatom\\Actors\\Contracts\\Actor',
+      1 => 'resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Actors\\Contracts\\Actor',
+    ),
+    'Chatom\\Agents\\Contracts\\Agent' =>
+    array (
+      0 => 'handlerKey(): string',
     ),
     'Chatom\\Agents\\Contracts\\AgentHandler' =>
     array (
       0 => 'handle(\\Chatom\\Messages\\Data\\SendMessageData $incoming, string $channelId): ?string',
-    ),
-    'Chatom\\Agents\\Contracts\\ChatAgent' =>
-    array (
-      0 => 'handlerKey(): string',
     ),
     'Chatom\\Attachments\\Contracts\\AttachmentProbe' =>
     array (
@@ -34,7 +34,7 @@ return array (
     ),
     'Chatom\\Attachments\\Contracts\\FinalizesValidatedAttachments' =>
     array (
-      0 => 'finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Actors\\Contracts\\Chatable $actor, string $channelId, ?string $space = null): void',
+      0 => 'finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Actors\\Contracts\\Actor $actor, string $channelId, ?string $space = null): void',
     ),
     'Chatom\\Audit\\Contracts\\AuditRecorder' =>
     array (
@@ -79,9 +79,9 @@ return array (
     ),
     'Chatom\\Documents\\Contracts\\ExtensionHandler' =>
     array (
-      0 => 'handle(string $actionId, mixed $value, \\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Chatable $actor): array',
+      0 => 'handle(string $actionId, mixed $value, \\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Actor $actor): array',
     ),
-    'Chatom\\Documents\\Contracts\\ExtensionPayload' =>
+    'Chatom\\Documents\\Contracts\\MessageNodePayload' =>
     array (
       0 => 'fromArray(array $data): \\self',
       1 => 'rules(): array',
@@ -89,7 +89,7 @@ return array (
     ),
     'Chatom\\Documents\\Contracts\\ProjectsActionState' =>
     array (
-      0 => 'projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Chatable $actor): array',
+      0 => 'projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Actor $actor): array',
     ),
     'Chatom\\Documents\\Contracts\\ProvidesViewerProjection' =>
     array (
@@ -134,7 +134,7 @@ return array (
       0 => 'send(int|string $userId, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void',
       1 => 'sendBulk(array $userIds, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void',
     ),
-    'Chatom\\Operations\\Contracts\\OperationReceiptStore' =>
+    'Chatom\\Operations\\Contracts\\IdempotencyReceiptStore' =>
     array (
       0 => 'execute(\\Chatom\\Spaces\\Space $space, \\Chatom\\Operations\\Data\\ReceiptIntent $intent, \\Closure $work, ?string $isolation = null): \\Chatom\\Operations\\Data\\ReceiptResult',
     ),
@@ -700,32 +700,12 @@ return array (
     'chatom.content_filters.blocklist' =>
     array (
     ),
-    'chatom.default_space' => 'Chatom\\Spaces\\DefaultChatSpace',
+    'chatom.default_space' => 'Chatom\\Spaces\\DefaultSpaceProvider',
     'chatom.drivers.broadcast' => 'null',
     'chatom.drivers.presence' => 'cache',
     'chatom.drivers.push' => 'null',
     'chatom.drivers.search' => 'database',
     'chatom.drivers.storage' => 'flysystem',
-    'chatom.extensions.chatom.image.interactive' => false,
-    'chatom.extensions.chatom.image.node_kind' => 'block',
-    'chatom.extensions.chatom.image.payload' => 'Chatom\\Attachments\\Data\\ImageData',
-    'chatom.extensions.chatom.image.reference_policy' => 'snapshot',
-    'chatom.extensions.chatom.image.storage' => 'attachment',
-    'chatom.extensions.chatom.image.version' => 1,
-    'chatom.extensions.chatom.poll.handler' => 'Chatom\\Poll\\Internal\\Handlers\\PollHandler',
-    'chatom.extensions.chatom.poll.interactive' => true,
-    'chatom.extensions.chatom.poll.model' => 'Chatom\\Poll\\Models\\PollExtension',
-    'chatom.extensions.chatom.poll.node_kind' => 'block',
-    'chatom.extensions.chatom.poll.payload' => 'Chatom\\Poll\\Data\\PollData',
-    'chatom.extensions.chatom.poll.reference_policy' => 'snapshot',
-    'chatom.extensions.chatom.poll.storage' => 'child_table',
-    'chatom.extensions.chatom.poll.version' => 1,
-    'chatom.extensions.chatom.voice-message.interactive' => false,
-    'chatom.extensions.chatom.voice-message.node_kind' => 'block',
-    'chatom.extensions.chatom.voice-message.payload' => 'Chatom\\VoiceMessage\\Data\\VoiceMessageData',
-    'chatom.extensions.chatom.voice-message.reference_policy' => 'snapshot',
-    'chatom.extensions.chatom.voice-message.storage' => 'attachment',
-    'chatom.extensions.chatom.voice-message.version' => 1,
     'chatom.extra_data.enabled' => true,
     'chatom.idempotency.store' => NULL,
     'chatom.idempotency.ttl' => 600,
@@ -746,9 +726,29 @@ return array (
     'chatom.models.outbox' => 'Chatom\\Outbox\\Models\\OutboxMessage',
     'chatom.models.pin' => 'Chatom\\Pins\\Models\\Pin',
     'chatom.models.reaction' => 'Chatom\\Reactions\\Models\\Reaction',
-    'chatom.models.receipt' => 'Chatom\\Operations\\Models\\OperationReceipt',
+    'chatom.models.receipt' => 'Chatom\\Operations\\Models\\IdempotencyReceipt',
     'chatom.models.webhook_delivery' => 'Chatom\\Webhooks\\Models\\WebhookDelivery',
     'chatom.models.webhook_endpoint' => 'Chatom\\Webhooks\\Models\\WebhookEndpoint',
+    'chatom.nodes.chatom.image.interactive' => false,
+    'chatom.nodes.chatom.image.node_kind' => 'block',
+    'chatom.nodes.chatom.image.payload' => 'Chatom\\Attachments\\Data\\ImageData',
+    'chatom.nodes.chatom.image.reference_policy' => 'snapshot',
+    'chatom.nodes.chatom.image.storage' => 'attachment',
+    'chatom.nodes.chatom.image.version' => 1,
+    'chatom.nodes.chatom.poll.handler' => 'Chatom\\Poll\\Internal\\Handlers\\PollHandler',
+    'chatom.nodes.chatom.poll.interactive' => true,
+    'chatom.nodes.chatom.poll.model' => 'Chatom\\Poll\\Models\\PollExtension',
+    'chatom.nodes.chatom.poll.node_kind' => 'block',
+    'chatom.nodes.chatom.poll.payload' => 'Chatom\\Poll\\Data\\PollData',
+    'chatom.nodes.chatom.poll.reference_policy' => 'snapshot',
+    'chatom.nodes.chatom.poll.storage' => 'child_table',
+    'chatom.nodes.chatom.poll.version' => 1,
+    'chatom.nodes.chatom.voice-message.interactive' => false,
+    'chatom.nodes.chatom.voice-message.node_kind' => 'block',
+    'chatom.nodes.chatom.voice-message.payload' => 'Chatom\\VoiceMessage\\Data\\VoiceMessageData',
+    'chatom.nodes.chatom.voice-message.reference_policy' => 'snapshot',
+    'chatom.nodes.chatom.voice-message.storage' => 'attachment',
+    'chatom.nodes.chatom.voice-message.version' => 1,
     'chatom.operations.audit_recorder' => 'Chatom\\Audit\\DatabaseAuditRecorder',
     'chatom.operations.signal_recorder' => 'Chatom\\Telemetry\\NullSignalRecorder',
     'chatom.pagination.default_limit' => 50,
@@ -765,7 +765,7 @@ return array (
       7 => 'Chatom\\Messages\\Pipeline\\PersistMessage',
       8 => 'Chatom\\Messages\\Pipeline\\PersistMentions',
       9 => 'Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments',
-      10 => 'Chatom\\Messages\\Pipeline\\AttachExtensions',
+      10 => 'Chatom\\Messages\\Pipeline\\PersistExtensionNodeState',
       11 => 'Chatom\\Messages\\Pipeline\\BroadcastMessage',
       12 => 'Chatom\\Messages\\Pipeline\\RecordOutboxEvent',
       13 => 'Chatom\\Messages\\Pipeline\\NotifyOfflineMembers',
@@ -877,147 +877,147 @@ return array (
     ),
     13 =>
     array (
-      'name' => 'chatom.extensions.actions',
-      'method' => 'POST',
-      'uri' => 'messages/{message}/extensions/{instance}/actions',
-    ),
-    14 =>
-    array (
       'name' => 'chatom.forum.categories.index',
       'method' => 'GET',
       'uri' => 'forum/categories',
     ),
-    15 =>
+    14 =>
     array (
       'name' => 'chatom.forum.flags.resolve',
       'method' => 'POST',
       'uri' => 'forum/flags/{id}/resolve',
     ),
-    16 =>
+    15 =>
     array (
       'name' => 'chatom.forum.messages.flag',
       'method' => 'POST',
       'uri' => 'forum/messages/{id}/flag',
     ),
-    17 =>
+    16 =>
     array (
       'name' => 'chatom.forum.messages.hide',
       'method' => 'POST',
       'uri' => 'forum/messages/{id}/hide',
     ),
-    18 =>
+    17 =>
     array (
       'name' => 'chatom.forum.messages.restore',
       'method' => 'POST',
       'uri' => 'forum/messages/{id}/restore',
     ),
-    19 =>
+    18 =>
     array (
       'name' => 'chatom.forum.messages.vote',
       'method' => 'POST',
       'uri' => 'forum/messages/{id}/vote',
     ),
-    20 =>
+    19 =>
     array (
       'name' => 'chatom.forum.search',
       'method' => 'GET',
       'uri' => 'forum/search',
     ),
-    21 =>
+    20 =>
     array (
       'name' => 'chatom.forum.subscriptions.destroy',
       'method' => 'DELETE',
       'uri' => 'forum/subscriptions',
     ),
-    22 =>
+    21 =>
     array (
       'name' => 'chatom.forum.subscriptions.index',
       'method' => 'GET',
       'uri' => 'forum/subscriptions',
     ),
-    23 =>
+    22 =>
     array (
       'name' => 'chatom.forum.subscriptions.store',
       'method' => 'POST',
       'uri' => 'forum/subscriptions',
     ),
-    24 =>
+    23 =>
     array (
       'name' => 'chatom.forum.subscriptions.update',
       'method' => 'PUT',
       'uri' => 'forum/subscriptions',
     ),
-    25 =>
+    24 =>
     array (
       'name' => 'chatom.forum.tags.index',
       'method' => 'GET',
       'uri' => 'forum/tags',
     ),
-    26 =>
+    25 =>
     array (
       'name' => 'chatom.forum.topics.accept',
       'method' => 'POST',
       'uri' => 'forum/topics/{slug}/accept',
     ),
-    27 =>
+    26 =>
     array (
       'name' => 'chatom.forum.topics.flags',
       'method' => 'GET',
       'uri' => 'forum/topics/{slug}/flags',
     ),
-    28 =>
+    27 =>
     array (
       'name' => 'chatom.forum.topics.index',
       'method' => 'GET',
       'uri' => 'forum/topics',
     ),
-    29 =>
+    28 =>
     array (
       'name' => 'chatom.forum.topics.read',
       'method' => 'POST',
       'uri' => 'forum/topics/{slug}/read',
     ),
-    30 =>
+    29 =>
     array (
       'name' => 'chatom.forum.topics.show',
       'method' => 'GET',
       'uri' => 'forum/topics/{slug}',
     ),
-    31 =>
+    30 =>
     array (
       'name' => 'chatom.forum.topics.store',
       'method' => 'POST',
       'uri' => 'forum/topics',
     ),
-    32 =>
+    31 =>
     array (
       'name' => 'chatom.mentions.index',
       'method' => 'GET',
       'uri' => 'mentions',
     ),
-    33 =>
+    32 =>
     array (
       'name' => 'chatom.messages.destroy',
       'method' => 'DELETE',
       'uri' => 'messages/{message}',
     ),
-    34 =>
+    33 =>
     array (
       'name' => 'chatom.messages.index',
       'method' => 'GET',
       'uri' => 'channels/{channel}/messages',
     ),
-    35 =>
+    34 =>
     array (
       'name' => 'chatom.messages.store',
       'method' => 'POST',
       'uri' => 'channels/{channel}/messages',
     ),
-    36 =>
+    35 =>
     array (
       'name' => 'chatom.messages.update',
       'method' => 'PATCH',
       'uri' => 'messages/{message}',
+    ),
+    36 =>
+    array (
+      'name' => 'chatom.nodes.actions',
+      'method' => 'POST',
+      'uri' => 'messages/{message}/nodes/{instance}/actions',
     ),
     37 =>
     array (

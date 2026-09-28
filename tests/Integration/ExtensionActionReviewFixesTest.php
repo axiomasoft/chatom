@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
-use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\EditMessageData;
@@ -45,7 +45,7 @@ use Illuminate\Testing\TestResponse;
  *           ORIGINAL snapshot — the edit must not zero votes. Adding a brand-new
  *           instance still seeds its row; removing a node still deletes its row.
  *
- * Mirrors ExtensionActionRoundTripTest's harness: header-driven UserResolver
+ * Mirrors ExtensionActionRoundTripTest's harness: header-driven ActorProvider
  * (X-Chatom-Actor), a spy BroadcastDriver registered as 'spy', and
  * CounterExtensionFixture::install()/uninstall() owning the child table outside the
  * RefreshDatabase-managed default-space schema. Helper names are prefixed `fix*` to
@@ -57,16 +57,16 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'spy');
 
-    $resolver = new class implements UserResolver
+    $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Chatable
+        public function resolveFromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
             return $id === null || $id === '' ? null : fixActor($id);
         }
 
-        public function resolveById(string|int $id): ?Chatable
+        public function resolveById(string|int $id): ?Actor
         {
             return fixActor($id);
         }
@@ -85,12 +85,12 @@ afterEach(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Harness — Chatable stub, channel/member helpers, counter send, spy driver
+// Harness — Actor stub, channel/member helpers, counter send, spy driver
 // ---------------------------------------------------------------------------
 
-function fixActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Chatable
+function fixActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -149,13 +149,13 @@ function fixService(): MessageService
  *
  * @param  array<string, mixed>  $data
  */
-function fixSendCounter(Channel $channel, Chatable $sender, string $instanceId = 'cnt-1', array $data = ['label' => 'Votes', 'count' => 0]): Message
+function fixSendCounter(Channel $channel, Actor $sender, string $instanceId = 'cnt-1', array $data = ['label' => 'Votes', 'count' => 0]): Message
 {
     return fixService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
                 [
@@ -176,13 +176,13 @@ function fixSendCounter(Channel $channel, Chatable $sender, string $instanceId =
 /**
  * Send a message carrying a single render-only chatom.link-card node and return it.
  */
-function fixSendLinkCard(Channel $channel, Chatable $sender, string $instanceId = 'lc-1'): Message
+function fixSendLinkCard(Channel $channel, Actor $sender, string $instanceId = 'lc-1'): Message
 {
     return fixService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        content: ChatomDocument::fromArray([
+        content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [
                 ['type' => 'extension', 'attrs' => [
@@ -253,7 +253,7 @@ function fixCallsFor(stdClass $spy, string $event): array
 function fixPost(Message $message, string $instanceId, array $body, string $actor): TestResponse
 {
     return test()->postJson(
-        route('chatom.extensions.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
+        route('chatom.nodes.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
         $body,
         ['X-Chatom-Actor' => $actor],
     );
@@ -498,7 +498,7 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
     // Edit the message — body changes, the document STILL carries the SAME extension
     // node with its ORIGINAL initial snapshot (count 0). The accumulated `data` must
     // be PRESERVED (count stays 3), NOT reset to the snapshot.
-    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -529,7 +529,7 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 
     // Edit to ADD a brand-new instance cnt-2 alongside cnt-1.
-    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: ChatomDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [

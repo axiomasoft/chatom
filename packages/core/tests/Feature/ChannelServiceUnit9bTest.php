@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Data\QueryChannelsData;
 use Chatom\Channels\Events\ChannelCreated;
@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Event;
  *
  * Complements ChannelServiceTest (the broad lifecycle): this file isolates the
  * 9b guarantees with the real create() path (no hand-stamped last_message_at) and
- * a space registered for the uuid-guard. The actor is a Chatable stub — no real
+ * a space registered for the uuid-guard. The actor is a Actor stub — no real
  * users table.
  */
 uses(RefreshDatabase::class);
@@ -40,12 +40,12 @@ afterEach(function (): void {
 });
 
 /**
- * Minimal Chatable test double, mirroring ChannelServiceTest: the service takes a
- * participant object (not an id) for direct() / add / remove.
+ * Minimal Actor test double, mirroring ChannelServiceTest: the service takes a
+ * member object (not an id) for direct() / add / remove.
  */
-function unit9bActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Chatable
+function unit9bActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

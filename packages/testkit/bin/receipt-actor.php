@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
@@ -98,7 +98,7 @@ function runReceiptActor(array $payload): array
         waitForGate($pdo, $prefix);
     }
 
-    $store = app(OperationReceiptStore::class);
+    $store = app(IdempotencyReceiptStore::class);
 
     try {
         $result = $store->execute(

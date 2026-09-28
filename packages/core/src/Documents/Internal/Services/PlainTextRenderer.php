@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\MessageDocument;
 
 /**
  * Derives the plaintext projection of a chatom document — the value stored in
@@ -25,7 +25,7 @@ use Chatom\Documents\ChatomDocument;
  */
 final class PlainTextRenderer
 {
-    public function render(ChatomDocument $document): string
+    public function render(MessageDocument $document): string
     {
         $blocks = [];
 

@@ -44,7 +44,7 @@ final class MessageController extends Controller
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
-        private readonly MessageExtensionResolver $extensions,
+        private readonly MessageExtensionResolver $nodes,
         private readonly ViewerProjection $viewerProjection,
     ) {}
 
@@ -68,17 +68,17 @@ final class MessageController extends Controller
 
         $space = $this->space($request);
 
-        // Batch-resolve the page's extensions[] once (one query per stateful kind,
+        // Batch-resolve the page's nodes[] once (one query per stateful kind,
         // no N+1) and stash each resolved set onto its message resource so the
         // collection never falls back to a per-message resolve.
-        $resolved = $this->extensions->resolveMany(
+        $resolved = $this->nodes->resolveMany(
             messages: $history->items(),
             space: $space,
         );
 
         // Batch-compute the acting viewer's per-viewer projection (own_reactions +
         // per-extension viewer state) for the whole page alongside the shared
-        // extensions — one query per concern, viewer-scoped, never stored (OQ#4).
+        // nodes — one query per concern, viewer-scoped, never stored (OQ#4).
         $viewerState = $this->viewerProjection->forPage(
             messages: $history->items(),
             viewer: $actor,
@@ -127,7 +127,7 @@ final class MessageController extends Controller
         ));
 
         return MessageResource::make($message)
-            ->withResolvedExtensions($this->extensions->resolve(
+            ->withResolvedExtensions($this->nodes->resolve(
                 message: $message,
                 space: $this->space($request),
             ))
@@ -156,7 +156,7 @@ final class MessageController extends Controller
         $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
         return MessageResource::make($edited)
-            ->withResolvedExtensions($this->extensions->resolve(
+            ->withResolvedExtensions($this->nodes->resolve(
                 message: $edited,
                 space: $this->space($request),
             ));

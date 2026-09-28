@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
@@ -17,7 +17,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Testkit\StagedAttachment;
@@ -38,9 +38,9 @@ beforeEach(function (): void {
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
-function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171', string $name = 'Bob'): Chatable
+function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171', string $name = 'Bob'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,
@@ -71,7 +71,7 @@ function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171',
 function registerSettingsSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register((new DefaultSpaceProvider)->resolve());
 
     foreach ($spaces as $space) {
         $registry->register($space);
@@ -83,7 +83,7 @@ function registerSettingsSpaces(Space ...$spaces): void
 /**
  * A channel + active membership for the sender on the default-space schema.
  */
-function settingsChannelWithMember(Chatable $sender, string $type = 'messaging'): Channel
+function settingsChannelWithMember(Actor $sender, string $type = 'messaging'): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
@@ -101,7 +101,7 @@ function settingsChannelWithMember(Chatable $sender, string $type = 'messaging')
     return $channel;
 }
 
-function sendBody(Chatable $sender, Channel $channel, string $body, string $space): Message
+function sendBody(Actor $sender, Channel $channel, string $body, string $space): Message
 {
     return app(MessageService::class)->send(new SendMessageData(
         channelId: (string) $channel->getKey(),

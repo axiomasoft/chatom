@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Tests own setup and assertions; the example tree stays a readable surface.
  */
 
-use App\Chatom\HeaderUserResolver;
+use App\Chatom\HeaderActorProvider;
 use App\Chatom\RecordingBroadcastDriver;
 use App\Chatom\SiteA\Channel as SiteAChannel;
 use App\Chatom\SiteA\Member as SiteAMember;
@@ -16,7 +16,7 @@ use App\Chatom\SiteB\Channel as SiteBChannel;
 use App\Chatom\SiteB\Member as SiteBMember;
 use App\Chatom\SiteB\Message as SiteBMessage;
 use App\Policies\CommentsChannelPolicy;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
@@ -75,8 +75,8 @@ $report['optional_absent'] = [
     'no_delivery_provider' => ! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider']),
 ];
 
-$actor = $app->make(HeaderUserResolver::class)->resolveById('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
-$assert($actor instanceof Chatable, 'identity resolver must return Chatable');
+$actor = $app->make(HeaderActorProvider::class)->resolveById('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
+$assert($actor instanceof Actor, 'identity resolver must return Actor');
 
 $comments = Chatom::channels()->create(new CreateChannelData(
     type: 'messaging',
@@ -120,7 +120,7 @@ $report['ux01'] = [
 
 $sharedId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
 
-$seat = static function (string $space, Chatable $sender, string $channelId): void {
+$seat = static function (string $space, Actor $sender, string $channelId): void {
     $channelClass = $space === 'site_a' ? SiteAChannel::class : SiteBChannel::class;
     $memberClass = $space === 'site_a' ? SiteAMember::class : SiteBMember::class;
     $channelClass::query()->create([
@@ -251,7 +251,7 @@ $events = array_column($driver->events, 'event');
 $assert(in_array('message.created', $events, true), 'UX05 missing message.created');
 
 $report['ux05'] = [
-    'identity' => HeaderUserResolver::class,
+    'identity' => HeaderActorProvider::class,
     'model' => SiteAChannel::class,
     'policy' => CommentsChannelPolicy::class,
     'driver' => RecordingBroadcastDriver::class,

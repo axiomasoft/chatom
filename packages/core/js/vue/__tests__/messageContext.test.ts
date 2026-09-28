@@ -19,20 +19,20 @@ import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type {
   ChatomChat,
-  ChatomDocument,
+  MessageDocument,
   MessageExtension,
 } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
 import {
   provideExtensions,
   injectMessageContext,
-} from "../content/extensions.js";
+} from "../content/nodes.js";
 import { useExtensionAction } from "../composables/useExtensionAction.js";
 import ChatProvider from "../components/ChatProvider.vue";
 import { makeChat, makeFetch, serverMessage } from "./helpers.js";
 
 /** A doc with one extension node carrying the given attrs. */
-function extensionDoc(attrs: Record<string, unknown>): ChatomDocument {
+function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
@@ -154,7 +154,7 @@ describe("ChatomContent — message context threading (Slice 7b)", () => {
   });
 
   it("does NOT add context props to base nodes — paragraph/text render unchanged", () => {
-    const doc: ChatomDocument = {
+    const doc: MessageDocument = {
       schemaVersion: 1,
       type: "doc",
       content: [
@@ -185,7 +185,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
       data: { count },
     };
     chat.store.upsertMessage(
-      serverMessage({ id: "m-1", channel_id: "c", extensions: [ext] }),
+      serverMessage({ id: "m-1", channel_id: "c", nodes: [ext] }),
     );
   }
 
@@ -193,7 +193,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     return chat.store
       .messages("c")
       .find((m) => m.id === "m-1")
-      ?.extensions?.find((e) => e.instanceId === "ext-1")?.data;
+      ?.nodes?.find((e) => e.instanceId === "ext-1")?.data;
   }
 
   it("dispatches the action using the channel/message ids from ChatomContent (no host shim)", async () => {
@@ -224,7 +224,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
             default: () =>
               h(ChatomContent, {
                 doc: extensionDoc(COUNTER_ATTRS),
-                extensions: chat.store.messages("c")[0]?.extensions,
+                nodes: chat.store.messages("c")[0]?.nodes,
                 channelId: "c",
                 messageId: "m-1",
               }),
@@ -244,7 +244,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     expect(data).toEqual({ count: 10 });
     expect(extData(chat)).toEqual({ count: 10 });
     // The POST targeted the threaded channel + message id.
-    expect(calls.some((c) => c.url.includes("/messages/m-1/extensions/ext-1/actions"))).toBe(
+    expect(calls.some((c) => c.url.includes("/messages/m-1/nodes/ext-1/actions"))).toBe(
       true,
     );
   });

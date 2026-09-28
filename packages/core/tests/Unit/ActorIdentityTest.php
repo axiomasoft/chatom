@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Actors\ActorIdentity;
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 
-function identityActor(): Chatable
+function identityActor(): Actor
 {
-    return new class implements Chatable
+    return new class implements Actor
     {
         public function getChatomId(): string
         {

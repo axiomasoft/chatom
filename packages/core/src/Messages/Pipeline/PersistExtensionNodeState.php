@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
-use Chatom\Documents\ChatomDocument;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
+use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Closure;
@@ -29,7 +29,7 @@ use Closure;
  * resend — where PersistMessage returned the already-stored message — re-writes the
  * same row without duplicating it.
  */
-final readonly class AttachExtensions implements MessagePipe
+final readonly class PersistExtensionNodeState implements MessagePipe
 {
     public function __construct(
         private ExtensionChildWriter $childWriter,
@@ -38,7 +38,7 @@ final readonly class AttachExtensions implements MessagePipe
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
-        if ($this->context->hasMessage() && $data->content instanceof ChatomDocument) {
+        if ($this->context->hasMessage() && $data->content instanceof MessageDocument) {
             $this->childWriter->persist(
                 document: $data->content,
                 messageId: (string) $this->context->message()->getKey(),

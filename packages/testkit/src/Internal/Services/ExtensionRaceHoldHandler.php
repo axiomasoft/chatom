@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +17,7 @@ final readonly class ExtensionRaceHoldHandler implements ExtensionHandler, Proje
 {
     public function __construct(private CounterHandler $counter) {}
 
-    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array
     {
         $state = $this->counter->handle(
             actionId: $actionId,
@@ -36,7 +36,7 @@ final readonly class ExtensionRaceHoldHandler implements ExtensionHandler, Proje
         return $state;
     }
 
-    public function projectAction(Model $instance, Chatable $actor): array
+    public function projectAction(Model $instance, Actor $actor): array
     {
         return $this->counter->projectAction(instance: $instance, actor: $actor);
     }

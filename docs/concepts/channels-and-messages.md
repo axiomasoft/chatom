@@ -37,7 +37,7 @@ The services orchestrate; the repositories own the queries; the models own only 
 | `name` | string, nullable | Display name. Direct channels leave it null. |
 | `description` | text, nullable | |
 | `avatar_url` | string, nullable | |
-| `created_by` | actor id | The creator's `Chatable` id (seated as `Owner`). |
+| `created_by` | actor id | The creator's `Actor` id (seated as `Owner`). |
 | `settings` | JSON, nullable | Per-channel overrides on top of the channel-type definition. Cast to `array`. |
 | `extra_data` | JSONB, nullable | Consumer escape hatch. Cast to a mutable `ArrayObject`. |
 | `frozen` | boolean, default `false` | When true the membership roster is locked. Direct channels are always frozen. |
@@ -98,7 +98,7 @@ If a space restricts the channel types it accepts (`allowedChannelTypes()` retur
 
 ## Direct (1:1) channels
 
-A direct channel is the one canonical conversation between exactly two participants. `direct()` is an **idempotent get-or-create**: call it any number of times, from any number of processes, with the pair in any order, and you converge on the same single frozen channel.
+A direct channel is the one canonical conversation between exactly two members. `direct()` is an **idempotent get-or-create**: call it any number of times, from any number of processes, with the pair in any order, and you converge on the same single frozen channel.
 
 ```php
 $dm = Chatom::channels()->direct($alice, $bob);
@@ -107,7 +107,7 @@ $dm = Chatom::channels()->direct($alice, $bob);
 
 ### How the determinism works
 
-The channel id is a **UUIDv5 hash** of the sorted participant pair under a fixed namespace:
+The channel id is a **UUIDv5 hash** of the sorted member pair under a fixed namespace:
 
 ```
 id = uuidv5(DIRECT_NAMESPACE, sort([aliceId, bobId]) joined by ':')
@@ -134,7 +134,7 @@ Because the id is a UUIDv5 hash, the target space **must** use a uuid id strateg
 | `id` | uuid7 / ulid / bigint | Primary key (per-space strategy). |
 | `space` | string | Space discriminator. |
 | `channel_id` | reference | Owning channel. Cascade-deletes with the channel. Indexed with `created_at`. |
-| `sender_id` | actor id | The author's `Chatable` id. |
+| `sender_id` | actor id | The author's `Actor` id. |
 | `type` | string → `MessageType` | Cast enum. `regular`, `system`, `ephemeral`, `error`, `deleted`. The genus of the message, **not** its media. |
 | `body` | text, nullable | Message text. Nullable so an attachment-only message is valid. |
 | `status` | string → `MessageStatus` | Cast enum. `sending`, `sent`, `delivered`, `read`. Server-acceptance status; per-recipient read state is derived from member cursors, not this column. |
@@ -211,7 +211,7 @@ use Chatom\Messages\Enums\MessageType;
 
 $data = new SendMessageData(
     channelId: (string) $channel->getKey(),
-    sender: $user,                       // a Chatable object, not an id
+    sender: $user,                       // a Actor object, not an id
     body: 'Hello @bob',
     type: MessageType::Regular,          // default
     space: null,                         // default space
@@ -220,7 +220,7 @@ $data = new SendMessageData(
     attachments: [],                     // array<AttachmentData>
     extraData: [],
     clientMessageId: 'b1f3…',            // optional idempotency key
-    mentions: [],                        // durable mention targets (Chatable ids)
+    mentions: [],                        // durable mention targets (Actor ids)
     silent: false,
 );
 

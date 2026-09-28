@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -23,13 +23,13 @@ use Illuminate\Support\Facades\Event;
  * a denormalised reaction_summary (emoji => count) on the message, recomputed on
  * every add/remove so reads never aggregate. Authorization is delegated to
  * SenderAuthorization::canReact (BOTH the channel-type reactions flag AND the
- * AddReaction grant). The actor is a Chatable stub.
+ * AddReaction grant). The actor is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
-function reactionActor(string|int $id, string $name = 'Reactor'): Chatable
+function reactionActor(string|int $id, string $name = 'Reactor'): Actor
 {
-    return new class($id, $name) implements Chatable
+    return new class($id, $name) implements Actor
     {
         public function __construct(
             private readonly string|int $id,

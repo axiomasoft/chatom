@@ -10,7 +10,7 @@ use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
 use Chatom\Plugins\Legacy\MessageContribution;
-use Chatom\Plugins\Legacy\MessagePurgeParticipant;
+use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Plugins\Legacy\Pruner;
 use Chatom\Plugins\Legacy\SpaceSchemaContributor;
 use Chatom\Spaces\Space;
@@ -116,14 +116,14 @@ final class LegacyRegistration
         return $app->tagged('chatom.legacy.outbox-consumers');
     }
 
-    /** @param class-string<MessagePurgeParticipant> $contributor */
-    public static function purgeParticipant(Application $app, string $contributor): void
+    /** @param class-string<MessagePurgeMember> $contributor */
+    public static function purgeMember(Application $app, string $contributor): void
     {
         $app->tag([$contributor], 'chatom.legacy.purge');
     }
 
-    /** @return iterable<MessagePurgeParticipant> */
-    public static function purgeParticipants(Application $app): iterable
+    /** @return iterable<MessagePurgeMember> */
+    public static function purgeMembers(Application $app): iterable
     {
         return $app->tagged('chatom.legacy.purge');
     }
@@ -216,7 +216,7 @@ final class LegacyRegistration
     /** @param array<string, mixed> $definition */
     public static function extension(Application $app, string $slug, array $definition): void
     {
-        self::addKeyed($app, 'chatom.extensions', $slug, $definition);
+        self::addKeyed($app, 'chatom.nodes', $slug, $definition);
     }
 
     /** @param class-string $provider */

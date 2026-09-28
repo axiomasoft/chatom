@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -13,7 +13,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Outbox\Models\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -47,10 +47,10 @@ it('replays the same key and intent without a second message, child, or after-co
     expect((string) $second->getKey())->toBe((string) $first->getKey())
         ->and(Message::query()->count())->toBe(1)
         ->and(OutboxMessage::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->value('state'))->toBe('committed')
-        ->and(OperationReceipt::query()->value('outcome'))->toBe('created')
-        ->and(OperationReceipt::query()->value('delivery_intent_id'))->toBe('message.created:'.$first->getKey())
+        ->and(IdempotencyReceipt::query()->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed')
+        ->and(IdempotencyReceipt::query()->value('outcome'))->toBe('created')
+        ->and(IdempotencyReceipt::query()->value('delivery_intent_id'))->toBe('message.created:'.$first->getKey())
         ->and(OutcomeAfterCommitPipe::$scheduled)->toBe(1)
         ->and(OutcomeAfterCommitPipe::$ran)->toBe(1);
 });
@@ -76,7 +76,7 @@ it('conflicts when the same key carries a different body and writes nothing new'
     expect(Message::query()->count())->toBe(1)
         ->and(Message::query()->value('body'))->toBe('original-intent')
         ->and(OutboxMessage::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('creates two messages for different keys with the same body', function (): void {
@@ -97,7 +97,7 @@ it('creates two messages for different keys with the same body', function (): vo
     ));
 
     expect(Message::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(2);
+        ->and(IdempotencyReceipt::query()->count())->toBe(2);
 });
 
 it('keeps sends without a client key as separate messages and writes no receipt', function (): void {
@@ -116,7 +116,7 @@ it('keeps sends without a client key as separate messages and writes no receipt'
     ));
 
     expect(Message::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(0);
+        ->and(IdempotencyReceipt::query()->count())->toBe(0);
 });
 
 it('does not let two actors share a client key in one channel', function (): void {
@@ -145,7 +145,7 @@ it('does not let two actors share a client key in one channel', function (): voi
     ));
 
     expect(Message::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(2);
+        ->and(IdempotencyReceipt::query()->count())->toBe(2);
 });
 
 it('rolls the message and delivery intent back with the receipt, then accepts a retry', function (): void {
@@ -167,8 +167,8 @@ it('rolls the message and delivery intent back with the receipt, then accepts a 
 
     expect(Message::query()->count())->toBe(0)
         ->and(OutboxMessage::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->value('state'))->toBe('rolled_back')
-        ->and(OperationReceipt::query()->value('resource_id'))->toBeNull();
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back')
+        ->and(IdempotencyReceipt::query()->value('resource_id'))->toBeNull();
 
     OutcomeFailurePipe::$armed = false;
     $message = app(MessageService::class)->send($payload);
@@ -176,9 +176,9 @@ it('rolls the message and delivery intent back with the receipt, then accepts a 
     expect(Message::query()->count())->toBe(1)
         ->and((string) $message->getKey())->not->toBe('')
         ->and(OutboxMessage::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->value('state'))->toBe('committed')
-        ->and(OperationReceipt::query()->value('resource_id'))->toBe((string) $message->getKey());
+        ->and(IdempotencyReceipt::query()->count())->toBe(1)
+        ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed')
+        ->and(IdempotencyReceipt::query()->value('resource_id'))->toBe((string) $message->getKey());
 });
 
 it('does not dispatch MessageSent again on replay', function (): void {
@@ -218,7 +218,7 @@ it('conflicts when the same key changes a meaning-bearing flag', function (): vo
     )))->toThrow(ReceiptConflictException::class);
 
     expect(Message::query()->count())->toBe(1)
-        ->and(OperationReceipt::query()->count())->toBe(1);
+        ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
 it('keeps the same client key independent across channels', function (): void {
@@ -240,7 +240,7 @@ it('keeps the same client key independent across channels', function (): void {
     ));
 
     expect(Message::query()->count())->toBe(2)
-        ->and(OperationReceipt::query()->count())->toBe(2);
+        ->and(IdempotencyReceipt::query()->count())->toBe(2);
 });
 
 it('persists one mention row when the same keyed send is retried', function (): void {
@@ -273,12 +273,12 @@ it('does not write a receipt when validation rejects the send', function (): voi
     )))->toThrow(MessageRejectedException::class);
 
     expect(Message::query()->count())->toBe(0)
-        ->and(OperationReceipt::query()->count())->toBe(0);
+        ->and(IdempotencyReceipt::query()->count())->toBe(0);
 });
 
-function outcomeSender(string $id): Chatable
+function outcomeSender(string $id): Actor
 {
-    return new class($id) implements Chatable
+    return new class($id) implements Actor
     {
         public function __construct(private readonly string $id) {}
 
@@ -299,7 +299,7 @@ function outcomeSender(string $id): Chatable
     };
 }
 
-function outcomeChannel(Chatable $sender): Channel
+function outcomeChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',

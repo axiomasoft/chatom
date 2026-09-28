@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Persistence;
 
-use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Data\ReceiptResult;
@@ -14,7 +14,7 @@ use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
-use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Schema\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceTransaction;
@@ -36,7 +36,7 @@ use Throwable;
  * PDO. Any other integrity error is rethrown and is not a replay. `25P02` is
  * not an outcome.
  */
-final readonly class ConnectionOperationReceiptStore implements OperationReceiptStore
+final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyReceiptStore
 {
     private const string SAVEPOINT = 'chatom_receipt';
 
@@ -127,7 +127,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
     }
 
     /**
-     * @param  Closure(OperationReceipt):ReceiptCompletion  $work
+     * @param  Closure(IdempotencyReceipt):ReceiptCompletion  $work
      */
     private function attempt(
         Connection $connection,
@@ -465,9 +465,9 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
             ?? throw new ReceiptIntentException('Receipt row was not visible on the write connection.');
     }
 
-    private function hydrate(Space $space, stdClass $row): OperationReceipt
+    private function hydrate(Space $space, stdClass $row): IdempotencyReceipt
     {
-        $model = new OperationReceipt;
+        $model = new IdempotencyReceipt;
         $model->setConnection(SpaceTransaction::connection($space)->getName());
         $model->setTable($space->table('receipts'));
         $model->setRawAttributes((array) $row, true);

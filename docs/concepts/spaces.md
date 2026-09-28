@@ -60,7 +60,7 @@ final class CrmTasksChatSpace extends ChatSpaceProvider
     App\Chatom\Spaces\CrmTasksChatSpace::class,
 ],
 
-'default_space' => Chatom\Spaces\DefaultChatSpace::class,
+'default_space' => Chatom\Spaces\DefaultSpaceProvider::class,
 ```
 
 The `default_space` is registered **first**, so an explicit space may override the `default` id if it chooses to. Unknown space ids throw `UnknownSpaceException`.
@@ -90,7 +90,7 @@ The pipeline customization you configure **on the `Space` itself** — `pipes()`
 | --- | --- | --- |
 | `id(string)` | registry key | — |
 | `host(string)` | embedding host model FQCN | `null` |
-| `participants(string)` / `withoutParticipants()` | participant model / disable members | app user model / enabled |
+| `members(string)` / `withoutMembers()` | member model / disable members | app user model / enabled |
 | `channelType(string)` | default channel-type key | `messaging` |
 | `idStrategy(string)` | `uuid7\|ulid\|bigint` | `config('chatom.ids.default')` |
 | `tablePrefix(string)` | own-table prefix | `null` (default space tables; a **second** space must prefix/map or `aliasOf()`) |
@@ -153,7 +153,7 @@ The `space` string column remains on the default schema for uniformity and for a
 - you need a second isolated chat domain;
 - the space needs a **different id strategy** (e.g. `bigint` or `ulid` while the default is `uuid7`) — id type is a per-table physical decision;
 - you want **independent scaling / retention / indexing**, separate backups, or to drop the whole module by dropping its tables;
-- a different **feature set** changes which tables exist (a participant-less or attachment-less space);
+- a different **feature set** changes which tables exist (a member-less or attachment-less space);
 - compliance or tenancy rules demand physical separation of a module's data.
 
 Own tables cost you one generated migration per space (plus your own follow-up migrations for custom columns). An alias costs nothing extra and is the same boundary as its target.
@@ -196,7 +196,7 @@ Each space chooses how its primary keys and references are typed, via `idStrateg
 The map of key → implementation lives in `config('chatom.ids.strategies')` and is resolved by `IdStrategyResolver`; an unknown key fails loudly with the list of available strategies.
 
 ::: warning Direct (1:1) channels require a uuid key
-`Chatom::channels()->direct()` derives a deterministic, idempotent channel id from a UUIDv5 hash of the sorted participant pair, so it needs a uuid key column. On a space whose id strategy is `bigint` or `ulid`, `direct()` throws `DirectChannelsUnsupportedException`. The default space is `uuid7`, so direct channels work there out of the box.
+`Chatom::channels()->direct()` derives a deterministic, idempotent channel id from a UUIDv5 hash of the sorted member pair, so it needs a uuid key column. On a space whose id strategy is `bigint` or `ulid`, `direct()` throws `DirectChannelsUnsupportedException`. The default space is `uuid7`, so direct channels work there out of the box.
 :::
 
 ## Feature flags
@@ -205,14 +205,14 @@ The map of key → implementation lives in `config('chatom.ids.strategies')` and
 
 | Feature | Default | Effect when off |
 | --- | --- | --- |
-| `participants` | enabled (set by `participants()` / `withoutParticipants()`) | no `members` table; a participant-less space |
+| `members` | enabled (set by `members()` / `withoutMembers()`) | no `members` table; a member-less space |
 | `reactions` | on | no `reactions` table |
 | `attachments` | on | no `attachments` table |
 | `pins` | on | no `pins` table |
 | `reads` | on | read-state behaviour gated off |
 | `extra_data` | on | no `extra_data` json column on channels/messages |
 | `threads` | off | — |
-| `mixed_participants` | off | — |
+| `mixed_members` | off | — |
 
 Feature flags are not just behavioural — they shape the schema. `SpaceTablesBuilder` only creates the `members`, `reactions`, `attachments` and `pins` tables when their flag is on (`channels`, `messages` and `mentions` are always present), and only adds the `extra_data` column when `extra_data` is enabled for the space. So toggling a feature off **before** generating the space's migration removes the corresponding tables/columns entirely.
 
@@ -312,11 +312,11 @@ php artisan chatom:make-space crm_tasks \
 | `name` (arg) | space id, snake/kebab-cased (e.g. `crm_tasks`) |
 | `--host=MODEL` | host model the chat embeds into → `->host(...)` |
 | `--prefix=PREFIX` | table prefix (defaults to `<name>_chat`) |
-| `--no-participants` | participant-less space — skips the members model and the members table |
+| `--no-members` | member-less space — skips the members model and the members table |
 | `--id=STRATEGY` | `uuid7\|ulid\|bigint` (defaults to `chatom.ids.default`) |
 | `--force` | overwrite existing files |
 
-This writes a `…ChatSpace` provider to `app/Chatom/Spaces/` and a concrete model per entity to `app/Chatom/Models/` (each using `HasChatomSpace`). It deliberately does **not** touch config or generate migrations — those are explicit next steps it prints. `channels`/`messages`/`mentions` models are always generated; `reactions`/`attachments`/`pins` follow the feature defaults (on); `members` is skipped with `--no-participants`.
+This writes a `…ChatSpace` provider to `app/Chatom/Spaces/` and a concrete model per entity to `app/Chatom/Models/` (each using `HasChatomSpace`). It deliberately does **not** touch config or generate migrations — those are explicit next steps it prints. `channels`/`messages`/`mentions` models are always generated; `reactions`/`attachments`/`pins` follow the feature defaults (on); `members` is skipped with `--no-members`.
 
 ### 2. Register the provider
 
@@ -423,10 +423,10 @@ Chatom::registerSpace(new MySpaceProvider); // register at runtime
 
 ## The default space
 
-`Chatom\Spaces\DefaultChatSpace` is shipped and registered on every install:
+`Chatom\Spaces\DefaultSpaceProvider` is shipped and registered on every install:
 
 ```php
-final class DefaultChatSpace extends ChatSpaceProvider
+final class DefaultSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
@@ -437,7 +437,7 @@ final class DefaultChatSpace extends ChatSpaceProvider
 }
 ```
 
-It uses the shared `chatom_*` tables (no prefix), the application's user model as participants, the global `uuid7` id strategy and every feature on — so the core works out of the box. You only add spaces when you need a second, isolated chat. Swap the default itself via `config('chatom.default_space')`.
+It uses the shared `chatom_*` tables (no prefix), the application's user model as members, the global `uuid7` id strategy and every feature on — so the core works out of the box. You only add spaces when you need a second, isolated chat. Swap the default itself via `config('chatom.default_space')`.
 
 ## See also
 

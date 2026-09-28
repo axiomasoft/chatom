@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * Attachment / Reaction child models: HasChatomKey, $guarded, a message() relation
  * resolved through the config model map, and casts for the jsonb `data` and the
  * smallint `version`. Its row is keyed by the document node's instance_id and
- * written by AttachExtensions; the handler advances its `data` on an action.
+ * written by PersistExtensionNodeState; the handler advances its `data` on an action.
  *
  * The table is created by the generated migration through
  * SpaceTablesBuilder::createExtensionTable. Add your own casts, scopes and

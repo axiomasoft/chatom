@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $retention
  * @property int $attempt
  */
-class OperationReceipt extends Model
+class IdempotencyReceipt extends Model
 {
     protected $guarded = [];
 

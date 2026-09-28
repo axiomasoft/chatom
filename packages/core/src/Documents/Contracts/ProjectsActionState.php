@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
-use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\Actor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -19,5 +19,5 @@ interface ProjectsActionState
     /**
      * @return array<string, mixed>
      */
-    public function projectAction(Model $instance, Chatable $actor): array;
+    public function projectAction(Model $instance, Actor $actor): array;
 }

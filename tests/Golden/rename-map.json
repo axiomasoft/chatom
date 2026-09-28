@@ -1,9 +1,13 @@
 {
     "schema": "chatom-golden-rename-map/v1",
     "keys": {
+        "extensions": "nodes",
         "panel": "space"
     },
     "values": {
+        "Actor [<id:1>] may not interact with extensions in channel [<id:2>].": "Actor [<id:1>] may not interact with nodes in channel [<id:2>].",
+        "api/v1/chatom/messages/{message}/extensions/{instance}/actions": "api/v1/chatom/messages/{message}/nodes/{instance}/actions",
+        "chatom.extensions.actions": "chatom.nodes.actions",
         "chatom_channels_panel_index": "chatom_channels_space_index",
         "chatom_channels_panel_last_message_at_index": "chatom_channels_space_last_message_at_index",
         "chatom_channels_panel_type_index": "chatom_channels_space_type_index",
@@ -11,6 +15,7 @@
         "chatom_outbox_panel_index": "chatom_outbox_space_index",
         "chatom_poll_extensions_panel_index": "chatom_poll_extensions_space_index",
         "chatom_poll_extensions_panel_message_id_instance_id_unique": "chatom_poll_extensions_space_message_id_instance_id_unique",
+        "extensions": "nodes",
         "forum_channels_panel_index": "forum_channels_space_index",
         "forum_channels_panel_last_message_at_index": "forum_channels_space_last_message_at_index",
         "forum_channels_panel_type_index": "forum_channels_space_type_index",
@@ -23,6 +28,8 @@
         "panel": "space",
         "panel_id": "space"
     },
-    "routes": {},
+    "routes": {
+        "chatom.extensions.actions": "chatom.nodes.actions"
+    },
     "event_types": {}
 }

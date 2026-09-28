@@ -53,7 +53,7 @@
     "attachments": {
       "type": "array"
     },
-    "extensions": {
+    "nodes": {
       "type": "array"
     },
     "body": {
