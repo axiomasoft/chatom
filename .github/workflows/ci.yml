@@ -88,13 +88,17 @@ jobs:
           npm ci
           npm run docs:build
 
+      - uses: pnpm/action-setup@v4
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: pnpm
 
       - name: Shared contract fixtures and client surface (TypeScript)
-        run: bash scripts/check-clients.sh
+        run: |
+          bash scripts/check-clients.sh
+          pnpm lint:packages
 
   test:
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
@@ -346,10 +350,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - uses: pnpm/action-setup@v4
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: pnpm
 
       - name: Install monorepo PHP deps
         run: composer install --prefer-dist --no-interaction --no-progress
@@ -573,7 +579,11 @@ jobs:
         node: ['22', '24']
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: bash scripts/check-clients.sh
+          cache: pnpm
+      - run: |
+          bash scripts/check-clients.sh
+          pnpm lint:packages

@@ -48,7 +48,7 @@
                     "chatom_poll_*"
                 ],
                 "npm": [
-                    "@chatom/poll"
+                    "@axiomasoft/chatom-poll"
                 ]
             }
         }

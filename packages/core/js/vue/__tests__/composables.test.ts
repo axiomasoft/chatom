@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest";
+import { defineComponent, h, nextTick, type Component } from "vue";
+import { mount } from "@vue/test-utils";
+import type { ChatomChat } from "@axiomasoft/chatom";
+import { channelName } from "@axiomasoft/chatom";
+import {
+  BASE,
+  channelPage,
+  channelRecord,
+  flush,
+  makeChat,
+  makeFetch,
+  page,
+  recovery,
+  serverMessage,
+} from "./helpers.js";
+import ChatProvider from "../components/ChatProvider.vue";
+import { useChannels } from "../composables/useChannels.js";
+import { useMessages } from "../composables/useMessages.js";
+import { useChatom } from "../composables/useChatom.js";
+
+/**
+ * Mount `child` (which consumes the composables via `inject`) under a real
+ * `ChatProvider` parent. `provide`/`inject` cannot resolve within the SAME
+ * component instance, so the consumer must be a descendant of the provider.
+ */
+function mountUnderChat(chat: ChatomChat, child: Component) {
+  return mount(
+    defineComponent({
+      setup() {
+        return () =>
+          h(ChatProvider, { chat } as never, { default: () => h(child) });
+      },
+    }),
+  );
+}
+
+describe("useChatom", () => {
+  it("throws a clear error when no chat is provided", () => {
+    const Comp = defineComponent({
+      setup() {
+        useChatom();
+        return () => h("div");
+      },
+    });
+    expect(() => mount(Comp)).toThrow(/No ChatomChat provided/);
+  });
+});
+
+describe("useChannels", () => {
+  it("loads the channel list and reacts to store changes", async () => {
+    const { fetch } = makeFetch([
+      { json: channelPage([channelRecord("a", "Alpha")]) },
+    ]);
+    const { chat } = makeChat(fetch);
+
+    const Child = defineComponent({
+      setup() {
+        const { channels } = useChannels();
+        return () => h("div", channels.value.map((c) => c.id).join(","));
+      },
+    });
+
+    const wrapper = mountUnderChat(chat, Child);
+    await flush();
+    await nextTick();
+    expect(wrapper.text()).toBe("a");
+
+    // A new channel pushed into the store appears reactively.
+    chat.store.upsertChannel(
+      channelRecord("b", "Beta") as unknown as Parameters<
+        typeof chat.store.upsertChannel
+      >[0],
+    );
+    await nextTick();
+    expect(wrapper.text()).toBe("a,b");
+  });
+});
+
+describe("useMessages", () => {
+  it("renders newest-first store messages and reacts to a realtime insert", async () => {
+    const { fetch } = makeFetch([
+      { json: recovery([serverMessage({ id: "m1" })]) },
+    ]);
+    const { chat, transport } = makeChat(fetch, { userId: "42" });
+
+    const Child = defineComponent({
+      setup() {
+        const { messages } = useMessages("c");
+        return () => h("div", messages.value.map((m) => m.id).join(","));
+      },
+    });
+
+    const wrapper = mountUnderChat(chat, Child);
+    await flush();
+    await nextTick();
+    expect(wrapper.text()).toBe("m1");
+
+    transport.emit(channelName("c"), "message.created", {
+      id: "m2",
+      channel_id: "c",
+      sender_id: "99",
+      type: "regular",
+      body: "yo",
+      resource_revision: 1,
+      channel_position: 2,
+    });
+    await nextTick();
+    expect(wrapper.text()).toBe("m2,m1");
+  });
+
+  it("loadMore stitches the next page via the cursor", async () => {
+    const { fetch, calls } = makeFetch([
+      { json: recovery([serverMessage({ id: "m3", created_at: "2026-06-30T10:03:00.000Z" })], "CURSOR2") },
+      { json: page([
+          serverMessage({ id: "m2", created_at: "2026-06-30T10:02:00.000Z" }),
+          serverMessage({ id: "m1", created_at: "2026-06-30T10:01:00.000Z" }),
+        ], null) },
+    ]);
+    const { chat } = makeChat(fetch, { userId: "42" });
+
+    let api: ReturnType<typeof useMessages> | null = null;
+    const Child = defineComponent({
+      setup() {
+        api = useMessages("c");
+        return () => h("div", api!.messages.value.map((m) => m.id).join(","));
+      },
+    });
+
+    const wrapper = mountUnderChat(chat, Child);
+    await flush();
+    await nextTick();
+    expect(wrapper.text()).toBe("m3");
+    expect(api!.hasMore.value).toBe(true);
+
+    const more = await api!.loadMore();
+    await nextTick();
+    expect(more).toBe(true);
+    expect(wrapper.text()).toBe("m3,m2,m1");
+    expect(api!.hasMore.value).toBe(false);
+
+    const secondUrl = new URL(calls[1]!.url);
+    expect(secondUrl.searchParams.get("cursor")).toBe("CURSOR2");
+    expect(calls[0]!.url.startsWith(BASE)).toBe(true);
+  });
+});

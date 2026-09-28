@@ -1,5 +1,5 @@
 {
-  "name": "@chatom/docs",
+  "name": "@axiomasoft/chatom-docs",
   "version": "0.1.0",
   "private": true,
   "description": "Bilingual (EN/RU) VitePress documentation for axiomasoft/chatom.",

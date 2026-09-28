@@ -50,7 +50,7 @@
                     "chatom-voice"
                 ],
                 "npm": [
-                    "@chatom/voice"
+                    "@axiomasoft/chatom-voice"
                 ]
             }
         }

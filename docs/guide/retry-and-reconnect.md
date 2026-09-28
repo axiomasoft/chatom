@@ -8,7 +8,7 @@ release_truth: mixed
 
 Cookbook for UX02. Packed proof is `tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json` (P11.3). Workspace `file:` / `npm link` installs are not this proof.
 
-Observed on `@chatom/client` (ESM + advertised CJS) with two `ChatomChat` instances:
+Observed on `@axiomasoft/chatom` (ESM-only) with two `ChatomChat` instances:
 
 | Outcome | Meaning |
 | --- | --- |

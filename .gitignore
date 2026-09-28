@@ -66,18 +66,17 @@ packages/**/home/
 # Task plan session cache (regenerated per invocation)
 **/.plan-cache/
 
-clients/**/node_modules
-clients/**/dist
-clients/node_modules
-clients/**/*.tsbuildinfo
-clients/package-lock.json
+node_modules/
+packages/*/dist/
+apps/*/dist/
+**/*.tsbuildinfo
 
-# --- Playwright e2e artifacts (U4d) — generated, never source ---
-clients/**/test-results/
-clients/**/playwright-report/
-clients/**/playwright/.cache/
-clients/**/blob-report/
-clients/**/.playwright/
+# Playwright generated artifacts
+apps/playground/test-results/
+apps/playground/playwright-report/
+apps/playground/playwright/.cache/
+apps/playground/blob-report/
+apps/playground/.playwright/
 
 # --- Playwright MCP verification artifacts (not source) ---
 .playwright-mcp/

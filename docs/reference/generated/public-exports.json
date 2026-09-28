@@ -56,50 +56,47 @@
     ],
     "npm": [
         {
-            "name": "@chatom/client",
+            "name": "@axiomasoft/chatom",
             "exports": [
                 ".",
-                "./package.json"
+                "./package.json",
+                "./react",
+                "./vue",
+                "./vue/style.css",
+                "./vue/theme.css",
+                "./vue/theme/*.css",
+                "./widget",
+                "./widget/chatom-widget.js"
             ],
-            "source": "clients/client/package.json"
+            "source": "packages/core/package.json"
         },
         {
-            "name": "@chatom/forum",
+            "name": "@axiomasoft/chatom-forum",
             "exports": [
                 ".",
                 "./package.json",
                 "./vue",
                 "./vue/style.css"
             ],
-            "source": "clients/forum/package.json"
+            "source": "packages/forum/package.json"
         },
         {
-            "name": "@chatom/poll",
+            "name": "@axiomasoft/chatom-poll",
             "exports": [
-                ".",
                 "./package.json",
-                "./style.css"
+                "./vue",
+                "./vue/style.css"
             ],
-            "source": "clients/poll/package.json"
+            "source": "packages/poll/package.json"
         },
         {
-            "name": "@chatom/react",
+            "name": "@axiomasoft/chatom-voice",
             "exports": [
-                ".",
-                "./package.json"
-            ],
-            "source": "clients/react/package.json"
-        },
-        {
-            "name": "@chatom/vue",
-            "exports": [
-                ".",
                 "./package.json",
-                "./style.css",
-                "./theme.css",
-                "./theme/*.css"
+                "./vue",
+                "./vue/style.css"
             ],
-            "source": "clients/vue/package.json"
+            "source": "packages/voice/package.json"
         }
     ],
     "php": {

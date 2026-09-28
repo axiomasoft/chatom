@@ -1,31 +1,22 @@
 #!/usr/bin/env node
 /**
- * Packed @chatom/client + @chatom/forum scenario runner (P11.3).
+ * Packed @axiomasoft/chatom + @axiomasoft/chatom-forum scenario runner (P11.3).
  * Executed inside a disposable consumer that installed npm-pack tarballs.
  */
 
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(join(root, "package.json"));
 
 const {
   ChatomClient,
+  ChatomApiError,
   ChatomChat,
   FakeTransport,
   channelName,
-} = await import("@chatom/client");
-const { ForumClient, createForumClient, DEFAULT_FORUM_PANEL } = await import("@chatom/forum");
+} = await import("@axiomasoft/chatom");
+const { ForumClient, createForumClient, DEFAULT_FORUM_PANEL } = await import("@axiomasoft/chatom-forum");
 
-const cjs = require("@chatom/client");
-if (typeof cjs.ChatomClient !== "function" || typeof cjs.createChatomClient !== "function") {
-  throw new Error("CJS require('@chatom/client') did not expose ChatomClient");
-}
-const forumCjs = require("@chatom/forum");
-if (typeof forumCjs.ForumClient !== "function" || typeof forumCjs.createForumClient !== "function") {
-  throw new Error("CJS require('@chatom/forum') did not expose ForumClient");
+const { createChatomClient } = await import("@axiomasoft/chatom");
+if (!(createChatomClient({ baseUrl: "https://example.test" }) instanceof ChatomClient)) {
+  throw new Error("ESM factory and client do not share the same core module");
 }
 
 function fail(message) {
@@ -113,11 +104,19 @@ function recovery(messages, disposition = "replace", channelId = "c") {
 const report = { exports: {}, ux02: {}, ux03: {}, ux04: {} };
 
 assert(typeof ForumClient === "function", "missing ForumClient");
+const rejectedForum = createForumClient({
+  baseUrl: "https://app.test/api/v1/chatom",
+  fetch: makeFetch([{ status: 403, json: { error: "forbidden" } }]).fetch,
+});
+await rejectedForum.listTopics().then(
+  () => fail("forum error probe unexpectedly succeeded"),
+  (error) => assert(error instanceof ChatomApiError, "forum bundled a second core error class"),
+);
 report.exports = {
   esm_chatom_client: true,
-  cjs_chatom_client: true,
+  core_single_instance: true,
   esm_chatom_forum: typeof createForumClient === "function",
-  cjs_chatom_forum: true,
+  esm_only: true,
   default_forum_panel: DEFAULT_FORUM_PANEL,
 };
 
@@ -281,7 +280,7 @@ report.ux04 = {
   accepted_answer: true,
   moderation: true,
   panel: DEFAULT_FORUM_PANEL,
-  server_evidence: "tests/Feature/Forum",
+  server_evidence: "packages/forum/tests/Feature",
 };
 
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

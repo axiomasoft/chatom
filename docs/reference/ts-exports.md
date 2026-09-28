@@ -1,6 +1,6 @@
 ---
 title: TypeScript public exports
-description: Generated npm export maps and @chatom/client public symbols from the P07 client-surface inventory.
+description: Generated npm export maps and @axiomasoft/chatom public symbols from the P07 client-surface inventory.
 release_truth: current
 generated: true
 ---
@@ -10,19 +10,18 @@ generated: true
 # TypeScript public exports
 
 Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).
-Packed proof for `@chatom/client` and `@chatom/forum` is the P11.3 receipt, not this list.
+Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.3 receipt, not this list.
 
 ## npm packages
 
 | Package | Export keys | Manifest |
 | --- | --- | --- |
-| `@chatom/client` | `.`, `./package.json` | `clients/client/package.json` |
-| `@chatom/forum` | `.`, `./package.json`, `./vue`, `./vue/style.css` | `clients/forum/package.json` |
-| `@chatom/poll` | `.`, `./package.json`, `./style.css` | `clients/poll/package.json` |
-| `@chatom/react` | `.`, `./package.json` | `clients/react/package.json` |
-| `@chatom/vue` | `.`, `./package.json`, `./style.css`, `./theme.css`, `./theme/*.css` | `clients/vue/package.json` |
+| `@axiomasoft/chatom` | `.`, `./package.json`, `./react`, `./vue`, `./vue/style.css`, `./vue/theme.css`, `./vue/theme/*.css`, `./widget`, `./widget/chatom-widget.js` | `packages/core/package.json` |
+| `@axiomasoft/chatom-forum` | `.`, `./package.json`, `./vue`, `./vue/style.css` | `packages/forum/package.json` |
+| `@axiomasoft/chatom-poll` | `./package.json`, `./vue`, `./vue/style.css` | `packages/poll/package.json` |
+| `@axiomasoft/chatom-voice` | `./package.json`, `./vue`, `./vue/style.css` | `packages/voice/package.json` |
 
-## `@chatom/client` symbols
+## `@axiomasoft/chatom` symbols
 
 - `//`
 - `AddMemberInput`

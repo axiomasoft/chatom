@@ -13,9 +13,9 @@ test('the packed TypeScript and forum receipt is green', function (): void {
     expect($receipt['status'])->toBe('green')
         ->and($receipt['expect'])->toBe('green')
         ->and($receipt['report']['exports']['esm_chatom_client'])->toBeTrue()
-        ->and($receipt['report']['exports']['cjs_chatom_client'])->toBeTrue()
+        ->and($receipt['report']['exports']['core_single_instance'])->toBeTrue()
         ->and($receipt['report']['exports']['esm_chatom_forum'])->toBeTrue()
-        ->and($receipt['report']['exports']['cjs_chatom_forum'])->toBeTrue()
+        ->and($receipt['report']['exports']['esm_only'])->toBeTrue()
         ->and($receipt['report']['ux02']['reconnect_recovered'])->toBeTrue()
         ->and($receipt['report']['ux02']['optimistic_send'])->toBeTrue()
         ->and($receipt['report']['ux02']['retry'])->toBeTrue()
@@ -26,5 +26,5 @@ test('the packed TypeScript and forum receipt is green', function (): void {
         ->and($receipt['report']['ux04']['vote'])->toBeTrue()
         ->and($receipt['report']['ux04']['accepted_answer'])->toBeTrue()
         ->and($receipt['report']['ux04']['moderation'])->toBeTrue()
-        ->and($receipt['report']['ux04']['server_evidence'])->toBe('tests/Feature/Forum');
+        ->and($receipt['report']['ux04']['server_evidence'])->toBe('packages/forum/tests/Feature');
 });

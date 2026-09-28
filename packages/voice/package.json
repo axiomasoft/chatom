@@ -1,0 +1,55 @@
+{
+  "name": "@axiomasoft/chatom-voice",
+  "version": "1.0.0-rc.1",
+  "description": "Voice-message extension renderer for chatom \u2014 a render-only Vue player over @axiomasoft/chatom/vue for the chatom.voice extension node (Slice 2b).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
+    },
+    "./vue/style.css": {
+      "types": "./dist/vue/style.css.d.ts",
+      "default": "./dist/vue/style.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs",
+    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit",
+    "test": "vitest run -c js/vue/vitest.config.ts",
+    "lint:package": "publint && attw --pack . --profile esm-only"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@axiomasoft/chatom": "workspace:^",
+    "vue": "^3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@axiomasoft/chatom": "workspace:^",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "publint": "^0.3.24",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "@vue/test-utils": "^2.4.0",
+    "happy-dom": "^15.11.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

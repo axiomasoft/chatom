@@ -4,7 +4,7 @@ Embeddable, transport-agnostic Laravel chat **engine** — panels, channels, mem
 
 Current Composer names: `axiomasoft/chatom` (engine), `axiomasoft/chatom-full` (engine + delivery + attachments + presence). Forum/poll/voice stay `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice`. `axiomasoft/chatom-core` is not an install name.
 
-Path-repository clones and npm workspaces are not release proof. Packed consumers: P11.2 Laravel comments, P11.3 `@chatom/client` + `@chatom/forum` tarballs. See [Release truth](docs/reference/release-truth.md).
+Path-repository clones and npm workspaces are not release proof. Packed consumers: P11.2 Laravel comments, P11.3 `@axiomasoft/chatom` + `@axiomasoft/chatom-forum` tarballs. See [Release truth](docs/reference/release-truth.md).
 
 ## Documentation
 

@@ -85,6 +85,15 @@ test('ownership gate: live surfaces match the shrink-only baseline', function ()
     expect($report->isGreen())->toBeTrue($report->diagnostics());
 });
 
+test('negative control: npm names are owned by their actual package directory', function (): void {
+    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-npm');
+
+    expect($registry->violations())->toBe([
+        ['kind' => 'npm', 'object' => '@axiomasoft/chatom', 'found_in' => 'poll', 'declared_by' => 'core'],
+    ]);
+    expect($registry->facts())->toContain(['kind' => 'npm', 'object' => 'playground', 'found_in' => '-']);
+});
+
 test('negative control: foreign-namespace', function (): void {
     $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace')->compare(ownershipEmptyBaseline());
     expect($report->isGreen())->toBeFalse()->and($report->new)->toBe([

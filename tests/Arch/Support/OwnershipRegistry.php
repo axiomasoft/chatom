@@ -240,14 +240,14 @@ final class OwnershipRegistry
                 }
             }
         }
-        foreach (glob($this->root.'/clients/*/package.json') ?: [] as $manifest) {
+        foreach (array_merge(glob($this->root.'/packages/*/package.json') ?: [], glob($this->root.'/apps/*/package.json') ?: []) as $manifest) {
             $name = self::json($manifest)['name'] ?? null;
 
             if (! is_string($name) || $name === '') {
                 throw new InvalidArgumentException('Missing npm name in '.$manifest);
             }
-            // Until P02.7 the npm workspaces have no PHP package path; use the declared owner.
-            $this->fact('npm', $name, $this->owners('npm', $name)[0] ?? '-');
+            $package = str_starts_with($manifest, $this->root.'/packages/') ? basename(dirname($manifest)) : '-';
+            $this->fact('npm', $name, $package);
         }
     }
 

@@ -1,0 +1,103 @@
+{
+  "name": "@axiomasoft/chatom",
+  "version": "1.0.0-rc.1",
+  "description": "chatom TypeScript SDK: headless client, Vue and React UI kits, embeddable widget.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/widget/*"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.js"
+    },
+    "./vue/style.css": {
+      "types": "./dist/vue/style.css.d.ts",
+      "default": "./dist/vue/style.css"
+    },
+    "./vue/theme.css": {
+      "types": "./dist/vue/theme.css.d.ts",
+      "default": "./dist/vue/theme.css"
+    },
+    "./vue/theme/*.css": {
+      "types": "./dist/vue/theme/*.css.d.ts",
+      "default": "./dist/vue/theme/*.css"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./widget": {
+      "types": "./dist/widget/index.d.ts",
+      "import": "./dist/widget/chatom-widget.mjs"
+    },
+    "./widget/chatom-widget.js": {
+      "types": "./dist/widget/chatom-widget.d.ts",
+      "default": "./dist/widget/chatom-widget.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs",
+    "build:core": "vite build -c js/core/vite.config.ts",
+    "build:vue": "vite build -c js/vue/vite.config.ts",
+    "build:react": "vite build -c js/react/vite.config.ts",
+    "build:widget": "vite build -c js/widget/vite.config.ts",
+    "build:types": "vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json",
+    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
+    "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts",
+    "demo": "vite -c js/widget-demo/vite.config.ts",
+    "lint:package": "publint && attw --pack . --profile esm-only"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "laravel-echo": "^1.16.0 || ^2.0.0",
+    "vue": "^3.3.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "laravel-echo": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "^22.20.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "@vue/test-utils": "^2.4.0",
+    "happy-dom": "^15.11.0",
+    "publint": "^0.3.24",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

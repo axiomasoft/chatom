@@ -207,7 +207,7 @@ it('collapses the framework vendor: chatom.poll -> chatom_poll_extensions (not d
 
 it('matches the hand-written poll package table name (ground truth parity)', function (): void {
     // The collapsed name the generator produces for chatom.poll MUST be the exact
-    // table the shipped @chatom/poll migration creates — otherwise the generator
+    // table the shipped @axiomasoft/chatom-poll/vue migration creates — otherwise the generator
     // would scaffold a divergent table for the framework's own dogfood extension.
     Artisan::call('chatom:make-extension', ['slug' => 'chatom.poll']);
 

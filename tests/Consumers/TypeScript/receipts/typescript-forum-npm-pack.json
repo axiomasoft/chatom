@@ -2,20 +2,20 @@
     "row_id": "typescript-forum-npm-pack",
     "status": "green",
     "expect": "green",
-    "observed_at": "2026-09-25T09:28:32+00:00",
-    "node": "v24.5.0",
+    "observed_at": "2026-09-28T08:21:32+00:00",
+    "node": "v24.12.0",
     "npm": "11.6.2",
     "command": "scripts/test-typescript-reference-consumer.sh",
     "artifact_sha256": {
-        "chatom-client-0.0.0.tgz": "248cd3afdaf5f366c2ef6ea3deadfa8d372f578bda33417506320cc231ab240f",
-        "chatom-forum-0.0.0.tgz": "e1613e557102b0747464122addd48aeba39ad4d304b334114fba0fdd02ee410f"
+        "axiomasoft-chatom-1.0.0-rc.1.tgz": "819b686662d93a2e082181e95eb2c85667b009c5cc5fda5fd85c7d6322089e0c",
+        "axiomasoft-chatom-forum-1.0.0-rc.1.tgz": "2a8ae962b238176b4a8905264f2da5e5d8503258955350663a353162e4268cbe"
     },
     "report": {
         "exports": {
             "esm_chatom_client": true,
-            "cjs_chatom_client": true,
+            "core_single_instance": true,
             "esm_chatom_forum": true,
-            "cjs_chatom_forum": true,
+            "esm_only": true,
             "default_forum_panel": "forum"
         },
         "ux02": {
@@ -38,7 +38,7 @@
             "accepted_answer": true,
             "moderation": true,
             "panel": "forum",
-            "server_evidence": "tests/Feature/Forum"
+            "server_evidence": "packages/forum/tests/Feature"
         }
     }
 }

@@ -3,7 +3,6 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CLIENTS="${ROOT}/clients"
 ARTIFACTS="${ROOT}/var/npm-pack"
 RECEIPTS="${ROOT}/tests/Consumers/TypeScript/receipts"
 WORK_ROOT="${CONSUMER_WORK_ROOT:-${ROOT}/var/consumer-work}"
@@ -19,29 +18,12 @@ require_cmd() {
 pack_workspace() {
   mkdir -p "$ARTIFACTS"
   (
-    cd "$CLIENTS"
-    if [[ ! -d node_modules ]]; then
-      if [[ -f package-lock.json ]]; then
-        npm ci
-      else
-        npm install
-      fi
-    fi
-    npm run build --workspace=@chatom/client
-    npm run build --workspace=@chatom/vue || true
-    (
-      cd "${CLIENTS}/forum"
-      npx tsup
-      npm run build:vue || log "forum vue subpath skipped (optional ESM-only)"
-    )
-  )
-  (
-    cd "${CLIENTS}/client"
-    npm pack --pack-destination "$ARTIFACTS"
-  )
-  (
-    cd "${CLIENTS}/forum"
-    npm pack --pack-destination "$ARTIFACTS"
+    cd "$ROOT"
+    pnpm install --frozen-lockfile
+    pnpm --filter @axiomasoft/chatom build
+    pnpm --filter @axiomasoft/chatom-forum... build
+    pnpm --filter @axiomasoft/chatom pack --pack-destination "$ARTIFACTS"
+    pnpm --filter @axiomasoft/chatom-forum pack --pack-destination "$ARTIFACTS"
   )
 }
 
@@ -52,13 +34,14 @@ assert_tarball() {
   listing="$(tar -tzf "$tgz")"
   printf '%s\n' "$listing" | grep -F -- "$dist_entry" >/dev/null \
     || die "${tgz} missing ${dist_entry}"
-  if printf '%s\n' "$listing" | grep -E '^package/src/' >/dev/null; then
-    die "${tgz} contains src/; packed proof must be dist exports"
+  if printf '%s\n' "$listing" | grep -E '^package/(src|js)/' >/dev/null; then
+    die "${tgz} contains sources; packed proof must be dist exports"
   fi
 }
 
 main() {
   require_cmd npm
+  require_cmd pnpm
   require_cmd node
   require_cmd tar
   [[ -f "$SCENARIO" ]] || die "missing ${SCENARIO}"
@@ -67,14 +50,16 @@ main() {
   pack_workspace
 
   local client_tgz forum_tgz
-  client_tgz="$(ls -1 "${ARTIFACTS}"/chatom-client-*.tgz | tail -n1)"
-  forum_tgz="$(ls -1 "${ARTIFACTS}"/chatom-forum-*.tgz | tail -n1)"
+  client_tgz="${ARTIFACTS}/axiomasoft-chatom-1.0.0-rc.1.tgz"
+  forum_tgz="${ARTIFACTS}/axiomasoft-chatom-forum-1.0.0-rc.1.tgz"
   [[ -f "$client_tgz" ]] || die "missing client tarball"
   [[ -f "$forum_tgz" ]] || die "missing forum tarball"
-  assert_tarball "$client_tgz" "package/dist/index.js"
-  assert_tarball "$client_tgz" "package/dist/index.cjs"
-  assert_tarball "$forum_tgz" "package/dist/index.js"
-  assert_tarball "$forum_tgz" "package/dist/index.cjs"
+  assert_tarball "$client_tgz" "package/dist/core/index.js"
+  assert_tarball "$client_tgz" "package/dist/vue/index.js"
+  assert_tarball "$client_tgz" "package/dist/react/index.js"
+  assert_tarball "$client_tgz" "package/dist/widget/chatom-widget.mjs"
+  assert_tarball "$forum_tgz" "package/dist/core/index.js"
+  assert_tarball "$forum_tgz" "package/dist/vue/index.js"
 
   local app_dir
   app_dir="$(mktemp -d "${WORK_ROOT}/typescript-chat.XXXXXX")"
@@ -84,11 +69,11 @@ main() {
     cd "$app_dir"
     npm init -y >/dev/null
     npm install "$client_tgz" "$forum_tgz"
-    node -e "const p=require.resolve('@chatom/client'); if (p.includes('/clients/client/')) process.exit(1);"
+    node --input-type=module -e "const p=import.meta.resolve('@axiomasoft/chatom'); if (p.includes('/packages/core/')) process.exit(1);"
+    node --input-type=module -e 'import { readFileSync } from "node:fs"; for (const name of ["@axiomasoft/chatom", "@axiomasoft/chatom-forum"]) { const manifest=JSON.parse(readFileSync(new URL(import.meta.resolve(name+"/package.json")), "utf8")); if (JSON.stringify(manifest.exports).includes("require")) throw new Error("CJS export in "+name); }'
     cp "$SCENARIO" ./scenarios.mjs
     node ./scenarios.mjs > "${app_dir}/report.json"
-    node --input-type=commonjs -e "const c=require('@chatom/client'); if (typeof c.ChatomClient !== 'function') process.exit(1);"
-    node --input-type=commonjs -e "const f=require('@chatom/forum'); if (typeof f.ForumClient !== 'function') process.exit(1);"
+    node --input-type=module -e "const c=await import('@axiomasoft/chatom'); const f=await import('@axiomasoft/chatom-forum'); if (typeof c.ChatomClient !== 'function' || typeof f.ForumClient !== 'function') process.exit(1);"
   )
 
   php -r '

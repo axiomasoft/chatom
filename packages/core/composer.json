@@ -119,10 +119,7 @@
                     "typing.*"
                 ],
                 "npm": [
-                    "@chatom/client",
-                    "@chatom/vue",
-                    "@chatom/react",
-                    "@chatom/widget"
+                    "@axiomasoft/chatom"
                 ]
             }
         }

@@ -41,11 +41,17 @@ function chatomApiRefEncode(array $payload): string
  * @param  array<string, mixed>  $inputs
  * @return array<string, mixed>
  */
-function chatomApiRefBuildPayload(array $inputs): array
+function chatomApiRefBuildPayload(array $inputs, ?string $root = null): array
 {
     $php = $inputs['php'] ?? [];
     $packages = $inputs['packages'] ?? [];
     $npm = $inputs['npm'] ?? [];
+    foreach ($npm as &$row) {
+        $manifest = chatomApiRefLoadJson(chatomApiRefRoot($root).'/'.$row['source']);
+        $row['name'] = $manifest['name'];
+        $row['exports'] = array_keys($manifest['exports']);
+    }
+    unset($row);
     $ts = $inputs['ts_exports'] ?? [];
 
     foreach (['contracts', 'exceptions', 'facade_methods', 'commands', 'providers'] as $key) {
@@ -145,7 +151,7 @@ function chatomApiRefTsMarkdown(array $payload): string
     $lines = [
         '---',
         'title: TypeScript public exports',
-        'description: Generated npm export maps and @chatom/client public symbols from the P07 client-surface inventory.',
+        'description: Generated npm export maps and @axiomasoft/chatom public symbols from the P07 client-surface inventory.',
         'release_truth: current',
         'generated: true',
         '---',
@@ -155,7 +161,7 @@ function chatomApiRefTsMarkdown(array $payload): string
         '# TypeScript public exports',
         '',
         'Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).',
-        'Packed proof for `@chatom/client` and `@chatom/forum` is the P11.3 receipt, not this list.',
+        'Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.3 receipt, not this list.',
         '',
         '## npm packages',
         '',
@@ -167,7 +173,7 @@ function chatomApiRefTsMarkdown(array $payload): string
         $lines[] = '| `'.$row['name'].'` | '.$exports.' | `'.$row['source'].'` |';
     }
     $lines[] = '';
-    $lines[] = '## `@chatom/client` symbols';
+    $lines[] = '## `@axiomasoft/chatom` symbols';
     $lines[] = '';
     foreach ($payload['ts_exports'] as $symbol) {
         $lines[] = '- `'.$symbol.'`';
@@ -183,7 +189,7 @@ function chatomApiRefTsMarkdown(array $payload): string
 function chatomApiRefRender(string $root): array
 {
     $inputs = chatomApiRefLoadJson($root.'/tests/Consumers/Docs/api-reference-inputs.json');
-    $payload = chatomApiRefBuildPayload($inputs);
+    $payload = chatomApiRefBuildPayload($inputs, $root);
 
     return [
         'json' => chatomApiRefEncode($payload),

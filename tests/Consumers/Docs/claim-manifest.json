@@ -434,7 +434,7 @@
         "findings/P07/client-contract.md",
         "findings/P07/downstream-contract.md"
       ],
-      "notes": "Retry, two-device and reconnect on packed @chatom/client."
+      "notes": "Retry, two-device and reconnect on packed @axiomasoft/chatom."
     },
     {
       "id": "UX03",

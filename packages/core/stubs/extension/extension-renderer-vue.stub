@@ -4,7 +4,7 @@
  *
  * Wire it into the node→component registry once, near your app root:
  *
- *   import { provideExtensions } from "@chatom/vue";
+ *   import { provideExtensions } from "@axiomasoft/chatom/vue";
  *   import {{ studly }}Renderer from "./{{ studly }}.vue";
  *
  *   provideExtensions({ "{{ slug }}": {{ studly }}Renderer });
@@ -19,8 +19,8 @@
  * from the snapshot and a stateful node draws the live tally.
  */
 import { computed } from "vue";
-import type { ChatomExtensionNode } from "@chatom/client";
-import { useExtensionState } from "@chatom/vue";
+import type { ChatomExtensionNode } from "@axiomasoft/chatom";
+import { useExtensionState } from "@axiomasoft/chatom/vue";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` snapshot, `fallbackText`). */

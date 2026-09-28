@@ -1,0 +1,37 @@
+{
+  "name": "playground",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "In-memory demo app for @axiomasoft/chatom/vue \u2014 runs the themed chat UI on a fake fetch + FakeTransport (no backend). Not published.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:report": "playwright show-report",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "@axiomasoft/chatom": "workspace:*",
+    "@axiomasoft/chatom-forum": "workspace:*",
+    "@axiomasoft/chatom-poll": "workspace:*",
+    "@axiomasoft/chatom-voice": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "@vue/test-utils": "^2.4.0",
+    "happy-dom": "^15.11.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue-tsc": "^2.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -67,7 +67,7 @@
                     "chatom.forum.*"
                 ],
                 "npm": [
-                    "@chatom/forum"
+                    "@axiomasoft/chatom-forum"
                 ]
             }
         }
