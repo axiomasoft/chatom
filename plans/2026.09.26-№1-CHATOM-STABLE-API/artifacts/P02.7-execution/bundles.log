@@ -1,0 +1,3 @@
+Vue literal grep count: 2 (diagnostic strings); all production core imports are type-only and erased
+Widget exact core grep count: 0; no external core imports
+Forum runtime import: external core preserved; packed consumer shared error-class identity passes

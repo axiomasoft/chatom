@@ -1,0 +1,228 @@
+packages/core build$ pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types
+packages/core build: $ vite build -c js/core/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 10 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/core/index.js  62.85 kB │ gzip: 15.28 kB │ map: 193.82 kB
+packages/core build: ✓ built in 123ms
+packages/core build: $ vite build -c js/vue/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 92 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/vue/index.js  69.86 kB │ gzip: 17.00 kB │ map: 238.90 kB
+packages/core build: ✓ built in 457ms
+packages/core build: $ vite build -c js/react/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 23 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/react/index.js  19.14 kB │ gzip: 5.32 kB │ map: 85.12 kB
+packages/core build: ✓ built in 84ms
+packages/core build: $ vite build -c js/widget/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 116 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/widget/chatom-widget.js  203.53 kB │ gzip: 60.69 kB │ map: 1,021.68 kB
+packages/core build: dist/widget/chatom-widget.mjs  303.42 kB │ gzip: 77.63 kB │ map: 1,047.76 kB
+packages/core build: ✓ built in 920ms
+packages/core build: $ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+packages/core build: js/vue/components/Avatar.vue(15,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/Avatar.vue(15,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/components/Avatar.vue(15,25): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/components/ChannelList.vue(16,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/ChannelList.vue(16,25): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/ChannelView.vue(17,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/ChannelView.vue(17,25): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/MessageActions.vue(18,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageActions.vue(18,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/components/MessageActions.vue(18,30): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/MessageAttachments.vue(18,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageBody.vue(20,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageInput.vue(15,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageInput.vue(15,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/components/MessageInput.vue(90,41): error TS7006: Parameter 'item' implicitly has an 'any' type.
+packages/core build: js/vue/components/MessageItem.vue(23,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageItem.vue(23,20): error TS2305: Module '"vue"' has no exported member 'nextTick'.
+packages/core build: js/vue/components/MessageItem.vue(23,30): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/components/MessageItem.vue(23,35): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/components/MessageItem.vue(23,47): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/MessageList.vue(18,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/MessageList.vue(18,20): error TS2305: Module '"vue"' has no exported member 'nextTick'.
+packages/core build: js/vue/components/MessageList.vue(18,30): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/components/MessageList.vue(18,35): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/components/MessageList.vue(18,47): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/MessageReactions.vue(14,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/components/registry.ts(29,3): error TS2305: Module '"vue"' has no exported member 'inject'.
+packages/core build: js/vue/components/registry.ts(30,3): error TS2305: Module '"vue"' has no exported member 'markRaw'.
+packages/core build: js/vue/components/registry.ts(31,3): error TS2305: Module '"vue"' has no exported member 'provide'.
+packages/core build: js/vue/components/registry.ts(32,3): error TS2305: Module '"vue"' has no exported member 'shallowReactive'.
+packages/core build: js/vue/components/registry.ts(33,3): error TS2305: Module '"vue"' has no exported member 'toRaw'.
+packages/core build: js/vue/components/registry.ts(34,3): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/components/registry.ts(35,3): error TS2305: Module '"vue"' has no exported member 'watchEffect'.
+packages/core build: js/vue/components/registry.ts(36,8): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/components/registry.ts(37,8): error TS2305: Module '"vue"' has no exported member 'InjectionKey'.
+packages/core build: js/vue/components/registry.ts(38,8): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useAttachments.ts(18,3): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useAttachments.ts(19,3): error TS2305: Module '"vue"' has no exported member 'readonly'.
+packages/core build: js/vue/composables/useAttachments.ts(20,3): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/composables/useAttachments.ts(21,3): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useAttachments.ts(22,8): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useAttachments.ts(23,8): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useAttachments.ts(122,41): error TS7006: Parameter '_' implicitly has an 'any' type.
+packages/core build: js/vue/composables/useAttachments.ts(122,44): error TS7006: Parameter 'i' implicitly has an 'any' type.
+packages/core build: js/vue/composables/useChannel.ts(13,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useChannel.ts(13,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useChannel.ts(13,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useChannel.ts(13,57): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useChannel.ts(43,26): error TS7006: Parameter 'c' implicitly has an 'any' type.
+packages/core build: js/vue/composables/useChannels.ts(11,10): error TS2305: Module '"vue"' has no exported member 'onMounted'.
+packages/core build: js/vue/composables/useChannels.ts(11,21): error TS2305: Module '"vue"' has no exported member 'readonly'.
+packages/core build: js/vue/composables/useChannels.ts(11,31): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/composables/useChannels.ts(11,41): error TS2305: Module '"vue"' has no exported member 'DeepReadonly'.
+packages/core build: js/vue/composables/useChannels.ts(11,60): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useChatom.ts(7,10): error TS2305: Module '"vue"' has no exported member 'inject'.
+packages/core build: js/vue/composables/useChatom.ts(7,18): error TS2305: Module '"vue"' has no exported member 'provide'.
+packages/core build: js/vue/composables/useExtensionAction.ts(29,10): error TS2305: Module '"vue"' has no exported member 'readonly'.
+packages/core build: js/vue/composables/useExtensionAction.ts(29,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/composables/useExtensionAction.ts(29,25): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useExtensionAction.ts(29,39): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useExtensionAction.ts(29,62): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useMessageActions.ts(16,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useMessageActions.ts(16,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useMessageActions.ts(16,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useMessageActions.ts(16,57): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useMessages.ts(16,3): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useMessages.ts(17,3): error TS2305: Module '"vue"' has no exported member 'onScopeDispose'.
+packages/core build: js/vue/composables/useMessages.ts(18,3): error TS2305: Module '"vue"' has no exported member 'readonly'.
+packages/core build: js/vue/composables/useMessages.ts(19,3): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/composables/useMessages.ts(20,3): error TS2305: Module '"vue"' has no exported member 'shallowRef'.
+packages/core build: js/vue/composables/useMessages.ts(21,3): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useMessages.ts(22,3): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/composables/useMessages.ts(23,8): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useMessages.ts(24,8): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useMessages.ts(117,14): error TS7006: Parameter 'next' implicitly has an 'any' type.
+packages/core build: js/vue/composables/usePresence.ts(8,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/usePresence.ts(8,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/usePresence.ts(8,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/usePresence.ts(8,57): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useReactions.ts(18,10): error TS2305: Module '"vue"' has no exported member 'reactive'.
+packages/core build: js/vue/composables/useReactions.ts(18,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useReactions.ts(18,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useReadReceipts.ts(11,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useReadReceipts.ts(11,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useReadReceipts.ts(11,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useReadReceipts.ts(11,57): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useSendMessage.ts(11,10): error TS2305: Module '"vue"' has no exported member 'readonly'.
+packages/core build: js/vue/composables/useSendMessage.ts(11,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/composables/useSendMessage.ts(11,25): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useSendMessage.ts(11,39): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useSendMessage.ts(11,62): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/composables/useTyping.ts(8,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/composables/useTyping.ts(8,20): error TS2305: Module '"vue"' has no exported member 'toValue'.
+packages/core build: js/vue/composables/useTyping.ts(8,34): error TS2305: Module '"vue"' has no exported member 'MaybeRefOrGetter'.
+packages/core build: js/vue/composables/useTyping.ts(8,57): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/content/ChatomContent.vue(37,3): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/ChatomContent.vue(38,3): error TS2305: Module '"vue"' has no exported member 'h'.
+packages/core build: js/vue/content/ChatomContent.vue(39,8): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/content/ChatomContent.vue(40,8): error TS2305: Module '"vue"' has no exported member 'FunctionalComponent'.
+packages/core build: js/vue/content/ChatomContent.vue(41,8): error TS2305: Module '"vue"' has no exported member 'VNode'.
+packages/core build: js/vue/content/ChatomContent.vue(292,27): error TS7006: Parameter 'node' implicitly has an 'any' type.
+packages/core build: js/vue/content/ChatomContent.vue(292,33): error TS7006: Parameter 'i' implicitly has an 'any' type.
+packages/core build: js/vue/content/EmojiNode.vue(12,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/ExtensionFallbackNode.vue(13,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/ImageRenderer.vue(23,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/LinkCardRenderer.vue(22,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/LinkNode.vue(17,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/MentionNode.vue(16,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/TextNode.vue(17,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/TextNode.vue(43,22): error TS7006: Parameter 'mark' implicitly has an 'any' type.
+packages/core build: js/vue/content/UnknownNode.vue(18,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/extensions.ts(33,3): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/content/extensions.ts(34,3): error TS2305: Module '"vue"' has no exported member 'inject'.
+packages/core build: js/vue/content/extensions.ts(35,3): error TS2305: Module '"vue"' has no exported member 'provide'.
+packages/core build: js/vue/content/extensions.ts(36,8): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/content/extensions.ts(37,8): error TS2305: Module '"vue"' has no exported member 'ComputedRef'.
+packages/core build: js/vue/content/extensions.ts(38,8): error TS2305: Module '"vue"' has no exported member 'InjectionKey'.
+packages/core build: js/vue/content/extensions.ts(153,30): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+packages/core build: js/vue/content/registry.ts(23,3): error TS2305: Module '"vue"' has no exported member 'inject'.
+packages/core build: js/vue/content/registry.ts(24,3): error TS2305: Module '"vue"' has no exported member 'provide'.
+packages/core build: js/vue/content/registry.ts(25,8): error TS2724: '"vue"' has no exported member named 'Component'. Did you mean 'ComponentKey'?
+packages/core build: js/vue/content/registry.ts(26,8): error TS2305: Module '"vue"' has no exported member 'InjectionKey'.
+packages/core build: js/vue/keys.ts(7,15): error TS2305: Module '"vue"' has no exported member 'InjectionKey'.
+packages/core build: js/vue/plugin.ts(9,15): error TS2305: Module '"vue"' has no exported member 'App'.
+packages/core build: js/vue/plugin.ts(9,20): error TS2305: Module '"vue"' has no exported member 'Plugin'.
+packages/core build: js/vue/reactivity.ts(23,10): error TS2305: Module '"vue"' has no exported member 'onScopeDispose'.
+packages/core build: js/vue/reactivity.ts(23,26): error TS2305: Module '"vue"' has no exported member 'shallowRef'.
+packages/core build: js/vue/reactivity.ts(23,43): error TS2305: Module '"vue"' has no exported member 'ShallowRef'.
+packages/core build: js/vue/theme/ChatomTheme.vue(11,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/theme/useTheme.ts(16,3): error TS2305: Module '"vue"' has no exported member 'onScopeDispose'.
+packages/core build: js/vue/theme/useTheme.ts(17,3): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/theme/useTheme.ts(18,3): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/theme/useTheme.ts(19,8): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/widget/ChatLauncher.vue(17,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/widget/ChatLauncher.vue(17,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/widget/ChatWindow.vue(23,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/widget/ChatWindow.vue(23,20): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/widget/ChatWindow.vue(23,25): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/widget/ChatWindow.vue(108,18): error TS7006: Parameter 'messageId' implicitly has an 'any' type.
+packages/core build: js/vue/widget/ChatWindow.vue(108,29): error TS7006: Parameter 'previous' implicitly has an 'any' type.
+packages/core build: js/vue/widget/ChatomWidget.vue(22,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/widget/ChatomWidget.vue(22,20): error TS2305: Module '"vue"' has no exported member 'inject'.
+packages/core build: js/vue/widget/ChatomWidget.vue(22,28): error TS2305: Module '"vue"' has no exported member 'provide'.
+packages/core build: js/vue/widget/ChatomWidget.vue(22,37): error TS2305: Module '"vue"' has no exported member 'ref'.
+packages/core build: js/vue/widget/ChatomWidget.vue(105,54): error TS18046: 's' is of type 'unknown'.
+packages/core build: js/vue/widget/useFocusTrap.ts(22,10): error TS2305: Module '"vue"' has no exported member 'onScopeDispose'.
+packages/core build: js/vue/widget/useFocusTrap.ts(22,26): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/vue/widget/useFocusTrap.ts(22,38): error TS2305: Module '"vue"' has no exported member 'Ref'.
+packages/core build: js/vue/widget/useFocusTrap.ts(115,6): error TS7006: Parameter 'isActive' implicitly has an 'any' type.
+packages/core build: js/vue/widget/useTotalUnread.ts(11,10): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/vue/widget/useTotalUnread.ts(11,25): error TS2305: Module '"vue"' has no exported member 'ComputedRef'.
+packages/core build: js/widget/WidgetRoot.vue(20,3): error TS2305: Module '"vue"' has no exported member 'computed'.
+packages/core build: js/widget/WidgetRoot.vue(21,3): error TS2305: Module '"vue"' has no exported member 'onBeforeUnmount'.
+packages/core build: js/widget/WidgetRoot.vue(22,3): error TS2305: Module '"vue"' has no exported member 'reactive'.
+packages/core build: js/widget/WidgetRoot.vue(23,3): error TS2305: Module '"vue"' has no exported member 'shallowRef'.
+packages/core build: js/widget/WidgetRoot.vue(24,3): error TS2305: Module '"vue"' has no exported member 'useHost'.
+packages/core build: js/widget/WidgetRoot.vue(25,3): error TS2305: Module '"vue"' has no exported member 'watch'.
+packages/core build: js/widget/element.ts(21,10): error TS2305: Module '"vue"' has no exported member 'defineCustomElement'.
+packages/core build: js/widget/element.ts(21,31): error TS2305: Module '"vue"' has no exported member 'reactive'.
+packages/core build: js/widget/element.ts(21,46): error TS2305: Module '"vue"' has no exported member 'Reactive'.
+packages/core build: js/widget/element.ts(86,12): error TS4112: This member cannot have an 'override' modifier because its containing class 'ChatomWidgetElement' does not extend another class.
+packages/core build: js/widget/element.ts(90,30): error TS2345: Argument of type 'this' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(90,58): error TS2345: Argument of type 'this' is not assignable to parameter of type 'Element'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'Element': attributes, classList, className, clientHeight, and 181 more.
+packages/core build: js/widget/element.ts(100,32): error TS2345: Argument of type 'this' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(100,60): error TS2345: Argument of type 'this' is not assignable to parameter of type 'Element'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'Element': attributes, classList, className, clientHeight, and 181 more.
+packages/core build: js/widget/element.ts(111,30): error TS2345: Argument of type 'this' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(117,28): error TS2345: Argument of type 'this' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(130,32): error TS2345: Argument of type 'typeof ChatomWidgetElement' is not assignable to parameter of type 'CustomElementConstructor'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(152,14): error TS2352: Conversion of type 'HTMLElement' to type 'ChatomWidgetElement' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+packages/core build:   Type 'HTMLElement' is missing the following properties from type 'ChatomWidgetElement': connectedCallback, attributeChangedCallback, configure, getConfig
+packages/core build: js/widget/element.ts(154,28): error TS2345: Argument of type 'ChatomWidgetElement' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: js/widget/element.ts(155,22): error TS2345: Argument of type 'ChatomWidgetElement' is not assignable to parameter of type 'Node'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'Node': baseURI, childNodes, firstChild, isConnected, and 46 more.
+packages/core build: js/widget/index.ts(60,12): error TS2352: Conversion of type 'HTMLElement' to type 'ChatomWidgetElement' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+packages/core build:   Type 'HTMLElement' is missing the following properties from type 'ChatomWidgetElement': connectedCallback, attributeChangedCallback, configure, getConfig
+packages/core build: js/widget/index.ts(68,32): error TS2345: Argument of type 'ChatomWidgetElement' is not assignable to parameter of type 'HTMLElement'.
+packages/core build:   Type 'ChatomWidgetElement' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 314 more.
+packages/core build: [ELIFECYCLE] Command failed with exit code 2.
+packages/core build: Failed
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/vostrikov/projects/packages/chatom/
+  │ packages/core
+

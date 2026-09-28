@@ -1,0 +1,16 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "duration_ms": 132738,
+  "duration_api_ms": 132738,
+  "is_error": false,
+  "result": "The missing piece was the staged diff itself. I'll read `product.diff` and check it against the packaging contract, without re-running validation.```json\n{\n  \"status\": \"GREEN\",\n  \"review\": \"cursor/grok-4.7/high GREEN\",\n  \"actor\": \"fresh reviewer\",\n  \"model\": \"cursor/grok-4.7/high\",\n  \"executor\": \"codex/gpt-6-sol/high\",\n  \"effort\": \"high\",\n  \"findings\": [],\n  \"diff_check\": \"Read product.diff. Renames move clients/* into packages/*/js and apps/playground; old package manifests, tsup CJS configs, and clients/package.json are deleted. Content edits are import renames, forum ../core/* path fixes, diagnostic strings, and the packaging contract: ESM-only exports, ranged optional framework peers, companion workspace:^ peers, Vite externals, widget source aliases with no externals, frozen pnpm check-clients, export-ignore, ownership scan of packages/*/package.json and apps/*/package.json, and the consumer scenario replacing CJS require with the shared ChatomApiError check. No runtime core import was added to Vue. Root composer.json is unchanged; unowned_allowed.npm is already playground.\",\n  \"evidence_limitations\": \"The staged-diff gap is closed by reading product.diff. Validation commands were not re-run.\"\n}\n```",
+  "session_id": "7881a16f-639b-447e-91d6-e45435a2eced",
+  "request_id": "fd783b02-53d5-48d5-8775-43247a41a85e",
+  "usage": {
+    "inputTokens": 62220,
+    "outputTokens": 6488,
+    "cacheReadTokens": 2016768,
+    "cacheWriteTokens": 0
+  }
+}

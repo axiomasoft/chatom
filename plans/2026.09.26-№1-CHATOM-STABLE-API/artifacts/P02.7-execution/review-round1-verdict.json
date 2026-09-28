@@ -1,0 +1,19 @@
+{
+  "status": "GREEN",
+  "review": "cursor/grok-4.7/high GREEN",
+  "actor": "fresh reviewer",
+  "model": "cursor/grok-4.7/high",
+  "executor": "codex/gpt-6-sol/high",
+  "effort": "high",
+  "findings": [],
+  "assessment": {
+    "exports_and_peers": "Four manifests are ESM-only (`type: module`, `import` for JS, no `require`/`main`). Core exports `.`, `./vue`, `./vue/*.css`, `./react`, `./widget`, and the IIFE asset. Forum exports `.` and `./vue`; poll and voice export only `./vue`. Framework peers are ranged and optional; companions peer `@axiomasoft/chatom` as `workspace:^` (not optional). No `*`.",
+    "vue_grep": "The literal `dist/vue/index.js` grep is satisfied by diagnostic strings such as `[@axiomasoft/chatom/vue] No ChatomChat provided`, not by a runtime import. Production Vue and React imports of core are `import type` and are erased. The Vue bundle does not contain `ChatomApiError` or `HttpClient`. The external regex is still configured. Intent holds: there is no second core runtime in the Vue subpath.",
+    "externals_vs_widget": "Built forum core imports `HttpClient` and `ChatomApiError` from `@axiomasoft/chatom` and re-exports that same binding. Forum Vue imports `Avatar` and `ChatomContent` from `@axiomasoft/chatom/vue`. Poll imports `useExtensionState` and `useExtensionAction` from `@axiomasoft/chatom/vue`. Voice is render-only and has no core value import. The widget ESM and IIFE start with inlined Vue, contain no `@axiomasoft/chatom\"` import and no leftover `@import`.",
+    "one_core_module": "Companion runtime specifiers stay on the package name, so an installed consumer shares core's class identity. The widget copy is the required self-contained bundle.",
+    "pnpm": "Root `packageManager` is `pnpm@12.6.0`, workspace is `packages/*` plus `apps/*` with only `allowBuilds.esbuild`, and `scripts/check-clients.sh` is frozen install, then `pnpm -r --if-present build`, then typecheck and test. Lockfile importers are the root, core, forum, poll, voice, and playground.",
+    "composer_archives": "All four packages have the specified `/js`, `/package.json`, `/dist`, `/node_modules`, and `/tests` export-ignore rules. npm `files` is `dist` only."
+  },
+  "coverage": "Read the item spec and §P02.7 package contract, then the package manifests, Vite externals and widget aliases, tsconfigs, `finalize-js-types.mjs`, `check-clients.sh`, CI JS jobs, ownership npm facts, and the consumer scenario. Inspected already-built dist: core Vue/React/widget, forum core and Vue, poll Vue, voice Vue, plus emitted `.d.ts` specifiers (`.vue.js`, `@axiomasoft/chatom` type imports, CSS `export {}`).",
+  "evidence_limitations": "Did not re-run check-clients, publint, attw, Pest, actionlint, pnpm pack, the consumer script, or git archive. Shell was unavailable, so this pass did not execute `git diff --cached`; the reviewed files are the working-tree packaging surface described as that staged diff. Archive exclusion is from the `.gitattributes` text plus `archives.json`, not a fresh tar listing. Widget CSS inlining is from the built bundle having no `@import`, not a browser pass."
+}

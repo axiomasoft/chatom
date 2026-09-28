@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 3e783bc09a615c0208ca4cff0023e5a0405e63dc90b352d216b7b21dbd2facae
+inputs_sha256: 02c72c0c5f1face968c536e0cd91478f9781f73f3342dd29f625e3f6429ba1d9
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
-| P02 | Топология пакетов, независимость, vendor, колокация JS | 6/8 | 🟡 In progress |
+| P02 | Топология пакетов, независимость, vendor, колокация JS | 7/8 | 🟡 In progress |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
@@ -62,7 +62,7 @@ generated_by: task plan-views status
 | P02.4 | Вынос attachments из core через временные швы LegacyRegistration | 🟢 Done | 2026-09-27 |
 | P02.5 | Config per package + LegacyRegistration (единственная точка записи в chatom.*) | 🟢 Done | 2026-09-27 |
 | P02.6 | Перенос тестов по пакетам + testkit + tests/Integration | 🟢 Done | 2026-09-28 |
-| P02.7 | JS-колокация: pnpm workspace, перенос `clients/*`, сборка/тесты/exports, `apps/playground` | ⬜ Not started | — |
+| P02.7 | JS-колокация: pnpm workspace, перенос `clients/*`, сборка/тесты/exports, `apps/playground` | 🟢 Done | 2026-09-28 |
 | P02.8 | Docs/topology + ownership strict + core-residue гейт + reconciliation | ⬜ Not started | — |
 
 ## Phase P03
@@ -228,6 +228,11 @@ review: cursor/grok-4.6 GREEN
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-run · in-progress · — |
 | 2026-09-28 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:95 |
+| 2026-09-28 | codex | plan-run · in-progress · — |
+| 2026-09-28 | codex | plan-run · closed-green · Acceptance GREEN. Evidence: artifacts/P02.7-execution/README.md.
+278 JS cases on Node 22/24; Composer/packaging/consumer/archive checks GREEN.
+review: cursor/grok-4.7/high GREEN.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

@@ -1,0 +1,16 @@
+package: @axiomasoft/chatom-poll@1.0.0-rc.1
+Tarball Contents
+dist/vue/index.d.ts
+dist/vue/index.d.ts.map
+dist/vue/index.js
+dist/vue/index.js.map
+dist/vue/PollRenderer.vue.d.ts
+dist/vue/PollRenderer.vue.d.ts.map
+dist/vue/style.css
+dist/vue/style.css.d.ts
+LICENSE
+package.json
+Tarball Details
+/home/vostrikov/projects/packages/chatom/var/p02/pack/axiomasoft-chatom-poll-1.0.0-rc.1.tgz
+
+Packed peer verified: ^1.0.0-rc.1; no workspace protocols
