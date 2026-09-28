@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Events;
 
-use Chatom\Channels\Models\Channel;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelView;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that a channel's mutable attributes (name, settings, …) changed.
- */
+#[Api(since: '1.0')]
 final readonly class ChannelUpdated
 {
     public function __construct(
-        public Channel $channel,
+        public SpaceId $space,
+        public ChannelView $channel,
     ) {}
 }

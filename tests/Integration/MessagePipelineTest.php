@@ -165,7 +165,7 @@ it('persists a Sent message and fires MessageSent on the happy path', function (
     expect(Message::query()->count())->toBe(1);
 
     Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($message): bool {
-        return $event->message->getKey() === $message->getKey();
+        return $event->message->id->value === (string) $message->getKey();
     });
 });
 
@@ -474,7 +474,7 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
         ->and($edited->fresh()->body)->toBe('updated body');
 
     Event::assertDispatched(MessageEdited::class, function (MessageEdited $event) use ($message): bool {
-        return $event->message->getKey() === $message->getKey();
+        return $event->message->id->value === (string) $message->getKey();
     });
 });
 
@@ -506,7 +506,7 @@ it('soft-deletes a message and fires MessageDeleted carrying the actor and scope
         ->and($trashed->deleted_at)->toBeInstanceOf(Carbon::class);
 
     Event::assertDispatched(MessageDeleted::class, function (MessageDeleted $event) use ($message): bool {
-        return $event->message->getKey() === $message->getKey()
+        return $event->message->id->value === (string) $message->getKey()
             && $event->scope === DeleteScope::Everyone;
     });
 });

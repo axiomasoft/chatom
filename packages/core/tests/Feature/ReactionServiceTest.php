@@ -119,8 +119,8 @@ it('adds a reaction, refreshes the message summary and fires ReactionAdded', fun
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
 
     Event::assertDispatched(ReactionAdded::class, function (ReactionAdded $event) use ($message): bool {
-        return $event->message->getKey() === $message->getKey()
-            && $event->reaction->emoji === '👍';
+        return $event->message->value === (string) $message->getKey()
+            && $event->emoji === '👍';
     });
 });
 
@@ -214,8 +214,8 @@ it('removes a reaction, refreshes the summary and fires ReactionRemoved', functi
         ->toBe(0);
 
     Event::assertDispatched(ReactionRemoved::class, function (ReactionRemoved $event) use ($message): bool {
-        return $event->message->getKey() === $message->getKey()
-            && (string) $event->userId === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'
+        return $event->message->value === (string) $message->getKey()
+            && $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'
             && $event->emoji === '👍';
     });
 });

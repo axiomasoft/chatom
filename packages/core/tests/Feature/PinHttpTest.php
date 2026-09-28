@@ -439,9 +439,8 @@ it('dispatches MessagePinned when a message is pinned', function (): void {
     )->assertCreated();
 
     Event::assertDispatched(MessagePinned::class, function (MessagePinned $event) use ($channel, $message): bool {
-        return $event->channel->getKey() === $channel->getKey()
-            && $event->message->getKey() === $message->getKey()
-            && $event->pin->message_id === (string) $message->getKey();
+        return $event->pin->channel->value === (string) $channel->getKey()
+            && $event->pin->message->value === (string) $message->getKey();
     });
 });
 
@@ -465,9 +464,9 @@ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
     )->assertNoContent();
 
     Event::assertDispatched(MessageUnpinned::class, function (MessageUnpinned $event) use ($channel, $message): bool {
-        return $event->channel->getKey() === $channel->getKey()
-            && $event->message->getKey() === $message->getKey()
-            && (string) $event->userId === '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+        return $event->channel->value === (string) $channel->getKey()
+            && $event->message->value === (string) $message->getKey()
+            && $event->actor->id === '25f2b827-1f7f-fa7e-5a33-96421f54155f';
     });
 });
 

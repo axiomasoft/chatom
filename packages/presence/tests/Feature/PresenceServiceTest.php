@@ -115,7 +115,7 @@ it('fires PresenceChanged(online) exactly once on the offline->online transition
 
     Event::assertDispatchedTimes(PresenceChanged::class, 1);
     Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
-        return (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === true;
+        return (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === true;
     });
 });
 
@@ -135,7 +135,7 @@ it('marks an actor offline and fires PresenceChanged(offline) when they were onl
 
     Event::assertDispatchedTimes(PresenceChanged::class, 1);
     Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
-        return (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === false;
+        return (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === false;
     });
 });
 

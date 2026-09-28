@@ -1,0 +1,13 @@
+Perform the prescribed independent full code review for Chatom P04.6. You are a fresh independent cursor/grok-4.7/high reviewer; executor is codex/gpt-6-sol/high. READ ONLY: do not edit code, regenerate files, run tests, start Task commands or spawn agents. Tests have already been run in isolated PHP 8.4; reuse attached evidence. Stay bounded to this item, no broad plan or repo audit.
+
+Read these exact inputs:
+1. plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P04/P04.6.md (item spec).
+2. plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04.6-execution/D-P04-X07.proposed.md (owner ACCEPTED carrier amendment).
+3. plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04/decisions-P04.md only sections D-P04-X07 and X08.
+4. plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04.6-execution/verification.json and README.md (validation).
+5. plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04.6-execution/candidate.patch and candidate.json (complete product diff including new files vs 2c01711). Do not review unrelated owner findings/P01-P02-grok-audit.md or workflow bookkeeping.
+6. plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md ONLY normative event table in section 4 P04.6 if needed.
+
+Assess concrete correctness/compatibility, especially lossless existing wire (keys/order/null vs arrays/raw reaction summary, pin/mention/reaction ROW ids), all 19 events model-free Api final readonly, domain dispatch timing, broadcasting afterCommit on explicit space connection, forum search/ranking event scoping, mapper/resource boundary, batch reads without N+1, primitive forward/backward pagination after immutable view projection. Original events did not implement ShouldDispatchAfterCommit; original dispatch points are preserved. Accepted D-X07 adds reactionId and fields to preserve wire. D-X08 public bounded findMany avoids companion imports of core Internal; optional includeContributions preserves previous omission on nested/forum reads, defaults full. Old companion repository/model seams are assigned P04.4 and aren't new defects unless this diff worsens them. Golden fixtures untouched, existing skips are not new regressions.
+
+Trace actual affected callsites and baseline as needed, use focused reads. Generated manifest/baseline verified by generators/tests; do not spend review on bulk JSON. Do not invent generic style/coverage mandates or expand scope. Find demonstrated trigger+consequence+location+evidence; severity Blocker/Major/Minor/Nit, with repair direction. If no actionable defect return GREEN explicitly. End with exactly `review: cursor/grok-4.7/high GREEN` or `review: cursor/grok-4.7/high findings:N`. This is round 1 of maximum 2; provide all concrete findings now. Output concise structured review in English or Russian.

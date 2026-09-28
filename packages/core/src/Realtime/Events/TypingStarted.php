@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Events;
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor started typing in a channel. Ephemeral: derived from the
- * PresenceStore typing key, broadcast over the realtime transport, never stored.
- */
+#[Api(since: '1.0')]
 final readonly class TypingStarted
 {
     public function __construct(
-        public Channel $channel,
-        public Actor $actor,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public ActorRef $actor,
     ) {}
 }

@@ -14,10 +14,12 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\SpaceTablesBuilder;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Support\Models\Concerns\HasChatomKey;
@@ -627,11 +629,11 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
         'data' => ['label' => 'Votes', 'count' => 999],
     ]);
 
-    // Build the resource WITHOUT withResolvedExtensions() — the standalone/nested
+    // Build the view through its mapper — the standalone/nested
     // path that falls back to a per-message resolve through the container resolver.
     // response()->getData(true) fully serializes the nested ExtensionResource
     // collection to arrays (under the default `data` wrapper), mirroring the API.
-    $payload = MessageResource::make($message->fresh())
+    $payload = MessageResource::make(app(MessageViewMapper::class)->map($message->fresh(), app(ScopeResolver::class)->spaceFromModel($message)))
         ->response(Request::create('/'))
         ->getData(assoc: true)['data'];
 

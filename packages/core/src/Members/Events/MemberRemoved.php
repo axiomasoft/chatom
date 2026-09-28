@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Events;
 
-use Chatom\Channels\Models\Channel;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor left (or was removed from) a channel. Read-state and the
- * membership row are kept (soft via left_at), so this carries the channel and the
- * actor identifier rather than the now-inactive ChannelMember.
- */
+#[Api(since: '1.0')]
 final readonly class MemberRemoved
 {
     public function __construct(
-        public Channel $channel,
-        public string|int $userId,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public ActorRef $member,
     ) {}
 }

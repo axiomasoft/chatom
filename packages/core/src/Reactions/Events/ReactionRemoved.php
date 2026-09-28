@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Events;
 
-use Chatom\Messages\Models\Message;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor removed their reaction from a message. The
- * reaction row is gone, so this carries the message (with refreshed
- * reaction_summary), the actor identifier and the emoji that was removed.
- */
-readonly class ReactionRemoved
+#[Api(since: '1.0')]
+final readonly class ReactionRemoved
 {
     public function __construct(
-        public Message $message,
-        public string|int $userId,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public MessageId $message,
+        public ActorRef $actor,
         public string $emoji,
     ) {}
 }

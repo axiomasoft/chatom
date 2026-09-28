@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
+use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\ScopeResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -65,7 +67,7 @@ it('exposes title and locked_at on the ChannelResource', function (): void {
         'locked_at' => $lockedAt,
     ]);
 
-    $payload = (new ChannelResource($channel))->toArray(Request::create('/'));
+    $payload = (new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel))))->toArray(Request::create('/'));
 
     expect($payload)->toHaveKey('title')
         ->and($payload)->toHaveKey('locked_at')
@@ -79,7 +81,7 @@ it('renders a null locked_at on an open channel resource', function (): void {
         'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
-    $payload = (new ChannelResource($channel))->toArray(Request::create('/'));
+    $payload = (new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel))))->toArray(Request::create('/'));
 
     expect($payload['title'])->toBeNull()
         ->and($payload['locked_at'])->toBeNull();

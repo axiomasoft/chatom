@@ -15,9 +15,7 @@ use Chatom\Pins\Data\PinMessage;
 use Chatom\Pins\Data\PinView;
 use Chatom\Pins\Data\UnpinMessage;
 use Chatom\Pins\Internal\Views\PinViewMapper;
-use Chatom\Pins\Models\Pin;
 use Chatom\Support\Data\Page;
-use Chatom\Support\Internal\Views\PageMapper;
 
 final readonly class PinsApi implements Pins
 {
@@ -52,9 +50,9 @@ final readonly class PinsApi implements Pins
         $channel = $this->channels->find($query->channel->value, $query->space?->value)
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$query->channel->value}].");
 
-        return PageMapper::fromCursor(
-            $this->pins->pinsFor($channel, $query->cursor, $query->limit),
-            fn (Pin $pin): PinView => $this->views->map($pin),
-        );
+        $page = $this->pins->pinsFor($channel, $query->cursor, $query->limit);
+        $views = $this->views->mapMany($page->items());
+
+        return new Page(items: $views, nextCursor: $page->nextCursor()?->encode());
     }
 }

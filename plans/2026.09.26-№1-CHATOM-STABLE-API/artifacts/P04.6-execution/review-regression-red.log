@@ -1,0 +1,48 @@
+
+  [31;1m⨯[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\DomainViewWireTest[22m [90m>[39m it keeps pin and mention r…   
+[39;1m  Failed asserting that true is false.[39;22m
+
+  at [32mtests/Integration/DomainViewWireTest.php[39m:[32m142[39m
+    138▕         ->and($nested['message'])->not->toHaveKey('attachments');
+    139▕ 
+    140▕     $mention = Mention::query()->create(['message_id' => $id->value, 'user_id' => $actor->id]);
+    141▕     $bareView = app(MentionViewMapper::class)->map($mention);
+  ➜ 142▕     expect($mention->relationLoaded('message'))->toBeFalse();
+    143▕     DB::enableQueryLog();
+    144▕     DB::flushQueryLog();
+    145▕     $bareMention = MentionResource::make($bareView)->response()->getData(true)['data'];
+    146▕     expect($bareMention)->not->toHaveKey('message')
+
+  [33m1   [39m[39;1mtests/Integration/DomainViewWireTest.php[39;22m:[39;1m142[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\DomainViewWireTest[22m [90m>[39m it preserves persisted arr…   
+[39;1m  Failed asserting that null is identical to Array &0 [
+    'label' => 'release',
+    'nested' => Array &1 [
+        'count' => 2,
+        'items' => Array &2 [],
+        'optional' => null,
+    ],
+].[39;22m
+
+  at [32mtests/Integration/DomainViewWireTest.php[39m:[32m95[39m
+     91▕     $channelView = $api->channels()->create(new CreateChannel(type: 'messaging', createdBy: $actor, extraData: $extra));
+     92▕     $messageView = $api->messages()->send(new SendMessage(
+     93▕         channel: $channelView->id, sender: $actor, content: MessageDocument::fromPlainText('extra data'), extraData: $extra,
+     94▕     ))->message;
+  ➜  95▕     expect($channelView->extraData)->toBe($extra)->and($messageView->extraData)->toBe($extra);
+     96▕     Event::assertDispatched(ChannelCreated::class, fn (ChannelCreated $event): bool => $event->channel->extraData === $extra);
+     97▕     Event::assertDispatched(MessageSent::class, fn (MessageSent $event): bool => $event->message->extraData === $extra);
+     98▕ 
+     99▕     $channel = app(ChannelRepository::class)->find($channelView->id->value);
+
+  [33m1   [39m[39;1mtests/Integration/DomainViewWireTest.php[39;22m:[39;1m95[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m,[39m[39m [39m[32;1m4 passed[39;22m[90m (35 assertions)[39m
+  [90mDuration:[39m [39m0.60s[39m
+  [90mRandom Order Seed:[39m [39m1790627304[39m
+

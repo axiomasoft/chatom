@@ -104,7 +104,7 @@ it('fires ChannelCreated once and one MemberAdded per seated member on create', 
     ));
 
     Event::assertDispatched(ChannelCreated::class, function (ChannelCreated $event) use ($channel): bool {
-        return $event->channel->getKey() === $channel->getKey();
+        return $event->channel->id->value === (string) $channel->getKey();
     });
     Event::assertDispatchedTimes(ChannelCreated::class, 1);
 
@@ -231,7 +231,7 @@ it('adds a member and fires MemberAdded', function (): void {
         ->and($member->left_at)->toBeNull();
 
     Event::assertDispatched(MemberAdded::class, function (MemberAdded $event): bool {
-        return (string) $event->member->user_id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33';
+        return (string) $event->member->actor->id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33';
     });
 });
 
@@ -292,7 +292,7 @@ it('soft-removes a member (left_at stamped) and fires MemberRemoved', function (
         ->and($member->left_at)->toBeInstanceOf(Carbon::class);
 
     Event::assertDispatched(MemberRemoved::class, function (MemberRemoved $event): bool {
-        return (string) $event->userId === 'e5298c13-f338-1611-1854-672becf3331d';
+        return $event->member->id === 'e5298c13-f338-1611-1854-672becf3331d';
     });
 });
 
@@ -319,8 +319,8 @@ it('updates a member role and fires MemberRoleChanged with the previous role', f
     expect($member->channel_role)->toBe(MemberRole::Moderator);
 
     Event::assertDispatched(MemberRoleChanged::class, function (MemberRoleChanged $event): bool {
-        return (string) $event->member->user_id === '1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'
-            && $event->member->channel_role === MemberRole::Moderator
+        return (string) $event->member->actor->id === '1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'
+            && $event->member->role === MemberRole::Moderator
             && $event->previousRole === MemberRole::Member;
     });
 });
@@ -366,7 +366,7 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
     expect($channel->fresh()->archived_at)->not->toBeNull();
 
     Event::assertDispatched(ChannelArchived::class, function (ChannelArchived $event) use ($channel): bool {
-        return $event->channel->getKey() === $channel->getKey() && $event->archived === true;
+        return $event->channel->id->value === (string) $channel->getKey() && $event->archived === true;
     });
 });
 

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 9b813dbce5c642092ba90b835c06d3a260138abae0074c95440c663232a53075
+inputs_sha256: dd1a779ef89feb8faa22913a443fa64a5db9490cdce490ba8e216ba27f134db0
 generated_by: task plan-views status
 -->
 
@@ -27,7 +27,7 @@ generated_by: task plan-views status
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
-| P04 | Application API и Extension SPI: классификация и гейт | 3/6 | 🟡 In progress |
+| P04 | Application API и Extension SPI: классификация и гейт | 4/6 | 🟡 In progress |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
@@ -85,7 +85,7 @@ generated_by: task plan-views status
 | P04.3 | Исключения и `ErrorCode` | 🟢 Done | 2026-09-28 |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | ⬜ Not started | — |
 | P04.5 | Snapshot/docs/semver-policy + reconciliation | ⬜ Not started | — |
-| P04.6 | События и HTTP Resources на views (один mapper, D24) | ⬜ Not started | — |
+| P04.6 | События и HTTP Resources на views (один mapper, D24) | 🟢 Done | 2026-09-28 |
 
 ## Phase P05
 
@@ -294,6 +294,10 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex/gpt-5.6-sol/high | plan-run · in-progress · — |
 | 2026-09-28 | codex/gpt-5.6-sol/high | plan-run · closed-green · P04.2 GREEN: stable Application API delivered; all validation green; review: cursor/grok-4.7/high findings:1 (final N+1 repaired; targeted checks green). Details: artifacts/P04.2-execution/README.md. |
+| 2026-09-28 | codex | plan-run · in-progress · — |
+| 2026-09-28 | codex | plan-run · closed-green · P04.6 GREEN: 19 Api events, six view Resources; wire unchanged. D-P04-X07 accepted; D-P04-X08 batch reads. Evidence: artifacts/P04.6-execution/README.md.
+review: cursor/grok-4.7/high GREEN
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

@@ -27,9 +27,13 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\FindMessage;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -61,6 +65,7 @@ final class ForumModerationController extends Controller
         private readonly RestorePostAction $restorePost,
         private readonly ResolveFlagAction $resolveFlag,
         private readonly ForumModerationAuthorization $authorization,
+        private readonly Messages $messageViews,
     ) {}
 
     /**
@@ -117,7 +122,7 @@ final class ForumModerationController extends Controller
             note: $request->note(),
         ));
 
-        return MessageResource::make($message)->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
@@ -142,7 +147,7 @@ final class ForumModerationController extends Controller
             expectedRevision: $request->expectedRevision(),
         ));
 
-        return MessageResource::make($message)->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**

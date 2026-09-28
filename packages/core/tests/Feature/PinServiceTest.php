@@ -227,7 +227,7 @@ it('unpins a pin and dispatches MessageUnpinned after the transaction closes', f
     $eventUserId = null;
     Event::listen(MessageUnpinned::class, function (MessageUnpinned $event) use (&$levelAtDispatch, &$eventUserId): void {
         $levelAtDispatch = DB::transactionLevel();
-        $eventUserId = (string) $event->userId;
+        $eventUserId = $event->actor->id;
     });
 
     pinService()->unpin($message, pinServiceActor('72122ce9-6bfe-c66e-2396-d2e25225d70a'));

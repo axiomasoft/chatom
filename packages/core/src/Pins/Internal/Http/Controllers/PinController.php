@@ -15,9 +15,12 @@ use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Http\Resources\PinResource;
 use Chatom\Pins\Internal\Services\PinService;
+use Chatom\Pins\Internal\Views\PinViewMapper;
+use Chatom\Pins\Models\Pin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\CursorPaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -34,6 +37,7 @@ final class PinController extends Controller
         private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
+        private readonly PinViewMapper $views,
     ) {}
 
     /**
@@ -49,7 +53,7 @@ final class PinController extends Controller
             actor: $this->actor($request),
         );
 
-        return PinResource::make($pin)
+        return PinResource::make($this->views->map($pin))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -85,7 +89,8 @@ final class PinController extends Controller
             limit: $this->paginationLimit($request),
         );
 
-        return PinResource::collection($pins);
+        /** @var CursorPaginator<int, Pin> $pins */
+        return CursorResourceCollection::project($pins, PinResource::class, $this->views->mapMany($pins->items()));
     }
 
     /**

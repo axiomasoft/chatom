@@ -13,6 +13,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
+use PHPStan\PhpDocParser\Ast\Type\ArrayShapeItemNode;
 use PHPStan\PhpDocParser\Ast\Type\CallableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -482,6 +483,13 @@ final class ApiSurface
     {
         $out = [];
         $walk = function (mixed $node) use (&$walk, &$out, $file, $templates): void {
+            if ($node instanceof ArrayShapeItemNode) {
+                // Shape keys are field names; only their value types can leak.
+                $walk($node->valueType);
+
+                return;
+            }
+
             if ($node instanceof IdentifierTypeNode) {
                 $raw = $node->name;
 

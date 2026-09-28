@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Documents\Data\MessageDocument;
@@ -14,6 +16,8 @@ use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
@@ -25,6 +29,7 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -34,6 +39,7 @@ use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -62,6 +68,8 @@ final readonly class MessageService
         private ReceiptRetention $retention,
         private SpacePolicyResolver $policies,
         private Signals $signals,
+        private ActorDirectory $actors,
+        private MessageViewMapper $views,
     ) {}
 
     /**
@@ -78,7 +86,19 @@ final readonly class MessageService
 
     public function sendWithReceipt(SendMessageInput $data): MessageSendResult
     {
-        if ($this->vetoed(new MessageSending(data: $data))) {
+        if ($this->vetoed(new MessageSending(command: new SendMessage(
+            channel: ChannelId::from($data->channelId),
+            sender: $this->actors->refOf($data->sender),
+            content: $data->content ?? MessageDocument::fromPlainText($data->body),
+            space: SpaceId::from($data->space ?? 'default'),
+            clientMessageId: $data->clientMessageId,
+            silent: $data->silent,
+            replyTo: $data->replyToId === null ? null : MessageId::from($data->replyToId),
+            parent: $data->parentId === null ? null : MessageId::from($data->parentId),
+            type: $data->type,
+            extraData: $data->extraData,
+            contributions: $data->contributions,
+        )))) {
             $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
 
             throw new MessageRejectedException(reason: 'cancelled');
@@ -95,7 +115,7 @@ final readonly class MessageService
         $this->signals->sendOutcome(operation: 'message.send', outcome: $result->code->value);
 
         if ($result->code === ReceiptCode::Created) {
-            $this->events->dispatch(new MessageSent(message: $result->message, data: $result->data));
+            $this->events->dispatch(new MessageSent(space: SpaceId::from($result->data->space ?? 'default'), message: $this->views->map($result->message, $this->spaces->get($result->data->space ?? 'default')), clientMessageId: $result->data->clientMessageId));
         }
 
         return $result;
@@ -216,7 +236,7 @@ final readonly class MessageService
         );
 
         if ($result->code === MessageTransitionCode::Created) {
-            $this->events->dispatch(new MessageEdited(message: $message));
+            $this->events->dispatch(new MessageEdited(space: SpaceId::from($space->getId()), message: $this->views->map($message, $space)));
         }
 
         return $message;
@@ -276,7 +296,7 @@ final readonly class MessageService
         $message->setRawAttributes($deleted->getAttributes(), true);
 
         if ($result->code === MessageTransitionCode::Created) {
-            $this->events->dispatch(new MessageDeleted(message: $deleted, actor: $actor, scope: $scope));
+            $this->events->dispatch(new MessageDeleted(space: SpaceId::from($space->getId()), message: $this->views->map($deleted, $space), actor: $this->actors->refOf($actor), scope: $scope));
         }
     }
 

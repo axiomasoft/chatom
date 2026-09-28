@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Persistence;
 
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
-use Illuminate\Support\Carbon;
+use DateTimeInterface;
 
 /**
  * Write side of the forum search projection: the race-safe per-post upsert and the
@@ -37,7 +37,7 @@ final readonly class ForumSearchStoreRepository
         ?string $categoryId,
         string $authorId,
         string $bodyText,
-        ?Carbon $createdAt,
+        ?DateTimeInterface $createdAt,
     ): void {
         ForumSearchDocument::query()->upsert(
             values: [

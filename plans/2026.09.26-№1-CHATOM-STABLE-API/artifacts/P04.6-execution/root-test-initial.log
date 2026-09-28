@@ -1,0 +1,664 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[33;1ms[39;22m[33;1ms[39;22m[33;1ms[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\SendMessageAttachmentsTest[22m [90m>[39m it… [41;1m ErrorException [49;22m  
+[39;1m  Undefined array key "attachments"[39;22m
+
+  at [32mtests/Integration/SendMessageAttachmentsTest.php[39m:[32m750[39m
+    746▕ 
+    747▕     $hits = $response->json('data');
+    748▕ 
+    749▕     expect($hits)->toHaveCount(1)
+  ➜ 750▕         ->and($hits[0]['attachments'])->toHaveCount(1)
+    751▕         ->and($hits[0]['attachments'][0])->toBe([
+    752▕             'type' => 'image',
+    753▕             'url' => 'https://cdn.test/found.jpg',
+    754▕             'size_bytes' => 777,
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiClassificationTest[22m [90m>[39m it classifies every public typ…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => 'R5 Chatom\Messages\Data\MessageView __construct() -> Chatom\Messages\Data\count (unknown type)',[39m[39;1m
+  [39;22m[32m+    1 => 'R5 Chatom\Messages\Data\MessageView __construct() -> Chatom\Messages\Data\me (unknown type)',[39m[39;1m
+  [39;22m[32m+    2 => 'R6 packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php forum -> core:Chatom\Http\Resources\CursorResourceCollection (unclassified)',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Arch/ApiClassificationTest.php[39m:[32m36[39m
+     32▕         return;
+     33▕     }
+     34▕ 
+     35▕     $baseline = apiBaseline();
+  ➜  36▕     expect(array_values(array_diff($current, $baseline)))->toBe([])      // new violations
+     37▕         ->and(array_values(array_diff($baseline, $current)))->toBe([]); // stale baseline lines
+     38▕ });
+     39▕ 
+     40▕ it('reports every rule on the negative fixtures', function (): void {
+
+  [33m1   [39m[39;1mtests/Arch/ApiClassificationTest.php[39;22m:[39;1m36[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiManifestTest[22m [90m>[39m it keeps every php-api.json manifest…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[32m                 "archivedAt": "readonly ?\\DateTimeImmutable",[39m[39;1m
+  [39;22m[32m                 "createdAt": "readonly \\DateTimeImmutable",[39m[39;1m
+  [39;22m[31m-                "extraData": "readonly ?array",[39m[39;1m
+  [39;22m[32m+                "extraData": "readonly array",[39m[39;1m
+  [39;22m[32m                 "frozen": "readonly bool",[39m[39;1m
+  [39;22m[32m                 "id": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[32m                 "lastMessageAt": "readonly ?\\DateTimeImmutable",[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "memberCount": "readonly int",[39m[39;1m
+  [39;22m[32m                 "name": "readonly ?string",[39m[39;1m
+  [39;22m[32m                 "revision": "readonly int",[39m[39;1m
+  [39;22m[31m-                "settings": "readonly ?array",[39m[39;1m
+  [39;22m[32m+                "settings": "readonly array",[39m[39;1m
+  [39;22m[32m                 "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",[39m[39;1m
+  [39;22m[32m                 "title": "readonly ?string",[39m[39;1m
+  [39;22m[32m                 "type": "readonly string",[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "updatedAt": "readonly \\DateTimeImmutable"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $id, \\Chatom\\Spaces\\Data\\SpaceId $space, string $type, ?string $name, ?string $title, bool $frozen, int $revision, int $memberCount, ?array $settings, ?array $extraData, ?\\DateTimeImmutable $lastMessageAt, ?\\DateTimeImmutable $archivedAt, ?\\DateTimeImmutable $lockedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $id, \\Chatom\\Spaces\\Data\\SpaceId $space, string $type, ?string $name, ?string $title, bool $frozen, int $revision, int $memberCount, array $settings, array $extraData, ?\\DateTimeImmutable $lastMessageAt, ?\\DateTimeImmutable $archivedAt, ?\\DateTimeImmutable $lockedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Channels\\Data\\CreateChannel": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Channels\\Events\\ChannelArchived": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[32m                 "archived": "readonly bool",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel, bool $archived = true)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, bool $archived = true)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Channels\\Events\\ChannelCreated": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Channels\\Events\\ChannelUpdated": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Documents\\Events\\ExtensionUpdated": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[32m+                "actorId": "readonly string",[39m[39;1m
+  [39;22m[32m                 "data": "readonly array",[39m[39;1m
+  [39;22m[32m                 "idempotencyKey": "readonly ?string",[39m[39;1m
+  [39;22m[32m                 "instanceId": "readonly string",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId",[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m                 "type": "readonly string",[39m[39;1m
+  [39;22m[32m                 "version": "readonly int",[39m[39;1m
+  [39;22m[32m                 "viewerState": "readonly ?array"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, string $instanceId, string $type, int $version, array $data, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $idempotencyKey = null, ?array $viewerState = null)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey = null, ?array $viewerState = null)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Documents\\Exceptions\\DuplicateExtensionException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "Traversable"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct($resource, $collects)",[39m[39;1m
+  [39;22m[31m-                "paginationInformation": "paginationInformation(mixed $request, mixed $paginated, array $default): array",[39m[39;1m
+  [39;22m[31m-                "project": "static project(\\Illuminate\\Pagination\\CursorPaginator $source, string $collects, array $views): \\self"[39m[39;1m
+  [39;22m[32m+                "paginationInformation": "paginationInformation(mixed $request, mixed $paginated, array $default): array"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Members\\Contracts\\Members": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Members\\Events\\MemberAdded": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "member": "readonly \\Chatom\\Members\\Data\\MemberView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "member": "readonly \\Chatom\\Members\\Models\\ChannelMember"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Members\\Data\\MemberView $member)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Members\\Models\\ChannelMember $member)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Members\\Events\\MemberRemoved": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "userId": "readonly int|string"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, int|string $userId)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Members\\Events\\MemberRoleChanged": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "member": "readonly \\Chatom\\Members\\Data\\MemberView",[39m[39;1m
+  [39;22m[31m-                "previousRole": "readonly \\Chatom\\Members\\Enums\\MemberRole",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "member": "readonly \\Chatom\\Members\\Models\\ChannelMember",[39m[39;1m
+  [39;22m[32m+                "previousRole": "readonly \\Chatom\\Members\\Enums\\MemberRole"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Members\\Data\\MemberView $member, \\Chatom\\Members\\Enums\\MemberRole $previousRole)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Members\\Models\\ChannelMember $member, \\Chatom\\Members\\Enums\\MemberRole $previousRole)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Members\\Exceptions\\MembershipTransitionException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[32m                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[32m                 "createdAt": "readonly \\DateTimeImmutable",[39m[39;1m
+  [39;22m[31m-                "id": "readonly string",[39m[39;1m
+  [39;22m[32m                 "mentioned": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "messageView": "readonly ?\\Chatom\\Messages\\Data\\MessageView"[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Data\\MessageId"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(string $id, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $mentioned, \\DateTimeImmutable $createdAt, ?\\Chatom\\Messages\\Data\\MessageView $messageView = null)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $mentioned, \\DateTimeImmutable $createdAt)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Mentions\\Models\\Mention": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "delete": "delete(\\Chatom\\Messages\\Data\\DeleteMessage $command): void",[39m[39;1m
+  [39;22m[32m                 "edit": "edit(\\Chatom\\Messages\\Data\\EditMessage $command): \\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[32m                 "find": "find(\\Chatom\\Messages\\Data\\FindMessage $query): \\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[31m-                "findMany": "findMany(\\Chatom\\Messages\\Data\\FindMessages $query): array",[39m[39;1m
+  [39;22m[32m                 "history": "history(\\Chatom\\Messages\\Data\\MessageHistory $query): \\Chatom\\Support\\Data\\Page",[39m[39;1m
+  [39;22m[32m                 "send": "send(\\Chatom\\Messages\\Data\\SendMessage $command): \\Chatom\\Messages\\Data\\SendMessageResult"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[32m                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"[39m[39;1m
+  [39;22m[31m-            }[39m[39;1m
+  [39;22m[31m-        },[39m[39;1m
+  [39;22m[31m-        "Chatom\\Messages\\Data\\FindMessages": {[39m[39;1m
+  [39;22m[31m-            "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[31m-            "modifiers": [[39m[39;1m
+  [39;22m[31m-                "final",[39m[39;1m
+  [39;22m[31m-                "readonly"[39m[39;1m
+  [39;22m[31m-            ],[39m[39;1m
+  [39;22m[31m-            "properties": {[39m[39;1m
+  [39;22m[31m-                "includeContributions": "readonly bool",[39m[39;1m
+  [39;22m[31m-                "messages": "readonly array",[39m[39;1m
+  [39;22m[31m-                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[31m-            },[39m[39;1m
+  [39;22m[31m-            "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(array $messages, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, bool $includeContributions = true)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Data\\MessageHistory": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "createdAt": "readonly \\DateTimeImmutable",[39m[39;1m
+  [39;22m[32m                 "editedAt": "readonly ?\\DateTimeImmutable",[39m[39;1m
+  [39;22m[32m                 "extra": "readonly array",[39m[39;1m
+  [39;22m[31m-                "extraData": "readonly ?array",[39m[39;1m
+  [39;22m[32m+                "extraData": "readonly array",[39m[39;1m
+  [39;22m[32m                 "id": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[32m                 "nodes": "readonly array",[39m[39;1m
+  [39;22m[32m                 "parent": "readonly ?\\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[32m                 "position": "readonly int",[39m[39;1m
+  [39;22m[31m-                "reactionSummary": "readonly ?array",[39m[39;1m
+  [39;22m[32m                 "reactions": "readonly array",[39m[39;1m
+  [39;22m[32m                 "replyCount": "readonly int",[39m[39;1m
+  [39;22m[32m                 "replyTo": "readonly ?\\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "updatedAt": "readonly \\DateTimeImmutable"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, ?\\Chatom\\Messages\\Data\\MessageId $parent, int $replyCount, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\\DateTimeImmutable $editedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt, ?array $reactionSummary = null)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $sender, \\Chatom\\Messages\\Enums\\MessageType $type, \\Chatom\\Messages\\Enums\\MessageStatus $status, \\Chatom\\Documents\\Data\\MessageDocument $content, string $body, bool $silent, ?\\Chatom\\Messages\\Data\\MessageId $replyTo, ?\\Chatom\\Messages\\Data\\MessageId $parent, int $replyCount, array $reactions, ?string $clientMessageId, int $position, int $revision, array $extraData, array $nodes, array $contributions, array $extra, ?\\DateTimeImmutable $editedAt, \\DateTimeImmutable $createdAt, \\DateTimeImmutable $updatedAt)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Data\\RecoveryNotice": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Events\\MessageDeleted": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[31m-                "scope": "readonly \\Chatom\\Messages\\Enums\\DeleteScope",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m+                "scope": "readonly \\Chatom\\Messages\\Enums\\DeleteScope"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Messages\\Enums\\DeleteScope $scope)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Messages\\Enums\\DeleteScope $scope)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Events\\MessageEdited": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageView $message)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Events\\MessageSending": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "command": "readonly \\Chatom\\Messages\\Data\\SendMessage"[39m[39;1m
+  [39;22m[32m+                "data": "readonly \\Chatom\\Messages\\Internal\\Data\\SendMessageInput"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Messages\\Data\\SendMessage $command)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Internal\\Data\\SendMessageInput $data)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Events\\MessageSent": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "clientMessageId": "readonly ?string",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "data": "readonly \\Chatom\\Messages\\Internal\\Data\\SendMessageInput",[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageView $message, ?string $clientMessageId = null)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Messages\\Internal\\Data\\SendMessageInput $data)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Messages\\Exceptions\\InvalidPipelineException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m                 "JsonSerializable"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageView $resource, ?array $viewerState = null)",[39m[39;1m
+  [39;22m[32m                 "collection": "static collection($resource): \\Chatom\\Http\\Resources\\CursorResourceCollection",[39m[39;1m
+  [39;22m[32m                 "toArray": "toArray(\\Illuminate\\Http\\Request $request): array",[39m[39;1m
+  [39;22m[32m+                "withResolvedExtensions": "withResolvedExtensions(array $nodes): \\self",[39m[39;1m
+  [39;22m[32m                 "withResponse": "withResponse(\\Illuminate\\Http\\Request $request, \\Symfony\\Component\\HttpFoundation\\Response $response): void",[39m[39;1m
+  [39;22m[32m                 "withSpaceExtras": "withSpaceExtras(array $extras): \\self",[39m[39;1m
+  [39;22m[32m                 "withViewerState": "withViewerState(array $viewerState): \\self"[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[32m                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "id": "readonly string",[39m[39;1m
+  [39;22m[32m                 "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "messageView": "readonly ?\\Chatom\\Messages\\Data\\MessageView",[39m[39;1m
+  [39;22m[32m                 "pinnedAt": "readonly \\DateTimeImmutable",[39m[39;1m
+  [39;22m[32m                 "pinnedBy": "readonly \\Chatom\\Actors\\Data\\ActorRef"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(string $id, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $pinnedBy, \\DateTimeImmutable $pinnedAt, ?\\Chatom\\Messages\\Data\\MessageView $messageView = null)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $pinnedBy, \\DateTimeImmutable $pinnedAt)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Pins\\Data\\UnpinMessage": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Pins\\Events\\MessagePinned": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "pin": "readonly \\Chatom\\Pins\\Data\\PinView",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m+                "pin": "readonly \\Chatom\\Pins\\Models\\Pin"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Pins\\Data\\PinView $pin)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Pins\\Models\\Pin $pin)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Pins\\Events\\MessageUnpinned": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m+                "userId": "readonly int|string"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message, int|string $userId)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Pins\\Exceptions\\PinTransitionException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[32m                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, string $emoji, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"[39m[39;1m
+  [39;22m[31m-            }[39m[39;1m
+  [39;22m[31m-        },[39m[39;1m
+  [39;22m[31m-        "Chatom\\Reactions\\Data\\ReactionEntryView": {[39m[39;1m
+  [39;22m[31m-            "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[31m-            "modifiers": [[39m[39;1m
+  [39;22m[31m-                "final",[39m[39;1m
+  [39;22m[31m-                "readonly"[39m[39;1m
+  [39;22m[31m-            ],[39m[39;1m
+  [39;22m[31m-            "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "createdAt": "readonly ?\\DateTimeImmutable",[39m[39;1m
+  [39;22m[31m-                "emoji": "readonly string",[39m[39;1m
+  [39;22m[31m-                "id": "readonly string",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId"[39m[39;1m
+  [39;22m[31m-            },[39m[39;1m
+  [39;22m[31m-            "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(string $id, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, string $emoji, ?\\DateTimeImmutable $createdAt)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Reactions\\Data\\ReactionSummary": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Reactions\\Events\\ReactionAdded": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[31m-                "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "emoji": "readonly string",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "reactionId": "readonly string",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m+                "reaction": "readonly \\Chatom\\Reactions\\Models\\Reaction"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, string $emoji, string $reactionId)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Reactions\\Models\\Reaction $reaction)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Reactions\\Events\\ReactionRemoved": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[31m-                "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[32m                 "emoji": "readonly string",[39m[39;1m
+  [39;22m[31m-                "message": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "message": "readonly \\Chatom\\Messages\\Models\\Message",[39m[39;1m
+  [39;22m[32m+                "userId": "readonly int|string"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, string $emoji)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, int|string $userId, string $emoji)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Reactions\\Exceptions\\ReactionNotAllowedException": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\ReadState\\Events\\MessagesRead": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "lastRead": "readonly \\Chatom\\Messages\\Data\\MessageId",[39m[39;1m
+  [39;22m[31m-                "reader": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",[39m[39;1m
+  [39;22m[32m+                "lastReadMessageId": "readonly string",[39m[39;1m
+  [39;22m[32m+                "reader": "readonly \\Chatom\\Actors\\Contracts\\Actor"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $reader, \\Chatom\\Messages\\Data\\MessageId $lastRead)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $reader, string $lastReadMessageId)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Realtime\\Contracts\\BroadcastDriver": {[39m[39;1m
+  [39;22m[32m@@ @@[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Realtime\\Events\\PresenceChanged": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[32m+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",[39m[39;1m
+  [39;22m[32m                 "online": "readonly bool"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Actors\\Data\\ActorRef $actor, bool $online)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Actors\\Contracts\\Actor $actor, bool $online)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Realtime\\Events\\TypingStarted": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $actor)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Realtime\\Events\\TypingStopped": {[39m[39;1m
+  [39;22m[32m             "kind": "class",[39m[39;1m
+  [39;22m[31m-            "layer": "api",[39m[39;1m
+  [39;22m[31m-            "since": "1.0",[39m[39;1m
+  [39;22m[32m+            "layer": "unclassified",[39m[39;1m
+  [39;22m[32m             "modifiers": [[39m[39;1m
+  [39;22m[32m                 "final",[39m[39;1m
+  [39;22m[32m                 "readonly"[39m[39;1m
+  [39;22m[32m             ],[39m[39;1m
+  [39;22m[32m             "properties": {[39m[39;1m
+  [39;22m[31m-                "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",[39m[39;1m
+  [39;22m[31m-                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",[39m[39;1m
+  [39;22m[31m-                "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"[39m[39;1m
+  [39;22m[32m+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",[39m[39;1m
+  [39;22m[32m+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"[39m[39;1m
+  [39;22m[32m             },[39m[39;1m
+  [39;22m[32m             "methods": {[39m[39;1m
+  [39;22m[31m-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor)"[39m[39;1m
+  [39;22m[32m+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $actor)"[39m[39;1m
+  [39;22m[32m             }[39m[39;1m
+  [39;22m[32m         },[39m[39;1m
+  [39;22m[32m         "Chatom\\Repair\\Contracts\\ProjectionRebuilder": {[39m[39;1m
+  [39;22m
+
+  at [32mtests/Arch/ApiManifestTest.php[39m:[32m48[39m
+     44▕ 
+     45▕             continue;
+     46▕         }
+     47▕         expect(is_file($path))->toBeTrue("Missing {$path}: run php scripts/generate-api-manifest.php")
+  ➜  48▕             ->and((string) file_get_contents($path))->toBe($encoded);
+     49▕     }
+     50▕     // No orphan manifest for a package that no longer has a surface.
+     51▕     $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
+     52▕     expect(array_values(array_diff(glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], $expected)))->toBe([]);
+
+  [33m1   [39m[39;1mtests/Arch/ApiManifestTest.php[39;22m:[39;1m48[39;22m
+
+
+  [90mTests:[39m    [31;1m3 failed[39;22m[90m,[39m[39m [39m[33;1m3 skipped[39;22m[90m,[39m[39m [39m[32;1m544 passed[39;22m[90m (2592 assertions)[39m
+  [90mDuration:[39m [39m32.85s[39m
+  [90mRandom Order Seed:[39m [39m1790625672[39m
+

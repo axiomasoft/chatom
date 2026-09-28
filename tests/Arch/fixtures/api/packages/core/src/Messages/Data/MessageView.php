@@ -6,6 +6,6 @@ use Chatom\Attributes\Api;
 #[Api(since: '1.0')]
 final readonly class MessageView
 {
-    /** @param array<string, list<T>> $meta */
+    /** @param array<string, list<T>>|array{count?: int, me?: bool, payload?: list<T>} $meta */
     public function __construct(public string $id, public array $meta = []) {}
 }

@@ -12,8 +12,8 @@ use DateTimeImmutable;
 final readonly class ChannelView
 {
     /**
-     * @param  array<string, mixed>  $settings
-     * @param  array<string, mixed>  $extraData
+     * @param  array<string, mixed>|null  $settings
+     * @param  array<string, mixed>|null  $extraData
      */
     public function __construct(
         public ChannelId $id,
@@ -24,8 +24,8 @@ final readonly class ChannelView
         public bool $frozen,
         public int $revision,
         public int $memberCount,
-        public array $settings,
-        public array $extraData,
+        public ?array $settings,
+        public ?array $extraData,
         public ?DateTimeImmutable $lastMessageAt,
         public ?DateTimeImmutable $archivedAt,
         public ?DateTimeImmutable $lockedAt,

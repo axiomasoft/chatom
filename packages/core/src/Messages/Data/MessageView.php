@@ -19,10 +19,11 @@ final readonly class MessageView
 {
     /**
      * @param  list<ReactionView>  $reactions
-     * @param  array<string, mixed>  $extraData
+     * @param  array<string, mixed>|null  $extraData
      * @param  list<ResolvedExtension>  $nodes
      * @param  array<string, mixed>  $contributions
      * @param  array<string, mixed>  $extra
+     * @param  array<string, int|array{count?: int, me?: bool}>|null  $reactionSummary
      */
     public function __construct(
         public MessageId $id,
@@ -40,12 +41,13 @@ final readonly class MessageView
         public ?string $clientMessageId,
         public int $position,
         public int $revision,
-        public array $extraData,
+        public ?array $extraData,
         public array $nodes,
         public array $contributions,
         public array $extra,
         public ?DateTimeImmutable $editedAt,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public ?array $reactionSummary = null,
     ) {}
 }

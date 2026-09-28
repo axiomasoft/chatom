@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Enums\DeleteScope;
-use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that a message was deleted. Carries the (soft-deleted) Message, the
- * actor who deleted it and the scope (self-only vs everyone) so listeners can
- * fan out the removal to the right audience.
- */
+#[Api(since: '1.0')]
 final readonly class MessageDeleted
 {
     public function __construct(
-        public Message $message,
-        public Actor $actor,
+        public SpaceId $space,
+        public MessageView $message,
+        public ActorRef $actor,
         public DeleteScope $scope,
     ) {}
 }

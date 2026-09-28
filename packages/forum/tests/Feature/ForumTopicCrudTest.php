@@ -301,7 +301,7 @@ it('carries the title on channel CREATE and emits ChannelCreated once, never Cha
     Event::assertDispatchedTimes(ChannelCreated::class, 1);
     Event::assertDispatched(
         ChannelCreated::class,
-        fn (ChannelCreated $event): bool => (string) $event->channel->getKey() === (string) $channelId,
+        fn (ChannelCreated $event): bool => (string) $event->channel->id->value === (string) $channelId,
     );
     Event::assertNotDispatched(ChannelUpdated::class);
 });

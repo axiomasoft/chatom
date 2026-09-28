@@ -7,7 +7,7 @@ use Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService;
 final class LeakyView
 {
     public function service(): MessageService { return new MessageService(); }
-    /** @return list<MessageService> */
+    /** @return array{count?: list<MessageService>} */
     public function many(): array { return []; }
     private function hidden(): MessageService { return new MessageService(); }
 }

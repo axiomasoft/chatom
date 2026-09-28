@@ -4,29 +4,29 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Http\Resources;
 
-use Chatom\Reactions\Models\Reaction;
+use Chatom\Reactions\Data\ReactionEntryView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * The API shape of a single reaction row. Read-only transformation of an
- * already-loaded Reaction.
- *
- * @mixin Reaction
- */
-class ReactionResource extends JsonResource
+final class ReactionResource extends JsonResource
 {
-    /**
-     * @return array<string, mixed>
-     */
+    public function __construct(ReactionEntryView $resource)
+    {
+        parent::__construct($resource);
+    }
+
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        /** @var ReactionEntryView $view */
+        $view = $this->resource;
+
         return [
-            'id' => (string) $this->getKey(),
-            'message_id' => (string) $this->getAttribute('message_id'),
-            'user_id' => (string) $this->getAttribute('user_id'),
-            'emoji' => $this->emoji,
-            'created_at' => $this->created_at?->toIso8601String(),
+            'id' => $view->id,
+            'message_id' => $view->message->value,
+            'user_id' => $view->actor->id,
+            'emoji' => $view->emoji,
+            'created_at' => $view->createdAt?->format(DATE_ATOM),
         ];
     }
 }

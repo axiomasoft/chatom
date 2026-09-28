@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -19,6 +22,8 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
 use Closure;
@@ -41,6 +46,8 @@ readonly class ReactionService
         private SenderAuthorization $authorization,
         private Dispatcher $events,
         private SpaceRegistry $spaces,
+        private ActorDirectory $actors,
+        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -107,9 +114,9 @@ readonly class ReactionService
             message: $message,
             actor: $actor,
             result: $result,
-            onCreated: function (ReactionTransitionResult $result) use ($message): void {
+            onCreated: function (ReactionTransitionResult $result) use ($message, $actor, $emoji): void {
                 if ($result->reaction instanceof Reaction) {
-                    $this->events->dispatch(new ReactionAdded(message: $message, reaction: $result->reaction));
+                    $this->events->dispatch(new ReactionAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($message)), channel: ChannelId::from($message->getAttribute('channel_id')), message: MessageId::from($message->getKey()), actor: $this->actors->refOf($actor), emoji: $emoji, reactionId: (string) $result->reaction->getKey()));
                 }
             },
         );
@@ -177,8 +184,10 @@ readonly class ReactionService
             result: $result,
             onCreated: function () use ($message, $actor, $emoji): void {
                 $this->events->dispatch(new ReactionRemoved(
-                    message: $message,
-                    userId: $actor->getChatomId(),
+                    space: SpaceId::from($this->scopes->spaceIdFromModel($message)),
+                    channel: ChannelId::from($message->getAttribute('channel_id')),
+                    message: MessageId::from($message->getKey()),
+                    actor: $this->actors->refOf($actor),
                     emoji: $emoji,
                 ));
             },

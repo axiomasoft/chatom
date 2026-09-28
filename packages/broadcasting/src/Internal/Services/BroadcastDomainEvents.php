@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Services;
 
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Contracts\Channels;
+use Chatom\Channels\Data\FindChannel;
 use Chatom\ChatManager;
 use Chatom\Documents\Events\ExtensionUpdated;
 use Chatom\Events\EventEnvelope;
@@ -21,10 +21,7 @@ use Chatom\ReadState\Data\UnreadCount;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\ScopeResolver;
-use Chatom\Spaces\Space;
-use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\DatabaseManager;
 
 /**
  * The bridge from chatom domain events to the realtime transport (F4): the
@@ -34,8 +31,7 @@ use Illuminate\Support\Facades\DB;
  * send pipeline's BroadcastMessage pipe owns it; this covers only the mutations
  * (edit/delete, reaction add/remove, member add/remove, watermark).
  *
- * Space resolution uses ScopeResolver: the model's `space` discriminator
- * selects the space; an unknown name fails closed and never defaults (P03.4).
+ * Space resolution uses the event's explicit SpaceId; unknown ids fail closed.
  *
  * The fan-out is wrapped in DB::afterCommit for safety (F10 parity with
  * BroadcastMessage): every dispatch already happens after the service's
@@ -62,7 +58,8 @@ final readonly class BroadcastDomainEvents
         private ScopeResolver $scopes,
         private ChannelTypeRegistry $channelTypes,
         private ReadState $readState,
-        private ActorDirectory $actors,
+        private Channels $channels,
+        private DatabaseManager $database,
     ) {}
 
     /**
@@ -90,24 +87,24 @@ final readonly class BroadcastDomainEvents
     {
         $message = $event->message;
 
-        $messageId = (string) $message->getKey();
-        $revision = (int) $message->getAttribute('revision');
+        $messageId = $message->id->value;
+        $revision = $message->revision;
 
         $this->fanOut(
-            model: $message,
-            channelId: (string) $message->getAttribute('channel_id'),
+            spaceId: $event->space,
+            channelId: $message->channel->value,
             event: 'message.updated',
             eventId: 'message.updated:'.$messageId.':'.$revision,
             actorId: null,
-            resourceRevision: $revision,
-            channelPosition: $this->position($message),
             payload: [
                 'id' => $messageId,
-                'channel_id' => (string) $message->getAttribute('channel_id'),
+                'channel_id' => $message->channel->value,
                 'type' => $message->type->value,
                 'body' => $message->body,
-                'edited_at' => $message->edited_at?->toIso8601String(),
+                'edited_at' => $message->editedAt?->format(DATE_ATOM),
             ],
+            resourceRevision: $revision,
+            channelPosition: $message->position,
         );
     }
 
@@ -115,44 +112,43 @@ final readonly class BroadcastDomainEvents
     {
         $message = $event->message;
 
-        $messageId = (string) $message->getKey();
-        $revision = (int) $message->getAttribute('revision');
+        $messageId = $message->id->value;
+        $revision = $message->revision;
 
         $this->fanOut(
-            model: $message,
-            channelId: (string) $message->getAttribute('channel_id'),
+            spaceId: $event->space,
+            channelId: $message->channel->value,
             event: 'message.deleted',
             eventId: 'message.deleted:'.$messageId.':'.$revision,
             actorId: null,
-            resourceRevision: $revision,
-            channelPosition: $this->position($message),
             payload: [
                 'id' => $messageId,
-                'channel_id' => (string) $message->getAttribute('channel_id'),
+                'channel_id' => $message->channel->value,
                 'scope' => $event->scope->value,
             ],
+            resourceRevision: $revision,
+            channelPosition: $message->position,
         );
     }
 
     public function handleReactionAdded(ReactionAdded $event): void
     {
-        $message = $event->message;
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = $event->channel->value;
 
-        $userId = (string) $event->reaction->getAttribute('user_id');
+        $userId = $event->actor->id;
 
-        $reactionId = (string) $event->reaction->getKey();
+        $reactionId = $event->reactionId;
 
         $this->fanOut(
-            model: $message,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'reaction.added',
             eventId: 'reaction.added:'.$reactionId,
             actorId: $userId,
             payload: [
-                'message_id' => (string) $message->getKey(),
+                'message_id' => $event->message->value,
                 'channel_id' => $channelId,
-                'emoji' => $event->reaction->getAttribute('emoji'),
+                'emoji' => $event->emoji,
                 'user_id' => $userId,
                 // Actor-tag (cross-cutting infra): the same `actor_id` every mutation
                 // payload now carries, so one reconcile model dedups an optimistic
@@ -164,19 +160,18 @@ final readonly class BroadcastDomainEvents
 
     public function handleReactionRemoved(ReactionRemoved $event): void
     {
-        $message = $event->message;
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = $event->channel->value;
 
-        $userId = (string) $event->userId;
+        $userId = $event->actor->id;
 
         $this->fanOut(
-            model: $message,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'reaction.removed',
-            eventId: 'reaction.removed:'.(string) $message->getKey().':'.$userId.':'.$event->emoji,
+            eventId: 'reaction.removed:'.$event->message->value.':'.$userId.':'.$event->emoji,
             actorId: $userId,
             payload: [
-                'message_id' => (string) $message->getKey(),
+                'message_id' => $event->message->value,
                 'channel_id' => $channelId,
                 'emoji' => $event->emoji,
                 'user_id' => $userId,
@@ -208,26 +203,25 @@ final readonly class BroadcastDomainEvents
      */
     public function handleExtensionUpdated(ExtensionUpdated $event): void
     {
-        $message = $event->message;
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = $event->channel->value;
 
         $this->fanOut(
-            model: $message,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'extension.updated',
             eventId: 'extension.updated:'.$event->instanceId.':'.$event->version,
-            actorId: $event->actorId,
-            resourceRevision: $event->version,
+            actorId: $event->actor->id,
             payload: [
-                'message_id' => (string) $message->getKey(),
+                'message_id' => $event->message->value,
                 'channel_id' => $channelId,
                 'instance_id' => $event->instanceId,
                 'type' => $event->type,
                 'version' => $event->version,
                 'data' => $event->data,
-                'actor_id' => $event->actorId,
+                'actor_id' => $event->actor->id,
                 'idempotency_key' => $event->idempotencyKey,
             ],
+            resourceRevision: $event->version,
         );
 
         if ($event->viewerState === null) {
@@ -235,63 +229,61 @@ final readonly class BroadcastDomainEvents
         }
 
         $this->fanOutToViewer(
-            model: $message,
-            userId: $event->actorId,
+            spaceId: $event->space,
+            userId: $event->actor->id,
             event: 'viewer.extension_state',
-            eventId: 'viewer.extension_state:'.$event->instanceId.':'.$event->actorId.':'.$event->version,
-            actorId: $event->actorId,
-            resourceRevision: $event->version,
+            eventId: 'viewer.extension_state:'.$event->instanceId.':'.$event->actor->id.':'.$event->version,
+            actorId: $event->actor->id,
             payload: [
-                'message_id' => (string) $message->getKey(),
+                'message_id' => $event->message->value,
                 'channel_id' => $channelId,
                 'instance_id' => $event->instanceId,
                 'type' => $event->type,
                 'version' => $event->version,
                 'viewer_state' => $event->viewerState,
-                'actor_id' => $event->actorId,
+                'actor_id' => $event->actor->id,
                 'idempotency_key' => $event->idempotencyKey,
             ],
+            resourceRevision: $event->version,
         );
     }
 
     public function handleMemberAdded(MemberAdded $event): void
     {
-        $channel = $event->channel;
         $member = $event->member;
 
-        $channelId = (string) $channel->getKey();
-        $userId = (string) $member->getAttribute('user_id');
+        $channelId = $event->channel->value;
+        $userId = $member->actor->id;
 
         $this->fanOut(
-            model: $channel,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'member.added',
             eventId: 'member.added:'.$channelId.':'.$userId,
             actorId: null,
             payload: [
-                'channel_id' => (string) $channel->getKey(),
-                'user_id' => (string) $member->getAttribute('user_id'),
-                'role' => $member->channel_role->value,
+                'channel_id' => $event->channel->value,
+                'user_id' => $member->actor->id,
+                'role' => $member->role->value,
             ],
         );
     }
 
     public function handleMemberRemoved(MemberRemoved $event): void
     {
-        $channel = $event->channel;
 
-        $channelId = (string) $channel->getKey();
-        $userId = (string) $event->userId;
+        $channelId = $event->channel->value;
+        $userId = $event->member->id;
 
         $this->fanOut(
-            model: $channel,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'member.removed',
             eventId: 'member.removed:'.$channelId.':'.$userId,
             actorId: null,
             payload: [
-                'channel_id' => (string) $channel->getKey(),
-                'user_id' => (string) $event->userId,
+                'channel_id' => $event->channel->value,
+                'user_id' => $event->member->id,
             ],
         );
     }
@@ -312,63 +304,59 @@ final readonly class BroadcastDomainEvents
      */
     public function handleMessagesRead(MessagesRead $event): void
     {
-        $channel = $event->channel;
+        $channel = $this->channels->find(new FindChannel(channel: $event->channel, space: $event->space));
 
-        if (! $this->readEventsEnabled($channel->getAttribute('type'))) {
+        if (! $this->readEventsEnabled($channel->type)) {
             return;
         }
 
-        $channelId = (string) $channel->getKey();
-        $readerId = (string) $event->reader->getChatomId();
-        $space = $this->spaceOf($channel);
+        $channelId = $event->channel->value;
+        $readerId = $event->reader->id;
 
         $this->fanOut(
-            model: $channel,
+            spaceId: $event->space,
             channelId: $channelId,
             event: 'message.read',
-            eventId: 'message.read:'.$channelId.':'.$readerId.':'.$event->lastReadMessageId,
+            eventId: 'message.read:'.$channelId.':'.$readerId.':'.$event->lastRead->value,
             actorId: $readerId,
             payload: [
                 'channel_id' => $channelId,
                 'reader_id' => $readerId,
-                'last_read_message_id' => $event->lastReadMessageId,
+                'last_read_message_id' => $event->lastRead->value,
             ],
         );
 
         $this->fanOutToViewer(
-            model: $channel,
+            spaceId: $event->space,
             userId: $readerId,
             event: 'viewer.read',
-            eventId: 'viewer.read:'.$channelId.':'.$readerId.':'.$event->lastReadMessageId,
+            eventId: 'viewer.read:'.$channelId.':'.$readerId.':'.$event->lastRead->value,
             actorId: $readerId,
             payload: [
                 'channel_id' => $channelId,
                 'reader_id' => $readerId,
-                'last_read_message_id' => $event->lastReadMessageId,
+                'last_read_message_id' => $event->lastRead->value,
                 // Computed as-of the read action (one query): markRead has already
                 // persisted the reader's cursor (markMemberRead) before this subscriber
                 // runs, so the count is correct here; only the toUser fan-out itself is
                 // deferred to after-commit (fanOutToViewer).
                 'unread_count' => $this->readState->unreadCount(new UnreadCount(
-                    channel: ChannelId::from($channelId),
-                    actor: $this->actors->refOf($event->reader),
-                    space: SpaceId::from($space->getId()),
+                    channel: $event->channel,
+                    actor: $event->reader,
+                    space: $event->space,
                 )),
             ],
         );
     }
 
     /**
-     * Resolve the space's broadcast driver from the model's discriminator and fan
+     * Resolve the broadcast driver from the event's explicit space and fan
      * the payload out to the channel, deferred to after the surrounding commit.
      *
      * @param  array<string, mixed>  $payload
      */
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     private function fanOut(
-        Model $model,
+        SpaceId $spaceId,
         string $channelId,
         string $event,
         string $eventId,
@@ -377,7 +365,7 @@ final readonly class BroadcastDomainEvents
         ?int $resourceRevision = null,
         ?int $channelPosition = null,
     ): void {
-        $space = $this->spaceOf($model);
+        $space = $this->scopes->space($spaceId->value);
         $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,
@@ -389,7 +377,7 @@ final readonly class BroadcastDomainEvents
             channelPosition: $channelPosition,
         );
 
-        DB::connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
+        $this->database->connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $channelId,
             event: $event,
             payload: $envelope,
@@ -397,7 +385,7 @@ final readonly class BroadcastDomainEvents
     }
 
     /**
-     * Resolve the space's broadcast driver from the model's discriminator and fan
+     * Resolve the broadcast driver from the event's explicit space and fan
      * the payload out to a single user's private channel (BroadcastDriver::toUser),
      * deferred to after the surrounding commit — mirrors fanOut(), but scoped to a
      * viewer instead of a channel. The HOST app is responsible for authorizing the
@@ -407,11 +395,8 @@ final readonly class BroadcastDomainEvents
      *
      * @param  array<string, mixed>  $payload
      */
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     private function fanOutToViewer(
-        Model $model,
+        SpaceId $spaceId,
         string $userId,
         string $event,
         string $eventId,
@@ -419,7 +404,7 @@ final readonly class BroadcastDomainEvents
         array $payload,
         ?int $resourceRevision = null,
     ): void {
-        $space = $this->spaceOf($model);
+        $space = $this->scopes->space($spaceId->value);
         $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,
@@ -431,24 +416,17 @@ final readonly class BroadcastDomainEvents
             shared: false,
         );
 
-        DB::connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
+        $this->database->connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
             userId: $userId,
             event: $event,
             payload: $envelope,
         ));
     }
 
-    private function position(Model $model): ?int
-    {
-        $position = $model->getAttribute('position');
-
-        return is_int($position) ? $position : (is_numeric($position) ? (int) $position : null);
-    }
-
     /**
      * Whether the channel type opts into read events. A missing/unknown type
-     * resolves to no read fan-out rather than throwing (mirrors the lenient space
-     * resolution).
+     * resolves to no read fan-out rather than throwing (preserves the existing channel-type
+     * behavior).
      */
     private function readEventsEnabled(mixed $type): bool
     {
@@ -457,14 +435,5 @@ final readonly class BroadcastDomainEvents
         }
 
         return $this->channelTypes->get($type)->readEvents;
-    }
-
-    /**
-     * The space that owns a model, by its `space` discriminator. Unknown names
-     * never fall back to the default space (P03.4).
-     */
-    private function spaceOf(Model $model): Space
-    {
-        return $this->scopes->spaceFromModel($model);
     }
 }

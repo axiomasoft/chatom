@@ -1,0 +1,283 @@
+The repository at "/app" does not have the correct ownership and git refuses to use it:
+
+fatal: detected dubious ownership in repository at '/app'
+To add an exception for this directory, call:
+
+git config --global --add safe.directory /app
+
+[packages] attachments
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExtensionRegistryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keys the preset payloads as expected after fromConfig()[39m[90m          [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hands back the typed preset definitions verbatim for an empty config[39m
+  [32;1m✓[39;22m[90m [39m[90mit replaces a matching preset wholesale from config rather than collision-throwing[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws UnknownExtensionException for an unknown slug[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists every registered definition via all()[39m
+  [32;1m✓[39;22m[90m [39m[90mit leaves the untouched preset intact during a per-slug override[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves the first definition on a collision (no silent overwrite)[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports emptiness via isEmpty()[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports membership via has()[39m
+  [32;1m✓[39;22m[90m [39m[90mit yields exactly the two typed presets for an empty config[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a registered definition through get()[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws DuplicateExtensionException when register() hits a slug collision[39m
+  [32;1m✓[39;22m[90m [39m[90mit infers the slug from the config map key when the block omits it[39m
+  [32;1m✓[39;22m[90m [39m[90mit adds a custom config-only slug alongside the two typed presets[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\DataTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds CreateChannelInput from named arguments with defaults[39m[90m     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps every explicit value passed to CreateChannelInput[39m
+  [32;1m✓[39;22m[90m [39m[90mit maps an array through PushNotificationData::from[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps every explicit value passed to SendMessageInput[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds EditMessageInput from named arguments with default null extra data[39m
+  [32;1m✓[39;22m[90m [39m[90mit defaults custom data to empty array in PushNotificationData::from[39m
+  [32;1m✓[39;22m[90m [39m[90mit leaves extra data null when EditMessageInput::from omits it[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an AttachmentType instance and camelCase size in AttachmentData::from[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds QueryChannelsInput from named arguments with defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds SendMessageInput from named arguments and applies defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds PushNotificationData from named arguments with default data[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps every explicit value passed to QueryChannelsInput[39m
+  [32;1m✓[39;22m[90m [39m[90mit maps a snake_case array through AttachmentData::from[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds AttachmentData from named arguments with defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit maps camelCase extraData through EditMessageInput::from[39m
+  [32;1m✓[39;22m[90m [39m[90mit maps snake_case extra_data through EditMessageInput::from[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\EnumsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks Member and Guest as not privileged with dataset "guest"[39m[90m    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks Member and Guest as not privileged with dataset "member"[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every MessageType case with its wire value[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every DeleteScope case with its wire value[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every MemberRole case with its wire value[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every MessageStatus case with its wire value[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks Owner and Moderator as privileged with dataset "moderator"[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks Owner and Moderator as privileged with dataset "owner"[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every WebhookEvent case with its dotted wire name[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every AttachmentType case with its wire value[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExtensionDataTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a well-formed LinkCardData with an http(s) imageUrl[39m[90m      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit requires url on LinkCardData[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips ImageData through fromArray()->toArray()[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-http(s) url protocol on LinkCardData with dataset "javascript"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-http(s) url protocol on LinkCardData with dataset "ftp"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-http(s) url protocol on LinkCardData with dataset "data"[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on ImageData with dataset "string"[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on ImageData with dataset "positive"[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on ImageData with dataset "zero"[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires a non-negative integer attachmentIndex on ImageData with dataset "negative"[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips LinkCardData through fromArray()->toArray()[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a javascript: imageUrl on LinkCardData[39m
+  [32;1m✓[39;22m[90m [39m[90mit defaults ImageData attachmentIndex to 0 and alt to null when absent[39m
+  [32;1m✓[39;22m[90m [39m[90mit fills optional LinkCardData fields with null when absent[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an http(s) url on LinkCardData with dataset "https"[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an http(s) url on LinkCardData with dataset "http"[39m
+  [32;1m✓[39;22m[90m [39m[90mit treats alt as an optional string on ImageData[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\NullDriversTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit drops search indexing without throwing[39m[90m                           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit swallows every broadcast fan-out without throwing[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the locator unchanged from temporaryUrl[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty collection from search[39m
+  [32;1m✓[39;22m[90m [39m[90mit drops every push notification without throwing[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports deletion as a no-op false[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws StorageDriverUnavailableException when asked to store byt[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExtensionPresetsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit shapes chatom.image as a render-only attachment-backed block nod[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes exactly the two built-in nodes as ExtensionTypeDefinition instances[39m
+  [32;1m✓[39;22m[90m [39m[90mit declares every built-in payload as an MessageNodePayload implementation with dataset "chatom.image"[39m
+  [32;1m✓[39;22m[90m [39m[90mit declares every built-in payload as an MessageNodePayload implementation with dataset "chatom.link-card"[39m
+  [32;1m✓[39;22m[90m [39m[90mit shapes chatom.link-card as a render-only inline-storage card[39m
+  [32;1m✓[39;22m[90m [39m[90mit ships only render-only built-ins (none interactive, none child_table) with dataset "chatom.link-card"[39m
+  [32;1m✓[39;22m[90m [39m[90mit ships only render-only built-ins (none interactive, none child_table) with dataset "chatom.image"[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ExceptionsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit message over the reason on MessageRejectedEx[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit message over the default on RateLimitExceededException[39m
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit message over the default on AttachmentTooLargeException[39m
+  [32;1m✓[39;22m[90m [39m[90mit is a ChatomException for every domain exception with ('Chatom\Spaces\Exceptions\Unkn…eption')[39m
+  [32;1m✓[39;22m[90m [39m[90mit is a ChatomException for every domain exception with ('Chatom\Channels\Exceptions\Ch…eption')[39m
+  [32;1m✓[39;22m[90m [39m[90mit is a ChatomException for every domain exception with ('Chatom\Channels\Exceptions\In…eption')[39m
+  [32;1m✓[39;22m[90m [39m[90mit is a ChatomException for every domain exception with ('Chatom\Members\Exceptions\Not…eption')[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps a stable error code independent of the exception class basename[39m
+  [32;1m✓[39;22m[90m [39m[90mit roots ChatomException at RuntimeException[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes the machine-readable reason on MessageRejectedException[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes both sizes on AttachmentTooLargeException[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes the cooldown on RateLimitExceededException[39m
+  [32;1m✓[39;22m[90m [39m[90mit maps transition and receipt rejections to product codes, not class names[39m
+  [32;1m✓[39;22m[90m [39m[90mit makes the carrier exceptions ChatomException instances too[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\DocumentValidatorRegistryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a registered chatom.image with a well-formed payload[39m[90m     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose instanceId exceeds 128 chars[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts two extension nodes that carry DISTINCT instanceIds (positive control)[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a document nested beyond messages.max_depth[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a registered chatom.link-card whose data is missing the required url[39m
+  [32;1m✓[39;22m[90m [39m[90mit degrades to shape-only when constructed without a registry (unbound path)[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose instanceId carries an out-of-charset character with dataset "slash"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose instanceId carries an out-of-charset character with dataset "space"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose instanceId carries an out-of-charset character with dataset "emoji"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose instanceId carries an out-of-charset character with dataset "colon"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a document carrying two extension nodes that share one instanceId at root[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose slug is not registered[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a shallow document within the default depth ceiling[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a slug-like instanceId of the allowed charset (positive control) with dataset "crm.42_x"[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a slug-like instanceId of the allowed charset (positive control) with dataset "lc-1"[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not run payload rules() on the unbound path even for a known slug[39m
+  [32;1m✓[39;22m[90m [39m[90mit degrades to shape-only when handed an EMPTY registry[39m
+  [32;1m✓[39;22m[90m [39m[90mit still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "absent"[39m
+  [32;1m✓[39;22m[90m [39m[90mit still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "empty string"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a registered chatom.link-card whose imageUrl is a javascript: uri[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a deeply nested document when max_depth is disabled with 0[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a duplicate instanceId when the second node is nested inside a link (any-depth walk)[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a registered chatom.link-card with a well-formed payload[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AttachmentUploadTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reclaims unused validated uploads only when an expiry policy is[39m[90m… [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a file under the per-type ceiling (boundary control)[39m[90m     [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps a failed voice probe off the public response[39m[90m               [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unstaged attachment URL on the HTTP send path[39m[90m         [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uploads on the default space where attachments are enabled (cont[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 422s attachments.disabled when the space has attachments turned[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses an upload inside a database transaction before any bytes[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit retains an unfinished row when blob deletion fails and retries i[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an allowed type under the same allow-list (control)[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 422s an upload with no file (FormRequest validation)[39m[90m             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stores the binary under a space- and channel-namespaced prefix[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a client image MIME when the bytes are not an image[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s channel_not_found when uploading to an unknown channel[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 401s the upload route when no actor can be resolved[39m[90m              [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sweeps a blob left after a process stops between storage and val[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member when an outsider uploads to a channel[39m[90m          [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a member upload an image: 201 with the AttachmentResource s[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps hostile filenames out of storage paths and never overwrite[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 422s a type outside the configured allow-list and stores nothing[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 413s a file over the per-type size ceiling[39m[90m                       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies channel membership to direct PHP uploads as well as HTTP[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit infers the AttachmentType from server-identified bytes with data[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit infers the AttachmentType from server-identified bytes with data[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit infers the AttachmentType from server-identified bytes with data[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit infers the AttachmentType from server-identified bytes with data[39m[90m…[39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\AttachmentSweepPostgresRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit rechecks a locked staging row before deleting its blob[39m[90m [39m[33m→ Require[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MakeSpaceCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit injects the host model into the provider via --host[39m[90m              [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit overwrites existing files when --force is passed[39m[90m                 [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders the full provider body with id, prefix and the entity mo[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints the next-step guidance after scaffolding[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit studly-cases a multi-word snake space name into class names[39m[90m      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit embeds the chosen id strategy into the provider via --id[39m[90m         [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops the members entity from the model map and files for --no-m[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit defaults the table prefix to [39m[90m<name>[39m[90m_chat when none is given[39m[90m            [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scaffolds a per-space model for every base entity extending the[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit maps the members model onto the ChannelMember base with the memb[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the host call and withoutMembers for a plain space[39m[90m         [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit studly-cases a kebab space name and lowercases the id[39m[90m            [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\SpaceTransactionConnectionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit binds after-commit callbacks to the space connection, not the de[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back declared space writes when a post-persist pipe fails[39m[90m  [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit cannot let a default-connection failure commit or roll back a cu[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit opens the send transaction on the space connection and shares it[39m[90m…[39m [90m0.13s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AttachmentResolvedSpacePathTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit produces the byte-identical default-space prefix[39m[90m                 [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit slugs a mixed-case/whitespace canonical id via spaceSegment[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit produces the default prefix when no space is passed (null -> def[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit maps an empty canonical id to the default segment (guard preserv[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit segments by the RESOLVED canonical id, not the raw request strin[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AttachmentStagingMigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit upgrades a populated legacy attachment table without changing ex[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\LegacyAttachmentRegistrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing anchor instead of appending a send pipe[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps the send pipeline order when attachments are installed[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceWorkerRehydrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not keep a prior actor from leftover request state[39m[90m          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails closed when serialized scope is missing required fields[39m[90m    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails closed when a queued payload names an unknown space[39m[90m        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit re-authorizes a job against the reloaded channel[39m[90m                 [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rehydrates serialized scope from ids and the definition digest[39m[90m   [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails closed when the serialized actor cannot be resolved[39m[90m        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s a job whose reloaded actor is not a member[39m[90m                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails closed when the serialized digest does not match[39m[90m           [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s a job that carries an overlapping id for the wrong space[39m[90m    [39m [90m0.25s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\FlysystemStorageDriverTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not throw when deleting an unknown locator[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stores an uploaded file on the configured disk and returns its url locator[39m
+  [32;1m✓[39;22m[90m [39m[90mit reads the disk to write to from the chatom attachments config[39m
+  [32;1m✓[39;22m[90m [39m[90mit deletes a stored file by its url locator[39m
+  [32;1m✓[39;22m[90m [39m[90mit uses an opaque stored name independent of the uploaded filename[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns an addressable temporary url without throwing on a local disk[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceSettingsPipelineTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not rate-limit a space with no slow_mode override when the[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the global attachments.max_size for a space with no overrid[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a body exactly at the space messages.max_length override[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit enforces a space slow_mode override even when the channel type h[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps an idempotent retry (same client_message_id) passing throu[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a type outside the space attachments.allowed_types allow[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a type inside the space attachments.allowed_types allow-[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an attachment over the space attachments.max_size overri[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the global messages.max_length for a space with no override[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an attachment at or under the space attachments.max_size[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit falls back to the channel type slowModeSeconds for a space with[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a body over the space messages.max_length override[39m[90m       [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m187 passed[39;22m[90m (541 assertions)[39m
+  [90mDuration:[39m [39m2.74s[39m
+  [90mRandom Order Seed:[39m [39m1790626016[39m
+
+[37mUsing config[0m /app/packages/attachments/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 56 [37mfiles in[0m 0.01 [37ms)[0m
+
+[packages] broadcasting
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\RedisBroadcastDriverTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit publishes toChannel as a JSON envelope on the private channel na[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit publishes toPresence as a JSON envelope on the presence channel name[39m
+  [32;1m✓[39;22m[90m [39m[90mit publishes toUser as a JSON envelope on the private user channel name[39m
+  [32;1m✓[39;22m[90m [39m[90mit publishes on the configured named connection[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\LaravelEchoBroadcastDriverTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit broadcasts toChannel on a private chatom channel with the event[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit broadcasts toPresence on a presence chatom channel[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not throw when fanning out on the null broadcast connection[39m
+  [32;1m✓[39;22m[90m [39m[90mit broadcasts toUser on a private chatom user channel[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.02s[39m  
+
+  [90mTests:[39m    [32;1m10 passed[39;22m[90m (26 assertions)[39m
+  [90mDuration:[39m [39m0.26s[39m
+  [90mRandom Order Seed:[39m [39m1790626020[39m
+
+[37mUsing config[0m /app/packages/broadcasting/composer-dependency-analyser.php
+
+[31mFound 1 unused dependency![0m
+[37m(those are listed in composer.json, but no usage was found in scanned paths)[0m
+
+  • [33milluminate/database[0m
+
+[37m(scanned[0m 10 [37mfiles in[0m 0.001 [37ms)[0m
+
+Script vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php handling the deps event returned with error code 1
+Script bash scripts/test-packages.sh handling the test:packages event returned with error code 1

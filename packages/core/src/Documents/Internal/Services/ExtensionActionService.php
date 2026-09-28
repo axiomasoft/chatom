@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ExtensionHandler;
@@ -22,6 +24,7 @@ use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Data\ExtensionActionResult;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
@@ -33,6 +36,7 @@ use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -92,6 +96,7 @@ final readonly class ExtensionActionService
         private IdempotencyReceiptStore $receipts,
         private MessageRepository $messages,
         private Signals $signals,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -349,12 +354,14 @@ final readonly class ExtensionActionService
                 resourceRevision: $version,
             );
             $this->events->dispatch(new ExtensionUpdated(
-                message: $message,
+                space: SpaceId::from($this->scopes->spaceIdFromModel($message)),
+                channel: ChannelId::from($message->getAttribute('channel_id')),
+                message: MessageId::from($message->getKey()),
                 instanceId: $instanceId,
                 type: $definition->slug,
                 version: $version,
                 data: $this->resolvedData(instance: $instance),
-                actorId: (string) $actor->getChatomId(),
+                actor: $this->actors->refOf($actor),
                 idempotencyKey: $idempotencyKey,
                 viewerState: $this->viewerState(
                     handler: $handler,

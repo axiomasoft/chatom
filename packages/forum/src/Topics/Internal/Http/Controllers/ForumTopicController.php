@@ -32,11 +32,14 @@ use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\FindMessages;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
-use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
@@ -63,13 +66,13 @@ final class ForumTopicController extends Controller
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
         private readonly SpacePolicyResolver $policies,
-        private readonly MessageExtensionResolver $nodes,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
         private readonly MessageRepository $messages,
         private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
         private readonly ForumModerationAuthorization $moderation,
+        private readonly Messages $messageViews,
     ) {}
 
     /**
@@ -207,13 +210,14 @@ final class ForumTopicController extends Controller
 
         $space = $this->space($request);
 
-        // Batch-resolve the page's nodes[] once (one query per stateful kind,
-        // no N+1), mirroring MessageController::index, then stash each resolved set
-        // onto its message resource so the collection never per-message resolves.
-        $resolved = $this->nodes->resolveMany(
-            messages: $posts->items(),
-            space: $space,
-        );
+        $views = [];
+        foreach ($this->messageViews->findMany(new FindMessages(
+            messages: array_map(static fn (Message $message): MessageId => MessageId::from($message->getKey()), $posts->items()),
+            space: SpaceId::from($space ?? 'default'),
+            includeContributions: false,
+        )) as $view) {
+            $views[$view->id->value] = $view;
+        }
 
         // Batch-compute the acting viewer's per-viewer projection for the page
         // (own_reactions + per-extension viewer state) alongside the shared
@@ -242,7 +246,7 @@ final class ForumTopicController extends Controller
         // distinct viewer); the shared score/up/down rides on the post resource.
         $messageIds = array_map(
             static fn (Message $message): string => (string) $message->getKey(),
-            $posts->items(),
+            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[(string) $message->getKey()]))),
         );
 
         $ownVotes = $this->votes->ownVotesForViewer(
@@ -258,9 +262,8 @@ final class ForumTopicController extends Controller
             ? (string) $topic->accepted_message_id
             : null;
 
-        $posts->through(
-            fn (Message $message): MessageResource => MessageResource::make($message)
-                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
+        $postsResources = array_map(
+            fn (Message $message): MessageResource => MessageResource::make($views[(string) $message->getKey()])
                 ->withViewerState($this->mergeCanAccept(
                     state: $this->mergeVoteState(
                         state: $viewerState[(string) $message->getKey()] ?? [],
@@ -279,6 +282,7 @@ final class ForumTopicController extends Controller
                         acceptedMessageId: $acceptedMessageId,
                     ),
                 ]),
+            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[(string) $message->getKey()]))),
         );
 
         // Nest the FULL paginated posts envelope (data + cursor meta/links) under
@@ -286,7 +290,7 @@ final class ForumTopicController extends Controller
         // serializes the CursorPaginator to a bare array and DROPS meta.next_cursor;
         // taking the collection's own response payload preserves the cursor so the
         // client can page (acceptance: posts.meta.next_cursor present).
-        $postsEnvelope = MessageResource::collection($posts)
+        $postsEnvelope = MessageResource::collectionFromPage($posts, $postsResources)
             ->response($request)
             ->getData(assoc: true);
 

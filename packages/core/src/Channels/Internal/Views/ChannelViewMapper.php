@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Views;
 
+use ArrayObject;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Models\Channel;
@@ -40,10 +41,10 @@ final class ChannelViewMapper
         return $value instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($value) : null;
     }
 
-    /** @return array<string, mixed> */
-    private function array(mixed $value): array
+    /** @return array<string, mixed>|null */
+    private function array(mixed $value): ?array
     {
-        return is_array($value) ? $value : [];
+        return $value instanceof ArrayObject ? $value->getArrayCopy() : (is_array($value) ? $value : null);
     }
 
     private function nullableString(mixed $value): ?string

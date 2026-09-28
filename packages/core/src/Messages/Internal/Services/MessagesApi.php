@@ -13,21 +13,22 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\FindMessage;
+use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageHistory;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Data\SendMessageResult;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Persistence\MessageBatchReader;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\Views\PageMapper;
-use Illuminate\Database\Eloquent\Collection;
 
 final readonly class MessagesApi implements Messages
 {
@@ -39,6 +40,7 @@ final readonly class MessagesApi implements Messages
         private SpaceRegistry $spaces,
         private PlainTextRenderer $plainText,
         private MessageViewMapper $views,
+        private MessageBatchReader $batch,
     ) {}
 
     public function send(SendMessage $command): SendMessageResult
@@ -98,7 +100,7 @@ final readonly class MessagesApi implements Messages
     {
         $space = $this->space($query->space?->value);
 
-        return $this->views->map($this->message($query->message->value, $space), $space);
+        return $this->views->map($this->message($query->message->value, $space), $space, loadContributions: $query->includeContributions);
     }
 
     public function history(MessageHistory $query): Page
@@ -107,13 +109,24 @@ final readonly class MessagesApi implements Messages
         $channel = $this->channels->find($query->channel->value, $space->getId())
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$query->channel->value}].");
         $page = $this->messages->history($channel, $query->cursor, $query->limit);
-        $relations = LegacyRegistration::messageEagerLoads(app(), $space);
+        $views = $this->views->mapMany($page->items(), $space);
 
-        if ($relations !== []) {
-            (new Collection($page->items()))->loadMissing($relations);
+        return PageMapper::fromCursor($page, fn (Message $message): MessageView => $views[(string) $message->getKey()]);
+    }
+
+    public function findMany(FindMessages $query): array
+    {
+        $space = $this->space($query->space?->value);
+        $ids = array_values(array_unique(array_map(static fn (MessageId $id): string => $id->value, $query->messages)));
+        $views = $this->views->mapMany($this->batch->findMany($ids, $space), $space, $query->includeContributions);
+        $ordered = [];
+        foreach ($ids as $id) {
+            if (isset($views[$id])) {
+                $ordered[] = $views[$id];
+            }
         }
 
-        return PageMapper::fromCursor($page, fn (Message $message): MessageView => $this->views->map($message, $space));
+        return $ordered;
     }
 
     private function message(string $id, Space $space): Message

@@ -17,7 +17,9 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -164,7 +166,7 @@ function attachReadBack(Message $message): array
     // (attachments[], nodes[]) are fully materialised into arrays — a raw
     // toArray() leaves them as unresolved JsonResource objects.
     /** @var array<string, mixed> $data */
-    $data = MessageResource::make($fresh)->response(Request::create('/'))->getData(true)['data'];
+    $data = MessageResource::make(app(MessageViewMapper::class)->map($fresh, app(ScopeResolver::class)->spaceFromModel($fresh)))->response(Request::create('/'))->getData(true)['data'];
 
     return $data;
 }
@@ -314,7 +316,7 @@ it('carries attachments[] identically on the send response as on a read-back', f
 
     // The returned model already has attachments loaded (send response path).
     /** @var array<string, mixed> $sendResponse */
-    $sendResponse = MessageResource::make($message)->response(Request::create('/'))->getData(true)['data'];
+    $sendResponse = MessageResource::make(app(MessageViewMapper::class)->map($message, app(ScopeResolver::class)->spaceFromModel($message)))->response(Request::create('/'))->getData(true)['data'];
     $readBack = attachReadBack($message);
 
     expect($sendResponse['attachments'])->toBe($readBack['attachments'])
@@ -638,7 +640,7 @@ it('exposes an empty attachments[] on the send response itself (no re-read)', fu
     expect($message->relationLoaded('attachments'))->toBeTrue();
 
     /** @var array<string, mixed> $sendResponse */
-    $sendResponse = MessageResource::make($message)->response(Request::create('/'))->getData(true)['data'];
+    $sendResponse = MessageResource::make(app(MessageViewMapper::class)->map($message, app(ScopeResolver::class)->spaceFromModel($message)))->response(Request::create('/'))->getData(true)['data'];
 
     expect($sendResponse)->toHaveKey('attachments')
         ->and($sendResponse['attachments'])->toBe([]);

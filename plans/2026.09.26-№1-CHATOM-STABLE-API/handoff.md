@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-28 — after P04.2
+# HANDOFF — 2026-09-28 — after P04.6
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4
 
 | Параметр | Значение |
 | --- | --- |
 | Batch | solo |
-| Model | implementation |
+| Model | frontier |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P04.6 — события и HTTP Resources на P04.2 views; wire-форматы неизменны. |
+| Суть | P04.4 — SPI-инвентарь и перевод companions на Api/Spi без чужих Internal-импортов. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:d9fcb2810f0f87db55f45c3bc7467784bf8e96286d67503bd49da36c011b1f11", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P04.2-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:d643eb846b58828c32244574c9c0b2dc277cdf43d24471709bd277c7a9e5aca8", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P04.6-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P04.2 GREEN: stable Application API, ten module contracts, immutable commands/queries, model-free views, typed ids and actors, facade migration, regenerated manifests and reduced classification baseline. Composer, package, Golden, docs, manifest and sensitivity checks GREEN. Two independent review rounds completed; the final N+1 finding was repaired and verified by the focused Application API test and targeted PHPStan.
+**Done:** P04.6 GREEN. Nineteen immutable Api events carry views/ids/ActorRef; six HTTP Resources serialize views. Broadcasting/forum/search consumers adapted, batch reads and source cursors preserved, Golden fixtures unchanged. D-P04-X07 accepted; D-P04-X08 records the bounded message-read seam. Full Composer/packages/docs/manifest/classification and affected repair checks GREEN. Two fresh independent Grok 4.7 high reviews: ArrayObject blocker repaired; final GREEN.
 
-**Remaining:** Requested P04.2 scope is complete. P04.6 is ready under D-P04-01 and consumes the delivered view mappers for events and HTTP Resources. It requires implementation/high and a fresh cursor/grok-4.7/high full review.
+**Remaining:** Requested P04.6 scope is complete. P04.4 is the authored next item under D-P04-01; its route is frontier/high. This recommendation does not authorize implementation of P04.4 in the current item invocation.
 
-**Open risks:** Driver-specific concurrency proofs retain their existing PostgreSQL-profile skips. P04.6 must preserve Golden wire fixtures while replacing model-bearing event and Resource surfaces with the P04.2 views.
+**Open risks:** Existing PostgreSQL-profile skips remain unchanged; live driver concurrency is outside this DTO/wire change. Remaining companion Internal/repository/model crossings belong to P04.4; no new crossing was introduced.
 
-**Checkpoint:** artifacts/P04.2-execution/checkpoint.md
+**Checkpoint:** artifacts/P04.6-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P04/P04.2.state.md; artifacts/P04.2-execution/README.md, verification.json, baseline-audit.json, candidate.json and review-round{1,2}.json.
+**Sources of truth:** journal.jsonl; phases/P04/P04.6.state.md; artifacts/P04.6-execution/README.md, verification.json, validation-receipts.json, candidate.json and review-round{1,2}.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

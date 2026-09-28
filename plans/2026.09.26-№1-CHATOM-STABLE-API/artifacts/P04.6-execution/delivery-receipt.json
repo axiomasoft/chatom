@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:6c420f5f37689d7d76abae710f281ae09fa891a5a86f97ffd9a58c95e682b3cf",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.25.2"
+  },
+  "commit_sha": "2c01711ef1d1b86674bc665987ae0d5d5b9b3d50",
+  "continuity": {
+    "evidence": [
+      "batch:d643eb846b58828c32244574c9c0b2dc277cdf43d24471709bd277c7a9e5aca8",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:artifacts/P04.6-execution/checkpoint.md"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:5c073a91b4e60b20f459c5462ba3dee23c4e081bea968acafe71b1f19d705ab0",
+    "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+    "state": "sha256:5a54753a537e5b404437ea636ecd1c7ac2ee8daaa8c8a39416ed7b1090e84f9d"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 151,
+    "result": "closed-green",
+    "run_id": "54e84dc44785347472e61f1f92084e171e5e515c826b5a497e3a91a9db9a93b2",
+    "sha256": "sha256:a98db66cd62094e17e863f531e213899c5e46ad5a2831f831125300ce2b8b754"
+  },
+  "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "rationale": {
+    "open_risks": "Existing PostgreSQL-profile skips remain unchanged; live driver concurrency is outside this DTO/wire change. Remaining companion Internal/repository/model crossings belong to P04.4; no new crossing was introduced.",
+    "remaining": "Requested P04.6 scope is complete. P04.4 is the authored next item under D-P04-01; its route is frontier/high. This recommendation does not authorize implementation of P04.4 in the current item invocation."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P04.4 — SPI-инвентарь и перевод companions на Api/Spi без чужих Internal-импортов. |\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:d643eb846b58828c32244574c9c0b2dc277cdf43d24471709bd277c7a9e5aca8\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:artifacts/P04.6-execution/checkpoint.md\"], \"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:d643eb846b58828c32244574c9c0b2dc277cdf43d24471709bd277c7a9e5aca8",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P04.6-execution/checkpoint.md"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "frontier",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P04.6"
+}

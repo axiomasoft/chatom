@@ -8,7 +8,10 @@ use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Mentions\Internal\Http\Resources\MentionResource;
 use Chatom\Mentions\Internal\Services\MentionService;
+use Chatom\Mentions\Internal\Views\MentionViewMapper;
+use Chatom\Mentions\Models\Mention;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\CursorPaginator;
 
 /**
  * Thin HTTP entry for the mentions-inbox (F2): the acting Actor's own
@@ -21,6 +24,7 @@ final class MentionController extends Controller
 {
     public function __construct(
         private readonly MentionService $mentions,
+        private readonly MentionViewMapper $views,
     ) {}
 
     /**
@@ -35,6 +39,7 @@ final class MentionController extends Controller
             space: $this->space($request),
         );
 
-        return MentionResource::collection($mentions);
+        /** @var CursorPaginator<int, Mention> $mentions */
+        return CursorResourceCollection::project($mentions, MentionResource::class, $this->views->mapMany($mentions->items()));
     }
 }

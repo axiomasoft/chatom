@@ -7,6 +7,7 @@ namespace Chatom\Channels\Internal\Http\Controllers;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
@@ -15,15 +16,19 @@ use Chatom\Channels\Internal\Http\Requests\CreateChannelRequest;
 use Chatom\Channels\Internal\Http\Requests\UpdateChannelRequest;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Members\Internal\Http\Requests\AddMemberRequest;
 use Chatom\Members\Internal\Http\Resources\MemberResource;
+use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Spaces\ScopeResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\CursorPaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -37,6 +42,9 @@ final class ChannelController extends Controller
     public function __construct(
         private readonly ChannelService $channels,
         private readonly SpacePolicyResolver $policies,
+        private readonly ChannelViewMapper $views,
+        private readonly MemberViewMapper $memberViews,
+        private readonly ScopeResolver $scopes,
     ) {}
 
     /**
@@ -55,7 +63,8 @@ final class ChannelController extends Controller
             ),
         );
 
-        return ChannelResource::collection($channels);
+        /** @var CursorPaginator<int, Channel> $channels */
+        return CursorResourceCollection::project($channels, ChannelResource::class, array_map(fn (Channel $channel): ChannelView => $this->views->map($channel, $this->scopes->space($this->space($request))), $channels->items()));
     }
 
     /**
@@ -73,7 +82,7 @@ final class ChannelController extends Controller
             settings: $request->settingsPayload(),
         ));
 
-        return ChannelResource::make($channel)
+        return ChannelResource::make($this->views->map($channel, $this->scopes->space($this->space($request))))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -87,7 +96,7 @@ final class ChannelController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
-        return ChannelResource::make($model);
+        return ChannelResource::make($this->views->map($model, $this->scopes->space($this->space($request))));
     }
 
     /**
@@ -109,7 +118,7 @@ final class ChannelController extends Controller
             expectedRevision: $request->expectedRevision(),
         );
 
-        return ChannelResource::make($updated);
+        return ChannelResource::make($this->views->map($updated, $this->scopes->space($this->space($request))));
     }
 
     /**
@@ -152,7 +161,7 @@ final class ChannelController extends Controller
             caller: $this->actor($request),
         );
 
-        return MemberResource::make($member)
+        return MemberResource::make($this->memberViews->map($member))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -194,7 +203,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->channels->archive($model, $this->actor($request), $request->expectedRevision()));
+        return ChannelResource::make($this->views->map($this->channels->archive($model, $this->actor($request), $request->expectedRevision()), $this->scopes->space($this->space($request))));
     }
 
     /**
@@ -209,7 +218,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->channels->unarchive($model, $this->actor($request), $request->expectedRevision()));
+        return ChannelResource::make($this->views->map($this->channels->unarchive($model, $this->actor($request), $request->expectedRevision()), $this->scopes->space($this->space($request))));
     }
 
     /**

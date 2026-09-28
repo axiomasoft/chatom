@@ -10,8 +10,12 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\FindMessages;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Search\Internal\Services\SearchService;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
 
 /**
@@ -28,6 +32,7 @@ final class SearchController extends Controller
         private readonly ChannelRepository $channels,
         private readonly SearchService $search,
         private readonly SpacePolicyResolver $policies,
+        private readonly Messages $messageViews,
     ) {}
 
     /**
@@ -46,7 +51,15 @@ final class SearchController extends Controller
             limit: $this->paginationLimit($request),
         );
 
-        return MessageResource::collection($results);
+        $views = [];
+        foreach ($this->messageViews->findMany(new FindMessages(
+            messages: array_map(static fn ($message): MessageId => MessageId::from($message->getKey()), $results->all()),
+            space: SpaceId::from($this->space($request) ?? 'default'),
+        )) as $view) {
+            $views[$view->id->value] = $view;
+        }
+
+        return MessageResource::collection($results->filter(fn ($message): bool => isset($views[(string) $message->getKey()]))->map(fn ($message) => $views[(string) $message->getKey()]));
     }
 
     /**

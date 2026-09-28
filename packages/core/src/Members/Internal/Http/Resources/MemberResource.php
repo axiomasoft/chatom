@@ -4,37 +4,37 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Http\Resources;
 
-use Chatom\Http\Resources\Concerns\FormatsTimestamps;
-use Chatom\Members\Models\ChannelMember;
+use Chatom\Http\Internal\Resources\Concerns\CollectsCursorPages;
+use Chatom\Members\Data\MemberView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * The API shape of a channel membership: role, watermark and the denormalised
- * unread counter. Read-only transformation of an already-loaded ChannelMember.
- *
- * @mixin ChannelMember
- */
 final class MemberResource extends JsonResource
 {
-    use FormatsTimestamps;
+    use CollectsCursorPages;
 
-    /**
-     * @return array<string, mixed>
-     */
+    public function __construct(MemberView $resource)
+    {
+        parent::__construct($resource);
+    }
+
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        /** @var MemberView $view */
+        $view = $this->resource;
+
         return [
-            'channel_id' => (string) $this->getAttribute('channel_id'),
-            'user_id' => (string) $this->getAttribute('user_id'),
-            'role' => $this->channel_role->value,
-            'unread_count' => (int) $this->unread_count,
-            'notifications' => (bool) $this->notifications,
-            'joined_at' => $this->joined_at->toIso8601String(),
-            'left_at' => $this->left_at?->toIso8601String(),
-            'muted_until' => $this->muted_until?->toIso8601String(),
-            'last_read_at' => $this->last_read_at?->toIso8601String(),
-            'last_read_message_id' => $this->stringId('last_read_message_id'),
+            'channel_id' => $view->channel->value,
+            'user_id' => $view->actor->id,
+            'role' => $view->role->value,
+            'unread_count' => $view->unreadCount,
+            'notifications' => $view->notifications === 'all',
+            'joined_at' => $view->joinedAt->format(DATE_ATOM),
+            'left_at' => $view->leftAt?->format(DATE_ATOM),
+            'muted_until' => $view->mutedUntil?->format(DATE_ATOM),
+            'last_read_at' => $view->lastReadAt?->format(DATE_ATOM),
+            'last_read_message_id' => $view->lastReadMessage?->value,
         ];
     }
 }

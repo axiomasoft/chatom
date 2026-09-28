@@ -1,0 +1,80 @@
+
+1 file with changes
+===================
+
+1) packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php:96
+
+    ---------- begin diff ----------
+@@ Line 96 @@
+             event: 'message.updated',
+             eventId: 'message.updated:'.$messageId.':'.$revision,
+             actorId: null,
+-            resourceRevision: $revision,
+-            channelPosition: $message->position,
+             payload: [
+                 'id' => $messageId,
+                 'channel_id' => $message->channel->value,
+@@ Line 105 @@
+                 'body' => $message->body,
+                 'edited_at' => $message->editedAt?->format(DATE_ATOM),
+             ],
++            resourceRevision: $revision,
++            channelPosition: $message->position,
+         );
+     }
+
+@@ Line 121 @@
+             event: 'message.deleted',
+             eventId: 'message.deleted:'.$messageId.':'.$revision,
+             actorId: null,
+-            resourceRevision: $revision,
+-            channelPosition: $message->position,
+             payload: [
+                 'id' => $messageId,
+                 'channel_id' => $message->channel->value,
+                 'scope' => $event->scope->value,
+             ],
++            resourceRevision: $revision,
++            channelPosition: $message->position,
+         );
+     }
+
+@@ Line 211 @@
+             event: 'extension.updated',
+             eventId: 'extension.updated:'.$event->instanceId.':'.$event->version,
+             actorId: $event->actor->id,
+-            resourceRevision: $event->version,
+             payload: [
+                 'message_id' => $event->message->value,
+                 'channel_id' => $channelId,
+@@ Line 222 @@
+                 'actor_id' => $event->actor->id,
+                 'idempotency_key' => $event->idempotencyKey,
+             ],
++            resourceRevision: $event->version,
+         );
+
+         if ($event->viewerState === null) {
+@@ Line 234 @@
+             event: 'viewer.extension_state',
+             eventId: 'viewer.extension_state:'.$event->instanceId.':'.$event->actor->id.':'.$event->version,
+             actorId: $event->actor->id,
+-            resourceRevision: $event->version,
+             payload: [
+                 'message_id' => $event->message->value,
+                 'channel_id' => $channelId,
+@@ Line 245 @@
+                 'actor_id' => $event->actor->id,
+                 'idempotency_key' => $event->idempotencyKey,
+             ],
++            resourceRevision: $event->version,
+         );
+     }
+    ----------- end diff -----------
+
+Applied rules:
+ * SortCallLikeNamedArgsRector
+
+
+ [OK] 1 file has been changed by Rector                                         
+

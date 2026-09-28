@@ -22,10 +22,11 @@ use Chatom\Messages\Internal\Http\Requests\DeleteMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\EditMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\SendMessageRequest;
 use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Messages\MessageExtensionResolver;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,8 +47,9 @@ final class MessageController extends Controller
         private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
-        private readonly MessageExtensionResolver $nodes,
         private readonly ViewerProjection $viewerProjection,
+        private readonly MessageViewMapper $views,
+        private readonly ScopeResolver $scopes,
     ) {}
 
     /**
@@ -70,13 +72,7 @@ final class MessageController extends Controller
 
         $space = $this->space($request);
 
-        // Batch-resolve the page's nodes[] once (one query per stateful kind,
-        // no N+1) and stash each resolved set onto its message resource so the
-        // collection never falls back to a per-message resolve.
-        $resolved = $this->nodes->resolveMany(
-            messages: $history->items(),
-            space: $space,
-        );
+        $views = $this->views->mapMany($history->items(), $this->scopes->space($this->space($request)));
 
         // Batch-compute the acting viewer's per-viewer projection (own_reactions +
         // per-extension viewer state) for the whole page alongside the shared
@@ -88,13 +84,11 @@ final class MessageController extends Controller
             channelId: (string) $model->getKey(),
         );
 
-        $history->through(
-            fn (Message $message): MessageResource => MessageResource::make($message)
-                ->withResolvedExtensions($resolved[(string) $message->getKey()] ?? [])
+        return CursorResourceCollection::project($history, MessageResource::class, array_map(
+            fn (Message $message): MessageResource => MessageResource::make($views[(string) $message->getKey()])
                 ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
-        );
-
-        return MessageResource::collection($history);
+            $history->items(),
+        ));
     }
 
     /**
@@ -128,11 +122,7 @@ final class MessageController extends Controller
             silent: $request->boolean('silent'),
         ));
 
-        return MessageResource::make($message)
-            ->withResolvedExtensions($this->nodes->resolve(
-                message: $message,
-                space: $this->space($request),
-            ))
+        return MessageResource::make($this->views->map($message, $this->scopes->space($this->space($request))))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }
@@ -157,11 +147,7 @@ final class MessageController extends Controller
 
         $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
-        return MessageResource::make($edited)
-            ->withResolvedExtensions($this->nodes->resolve(
-                message: $edited,
-                space: $this->space($request),
-            ));
+        return MessageResource::make($this->views->map($edited, $this->scopes->space($this->space($request))));
     }
 
     /**

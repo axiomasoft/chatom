@@ -11,6 +11,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Http\Requests\AddReactionRequest;
 use Chatom\Reactions\Internal\Http\Resources\ReactionResource;
 use Chatom\Reactions\Internal\Services\ReactionService;
+use Chatom\Reactions\Internal\Views\ReactionEntryViewMapper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,6 +28,7 @@ class ReactionController extends Controller
     public function __construct(
         private readonly ReactionService $reactions,
         private readonly MessageRepository $messages,
+        private readonly ReactionEntryViewMapper $views,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ class ReactionController extends Controller
             emoji: $request->emoji(),
         );
 
-        return ReactionResource::make($reaction)
+        return ReactionResource::make($this->views->map($reaction))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
     }

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy;
 
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
-use Chatom\Attachments\Models\Attachment;
+use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Models\Message;
@@ -64,21 +63,11 @@ final readonly class AttachmentMessageContribution implements MessageContributio
     public function viewFields(Message $message): array
     {
         if (! $message->relationLoaded('attachments')) {
-            return ['attachments' => []];
+            return [];
         }
 
         return ['attachments' => $message->getRelation('attachments')
-            ->map(static function (Attachment $attachment): array {
-                $finalized = $attachment->state === MediaState::Finalized;
-
-                return [
-                    'type' => $attachment->type->value,
-                    'url' => $finalized ? $attachment->url : (string) $attachment->getKey(),
-                    'size_bytes' => (int) $attachment->size_bytes,
-                    'name' => $attachment->name,
-                    'meta' => $attachment->meta ?? [],
-                ];
-            })
+            ->map(AttachmentViewMapper::map(...))
             ->values()
             ->all()];
     }

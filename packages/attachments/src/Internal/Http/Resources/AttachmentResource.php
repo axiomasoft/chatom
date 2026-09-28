@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Http\Resources;
 
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
 use Chatom\Attachments\Models\Attachment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -33,21 +33,7 @@ final class AttachmentResource extends JsonResource
         $attachment = $this->resource;
 
         if ($attachment instanceof Attachment) {
-            $finalized = $attachment->state === MediaState::Finalized;
-            $body = [
-                'type' => $attachment->type->value,
-                'url' => $finalized ? $attachment->url : (string) $attachment->getKey(),
-                'size_bytes' => (int) $attachment->size_bytes,
-                'name' => $attachment->name,
-                'meta' => $attachment->meta ?? [],
-            ];
-
-            if (! $finalized) {
-                $body['id'] = (string) $attachment->getKey();
-                $body['state'] = $attachment->state->value;
-            }
-
-            return $body;
+            return AttachmentViewMapper::map($attachment);
         }
 
         /** @var AttachmentData $attachment */

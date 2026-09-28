@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Attributes\Api;
+use Chatom\Messages\Data\SendMessage;
 
-/**
- * Fired before a message enters the send pipeline. Cancellable: a listener may
- * return false to abort the send (Event::until short-circuits on the first
- * non-null return), letting a consumer veto a message without a custom pipe.
- *
- * Carries the command DTO only — no Message exists yet.
- */
+#[Api(since: '1.0')]
 final readonly class MessageSending
 {
+    /** A listener returning false vetoes the send before persistence. */
     public function __construct(
-        public SendMessageInput $data,
+        public SendMessage $command,
     ) {}
 }

@@ -4,45 +4,43 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Resources;
 
-use Chatom\Channels\Models\Channel;
+use Chatom\Channels\Data\ChannelView;
 use Chatom\Http\Internal\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Internal\Resources\Concerns\SendsRevisionTag;
-use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * The API shape of a channel. Read-only transformation of an already-loaded
- * Channel — no queries, no authorization here (the controller authorizes).
- *
- * @mixin Channel
- */
 final class ChannelResource extends JsonResource
 {
     use CollectsCursorPages;
-    use FormatsTimestamps;
     use SendsRevisionTag;
 
-    /**
-     * @return array<string, mixed>
-     */
+    public function __construct(ChannelView $resource)
+    {
+        parent::__construct($resource);
+    }
+
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        /** @var ChannelView $view */
+        $view = $this->resource;
+
         return [
-            'id' => (string) $this->getKey(),
-            'type' => $this->type,
-            'name' => $this->name,
-            'title' => $this->title,
-            'frozen' => (bool) $this->frozen,
-            'revision' => (int) $this->revision,
-            'member_count' => (int) $this->member_count,
-            'settings' => $this->settings,
-            'extra_data' => $this->getAttribute('extra_data'),
-            'last_message_at' => $this->last_message_at?->toIso8601String(),
-            'archived_at' => $this->archived_at?->toIso8601String(),
-            'locked_at' => $this->locked_at?->toIso8601String(),
-            'created_at' => $this->isoAttribute('created_at'),
-            'updated_at' => $this->isoAttribute('updated_at'),
+            'id' => $view->id->value,
+            'type' => $view->type,
+            'name' => $view->name,
+            'title' => $view->title,
+            'frozen' => $view->frozen,
+            'revision' => $view->revision,
+            'member_count' => $view->memberCount,
+            'settings' => $view->settings,
+            'extra_data' => $view->extraData,
+            'last_message_at' => $view->lastMessageAt?->format(DATE_ATOM),
+            'archived_at' => $view->archivedAt?->format(DATE_ATOM),
+            'locked_at' => $view->lockedAt?->format(DATE_ATOM),
+            'created_at' => $view->createdAt->format(DATE_ATOM),
+            'updated_at' => $view->updatedAt->format(DATE_ATOM),
         ];
     }
 }

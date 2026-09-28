@@ -1,0 +1,430 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.26-№1-chatom-stable-api-p04-6",
+  "version": {
+    "revision": 1,
+    "content_hash": "94f1755f195bcdc13088ef5922a5b65f729989f86fce64d9cebd18095f091f61",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Доменные события несут views/ids/`ActorRef` вместо Eloquent-моделей и классифицированы `#[Api]`; HTTP Resources сериализуют views\n(единый mapper модель → view → wire); broadcasting и forum потребляют views; wire-выход не меняется.",
+    "non_goals": [
+      "CloudEvents envelope, `origin` (PLAN3.P10.1)",
+      "OpenAPI/problem+json (PLAN3.P10)",
+      "pipeline-стадии вместо `MessageSending` (P06)",
+      "прочие Resources (companions — P04.4/P10)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "19 событий по таблице §4 P04.6 досье",
+      "source_ref": "phases/P04.md:10"
+    },
+    {
+      "id": "M2",
+      "requirement": "`Channel/Message/Member/Pin/Mention/Reaction`Resource принимают view (+ `viewerState` у Message)",
+      "source_ref": "phases/P04.md:10"
+    },
+    {
+      "id": "M3",
+      "requirement": "контроллеры core: сервис → модель → `…ViewMapper` (P04.2) → Resource",
+      "source_ref": "phases/P04.md:10"
+    },
+    {
+      "id": "M4",
+      "requirement": "диспетчеризация событий в сервисах с views",
+      "source_ref": "phases/P04.md:10"
+    },
+    {
+      "id": "M5",
+      "requirement": "broadcasting `BroadcastDomainEvents`,\nforum `MarkTopicNeedsRerank`, `ProjectSearchDocument`, модель/репозиторий/ребилдер поиска на полях views",
+      "source_ref": "phases/P04.md:10"
+    },
+    {
+      "id": "M6",
+      "requirement": "строки `classification-p04.tsv` item P04.6.",
+      "source_ref": "phases/P04.md:10"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "CloudEvents envelope, `origin` (PLAN3.P10.1)",
+      "source_ref": "phases/P04.md:14"
+    },
+    {
+      "id": "N2",
+      "prohibition": "OpenAPI/problem+json (PLAN3.P10)",
+      "source_ref": "phases/P04.md:14"
+    },
+    {
+      "id": "N3",
+      "prohibition": "pipeline-стадии вместо `MessageSending` (P06)",
+      "source_ref": "phases/P04.md:14"
+    },
+    {
+      "id": "N4",
+      "prohibition": "прочие Resources (companions — P04.4/P10).",
+      "source_ref": "phases/P04.md:14"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "события на views (`#[Api]`), Resources поверх views, адаптированные broadcasting/forum, неизменный wire.",
+        "scope": "public",
+        "check": "- `$PHP84 composer test:golden` + `php scripts/golden.php check-map` → зелёные, `git diff --stat -- tests/Golden` → пусто.",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A2",
+        "predicate": "события на views (`#[Api]`), Resources поверх views, адаптированные broadcasting/forum, неизменный wire.",
+        "scope": "public",
+        "check": "- `git grep -nE \"public (readonly )?(Chatom\\\\\\\\)?[A-Za-z\\\\\\\\]*Models\\\\\\\\\" -- 'packages/core/src/*/Events/*.php'` → пусто.",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A3",
+        "predicate": "события на views (`#[Api]`), Resources поверх views, адаптированные broadcasting/forum, неизменный wire.",
+        "scope": "public",
+        "check": "- `$PHP84 vendor/bin/pest tests/Arch/ApiClassificationTest.php` → passed (нет R2/R5 строк событий); `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0.",
+        "evidence_ref": "E16"
+      },
+      {
+        "id": "A4",
+        "predicate": "события на views (`#[Api]`), Resources поверх views, адаптированные broadcasting/forum, неизменный wire.",
+        "scope": "public",
+        "check": "- `$PHP84 composer test:packages` (broadcasting, forum зелёные), `$PHP84 composer check`, `php scripts/docs-claim-gate.php` → зелёные.",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A5",
+        "predicate": "события на views (`#[Api]`), Resources поверх views, адаптированные broadcasting/forum, неизменный wire.",
+        "scope": "public",
+        "check": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — item-spec + diff + вывод Validation; строка\n  `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes; ≤2 раунда.",
+        "evidence_ref": "E18"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P04/P04.6.md:P04.6",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.6",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "phases/P04/P04.2.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "phases/P04/P04.3.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "research/P04-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "artifacts/P04-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "artifacts/P04-design/classification-p04.tsv",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "research/P04-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "packages/core/src/Messages/Events/MessageSent.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "packages/forum/src/Search/Internal/Listeners/ProjectSearchDocument.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "- `$PHP84 composer test:golden` + `php scripts/golden.php check-map` → зелёные, `git diff --stat -- tests/Golden` → пусто.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- `git grep -nE \"public (readonly )?(Chatom\\\\\\\\)?[A-Za-z\\\\\\\\]*Models\\\\\\\\\" -- 'packages/core/src/*/Events/*.php'` → пусто.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `$PHP84 vendor/bin/pest tests/Arch/ApiClassificationTest.php` → passed (нет R2/R5 строк событий); `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E17",
+      "path": "- `$PHP84 composer test:packages` (broadcasting, forum зелёные), `$PHP84 composer check`, `php scripts/docs-claim-gate.php` → зелёные.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — item-spec + diff + вывод Validation; строка\n  `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes; ≤2 раунда.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "phases/P04/P04.2.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P04/P04.2.state.md",
+        "normalized": "phases/P04/P04.2.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P04/P04.3.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P04/P04.3.state.md",
+        "normalized": "phases/P04/P04.3.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P04-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P04-design.md",
+        "normalized": "research/P04-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P04-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P04-design/examples.md",
+        "normalized": "artifacts/P04-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P04-design/classification-p04.tsv",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P04-design/classification-p04.tsv",
+        "normalized": "artifacts/P04-design/classification-p04.tsv",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P04-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P04-design-rag.md",
+        "normalized": "research/P04-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/examples.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "normalized": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Messages/Events/MessageSent.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Messages/Events/MessageSent.php",
+        "normalized": "packages/core/src/Messages/Events/MessageSent.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php",
+        "normalized": "packages/broadcasting/src/Internal/Services/BroadcastDomainEvents.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/forum/src/Search/Internal/Listeners/ProjectSearchDocument.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/forum/src/Search/Internal/Listeners/ProjectSearchDocument.php",
+        "normalized": "packages/forum/src/Search/Internal/Listeners/ProjectSearchDocument.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
+        "normalized": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.6",
+      "codex": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.6"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "item_id": "P04.6",
+    "reads": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+    ],
+    "carrier": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.6"
+  }
+}

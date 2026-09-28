@@ -81,8 +81,8 @@ it('marks an actor typing so typingIn contains them and fires TypingStarted', fu
         ->and($typing->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::assertDispatched(TypingStarted::class, function (TypingStarted $event) use ($channel): bool {
-        return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
+        return $event->channel->value === $channel->getKey()
+            && (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
     });
 });
 
@@ -121,8 +121,8 @@ it('stops an actor typing so typingIn no longer contains them and fires TypingSt
     expect(typingService()->typingIn($channel)->all())->not->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::assertDispatched(TypingStopped::class, function (TypingStopped $event) use ($channel): bool {
-        return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->actor->getChatomId() === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
+        return $event->channel->value === $channel->getKey()
+            && (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
     });
 });
 

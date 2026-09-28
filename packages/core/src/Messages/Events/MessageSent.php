@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Models\Message;
+use Chatom\Attributes\Api;
+use Chatom\Messages\Data\MessageView;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that a message was accepted by the server and persisted. Fired after
- * PersistMessage, carrying both the stored Message and the originating command.
- * Side-effect listeners (agents, integrations) react to this, not to the
- * cancellable MessageSending.
- */
+#[Api(since: '1.0')]
 final readonly class MessageSent
 {
     public function __construct(
-        public Message $message,
-        public SendMessageInput $data,
+        public SpaceId $space,
+        public MessageView $message,
+        public ?string $clientMessageId = null,
     ) {}
 }

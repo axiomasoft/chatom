@@ -6,6 +6,7 @@ namespace Chatom\Realtime\Internal\Services;
 
 use Carbon\CarbonInterface;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
@@ -32,6 +33,7 @@ final readonly class PresenceService
         private PresenceStore $presence,
         private ChannelRepository $channels,
         private Dispatcher $events,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -47,7 +49,7 @@ final readonly class PresenceService
         $this->presence->touch(key: $key, ttlSeconds: Config::presenceTtl('heartbeat'));
 
         if (! $wasOnline) {
-            $this->events->dispatch(new PresenceChanged(actor: $actor, online: true));
+            $this->events->dispatch(new PresenceChanged(actor: $this->actors->refOf($actor), online: true));
         }
     }
 
@@ -65,7 +67,7 @@ final readonly class PresenceService
 
         $this->presence->forget($key);
 
-        $this->events->dispatch(new PresenceChanged(actor: $actor, online: false));
+        $this->events->dispatch(new PresenceChanged(actor: $this->actors->refOf($actor), online: false));
     }
 
     /**

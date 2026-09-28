@@ -6,12 +6,14 @@ namespace Chatom\Channels\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
@@ -22,6 +24,7 @@ use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
+use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Events\MemberAdded;
@@ -30,9 +33,12 @@ use Chatom\Members\Events\MemberRoleChanged;
 use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
+use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -78,6 +84,10 @@ final readonly class ChannelService
         private SpacePolicyResolver $policies,
         private Audits $audits,
         private ActorDirectory $actors,
+        private ScopeResolver $scopes,
+        private ChannelViewMapper $channelViews,
+        private MemberViewMapper $memberViews,
+        private ActorRefs $actorRefs,
     ) {}
 
     /**
@@ -141,10 +151,10 @@ final readonly class ChannelService
 
         [$channel, $seated] = $result;
 
-        $this->events->dispatch(new ChannelCreated(channel: $channel));
+        $this->events->dispatch(new ChannelCreated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
 
         foreach ($seated as $member) {
-            $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+            $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($member)));
         }
 
         return $channel;
@@ -225,10 +235,10 @@ final readonly class ChannelService
 
         [$channel, $seated] = $result;
 
-        $this->events->dispatch(new ChannelCreated(channel: $channel));
+        $this->events->dispatch(new ChannelCreated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
 
         foreach ($seated as $member) {
-            $this->events->dispatch(new MemberAdded(channel: $channel, member: $member));
+            $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($member)));
         }
 
         return $channel;
@@ -278,7 +288,7 @@ final readonly class ChannelService
         $channel = $this->finishChannelMutation($channel, $result);
 
         if ($result->code === ChannelTransitionCode::Created) {
-            $this->events->dispatch(new ChannelUpdated(channel: $channel));
+            $this->events->dispatch(new ChannelUpdated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
         }
 
         return $channel;
@@ -323,7 +333,7 @@ final readonly class ChannelService
             channel: $channel,
             result: $result,
             onCreated: function (MembershipTransitionResult $result) use ($channel): void {
-                $this->events->dispatch(new MemberAdded(channel: $channel, member: $result->member));
+                $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($result->member)));
             },
         );
     }
@@ -373,7 +383,7 @@ final readonly class ChannelService
             channel: $channel,
             result: $result,
             onCreated: function (MembershipTransitionResult $result) use ($channel, $userId): void {
-                $this->events->dispatch(new MemberRemoved(channel: $channel, userId: $userId));
+                $this->events->dispatch(new MemberRemoved(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->actorRefs->fromStoredId($userId)));
             },
         );
     }
@@ -441,8 +451,9 @@ final readonly class ChannelService
             result: $result,
             onCreated: function (MembershipTransitionResult $result) use ($channel): void {
                 $this->events->dispatch(new MemberRoleChanged(
-                    channel: $channel,
-                    member: $result->member,
+                    space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
+                    channel: ChannelId::from($channel->getKey()),
+                    member: $this->memberViews->map($result->member),
                     previousRole: $result->previousRole ?? MemberRole::Member,
                 ));
             },
@@ -501,7 +512,7 @@ final readonly class ChannelService
         $channel = $this->finishChannelMutation($channel, $result);
 
         if ($result->code === ChannelTransitionCode::Created) {
-            $this->events->dispatch(new ChannelArchived(channel: $channel, archived: true));
+            $this->events->dispatch(new ChannelArchived(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel)), archived: true));
         }
 
         return $channel;
@@ -516,7 +527,7 @@ final readonly class ChannelService
         $channel = $this->finishChannelMutation($channel, $result);
 
         if ($result->code === ChannelTransitionCode::Created) {
-            $this->events->dispatch(new ChannelArchived(channel: $channel, archived: false));
+            $this->events->dispatch(new ChannelArchived(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel)), archived: false));
         }
 
         return $channel;

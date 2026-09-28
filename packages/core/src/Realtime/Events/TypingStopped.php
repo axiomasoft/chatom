@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Events;
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor stopped typing in a channel (explicitly or by letting
- * the typing key expire). Ephemeral, broadcast-only, never stored.
- */
+#[Api(since: '1.0')]
 final readonly class TypingStopped
 {
     public function __construct(
-        public Channel $channel,
-        public Actor $actor,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public ActorRef $actor,
     ) {}
 }

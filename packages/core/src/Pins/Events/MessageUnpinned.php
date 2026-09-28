@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Events;
 
-use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Models\Message;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor unpinned a message in a channel. The pin row is gone, so
- * this carries the channel, the message and the actor identifier. Dispatched after the
- * unpin commits.
- */
+#[Api(since: '1.0')]
 final readonly class MessageUnpinned
 {
     public function __construct(
-        public Channel $channel,
-        public Message $message,
-        public string|int $userId,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public MessageId $message,
+        public ActorRef $actor,
     ) {}
 }

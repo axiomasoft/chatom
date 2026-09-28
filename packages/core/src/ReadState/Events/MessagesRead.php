@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Events;
 
-use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Models\Channel;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor advanced their watermark in a channel up to a given
- * message. Read-state is a pointer (last_read_message_id), so this carries the
- * channel, the reader and the message read up to — not a row per message.
- */
+#[Api(since: '1.0')]
 final readonly class MessagesRead
 {
     public function __construct(
-        public Channel $channel,
-        public Actor $reader,
-        public string $lastReadMessageId,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public ActorRef $reader,
+        public MessageId $lastRead,
     ) {}
 }

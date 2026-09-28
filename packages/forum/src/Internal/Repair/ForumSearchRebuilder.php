@@ -8,12 +8,16 @@ use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Search\Internal\Listeners\ProjectSearchDocument;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\FindMessage;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
@@ -25,6 +29,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
     public function __construct(
         private ProjectSearchDocument $projector,
         private ForumSearchStoreRepository $store,
+        private Messages $messages,
     ) {}
 
     public function projection(): ProjectionCode
@@ -106,6 +111,6 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             return;
         }
 
-        $this->projector->onEdited(new MessageEdited($message));
+        $this->projector->onEdited(new MessageEdited(space: SpaceId::from($space->getId()), message: $this->messages->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($space->getId())))));
     }
 }

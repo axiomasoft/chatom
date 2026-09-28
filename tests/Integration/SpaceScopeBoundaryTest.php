@@ -18,10 +18,12 @@ use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Services\TypingService;
 use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
@@ -350,7 +352,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
         'space' => 'default',
     ]);
 
-    app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(message: $message));
+    app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(space: SpaceId::from('default'), message: app(MessageViewMapper::class)->map($message, app(SpaceRegistry::class)->get('default'))));
 
     expect($spy->channelCalls)->toHaveCount(1)
         ->and($spy->channelCalls[0]['payload']['space'])->toBe('default');
@@ -362,7 +364,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
     $ghost->type = MessageType::Regular;
     $ghost->body = 'secret';
 
-    expect(fn () => app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(message: $ghost)))
+    expect(fn () => app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(space: SpaceId::from('ghost'), message: app(MessageViewMapper::class)->map($message, app(SpaceRegistry::class)->get('default')))))
         ->toThrow(UnknownSpaceException::class);
 });
 

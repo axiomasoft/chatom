@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace Chatom\ReadState\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -33,6 +38,8 @@ final readonly class ReadReceiptService
         private MessageRepository $messages,
         private Dispatcher $events,
         private SpaceRegistry $spaces,
+        private ActorDirectory $actors,
+        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -109,9 +116,10 @@ final readonly class ReadReceiptService
 
         if ($result->code->emitsFact() && $result->lastReadMessageId !== null) {
             $this->events->dispatch(new MessagesRead(
-                channel: $channel,
-                reader: $reader,
-                lastReadMessageId: $result->lastReadMessageId,
+                space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
+                channel: ChannelId::from($channel->getKey()),
+                reader: $this->actors->refOf($reader),
+                lastRead: MessageId::from($result->lastReadMessageId),
             ));
         }
     }

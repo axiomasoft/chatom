@@ -1,0 +1,3 @@
+Note: Using configuration file /app/phpstan.neon.
+/app/packages/core/src/Http/Resources/CursorResourceCollection.php:29:Unable to resolve the template type TKey in call to function collect
+/app/packages/core/src/Http/Resources/CursorResourceCollection.php:29:Unable to resolve the template type TValue in call to function collect

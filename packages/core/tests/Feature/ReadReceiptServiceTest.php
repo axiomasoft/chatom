@@ -116,9 +116,9 @@ it('advances the cursor, zeroes the unread counter and fires MessagesRead', func
         ->and($member->unread_count)->toBe(0);
 
     Event::assertDispatched(MessagesRead::class, function (MessagesRead $event) use ($channel, $latest): bool {
-        return $event->channel->getKey() === $channel->getKey()
-            && (string) $event->reader->getChatomId() === '1de9b0a3-0075-ae8c-303e-b420c103c320'
-            && $event->lastReadMessageId === (string) $latest->getKey();
+        return $event->channel->value === (string) $channel->getKey()
+            && $event->reader->id === '1de9b0a3-0075-ae8c-303e-b420c103c320'
+            && $event->lastRead->value === (string) $latest->getKey();
     });
 });
 

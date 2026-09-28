@@ -8,6 +8,7 @@ use Chatom\Attributes\Api;
 use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\FindMessage;
+use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Data\SendMessage;
@@ -24,6 +25,9 @@ interface Messages
     public function delete(DeleteMessage $command): void;
 
     public function find(FindMessage $query): MessageView;
+
+    /** @return list<MessageView> */
+    public function findMany(FindMessages $query): array;
 
     /** @return Page<MessageView> */
     public function history(MessageHistory $query): Page;

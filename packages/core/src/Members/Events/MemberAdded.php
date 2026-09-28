@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Events;
 
-use Chatom\Channels\Models\Channel;
-use Chatom\Members\Models\ChannelMember;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Members\Data\MemberView;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor became (or rejoined as) an active member of a channel.
- * Carries the channel and the membership row so listeners can read the role.
- */
+#[Api(since: '1.0')]
 final readonly class MemberAdded
 {
     public function __construct(
-        public Channel $channel,
-        public ChannelMember $member,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public MemberView $member,
     ) {}
 }

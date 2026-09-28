@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Views;
 
+use ArrayObject;
 use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\MessageExtensionResolver;
@@ -16,6 +18,7 @@ use Chatom\Reactions\Internal\Views\ReactionViewMapper;
 use Chatom\Spaces\Space;
 use DateTimeImmutable;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 final readonly class MessageViewMapper
 {
@@ -25,9 +28,12 @@ final readonly class MessageViewMapper
         private MessageExtensionResolver $nodes,
     ) {}
 
-    public function map(Message $message, Space $space): MessageView
+    /** @param list<ResolvedExtension>|null $resolvedNodes */
+    public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
     {
-        $message->loadMissing(LegacyRegistration::messageEagerLoads(app(), $space));
+        if ($loadContributions) {
+            $message->loadMissing(LegacyRegistration::messageEagerLoads(app(), $space));
+        }
         $content = $message->getAttribute('content');
         $summary = $message->getAttribute('reaction_summary');
 
@@ -48,13 +54,35 @@ final readonly class MessageViewMapper
             position: (int) $message->getAttribute('position'),
             revision: (int) $message->getAttribute('revision'),
             extraData: $this->array($message->getAttribute('extra_data')),
-            nodes: $this->nodes->resolve(message: $message, space: $space->getId()),
+            nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
             contributions: $this->contributions($message),
             extra: [],
             editedAt: $this->date($message->getAttribute('edited_at')),
             createdAt: $this->date($message->getAttribute('created_at')) ?? new DateTimeImmutable('@0'),
             updatedAt: $this->date($message->getAttribute('updated_at')) ?? new DateTimeImmutable('@0'),
+            reactionSummary: is_array($summary) ? $summary : null,
         );
+    }
+
+    /**
+     * @param  list<Message>  $messages
+     * @return array<string, MessageView>
+     */
+    public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
+    {
+        $relations = LegacyRegistration::messageEagerLoads(app(), $space);
+
+        if ($loadContributions && $relations !== [] && $messages !== []) {
+            new Collection($messages)->loadMissing($relations);
+        }
+        $nodes = $this->nodes->resolveMany(messages: $messages, space: $space->getId());
+        $views = [];
+        foreach ($messages as $message) {
+            $id = (string) $message->getKey();
+            $views[$id] = $this->map($message, $space, $nodes[$id] ?? [], $loadContributions);
+        }
+
+        return $views;
     }
 
     private function id(mixed $value): ?MessageId
@@ -67,10 +95,10 @@ final readonly class MessageViewMapper
         return $value instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($value) : null;
     }
 
-    /** @return array<string, mixed> */
-    private function array(mixed $value): array
+    /** @return array<string, mixed>|null */
+    private function array(mixed $value): ?array
     {
-        return is_array($value) ? $value : [];
+        return $value instanceof ArrayObject ? $value->getArrayCopy() : (is_array($value) ? $value : null);
     }
 
     private function nullableString(mixed $value): ?string

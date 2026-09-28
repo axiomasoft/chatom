@@ -13,7 +13,9 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\StagedAttachment;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
@@ -120,7 +122,7 @@ function waveformReadBack(Message $message): array
     $fresh->load('attachments');
 
     /** @var array<string, mixed> $data */
-    $data = MessageResource::make($fresh)->response(Request::create('/'))->getData(true)['data'];
+    $data = MessageResource::make(app(MessageViewMapper::class)->map($fresh, app(ScopeResolver::class)->spaceFromModel($fresh)))->response(Request::create('/'))->getData(true)['data'];
 
     return $data;
 }

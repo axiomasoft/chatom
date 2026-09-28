@@ -14,7 +14,9 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -398,7 +400,7 @@ it('emits the message-document in the MessageResource payload', function (): voi
         content: $document,
     ));
 
-    $payload = MessageResource::make($message->fresh())->toArray(Request::create('/'));
+    $payload = MessageResource::make(app(MessageViewMapper::class)->map($message->fresh(), app(ScopeResolver::class)->spaceFromModel($message)))->toArray(Request::create('/'));
 
     expect($payload)->toHaveKey('content')
         ->and($payload['content'])->toBe([

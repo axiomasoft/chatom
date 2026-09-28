@@ -1,0 +1,34 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Golden\RestGoldenTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit preserves the REST contract with dataset "chatom.channels.pins.s[39m[90m…[39m [90m0.21s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Golden\RestGoldenTest[22m [90m>[39m it preserves the REST contract with…   
+[39;1m  rest/chatom.channels.pins.success.json
+Failed asserting that two strings are identical.
+  [39;22m[32m                 "channel_id": "[39m[32m<id:1>[39m[32m",[39m[39;1m
+  [39;22m[32m                 "id": "[39m[32m<id:2>[39m[32m",[39m[39;1m
+  [39;22m[32m                 "message": {[39m[39;1m
+  [39;22m[32m+                    "attachments": [],[39m[39;1m
+  [39;22m[32m                     "body": "Second message",[39m[39;1m
+  [39;22m[32m                     "channel_id": "[39m[32m<id:1>[39m[32m",[39m[39;1m
+  [39;22m[32m                     "client_message_id": null,[39m[39;1m
+  [39;22m
+
+  at [32mtests/Golden/Support/GoldenFiles.php[39m:[32m37[39m
+     33▕ 
+     34▕         if (! is_file($file)) {
+     35▕             throw new RuntimeException('Missing golden: '.$relative);
+     36▕         }
+  ➜  37▕         expect($actual)->toBe(file_get_contents($file), $relative);
+     38▕     }
+     39▕ }
+     40▕
+
+  [33m1   [39m[39;1mtests/Golden/Support/GoldenFiles.php[39;22m:[39;1m37[39;22m
+  [33m2   [39m[39;1mtests/Golden/RestGoldenTest.php[39;22m:[39;1m169[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (13 assertions)[39m
+  [90mDuration:[39m [39m0.26s[39m
+  [90mRandom Order Seed:[39m [39m1790625298[39m
+

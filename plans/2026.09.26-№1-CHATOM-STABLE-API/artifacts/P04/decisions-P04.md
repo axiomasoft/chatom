@@ -35,3 +35,16 @@
 - **Fork:** typed `ActorRef` values are the new public actor form, while receipts written before P04.2 use an Eloquent morph class or concrete actor class as `actor_namespace`. Changing that durable key and its version-1 fingerprint would let a retry miss its existing receipt and repeat domain work.
 - **Choice:** keep the prior receipt namespace and fingerprint algorithm in an internal compatibility helper until the receipt migration assigned to P07.3. Public commands and views continue to use `ActorRef`.
 - **Criterion:** a keyed retry written with the pre-P04.2 namespace replays the original result and creates no second message or receipt.
+
+## D-P04-X07 — complete view/event carriers for unchanged wire
+
+- **Authority:** owner accepted `artifacts/P04.6-execution/D-P04-X07.proposed.md` on 2026-09-28.
+- **Choice:** carry row ids and optional nested messages in pin/mention views, distinguish ReactionEntryView from aggregate ReactionView, retain the reaction row id in ReactionAdded, and preserve raw/null reaction_summary and nullable JSON fields.
+- **Criterion:** serialize the existing wire solely from immutable views; Golden fixtures remain unchanged. Read-only reproduction: `artifacts/P04.6-execution/carrier-probe.json`.
+
+## D-P04-X08 — batch message reads for view consumers
+
+- **Authority:** owner requested careful package design without compatibility shortcuts while continuing P04.6.
+- **Fork:** forum and search controllers already select model pages; typed MessageResource now requires MessageView. Importing core Internal mappers adds a forbidden package crossing, while repeated public find calls add N+1.
+- **Choice:** add bounded `FindMessages` and Application API `Messages::findMany`, sharing the existing mapper with history/find and retaining explicit space isolation. Absent ids are omitted; duplicate ids collapse; returned views follow request order. The query is bounded to 1000 ids and carries no models. FindMessage and FindMessages default to full contributions; an explicit includeContributions=false preserves nested/forum reads that previously omitted unloaded attachments. Controllers retain their authorized paginator and batch-resolve its visible ids through this public API. An internal projected paginator captures the source primitive next/previous cursors before rows become views; it holds no source models.
+- **Criterion:** no new companion-to-Internal import, one batch message query plus one query per contribution/extension kind, unchanged REST pagination and Golden output. No new HTTP endpoint or client API.

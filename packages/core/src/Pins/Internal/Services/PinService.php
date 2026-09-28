@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Pins\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
 use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -23,7 +26,10 @@ use Chatom\Pins\Exceptions\PinTransitionException;
 use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
+use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Pins\Models\Pin;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
 use Closure;
@@ -47,6 +53,9 @@ final readonly class PinService
         private SenderAuthorization $authorization,
         private Dispatcher $events,
         private SpaceRegistry $spaces,
+        private ActorDirectory $actors,
+        private ScopeResolver $scopes,
+        private PinViewMapper $views,
     ) {}
 
     /**
@@ -110,9 +119,9 @@ final readonly class PinService
             message: $message,
             actor: $actor,
             result: $result,
-            onCreated: function (PinTransitionResult $result) use ($channel, $message): void {
+            onCreated: function (PinTransitionResult $result) use ($channel): void {
                 if ($result->pin instanceof Pin) {
-                    $this->events->dispatch(new MessagePinned(channel: $channel, message: $message, pin: $result->pin));
+                    $this->events->dispatch(new MessagePinned(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), pin: $this->views->map($result->pin)));
                 }
             },
         );
@@ -178,9 +187,10 @@ final readonly class PinService
             result: $result,
             onCreated: function () use ($channel, $message, $actor): void {
                 $this->events->dispatch(new MessageUnpinned(
-                    channel: $channel,
-                    message: $message,
-                    userId: $actor->getChatomId(),
+                    space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
+                    channel: ChannelId::from($channel->getKey()),
+                    message: MessageId::from($message->getKey()),
+                    actor: $this->actors->refOf($actor),
                 ));
             },
         );

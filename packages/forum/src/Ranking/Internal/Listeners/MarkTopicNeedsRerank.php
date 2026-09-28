@@ -31,11 +31,11 @@ final readonly class MarkTopicNeedsRerank
 
     public function handle(MessageSent $event): void
     {
-        if ($event->data->space !== $this->forumSpace()) {
+        if ($event->space->value !== $this->forumSpace()) {
             return;
         }
 
-        $this->ranking->markDirtyByChannel((string) $event->message->getAttribute('channel_id'));
+        $this->ranking->markDirtyByChannel($event->message->channel->value);
     }
 
     /**

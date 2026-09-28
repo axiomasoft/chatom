@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Events;
 
-use Chatom\Messages\Models\Message;
-use Chatom\Reactions\Models\Reaction;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that an actor added an reaction to a message. Carries both the
- * reaction row and the message (with its refreshed denormalised reaction_summary)
- * so realtime listeners can update counts without re-querying.
- */
-readonly class ReactionAdded
+#[Api(since: '1.0')]
+final readonly class ReactionAdded
 {
     public function __construct(
-        public Message $message,
-        public Reaction $reaction,
+        public SpaceId $space,
+        public ChannelId $channel,
+        public MessageId $message,
+        public ActorRef $actor,
+        public string $emoji,
+        public string $reactionId,
     ) {}
 }

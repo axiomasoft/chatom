@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Events;
 
-use Chatom\Channels\Models\Channel;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelView;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * The fact that a channel was archived or unarchived (soft, via archived_at).
- * The $archived flag distinguishes the two directions so a single listener can
- * react to both.
- */
+#[Api(since: '1.0')]
 final readonly class ChannelArchived
 {
     public function __construct(
-        public Channel $channel,
+        public SpaceId $space,
+        public ChannelView $channel,
         public bool $archived = true,
     ) {}
 }

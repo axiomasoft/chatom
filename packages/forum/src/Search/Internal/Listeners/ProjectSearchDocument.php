@@ -6,11 +6,10 @@ namespace Chatom\Forum\Search\Internal\Listeners;
 
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSent;
-use Chatom\Messages\Models\Message;
-use Illuminate\Support\Carbon;
 
 /**
  * Feeds the forum search projection (chatom_forum_search_document) from the core message
@@ -47,7 +46,7 @@ final readonly class ProjectSearchDocument
      */
     public function onSent(MessageSent $event): void
     {
-        if ($event->data->space !== $this->forumSpace()) {
+        if ($event->space->value !== $this->forumSpace()) {
             return;
         }
 
@@ -56,9 +55,7 @@ final readonly class ProjectSearchDocument
 
     /**
      * A post's body was edited: re-upsert so the document's body_text trails the edit.
-     * The space is not on the MessageEdited payload, so the scope is decided by whether
-     * the message's channel is a forum topic (project() no-ops otherwise) — a chat edit
-     * touches no forum doc because its channel is not a topic.
+     * Only a channel found in the forum-owned topic store is projected.
      */
     public function onEdited(MessageEdited $event): void
     {
@@ -66,13 +63,11 @@ final readonly class ProjectSearchDocument
     }
 
     /**
-     * A post was deleted: drop its search document. Idempotent and space-agnostic —
-     * deleting a doc that never existed (a non-forum message) is a no-op, so no space
-     * guard is needed.
+     * A post was deleted: drop its search document by its message id. Idempotent.
      */
     public function onDeleted(MessageDeleted $event): void
     {
-        $this->store->delete((string) $event->message->getKey());
+        $this->store->delete($event->message->id->value);
     }
 
     /**
@@ -81,9 +76,9 @@ final readonly class ProjectSearchDocument
      * else is a no-op, so a stray forum-space non-topic channel never pollutes the index.
      * The accepted/"solved" state is NOT written here — it is a query-time topic join.
      */
-    private function project(Message $message): void
+    private function project(MessageView $message): void
     {
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = $message->channel->value;
 
         $topic = $this->topics->findByChannelId($channelId);
 
@@ -92,24 +87,13 @@ final readonly class ProjectSearchDocument
         }
 
         $this->store->upsert(
-            messageId: (string) $message->getKey(),
+            messageId: $message->id->value,
             channelId: $channelId,
             categoryId: $topic->category_id !== null ? (string) $topic->category_id : null,
-            authorId: (string) $message->getAttribute('sender_id'),
-            bodyText: (string) ($message->getAttribute('body') ?? ''),
-            createdAt: $this->createdAt($message),
+            authorId: $message->sender->id,
+            bodyText: $message->body,
+            createdAt: $message->createdAt,
         );
-    }
-
-    /**
-     * The post's creation time as a Carbon (the cursor-addressable recency key), or null
-     * when a fresh model has not yet been stamped.
-     */
-    private function createdAt(Message $message): ?Carbon
-    {
-        $createdAt = $message->getAttribute('created_at');
-
-        return $createdAt instanceof Carbon ? $createdAt : null;
     }
 
     /**

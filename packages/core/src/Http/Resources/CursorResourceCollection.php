@@ -5,11 +5,43 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources;
 
 use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Http\Internal\Resources\ProjectedCursorPaginator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Support\Collection;
 
 final class CursorResourceCollection extends AnonymousResourceCollection
 {
+    /**
+     * @param  Collection<int, mixed>|CursorPaginator<int, mixed>|array<int, mixed>|null  $resource
+     * @param  class-string<JsonResource>  $collects
+     */
+    public function __construct($resource, $collects)
+    {
+        // Laravel's mapInto passes the collection key as a second constructor
+        // argument. Resource constructors reserve that position for viewer state.
+        $wrap = static fn ($item): JsonResource => $item instanceof $collects ? $item : new $collects($item);
+
+        if ($resource instanceof CursorPaginator) {
+            $resource = new ProjectedCursorPaginator($resource, $resource->getCollection()->map($wrap));
+        } else {
+            $resource = ($resource instanceof Collection ? $resource : collect($resource))->map($wrap);
+        }
+        parent::__construct($resource, $collects);
+    }
+
+    /**
+     * @param  CursorPaginator<int, mixed>  $source
+     * @param  class-string<JsonResource>  $collects
+     * @param  list<object>  $views
+     */
+    public static function project(CursorPaginator $source, string $collects, array $views): self
+    {
+        return new self(new ProjectedCursorPaginator($source, collect($views)), $collects);
+    }
+
     /**
      * @param  array<string, mixed>  $default
      * @return array<string, mixed>
