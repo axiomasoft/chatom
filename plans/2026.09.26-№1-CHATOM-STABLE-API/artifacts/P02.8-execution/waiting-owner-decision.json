@@ -1,0 +1,33 @@
+{
+  "signal_class": "authority-boundary",
+  "scope_class": "authority",
+  "action": "approval-required",
+  "recovered": false,
+  "terminal": true,
+  "reason_code": "RESIDUE_INVENTORY_EXTENSION_REQUIRES_OWNER_DECISION",
+  "evidence_ids": [
+    "phases/P02/P02.8.md:Implementation Rules",
+    "artifacts/P02.8-execution/residue-initial.log",
+    "artifacts/P02.8-execution/D37-core-residue-inventory.proposed.md"
+  ],
+  "continuation": "waiting: согласование D37 для четырёх существующих residue-строк; продолжение P02.8 после решения владельца",
+  "route_receipt": {
+    "attempt": 1,
+    "evidence": {
+      "cwd": "/home/vostrikov/projects/packages/chatom",
+      "effort": "medium",
+      "invocation": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8",
+      "model": "gpt-6-sol",
+      "model_class": "implementation",
+      "source": "provider-thread-state",
+      "source_version": "codex-turn-context-v1",
+      "thread_id": "01a0e73b-b8f2-7890-acb7-2439d79ebff6",
+      "ts": "2026-09-28T08:58:18Z"
+    },
+    "item_id": "P02.8",
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "run_id": "2da0c9ac25ab1da6b17764296378a733e9283fd3a6e9f05236b7a3cef9823c1d",
+    "schema_version": "route-run-receipt/v1",
+    "session_id": "01a0e73b-b8f2-7890-acb7-2439d79ebff6"
+  }
+}

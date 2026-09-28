@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 02c72c0c5f1face968c536e0cd91478f9781f73f3342dd29f625e3f6429ba1d9
+inputs_sha256: 62318bcf61e01b24ef4c35e678cd0bccdfe36ba41637bca87f40f58c5c40895e
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
-| P02 | Топология пакетов, независимость, vendor, колокация JS | 7/8 | 🟡 In progress |
+| P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
@@ -63,7 +63,7 @@ generated_by: task plan-views status
 | P02.5 | Config per package + LegacyRegistration (единственная точка записи в chatom.*) | 🟢 Done | 2026-09-27 |
 | P02.6 | Перенос тестов по пакетам + testkit + tests/Integration | 🟢 Done | 2026-09-28 |
 | P02.7 | JS-колокация: pnpm workspace, перенос `clients/*`, сборка/тесты/exports, `apps/playground` | 🟢 Done | 2026-09-28 |
-| P02.8 | Docs/topology + ownership strict + core-residue гейт + reconciliation | ⬜ Not started | — |
+| P02.8 | Docs/topology + ownership strict + core-residue гейт + reconciliation | 🟢 Done | 2026-09-28 |
 
 ## Phase P03
 
@@ -233,6 +233,15 @@ write-site: pre_mutation: allow · pre_final: allow |
 278 JS cases on Node 22/24; Composer/packaging/consumer/archive checks GREEN.
 review: cursor/grok-4.7/high GREEN.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-exec · in-progress · — |
+| 2026-09-28 | codex | plan-exec · escalated · Awaiting owner D37 residue-inventory decision. Implementation/evidence: artifacts/P02.8-execution/checkpoint.md. Active acceptance RED only on four omitted producer residue lines; proposed correction and negative controls GREEN in rehearsal. |
+| 2026-09-28 | codex | plan-exec · in-progress · — |
+| 2026-09-28 | codex | plan-exec · closed-green · D37 owner-approved exact inventory correction; all Validation GREEN (no new plan-lint errors). Evidence: artifacts/P02.8-execution/README.md. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-exec · closed-green · D37 approved; all Validation GREEN; evidence: artifacts/P02.8-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-close · closed-green · Inline P02 close: all eight items GREEN; PHASE_DIRECT_CLOSE_ASSURED; fresh phases/P02/P02.closed.md. Authorized P02.8 scope complete. |
+| 2026-09-28 | codex | plan-design · no-op · Bookkeeping rebind only: unchanged authored design except Validation delimiters and P02 Phase Handoff. Existing independent GREEN evidence reused; no redesign. artifacts/P02.8-execution/design-bookkeeping-rebind.json |
+| 2026-09-28 | codex | plan-audit · audit-green · Rebound existing independent GREEN review for delimiter/phase-handoff bookkeeping only. No new independent audit performed; unchanged design evidence reused. artifacts/P02.8-execution/design-bookkeeping-rebind.json |
 
 ## Owner Gates
 

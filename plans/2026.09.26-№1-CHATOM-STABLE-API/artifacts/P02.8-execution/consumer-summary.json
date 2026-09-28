@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cell-php84-l12-sqlite-core",
+    "status": "green",
+    "observed_at": "2026-09-28T09:14:49+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-core",
+    "status": "green",
+    "observed_at": "2026-09-28T09:15:14+00:00"
+  },
+  {
+    "id": "cell-php84-l13-pgsql-core",
+    "status": "green",
+    "observed_at": "2026-09-28T09:15:40+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-full",
+    "status": "green",
+    "observed_at": "2026-09-28T09:16:06+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-forum",
+    "status": "green",
+    "observed_at": "2026-09-28T09:16:33+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-poll",
+    "status": "green",
+    "observed_at": "2026-09-28T09:16:57+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-voice",
+    "status": "green",
+    "observed_at": "2026-09-28T09:17:22+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-batteries",
+    "status": "green",
+    "observed_at": "2026-09-28T09:17:46+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-webhooks",
+    "status": "green",
+    "observed_at": "2026-09-28T09:18:11+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-broadcasting",
+    "status": "green",
+    "observed_at": "2026-09-28T09:18:35+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-attachments",
+    "status": "green",
+    "observed_at": "2026-09-28T09:18:59+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-presence",
+    "status": "green",
+    "observed_at": "2026-09-28T09:19:23+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-search",
+    "status": "green",
+    "observed_at": "2026-09-28T09:19:48+00:00"
+  },
+  {
+    "id": "cell-php84-l13-sqlite-forum-poll",
+    "status": "green",
+    "observed_at": "2026-09-28T09:20:14+00:00"
+  }
+]

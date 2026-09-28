@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Controlled negative controls for P02 quality gates (P02.5). Uses disposable copies
+# Controlled negative controls for P02 quality gates. Uses disposable copies
 # only; the working tree at $ROOT is restored unchanged.
 set -euo pipefail
 
@@ -45,28 +45,60 @@ done
 php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/shrunk.neon" --baseline-base-file="$copy/base.neon" >/dev/null
 log "GATE-PHPSTAN-BASELINE accepts reduced count"
 
-# GATE-OWNERSHIP — fixtures, shrink-only comparison and CI seed prohibition
+# GATE-OWNERSHIP — strict negative fixtures, with no baseline mode
 copy="$TMP/ownership"
 mkdir -p "$copy"
 vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'negative control' > "$copy/fixtures.log" 2>&1
-log "GATE-OWNERSHIP all four negative fixtures reject violations"
-php -r '$b=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); array_shift($b["violations"]); file_put_contents($argv[2],json_encode($b,JSON_THROW_ON_ERROR));' \
-  "$ROOT/tests/Arch/ownership-baseline.json" "$copy/shrunk.json"
-if CHATOM_OWNERSHIP_BASELINE_PATH="$copy/shrunk.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/shrink.log" 2>&1; then
-  fail "GATE-OWNERSHIP accepted deletion of a live baseline violation"
+log "GATE-OWNERSHIP rejects foreign npm/namespace, overlapping tables, orphan commands and unresolved facts"
+[[ ! -e "$ROOT/tests/Arch/ownership-baseline.json" ]] || fail "GATE-OWNERSHIP baseline must be absent"
+
+# GATE-RESIDUE — mutate disposable sources and invoke the live gate
+copy="$TMP/residue"
+vendor/bin/pest "$ROOT/tests/Arch/CoreCompanionResidueTest.php" > "$ARTIFACT/residue-positive.log" 2>&1
+mkdir -p "$copy/packages/core"
+cp -a "$ROOT/packages/core/src" "$copy/packages/core/src"
+cp "${CHATOM_CORE_RESIDUE_MANIFEST:-$ROOT/tests/Arch/core-companion-residue.json}" "$copy/base.json"
+residue_reject() {
+  local mutation="$1" expected="$2"
+  if CHATOM_CORE_RESIDUE_ROOT="$copy" CHATOM_CORE_RESIDUE_MANIFEST="$copy/manifest.json" CHATOM_CORE_RESIDUE_BASE_PATH="$copy/base.json" \
+    vendor/bin/pest "$ROOT/tests/Arch/CoreCompanionResidueTest.php" > "$copy/$mutation.log" 2>&1; then
+    fail "GATE-RESIDUE accepted $mutation"
+  fi
+  grep -q "$expected" "$copy/$mutation.log" || fail "GATE-RESIDUE $mutation failed for another reason"
+  log "GATE-RESIDUE rejects $mutation"
+}
+cp "$copy/base.json" "$copy/manifest.json"
+printf '\n// attachment unlisted mutation\n' >> "$copy/packages/core/src/ChatomServiceProvider.php"
+residue_reject unlisted 'unlisted residue'
+sed -i '$d' "$copy/packages/core/src/ChatomServiceProvider.php"
+php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $d["entries"][0]["max"]++; file_put_contents($argv[2],json_encode($d,JSON_THROW_ON_ERROR));' "$copy/base.json" "$copy/manifest.json"
+residue_reject grown 'residue inventory growth'
+php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $d["entries"][]=["path"=>"packages/core/src/Missing.php","pattern"=>"~attachment~","max"=>1,"owner"=>"P04.3"]; file_put_contents($argv[2],json_encode($d,JSON_THROW_ON_ERROR));' "$copy/base.json" "$copy/manifest.json"
+residue_reject new-entry 'residue inventory growth'
+cp "$copy/base.json" "$copy/manifest.json"
+php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; $lines=file($p); foreach($lines as $i=>$line) {if(preg_match($e["pattern"],trim($line))) {unset($lines[$i]);}} file_put_contents($p,implode("",$lines));' "$copy/base.json" "$copy"
+residue_reject stale 'residue count'
+cp -a "$ROOT/packages/core/src/." "$copy/packages/core/src/"
+php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; foreach(file($p) as $line) {if(preg_match($e["pattern"],trim($line))) {$repeat=$line;break;}} file_put_contents($p,str_repeat($repeat,$e["max"]+1),FILE_APPEND);' "$copy/base.json" "$copy"
+residue_reject excess-count 'residue count'
+
+# GATE-LEGACY — undocumented interfaces and missing removal owners fail
+copy="$TMP/legacy"
+mkdir -p "$copy/packages/core/src/Plugins" "$copy/docs/architecture"
+cp -a "$ROOT/packages/core/src/Plugins/Legacy" "$copy/packages/core/src/Plugins/Legacy"
+cp "$ROOT/docs/architecture/core-boundary.md" "$copy/docs/architecture/core-boundary.md"
+printf '<?php\ninterface UndocumentedSeam {}\n' > "$copy/packages/core/src/Plugins/Legacy/UndocumentedSeam.php"
+if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/new.log" 2>&1; then
+  fail "GATE-LEGACY accepted an undocumented seam"
 fi
-if ! grep -q 'new: namespace' "$copy/shrink.log"; then
-  fail "GATE-OWNERSHIP shrink failure did not detect the live violation"
+grep -q 'UndocumentedSeam' "$copy/new.log" || fail "GATE-LEGACY failed for another reason"
+rm "$copy/packages/core/src/Plugins/Legacy/UndocumentedSeam.php"
+sed -i '/Legacy\\CapabilityEvaluator/ s/PLAN3.P08.1/—/' "$copy/docs/architecture/core-boundary.md"
+if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/owner.log" 2>&1; then
+  fail "GATE-LEGACY accepted a missing removal owner"
 fi
-log "GATE-OWNERSHIP baseline deletion exposes live violation"
-if CI=true CHATOM_OWNERSHIP_BASELINE_WRITE=1 CHATOM_OWNERSHIP_BASELINE_PATH="$copy/ci-seed.json" vendor/bin/pest "$ROOT/tests/Arch/OwnershipGateTest.php" --filter 'ownership gate: live' > "$copy/ci-seed.log" 2>&1; then
-  fail "GATE-OWNERSHIP allowed baseline writing in CI"
-fi
-cp "$copy/ci-seed.log" "$ARTIFACT/ownership-ci-seed.log"
-if [[ -e "$copy/ci-seed.json" ]] || ! grep -q 'Baseline writing is forbidden in CI' "$copy/ci-seed.log"; then
-  fail "GATE-OWNERSHIP CI seed guard did not fail before writing"
-fi
-log "GATE-OWNERSHIP CI seed guard rejects write"
+grep -q 'CapabilityEvaluator' "$copy/owner.log" || fail "GATE-LEGACY owner control failed for another reason"
+log "GATE-LEGACY rejects undocumented seams and missing removal owners"
 
 # GATE-SNAPSHOT — mutating the golden must produce a readable diff (compare-only gate)
 copy="$TMP/snapshot-drift"

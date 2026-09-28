@@ -8,18 +8,20 @@ outline: [2, 3]
 
 chatom's architecture is layered, and the layering is meant to be a checkable rule, not just a diagram. This page names what each layer is allowed to know about the layers around it, which mechanisms are legitimate ways to reach across a package boundary, and which forms of coupling are forbidden outright.
 
-**Actual versus target.** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other, except `axiomasoft/chatom-voice`, which requires `axiomasoft/chatom-attachments`. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
+**Current graph (D20, D32).** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other, except `axiomasoft/chatom-forum` and `axiomasoft/chatom-voice`, which require `axiomasoft/chatom-attachments`. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
 
 ## Layers and what each is allowed to know
 
 | Layer | Allowed to know | Not allowed to know |
 | --- | --- | --- |
 | **Core** | Laravel (`illuminate/*`) and its own contracts (`src/Contracts/**`) | Nothing about feature-package namespaces; nothing about a specific host application |
-| **Feature package** (forum, poll, voice, delivery, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
+| **Feature package** (forum, poll, voice, webhooks, broadcasting, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
 | **Consumer** | The public surface of *every installed package* — contracts, facades, config, resources | The internal implementation of any package, beyond what that package declares public |
 | **Host application** | Is the source of `auth`/entities (a `Chatable`, a `UserResolver`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
+
+The forum → attachments edge makes the existing panel model dependency explicit; P08.4 owns the final SPI decision. All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Temporary contributions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
 
 ## The invariants
 
@@ -44,9 +46,9 @@ Every legitimate way a feature package reaches into the core is one of these; an
 | **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; extendable at runtime via `ChatManager::extend()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
 | **Panel provider** | An abstract `ChatPanelProvider` base class, listed by fully-qualified class name in `chatom.panels[]` (config-cache safe); registrable at runtime via `Chatom::registerPanel()` | A forum panel provider extending `ChatPanelProvider` |
 | **Named pipeline positions** | `chatom.pipeline.send_message` (the full base list) plus a channel type's `extra_pipes` plus a panel's `pipes()` (append) / `pipeline()` (full replacement); governed by the `MessagePipe` contract | Companion-package pipes anchored `after:<core pipe>` |
-| **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.extensions`; each entry names a handler class and a payload class | Built-in image/link-card presets; poll and voice packages register their own node types |
+| **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.extensions`; each entry names a handler class and a payload class | Built-in document presets; poll and voice packages register their own node types |
 | **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `UserResolver` (`chatom.user.resolver`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
-| **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The channel/message/reaction/pin/mention/attachment-store repository contracts |
+| **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The core channel/message/reaction/pin/mention repository contracts; attachment repositories belong to attachments |
 | **Container tags** | A class constant names the tag; multiple implementations of one role are collected under it | Available as a mechanism; not every axis in the package uses it today, but it is the sanctioned way to add a "list of providers" seam |
 
 ## Forbidden forms of coupling

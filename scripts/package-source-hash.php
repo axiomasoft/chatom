@@ -20,7 +20,7 @@ function chatomPackageSourceHash(string $directory): string
 
         $relative = substr($file->getPathname(), strlen($root));
 
-        if (preg_match('~(^|/)(?:\.git|vendor|node_modules)/~', $relative) === 1) {
+        if (preg_match('~(^|/)(?:\.git|\.phpunit\.cache|vendor|node_modules)/~', $relative) === 1) {
             continue;
         }
 

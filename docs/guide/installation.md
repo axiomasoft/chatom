@@ -21,13 +21,24 @@ On MySQL, installing the forum schema requires `CREATE TRIGGER` permission. Its 
 
 The platform source of truth is [support-matrix.json](../support-matrix.json). Node 22 or 24 is used for the TypeScript clients.
 
-chatom ships no third-party runtime dependencies beyond the framework — it requires only `illuminate/console`, `illuminate/contracts`, `illuminate/database`, `illuminate/http`, `illuminate/queue` and `illuminate/support`.
+The engine's runtime dependencies are declared in `packages/core/composer.json`: Laravel and Illuminate components, Carbon, Ramsey UUID, Symfony HttpFoundation and the required PHP extensions. It has no dependency on companion packages.
 
 ::: tip Database choice
 The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the primary production target; SQLite is dev-only and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
 :::
 
 ## Step 1 — Require the package
+
+For the current release candidate, permit RC dependencies (internal package edges use `self.version`):
+
+```sh
+composer config minimum-stability RC
+composer config prefer-stable true
+```
+
+Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice`. Forum and voice also require attachments. See [Package structure](/architecture/structure) for the graph.
+
+The current engine version is `1.0.0-rc.1`.
 
 ```sh chatom-claim=INST-ENGINE-REQUIRE
 composer require axiomasoft/chatom
@@ -198,7 +209,7 @@ php artisan vendor:publish --tag=chatom-config --force
 
 The published **engine** migrations create the default-panel core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
 
-`chatom_attachments`, `chatom_outbox`, `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-attachments` and `axiomasoft/chatom-delivery`. The current packed engine cell contains only engine migrations; the companion cells install their own tables.
+`chatom_outbox` belongs to core and is present in a core-only install. `chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
 
 ## Primary-key strategy
 

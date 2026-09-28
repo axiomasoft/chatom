@@ -35,3 +35,24 @@ test('negative control: a direct chatom.* write is reported', function (): void 
     expect(foreignConfigWrites(__DIR__.'/fixtures/legacy-registration'))
         ->toBe(['packages/poll/src/Leaks.php']);
 });
+
+/** @return list<string> */
+function undocumentedLegacySeams(string $root): array
+{
+    $documentation = (string) file_get_contents($root.'/docs/architecture/core-boundary.md');
+    preg_match('/^## Временные швы\n(.*?)(?=^## |\z)/ms', $documentation, $section);
+    $documented = [];
+    preg_match_all('/^\| `Chatom\\\\Plugins\\\\Legacy\\\\([^`]+)` \| [^|]+ \| (P04\.3|P07|PLAN3\.P08(?:\.[0-9]+)?) \|$/m', $section[1] ?? '', $rows, PREG_SET_ORDER);
+    foreach ($rows as $row) {
+        $documented[] = $row[1];
+    }
+    $actual = array_map(static fn (string $file): string => basename($file, '.php'), glob($root.'/packages/core/src/Plugins/Legacy/*.php') ?: []);
+    $problems = array_merge(array_diff($actual, $documented), array_diff($documented, $actual));
+    sort($problems);
+
+    return $problems;
+}
+
+test('each Legacy seam has a documented removal owner', function (): void {
+    expect(undocumentedLegacySeams(getenv('CHATOM_LEGACY_ROOT') ?: dirname(__DIR__, 2)))->toBe([]);
+});

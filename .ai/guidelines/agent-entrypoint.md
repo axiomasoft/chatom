@@ -5,7 +5,8 @@
 - This is a Laravel package monorepo with TypeScript clients. Keep the PHP core
   transport-agnostic and preserve the boundaries in `docs/architecture/`.
 - Put PHP package code under `packages/<name>/`, PHP tests under the existing
-  `tests/` suites, and shared or framework-specific clients under `clients/<name>/`.
+  `tests/` suites or package-owned `packages/<name>/tests/`; keep TypeScript clients
+  under `packages/<name>/js` and applications under `apps/`.
 - Treat public contracts, wire formats, migrations, package dependencies, and
   exported client APIs as SemVer surfaces.
 - Keep dependencies pointing toward the core. Feature packages may use only its

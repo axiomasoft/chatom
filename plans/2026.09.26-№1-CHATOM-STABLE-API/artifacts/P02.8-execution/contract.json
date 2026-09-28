@@ -1,0 +1,473 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.26-№1-chatom-stable-api-p02-8",
+  "version": {
+    "revision": 1,
+    "content_hash": "f88de520bf456dfbbc3f33445f2834bd91b88e91b92eb2fdc77f2611d99cdb64",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Привести документацию и agent-инструкции к новой топологии, перевести ownership-гейт\nв строгий режим без baseline, закрепить shrink-only гейтами остаточные упоминания companions в\ncore и инвентарь временных швов, и доказать фазу целиком (PHP, JS, consumer matrix, архивы).",
+    "non_goals": [
+      "переписывание пользовательских guide-страниц под новые API (PLAN3.P13)",
+      "glossary-термины (P03.6)",
+      "`apps/docs` (PLAN3.P13)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "`docs/architecture/{structure,core-boundary,layering-rules}.md` (топология §3.1, outbox в core, швы с владельцами удаления,\nрёбра D20 + forum→attachments D32), `docs/guide/installation.md` (имена, `minimum-stability` для RC), nav `docs/.vitepress/config.ts`",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M2",
+      "requirement": "`.ai/guidelines/agent-entrypoint.md` + `bash scripts/build-agent-docs.sh`",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M3",
+      "requirement": "ownership strict (`examples.md §P02.8-strict`), удаление\n`tests/Arch/ownership-baseline.json` и фикстуры `stale-baseline`",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M4",
+      "requirement": "`tests/Arch/CoreCompanionResidueTest.php` + `tests/Arch/core-companion-residue.json`\n(записи из `examples.md §P02.4-residue`, формат там же, шаблон-проверка: число совпадений на файл ≤ `max`, лишняя строка — fail, запись без\nсовпадений — fail)",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M5",
+      "requirement": "расширение `LegacyRegistrationTest`: каждый класс `packages/core/src/Plugins/Legacy/*.php` упомянут в\n`docs/architecture/core-boundary.md` §«Временные швы» с владельцем (P04.3/P07/P08)",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M6",
+      "requirement": "`.gitattributes` для 6 пакетов без JS (`§P02.7-root`, вариант без JS-строк)",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M7",
+      "requirement": "секции `GATE-RESIDUE`, `GATE-LEGACY` в `scripts/test-quality-sensitivity.sh`",
+      "source_ref": "phases/P02.md:11"
+    },
+    {
+      "id": "M8",
+      "requirement": "полная reconciliation.",
+      "source_ref": "phases/P02.md:11"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "переписывание пользовательских guide-страниц под новые API (PLAN3.P13)",
+      "source_ref": "phases/P02.md:20"
+    },
+    {
+      "id": "N2",
+      "prohibition": "glossary-термины (P03.6)",
+      "source_ref": "phases/P02.md:20"
+    },
+    {
+      "id": "N3",
+      "prohibition": "`apps/docs` (PLAN3.P13).",
+      "source_ref": "phases/P02.md:20"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- `test ! -f tests/Arch/ownership-baseline.json`; `$PHP84 vendor/bin/pest tests/Arch` зелёный (ownership strict, residue, legacy, L1–L3).",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A2",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- `bash scripts/test-quality-sensitivity.sh` зелёный с секциями `GATE-OWNERSHIP`, `GATE-RESIDUE`, `GATE-LEGACY` (каждый гейт краснеет на своей мутации).",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A3",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- `git grep -n \"clients/\" -- ':!plans' ':!audits' ':!planning' ':!CHANGELOG.md'` → пусто; `grep -c \"packages/<name>/js\\|packages/\\*/js\" CLAUDE.md` ≥ 1.",
+        "evidence_ref": "E16"
+      },
+      {
+        "id": "A4",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- `$PHP84 composer check && $PHP84 composer test:packages && $PHP84 composer test:golden` → зелёные; `php scripts/docs-claim-gate.php && php scripts/docs-claim-gate.php negative` → OK.",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A5",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- `$NODE24 pnpm install --frozen-lockfile && $NODE24 pnpm build && $NODE24 pnpm typecheck && $NODE24 pnpm test && $NODE24 pnpm lint:packages` → exit 0.",
+        "evidence_ref": "E18"
+      },
+      {
+        "id": "A6",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- Consumer matrix: все строки `tests/Consumer/matrix.json` → receipts green.",
+        "evidence_ref": "E19"
+      },
+      {
+        "id": "A7",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "public",
+        "check": "- Для каждого `p` из 10 пакетов с `src/`: `git archive HEAD packages/$p | tar -t | grep -cE \"^packages/$p/(js/|package.json|tests/|phpunit.xml|testbench.yaml)\"` → `0`.",
+        "evidence_ref": "E20"
+      },
+      {
+        "id": "A8",
+        "predicate": "актуальные docs/architecture и agent-инструкции; strict ownership; residue и legacy гейты; доказательство фазы — вход P03.",
+        "scope": "internal",
+        "check": "- `python3 <task>/scripts/plan-lint.py plans/2026.09.26-№1-CHATOM-STABLE-API` → без новых ошибок.",
+        "evidence_ref": "E21"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P02/P02.8.md:P02.8",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "medium"
+    },
+    "actual": {
+      "model_class": "implementation",
+      "effort": "medium"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/P02-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/P02-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "artifacts/P02-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "decisions/D32-forum-attachments-edge.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P02/P02.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "artifacts/P01-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P02-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P02-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.3.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "docs/architecture/structure.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "docs/architecture/core-boundary.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": ".ai/guidelines/agent-entrypoint.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "scripts/test-quality-sensitivity.sh",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "- `test ! -f tests/Arch/ownership-baseline.json`; `$PHP84 vendor/bin/pest tests/Arch` зелёный (ownership strict, residue, legacy, L1–L3).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- `bash scripts/test-quality-sensitivity.sh` зелёный с секциями `GATE-OWNERSHIP`, `GATE-RESIDUE`, `GATE-LEGACY` (каждый гейт краснеет на своей мутации).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `git grep -n \"clients/\" -- ':!plans' ':!audits' ':!planning' ':!CHANGELOG.md'` → пусто; `grep -c \"packages/<name>/js\\|packages/\\*/js\" CLAUDE.md` ≥ 1.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E17",
+      "path": "- `$PHP84 composer check && $PHP84 composer test:packages && $PHP84 composer test:golden` → зелёные; `php scripts/docs-claim-gate.php && php scripts/docs-claim-gate.php negative` → OK.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- `$NODE24 pnpm install --frozen-lockfile && $NODE24 pnpm build && $NODE24 pnpm typecheck && $NODE24 pnpm test && $NODE24 pnpm lint:packages` → exit 0.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E19",
+      "path": "- Consumer matrix: все строки `tests/Consumer/matrix.json` → receipts green.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E20",
+      "path": "- Для каждого `p` из 10 пакетов с `src/`: `git archive HEAD packages/$p | tar -t | grep -cE \"^packages/$p/(js/|package.json|tests/|phpunit.xml|testbench.yaml)\"` → `0`.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E21",
+      "path": "- `python3 <task>/scripts/plan-lint.py plans/2026.09.26-№1-CHATOM-STABLE-API` → без новых ошибок.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/P02-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P02-design-rag.md",
+        "normalized": "research/P02-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P02-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P02-design.md",
+        "normalized": "research/P02-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P02-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P02-design/examples.md",
+        "normalized": "artifacts/P02-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D32-forum-attachments-edge.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D32-forum-attachments-edge.md",
+        "normalized": "decisions/D32-forum-attachments-edge.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P02/P02.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P02/P02.md",
+        "normalized": "phases/P02/P02.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P01-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P01-design/examples.md",
+        "normalized": "artifacts/P01-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P02-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P02-design.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P02-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P02-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P02-design/examples.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P02-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.3.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.3.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P01/P01.3.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docs/architecture/structure.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "docs/architecture/structure.md",
+        "normalized": "docs/architecture/structure.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docs/architecture/core-boundary.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "docs/architecture/core-boundary.md",
+        "normalized": "docs/architecture/core-boundary.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": ".ai/guidelines/agent-entrypoint.md",
+        "kind": "committed",
+        "producer": null,
+        "original": ".ai/guidelines/agent-entrypoint.md",
+        "normalized": ".ai/guidelines/agent-entrypoint.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "scripts/test-quality-sensitivity.sh",
+        "kind": "committed",
+        "producer": null,
+        "original": "scripts/test-quality-sensitivity.sh",
+        "normalized": "scripts/test-quality-sensitivity.sh",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8",
+      "codex": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "item_id": "P02.8",
+    "reads": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+    ],
+    "carrier": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8"
+  }
+}

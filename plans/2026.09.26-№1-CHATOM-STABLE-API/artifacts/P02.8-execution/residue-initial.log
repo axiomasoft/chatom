@@ -1,0 +1,30 @@
+
+  [31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\CoreCompanionResidueTest[22m [90m>[39m core companion residue matc…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => 'unlisted residue: packages/core/src/Http/Requests/SendMessageRequest.php:44 if ($this->filled('attachments') && ! in_array('attachments', $keys, true)) {',[39m[39;1m
+  [39;22m[32m+    1 => 'unlisted residue: packages/core/src/Http/Requests/SendMessageRequest.php:45 throw new MessageRejectedException(reason: 'attachments_disabled');',[39m[39;1m
+  [39;22m[32m+    2 => 'unlisted residue: packages/core/src/Http/Contract/ErrorStatus.php:38 ErrorCode::AttachmentTooLarge => Response::HTTP_REQUEST_ENTITY_TOO_LARGE,',[39m[39;1m
+  [39;22m[32m+    3 => 'unlisted residue: packages/core/src/Capabilities/CapabilityCompiler.php:53 Capability::Attachments->value => self::evaluated(Capability::Attachments, $panel, $config),',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Arch/CoreCompanionResidueTest.php[39m:[32m84[39m
+     80▕         if ($result->isSuccessful()) {
+     81▕             $base = $result->getOutput();
+     82▕         }
+     83▕     }
+  ➜  84▕     expect(coreCompanionResidueProblems($root, $manifest, $base))->toBe([]);
+     85▕ });
+     86▕
+
+  [33m1   [39m[39;1mtests/Arch/CoreCompanionResidueTest.php[39;22m:[39;1m84[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (74 assertions)[39m
+  [90mDuration:[39m [39m0.06s[39m
+  [90mRandom Order Seed:[39m [39m1790586322[39m
+

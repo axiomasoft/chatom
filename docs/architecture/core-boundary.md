@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom's core is deliberately small. This page explains which modules live in the core package, which live in optional companion packages, and the reasoning that assigns each one — so that when you're deciding where a new class or a customization belongs, you can apply the same tests the package itself was built with.
 
-**Actual versus target.** The engine package is `axiomasoft/chatom` in `packages/core`. Delivery, attachments, presence, and search are separate packages. The empty push package has been retired; its contract and null driver remain in core. The engine keeps the five driver contracts and their infrastructure-free defaults, caller-public FQCNs, and the send-pipeline anchors. Real drivers, owned tables, routes, and the relay command live in the companion that D24 names. `axiomasoft/chatom-core` is not an install name.
+The engine package is `axiomasoft/chatom` in `packages/core`. Attachments, webhooks, broadcasting, presence and search are separate packages. Core owns the transactional outbox mechanism, its table and relay command. Webhooks owns endpoint and delivery tables and queue/HTTP delivery; broadcasting owns realtime listeners. The push package is retired; its contract and null driver remain in core.
 
 ## The three possible addresses
 
@@ -22,7 +22,7 @@ Every module of the domain gets exactly one address:
 
 A contract stays in the core exactly when it is a declared **driver type** of the `ChatManager` registry — i.e. its name is a key under `chatom.drivers.*`. There are five such axes: `broadcast`, `storage`, `push`, `search`, `presence`. Along with the contract, the core keeps an implementation that requires **no external infrastructure** (a `Null*` driver for broadcast/storage/push/search, an in-memory store for presence), so that `chatom.drivers.*` resolves correctly with zero companion packages installed. Everything else that touches the same domain — services, models, tables, routes, resources, requests, events, commands, pipes — moves out.
 
-A contract that is *not* a driver axis (for example an attachment probe or an attachment store repository) moves out together with its domain; it does not get a null-implementation seat in the core.
+Domain-specific contracts such as the attachment probe and attachment store repository move out with their domain. Generic extension contracts, including the outbox consumer and the temporary contribution interfaces below, remain in core as mechanisms that companions implement.
 
 ## Three tests for "does this belong in the core"
 
@@ -34,7 +34,7 @@ A module's address is decided by three tests, applied together:
 
 ## Module map
 
-**Six tables stay in the core:** channels, members, messages, reactions, mentions, pins. Everything else — attachments and the three delivery tables (outbox, webhook endpoints, webhook deliveries) — moves to companion packages.
+Core owns conversation tables (channels, members, messages, reactions, mentions and pins), plus receipts, audit records, revisions and the outbox. Attachments owns its table; webhooks owns endpoint and delivery tables. Panel-specific schemas use the same ownership boundary through registered schema contributors.
 
 | Module | Address | Why |
 | --- | --- | --- |
@@ -43,11 +43,12 @@ A module's address is decided by three tests, applied together:
 | Reactions | Core | Present in essentially every comparable system; extracting it would produce a package everyone installs anyway. Its denormalized aggregate lives on the message row, so extraction would mean cross-package writes into someone else's table |
 | Mentions | Core | No external dependency (database only); a mention is parsed out of message content by the same pipeline that processes the text itself — there's no seam between the two |
 | Pins | Core | No external infrastructure; extracting it for one table's worth of behaviour isn't worth a whole package. Peripherality is handled by a panel feature flag, not by address |
-| Attachments | Contract + null in core → companion package | All three tests fire: comments without files are meaningful, the module pulls in a filesystem/S3 dependency, and the seam is already designed. The core keeps the storage driver contract and its null implementation; the input DTO, wire resource and panel table schema keep a *slot* for attachments (see "The price of this decision" below) |
+| Attachments | Contract + null in core → companion package | All three tests fire: comments without files are meaningful, the module pulls in a filesystem/S3 dependency, and the seam is already designed. The core keeps the storage driver contract and its null implementation; generic message contributions and schema contributors connect the package to the core |
 | Presence / typing | Contract + null in core → companion package | The feed reads fine without "who's online"; the module pulls in Redis or cache; the seam is already declared |
 | Search | Contract + null in core → companion package | The base scenario works without search; production-grade search pulls in an external engine |
-| Outbox + webhooks | Companion package (delivery) | The heaviest infrastructure footprint of any module: it's the only consumer of the queue in the whole core. It has no driver axis of its own, so nothing of it stays behind |
-| Broadcast | Contract + null in core → companion package (delivery) | Comments work without realtime; a real broadcast driver pulls in Reverb, Pusher or Redis |
+| Outbox | Core | Records event intent on the panel connection, expands registered consumers in the same transaction and finishes `fanned` or `settled`; core-only writes settle without external I/O |
+| Webhooks | Companion package | Owns endpoint/delivery state, retry jobs and outbound HTTP; consumes core outbox records through `OutboxConsumer` |
+| Broadcast | Contract + null in core → companion package (broadcasting) | Comments work without realtime; a real broadcast driver pulls in Reverb, Pusher or Redis |
 | Panels | Core | Counter-test: this module is itself the extension point other packages build on (a forum panel provider is a real, working consumer of it). The mechanism of extension cannot live outside the core |
 | Channel types | Core | Counter-test: the channel-type registry is a declared extension point; the send-pipeline pipes that read it (sender authorization, rate limiting) express a channel-type rule, not external I/O |
 | Send pipeline | Core | The pipeline *is* the seam feature packages use to append or replace steps around the core's own pipes |
@@ -60,7 +61,7 @@ A module's address is decided by three tests, applied together:
 
 `broadcast`, `storage`, `push`, `search`, `presence` remain in the core purely as configuration axes: a contract plus an infrastructure-free default. After a companion package for one of these is installed, the core itself never calls the real driver directly — it only exposes the axis as configuration, resolved through `ChatManager`.
 
-**What the core stops carrying** once the delivery, attachments, presence and search domains move out: a queue and scheduler (the outbox job is the only queue consumer), outbound HTTP, file storage, Redis, and any external search engine. The L0 profile — database only — becomes true once these are gone.
+Core-only uses null broadcast/storage/push/search drivers and an in-memory presence store. Installing a companion can register a real default through `LegacyRegistration`; explicitly selected drivers remain authoritative. The outbox does not need a queue or outbound HTTP to record and settle intent.
 
 ## Companion packages
 
@@ -69,24 +70,38 @@ A module's address is decided by three tests, applied together:
 | Attachments | Attachment model, service, storage repository, upload endpoint, `Flysystem`-backed storage driver |
 | Presence | Presence and typing services, cache- and Redis-backed stores, presence/typing endpoints |
 | Search | Message search service, database-backed search driver, search endpoint |
-| Delivery | Outbox, webhook endpoints/deliveries, the webhook-relay job, the broadcast listener that turns domain events into realtime pushes |
+| Webhooks | Webhook endpoints/deliveries, fanout consumer, HTTP delivery and retry jobs |
+| Broadcasting | Broadcast event listeners and realtime driver |
 
-Delivery carries **two independent mechanisms with different guarantees**, not one: an at-least-once outbox for webhooks, and a fire-and-forget broadcast issued directly after the database commit. They are packaged together because both are forms of outgoing delivery and both are configured together — but they are not the same mechanism, and documentation and code that treats them as one will misdescribe the guarantees.
+Webhooks provides at-least-once delivery; broadcasting provides realtime dispatch after commit. They are independently installable consumers of core events. The core outbox relay claims open intent on the panel connection (using `SKIP LOCKED` on PostgreSQL) and completes registered fanout in the claim transaction. A core-only install settles intent with no delivery work.
 
 Companion packages that add a **domain** rather than infrastructure (a forum, polls, voice messages) are the proof that extensibility actually works: they are built entirely from the core's public surface — its contracts, its facade and its declared extension points (panels, channel types, the pipeline, the extensions framework, id strategies) — never from its internals.
 
 ## The send pipeline as an open seam
 
-The core ships nine pipes that run in a fixed order (validate content, normalize content, parse mentions, authorize sender, apply content filters, enforce rate limit, persist message, persist mentions, attach extensions). Companion-package pipes attach at **named positions anchored to a core pipe** — never "at the end," and never anchored to another companion package's pipe, because then the order would depend on which packages happen to be installed. The anchor and its position are part of the pipeline's public contract: changing them is an observable, versioned change, not an implementation detail.
+The core config declares twelve pipeline steps: validate content, normalize content, parse mentions, authorize sender, apply content filters, enforce rate limit, persist message, persist mentions, attach extensions, broadcast message, record outbox event and notify offline members. Companion-package pipes attach at **named positions anchored to a core pipe** — never "at the end," and never anchored to another companion package's pipe, because then the order would depend on which packages happen to be installed. The anchor and its position are part of the pipeline's public contract: changing them is an observable, versioned change, not an implementation detail.
 
-## The price of this decision
+## Временные швы
 
-Splitting the core this way is not free, and the cost is worth naming rather than glossing over:
+`Chatom\Plugins\LegacyRegistration` is the temporary registration bridge. These interfaces under `packages/core/src/Plugins/Legacy/` are tracked debt; they are replaced by the indicated plugin/SPI work. The architecture gate requires every interface to have a row with a removal owner.
 
-- **Attachments cut through live code.** The core keeps a *slot* for attachments even after the attachments package moves out: the message-send input carries an attachments array, the content-validation pipe reads it to decide whether a message is empty, the message wire-resource still returns an attachments collection, and the panel-table builder still creates the attachments table shape when the attachments feature flag is on. This is a deliberate seam, not a leftover — but it means "moving attachments out" doesn't mean the core forgets attachments exist.
-- **The core shrinks less than a first glance suggests.** Splitting off delivery, attachments, presence and search adds real packaging overhead — composer manifests, service providers, migrations, tests, documentation — for each one.
-- **New cross-package edges appear that a monolithic core didn't have.** Push depends on the core's presence driver axis (not the presence package directly); presence depends on the core's broadcast axis; a voice-message package depends on the attachments package for its probe contract. Each edge needs an explicit `require` or `suggest` with a real explanation, not just a config default that happens to work.
-- **Default drivers change.** Because the core has to boot and pass its own test suite with zero companion packages installed, its default drivers must be infrastructure-neutral (null implementations) rather than defaulting to a real backend that isn't installed.
+| Класс | Назначение | Владелец удаления |
+| --- | --- | --- |
+| `Chatom\Plugins\Legacy\CapabilityEvaluator` | Evaluate a contributed capability | PLAN3.P08.1 |
+| `Chatom\Plugins\Legacy\DoctorSliceContributor` | Add package diagnostics and health facts | PLAN3.P08 |
+| `Chatom\Plugins\Legacy\MessageContribution` | Contribute send rules, payloads, eager loads and wire resource fields | PLAN3.P08.3 |
+| `Chatom\Plugins\Legacy\MessagePurgeParticipant` | Coordinate package-owned cleanup during message purge | PLAN3.P08 |
+| `Chatom\Plugins\Legacy\PanelSchemaContributor` | Create and drop package-owned panel schema and indexes | P07 |
+| `Chatom\Plugins\Legacy\ProvidesErrorCode` | Map contributed exceptions to the current error enum | P04.3 |
+| `Chatom\Plugins\Legacy\Pruner` | Register package-owned retention cleanup | PLAN3.P08 |
+
+`OutboxConsumer` lives under `Chatom\Outbox\Contracts` and is registered through the same bridge. It is outside the Legacy-directory inventory.
+
+## Residual core vocabulary
+
+`tests/Arch/core-companion-residue.json` records the exact remaining attachment and webhook lines, maximum match counts and removal owners. The gate rejects unlisted lines, count growth and entries with no remaining matches. Entries can only shrink; a new entry or higher limit requires a new decision.
+
+Attachment error cases belong to P04.3; the capability and feature flags to P08.1; extension storage kinds to P08.2; message guards and contributions to P08.3. The event-family webhook flag belongs to P10.1. These are temporary couplings tracked separately from namespace imports: the L1 gate already forbids core → companion imports.
 
 ## See also
 

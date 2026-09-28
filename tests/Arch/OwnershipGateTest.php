@@ -11,17 +11,7 @@ use Illuminate\Support\Facades\Schema;
 
 uses(OwnershipTestCase::class);
 
-function ownershipEmptyBaseline(): array
-{
-    return ['schema' => 'chatom-ownership-baseline/v1', 'unresolved_count' => 0, 'violations' => []];
-}
-
-function ownershipBaseline(string $path): array
-{
-    return json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-}
-
-test('ownership gate: live surfaces match the shrink-only baseline', function (): void {
+test('ownership gate: live surfaces have strict ownership', function (): void {
     $root = dirname(__DIR__, 2);
     $registry = OwnershipRegistry::fromRoot($root);
     expect(config('database.default'))->toBe('testing')
@@ -74,15 +64,9 @@ test('ownership gate: live surfaces match the shrink-only baseline', function ()
     if (is_string($factsPath) && $factsPath !== '') {
         file_put_contents($factsPath, json_encode($registry->facts(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
     }
-    $path = getenv('CHATOM_OWNERSHIP_BASELINE_PATH') ?: __DIR__.'/ownership-baseline.json';
-
-    if (getenv('CHATOM_OWNERSHIP_BASELINE_WRITE') === '1') {
-        expect(OwnershipRegistry::baselineWriteAllowed(getenv('CI') ?: ''))->toBeTrue('Baseline writing is forbidden in CI');
-        expect(is_file($path))->toBeFalse('Baseline seed is one-time; remove stale entries explicitly');
-        file_put_contents($path, json_encode($registry->baseline(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
-    }
-    $report = $registry->compare(ownershipBaseline($path));
-    expect($report->isGreen())->toBeTrue($report->diagnostics());
+    expect($registry->violations())->toBe([])
+        ->and($registry->overlaps())->toBe([])
+        ->and($registry->unresolved())->toBe([]);
 });
 
 test('negative control: npm names are owned by their actual package directory', function (): void {
@@ -95,35 +79,22 @@ test('negative control: npm names are owned by their actual package directory', 
 });
 
 test('negative control: foreign-namespace', function (): void {
-    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace')->compare(ownershipEmptyBaseline());
-    expect($report->isGreen())->toBeFalse()->and($report->new)->toBe([
+    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace');
+    expect($registry->violations())->toBe([
         ['kind' => 'namespace', 'object' => 'Chatom\\Services\\X', 'found_in' => 'poll', 'declared_by' => 'core'],
     ]);
 });
 
 test('negative control: double-table', function (): void {
-    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/double-table')->compare(ownershipEmptyBaseline());
-    expect($report->isGreen())->toBeFalse()->and($report->overlaps)->toHaveCount(1);
-});
-
-test('negative control: stale-baseline', function (): void {
-    $root = __DIR__.'/fixtures/ownership/stale-baseline';
-    $report = OwnershipRegistry::fromRoot($root)->compare(ownershipBaseline($root.'/ownership-baseline.json'));
-    expect($report->isGreen())->toBeFalse()->and($report->stale)->toHaveCount(1)->and($report->new)->toBe([]);
+    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/double-table');
+    expect($registry->overlaps())->toHaveCount(1);
 });
 
 test('negative control: undeclared-command', function (): void {
-    $report = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/undeclared-command')->compare(ownershipEmptyBaseline());
-    expect($report->isGreen())->toBeFalse()->and($report->new)->toBe([
+    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/undeclared-command');
+    expect($registry->violations())->toBe([
         ['kind' => 'commands', 'object' => 'chatom:orphan', 'found_in' => 'poll', 'declared_by' => '-'],
     ]);
-});
-
-test('baseline writing is forbidden for CI truthy values', function (): void {
-    foreach (['true', 'TRUE', '1', 'yes'] as $ci) {
-        expect(OwnershipRegistry::baselineWriteAllowed($ci))->toBeFalse();
-    }
-    expect(OwnershipRegistry::baselineWriteAllowed(''))->toBeTrue();
 });
 
 /** @param array<string, array<string, list<string>>> $declarations */
@@ -168,8 +139,7 @@ test('surface globs cannot overlap a foreign exact declaration', function (): vo
         'core' => ['commands' => ['chatom:poll:*']],
         'poll' => ['commands' => ['chatom:poll:close']],
     ]);
-    expect($registry->compare(ownershipEmptyBaseline())->isGreen())->toBeFalse()
-        ->and($registry->overlaps())->toHaveCount(1);
+    expect($registry->overlaps())->toHaveCount(1);
 });
 
 test('AST scan detects named command attributes, config keys and publish groups', function (): void {
@@ -188,10 +158,10 @@ class Probe {
 }
 SOURCE);
     expect($registry->facts())->toHaveCount(5)->and($registry->unresolved())->toBe([])
-        ->and($registry->compare(ownershipEmptyBaseline())->isGreen())->toBeTrue();
+        ->and($registry->violations())->toBe([])->and($registry->overlaps())->toBe([]);
 });
 
-test('dynamic declarations are reported and unresolved growth fails', function (): void {
+test('negative control: dynamic declarations remain unresolved', function (): void {
     $registry = ownershipMiniTree(['poll' => ['namespaces' => ['Chatom\\Poll\\']]], <<<'SOURCE'
 namespace Chatom\Poll;
 class Probe {
@@ -202,22 +172,7 @@ class Probe {
     }
 }
 SOURCE);
-    $report = $registry->compare(ownershipEmptyBaseline());
-    expect($report->new)->toBe([])->and($report->unresolvedDelta)->toBe(3)
-        ->and($report->isGreen())->toBeFalse()->and($report->diagnostics())->toContain('unresolved: config packages/poll/src/Probe.php:');
-    $baseline = ownershipEmptyBaseline();
-    $baseline['unresolved_count'] = 3;
-    expect($registry->compare($baseline)->isGreen())->toBeTrue();
-});
-
-test('baseline deletion exposes a live violation and fixed facts make baseline stale', function (): void {
-    $registry = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/foreign-namespace');
-    $baseline = $registry->baseline();
-    expect($registry->compare($baseline)->isGreen())->toBeTrue();
-    $baseline['violations'] = [];
-    expect($registry->compare($baseline)->new)->toHaveCount(1);
-    $fixed = OwnershipRegistry::fromRoot(__DIR__.'/fixtures/ownership/stale-baseline');
-    expect($fixed->compare($registry->baseline())->stale)->toHaveCount(1);
+    expect($registry->violations())->toBe([])->and($registry->unresolved())->toHaveCount(3);
 });
 
 test('missing ownership declarations fail closed', function (): void {

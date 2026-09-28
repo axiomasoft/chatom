@@ -1,0 +1,56 @@
+{
+  "command": "git archive HEAD packages/<name>",
+  "observed_head": "5d2b0eadebd250add9c607373393de79b9e4da04",
+  "packages": [
+    {
+      "package": "attachments",
+      "excluded_files_present": [],
+      "package_tree": "0666bcb10b7b9e348d72b1e6553510c21e36db58"
+    },
+    {
+      "package": "broadcasting",
+      "excluded_files_present": [],
+      "package_tree": "f9d79e3de9a790ad9c91f51ea629593bc1004526"
+    },
+    {
+      "package": "core",
+      "excluded_files_present": [],
+      "package_tree": "02814bec8e79db37d2e7f5325b968adb959c4790"
+    },
+    {
+      "package": "forum",
+      "excluded_files_present": [],
+      "package_tree": "d541f7bdd296affe8ac706151c81fb1ff633dee3"
+    },
+    {
+      "package": "poll",
+      "excluded_files_present": [],
+      "package_tree": "0ce0c09e7537ee37180fa006943d7ece9bba925e"
+    },
+    {
+      "package": "presence",
+      "excluded_files_present": [],
+      "package_tree": "ac383c69de222899f8e1d7b07b2596bb9405da49"
+    },
+    {
+      "package": "search",
+      "excluded_files_present": [],
+      "package_tree": "053666732863fa87afdd81e60c70f2abdd0b5cae"
+    },
+    {
+      "package": "testkit",
+      "excluded_files_present": [],
+      "package_tree": "a9fa11f05fcf4ddf7d6ef3cb2d531eee0e7d091d"
+    },
+    {
+      "package": "voice",
+      "excluded_files_present": [],
+      "package_tree": "7aa2f0d3a195bdf7cf506e6d577be6b5700d992d"
+    },
+    {
+      "package": "webhooks",
+      "excluded_files_present": [],
+      "package_tree": "9069aa529b659af95741af79f5eb310e4b964866"
+    }
+  ]
+}

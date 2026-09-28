@@ -16,15 +16,26 @@ bytes="$(wc -c < "$SOURCE")"
 render() {
     printf '<!-- generated from .ai/guidelines/agent-entrypoint.md by scripts/build-agent-docs.sh -->\n\n'
     cat "$SOURCE"
+    # Preserve provider-managed blocks appended outside the generated context.
+    [ -f "$1" ] || return 0
+    awk '
+        /^<!-- swissknifeman:hub:start -->/ || /^<!-- maind:healthcheck / { print ""; managed = 1 }
+        managed { print }
+        /^<!-- swissknifeman:hub:end -->/ || /^<!-- \/maind:healthcheck -->/ { managed = 0 }
+    ' "$1"
 }
 
 case "$MODE" in
     write)
-        render > "$ROOT/CLAUDE.md"
-        render > "$ROOT/AGENTS.md"
+        output="$(mktemp)"
+        trap 'rm -f "$output"' EXIT
+        for target in CLAUDE.md AGENTS.md; do
+            render "$ROOT/$target" > "$output"
+            cat "$output" > "$ROOT/$target"
+        done
         ;;
     --check)
-        cmp -s <(render) "$ROOT/CLAUDE.md" && cmp -s <(render) "$ROOT/AGENTS.md" || {
+        cmp -s <(render "$ROOT/CLAUDE.md") "$ROOT/CLAUDE.md" && cmp -s <(render "$ROOT/AGENTS.md") "$ROOT/AGENTS.md" || {
             echo "Agent entrypoints are stale; run bash scripts/build-agent-docs.sh" >&2
             exit 1
         }

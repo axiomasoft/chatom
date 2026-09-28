@@ -8,7 +8,7 @@ outline: [2, 3]
 
 [REST API reference](/reference/rest-api) documents how to call the surface. This page documents the narrower, stricter thing underneath it: which parts of that surface carry an explicit backward-compatibility guarantee, and what change to each part counts as breaking versus additive under [the SemVer policy](/reference/semver-policy).
 
-The wire format matters beyond this repository: the TypeScript SDK (`clients/*`) is written against it as a machine consumer, and "fix it in the client" is not an available escape hatch for a contract violation — a wire-format break is a break for every consumer, generated or hand-written.
+The wire format matters beyond this repository: the TypeScript SDK (`packages/*/js`) is written against it as a machine consumer, and "fix it in the client" is not an available escape hatch for a contract violation — a wire-format break is a break for every consumer, generated or hand-written.
 
 ## What is frozen versus what is a detail
 

@@ -18,8 +18,8 @@ test('the TypeScript and forum examples import packed package names', function (
         ->and($code)->toContain('import("@axiomasoft/chatom-forum")')
         ->and($code)->not->toContain('require("@axiomasoft/chatom")')
         ->and($code)->not->toContain('require("@axiomasoft/chatom-forum")')
-        ->and($code)->not->toContain('../clients/client/src')
-        ->and($code)->not->toContain('file:../clients');
+        ->and($code)->not->toContain('packages/core/js/core/src')
+        ->and($code)->not->toContain('file:../packages');
 
     $chat = (string) file_get_contents($chatReadme);
     $forum = (string) file_get_contents($forumReadme);

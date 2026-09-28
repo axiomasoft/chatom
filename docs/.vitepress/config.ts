@@ -61,8 +61,8 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Design philosophy', link: '/architecture/philosophy' },
-      { text: 'Package structure', link: '/architecture/structure' },
-      { text: 'Core boundary', link: '/architecture/core-boundary' },
+      { text: 'Package topology', link: '/architecture/structure' },
+      { text: 'Core boundary & temporary seams', link: '/architecture/core-boundary' },
       { text: 'Layer dependency rules', link: '/architecture/layering-rules' },
     ],
   },
