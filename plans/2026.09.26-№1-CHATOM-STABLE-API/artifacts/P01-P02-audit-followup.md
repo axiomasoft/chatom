@@ -21,16 +21,16 @@
 
 Перед каждым аудитом Task оформляет адресный `audit-admission/v2` для соответствующей фазы, текущего material candidate и одного run с provenance запроса владельца и вопросами выше. Этот файл фиксирует требуемую работу и команды, а не выдаёт ещё не выполненный verdict или runtime receipt.
 
-## Grok 4.7 — отдельный аудит каждой фазы
+## Grok 4.7 — одна команда для P01 и P02
+
+Уточнение владельца (дословно):
+
+> надо объединить их в 1 команду, зафиксируй
+
+Одна shell-команда запускает два отдельных аудита последовательно на одной модели. Запуск P02 происходит после завершения процесса аудита P01 с кодом 0. Вердикт первого аудита сохраняется отдельно; код процесса не заменяет GREEN/ATTENTION/RED.
 
 ```bash
-agent --workspace /home/vostrikov/projects/packages/chatom --model grok-4.7-high --force --sandbox disabled --trust --approve-mcps 'task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API P01'
-```
-
-После завершения первого аудита:
-
-```bash
-agent --workspace /home/vostrikov/projects/packages/chatom --model grok-4.7-high --force --sandbox disabled --trust --approve-mcps 'task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API P02'
+agent --workspace /home/vostrikov/projects/packages/chatom --model grok-4.7-high --force --sandbox disabled --trust --approve-mcps 'task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API P01' && agent --workspace /home/vostrikov/projects/packages/chatom --model grok-4.7-high --force --sandbox disabled --trust --approve-mcps 'task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API P02'
 ```
 
 ## Sol — finish результатов фаз
