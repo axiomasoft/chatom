@@ -8,6 +8,7 @@ use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Forum\Moderation\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -15,7 +16,6 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\SpaceRegistry;
@@ -74,14 +74,14 @@ final readonly class HidePostAction
             );
 
             if ($context->message === null) {
-                throw new MessageTransitionException(
-                    outcome: MessageTransitionCode::InvalidIntent,
+                throw MessageTransitionException::fromOutcome(
+                    outcome: ErrorCode::InvalidIntent->value,
                     message: "Hide for message [{$messageId}] has no live target.",
                 );
             }
 
             if (! $this->authorization->canModerate(channel: $context->channel, actor: $command->actor)) {
-                throw new ActionNotAllowedException("Actor may not hide message [{$messageId}].");
+                throw ActionNotAllowedException::forMessage("Actor may not hide message [{$messageId}].");
             }
 
             $prevStatus = $this->currentStatus($context->message);
@@ -98,22 +98,25 @@ final readonly class HidePostAction
                 expectedRevision: $command->expectedRevision,
             );
 
-            if ($result->code === MessageTransitionCode::StaleRevision
-                || $result->code === MessageTransitionCode::InvalidIntent) {
-                throw new MessageTransitionException(
-                    outcome: $result->code,
+            if (ErrorCode::tryFrom($result->code->value) !== null) {
+                $exception = MessageTransitionException::fromOutcome(
+                    outcome: $result->code->value,
                     message: "Hide for message [{$messageId}] was rejected [{$result->code->value}].",
                 );
+
+                if ($exception->is(ErrorCode::StaleRevision) || $exception->is(ErrorCode::InvalidIntent)) {
+                    throw $exception;
+                }
             }
 
             if ($result->message === null) {
-                throw new MessageTransitionException(
-                    outcome: MessageTransitionCode::InvalidIntent,
+                throw MessageTransitionException::fromOutcome(
+                    outcome: ErrorCode::InvalidIntent->value,
                     message: "Hide for message [{$messageId}] finished without a row.",
                 );
             }
 
-            if ($result->code === MessageTransitionCode::Created) {
+            if ($result->code->value === 'created') {
                 $this->audit->record(
                     messageId: $messageId,
                     action: ForumModerationAction::ACTION_HIDE,

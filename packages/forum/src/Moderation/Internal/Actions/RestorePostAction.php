@@ -8,6 +8,7 @@ use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Forum\Moderation\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationReadRepository;
@@ -15,7 +16,6 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\SpaceRegistry;
@@ -63,14 +63,14 @@ final readonly class RestorePostAction
             );
 
             if ($context->message === null) {
-                throw new MessageTransitionException(
-                    outcome: MessageTransitionCode::InvalidIntent,
+                throw MessageTransitionException::fromOutcome(
+                    outcome: ErrorCode::InvalidIntent->value,
                     message: "Restore for message [{$messageId}] has no live target.",
                 );
             }
 
             if (! $this->authorization->canModerate(channel: $context->channel, actor: $command->actor)) {
-                throw new ActionNotAllowedException("Actor may not restore message [{$messageId}].");
+                throw ActionNotAllowedException::forMessage("Actor may not restore message [{$messageId}].");
             }
 
             if ($this->currentStatus($context->message) !== MessageStatus::Hidden) {
@@ -86,9 +86,9 @@ final readonly class RestorePostAction
                 expectedRevision: $command->expectedRevision,
             );
 
-            if ($result->code !== MessageTransitionCode::Created || $result->message === null) {
-                throw new MessageTransitionException(
-                    outcome: $result->code,
+            if ($result->code->value !== 'created' || $result->message === null) {
+                throw MessageTransitionException::fromOutcome(
+                    outcome: $result->code->value,
                     message: "Restore for message [{$messageId}] was rejected [{$result->code->value}].",
                 );
             }

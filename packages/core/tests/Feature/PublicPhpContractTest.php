@@ -67,7 +67,7 @@ it('returns an explicit absence outcome instead of a missing class', function ()
     try {
         $registry->requireEnabled('bare', Capability::Attachments);
     } catch (CapabilityAbsentException $exception) {
-        expect($exception->errorCode())->toBe(ErrorCode::CapabilityAbsent)
+        expect($exception->errorCode())->toBe(ErrorCode::CapabilityAbsent->value)
             ->and($exception->capability)->toBe(Capability::Attachments)
             ->and($exception->state)->toBe(CapabilityState::Absent);
     }

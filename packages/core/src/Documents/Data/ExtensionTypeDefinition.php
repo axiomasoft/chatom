@@ -125,7 +125,7 @@ final readonly class ExtensionTypeDefinition
         $slug = $config['slug'] ?? null;
 
         if (! is_string($slug) || $slug === '') {
-            throw new InvalidExtensionDefinitionException('An extension definition requires a non-empty string "slug".');
+            throw InvalidExtensionDefinitionException::forMessage('An extension definition requires a non-empty string "slug".');
         }
 
         /** @var class-string<MessageNodePayload>|null $payload */
@@ -189,7 +189,7 @@ final readonly class ExtensionTypeDefinition
     private function guard(): void
     {
         if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/', $this->slug) !== 1) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "An extension slug must be `vendor.kind` (lowercase, dot-separated); got [{$this->slug}].",
             );
         }
@@ -199,7 +199,7 @@ final readonly class ExtensionTypeDefinition
         $this->guardEnum(value: $this->nodeKind, allowed: self::NODE_KINDS, field: 'nodeKind');
 
         if ($this->interactive && $this->handler === null) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "An interactive extension [{$this->slug}] requires a handler class-string.",
             );
         }
@@ -235,13 +235,13 @@ final readonly class ExtensionTypeDefinition
         }
 
         if (! class_exists($class)) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "The {$role} class [{$class}] declared by extension [{$this->slug}] does not exist.",
             );
         }
 
         if (! is_a($class, $contract, allow_string: true)) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "The {$role} class [{$class}] declared by extension [{$this->slug}] must implement {$contract}.",
             );
         }
@@ -257,13 +257,13 @@ final readonly class ExtensionTypeDefinition
     private function guardChildModel(): void
     {
         if ($this->storage === self::STORAGE_CHILD_TABLE && $this->model === null) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "A storage:child_table extension [{$this->slug}] requires a child model class-string.",
             );
         }
 
         if ($this->storage !== self::STORAGE_CHILD_TABLE && $this->model !== null) {
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "A storage:{$this->storage} extension [{$this->slug}] must not declare a child model "
                 .'(its state rides inline in the document node).',
             );
@@ -278,7 +278,7 @@ final readonly class ExtensionTypeDefinition
         if (! in_array($value, $allowed, strict: true)) {
             $list = implode(', ', $allowed);
 
-            throw new InvalidExtensionDefinitionException(
+            throw InvalidExtensionDefinitionException::forMessage(
                 "An extension [{$this->slug}] {$field} must be one of: {$list}; got [{$value}].",
             );
         }

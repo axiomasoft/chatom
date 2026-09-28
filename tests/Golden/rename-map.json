@@ -21,7 +21,9 @@
         "forum_channels_panel_type_index": "forum_channels_space_type_index",
         "forum_messages_panel_index": "forum_messages_space_index",
         "panel,message_id,instance_id": "space,message_id,instance_id",
-        "panel_id,actor_namespace,actor_id,operation,target_key,client_key": "space,actor_namespace,actor_id,operation,target_key,client_key"
+        "panel_id,actor_namespace,actor_id,operation,target_key,client_key": "space,actor_namespace,actor_id,operation,target_key,client_key",
+        "attachment_too_large": "attachments.too_large",
+        "attachments_disabled": "attachments.disabled"
     },
     "tables": {},
     "columns": {

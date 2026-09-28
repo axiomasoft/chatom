@@ -99,6 +99,18 @@
                 "Video": "video"
             }
         },
+        "Chatom\\Attachments\\Enums\\AttachmentsErrorCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "TooLarge": "attachments.too_large",
+                "Disabled": "attachments.disabled"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
         "Chatom\\Attachments\\Enums\\MediaState": {
             "kind": "enum",
             "layer": "unclassified",
@@ -112,37 +124,36 @@
         },
         "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
             "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
             "implements": [
-                "Chatom\\Plugins\\Legacy\\ProvidesErrorCode",
                 "Stringable",
                 "Throwable"
             ],
             "methods": {
                 "__construct": "__construct(int $maxBytes, int $actualBytes, string $message = '')",
                 "actualBytes": "actualBytes(): int",
-                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode",
                 "maxBytes": "maxBytes(): int"
             }
         },
         "Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
             "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
             "implements": [
-                "Chatom\\Plugins\\Legacy\\ProvidesErrorCode",
                 "Stringable",
                 "Throwable"
             ],
             "methods": {
-                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
+                "forSpace": "static forSpace(string $space): \\self"
             }
         },
         "Chatom\\Attachments\\ImagePreset": {

@@ -123,7 +123,7 @@ final readonly class RepairService
     private function inspect(Space $space, RepairScope $scope, ProjectionRebuilder $rebuilder): RepairManifest
     {
         if ($space->getId() !== $scope->spaceId) {
-            throw new RepairRefusedException('wrong_space');
+            throw RepairRefusedException::forMessage('wrong_space');
         }
 
         return $rebuilder->inspect(space: $space, scope: $scope);

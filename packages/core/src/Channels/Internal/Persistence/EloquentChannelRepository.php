@@ -6,15 +6,15 @@ namespace Chatom\Channels\Internal\Persistence;
 
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Data\ChannelTransitionResult;
-use Chatom\Channels\Enums\ChannelTransitionCode;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Members\Data\MembershipTransitionContext;
 use Chatom\Members\Data\MembershipTransitionResult;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Enums\MembershipTransitionCode;
 use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\PositionSource;
@@ -80,7 +80,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereKey($channelId)
             ->lockForUpdate()
             ->first()
-            ?? throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+            ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
     }
 
     /** @param array<string, mixed> $attributes */
@@ -346,7 +346,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->first();
 
         if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
         $member = $this->member(space: $space)->newQuery()
@@ -371,7 +371,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->first();
 
         if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
         return $channel;
@@ -549,7 +549,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         if (! $result->member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Membership add for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
             );
         }
@@ -603,7 +603,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         );
 
         if (! $context->member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Actor [{$userId}] is not an active member of channel [{$channelId}].",
             );
         }
@@ -615,7 +615,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         );
 
         if (! $result->member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Role change for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
             );
         }
@@ -637,7 +637,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $result = $this->transitionMembershipMute(context: $context, until: $until);
 
         if (! $result->member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Mute for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
             );
         }

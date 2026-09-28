@@ -1,0 +1,7 @@
+{
+    "body": {
+        "error": "attachments.disabled",
+        "message": "Attachments are disabled for this space."
+    },
+    "status": 422
+}

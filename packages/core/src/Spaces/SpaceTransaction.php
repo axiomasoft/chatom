@@ -52,7 +52,7 @@ final class SpaceTransaction
     public static function assertDeclared(string $name): void
     {
         if ($name === '') {
-            throw new UnknownSpaceConnectionException(
+            throw UnknownSpaceConnectionException::forMessage(
                 'Space connection name must not be empty.',
             );
         }
@@ -60,7 +60,7 @@ final class SpaceTransaction
         $connections = config('database.connections');
 
         if (! is_array($connections) || ! array_key_exists($name, $connections)) {
-            throw new UnknownSpaceConnectionException(
+            throw UnknownSpaceConnectionException::forMessage(
                 "Unknown space database connection [{$name}].",
             );
         }
@@ -72,7 +72,7 @@ final class SpaceTransaction
         $actual = $model->getConnectionName() ?? (string) config('database.default');
 
         if ($actual !== $expected) {
-            throw new MixedConnectionException(
+            throw MixedConnectionException::forMessage(
                 'Model ['.$model::class.'] uses connection ['.$actual.'] but space ['.$space->getId().'] requires ['.$expected.'].',
             );
         }

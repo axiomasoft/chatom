@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Exceptions;
 
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Illuminate\Database\QueryException;
 use Throwable;
@@ -12,6 +14,7 @@ use Throwable;
  * The driver asked the caller to retry. Deadlock, serialization failure,
  * lock timeout and SQLite busy are not duplicate receipts.
  */
+#[Api(since: '1.0')]
 final class ReceiptContentionException extends ChatomException
 {
     public function __construct(
@@ -19,12 +22,12 @@ final class ReceiptContentionException extends ChatomException
         string $message,
         ?Throwable $previous = null,
     ) {
-        parent::__construct($message, 0, $previous);
+        parent::__construct(ErrorCode::ReceiptContention->value, ErrorCode::ReceiptContention->category(), $message, ['sqlstate' => $sqlstate], $previous);
     }
 
-    public static function fromQuery(QueryException $exception): self
+    public static function fromQuery(Throwable $exception): self
     {
-        $sqlstate = (string) ($exception->errorInfo[0] ?? $exception->getCode());
+        $sqlstate = (string) ($exception instanceof QueryException ? ($exception->errorInfo[0] ?? $exception->getCode()) : $exception->getCode());
 
         return new self(
             sqlstate: $sqlstate !== '' ? $sqlstate : 'unknown',

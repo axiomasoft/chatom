@@ -20,7 +20,7 @@ final readonly class ReceiptCompletion
         public ?string $deliveryIntentId = null,
     ) {
         if ($outcome !== ReceiptCode::Created && $outcome !== ReceiptCode::Unchanged) {
-            throw new ReceiptIntentException('A committed receipt outcome must be created or unchanged.');
+            throw ReceiptIntentException::forMessage('A committed receipt outcome must be created or unchanged.');
         }
     }
 }

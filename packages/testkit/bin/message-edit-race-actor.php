@@ -6,8 +6,8 @@ use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -48,7 +48,7 @@ try {
 } catch (Throwable $exception) {
     fwrite(STDOUT, json_encode([
         'status' => 'failed',
-        'code' => $exception instanceof MessageTransitionException ? $exception->outcome->value : null,
+        'code' => $exception instanceof MessageTransitionException ? $exception->errorCode() : null,
         'message' => $exception->getMessage(),
     ], JSON_THROW_ON_ERROR)."\n");
     exit(1);
@@ -133,7 +133,7 @@ function runMessageEditRaceActor(array $payload): array
     } catch (MessageTransitionException $exception) {
         return [
             'status' => 'ok',
-            'code' => $exception->outcome->value,
+            'code' => $exception->errorCode(),
             'backend_pid' => $backend,
             'revision' => null,
         ];

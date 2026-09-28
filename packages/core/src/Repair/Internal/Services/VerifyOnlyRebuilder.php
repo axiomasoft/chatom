@@ -54,6 +54,6 @@ final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        throw new RepairRefusedException('verify_only');
+        throw RepairRefusedException::forMessage('verify_only');
     }
 }

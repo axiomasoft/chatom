@@ -68,7 +68,7 @@ final class ExtensionRegistry
     public function register(ExtensionTypeDefinition $definition): void
     {
         if (isset($this->types[$definition->slug])) {
-            throw new DuplicateExtensionException(
+            throw DuplicateExtensionException::forMessage(
                 "An extension with slug [{$definition->slug}] is already registered; slugs must be unique.",
             );
         }
@@ -84,7 +84,7 @@ final class ExtensionRegistry
     public function get(string $slug): ExtensionTypeDefinition
     {
         if (! isset($this->types[$slug])) {
-            throw new UnknownExtensionException("Unknown extension [{$slug}].");
+            throw UnknownExtensionException::forMessage("Unknown extension [{$slug}].");
         }
 
         return $this->types[$slug];

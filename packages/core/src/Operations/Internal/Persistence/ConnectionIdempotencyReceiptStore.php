@@ -69,7 +69,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
         ?string $isolation = null,
     ): ReceiptResult {
         if ($space->getId() === '') {
-            throw new ReceiptIntentException('Receipt space id must not be empty.');
+            throw ReceiptIntentException::forMessage('Receipt space id must not be empty.');
         }
 
         $connection = SpaceTransaction::connection($space);
@@ -285,7 +285,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
         }
 
         if ($state !== 'rolled_back') {
-            throw new ReceiptIntentException("Receipt row is in an unknown state [{$state}].");
+            throw ReceiptIntentException::forMessage("Receipt row is in an unknown state [{$state}].");
         }
 
         $nextAttempt = ((int) $winner->attempt) + 1;
@@ -405,7 +405,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             ]);
 
         if ($updated !== 1) {
-            throw new ReceiptIntentException('The in-flight receipt disappeared before commit.');
+            throw ReceiptIntentException::forMessage('The in-flight receipt disappeared before commit.');
         }
     }
 
@@ -462,7 +462,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     private function requireRow(Connection $connection, Space $space, ReceiptIntent $intent): stdClass
     {
         return $this->readWinner(connection: $connection, space: $space, intent: $intent)
-            ?? throw new ReceiptIntentException('Receipt row was not visible on the write connection.');
+            ?? throw ReceiptIntentException::forMessage('Receipt row was not visible on the write connection.');
     }
 
     private function hydrate(Space $space, stdClass $row): IdempotencyReceipt
@@ -579,17 +579,17 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
         }
 
         if ($connection->getDriverName() !== 'pgsql') {
-            throw new ReceiptIsolationException(
+            throw ReceiptIsolationException::forMessage(
                 'SQLite stays on its single-writer profile and does not claim a PostgreSQL isolation result.',
             );
         }
 
         if (! in_array($isolation, self::ISOLATION_LEVELS, true)) {
-            throw new ReceiptIsolationException("Unsupported isolation level [{$isolation}].");
+            throw ReceiptIsolationException::forMessage("Unsupported isolation level [{$isolation}].");
         }
 
         if ($connection->transactionLevel() > 0) {
-            throw new ReceiptIsolationException(
+            throw ReceiptIsolationException::forMessage(
                 'Isolation is set only when the receipt store opens the transaction.',
             );
         }

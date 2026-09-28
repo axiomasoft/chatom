@@ -45,13 +45,13 @@ final class ReauthorizeScopedWork implements ShouldQueue
         );
 
         if (! $channel instanceof Channel) {
-            throw new ChannelNotFoundException(
+            throw ChannelNotFoundException::forMessage(
                 "Unknown chatom channel [{$restored->identity->channelId}].",
             );
         }
 
         if (! $policies->forChannel($channel)->view($restored->actor, $channel)) {
-            throw new NotAMemberException('This action is unauthorized.');
+            throw NotAMemberException::forMessage('This action is unauthorized.');
         }
 
         return $restored;

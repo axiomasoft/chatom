@@ -395,7 +395,7 @@ Sending a message goes through the pipeline's `AuthorizeSender` pipe (pipe 3, **
 // Pipeline\Pipes\AuthorizeSender (essence)
 $member = $this->authorization->memberOf($data->channelId, $data->sender->getChatomId(), $data->space);
 if ($member === null) {
-    throw new NotAMemberException(...);
+    throw NotAMemberException::forMessage(...);
 }
 if ($this->authorization->isMuted($member)) {
     throw new MessageRejectedException(reason: 'muted');

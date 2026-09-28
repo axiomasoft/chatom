@@ -66,7 +66,7 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
         $exists = $connection->table($space->table('channels'))->where('id', $id)->exists();
 
         if (! $exists) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $connection->table($members)

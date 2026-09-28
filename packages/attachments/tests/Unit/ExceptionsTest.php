@@ -8,11 +8,11 @@ use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Members\Exceptions\NotAMemberException;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
@@ -62,7 +62,7 @@ it('prefers an explicit message over the default on AttachmentTooLargeException'
 });
 
 it('is a ChatomException for every domain exception', function (string $class): void {
-    $exception = new $class('boom');
+    $exception = $class::forMessage('boom');
 
     expect($exception)->toBeInstanceOf(ChatomException::class);
 })->with([
@@ -79,30 +79,30 @@ it('makes the carrier exceptions ChatomException instances too', function (): vo
 });
 
 it('roots ChatomException at RuntimeException', function (): void {
-    $exception = new ChannelNotFoundException('nope');
+    $exception = ChannelNotFoundException::forMessage('nope');
 
     expect($exception)->toBeInstanceOf(RuntimeException::class)
         ->and($exception)->toBeInstanceOf(Throwable::class);
 });
 
 it('keeps a stable error code independent of the exception class basename', function (): void {
-    $exception = new MessageNotFoundException('gone');
+    $exception = MessageNotFoundException::forMessage('gone');
 
-    expect($exception->errorCode())->toBe(ErrorCode::MessageNotFound)
-        ->and($exception->errorCode()->value)->toBe('message_not_found')
-        ->and($exception->errorCode()->value)->not->toBe('message_not_found_exception')
+    expect($exception->errorCode())->toBe(ErrorCode::MessageNotFound->value)
+        ->and($exception->errorCode())->toBe('message_not_found')
+        ->and($exception->errorCode())->not->toBe('message_not_found_exception')
         ->and(class_basename($exception))->toBe('MessageNotFoundException');
 });
 
 it('maps transition and receipt rejections to product codes, not class names', function (): void {
-    $stale = new MessageTransitionException(
-        outcome: MessageTransitionCode::StaleRevision,
+    $stale = MessageTransitionException::fromOutcome(
+        outcome: MessageTransitionCode::StaleRevision->value,
         message: 'stale',
     );
-    $conflict = new ReceiptConflictException(ReceiptCode::FingerprintMismatch);
+    $conflict = ReceiptConflictException::fromCode(ReceiptCode::FingerprintMismatch);
 
-    expect($stale->errorCode())->toBe(ErrorCode::StaleRevision)
-        ->and($stale->errorCode()->value)->toBe('stale_revision')
-        ->and($conflict->errorCode())->toBe(ErrorCode::FingerprintMismatch)
-        ->and($conflict->errorCode()->value)->toBe('fingerprint_mismatch');
+    expect($stale->errorCode())->toBe(ErrorCode::StaleRevision->value)
+        ->and($stale->errorCode())->toBe('stale_revision')
+        ->and($conflict->errorCode())->toBe(ErrorCode::FingerprintMismatch->value)
+        ->and($conflict->errorCode())->toBe('fingerprint_mismatch');
 });

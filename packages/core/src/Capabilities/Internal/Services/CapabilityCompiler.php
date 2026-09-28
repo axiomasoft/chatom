@@ -84,7 +84,7 @@ final class CapabilityCompiler
         foreach ($registry->all() as $spaceId => $capabilities) {
             foreach ($capabilities->all() as $name => $state) {
                 if ($state === CapabilityState::Misconfigured) {
-                    throw new InvalidConfigurationException(
+                    throw InvalidConfigurationException::forMessage(
                         "Space [{$spaceId}] capability [{$name}] is misconfigured for this generation.",
                     );
                 }

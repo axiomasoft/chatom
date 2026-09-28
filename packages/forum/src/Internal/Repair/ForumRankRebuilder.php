@@ -74,13 +74,13 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
     public function applyOne(Space $space, string $id): void
     {
         if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
-            throw new RepairRefusedException('wrong_space');
+            throw RepairRefusedException::forMessage('wrong_space');
         }
 
         $topic = ForumTopic::query()->whereKey($id)->lockForUpdate()->first();
 
         if (! $topic instanceof ForumTopic) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $topic->forceFill([

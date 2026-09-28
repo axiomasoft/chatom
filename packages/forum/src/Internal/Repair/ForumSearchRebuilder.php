@@ -95,7 +95,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
     public function applyOne(Space $space, string $id): void
     {
         if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
-            throw new RepairRefusedException('wrong_space');
+            throw RepairRefusedException::forMessage('wrong_space');
         }
 
         $message = ForumMessage::query()->find($id);

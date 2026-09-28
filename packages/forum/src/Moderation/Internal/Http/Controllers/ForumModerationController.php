@@ -203,7 +203,7 @@ final class ForumModerationController extends Controller
         $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if ($message === null) {
-            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
+            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 
         return $message;
@@ -218,7 +218,7 @@ final class ForumModerationController extends Controller
         $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 
         return $channel;
@@ -232,7 +232,7 @@ final class ForumModerationController extends Controller
         $topic = $this->topics->findBySlug($slug);
 
         if ($topic === null) {
-            throw new ChannelNotFoundException("Unknown forum topic [{$slug}].");
+            throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
 
         return $topic;
@@ -246,7 +246,7 @@ final class ForumModerationController extends Controller
         $flag = $this->flags->find($id);
 
         if ($flag === null) {
-            throw new MessageNotFoundException("Unknown forum flag [{$id}].");
+            throw MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
         }
 
         return $flag;

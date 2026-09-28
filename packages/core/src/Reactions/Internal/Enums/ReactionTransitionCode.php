@@ -2,20 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Members\Enums;
+namespace Chatom\Reactions\Internal\Enums;
 
 /**
- * Domain outcome of one membership transition (P05.2 / transition-contract).
- * HTTP mapping is owned by a later item; these strings are stable product codes.
+ * Domain outcome of one reaction transition (P05.4 / transition-contract).
  */
-enum MembershipTransitionCode: string
+enum ReactionTransitionCode: string
 {
     case Created = 'created';
     case Unchanged = 'unchanged';
     case InvalidIntent = 'invalid_intent';
     case Unauthorized = 'unauthorized';
-    case Frozen = 'frozen';
-    case StaleRevision = 'stale_revision';
 
     public function writesState(): bool
     {

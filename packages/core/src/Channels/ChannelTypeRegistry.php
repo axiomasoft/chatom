@@ -59,7 +59,7 @@ final class ChannelTypeRegistry
     public function get(string $type): ChannelTypeDefinition
     {
         if (! isset($this->types[$type])) {
-            throw new InvalidChannelTypeException("Unknown channel type [{$type}].");
+            throw InvalidChannelTypeException::forMessage("Unknown channel type [{$type}].");
         }
 
         return $this->types[$type];

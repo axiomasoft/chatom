@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage\Exceptions;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
-use RuntimeException;
+use Chatom\Attributes\Api;
+use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\VoiceMessage\Enums\VoiceMessageErrorCode;
 
 /**
  * Raised when the server cannot HONESTLY measure a voice message's duration: the
@@ -14,11 +16,14 @@ use RuntimeException;
  * rather than fabricate a number the upload is rejected outright. Configure a real
  * ffprobe (or bind a different AttachmentProbe) to enable voice uploads.
  */
-final class MediaProbeUnavailableException extends RuntimeException
+#[Api(since: '1.0')]
+final class MediaProbeUnavailableException extends ChatomException
 {
     public static function binaryMissing(): self
     {
         return new self(
+            VoiceMessageErrorCode::ProbeUnavailable->value,
+            VoiceMessageErrorCode::ProbeUnavailable->category(),
             'Cannot probe voice attachment duration: the `ffprobe` binary was not found. '
             .'Install ffmpeg/ffprobe or bind a different '.AttachmentProbe::class.'.',
         );
@@ -27,6 +32,8 @@ final class MediaProbeUnavailableException extends RuntimeException
     public static function probeFailed(string $reason): self
     {
         return new self(
+            VoiceMessageErrorCode::ProbeUnavailable->value,
+            VoiceMessageErrorCode::ProbeUnavailable->category(),
             "Cannot probe voice attachment duration: ffprobe failed ({$reason}). "
             .'Voice duration is server-authoritative and is never taken from the client.',
         );

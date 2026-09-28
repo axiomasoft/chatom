@@ -22,13 +22,25 @@
                 "toArray": "toArray(): array"
             }
         },
+        "Chatom\\VoiceMessage\\Enums\\VoiceMessageErrorCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "ProbeUnavailable": "voice_message.probe_unavailable"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
         "Chatom\\VoiceMessage\\Exceptions\\MediaProbeUnavailableException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
-            "extends": "RuntimeException",
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
             "implements": [
                 "Stringable",
                 "Throwable"

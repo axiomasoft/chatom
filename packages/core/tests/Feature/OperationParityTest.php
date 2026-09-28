@@ -116,9 +116,9 @@ it('returns stale_revision from PHP and HTTP for the same expected revision', fu
         headers: ['X-Chatom-Actor' => $actorId],
     );
 
-    expect($phpCode)->toBe(ErrorCode::StaleRevision)
+    expect($phpCode)->toBe(ErrorCode::StaleRevision->value)
         ->and($http->json('error'))->toBe('stale_revision')
-        ->and($http->json('error'))->toBe($phpCode?->value);
+        ->and($http->json('error'))->toBe($phpCode);
 });
 
 it('cannot bypass MessageType rules through PHP and rejects the same value over HTTP', function (): void {

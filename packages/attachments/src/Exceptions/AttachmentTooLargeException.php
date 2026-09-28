@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Exceptions;
 
-use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Attachments\Enums\AttachmentsErrorCode;
+use Chatom\Attributes\Api;
 use Chatom\Errors\Exceptions\ChatomException;
-use Chatom\Plugins\Legacy\ProvidesErrorCode;
 
 /**
  * Raised when an attachment exceeds the configured size limit. Carries both the
  * allowed and the actual size (in bytes) for the response (mapped to 413).
  */
-final class AttachmentTooLargeException extends ChatomException implements ProvidesErrorCode
+#[Api(since: '1.0')]
+final class AttachmentTooLargeException extends ChatomException
 {
     public function __construct(
         private readonly int $maxBytes,
@@ -20,9 +21,12 @@ final class AttachmentTooLargeException extends ChatomException implements Provi
         string $message = '',
     ) {
         parent::__construct(
+            AttachmentsErrorCode::TooLarge->value,
+            AttachmentsErrorCode::TooLarge->category(),
             $message !== ''
                 ? $message
                 : "Attachment of {$actualBytes} bytes exceeds the limit of {$maxBytes} bytes.",
+            ['max_bytes' => $maxBytes, 'actual_bytes' => $actualBytes],
         );
     }
 
@@ -34,10 +38,5 @@ final class AttachmentTooLargeException extends ChatomException implements Provi
     public function actualBytes(): int
     {
         return $this->actualBytes;
-    }
-
-    public function errorCode(): ErrorCode
-    {
-        return ErrorCode::AttachmentTooLarge;
     }
 }

@@ -10,7 +10,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Contracts\ReactionRepository;
 use Chatom\Reactions\Data\ReactionTransitionContext;
 use Chatom\Reactions\Data\ReactionTransitionResult;
-use Chatom\Reactions\Enums\ReactionTransitionCode;
+use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;

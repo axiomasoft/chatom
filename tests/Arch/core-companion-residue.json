@@ -2,12 +2,6 @@
   "schema": "chatom-core-residue/v1",
   "entries": [
     {
-      "path": "packages/core/src/Errors/Enums/ErrorCode.php",
-      "pattern": "~^(?:case AttachmentTooLarge \\= 'attachment_too_large';|case AttachmentsDisabled \\= 'attachments_disabled';)$~",
-      "max": 2,
-      "owner": "P04.3"
-    },
-    {
       "path": "packages/core/src/Capabilities/Enums/Capability.php",
       "pattern": "~^(?:case Attachments \\= 'attachments';)$~",
       "max": 1,
@@ -78,12 +72,6 @@
       "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> self\\:\\:evaluated\\(Capability\\:\\:Attachments, \\$space, \\$config\\),)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
-    },
-    {
-      "path": "packages/core/src/Http/Internal/Contract/ErrorStatus.php",
-      "pattern": "~^(?:ErrorCode\\:\\:AttachmentTooLarge \\=\\> Response\\:\\:HTTP_REQUEST_ENTITY_TOO_LARGE,)$~",
-      "max": 1,
-      "owner": "P04.3"
     },
     {
       "path": "packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php",

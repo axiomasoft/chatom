@@ -19,7 +19,7 @@ final class NullStorageDriver implements StorageDriver
 {
     public function store(UploadedFile $file, string $path): string
     {
-        throw new StorageDriverUnavailableException(
+        throw StorageDriverUnavailableException::forMessage(
             'Cannot store payload: chatom storage driver is [null]. '
             .'Configure a real driver (e.g. flysystem) via chatom.drivers.storage.',
         );

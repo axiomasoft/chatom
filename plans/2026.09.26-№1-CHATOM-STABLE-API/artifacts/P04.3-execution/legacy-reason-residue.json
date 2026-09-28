@@ -1,0 +1,22 @@
+[
+  {
+    "path": "packages/core/src/Messages/Internal/Http/Controllers/MessageController.php",
+    "line": "throw new MessageRejectedException(reason: 'attachments_disabled');"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php",
+    "line": "throw new MessageRejectedException(reason: 'attachments_disabled');"
+  },
+  {
+    "path": "packages/core/tests/Feature/AbsentContributionTest.php",
+    "line": "expect($exception->reason())->toBe('attachments_disabled');"
+  },
+  {
+    "path": "tests/Arch/core-companion-residue.json",
+    "line": "\"pattern\": \"~^(?:if \\\\(\\\\$request\\\\-\\\\>filled\\\\('attachments'\\\\) && \\\\! array_key_exists\\\\('attachments', \\\\$request\\\\-\\\\>contributionPayloads\\\\(\\\\)\\\\)\\\\) \\\\{|throw new MessageRejectedException\\\\(reason\\\\: 'attachments_disabled'\\\\);)$~\","
+  },
+  {
+    "path": "tests/Arch/core-companion-residue.json",
+    "line": "\"pattern\": \"~^(?:if \\\\(\\\\$this\\\\-\\\\>filled\\\\('attachments'\\\\) && \\\\! in_array\\\\('attachments', \\\\$keys, true\\\\)\\\\) \\\\{|throw new MessageRejectedException\\\\(reason\\\\: 'attachments_disabled'\\\\);)$~\","
+  }
+]

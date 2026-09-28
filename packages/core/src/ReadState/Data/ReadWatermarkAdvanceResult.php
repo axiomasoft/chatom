@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\ReadState\Data;
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\ReadState\Enums\ReadMarkTransitionCode;
+use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
 
 /**
  * Typed outcome of advancing a membership read watermark (P05.5).

@@ -72,7 +72,7 @@ final class LegacyRegistration
         $index = array_search($after, $pipes, true);
 
         if ($index === false) {
-            throw new InvalidPipelineException("Missing send pipe anchor [{$after}].");
+            throw InvalidPipelineException::forMessage("Missing send pipe anchor [{$after}].");
         }
         array_splice($pipes, $index + 1, 0, [$pipe]);
         $app['config']->set('chatom.pipeline.send_message', $pipes);

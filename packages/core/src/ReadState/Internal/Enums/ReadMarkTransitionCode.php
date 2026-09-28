@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\ReadState\Enums;
+namespace Chatom\ReadState\Internal\Enums;
 
 /**
  * Domain outcome of one read.mark transition (P05.5 / transition-contract).

@@ -40,7 +40,7 @@ use Illuminate\Support\Str;
  *
  * The pipeline under test: UploadAttachmentRequest (required|file|max) -> membership
  * (forChannel->view; not_a_member 403, channel_not_found 404) -> the space's
- * 'attachments' feature flag (attachments_disabled 422) -> AttachmentService::upload
+ * 'attachments' feature flag (attachments.disabled 422) -> AttachmentService::upload
  * (MIME->type, space-aware type/size validation, store via the StorageDriver) ->
  * 201 AttachmentResource (type/url/size_bytes/name/meta).
  *
@@ -350,7 +350,7 @@ it('413s a file over the per-type size ceiling', function (): void {
     );
 
     $response->assertStatus(413)
-        ->assertJson(['error' => 'attachment_too_large']);
+        ->assertJson(['error' => 'attachments.too_large']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -397,10 +397,10 @@ it('404s channel_not_found when uploading to an unknown channel', function (): v
 });
 
 // ===========================================================================
-// 6. space feature flag — attachments off -> 422 attachments_disabled
+// 6. space feature flag — attachments off -> 422 attachments.disabled
 // ===========================================================================
 
-it('422s attachments_disabled when the space has attachments turned off', function (): void {
+it('422s attachments.disabled when the space has attachments turned off', function (): void {
     // Default space with the 'attachments' feature explicitly disabled.
     attachmentRegisterDefaultSpace(fn (Space $space): Space => $space->feature('attachments', false));
 
@@ -411,7 +411,7 @@ it('422s attachments_disabled when the space has attachments turned off', functi
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
-        ->assertJson(['error' => 'attachments_disabled']);
+        ->assertJson(['error' => 'attachments.disabled']);
 
     expect($this->disk->allFiles())->toBe([]);
 });

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Exceptions;
 
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
@@ -13,4 +15,12 @@ use Chatom\Errors\Exceptions\ChatomException;
  * always have created — an error state, never silently created here). The HTTP
  * layer maps this to 404, symmetric with MessageNotFoundException.
  */
-final class ExtensionInstanceNotFoundException extends ChatomException {}
+#[Api(since: '1.0')]
+final class ExtensionInstanceNotFoundException extends ChatomException
+{
+    /** @param array<string, scalar|null> $context */
+    public static function forMessage(string $message, array $context = []): self
+    {
+        return new self(ErrorCode::ExtensionInstanceNotFound->value, ErrorCode::ExtensionInstanceNotFound->category(), $message, $context);
+    }
+}

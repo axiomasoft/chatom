@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Exceptions;
 
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
-use Chatom\Members\Enums\MembershipTransitionCode;
+use LogicException;
 
 /**
  * Raised when a membership command is rejected under lock (P05.2).
  */
+#[Api(since: '1.0')]
 final class MembershipTransitionException extends ChatomException
 {
-    public function __construct(
-        public readonly MembershipTransitionCode $outcome,
-        string $message,
-    ) {
-        parent::__construct($message);
+    public static function fromOutcome(string $outcome, string $message): self
+    {
+        $code = ErrorCode::tryFrom($outcome)
+            ?? throw new LogicException("Transition outcome [{$outcome}] is not an error identity.");
+
+        return new self($code->value, $code->category(), $message);
     }
 }

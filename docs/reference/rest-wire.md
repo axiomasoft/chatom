@@ -90,7 +90,7 @@ The sort key backing a cursor must be `NOT NULL`, monotonic, and unique within t
 
 ## Error-code registry
 
-**A code is declared, never derived from a class name.** Deriving the wire `error` value from the exception's PHP class name (`class_basename` minus `Exception`, snake_cased) means a routine class rename silently changes a public error code — a break invisible to any signature test. Each exception on the public surface declares its wire code explicitly as a frozen literal; an unmapped exception maps to exactly one code, `internal_error`.
+**A code is declared, never derived from a class name.** Deriving the wire `error` value from the exception's PHP class name (`class_basename` minus `Exception`, snake_cased) means a routine class rename silently changes a public error code — a break invisible to any signature test. Every `ChatomException` carries a string `errorCode()` and a transport-neutral `ErrorCategory`. Core codes live in `Chatom\Errors\Enums\ErrorCode`; each companion owns codes prefixed with its package slug (`voice-message` becomes `voice_message`). `Chatom\Http\Internal\Contract\ErrorStatus` owns the single category-to-HTTP map. `is(ErrorCode::…)` compares core identity, and `context()` contains only safe scalar identifiers and limits.
 
 **One error envelope for every case:**
 
@@ -106,6 +106,12 @@ The sort key backing a cursor must be `NOT NULL`, monotonic, and unique within t
 | Code | HTTP | When | Stable |
 | --- | --- | --- | --- |
 | `unauthenticated` | 401 | no actor resolves on a protected route | yes |
+| `invalid_command` | 422 | command or query arguments violate their invariant | yes |
+| `unknown_actor_type` | 422 | unknown actor type | yes |
+| `actor_not_found` | 404 | unknown actor | yes |
+| `unknown_event` | 422 | unknown event wire key | yes |
+| `voice_message.probe_unavailable` | 503 | voice-message duration probe unavailable | yes |
+| `forum.space_misconfigured` | 500 | forum storage configuration is invalid | yes |
 | `channel_not_found` | 404 | unknown channel | yes |
 | `message_not_found` | 404 | unknown message | yes |
 | `extension_instance_not_found` | 404 | unknown extension instance on a message | yes |
@@ -113,20 +119,20 @@ The sort key backing a cursor must be `NOT NULL`, monotonic, and unique within t
 | `action_not_allowed` | 403 | actor's role lacks the grant | yes |
 | `reaction_not_allowed` | 403 | reaction denied by channel/type rule | yes |
 | `rate_limit_exceeded` | 429 | rate cap hit; carries `Retry-After` | yes |
-| `attachment_too_large` | 413 | attachment over the space's per-type ceiling | yes |
+| `attachments.too_large` | 413 | attachment over the space's per-type ceiling | yes |
 | `message_rejected` | 422 | send pipeline vetoed/filtered; see `reason` | yes |
-| `attachments_disabled` | 422 | space has attachments turned off | yes |
+| `attachments.disabled` | 422 | space has attachments turned off | yes |
 | `invalid_channel_type` | 422 | unregistered channel type on create | yes |
 | `extension_not_interactive` | 422 | action addressed a non-interactive extension | yes |
 | `direct_channels_unsupported` | 422 | direct channel unsupported by the current key form | yes |
 | `unknown_extension` | 422 | content references an unregistered extension type | yes |
-| `unknown_space` | 422 | `space` query param not in the space registry | yes |
+| `unknown_space` | 404 | `space` query param not in the space registry | yes |
 | `duplicate_extension` | 409 | duplicate extension `instanceId` on one message | yes |
 | `storage_driver_unavailable` | 503 | storage driver down | yes |
 | `invalid_extension_definition` | 500 | broken extension config — an install-time error, not a request error | yes |
 | `validation_failed` | 422 | `FormRequest` rejected the body/params; body carries `error` alongside `errors` | yes |
 | `feature_unavailable` | 501 | endpoint of an uninstalled feature package | yes |
-| `internal_error` | 500 | any undeclared exception on the public surface | yes |
+| `internal_error` | 500 | explicit internal failure code | yes |
 
 `Retry-After` is a contractual part of every `429`, not an implementation detail:
 

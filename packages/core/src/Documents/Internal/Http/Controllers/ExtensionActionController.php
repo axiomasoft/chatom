@@ -61,7 +61,7 @@ final class ExtensionActionController extends Controller
         $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if (! $message instanceof Message) {
-            throw new MessageNotFoundException("Unknown chatom message [{$id}].");
+            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 
         return $message;

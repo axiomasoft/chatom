@@ -1,0 +1,7 @@
+{
+    "body": {
+        "error": "attachments.too_large",
+        "message": "Attachment of 2 bytes exceeds the limit of 1 bytes."
+    },
+    "status": 413
+}

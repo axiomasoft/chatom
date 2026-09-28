@@ -73,7 +73,7 @@ final readonly class MemberCountRebuilder implements ProjectionRebuilder
         $locked = $connection->table($channels)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $actual = (int) $connection->table($members)

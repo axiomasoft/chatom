@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Reactions\Enums;
+namespace Chatom\Pins\Internal\Enums;
 
 /**
- * Domain outcome of one reaction transition (P05.4 / transition-contract).
+ * Domain outcome of one pin transition (P05.4 / transition-contract).
  */
-enum ReactionTransitionCode: string
+enum PinTransitionCode: string
 {
     case Created = 'created';
     case Unchanged = 'unchanged';

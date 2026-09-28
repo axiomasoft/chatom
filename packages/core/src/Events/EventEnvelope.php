@@ -61,7 +61,7 @@ final class EventEnvelope
         $family = EventFamilyRegistry::requireWire($wireKey);
 
         if ($shared && ! $family->webhook && $family->kind !== EventKind::Ephemeral && $family->audience !== EventAudience::Viewer) {
-            throw new UnknownEventException($wireKey);
+            throw UnknownEventException::forWireKey($wireKey);
         }
 
         $payload = $shared ? self::sharedData($data) : $data;

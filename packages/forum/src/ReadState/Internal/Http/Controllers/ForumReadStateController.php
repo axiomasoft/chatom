@@ -76,7 +76,7 @@ final class ForumReadStateController extends Controller
         $topic = $this->topics->findBySlug($slug);
 
         if ($topic === null) {
-            throw new ChannelNotFoundException("Unknown forum topic [{$slug}].");
+            throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
 
         return $topic;
@@ -91,7 +91,7 @@ final class ForumReadStateController extends Controller
         $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 
         return $channel;

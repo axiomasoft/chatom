@@ -42,7 +42,7 @@ final readonly class AuthorizeSender implements MessagePipe
         );
 
         if (! $member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Sender [{$data->sender->getChatomId()}] is not a member of channel [{$data->channelId}].",
             );
         }

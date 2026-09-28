@@ -36,7 +36,7 @@ final class EventFamilyRegistry
 
     public static function requireWire(string $wireKey): EventFamily
     {
-        return self::findWire($wireKey) ?? throw new UnknownEventException($wireKey);
+        return self::findWire($wireKey) ?? throw UnknownEventException::forWireKey($wireKey);
     }
 
     public static function findFamily(string $family): ?EventFamily

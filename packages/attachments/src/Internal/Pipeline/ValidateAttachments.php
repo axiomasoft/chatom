@@ -6,6 +6,7 @@ namespace Chatom\Attachments\Internal\Pipeline;
 
 use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
@@ -41,7 +42,7 @@ final readonly class ValidateAttachments implements MessagePipe
         $space = $this->spaces->get($data->space ?? 'default');
 
         if (! $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments)) {
-            throw new MessageRejectedException(reason: 'attachments_disabled');
+            throw AttachmentsDisabledException::forSpace($space->getId());
         }
 
         foreach ($items as $attachment) {

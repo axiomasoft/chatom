@@ -50,7 +50,7 @@ final class SpaceRegistry
     public function get(string $name): Space
     {
         return $this->spaces[$name]
-            ?? throw new UnknownSpaceException("Unknown chatom space [{$name}].");
+            ?? throw UnknownSpaceException::forMessage("Unknown chatom space [{$name}].");
     }
 
     public function has(string $name): bool

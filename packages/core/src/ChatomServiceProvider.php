@@ -323,12 +323,12 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Build the JSON error response for a chatom exception, status-mapped by code.
+     * Build the JSON error response for a chatom exception, status-mapped by category.
      */
     private static function renderChatomException(ChatomException $exception): JsonResponse
     {
         $data = [
-            'error' => $exception->errorCode()->value,
+            'error' => $exception->errorCode(),
             'message' => $exception->getMessage(),
         ];
 
@@ -336,7 +336,7 @@ final class ChatomServiceProvider extends ServiceProvider
             $data['reason'] = $exception->reason();
         }
 
-        $response = new JsonResponse(data: $data, status: ErrorStatus::http($exception->errorCode()));
+        $response = new JsonResponse(data: $data, status: ErrorStatus::http($exception->category()));
 
         if ($exception instanceof RateLimitExceededException) {
             $response->headers->set('Retry-After', (string) $exception->retryAfter());

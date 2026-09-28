@@ -70,7 +70,7 @@ final class ConfigurationCompiler
         $defaultIdStrategy = is_string($ids['default'] ?? null) ? $ids['default'] : '';
 
         if ($defaultIdStrategy === '' || ! array_key_exists($defaultIdStrategy, $strategies)) {
-            throw new InvalidConfigurationException(
+            throw InvalidConfigurationException::forMessage(
                 "Unknown default id strategy [{$defaultIdStrategy}].",
             );
         }
@@ -162,7 +162,7 @@ final class ConfigurationCompiler
                 continue;
             }
 
-            throw new InvalidConfigurationException(
+            throw InvalidConfigurationException::forMessage(
                 "Unknown chatom core config key [{$name}]. Namespaced extension keys must contain a '.' (vendor.capability).",
             );
         }
@@ -185,7 +185,7 @@ final class ConfigurationCompiler
         $defaultClass = $config['default_space'] ?? null;
 
         if (! is_string($defaultClass) || $defaultClass === '') {
-            throw new InvalidConfigurationException('chatom.default_space must be a ChatSpaceProvider FQCN.');
+            throw InvalidConfigurationException::forMessage('chatom.default_space must be a ChatSpaceProvider FQCN.');
         }
 
         self::assertClass($defaultClass, ChatSpaceProvider::class, 'default_space');
@@ -201,11 +201,11 @@ final class ConfigurationCompiler
             $id = $built->getId();
 
             if ($id === '') {
-                throw new InvalidConfigurationException("Space provider [{$class}] did not set an id.");
+                throw InvalidConfigurationException::forMessage("Space provider [{$class}] did not set an id.");
             }
 
             if (array_key_exists($id, $builders)) {
-                throw new InvalidConfigurationException("Duplicate space id [{$id}].");
+                throw InvalidConfigurationException::forMessage("Duplicate space id [{$id}].");
             }
 
             $builders[$id] = $built;
@@ -215,7 +215,7 @@ final class ConfigurationCompiler
 
         foreach ($providerClasses as $class) {
             if (! is_string($class) || $class === '') {
-                throw new InvalidConfigurationException('chatom.spaces must be a list of ChatSpaceProvider FQCNs.');
+                throw InvalidConfigurationException::forMessage('chatom.spaces must be a list of ChatSpaceProvider FQCNs.');
             }
 
             if ($class === $defaultClass) {
@@ -263,7 +263,7 @@ final class ConfigurationCompiler
             if ($allowed !== null) {
                 foreach ($allowed as $type) {
                     if (! $channelTypes->has($type)) {
-                        throw new InvalidConfigurationException(
+                        throw InvalidConfigurationException::forMessage(
                             "Space [{$id}] allows unknown channel type [{$type}].",
                         );
                     }
@@ -271,7 +271,7 @@ final class ConfigurationCompiler
             }
 
             if (! $channelTypes->has($materialized->channelTypeKey())) {
-                throw new InvalidConfigurationException(
+                throw InvalidConfigurationException::forMessage(
                     "Space [{$id}] uses unknown channel type [{$materialized->channelTypeKey()}].",
                 );
             }
@@ -303,7 +303,7 @@ final class ConfigurationCompiler
 
             if ($aliasOf !== null) {
                 if (! array_key_exists($aliasOf, $spaces)) {
-                    throw new InvalidConfigurationException(
+                    throw InvalidConfigurationException::forMessage(
                         "Space [{$id}] aliases unknown space [{$aliasOf}].",
                     );
                 }
@@ -311,7 +311,7 @@ final class ConfigurationCompiler
                 $target = $spaces[$aliasOf];
 
                 if ($target->storageFingerprint() !== $fingerprint) {
-                    throw new InvalidConfigurationException(
+                    throw InvalidConfigurationException::forMessage(
                         "Space [{$id}] aliases [{$aliasOf}] but does not share its storage identity.",
                     );
                 }
@@ -320,7 +320,7 @@ final class ConfigurationCompiler
             }
 
             if (array_key_exists($fingerprint, $owners)) {
-                throw new SharedStorageException(
+                throw SharedStorageException::forMessage(
                     "Space [{$id}] shares storage with [{$owners[$fingerprint]}]; name it as an alias with aliasOf() or give it dedicated tables or a distinct connection.",
                 );
             }
@@ -399,7 +399,7 @@ final class ConfigurationCompiler
     {
         foreach ($pipes as $pipe) {
             if (! is_string($pipe) || $pipe === '') {
-                throw new InvalidConfigurationException("{$key} must be a list of MessagePipe FQCNs.");
+                throw InvalidConfigurationException::forMessage("{$key} must be a list of MessagePipe FQCNs.");
             }
 
             self::assertClass($pipe, MessagePipe::class, $key);
@@ -412,14 +412,14 @@ final class ConfigurationCompiler
     private static function stringMap(mixed $value, string $key): array
     {
         if (! is_array($value)) {
-            throw new InvalidConfigurationException("{$key} must be a string map.");
+            throw InvalidConfigurationException::forMessage("{$key} must be a string map.");
         }
 
         $out = [];
 
         foreach ($value as $mapKey => $mapValue) {
             if (! is_string($mapKey) || $mapKey === '' || ! is_string($mapValue) || $mapValue === '') {
-                throw new InvalidConfigurationException("{$key} must be a string map.");
+                throw InvalidConfigurationException::forMessage("{$key} must be a string map.");
             }
 
             $out[$mapKey] = $mapValue;
@@ -431,7 +431,7 @@ final class ConfigurationCompiler
     private static function assertExistingClass(string $class, string $key): void
     {
         if (! class_exists($class) && ! interface_exists($class) && ! trait_exists($class)) {
-            throw new InvalidConfigurationException("{$key} names unknown class [{$class}].");
+            throw InvalidConfigurationException::forMessage("{$key} names unknown class [{$class}].");
         }
     }
 
@@ -443,7 +443,7 @@ final class ConfigurationCompiler
         self::assertExistingClass($class, $key);
 
         if (! is_a($class, $parent, true)) {
-            throw new InvalidConfigurationException(
+            throw InvalidConfigurationException::forMessage(
                 "{$key} class [{$class}] must implement or extend {$parent}.",
             );
         }
@@ -454,7 +454,7 @@ final class ConfigurationCompiler
         $name = config('database.default');
 
         if (! is_string($name) || $name === '') {
-            throw new InvalidConfigurationException(
+            throw InvalidConfigurationException::forMessage(
                 'database.default must be a non-empty connection name.',
             );
         }
@@ -465,7 +465,7 @@ final class ConfigurationCompiler
     public static function assertSqlIdentifier(string $name, string $key): void
     {
         if (strlen($name) > 63 || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {
-            throw new InvalidConfigurationException(
+            throw InvalidConfigurationException::forMessage(
                 "{$key} [{$name}] is not a valid SQL identifier (letters, digits, underscore; max 63).",
             );
         }

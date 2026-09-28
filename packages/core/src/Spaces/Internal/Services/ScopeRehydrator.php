@@ -29,7 +29,7 @@ final readonly class ScopeRehydrator
     public function restore(ScopeIdentity $scope): RestoredScope
     {
         if ($scope->definitionDigest !== $this->scopes->digest()) {
-            throw new StaleScopeException(
+            throw StaleScopeException::forMessage(
                 'Serialized chatom scope does not match the compiled definition digest.',
             );
         }
@@ -64,7 +64,7 @@ final readonly class ScopeRehydrator
         $actor = $resolver->resolveById($actorId);
 
         if (! $actor instanceof Actor) {
-            throw new StaleScopeException("Unknown chatom actor [{$actorId}].");
+            throw StaleScopeException::forMessage("Unknown chatom actor [{$actorId}].");
         }
 
         return $actor;

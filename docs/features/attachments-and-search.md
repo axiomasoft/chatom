@@ -77,7 +77,7 @@ Only the resolved `url`/locator, `type`, `size_bytes`, `name` and `meta` travel 
 
 1. **Resolve the channel** through the space-aware channel service (`Chatom::channels()->find()`); `404 channel_not_found` if it does not exist.
 2. **Authorize** — the actor must be able to *view* the channel (membership). A non-member gets `403 not_a_member`. Uploading is a write, but membership is the access gate.
-3. **Feature gate** — the channel's space must have the `attachments` feature enabled; otherwise `422 attachments_disabled`.
+3. **Feature gate** — the channel's space must have the `attachments` feature enabled; otherwise `422 attachments.disabled`.
 4. **Hand off** to `AttachmentService::upload()`, which validates and stores, then return `AttachmentResource` with `201`.
 
 No Eloquent calls and no storage logic live in the controller.
@@ -105,7 +105,7 @@ The service is a read-only evaluator over space settings plus the storage driver
 
 **2. Assert the type is allowed.** Against the space's `attachments.allowed_types` list. An empty list (the default) allows all types. A disallowed type throws `MessageRejectedException` → `422 message_rejected` with reason `attachment_type_not_allowed`.
 
-**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. A zero or unset limit means *unbounded*. An oversized file throws `AttachmentTooLargeException` → `413 attachment_too_large`, carrying both the limit and the actual size in the body.
+**3. Assert the size is within the limit.** Against the per-type byte ceiling from `attachments.max_size`, falling back to the `default` key. A zero or unset limit means *unbounded*. An oversized file throws `AttachmentTooLargeException` → `413 attachments.too_large`, carrying both the limit and the actual size in the body.
 
 **4. Store the binary** via the space-aware `StorageDriver` under a per-space, per-channel path prefix:
 
@@ -205,9 +205,9 @@ All of `allowed_types`, `max_size`, the storage driver and the `attachments` fea
 |-----------|--------|--------------|
 | Unknown channel | `404` | `channel_not_found` |
 | Actor not a channel member | `403` | `not_a_member` |
-| `attachments` feature off for the space | `422` | `attachments_disabled` |
+| `attachments` feature off for the space | `422` | `attachments.disabled` |
 | Type outside the space's allow-list | `422` | `message_rejected` (reason `attachment_type_not_allowed`) |
-| File over the per-type / default size limit | `413` | `attachment_too_large` |
+| File over the per-type / default size limit | `413` | `attachments.too_large` |
 | Storage driver is `null` | (driver throws `StorageDriverUnavailableException`) | — |
 
 All chatom errors share the JSON shape `{ "error": "<code>", "message": "<human-readable>" }`.

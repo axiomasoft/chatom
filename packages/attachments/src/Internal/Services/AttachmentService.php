@@ -62,11 +62,11 @@ final readonly class AttachmentService
         SpaceTransaction::assertSame(space: $resolved, model: $channel);
 
         if (! $resolved->featureEnabled('attachments')) {
-            throw new AttachmentsDisabledException('Attachments are disabled for this space.');
+            throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 
         if (! $this->policies->forChannel($channel)->view($actor, $channel)) {
-            throw new NotAMemberException('This action is unauthorized.');
+            throw NotAMemberException::forMessage('This action is unauthorized.');
         }
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);

@@ -41,17 +41,17 @@ final readonly class MessageReplayGuard
         );
 
         if (! $member instanceof ChannelMember) {
-            throw new NotAMemberException(
+            throw NotAMemberException::forMessage(
                 "Sender [{$actor->getChatomId()}] is not a member of channel [{$channelId}].",
             );
         }
 
         if (! $message instanceof Message || $receipt->retention === 'resource_purged') {
-            throw new MessageNotFoundException('Message is not available.');
+            throw MessageNotFoundException::forMessage('Message is not available.');
         }
 
         if ((string) $message->getAttribute('channel_id') !== $channelId) {
-            throw new MessageNotFoundException('Message is not available.');
+            throw MessageNotFoundException::forMessage('Message is not available.');
         }
 
         if ($message->trashed()) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Data;
 
-use Chatom\Reactions\Enums\ReactionTransitionCode;
+use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 
 /**

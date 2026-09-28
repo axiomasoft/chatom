@@ -115,17 +115,17 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         $channel = $this->channels->find(id: $channelId, space: $space);
 
         if ($channel === null) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
         $member = $this->authorization->memberOf(channelId: $channelId, userId: $actor->getChatomId(), space: $space);
 
         if (! $member instanceof ChannelMember) {
-            throw new NotAMemberException("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
+            throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
         }
 
         if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
+            throw ActionNotAllowedException::forMessage("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }
 

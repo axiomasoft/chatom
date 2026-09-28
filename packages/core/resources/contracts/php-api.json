@@ -162,7 +162,8 @@
         },
         "Chatom\\Authorization\\Exceptions\\ActionNotAllowedException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -170,7 +171,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Authorization\\Policies\\ChannelPolicy": {
             "kind": "class",
@@ -258,7 +262,8 @@
         },
         "Chatom\\Capabilities\\Exceptions\\CapabilityAbsentException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -347,12 +352,12 @@
             ],
             "properties": {
                 "channel": "readonly ?\\Chatom\\Channels\\Models\\Channel",
-                "code": "readonly \\Chatom\\Channels\\Enums\\ChannelTransitionCode"
+                "code": "readonly \\Chatom\\Channels\\Internal\\Enums\\ChannelTransitionCode"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $code, ?\\Chatom\\Channels\\Models\\Channel $channel = null)",
+                "__construct": "__construct(\\Chatom\\Channels\\Internal\\Enums\\ChannelTransitionCode $code, ?\\Chatom\\Channels\\Models\\Channel $channel = null)",
                 "created": "static created(\\Chatom\\Channels\\Models\\Channel $channel): \\self",
-                "rejected": "static rejected(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $code): \\self",
+                "rejected": "static rejected(\\Chatom\\Channels\\Internal\\Enums\\ChannelTransitionCode $code): \\self",
                 "unchanged": "static unchanged(\\Chatom\\Channels\\Models\\Channel $channel): \\self"
             }
         },
@@ -439,16 +444,6 @@
                 "ManageTags": "manage_tags"
             }
         },
-        "Chatom\\Channels\\Enums\\ChannelTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "StaleRevision": "stale_revision",
-                "InvalidIntent": "invalid_intent"
-            }
-        },
         "Chatom\\Channels\\Events\\ChannelArchived": {
             "kind": "class",
             "layer": "unclassified",
@@ -494,7 +489,8 @@
         },
         "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -502,11 +498,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Channels\\Exceptions\\ChannelTransitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -515,16 +515,14 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "outcome": "readonly \\Chatom\\Channels\\Enums\\ChannelTransitionCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $outcome, string $message)"
+                "fromOutcome": "static fromOutcome(string $outcome, string $message): \\self"
             }
         },
         "Chatom\\Channels\\Exceptions\\DirectChannelsUnsupportedException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -539,7 +537,8 @@
         },
         "Chatom\\Channels\\Exceptions\\InvalidChannelTypeException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -547,7 +546,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Channels\\Models\\Channel": {
             "kind": "class",
@@ -683,7 +685,8 @@
         },
         "Chatom\\Configuration\\Exceptions\\FrozenDefinitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -691,16 +694,23 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Diagnostics\\Data\\CapabilityDiagnostic": {
             "kind": "class",
@@ -894,7 +904,8 @@
         },
         "Chatom\\Documents\\Exceptions\\DuplicateExtensionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -902,11 +913,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Documents\\Exceptions\\ExtensionInstanceNotFoundException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -914,11 +929,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Documents\\Exceptions\\ExtensionNotInteractiveException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -926,11 +945,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -938,11 +961,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Documents\\Exceptions\\UnknownExtensionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -950,7 +977,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Documents\\ExtensionPresets": {
             "kind": "class",
@@ -1001,13 +1031,34 @@
                 "toArray": "toArray(): array"
             }
         },
+        "Chatom\\Errors\\Enums\\ErrorCategory": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Invalid": "invalid",
+                "Unauthenticated": "unauthenticated",
+                "Forbidden": "forbidden",
+                "NotFound": "not_found",
+                "Conflict": "conflict",
+                "PreconditionFailed": "precondition_failed",
+                "TooLarge": "too_large",
+                "RateLimited": "rate_limited",
+                "Unavailable": "unavailable",
+                "NotImplemented": "not_implemented",
+                "Internal": "internal"
+            }
+        },
         "Chatom\\Errors\\Enums\\ErrorCode": {
             "kind": "enum",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "cases": {
+                "ActorNotFound": "actor_not_found",
+                "InvalidCommand": "invalid_command",
+                "UnknownActorType": "unknown_actor_type",
+                "UnknownEvent": "unknown_event",
                 "ActionNotAllowed": "action_not_allowed",
-                "AttachmentTooLarge": "attachment_too_large",
-                "AttachmentsDisabled": "attachments_disabled",
                 "CapabilityAbsent": "capability_absent",
                 "ChannelNotFound": "channel_not_found",
                 "DirectChannelsUnsupported": "direct_channels_unsupported",
@@ -1045,11 +1096,15 @@
                 "UnknownSpace": "unknown_space",
                 "UnknownSpaceConnection": "unknown_space_connection",
                 "ValidationFailed": "validation_failed"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
             }
         },
         "Chatom\\Errors\\Exceptions\\ChatomException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "abstract"
             ],
@@ -1059,7 +1114,27 @@
                 "Throwable"
             ],
             "methods": {
-                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
+                "__construct": "__construct(string $errorCode, \\Chatom\\Errors\\Enums\\ErrorCategory $category, string $message, array $context = [], ?\\Throwable $previous = null)",
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory",
+                "context": "context(): array",
+                "errorCode": "errorCode(): string",
+                "is": "is(\\Chatom\\Errors\\Enums\\ErrorCode $code): bool"
+            }
+        },
+        "Chatom\\Errors\\Exceptions\\InvalidCommandException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "field": "static field(string $command, string $field, string $rule): \\self"
             }
         },
         "Chatom\\Events\\Enums\\EventAudience": {
@@ -1113,17 +1188,18 @@
         },
         "Chatom\\Events\\Exceptions\\UnknownEventException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
-            "extends": "InvalidArgumentException",
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
             "implements": [
                 "Stringable",
                 "Throwable"
             ],
             "methods": {
-                "__construct": "__construct(string $wireKey)"
+                "forWireKey": "static forWireKey(string $wireKey): \\self"
             }
         },
         "Chatom\\Facades\\Chatom": {
@@ -1233,14 +1309,14 @@
                 "readonly"
             ],
             "properties": {
-                "code": "readonly \\Chatom\\Members\\Enums\\MembershipTransitionCode",
+                "code": "readonly \\Chatom\\Members\\Internal\\Enums\\MembershipTransitionCode",
                 "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember",
                 "previousRole": "readonly ?\\Chatom\\Members\\Enums\\MemberRole"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Members\\Enums\\MembershipTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?\\Chatom\\Members\\Enums\\MemberRole $previousRole = null)",
+                "__construct": "__construct(\\Chatom\\Members\\Internal\\Enums\\MembershipTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?\\Chatom\\Members\\Enums\\MemberRole $previousRole = null)",
                 "created": "static created(\\Chatom\\Members\\Models\\ChannelMember $member, ?\\Chatom\\Members\\Enums\\MemberRole $previousRole = null): \\self",
-                "rejected": "static rejected(\\Chatom\\Members\\Enums\\MembershipTransitionCode $code): \\self",
+                "rejected": "static rejected(\\Chatom\\Members\\Internal\\Enums\\MembershipTransitionCode $code): \\self",
                 "unchanged": "static unchanged(?\\Chatom\\Members\\Models\\ChannelMember $member = null): \\self"
             }
         },
@@ -1255,22 +1331,6 @@
             },
             "methods": {
                 "isPrivileged": "isPrivileged(): bool"
-            }
-        },
-        "Chatom\\Members\\Enums\\MembershipTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "InvalidIntent": "invalid_intent",
-                "Unauthorized": "unauthorized",
-                "Frozen": "frozen",
-                "StaleRevision": "stale_revision"
-            },
-            "methods": {
-                "emitsFact": "emitsFact(): bool",
-                "writesState": "writesState(): bool"
             }
         },
         "Chatom\\Members\\Events\\MemberAdded": {
@@ -1321,7 +1381,8 @@
         },
         "Chatom\\Members\\Exceptions\\MembershipTransitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1330,16 +1391,14 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "outcome": "readonly \\Chatom\\Members\\Enums\\MembershipTransitionCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Members\\Enums\\MembershipTransitionCode $outcome, string $message)"
+                "fromOutcome": "static fromOutcome(string $outcome, string $message): \\self"
             }
         },
         "Chatom\\Members\\Exceptions\\NotAMemberException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1347,7 +1406,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Members\\Models\\ChannelMember": {
             "kind": "class",
@@ -1569,16 +1631,6 @@
                 "isHiddenFromStream": "isHiddenFromStream(): bool"
             }
         },
-        "Chatom\\Messages\\Enums\\MessageTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "StaleRevision": "stale_revision",
-                "InvalidIntent": "invalid_intent"
-            }
-        },
         "Chatom\\Messages\\Enums\\MessageType": {
             "kind": "enum",
             "layer": "unclassified",
@@ -1659,7 +1711,8 @@
         },
         "Chatom\\Messages\\Exceptions\\InvalidPipelineException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1667,11 +1720,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Messages\\Exceptions\\MessageNotFoundException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1679,11 +1736,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Messages\\Exceptions\\MessageRejectedException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1699,7 +1760,8 @@
         },
         "Chatom\\Messages\\Exceptions\\MessageTransitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -1708,16 +1770,14 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "outcome": "readonly \\Chatom\\Messages\\Enums\\MessageTransitionCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Enums\\MessageTransitionCode $outcome, string $message)"
+                "fromOutcome": "static fromOutcome(string $outcome, string $message): \\self"
             }
         },
         "Chatom\\Messages\\Exceptions\\RateLimitExceededException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2085,13 +2145,13 @@
                 "readonly"
             ],
             "properties": {
-                "code": "readonly \\Chatom\\Messages\\Enums\\MessageTransitionCode",
+                "code": "readonly \\Chatom\\Messages\\Internal\\Enums\\MessageTransitionCode",
                 "message": "readonly ?\\Chatom\\Messages\\Models\\Message"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Enums\\MessageTransitionCode $code, ?\\Chatom\\Messages\\Models\\Message $message = null)",
+                "__construct": "__construct(\\Chatom\\Messages\\Internal\\Enums\\MessageTransitionCode $code, ?\\Chatom\\Messages\\Models\\Message $message = null)",
                 "created": "static created(\\Chatom\\Messages\\Models\\Message $message): \\self",
-                "rejected": "static rejected(\\Chatom\\Messages\\Enums\\MessageTransitionCode $code): \\self",
+                "rejected": "static rejected(\\Chatom\\Messages\\Internal\\Enums\\MessageTransitionCode $code): \\self",
                 "unchanged": "static unchanged(\\Chatom\\Messages\\Models\\Message $message): \\self"
             }
         },
@@ -2182,7 +2242,8 @@
         },
         "Chatom\\Operations\\Exceptions\\ReceiptConflictException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2191,16 +2252,14 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "receiptCode": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Operations\\Enums\\ReceiptCode $receiptCode)"
+                "fromCode": "static fromCode(\\Chatom\\Operations\\Enums\\ReceiptCode $receiptCode): \\self"
             }
         },
         "Chatom\\Operations\\Exceptions\\ReceiptContentionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2214,12 +2273,13 @@
             },
             "methods": {
                 "__construct": "__construct(string $sqlstate, string $message, ?\\Throwable $previous = null)",
-                "fromQuery": "static fromQuery(\\Illuminate\\Database\\QueryException $exception): \\self"
+                "fromQuery": "static fromQuery(\\Throwable $exception): \\self"
             }
         },
         "Chatom\\Operations\\Exceptions\\ReceiptIntentException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2227,11 +2287,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Operations\\Exceptions\\ReceiptIsolationException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2239,11 +2303,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Operations\\Exceptions\\UnknownFingerprintVersionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2465,28 +2533,14 @@
                 "readonly"
             ],
             "properties": {
-                "code": "readonly \\Chatom\\Pins\\Enums\\PinTransitionCode",
+                "code": "readonly \\Chatom\\Pins\\Internal\\Enums\\PinTransitionCode",
                 "pin": "readonly ?\\Chatom\\Pins\\Models\\Pin"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Pins\\Enums\\PinTransitionCode $code, ?\\Chatom\\Pins\\Models\\Pin $pin = null)",
+                "__construct": "__construct(\\Chatom\\Pins\\Internal\\Enums\\PinTransitionCode $code, ?\\Chatom\\Pins\\Models\\Pin $pin = null)",
                 "created": "static created(\\Chatom\\Pins\\Models\\Pin $pin): \\self",
-                "rejected": "static rejected(\\Chatom\\Pins\\Enums\\PinTransitionCode $code): \\self",
+                "rejected": "static rejected(\\Chatom\\Pins\\Internal\\Enums\\PinTransitionCode $code): \\self",
                 "unchanged": "static unchanged(?\\Chatom\\Pins\\Models\\Pin $pin = null): \\self"
-            }
-        },
-        "Chatom\\Pins\\Enums\\PinTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "InvalidIntent": "invalid_intent",
-                "Unauthorized": "unauthorized"
-            },
-            "methods": {
-                "emitsFact": "emitsFact(): bool",
-                "writesState": "writesState(): bool"
             }
         },
         "Chatom\\Pins\\Events\\MessagePinned": {
@@ -2523,7 +2577,8 @@
         },
         "Chatom\\Pins\\Exceptions\\PinTransitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2532,11 +2587,8 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "outcome": "readonly \\Chatom\\Pins\\Enums\\PinTransitionCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Pins\\Enums\\PinTransitionCode $outcome, string $message)"
+                "fromOutcome": "static fromOutcome(string $outcome, string $message): \\self"
             }
         },
         "Chatom\\Pins\\Models\\Pin": {
@@ -2647,13 +2699,6 @@
                 "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
             }
         },
-        "Chatom\\Plugins\\Legacy\\ProvidesErrorCode": {
-            "kind": "interface",
-            "layer": "unclassified",
-            "methods": {
-                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
-            }
-        },
         "Chatom\\Plugins\\Legacy\\Pruner": {
             "kind": "interface",
             "layer": "unclassified",
@@ -2718,28 +2763,14 @@
                 "readonly"
             ],
             "properties": {
-                "code": "readonly \\Chatom\\Reactions\\Enums\\ReactionTransitionCode",
+                "code": "readonly \\Chatom\\Reactions\\Internal\\Enums\\ReactionTransitionCode",
                 "reaction": "readonly ?\\Chatom\\Reactions\\Models\\Reaction"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $code, ?\\Chatom\\Reactions\\Models\\Reaction $reaction = null)",
+                "__construct": "__construct(\\Chatom\\Reactions\\Internal\\Enums\\ReactionTransitionCode $code, ?\\Chatom\\Reactions\\Models\\Reaction $reaction = null)",
                 "created": "static created(\\Chatom\\Reactions\\Models\\Reaction $reaction): \\self",
-                "rejected": "static rejected(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $code): \\self",
+                "rejected": "static rejected(\\Chatom\\Reactions\\Internal\\Enums\\ReactionTransitionCode $code): \\self",
                 "unchanged": "static unchanged(?\\Chatom\\Reactions\\Models\\Reaction $reaction = null): \\self"
-            }
-        },
-        "Chatom\\Reactions\\Enums\\ReactionTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "InvalidIntent": "invalid_intent",
-                "Unauthorized": "unauthorized"
-            },
-            "methods": {
-                "emitsFact": "emitsFact(): bool",
-                "writesState": "writesState(): bool"
             }
         },
         "Chatom\\Reactions\\Events\\ReactionAdded": {
@@ -2773,7 +2804,8 @@
         },
         "Chatom\\Reactions\\Exceptions\\ReactionNotAllowedException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2781,11 +2813,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Reactions\\Exceptions\\ReactionTransitionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -2794,11 +2830,8 @@
                 "Stringable",
                 "Throwable"
             ],
-            "properties": {
-                "outcome": "readonly \\Chatom\\Reactions\\Enums\\ReactionTransitionCode"
-            },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $outcome, string $message)"
+                "fromOutcome": "static fromOutcome(string $outcome, string $message): \\self"
             }
         },
         "Chatom\\Reactions\\Models\\Reaction": {
@@ -2844,27 +2877,15 @@
                 "readonly"
             ],
             "properties": {
-                "code": "readonly \\Chatom\\ReadState\\Enums\\ReadMarkTransitionCode",
+                "code": "readonly \\Chatom\\ReadState\\Internal\\Enums\\ReadMarkTransitionCode",
                 "lastReadMessageId": "readonly ?string",
                 "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\ReadState\\Enums\\ReadMarkTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?string $lastReadMessageId = null)",
+                "__construct": "__construct(\\Chatom\\ReadState\\Internal\\Enums\\ReadMarkTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?string $lastReadMessageId = null)",
                 "created": "static created(\\Chatom\\Members\\Models\\ChannelMember $member, string $lastReadMessageId): \\self",
                 "rejected": "static rejected(): \\self",
                 "unchanged": "static unchanged(\\Chatom\\Members\\Models\\ChannelMember $member): \\self"
-            }
-        },
-        "Chatom\\ReadState\\Enums\\ReadMarkTransitionCode": {
-            "kind": "enum",
-            "layer": "unclassified",
-            "cases": {
-                "Created": "created",
-                "Unchanged": "unchanged",
-                "Rejected": "rejected"
-            },
-            "methods": {
-                "emitsFact": "emitsFact(): bool"
             }
         },
         "Chatom\\ReadState\\Events\\MessagesRead": {
@@ -3037,7 +3058,8 @@
         },
         "Chatom\\Repair\\Exceptions\\RepairRefusedException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3045,7 +3067,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Schema\\AutoIncrementIds": {
             "kind": "class",
@@ -3203,7 +3228,8 @@
         },
         "Chatom\\Spaces\\Exceptions\\MixedConnectionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3211,11 +3237,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Spaces\\Exceptions\\SharedStorageException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3223,11 +3253,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Spaces\\Exceptions\\StaleScopeException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3235,11 +3269,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Spaces\\Exceptions\\UnknownSpaceConnectionException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3247,11 +3285,15 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Spaces\\Exceptions\\UnknownSpaceException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3259,7 +3301,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Spaces\\Models\\Concerns\\HasChatomSpace": {
             "kind": "trait",
@@ -3402,7 +3447,8 @@
         },
         "Chatom\\Storage\\Exceptions\\StorageDriverUnavailableException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],
@@ -3410,7 +3456,10 @@
             "implements": [
                 "Stringable",
                 "Throwable"
-            ]
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
         },
         "Chatom\\Support\\Models\\Concerns\\HasChatomKey": {
             "kind": "trait",

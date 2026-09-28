@@ -1,0 +1,7 @@
+item,action,old_fqcn,new_fqcn,new_package,note
+P04.3,move,Chatom\Channels\Enums\ChannelTransitionCode,Chatom\Channels\Internal\Enums\ChannelTransitionCode,core,Internal transition outcome
+P04.3,move,Chatom\Members\Enums\MembershipTransitionCode,Chatom\Members\Internal\Enums\MembershipTransitionCode,core,Internal transition outcome
+P04.3,move,Chatom\Messages\Enums\MessageTransitionCode,Chatom\Messages\Internal\Enums\MessageTransitionCode,core,Internal transition outcome
+P04.3,move,Chatom\Pins\Enums\PinTransitionCode,Chatom\Pins\Internal\Enums\PinTransitionCode,core,Internal transition outcome
+P04.3,move,Chatom\Reactions\Enums\ReactionTransitionCode,Chatom\Reactions\Internal\Enums\ReactionTransitionCode,core,Internal transition outcome
+P04.3,move,Chatom\ReadState\Enums\ReadMarkTransitionCode,Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode,core,Internal transition outcome

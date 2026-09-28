@@ -6,13 +6,13 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Models\Message;
-use Chatom\Pins\Enums\PinTransitionCode;
 use Chatom\Pins\Events\MessagePinned;
 use Chatom\Pins\Exceptions\PinTransitionException;
+use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Internal\Services\PinService;
-use Chatom\Reactions\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
+use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -52,8 +52,8 @@ try {
     exit(0);
 } catch (Throwable $exception) {
     $code = match (true) {
-        $exception instanceof ReactionTransitionException => $exception->outcome->value,
-        $exception instanceof PinTransitionException => $exception->outcome->value,
+        $exception instanceof ReactionTransitionException => $exception->errorCode(),
+        $exception instanceof PinTransitionException => $exception->errorCode(),
         default => 'failed',
     };
 

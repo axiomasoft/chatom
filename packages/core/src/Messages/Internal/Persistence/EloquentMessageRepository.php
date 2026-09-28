@@ -9,8 +9,8 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Data\MessageTransitionContext;
 use Chatom\Operations\Data\MessageTransitionResult;
@@ -39,7 +39,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $channelId = (string) ($attributes['channel_id'] ?? '');
 
         if ($channelId === '') {
-            throw new ChannelNotFoundException('Message create requires channel_id.');
+            throw ChannelNotFoundException::forMessage('Message create requires channel_id.');
         }
 
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);

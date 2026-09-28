@@ -29,7 +29,7 @@ final readonly class ReceiptIntent
             'client_key' => $clientKey,
         ] as $name => $value) {
             if ($value === '') {
-                throw new ReceiptIntentException("Receipt {$name} must not be empty.");
+                throw ReceiptIntentException::forMessage("Receipt {$name} must not be empty.");
             }
         }
     }

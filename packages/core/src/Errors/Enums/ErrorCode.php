@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Errors\Enums;
 
-/**
- * Stable machine identity for a domain failure (D13/D22, CH-103).
- *
- * Codes are product literals, not `class_basename`. HTTP status mapping is
- * owned by P07.3; this enum does not carry a status number.
- */
+use Chatom\Attributes\Api;
+
+/** Stable core wire codes. Adding a code is MINOR; removing or renaming one is MAJOR. */
+#[Api(since: '1.0')]
 enum ErrorCode: string
 {
+    case ActorNotFound = 'actor_not_found';
+    case InvalidCommand = 'invalid_command';
+    case UnknownActorType = 'unknown_actor_type';
+    case UnknownEvent = 'unknown_event';
     case ActionNotAllowed = 'action_not_allowed';
-    case AttachmentTooLarge = 'attachment_too_large';
-    case AttachmentsDisabled = 'attachments_disabled';
     case CapabilityAbsent = 'capability_absent';
     case ChannelNotFound = 'channel_not_found';
     case DirectChannelsUnsupported = 'direct_channels_unsupported';
@@ -52,4 +52,52 @@ enum ErrorCode: string
     case UnknownSpace = 'unknown_space';
     case UnknownSpaceConnection = 'unknown_space_connection';
     case ValidationFailed = 'validation_failed';
+
+    public function category(): ErrorCategory
+    {
+        return match ($this) {
+            self::ChannelNotFound,
+            self::MessageNotFound,
+            self::ExtensionInstanceNotFound,
+            self::UnknownSpace,
+            self::ActorNotFound => ErrorCategory::NotFound,
+            self::NotAMember,
+            self::ActionNotAllowed,
+            self::ReactionNotAllowed,
+            self::Unauthorized => ErrorCategory::Forbidden,
+            self::Unauthenticated => ErrorCategory::Unauthenticated,
+            self::StaleRevision => ErrorCategory::PreconditionFailed,
+            self::FingerprintMismatch,
+            self::FingerprintVersion,
+            self::DuplicateExtension,
+            self::ReceiptContention,
+            self::ReceiptIsolation,
+            self::ReceiptIntent,
+            self::Frozen => ErrorCategory::Conflict,
+            self::RateLimitExceeded => ErrorCategory::RateLimited,
+            self::StorageDriverUnavailable => ErrorCategory::Unavailable,
+            self::FeatureUnavailable => ErrorCategory::NotImplemented,
+            self::InvalidExtensionDefinition,
+            self::InternalError => ErrorCategory::Internal,
+            self::InvalidCommand,
+            self::UnknownActorType,
+            self::UnknownEvent,
+            self::CapabilityAbsent,
+            self::DirectChannelsUnsupported,
+            self::ExtensionNotInteractive,
+            self::FrozenDefinition,
+            self::InvalidChannelType,
+            self::InvalidConfiguration,
+            self::InvalidIntent,
+            self::InvalidPipeline,
+            self::MessageRejected,
+            self::MixedConnection,
+            self::RepairRefused,
+            self::SharedStorage,
+            self::StaleScope,
+            self::UnknownExtension,
+            self::UnknownSpaceConnection,
+            self::ValidationFailed => ErrorCategory::Invalid,
+        };
+    }
 }

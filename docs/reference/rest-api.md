@@ -285,7 +285,7 @@ The channel and sender come from the route and the resolved actor, never the bod
 
 **Response** `201` — a [Message resource](#message-resource).
 
-Pipeline-driven failures map to status codes: a vetoed/filtered message → `422 message_rejected`, slow-mode → `429 rate_limit_exceeded` (with `Retry-After`), a disallowed/oversized attachment → `422 attachments_disabled` / `413 attachment_too_large`. See the [exception table](#exception-status-table).
+Pipeline-driven failures map to status codes: a vetoed/filtered message → `422 message_rejected`, slow-mode → `429 rate_limit_exceeded` (with `Retry-After`), a disallowed/oversized attachment → `422 attachments.disabled` / `413 attachments.too_large`. See the [exception table](#exception-status-table).
 
 ```bash
 curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
@@ -427,7 +427,7 @@ Upload a binary, then reference the returned metadata inside `attachments[]` whe
 | --- | --- | --- |
 | `file` | `required, file` | A `max:` kilobyte rule is derived from `chatom-attachments.max_size.default` (a cheap ceiling). |
 
-The authoritative, space-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachment_too_large`; when the space has attachments turned off → `422 attachments_disabled`.
+The authoritative, space-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachments.too_large`; when the space has attachments turned off → `422 attachments.disabled`.
 
 **Response** `201` — an [Attachment resource](#attachment-resource). Echo its shape into `attachments[]` to attach it to a message.
 
@@ -700,12 +700,16 @@ The exceptions stay status-agnostic; the mapping lives in the service provider. 
 | `ActionNotAllowedException` | `403` | `action_not_allowed` | Member lacks the action grant. |
 | `ReactionNotAllowedException` | `403` | `reaction_not_allowed` | Reaction not permitted. |
 | `RateLimitExceededException` | `429` | `rate_limit_exceeded` | Slow-mode / rate cap. Adds a `Retry-After` header (seconds). |
-| `AttachmentTooLargeException` | `413` | `attachment_too_large` | File exceeds the per-type size limit. |
+| `AttachmentTooLargeException` | `413` | `attachments.too_large` | File exceeds the per-type size limit. |
 | `MessageRejectedException` | `422` | `message_rejected` | Vetoed or content-filtered in the send pipeline. |
-| `AttachmentsDisabledException` | `422` | `attachments_disabled` | Space has attachments turned off. |
+| `AttachmentsDisabledException` | `422` | `attachments.disabled` | Space has attachments turned off. |
 | `InvalidChannelTypeException` | `422` | `invalid_channel_type` | Unknown channel type on create. |
 | `DirectChannelsUnsupportedException` | `422` | `direct_channels_unsupported` | Direct channels not supported here. |
-| any other `ChatomException` | `400` | snake_case of the class name | Fallback for unmapped domain errors. |
+| `InvalidCommandException` | `422` | `invalid_command` | Command or query constructor invariant. |
+| `UnknownEventException` | `422` | `unknown_event` | Unknown event wire key. |
+| `MediaProbeUnavailableException` | `503` | `voice_message.probe_unavailable` | Voice duration probe unavailable. |
+| `ForumSpaceMisconfiguredException` | `500` | `forum.space_misconfigured` | Invalid forum storage configuration. |
+| other `ChatomException` | category mapping | declared `errorCode()` string | Each exception carries its own identity and transport-neutral category. |
 
 Plus the auth short-circuit (not a `ChatomException`, emitted by the middleware):
 

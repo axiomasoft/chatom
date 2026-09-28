@@ -71,7 +71,7 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         $locked = $connection->table($channels)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $latest = $this->latest($space, $id);

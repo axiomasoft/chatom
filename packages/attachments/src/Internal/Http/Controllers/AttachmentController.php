@@ -65,7 +65,7 @@ final class AttachmentController extends Controller
         $space = $this->chatom->spaces()->get($this->space($request) ?? 'default');
 
         if (! $space->featureEnabled('attachments')) {
-            throw new AttachmentsDisabledException('Attachments are disabled for this space.');
+            throw AttachmentsDisabledException::forSpace($space->getId());
         }
     }
 
@@ -78,7 +78,7 @@ final class AttachmentController extends Controller
         $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 
         return $channel;

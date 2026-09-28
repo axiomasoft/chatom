@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Exceptions;
 
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
@@ -11,4 +13,12 @@ use Chatom\Errors\Exceptions\ChatomException;
  * or a completion that is not `created` or `unchanged`. No row is written
  * when this is raised before the insert.
  */
-final class ReceiptIntentException extends ChatomException {}
+#[Api(since: '1.0')]
+final class ReceiptIntentException extends ChatomException
+{
+    /** @param array<string, scalar|null> $context */
+    public static function forMessage(string $message, array $context = []): self
+    {
+        return new self(ErrorCode::ReceiptIntent->value, ErrorCode::ReceiptIntent->category(), $message, $context);
+    }
+}

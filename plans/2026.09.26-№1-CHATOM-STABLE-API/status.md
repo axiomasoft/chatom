@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: c0bd981f20df31e5d74d35a2efa84bf47ad5eed095a15ca096c21af968c6bcdc
+inputs_sha256: e27781ae0aebd601bad330a924f69edcab284b3bda32c911a4bb93ba607da426
 generated_by: task plan-views status
 -->
 
@@ -27,7 +27,7 @@ generated_by: task plan-views status
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
-| P04 | Application API и Extension SPI: классификация и гейт | 1/6 | 🟡 In progress |
+| P04 | Application API и Extension SPI: классификация и гейт | 2/6 | 🟡 In progress |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
@@ -82,7 +82,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | 🟢 Done | 2026-09-28 |
 | P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | ⬜ Not started | — |
-| P04.3 | Исключения и `ErrorCode` | ⬜ Not started | — |
+| P04.3 | Исключения и `ErrorCode` | 🟢 Done | 2026-09-28 |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | ⬜ Not started | — |
 | P04.5 | Snapshot/docs/semver-policy + reconciliation | ⬜ Not started | — |
 | P04.6 | События и HTTP Resources на views (один mapper, D24) | ⬜ Not started | — |
@@ -287,6 +287,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-design · no-op · D44: rebind finished design to two owner-approved technical spec repairs; original scope and decisions unchanged. |
 | 2026-09-28 | codex | plan-audit · audit-green · D44: rebind existing GREEN design evidence; no new independent audit. Exact two-file delta proof: artifacts/P04.1-execution/acceptance-bookkeeping-rebind.json |
+| 2026-09-28 | codex | plan-run · in-progress · — |
+| 2026-09-28 | codex | plan-design · no-op · D45: rebind existing finished design and GREEN audit to the exact five prior P08.3 reason lines; no new independent audit or product decision. |
+| 2026-09-28 | codex | plan-audit · audit-green · D45: rebind existing finished design and GREEN audit to the exact five prior P08.3 reason lines; no new independent audit or product decision. |
+| 2026-09-28 | codex | plan-run · closed-green · P04.3 GREEN: owned codes/categories, HTTP map, TS/docs/manifests/golden. 626 root + 1246 package + 84 Golden passed; self-check GREEN. D45/details: artifacts/P04.3-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

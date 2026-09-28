@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
+use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Drives the error-contract polish of the chatom HTTP access layer (Unit R1) over
@@ -461,3 +466,20 @@ it('lets a moderator delete another member message (delete_any grant holds)', fu
 
     expect(Message::query()->whereKey($message->getKey())->whereNull('deleted_at')->exists())->toBeFalse();
 });
+
+it('renders companion failures by their own identity and transport-neutral category', function (Closure $failure, string $code, int $status): void {
+    Route::get('/p04-companion-error', static function () use ($failure): never {
+        throw $failure();
+    })->name('chatom.p04-companion-error');
+
+    $exception = $failure();
+    $this->getJson('/p04-companion-error')->assertStatus($status)->assertExactJson([
+        'error' => $code,
+        'message' => $exception->getMessage(),
+    ]);
+})->with([
+    'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharesDefaultSpace(), 'forum.space_misconfigured', 500],
+    'voice-message probe' => [static fn () => MediaProbeUnavailableException::binaryMissing(), 'voice_message.probe_unavailable', 503],
+    'disabled attachments' => [static fn () => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
+    'oversized attachment' => [static fn () => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],
+]);

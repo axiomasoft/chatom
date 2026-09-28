@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Members\Data;
 
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Enums\MembershipTransitionCode;
+use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 
 /**

@@ -30,7 +30,7 @@ final readonly class ActorIdentity
         $id = (string) $actor->getChatomId();
 
         if ($namespace === '' || $id === '') {
-            throw new ReceiptIntentException('Receipt actor namespace and id must not be empty.');
+            throw ReceiptIntentException::forMessage('Receipt actor namespace and id must not be empty.');
         }
 
         return new self($namespace, $id);

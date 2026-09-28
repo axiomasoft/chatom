@@ -327,7 +327,7 @@ final class Space
         }
 
         if ($this->frozen) {
-            throw new FrozenDefinitionException(
+            throw FrozenDefinitionException::forMessage(
                 "Compiled space [{$this->id}] has no table for [{$base}].",
             );
         }
@@ -348,7 +348,7 @@ final class Space
         }
 
         if ($this->frozen) {
-            throw new FrozenDefinitionException(
+            throw FrozenDefinitionException::forMessage(
                 "Compiled space [{$this->id}] has no model for [{$entity}].",
             );
         }
@@ -406,7 +406,7 @@ final class Space
         }
 
         if ($this->frozen) {
-            throw new FrozenDefinitionException(
+            throw FrozenDefinitionException::forMessage(
                 "Compiled space [{$this->id}] has no id strategy.",
             );
         }
@@ -430,7 +430,7 @@ final class Space
         }
 
         if ($this->frozen) {
-            throw new FrozenDefinitionException(
+            throw FrozenDefinitionException::forMessage(
                 "Compiled space [{$this->id}] has no database connection.",
             );
         }
@@ -521,7 +521,7 @@ final class Space
     private function assertMutable(): void
     {
         if ($this->frozen) {
-            throw new FrozenDefinitionException(
+            throw FrozenDefinitionException::forMessage(
                 "Compiled space [{$this->id}] is frozen and cannot be mutated.",
             );
         }

@@ -345,7 +345,7 @@ it('413s an attachment over the configured size limit', function (): void {
         ],
         actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(413)
-        ->assertJson(['error' => 'attachment_too_large']);
+        ->assertJson(['error' => 'attachments.too_large']);
 
     expect(Message::query()->count())->toBe(0);
 });

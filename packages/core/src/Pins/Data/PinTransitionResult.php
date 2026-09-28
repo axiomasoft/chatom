@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Data;
 
-use Chatom\Pins\Enums\PinTransitionCode;
+use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 
 /**

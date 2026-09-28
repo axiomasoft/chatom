@@ -21,7 +21,7 @@ final class HttpError
     {
         return new JsonResponse(
             data: ['error' => $code->value, 'message' => $message, ...$extra],
-            status: ErrorStatus::http($code),
+            status: ErrorStatus::http($code->category()),
         );
     }
 
@@ -36,7 +36,7 @@ final class HttpError
                 'message' => $message,
                 'errors' => $errors,
             ],
-            status: 422,
+            status: ErrorStatus::http(ErrorCode::ValidationFailed->category()),
         ));
     }
 

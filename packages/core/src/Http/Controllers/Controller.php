@@ -6,6 +6,7 @@ namespace Chatom\Http\Controllers;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
@@ -51,7 +52,7 @@ abstract class Controller extends BaseController
         $space = $request->input('space');
 
         if (! is_string($space)) {
-            throw new UnknownSpaceException('Unknown chatom space.');
+            throw UnknownSpaceException::forMessage('Unknown chatom space.');
         }
 
         if ($space === '') {
@@ -70,7 +71,7 @@ abstract class Controller extends BaseController
      * NotAMemberException (not_a_member), grant denials pass ActionNotAllowedException
      * (action_not_allowed) — both 403.
      *
-     * @param  class-string<ChatomException>  $exception
+     * @param  class-string<NotAMemberException|ActionNotAllowedException>  $exception
      *
      * @throws ChatomException
      */
@@ -80,7 +81,7 @@ abstract class Controller extends BaseController
         string $exception = NotAMemberException::class,
     ): void {
         if (! $allowed) {
-            throw new $exception($message);
+            throw $exception::forMessage($message);
         }
     }
 

@@ -1,0 +1,74 @@
+
+   PASS  Tests\Arch\ErrorCodesTest
+  ✓ it keeps error codes unique and owned by their package               1.23s
+  ✓ it carries stable identity and safe context with the original cause
+  ✓ it rejects successful transition outcomes as exception identities
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "payload"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "secret"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "malformed code"
+
+   PASS  Tests\Integration\HttpAccessLayerTest
+  ✓ it removes a reaction (idempotent): 204                              0.18s
+  ✓ it soft-deletes a channel for the owner                              0.10s
+  ✓ it 403s show for a non-member                                        0.09s
+  ✓ it accepts a structured message-document and returns it on the Mess… 0.11s
+  ✓ it adds and removes a member through the channel members routes      0.11s
+  ✓ it shows a single channel for a member: 200                          0.09s
+  ✓ it 403s a non-member posting to a channel                            0.09s
+  ✓ it 401s a protected route when no actor can be resolved              0.09s
+  ✓ it lets a member post a message: 201 with the MessageResource shape  0.10s
+  ✓ it registers the chatom.* route names under the configured prefix    0.08s
+  ✓ it indexes only the channels the actor belongs to                    0.09s
+  ✓ it marks a channel read and returns the unread count                 0.10s
+  ✓ it creates a channel: 201 with the ChannelResource shape and the ac… 0.09s
+  ✓ it responds on a protected route for a resolved actor (channels ind… 0.09s
+  ✓ it does not leak internal columns in the ChannelResource             0.09s
+  ✓ it 413s an attachment over the configured size limit                 0.10s
+  ✓ it starts and stops typing for a member: 204                         0.09s
+  ✓ it 404s a request against an unknown channel                         0.09s
+  ✓ it requires a channel revision and rejects a stale channel update    0.10s
+  ✓ it 403s a channel update for a plain member without the grant        0.09s
+  ✓ it 422s a send with neither body nor attachments (FormRequest valid… 0.09s
+  ✓ it 422s a message-document that fails the write-boundary node allow… 0.10s
+  ✓ it 429s a too-soon second send under slow mode, with a Retry-After…  0.11s
+  ✓ it 401s a write route too when no actor can be resolved              0.09s
+  ✓ it records a presence heartbeat and lists the actor online in a cha… 0.09s
+  ✓ it 422s creating a channel without a type (FormRequest validation)   0.09s
+  ✓ it 404s a message route against an unknown message                   0.09s
+  ✓ it 422s a reaction with no emoji (FormRequest validation)            0.09s
+  ✓ it 403s (NotAMember) marking read in a channel the actor is not in   0.09s
+  ✓ it updates a channel for a privileged actor: 200                     0.10s
+  ✓ it adds a reaction: 201 with the ReactionResource shape and refresh… 0.10s
+  ✓ it 403s a reaction in a type where reactions are disabled (support)  0.10s
+  ✓ it does not leak internal columns in the MessageResource             0.11s
+  ✓ it reports the unread count via the unread route                     0.09s
+  ✓ it archives and unarchives a channel for the owner                   0.11s
+
+   PASS  Tests\Integration\ErrorContractTest
+  ✓ it lets a moderator delete another member message (delete_any grant… 0.12s
+  ✓ it lets the owner update the channel — proving the 403 is the missi… 0.10s
+  ✓ it 403s not_a_member starting typing as an outsider                  0.09s
+  ✓ it 403s action_not_allowed updating a channel as a member without t… 0.09s
+  ✓ it 403s not_a_member showing a channel as an outsider                0.09s
+  ✓ it 403s action_not_allowed editing another member message (not the…  0.09s
+  ✓ it serves a domain JSON 404, not the default Laravel ModelNotFound…  0.09s
+  ✓ it uses DISTINCT 403 codes for a grant denial vs a membership denia… 0.10s
+  ✓ it 403s action_not_allowed archiving a channel as a member without…  0.09s
+  ✓ it 403s action_not_allowed unarchiving a channel as a member withou… 0.09s
+  ✓ it returns the SAME 404 contract form for an unknown message as for… 0.10s
+  ✓ it 403s not_a_member marking a channel read as an outsider           0.09s
+  ✓ it 404s message_not_found when editing an unknown message as a chan… 0.09s
+  ✓ it 403s action_not_allowed deleting another member message without…  0.10s
+  ✓ it 403s not_a_member on the message index as an outsider             0.09s
+  ✓ it renders companion failures by their own identity and transport-n… 0.09s
+  ✓ it renders companion failures by their own identity and transport-n… 0.09s
+  ✓ it renders companion failures by their own identity and transport-n… 0.09s
+  ✓ it renders companion failures by their own identity and transport-n… 0.09s
+  ✓ it 403s action_not_allowed adding a member as a member without the…  0.09s
+  ✓ it 404s message_not_found when deleting an unknown message as a cha… 0.10s
+  ✓ it 403s action_not_allowed deleting a channel as a member without t… 0.09s
+  ✓ it 403s action_not_allowed removing a member as a member without th… 0.09s
+
+  Tests:    64 passed (381 assertions)
+  Duration: 6.89s
+  Random Order Seed: 1790616035

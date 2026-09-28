@@ -1,0 +1,81 @@
+{
+  "schema_version": "plan-terminal-reconciliation/v1",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "item_id": "P04.3",
+  "terminal": {
+    "line": 147,
+    "sha256": "sha256:cb50afb44784a76f642203ac691d066a3611d6edd7ab4878127be683e2ace91f",
+    "run_id": "2406d1fc75c86f0b01bfb817bd362e70f1e3e763352eddcbd4dd47114126bab8",
+    "result": "closed-green",
+    "command": "plan-run"
+  },
+  "reconciled_items": [
+    "P04.3"
+  ],
+  "next_bundle": null,
+  "receipt": {
+    "schema_version": "terminal-delivery-receipt/v1",
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "subject": "P04.3",
+    "status": "🟢 Done",
+    "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2",
+    "recommendation": "**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P04.2 — Application API: typed commands, queries and views. |\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:artifacts/P04.3-execution/checkpoint.md\"], \"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+    "route": {
+      "batch": "solo",
+      "model": "frontier",
+      "thinking": "high",
+      "context": "continue-root",
+      "command": null,
+      "continuity": {
+        "outcome": "continue-root",
+        "reason": "authorized-scope-complete",
+        "evidence": [
+          "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "loaded-inputs:reusable",
+          "cold-start-cost:0",
+          "lifecycle:scope-complete",
+          "checkpoint:artifacts/P04.3-execution/checkpoint.md"
+        ],
+        "runnable": true,
+        "schema_version": "session-continuity-decision/v1"
+      }
+    },
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P04.3-execution/checkpoint.md"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "rationale": {
+      "remaining": "Requested P04.3 scope is complete. P04.2 is ready under D-P04-01 and requires frontier/high; it is a recommendation outside this invocation's scope. InvalidCommandException and the error hierarchy it needs are implemented. Context remains continue-root because no new session was requested in this invocation.",
+      "open_risks": "Driver-specific concurrency proofs retain the SQLite-profile skips. Five exact legacy absent-companion reason lines belong to PLAN3.P08.3 (D45); no additional residue is permitted. Prior foreign plan-lint findings remain visible: two historical P01 completion notes lack write-site codes and the root read-budget-v1 contract is absent. This item does not alter them."
+    },
+    "commit_sha": "80b8b4e53daa7cf87ce898269a6eadca5bdab71b",
+    "journal": {
+      "line": 147,
+      "sha256": "sha256:cb50afb44784a76f642203ac691d066a3611d6edd7ab4878127be683e2ace91f",
+      "run_id": "2406d1fc75c86f0b01bfb817bd362e70f1e3e763352eddcbd4dd47114126bab8",
+      "result": "closed-green",
+      "command": "plan-run"
+    },
+    "adapter_attestation": {
+      "package": "task",
+      "version": "0.25.2",
+      "command_id": "task:plan-run",
+      "canonical_command_sha256": "sha256:6c420f5f37689d7d76abae710f281ae09fa891a5a86f97ffd9a58c95e682b3cf"
+    },
+    "digests": {
+      "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "handoff": "sha256:79e91b6453e613b6b68c7eab66b13d27e82b65a7a6968edc97c999f43a6072d6",
+      "state": "sha256:89a8b747ca01e35d054c5d120a091c94cd3955b86491a35456ba8d16a0ac41be",
+      "closure": null
+    }
+  }
+}

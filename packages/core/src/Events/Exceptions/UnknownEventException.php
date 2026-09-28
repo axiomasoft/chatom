@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Chatom\Events\Exceptions;
 
-use InvalidArgumentException;
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Errors\Exceptions\ChatomException;
 
 /**
  * A wire key that is not in the registry. Callers ignore additive unknowns.
  */
-final class UnknownEventException extends InvalidArgumentException
+#[Api(since: '1.0')]
+final class UnknownEventException extends ChatomException
 {
-    public function __construct(string $wireKey)
+    public static function forWireKey(string $wireKey): self
     {
-        parent::__construct("Unknown chatom event [{$wireKey}].");
+        return new self(ErrorCode::UnknownEvent->value, ErrorCode::UnknownEvent->category(), "Unknown chatom event [{$wireKey}].");
     }
 }

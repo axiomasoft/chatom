@@ -17,13 +17,13 @@ use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Data\EditMessageData;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
-use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Data\MessageTransitionResult;
@@ -133,8 +133,8 @@ final readonly class MessageService
     public function edit(Message $message, EditMessageData $data, Actor $actor): Message
     {
         if ($data->expectedRevision === null) {
-            throw new MessageTransitionException(
-                outcome: MessageTransitionCode::InvalidIntent,
+            throw MessageTransitionException::fromOutcome(
+                outcome: MessageTransitionCode::InvalidIntent->value,
                 message: 'Message edit requires expected revision.',
             );
         }
@@ -173,7 +173,7 @@ final readonly class MessageService
             );
 
             if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->update($actor, $context->message)) {
-                throw new ActionNotAllowedException("Actor may not edit message [{$messageId}].");
+                throw ActionNotAllowedException::forMessage("Actor may not edit message [{$messageId}].");
             }
             $outcome = $this->messages->transitionMessageUpdate(
                 context: $context,
@@ -237,7 +237,7 @@ final readonly class MessageService
             );
 
             if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->delete($actor, $context->message)) {
-                throw new ActionNotAllowedException("Actor may not delete message [{$messageId}].");
+                throw ActionNotAllowedException::forMessage("Actor may not delete message [{$messageId}].");
             }
 
             $result = $this->messages->transitionMessageDelete($context, $expectedRevision);
@@ -330,15 +330,15 @@ final readonly class MessageService
     {
         if ($result->code === MessageTransitionCode::StaleRevision
             || $result->code === MessageTransitionCode::InvalidIntent) {
-            throw new MessageTransitionException(
-                outcome: $result->code,
+            throw MessageTransitionException::fromOutcome(
+                outcome: $result->code->value,
                 message: "Message [{$message->getKey()}] transition was rejected [{$result->code->value}].",
             );
         }
 
         if (! $result->message instanceof Message) {
-            throw new MessageTransitionException(
-                outcome: MessageTransitionCode::InvalidIntent,
+            throw MessageTransitionException::fromOutcome(
+                outcome: MessageTransitionCode::InvalidIntent->value,
                 message: "Message [{$message->getKey()}] transition finished without a row.",
             );
         }

@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Messages\Enums;
+namespace Chatom\Channels\Internal\Enums;
 
-/**
- * Domain outcome of one message mutation under lock (P05.3, D14).
- */
-enum MessageTransitionCode: string
+enum ChannelTransitionCode: string
 {
     case Created = 'created';
     case Unchanged = 'unchanged';

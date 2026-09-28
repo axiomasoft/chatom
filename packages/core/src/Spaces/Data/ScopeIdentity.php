@@ -45,7 +45,7 @@ final readonly class ScopeIdentity
         $digest = $payload['definition_digest'] ?? null;
 
         if (! is_string($spaceId) || $spaceId === '' || ! is_string($actorId) || $actorId === '' || ! is_string($digest) || $digest === '') {
-            throw new StaleScopeException('Serialized chatom scope is missing space, actor or definition digest.');
+            throw StaleScopeException::forMessage('Serialized chatom scope is missing space, actor or definition digest.');
         }
 
         $channelId = $payload['channel_id'] ?? null;

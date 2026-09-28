@@ -203,7 +203,7 @@ final readonly class ExtensionActionService
             $cause = $result->cause;
 
             if (! $cause instanceof Throwable) {
-                throw new ReceiptIntentException('Rolled-back extension receipt has no cause.');
+                throw ReceiptIntentException::forMessage('Rolled-back extension receipt has no cause.');
             }
 
             throw $cause;
@@ -212,7 +212,7 @@ final readonly class ExtensionActionService
         if ($result->code->conflicts()) {
             $this->signals->sendOutcome(operation: 'extension.act', outcome: 'conflict');
 
-            throw new ReceiptConflictException($result->code);
+            throw ReceiptConflictException::fromCode($result->code);
         }
 
         if ($result->code === ReceiptCode::InFlight) {
@@ -224,7 +224,7 @@ final readonly class ExtensionActionService
 
         if ($result->ranDomainWork()) {
             if (! is_array($produced)) {
-                throw new ReceiptIntentException('Extension receipt finished without an actor result.');
+                throw ReceiptIntentException::forMessage('Extension receipt finished without an actor result.');
             }
 
             $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
@@ -237,7 +237,7 @@ final readonly class ExtensionActionService
         $current = $this->messages->findWithTrashed(id: (string) $message->getKey(), space: $space);
 
         if (! $current instanceof Message || $current->trashed()) {
-            throw new ExtensionInstanceNotFoundException('Extension instance is not available.');
+            throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
         }
 
         $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
@@ -259,7 +259,7 @@ final readonly class ExtensionActionService
         $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
-            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+            throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
         $member = $this->authorization->memberOf(
@@ -269,11 +269,11 @@ final readonly class ExtensionActionService
         );
 
         if (! $member instanceof ChannelMember) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
+            throw ActionNotAllowedException::forMessage("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
 
         if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
-            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
+            throw ActionNotAllowedException::forMessage("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }
 
@@ -368,7 +368,7 @@ final readonly class ExtensionActionService
     private function replayProjection(ExtensionHandler $handler, Message $message, Model $instance, Actor $actor): array
     {
         if (! $handler instanceof ProjectsActionState) {
-            throw new ReceiptIntentException('Committed extension receipt has no actor projection.');
+            throw ReceiptIntentException::forMessage('Committed extension receipt has no actor projection.');
         }
 
         $current = $instance->fresh() ?? $instance;
@@ -396,7 +396,7 @@ final readonly class ExtensionActionService
             }
         }
 
-        throw new ExtensionInstanceNotFoundException(
+        throw ExtensionInstanceNotFoundException::forMessage(
             "Message [{$message->getKey()}] carries no extension instance [{$instanceId}].",
         );
     }
@@ -413,13 +413,13 @@ final readonly class ExtensionActionService
         $slug = $node['ext'] ?? null;
 
         if (! is_string($slug) || ! $this->nodes->has($slug)) {
-            throw new ExtensionNotInteractiveException('The targeted extension is not registered for interaction.');
+            throw ExtensionNotInteractiveException::forMessage('The targeted extension is not registered for interaction.');
         }
 
         $definition = $this->nodes->get($slug);
 
         if (! $definition->interactive || $definition->handler === null) {
-            throw new ExtensionNotInteractiveException("Extension [{$slug}] is not interactive and accepts no actions.");
+            throw ExtensionNotInteractiveException::forMessage("Extension [{$slug}] is not interactive and accepts no actions.");
         }
 
         return $definition;
@@ -442,7 +442,7 @@ final readonly class ExtensionActionService
             ->first();
 
         if (! $instance instanceof Model) {
-            throw new ExtensionInstanceNotFoundException(
+            throw ExtensionInstanceNotFoundException::forMessage(
                 "Interactive extension instance [{$instanceId}] on message [{$messageId}] has no stored row.",
             );
         }

@@ -15,21 +15,21 @@ use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Data\ChannelTransitionResult;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Data\QueryChannelsData;
-use Chatom\Channels\Enums\ChannelTransitionCode;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
+use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Data\MembershipTransitionResult;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Enums\MembershipTransitionCode;
 use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Events\MemberRemoved;
 use Chatom\Members\Events\MemberRoleChanged;
 use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -561,7 +561,7 @@ final readonly class ChannelService
                 : $policy->delete($actor, $locked);
 
             if (! $allowed) {
-                throw new ActionNotAllowedException("Actor may not {$operation} channel [{$channelId}].");
+                throw ActionNotAllowedException::forMessage("Actor may not {$operation} channel [{$channelId}].");
             }
 
             if ($operation === 'delete') {
@@ -631,8 +631,8 @@ final readonly class ChannelService
     private function finishChannelMutation(Channel $channel, ChannelTransitionResult $result): Channel
     {
         if ($result->code === ChannelTransitionCode::StaleRevision || $result->code === ChannelTransitionCode::InvalidIntent) {
-            throw new ChannelTransitionException(
-                outcome: $result->code,
+            throw ChannelTransitionException::fromOutcome(
+                outcome: $result->code->value,
                 message: "Channel [{$channel->getKey()}] transition was rejected [{$result->code->value}].",
             );
         }
@@ -674,14 +674,14 @@ final readonly class ChannelService
         Closure $onCreated,
     ): ChannelMember {
         if ($result->code === MembershipTransitionCode::Unauthorized) {
-            throw new ActionNotAllowedException(
+            throw ActionNotAllowedException::forMessage(
                 "Actor may not change membership on channel [{$channel->getKey()}].",
             );
         }
 
         if (in_array($result->code, [MembershipTransitionCode::InvalidIntent, MembershipTransitionCode::Frozen, MembershipTransitionCode::StaleRevision], true)) {
-            throw new MembershipTransitionException(
-                outcome: $result->code,
+            throw MembershipTransitionException::fromOutcome(
+                outcome: $result->code->value,
                 message: "Membership transition on channel [{$channel->getKey()}] was rejected [{$result->code->value}].",
             );
         }
@@ -723,7 +723,7 @@ final readonly class ChannelService
             return;
         }
 
-        throw new InvalidChannelTypeException(
+        throw InvalidChannelTypeException::forMessage(
             "Channel type [{$type}] is not allowed on space [{$resolved->getId()}].",
         );
     }

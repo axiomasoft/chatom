@@ -13,11 +13,11 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Reactions\Contracts\ReactionRepository;
 use Chatom\Reactions\Data\ReactionTransitionContext;
 use Chatom\Reactions\Data\ReactionTransitionResult;
-use Chatom\Reactions\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
+use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -227,8 +227,8 @@ readonly class ReactionService
         }
 
         if (! $result->reaction instanceof Reaction) {
-            throw new ReactionTransitionException(
-                outcome: ReactionTransitionCode::InvalidIntent,
+            throw ReactionTransitionException::fromOutcome(
+                outcome: ReactionTransitionCode::InvalidIntent->value,
                 message: "Reaction transition on message [{$message->getKey()}] finished without a reaction row.",
             );
         }
@@ -258,14 +258,14 @@ readonly class ReactionService
         ReactionTransitionResult $result,
     ): void {
         if ($result->code === ReactionTransitionCode::Unauthorized) {
-            throw new ReactionNotAllowedException(
+            throw ReactionNotAllowedException::forMessage(
                 "Actor [{$actor->getChatomId()}] may not react on message [{$message->getKey()}].",
             );
         }
 
         if ($result->code === ReactionTransitionCode::InvalidIntent) {
-            throw new ReactionTransitionException(
-                outcome: $result->code,
+            throw ReactionTransitionException::fromOutcome(
+                outcome: $result->code->value,
                 message: "Reaction transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
             );
         }

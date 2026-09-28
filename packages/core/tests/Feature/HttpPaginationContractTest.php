@@ -114,7 +114,7 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
 
 it('renders package errors on chatom routes for JSON Accept and ignores foreign routes', function (): void {
     Route::get('/app/foreign-chatom-probe', function (): never {
-        throw new ChannelNotFoundException('should not be rewritten');
+        throw ChannelNotFoundException::forMessage('should not be rewritten');
     })->name('app.foreign-chatom-probe');
 
     $foreign = $this->getJson('/app/foreign-chatom-probe');

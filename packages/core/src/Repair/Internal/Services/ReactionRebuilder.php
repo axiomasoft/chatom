@@ -69,7 +69,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         $locked = $connection->table($messages)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $summary = $this->summary($space, $id);

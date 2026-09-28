@@ -19,10 +19,10 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Pins\Contracts\PinRepository;
 use Chatom\Pins\Data\PinTransitionContext;
 use Chatom\Pins\Data\PinTransitionResult;
-use Chatom\Pins\Enums\PinTransitionCode;
 use Chatom\Pins\Events\MessagePinned;
 use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Exceptions\PinTransitionException;
+use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -102,7 +102,7 @@ final readonly class PinService
         $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
-            throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
+            throw ActionNotAllowedException::forMessage("Unknown channel [{$channelId}].");
         }
 
         return $this->finishPinMutation(
@@ -169,7 +169,7 @@ final readonly class PinService
         });
 
         $channel = $this->channels->find(id: $channelId, space: $space)
-            ?? throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
+            ?? throw ActionNotAllowedException::forMessage("Unknown channel [{$channelId}].");
 
         $this->finishPinRemove(
             channel: $channel,
@@ -219,8 +219,8 @@ final readonly class PinService
         }
 
         if (! $result->pin instanceof Pin) {
-            throw new PinTransitionException(
-                outcome: PinTransitionCode::InvalidIntent,
+            throw PinTransitionException::fromOutcome(
+                outcome: PinTransitionCode::InvalidIntent->value,
                 message: "Pin transition on channel [{$channel->getKey()}] finished without a pin row.",
             );
         }
@@ -259,19 +259,19 @@ final readonly class PinService
             );
 
             if (! $member instanceof ChannelMember) {
-                throw new NotAMemberException(
+                throw NotAMemberException::forMessage(
                     "Actor [{$actor->getChatomId()}] is not a member of channel [{$channel->getKey()}].",
                 );
             }
 
-            throw new ActionNotAllowedException(
+            throw ActionNotAllowedException::forMessage(
                 "Actor [{$actor->getChatomId()}] may not pin messages in channel [{$channel->getKey()}].",
             );
         }
 
         if ($result->code === PinTransitionCode::InvalidIntent) {
-            throw new PinTransitionException(
-                outcome: $result->code,
+            throw PinTransitionException::fromOutcome(
+                outcome: $result->code->value,
                 message: "Pin transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
             );
         }

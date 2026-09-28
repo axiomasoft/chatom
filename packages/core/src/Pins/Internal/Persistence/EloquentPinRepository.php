@@ -11,7 +11,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Pins\Contracts\PinRepository;
 use Chatom\Pins\Data\PinTransitionContext;
 use Chatom\Pins\Data\PinTransitionResult;
-use Chatom\Pins\Enums\PinTransitionCode;
+use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;

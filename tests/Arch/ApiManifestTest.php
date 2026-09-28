@@ -51,3 +51,8 @@ it('keeps every php-api.json manifest in sync with the code', function (): void 
     $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
     expect(array_values(array_diff(glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], $expected)))->toBe([]);
 });
+
+it('identifies package ownership below a parent directory also named packages', function (): void {
+    expect(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/core/src/Chatom.php'))->toBe('core')
+        ->and(ApiManifestPlatform::packageOfFile('/home/owner/projects/packages/chatom/packages/voice-message/src/VoiceMessageServiceProvider.php'))->toBe('voice-message');
+});

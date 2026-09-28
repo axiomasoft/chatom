@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Storage\Exceptions;
 
+use Chatom\Attributes\Api;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
@@ -12,4 +14,12 @@ use Chatom\Errors\Exceptions\ChatomException;
  * infra-dependent feature: silently faking a locator would persist a reference
  * to bytes that were never written, so the core fails fast instead (F4).
  */
-final class StorageDriverUnavailableException extends ChatomException {}
+#[Api(since: '1.0')]
+final class StorageDriverUnavailableException extends ChatomException
+{
+    /** @param array<string, scalar|null> $context */
+    public static function forMessage(string $message, array $context = []): self
+    {
+        return new self(ErrorCode::StorageDriverUnavailable->value, ErrorCode::StorageDriverUnavailable->category(), $message, $context);
+    }
+}

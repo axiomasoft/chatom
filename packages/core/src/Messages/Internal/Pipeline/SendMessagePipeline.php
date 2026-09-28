@@ -95,7 +95,7 @@ final readonly class SendMessagePipeline
         $normalized = $this->run($data, array_slice($pipes, 0, $boundary));
 
         if (! $normalized instanceof SendMessageData) {
-            throw new InvalidPipelineException('pipeline.send_message normalization must return the send command.');
+            throw InvalidPipelineException::forMessage('pipeline.send_message normalization must return the send command.');
         }
 
         $clientKey = $normalized->clientMessageId;
@@ -144,7 +144,7 @@ final readonly class SendMessagePipeline
             $cause = $result->cause;
 
             if (! $cause instanceof Throwable) {
-                throw new ReceiptIntentException('Rolled-back send receipt has no cause.');
+                throw ReceiptIntentException::forMessage('Rolled-back send receipt has no cause.');
             }
 
             throw $cause;
@@ -153,7 +153,7 @@ final readonly class SendMessagePipeline
         if ($result->code->conflicts()) {
             $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
-            throw new ReceiptConflictException($result->code);
+            throw ReceiptConflictException::fromCode($result->code);
         }
 
         if ($result->code === ReceiptCode::InFlight) {
@@ -176,7 +176,7 @@ final readonly class SendMessagePipeline
         $receipt = $result->receipt;
 
         if (! $receipt instanceof IdempotencyReceipt) {
-            throw new ReceiptIntentException('Committed send receipt has no message.');
+            throw ReceiptIntentException::forMessage('Committed send receipt has no message.');
         }
 
         $resourceId = $receipt->resource_id;
@@ -238,7 +238,7 @@ final readonly class SendMessagePipeline
             $index = array_search($stage, $pipes, true);
 
             if ($index === false) {
-                throw new InvalidPipelineException(
+                throw InvalidPipelineException::forMessage(
                     "{$key} must include mandatory stage [{$stage}] before the transaction opens.",
                 );
             }
@@ -250,7 +250,7 @@ final readonly class SendMessagePipeline
         sort($ordered);
 
         if ($positions !== $ordered) {
-            throw new InvalidPipelineException(
+            throw InvalidPipelineException::forMessage(
                 "{$key} must run ValidateContent, then AuthorizeSender, then PersistMessage.",
             );
         }

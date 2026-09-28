@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Data;
 
-use Chatom\Messages\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Models\Message;
 
 /**

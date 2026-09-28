@@ -86,13 +86,13 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     public function applyOne(Space $space, string $id): void
     {
         if ($space->getId() !== 'default') {
-            throw new RepairRefusedException('wrong_space');
+            throw RepairRefusedException::forMessage('wrong_space');
         }
 
         $instance = PollExtension::query()->whereKey($id)->lockForUpdate()->first();
 
         if (! $instance instanceof PollExtension) {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $aggregate = $this->aggregate($instance);

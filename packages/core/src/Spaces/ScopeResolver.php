@@ -32,7 +32,7 @@ final readonly class ScopeResolver
         $id = ($space === null || $space === '') ? 'default' : $space;
 
         if (! $this->spaces->has($id)) {
-            throw new UnknownSpaceException("Unknown chatom space [{$id}].");
+            throw UnknownSpaceException::forMessage("Unknown chatom space [{$id}].");
         }
 
         return $id;

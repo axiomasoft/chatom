@@ -8,9 +8,9 @@ use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Enums\MembershipTransitionCode;
 use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
@@ -50,7 +50,7 @@ try {
     exit(0);
 } catch (Throwable $exception) {
     $code = $exception instanceof MembershipTransitionException
-        ? $exception->outcome->value
+        ? $exception->errorCode()
         : 'failed';
 
     fwrite(STDOUT, json_encode([
@@ -140,7 +140,7 @@ function runAdd(ChannelService $service, $channel, Actor $target, Actor $owner, 
 
         return $created ? MembershipTransitionCode::Created->value : MembershipTransitionCode::Unchanged->value;
     } catch (MembershipTransitionException $exception) {
-        return $exception->outcome->value;
+        return $exception->errorCode();
     } catch (ActionNotAllowedException) {
         return MembershipTransitionCode::Unauthorized->value;
     }
@@ -157,7 +157,7 @@ function runRemove(ChannelService $service, $channel, Actor $target, bool $hold)
 
         return MembershipTransitionCode::Created->value;
     } catch (MembershipTransitionException $exception) {
-        return $exception->outcome->value;
+        return $exception->errorCode();
     } catch (ActionNotAllowedException) {
         return MembershipTransitionCode::Unauthorized->value;
     }
@@ -184,7 +184,7 @@ function runRole(ChannelService $service, $channel, Actor $target, bool $hold): 
 
         return MembershipTransitionCode::Created->value;
     } catch (MembershipTransitionException $exception) {
-        return $exception->outcome->value;
+        return $exception->errorCode();
     } catch (ActionNotAllowedException) {
         return MembershipTransitionCode::Unauthorized->value;
     }
@@ -201,7 +201,7 @@ function runLastOwner(ChannelService $service, $channel, Actor $owner, bool $hol
 
         return MembershipTransitionCode::Created->value;
     } catch (MembershipTransitionException $exception) {
-        return $exception->outcome->value;
+        return $exception->errorCode();
     } catch (ActionNotAllowedException) {
         return MembershipTransitionCode::Unauthorized->value;
     }

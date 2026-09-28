@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Data;
 
-use Chatom\Channels\Enums\ChannelTransitionCode;
+use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
 
 final readonly class ChannelTransitionResult

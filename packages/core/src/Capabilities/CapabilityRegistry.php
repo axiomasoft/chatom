@@ -33,7 +33,7 @@ final readonly class CapabilityRegistry
             return $this->spaces['default'];
         }
 
-        throw new InvalidConfigurationException("Unknown space [{$id}] for capability lookup.");
+        throw InvalidConfigurationException::forMessage("Unknown space [{$id}] for capability lookup.");
     }
 
     /**

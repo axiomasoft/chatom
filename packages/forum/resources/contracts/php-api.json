@@ -2,9 +2,21 @@
     "schema": "chatom.php-api/1",
     "package": "forum",
     "types": {
+        "Chatom\\Forum\\Enums\\ForumErrorCode": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "SpaceMisconfigured": "forum.space_misconfigured"
+            },
+            "methods": {
+                "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
+            }
+        },
         "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],

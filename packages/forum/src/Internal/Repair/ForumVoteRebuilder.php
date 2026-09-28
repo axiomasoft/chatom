@@ -77,7 +77,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
         $this->assertSpace($space);
 
         if ($id === '') {
-            throw new RepairRefusedException('unknown_id');
+            throw RepairRefusedException::forMessage('unknown_id');
         }
 
         $tally = $this->reads->tally($id);
@@ -94,7 +94,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
     private function assertSpace(Space $space): void
     {
         if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
-            throw new RepairRefusedException('wrong_space');
+            throw RepairRefusedException::forMessage('wrong_space');
         }
     }
 
