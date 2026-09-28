@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Config;
-use Chatom\Forum\Http\Controllers\Moderation\ForumModerationController;
-use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
-use Chatom\Forum\Http\Controllers\Search\ForumSearchController;
-use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
-use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
-use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
-use Chatom\Forum\Http\Controllers\Votes\ForumVoteController;
+use Chatom\Forum\Moderation\Internal\Http\Controllers\ForumModerationController;
+use Chatom\Forum\ReadState\Internal\Http\Controllers\ForumReadStateController;
+use Chatom\Forum\Search\Internal\Http\Controllers\ForumSearchController;
+use Chatom\Forum\Subscriptions\Internal\Http\Controllers\ForumSubscriptionController;
+use Chatom\Forum\Taxonomy\Internal\Http\Controllers\ForumTaxonomyController;
+use Chatom\Forum\Topics\Internal\Http\Controllers\ForumTopicController;
+use Chatom\Forum\Votes\Internal\Http\Controllers\ForumVoteController;
 use Illuminate\Support\Facades\Route;
 
 /*

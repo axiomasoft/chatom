@@ -177,9 +177,9 @@ importers:
       '@axiomasoft/chatom-poll':
         specifier: workspace:*
         version: link:../../packages/poll
-      '@axiomasoft/chatom-voice':
+      '@axiomasoft/chatom-voice-message':
         specifier: workspace:*
-        version: link:../../packages/voice
+        version: link:../../packages/voice-message
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -342,7 +342,7 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
-  packages/voice:
+  packages/voice-message:
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5

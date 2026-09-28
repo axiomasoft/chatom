@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\Services\DeliveryAttempt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

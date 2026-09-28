@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Forum\Models\Panel\ForumMember;
-use Chatom\Forum\Models\Votes\ForumMessageVote;
-use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
-use Chatom\Forum\Services\Votes\WilsonScore;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
+use Chatom\Forum\Votes\Internal\Services\WilsonScore;
 use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

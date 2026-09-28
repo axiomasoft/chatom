@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
+
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Subscriptions\Data\DeleteSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Data\SetSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Actions\DeleteSubscriptionAction;
+use Chatom\Forum\Subscriptions\Internal\Actions\SetSubscriptionAction;
+use Chatom\Forum\Subscriptions\Internal\Http\Requests\DeleteSubscriptionRequest;
+use Chatom\Forum\Subscriptions\Internal\Http\Requests\SetSubscriptionRequest;
+use Chatom\Forum\Subscriptions\Internal\Http\Resources\ForumSubscriptionResource;
+use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionReadRepository;
+use Chatom\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+/**
+ * Thin HTTP entry for forum subscriptions (watch levels). Writes go through Actions —
+ * SetSubscriptionAction (create/update, POST + PUT) and DeleteSubscriptionAction
+ * (DELETE), each its own transactional boundary — reads through the
+ * ForumSubscriptionReadRepository. A subscription is a per-viewer object, so there is
+ * no cross-member authorization gate here beyond the acting-Chatable resolution (the
+ * chatom.user middleware 401s a no-actor request); the SetSubscriptionAction validates
+ * target EXISTENCE and, for a topic, channel membership (422 / not-a-member). Every
+ * read/write is scoped to the acting member — a member only ever touches their OWN
+ * subscriptions. No Eloquent calls live here.
+ */
+final class ForumSubscriptionController extends Controller
+{
+    use ResolvesForumPanel;
+
+    public function __construct(
+        private readonly SetSubscriptionAction $setSubscription,
+        private readonly DeleteSubscriptionAction $deleteSubscription,
+        private readonly ForumSubscriptionReadRepository $subscriptions,
+    ) {}
+
+    /**
+     * The acting viewer's own subscriptions (read), newest first. Scoped to the
+     * member — a viewer never lists another's subscriptions.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $subscriptions = $this->subscriptions->forMember(
+            (string) $this->actor($request)->getChatomId(),
+        );
+
+        return ForumSubscriptionResource::collection($subscriptions)->response();
+    }
+
+    /**
+     * Create or update the acting viewer's subscription on a target (write). An
+     * idempotent upsert keyed on the unique (member, target_type, target_id) triple:
+     * POST creates, PUT switches the level — both land here. The Action validates the
+     * target exists (422) and, for a topic, channel membership. Returns the resulting
+     * subscription (201 on create, 200 on update).
+     */
+    public function store(SetSubscriptionRequest $request): JsonResponse
+    {
+        $existed = $this->subscriptions->findForTarget(
+            memberId: (string) $this->actor($request)->getChatomId(),
+            targetType: $request->targetType(),
+            targetId: $request->targetId(),
+        ) !== null;
+
+        $subscription = $this->setSubscription->execute(
+            new SetSubscriptionCommand(
+                subscriber: $this->actor($request),
+                targetType: $request->targetType(),
+                targetId: $request->targetId(),
+                level: $request->level(),
+            ),
+            panel: $this->panel($request),
+        );
+
+        return ForumSubscriptionResource::make($subscription)
+            ->response()
+            ->setStatusCode($existed ? HttpResponse::HTTP_OK : HttpResponse::HTTP_CREATED);
+    }
+
+    /**
+     * Delete the acting viewer's subscription on a target (write). Idempotent: removing
+     * an absent subscription still returns 204. Scoped to the member — a viewer only
+     * removes their own row.
+     */
+    public function destroy(DeleteSubscriptionRequest $request): JsonResponse
+    {
+        $this->deleteSubscription->execute(new DeleteSubscriptionCommand(
+            subscriber: $this->actor($request),
+            targetType: $request->targetType(),
+            targetId: $request->targetId(),
+        ));
+
+        return new JsonResponse(status: HttpResponse::HTTP_NO_CONTENT);
+    }
+}

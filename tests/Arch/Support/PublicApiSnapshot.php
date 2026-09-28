@@ -157,7 +157,7 @@ final class PublicApiSnapshot
             ['composer' => dirname(__DIR__, 3).'/packages/search/composer.json', 'provider' => 'Chatom\\Search\\SearchServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/forum/composer.json', 'provider' => 'Chatom\\Forum\\ForumServiceProvider'],
             ['composer' => dirname(__DIR__, 3).'/packages/poll/composer.json', 'provider' => 'Chatom\\Poll\\PollServiceProvider'],
-            ['composer' => dirname(__DIR__, 3).'/packages/voice/composer.json', 'provider' => 'Chatom\\Voice\\VoiceServiceProvider'],
+            ['composer' => dirname(__DIR__, 3).'/packages/voice-message/composer.json', 'provider' => 'Chatom\\VoiceMessage\\VoiceMessageServiceProvider'],
         ];
 
         $rows = [];

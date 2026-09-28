@@ -1,0 +1,100 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+    "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+    "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "`$PHP84 php $D/scripts/relayout.php verify --item=P03.2` → exit 0.",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "`for c in php js docs; do $PHP84 php $D/scripts/rename-terms.php verify --channel=$c --ids=V01,V02,V03,V04,V05,V06,V07,V08,V09,V10,V11; done` → exit 0 каждый.",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E17",
+      "command": "`test ! -e packages/voice && test -f packages/voice-message/src/VoiceMessageServiceProvider.php`; `jq -r .name packages/voice-message/composer.json` → `axiomasoft/chatom-voice-message`; `jq -r .name packages/voice-message/package.json` → `@axiomasoft/chatom-voice-message`.",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E18",
+      "command": "`$PHP84 vendor/bin/pest tests/Arch` → зелёный (ownership strict, L1/L3, D21-гейт).",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E19",
+      "command": "`$PHP84 composer check && $PHP84 composer test:packages && $PHP84 composer test:golden` → зелёные; `git diff --exit-code \"$(cat plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P03.2-execution/base-ref.txt)\" -- tests/Golden \":(exclude)tests/Golden/EventGoldenTest.php\" \":(exclude)tests/Golden/Support/GoldenWorld.php\"` → exit 0; исключённые изменения — только imports (D39).",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E20",
+      "command": "`$NODE24 pnpm install --frozen-lockfile=false && $NODE24 pnpm -r typecheck && $NODE24 pnpm -r test && $NODE24 pnpm -r build && $NODE24 pnpm lint:packages` → exit 0; повторный `pnpm install --frozen-lockfile` → exit 0.",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E21",
+      "command": "`php scripts/docs-claim-gate.php && php scripts/docs-claim-gate.php negative` → OK; `$PHP84 php scripts/phpstan-baseline-guard.php --base=\"$(cat $A/base-ref.txt)\" --renames=phpstan-baseline-renames.json` → `OK` (D39).",
+      "contract_sha256": "ac87a4d1e7fa6e2fab85a8bf701bed81480ea4d91248065ac0c256ba7c20e8d9",
+      "spec_sha256": "2ec20e9e5e2fed0f0d36cf52f4ba23573e342b1efbb87635529e527bff874c93",
+      "head": "0178605db40f1f69bb5bdcc9536056e0ed8407e1",
+      "tree": "cb82e80cf8824d04c1a77fe358c162af0c89f2b1ea9a07af544139996ed56e2c",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T12:17:27Z"
+    }
+  ],
+  "evidence": "README.md",
+  "write_sites": {
+    "pre_mutation": "allow",
+    "pre_final": "allow"
+  }
+}

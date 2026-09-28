@@ -36,7 +36,7 @@ composer config minimum-stability RC
 composer config prefer-stable true
 ```
 
-Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice`. Forum and voice also require attachments. See [Package structure](/architecture/structure) for the graph.
+Set this before requiring a companion or the full metapackage. Install `axiomasoft/chatom-full:1.0.0-rc.1` for core, attachments, webhooks, broadcasting and presence. Search, forum, poll and voice are separate installs with names `axiomasoft/chatom-search`, `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll` and `axiomasoft/chatom-voice-message`. Forum and voice also require attachments. See [Package structure](/architecture/structure) for the graph.
 
 The current engine version is `1.0.0-rc.1`.
 

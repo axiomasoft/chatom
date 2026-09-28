@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Poll\Schema\PollTables;
+use Chatom\Poll\Internal\Schema\PollTables;
 use Chatom\Spaces\Panel;
 use Illuminate\Database\Migrations\Migration;
 

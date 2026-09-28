@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
+use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 
 /**

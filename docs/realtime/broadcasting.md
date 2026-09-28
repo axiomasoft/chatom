@@ -13,7 +13,7 @@ chatom keeps every connected client in sync by fanning each domain fact out over
 chatom never owns a socket layer. It only *publishes* small JSON payloads to logical channel names; an application's broadcasting stack (Reverb, Pusher, Ably, soketi, a Redis subscriber) carries them to the browser. There are two independent producers:
 
 1. **`message.created`** — emitted by the `BroadcastMessage` pipe, stage 9 of the [send-message pipeline](/advanced/extending#custom-send-pipeline-pipes). It runs once a message has been persisted, on the side-effect side of the pipeline boundary.
-2. **Every other mutation** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `extension.updated`, `member.added`, `member.removed`, `message.read` (plus the [viewer-scoped](#viewer-scoped-events) `viewer.read` / `viewer.extension_state`) — emitted by the `Chatom\Broadcasting\BroadcastDomainEvents` subscriber, which listens to the domain events the services already dispatch after they commit their row work.
+2. **Every other mutation** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `extension.updated`, `member.added`, `member.removed`, `message.read` (plus the [viewer-scoped](#viewer-scoped-events) `viewer.read` / `viewer.extension_state`) — emitted by the `Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` subscriber, which listens to the domain events the services already dispatch after they commit their row work.
 
 Both producers share three guarantees:
 
@@ -154,7 +154,7 @@ A message sent with `silent: true` on `SendMessageData` is persisted but **never
 
 ## Mutations via `BroadcastDomainEvents`
 
-`Chatom\Broadcasting\BroadcastDomainEvents` is registered as an event subscriber in the service provider:
+`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is registered as an event subscriber in the service provider:
 
 ```php
 // ChatomServiceProvider::boot()

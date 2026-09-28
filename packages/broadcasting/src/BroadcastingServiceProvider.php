@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting;
 
-use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
-use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
+use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
+use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
 use Chatom\ChatManager;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Support\Facades\Event;

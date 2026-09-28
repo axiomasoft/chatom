@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\ForumPanelProvider;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Forum\Models\Panel\ForumAttachment;
-use Chatom\Forum\Models\Panel\ForumChannel;
-use Chatom\Forum\Models\Panel\ForumMember;
-use Chatom\Forum\Models\Panel\ForumMention;
-use Chatom\Forum\Models\Panel\ForumMessage;
-use Chatom\Forum\Models\Panel\ForumReaction;
-use Chatom\Forum\Panels\ForumPanelProvider;
+use Chatom\Forum\Internal\Models\ForumAttachment;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMention;
+use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Models\ForumReaction;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;

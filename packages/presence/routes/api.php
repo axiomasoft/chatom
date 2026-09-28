@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Config;
-use Chatom\Presence\Http\Controllers\PresenceController;
-use Chatom\Presence\Http\Controllers\TypingController;
+use Chatom\Presence\Internal\Http\Controllers\PresenceController;
+use Chatom\Presence\Internal\Http\Controllers\TypingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(Config::routePrefix())

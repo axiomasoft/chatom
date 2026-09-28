@@ -16,7 +16,7 @@ use Illuminate\Http\UploadedFile;
  *
  * The default core binding is {@see NullAttachmentProbe}, an identity pass-through
  * that returns the metadata unchanged — so core behaviour is byte-identical unless
- * a companion package (e.g. axiomasoft/chatom-voice) binds a real probe over it. Never
+ * a companion package (e.g. axiomasoft/chatom-voice-message) binds a real probe over it. Never
  * fabricate a value: an implementation that cannot probe honestly must throw, not
  * invent a number.
  */

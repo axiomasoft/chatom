@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\ChatManager;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
-use Chatom\Presence\CachePresenceStore;
+use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;

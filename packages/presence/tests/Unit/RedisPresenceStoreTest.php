@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Presence\RedisPresenceStore;
+use Chatom\Presence\Internal\Drivers\RedisPresenceStore;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Redis\Connections\Connection;
 use Illuminate\Support\Carbon;

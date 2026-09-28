@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Search\Internal\Http\Controllers;
+
+use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
+use Chatom\Chatom;
+use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Resources\CursorResourceCollection;
+use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Search\Internal\Services\SearchService;
+use Illuminate\Http\Request;
+
+/**
+ * Thin HTTP entry for channel-scoped message search (F2): resolves the channel
+ * through the panel-aware channel service, requires the actor to be able to view
+ * it (membership — a non-member gets 403 not_a_member), runs the query through
+ * SearchService and returns the hits through MessageResource. No Eloquent calls
+ * and no re-implemented authorization here; an empty query just yields an empty
+ * result set (the service/driver enforce that).
+ */
+final class SearchController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly SearchService $search,
+        private readonly PanelPolicyResolver $policies,
+    ) {}
+
+    /**
+     * Search a channel's message bodies (read, view-authorized). Searching only
+     * requires the actor to be able to view the channel.
+     */
+    public function index(Request $request, string $channel): CursorResourceCollection
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
+
+        $results = $this->search->search(
+            channel: $model,
+            query: $this->query($request),
+            limit: $this->paginationLimit($request),
+        );
+
+        return MessageResource::collection($results);
+    }
+
+    /**
+     * The search term from the request query string, trimmed to a string (an
+     * absent/empty term yields an empty result set downstream).
+     */
+    private function query(Request $request): string
+    {
+        $query = $request->input('q');
+
+        return is_string($query) ? $query : '';
+    }
+
+    /**
+     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * absence.
+     */
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if (! $channel instanceof Channel) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+}

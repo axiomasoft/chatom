@@ -4,4 +4,4 @@ parameters:
 			message: '#^Access to an undefined property Chatom\\Attachments\\Models\\Attachment\:\:\$created_at\.$#'
 			identifier: property.notFound
 			count: 1
-			path: packages/attachments/src/Commands/SweepAttachmentsCommand.php
+			path: packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php

@@ -6,6 +6,7 @@ namespace Chatom\Poll\Models;
 
 use Chatom\Configuration\Config;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

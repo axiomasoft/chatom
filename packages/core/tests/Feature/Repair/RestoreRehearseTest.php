@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Repair\Internal\Services\RestoreRehearsal;
 use Chatom\Spaces\PanelRegistry;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

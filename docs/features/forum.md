@@ -21,7 +21,7 @@ composer require axiomasoft/chatom-forum
 The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:
 
 1. **Registers the `forum_topic` channel type** by pushing its scalar/array definition onto `chatom.channel_types` in `register()` — config-cache safe, hydrated by `ChannelTypeDefinition::fromArray` exactly like a consumer-declared type. A host app that pre-declares `forum_topic` in its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
-2. **Registers the forum panel provider** (`Chatom\Forum\Panels\ForumPanelProvider`) onto `chatom.panels`, again config-cache safe.
+2. **Registers the forum panel provider** (`Chatom\Forum\ForumPanelProvider`) onto `chatom.panels`, again config-cache safe.
 3. **Loads the migrations and the REST routes** (`boot()`), mounted under the same prefix + middleware as core.
 4. **Wires the rerank and search-projection listeners** onto core's message lifecycle, and registers the `chatom:forum:rerank` command.
 

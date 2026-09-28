@@ -25,7 +25,7 @@ ships in `config('chatom.pipeline.send_message')`:
         \Chatom\Messages\Pipeline\NormalizeContent::class,
         \Chatom\Messages\Pipeline\ParseMentions::class,
         \Chatom\Messages\Pipeline\AuthorizeSender::class,
-        \Chatom\Attachments\Pipeline\ValidateAttachments::class,
+        \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
         \Chatom\Messages\Pipeline\ApplyContentFilters::class,
         \Chatom\Messages\Pipeline\EnforceRateLimit::class,
         \Chatom\Messages\Pipeline\PersistMessage::class,    // ← the boundary
@@ -136,7 +136,7 @@ base list (panel pipeline override ?? config chatom.pipeline.send_message)
         \Chatom\Messages\Pipeline\NormalizeContent::class,
         \Chatom\Messages\Pipeline\ParseMentions::class,
         \Chatom\Messages\Pipeline\AuthorizeSender::class,
-        \Chatom\Attachments\Pipeline\ValidateAttachments::class,
+        \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
         \Chatom\Messages\Pipeline\ApplyContentFilters::class,
         \App\Chat\Pipes\RejectSpam::class,               // ← added
         \Chatom\Messages\Pipeline\EnforceRateLimit::class,

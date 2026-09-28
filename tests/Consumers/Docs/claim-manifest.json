@@ -139,7 +139,7 @@
       "kinds": [
         "install"
       ],
-      "notes": "Composer name axiomasoft/chatom-voice is current. Voice requires attachments."
+      "notes": "Composer name axiomasoft/chatom-voice-message is current. Voice requires attachments."
     },
     {
       "path": "docs/realtime/webhooks.md",

@@ -8,7 +8,7 @@ use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

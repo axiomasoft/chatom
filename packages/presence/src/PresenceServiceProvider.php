@@ -6,6 +6,8 @@ namespace Chatom\Presence;
 
 use Chatom\ChatManager;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Presence\Internal\Drivers\CachePresenceStore;
+use Chatom\Presence\Internal\Drivers\RedisPresenceStore;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;

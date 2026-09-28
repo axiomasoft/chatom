@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\Services\DeliveryAttempt;
 use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

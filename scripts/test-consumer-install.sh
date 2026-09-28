@@ -69,7 +69,7 @@ build_artifacts() {
   stage_package_archive "${ROOT}/packages/search" "axiomasoft-chatom-search"
   stage_package_archive "${ROOT}/packages/forum" "axiomasoft-chatom-forum"
   stage_package_archive "${ROOT}/packages/poll" "axiomasoft-chatom-poll"
-  stage_package_archive "${ROOT}/packages/voice" "axiomasoft-chatom-voice"
+  stage_package_archive "${ROOT}/packages/voice-message" "axiomasoft-chatom-voice"
   php -r '
     foreach (glob($argv[1]."/*.zip") as $file) {
       echo basename($file), " ", hash_file("sha256", $file), "\n";
@@ -87,10 +87,10 @@ profile_requirements() {
     presence) echo "axiomasoft/chatom-presence" ;;
     search) echo "axiomasoft/chatom-search" ;;
     forum-poll) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll" ;;
-    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll axiomasoft/chatom-voice" ;;
+    full-stack) echo "axiomasoft/chatom axiomasoft/chatom-forum axiomasoft/chatom-poll axiomasoft/chatom-voice-message" ;;
     forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     poll) echo "axiomasoft/chatom axiomasoft/chatom-poll" ;;
-    voice) echo "axiomasoft/chatom axiomasoft/chatom-voice" ;;
+    voice) echo "axiomasoft/chatom axiomasoft/chatom-voice-message" ;;
     *) die "unknown profile: $1" ;;
   esac
 }
@@ -105,10 +105,10 @@ profile_providers() {
     presence) echo "Chatom\\ChatomServiceProvider,Chatom\\Presence\\PresenceServiceProvider" ;;
     search) echo "Chatom\\ChatomServiceProvider,Chatom\\Search\\SearchServiceProvider" ;;
     forum-poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
-    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    full-stack) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider,Chatom\\Poll\\PollServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
     poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
-    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\Voice\\VoiceServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    voice) echo "Chatom\\ChatomServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
     *) echo "Chatom\\ChatomServiceProvider" ;;
   esac
 }

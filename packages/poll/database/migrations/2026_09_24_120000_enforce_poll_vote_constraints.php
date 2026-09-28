@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Poll\Schema\PollIntegritySchema;
+use Chatom\Poll\Internal\Schema\PollIntegritySchema;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration

@@ -12,7 +12,7 @@ parameters:
         - packages/poll/src
         - packages/presence/src
         - packages/search/src
-        - packages/voice/src
+        - packages/voice-message/src
 
     level: 6
 
@@ -44,5 +44,5 @@ parameters:
             message: "#Relation 'attachments' is not found in Chatom\\\\Messages\\\\Models\\\\Message model\\.#"
             paths:
                 - packages/attachments/src/Legacy/AttachmentPurgeParticipant.php
-                - packages/attachments/src/Pipeline/PersistAttachments.php
-                - packages/search/src/Drivers/DatabaseSearchDriver.php
+                - packages/attachments/src/Internal/Pipeline/PersistAttachments.php
+                - packages/search/src/Internal/Drivers/DatabaseSearchDriver.php

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

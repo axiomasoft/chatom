@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Webhooks;
 
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Webhooks\Console\RedriveCommand;
-use Chatom\Webhooks\Console\RelayCommand;
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Enums\SuppressionReason;
+use Chatom\Webhooks\Internal\Console\RedriveCommand;
+use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
+use Chatom\Webhooks\Internal\Services\WebhookFanout;
 use Chatom\Webhooks\Legacy\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Legacy\WebhookDeliveryPruner;
 use Chatom\Webhooks\Legacy\WebhookPanelSchema;
 use Chatom\Webhooks\Legacy\WebhookPurgeGuard;
 use Chatom\Webhooks\Legacy\WebhookWorkerDoctorSlice;
-use Chatom\Webhooks\Services\SystemDnsResolver;
-use Chatom\Webhooks\Services\WebhookFanout;
 use Illuminate\Support\ServiceProvider;
 
 final class WebhooksServiceProvider extends ServiceProvider

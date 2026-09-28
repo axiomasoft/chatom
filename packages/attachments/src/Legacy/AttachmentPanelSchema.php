@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Legacy;
 
-use Chatom\Attachments\Schema\AttachmentTables;
+use Chatom\Attachments\Internal\Schema\AttachmentTables;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelTransaction;

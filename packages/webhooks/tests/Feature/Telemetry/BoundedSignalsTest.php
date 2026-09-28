@@ -19,9 +19,9 @@ use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
+use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\Services\DeliveryAttempt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 

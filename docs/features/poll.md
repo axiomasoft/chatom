@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Polls
 
-`axiomasoft/chatom-poll` adds an **interactive poll** to chatom: an `extension` node of kind `chatom.poll` that carries a question and its options, collects one ballot per voter through a **server-authoritative** action round-trip, and keeps a live per-option tally. It is the **interactive worked dogfood** of the [extension framework](/features/per-viewer-projection#the-extension-framework) — where `chatom.voice` is the render-only, zero-state end of that axis, `chatom.poll` is the stateful, `interactive` end: it owns a handler, a child table and a per-viewer projection.
+`axiomasoft/chatom-poll` adds an **interactive poll** to chatom: an `extension` node of kind `chatom.poll` that carries a question and its options, collects one ballot per voter through a **server-authoritative** action round-trip, and keeps a live per-option tally. It is the **interactive worked dogfood** of the [extension framework](/features/per-viewer-projection#the-extension-framework) — where `chatom.voice-message` is the render-only, zero-state end of that axis, `chatom.poll` is the stateful, `interactive` end: it owns a handler, a child table and a per-viewer projection.
 
 It adds **no new engine**: a poll *is* a node in a message document, a vote *is* an [extension action](/features/per-viewer-projection), the gate is the `InteractWithExtension` [grant](/concepts/members-and-grants) on the channel, and the live tally rides the message's shared canonical `data`. The one genuinely new thing is the **vote transition** — who may vote, what a re-vote means, and where the per-viewer `voted` bit lives.
 
@@ -237,6 +237,6 @@ This slice ships the vote round-trip and the live tally. Deliberately **out of s
 ## See also
 
 - [Per-viewer projection](/features/per-viewer-projection) — the `viewer_state.poll.<instanceId>` overlay and the extension framework `chatom.poll` plugs into (the stateful, `interactive`, `storage:child_table` end of the axis).
-- [Voice messages](/features/voice) — the render-only `storage:attachment` extension kind at the other end of the same axis.
+- [Voice messages](/features/voice-message) — the render-only `storage:attachment` extension kind at the other end of the same axis.
 - [Members, roles & grants](/concepts/members-and-grants) — the `InteractWithExtension` grant a vote is gated on.
 - [Realtime broadcasting](/realtime/broadcasting#viewer-scoped-events) — `extension.updated` (shared tally) and the viewer-scoped `viewer.extension_state` (the actor's own `voted` bit).

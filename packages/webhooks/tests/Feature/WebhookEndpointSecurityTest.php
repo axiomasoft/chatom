@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Enums\DeliveryScope;
-use Chatom\Webhooks\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Internal\Services\DeliveryGate;
+use Chatom\Webhooks\Internal\Services\EndpointAudience;
+use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
+use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\Services\DeliveryGate;
-use Chatom\Webhooks\Services\EndpointAudience;
-use Chatom\Webhooks\Services\WebhookDispatcher;
-use Chatom\Webhooks\Services\WebhookEgress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 

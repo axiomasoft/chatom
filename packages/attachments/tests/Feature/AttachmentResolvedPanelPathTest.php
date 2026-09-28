@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Internal\Services\AttachmentService;
+use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Attachments\Services\AttachmentService;
-use Chatom\Attachments\Support\NullAttachmentProbe;
 use Chatom\Authorization\Policies\PanelPolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;

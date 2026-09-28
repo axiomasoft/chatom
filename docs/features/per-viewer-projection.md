@@ -115,7 +115,7 @@ interface ProvidesViewerProjection
 }
 ```
 
-It is **deliberately segregated** from `ExtensionHandler` — a render-only kind (like `chatom.voice`) has no viewer state and is never forced to grow a no-op method. The `ViewerProjection` hook groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
+It is **deliberately segregated** from `ExtensionHandler` — a render-only kind (like `chatom.voice-message`) has no viewer state and is never forced to grow a no-op method. The `ViewerProjection` hook groups the page's nodes by kind and calls `projectForViewer()` **only** on handlers that implement the interface.
 
 The one rule that keeps the read path O(k): the method is handed the **whole page's instances at once** and must answer in **one batched query** (`WHERE (message_id, instance_id) ∈ pairs AND viewer = :viewer`) — never a per-instance loop. An instance the viewer never interacted with may be omitted (absence = no state).
 
@@ -151,7 +151,7 @@ The `storage` field decides where a kind's instance state lives:
 | `STORAGE_INLINE` | `inline` | the document node's `attrs` — no row, no join. |
 | `STORAGE_ATTACHMENT` | `attachment` | an existing chatom attachment the node points at; the node carries no state of its own. |
 
-`chatom.voice` is a `STORAGE_ATTACHMENT` kind (it points at an audio attachment); a stateful, interactive kind like `chatom.poll` is `STORAGE_CHILD_TABLE`. The definition guards the pairing: a `child_table` kind **must** name a child model, and an `inline`/`attachment` kind **must not** (a model on a rowless kind would silently never be used).
+`chatom.voice-message` is a `STORAGE_ATTACHMENT` kind (it points at an audio attachment); a stateful, interactive kind like `chatom.poll` is `STORAGE_CHILD_TABLE`. The definition guards the pairing: a `child_table` kind **must** name a child model, and an `inline`/`attachment` kind **must not** (a model on a rowless kind would silently never be used).
 
 ### The other fields
 
@@ -162,7 +162,7 @@ The `storage` field decides where a kind's instance state lives:
 | `interactive` | `bool` | whether the kind has an action round-trip; when `true`, a `handler` is required. |
 | `payload` | class-string \| `null` | the `ExtensionPayload` that validates/hydrates the node's `data` (null for payload-less kinds). |
 
-Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice`, the poll package) pushes its definition block onto `chatom.extensions` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
+Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice-message`, the poll package) pushes its definition block onto `chatom.extensions` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
 
 ## Where it plugs in
 
@@ -174,6 +174,6 @@ The projection runs on the read paths that nest `viewer_state`:
 ## See also
 
 - [Channels & messages](/concepts/channels-and-messages) — the `MessageResource` that carries `viewer_state` and the `MessagePolicy` the capabilities mirror.
-- [Voice messages](/features/voice) — a render-only `storage:attachment` extension kind.
+- [Voice messages](/features/voice-message) — a render-only `storage:attachment` extension kind.
 - [Forum (Q&A)](/features/forum) — the forum's `vote` and `can_accept` additions to the overlay.
 - [Realtime broadcasting](/realtime/broadcasting#viewer-scoped-events) — the `viewer.read` and `viewer.extension_state` events that push overlay transitions to a viewer's other sessions.

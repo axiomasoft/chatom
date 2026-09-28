@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit\Internal\Services;
+
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * The interactive handler for the in-tests `test.counter` kind (Slice 6a). It makes
+ * the counter fixture exercise the FULL action round-trip — authz -> idempotent
+ * transition -> actor projection -> broadcast — without shipping a stateful handler
+ * in core src (poll is Slice 7).
+ *
+ * It models the poll-vote discipline at counter scale: action_id='increment' adds
+ * the actor to a per-user voter set stored in the child row `data` and recomputes
+ * the `count` tally. The transition is IDEMPOTENT — a user who already incremented
+ * leaves the row untouched (no double-count), so ExtensionActionService sees no
+ * wasChanged() and fires no event. The return is the actor's PROJECTED state
+ * ({count, voted}) — the REST response truth for the actor's own view.
+ *
+ * AUTHORIZATION lives here, not in the transport (the Matrix lesson): the actor must
+ * be an active member of the instance's channel AND hold the InteractWithExtension
+ * grant, resolved through the same SenderAuthorization the send/reaction paths use.
+ */
+final readonly class CounterHandler implements ExtensionHandler, ProjectsActionState
+{
+    public function __construct(
+        private ChannelRepository $channels,
+        private SenderAuthorization $authorization,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    {
+        $this->authorize(instance: $instance, actor: $actor);
+
+        if ($actionId === 'increment') {
+            $this->increment(instance: $instance, actor: $actor);
+        }
+
+        return $this->projectAction(instance: $instance, actor: $actor);
+    }
+
+    public function projectAction(Model $instance, Chatable $actor): array
+    {
+        return $this->projection(instance: $instance, actor: $actor);
+    }
+
+    /**
+     * Add the actor to the voter set and recompute the tally, idempotently: a repeat
+     * increment by the same actor is a no-op (the row is not re-saved), so the
+     * service fires no ExtensionUpdated — exactly the reaction add discipline.
+     */
+    private function increment(Model $instance, Chatable $actor): void
+    {
+        $data = $this->data(instance: $instance);
+        $voters = $this->voters(data: $data);
+        $actorId = (string) $actor->getChatomId();
+
+        if (in_array($actorId, $voters, strict: true)) {
+            return;
+        }
+
+        $voters[] = $actorId;
+
+        $instance->setAttribute('data', [
+            ...$data,
+            'voters' => array_values($voters),
+            'count' => count($voters),
+        ]);
+
+        $instance->save();
+    }
+
+    /**
+     * The actor's projected view: the shared tally plus THIS actor's `voted` bit —
+     * the per-viewer projection that never lives in a stored column or the broadcast.
+     *
+     * @return array<string, mixed>
+     */
+    private function projection(Model $instance, Chatable $actor): array
+    {
+        $data = $this->data(instance: $instance);
+        $voters = $this->voters(data: $data);
+
+        return [
+            'instanceId' => (string) $instance->getAttribute('instance_id'),
+            'count' => count($voters),
+            'voted' => in_array((string) $actor->getChatomId(), $voters, strict: true),
+        ];
+    }
+
+    /**
+     * Membership + grant gate (NotAMember -> 403, member-without-grant -> 403),
+     * resolving the instance's channel and type first.
+     */
+    private function authorize(Model $instance, Chatable $actor): void
+    {
+        $message = $instance->getAttribute('message') ?? $instance->message;
+        $channelId = (string) $message->getAttribute('channel_id');
+        $panel = $this->panelOf(instance: $instance);
+
+        $channel = $this->channels->find(id: $channelId, panel: $panel);
+
+        if ($channel === null) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
+        }
+
+        $member = $this->authorization->memberOf(channelId: $channelId, userId: $actor->getChatomId(), panel: $panel);
+
+        if (! $member instanceof ChannelMember) {
+            throw new NotAMemberException("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
+        }
+
+        if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
+            throw new ActionNotAllowedException("Actor [{$actor->getChatomId()}] may not interact with extensions in channel [{$channelId}].");
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function data(Model $instance): array
+    {
+        $data = $instance->getAttribute('data');
+
+        return is_array($data) ? $data : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<int, string>
+     */
+    private function voters(array $data): array
+    {
+        $voters = $data['voters'] ?? [];
+
+        if (! is_array($voters)) {
+            return [];
+        }
+
+        return array_values(array_map(static fn (mixed $id): string => (string) $id, $voters));
+    }
+
+    private function panelOf(Model $instance): ?string
+    {
+        $panel = $instance->getAttribute('panel');
+
+        return is_string($panel) && $panel !== '' ? $panel : null;
+    }
+}

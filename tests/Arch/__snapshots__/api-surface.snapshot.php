@@ -396,32 +396,32 @@ return array (
       2 => 'ephemeral',
       3 => 'in_process',
     ),
-    'Chatom\\Forum\\Enums\\Ranking\\ForumFeedSort' =>
+    'Chatom\\Forum\\Ranking\\Enums\\ForumFeedSort' =>
     array (
       0 => 'hot',
       1 => 'top',
       2 => 'latest',
       3 => 'new',
     ),
-    'Chatom\\Forum\\Enums\\Search\\ForumSearchSort' =>
+    'Chatom\\Forum\\Search\\Enums\\ForumSearchSort' =>
     array (
       0 => 'recent',
       1 => 'relevance',
     ),
-    'Chatom\\Forum\\Enums\\Subscriptions\\ForumSubscriptionLevel' =>
+    'Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionLevel' =>
     array (
       0 => 'muted',
       1 => 'normal',
       2 => 'tracking',
       3 => 'watching',
     ),
-    'Chatom\\Forum\\Enums\\Subscriptions\\ForumSubscriptionTarget' =>
+    'Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget' =>
     array (
       0 => 'topic',
       1 => 'category',
       2 => 'tag',
     ),
-    'Chatom\\Forum\\Enums\\Taxonomy\\ForumTagType' =>
+    'Chatom\\Forum\\Taxonomy\\Enums\\ForumTagType' =>
     array (
       0 => 'facet',
       1 => 'topic_type',
@@ -629,8 +629,8 @@ return array (
     ),
     8 =>
     array (
-      'name' => 'axiomasoft/chatom-voice',
-      'provider' => 'Chatom\\Voice\\VoiceServiceProvider',
+      'name' => 'axiomasoft/chatom-voice-message',
+      'provider' => 'Chatom\\VoiceMessage\\VoiceMessageServiceProvider',
     ),
     9 =>
     array (
@@ -643,7 +643,7 @@ return array (
     'chatom.channel_types.forum_topic.attachments' => true,
     'chatom.channel_types.forum_topic.extra_pipes' =>
     array (
-      0 => 'Chatom\\Forum\\Pipeline\\Pipes\\ContentLimitsPipe',
+      0 => 'Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsPipe',
     ),
     'chatom.channel_types.forum_topic.grants.guest' =>
     array (
@@ -712,7 +712,7 @@ return array (
     'chatom.extensions.chatom.image.reference_policy' => 'snapshot',
     'chatom.extensions.chatom.image.storage' => 'attachment',
     'chatom.extensions.chatom.image.version' => 1,
-    'chatom.extensions.chatom.poll.handler' => 'Chatom\\Poll\\Handlers\\PollHandler',
+    'chatom.extensions.chatom.poll.handler' => 'Chatom\\Poll\\Internal\\Handlers\\PollHandler',
     'chatom.extensions.chatom.poll.interactive' => true,
     'chatom.extensions.chatom.poll.model' => 'Chatom\\Poll\\Models\\PollExtension',
     'chatom.extensions.chatom.poll.node_kind' => 'block',
@@ -720,12 +720,12 @@ return array (
     'chatom.extensions.chatom.poll.reference_policy' => 'snapshot',
     'chatom.extensions.chatom.poll.storage' => 'child_table',
     'chatom.extensions.chatom.poll.version' => 1,
-    'chatom.extensions.chatom.voice.interactive' => false,
-    'chatom.extensions.chatom.voice.node_kind' => 'block',
-    'chatom.extensions.chatom.voice.payload' => 'Chatom\\Voice\\Data\\VoiceData',
-    'chatom.extensions.chatom.voice.reference_policy' => 'snapshot',
-    'chatom.extensions.chatom.voice.storage' => 'attachment',
-    'chatom.extensions.chatom.voice.version' => 1,
+    'chatom.extensions.chatom.voice-message.interactive' => false,
+    'chatom.extensions.chatom.voice-message.node_kind' => 'block',
+    'chatom.extensions.chatom.voice-message.payload' => 'Chatom\\VoiceMessage\\Data\\VoiceMessageData',
+    'chatom.extensions.chatom.voice-message.reference_policy' => 'snapshot',
+    'chatom.extensions.chatom.voice-message.storage' => 'attachment',
+    'chatom.extensions.chatom.voice-message.version' => 1,
     'chatom.extra_data.enabled' => true,
     'chatom.idempotency.store' => NULL,
     'chatom.idempotency.ttl' => 600,
@@ -755,7 +755,7 @@ return array (
     'chatom.pagination.max_limit' => 100,
     'chatom.panels' =>
     array (
-      0 => 'Chatom\\Forum\\Panels\\ForumPanelProvider',
+      0 => 'Chatom\\Forum\\ForumPanelProvider',
     ),
     'chatom.pipeline.send_message' =>
     array (
@@ -763,12 +763,12 @@ return array (
       1 => 'Chatom\\Messages\\Pipeline\\NormalizeContent',
       2 => 'Chatom\\Messages\\Pipeline\\ParseMentions',
       3 => 'Chatom\\Messages\\Pipeline\\AuthorizeSender',
-      4 => 'Chatom\\Attachments\\Pipeline\\ValidateAttachments',
+      4 => 'Chatom\\Attachments\\Internal\\Pipeline\\ValidateAttachments',
       5 => 'Chatom\\Messages\\Pipeline\\ApplyContentFilters',
       6 => 'Chatom\\Messages\\Pipeline\\EnforceRateLimit',
       7 => 'Chatom\\Messages\\Pipeline\\PersistMessage',
       8 => 'Chatom\\Messages\\Pipeline\\PersistMentions',
-      9 => 'Chatom\\Attachments\\Pipeline\\PersistAttachments',
+      9 => 'Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments',
       10 => 'Chatom\\Messages\\Pipeline\\AttachExtensions',
       11 => 'Chatom\\Messages\\Pipeline\\BroadcastMessage',
       12 => 'Chatom\\Messages\\Pipeline\\RecordOutboxEvent',

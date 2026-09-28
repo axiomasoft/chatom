@@ -23,7 +23,7 @@ use Chatom\Spaces\Internal\Services\ScopeRehydrator;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\ScopeResolver;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 

@@ -15,7 +15,7 @@ use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

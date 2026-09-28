@@ -273,8 +273,8 @@ The services speak **bare logical keys** (`online:{id}`, `typing:{channelId}:{us
 | Name | Class | Backing | Use it for |
 | --- | --- | --- | --- |
 | `array` | `Chatom\Realtime\Internal\Drivers\ArrayPresenceStore` | In-process array | Tests and single-process use |
-| `cache` | `Chatom\Presence\CachePresenceStore` | Laravel cache repository | Default; any single cache store |
-| `redis` | `Chatom\Presence\RedisPresenceStore` | Redis (lazy connection) | Multi-process / multi-server |
+| `cache` | `Chatom\Presence\Internal\Drivers\CachePresenceStore` | Laravel cache repository | Default; any single cache store |
+| `redis` | `Chatom\Presence\Internal\Drivers\RedisPresenceStore` | Redis (lazy connection) | Multi-process / multi-server |
 
 ::: details ArrayPresenceStore — in-memory, single process
 State lives only for the lifetime of the instance, so nothing leaks between requests. Expiry is evaluated lazily on read: a key past its TTL reports as absent and is pruned. `keys()` uses `fnmatch` over the live entries. Ideal for tests.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Support\Facades\Broadcast;
 

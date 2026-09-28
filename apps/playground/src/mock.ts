@@ -351,7 +351,7 @@ function demoFile(name: string, bytes: number): Attachment {
 
 /**
  * A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).
- * Varied heights so the `@axiomasoft/chatom-voice/vue` player draws a lively bar chart; not
+ * Varied heights so the `@axiomasoft/chatom-voice-message/vue` player draws a lively bar chart; not
  * derived from the actual clip (a demo fixture), which is fine for a render-only
  * player. `waveform_version: 1` matches the current peak encoding.
  */
@@ -363,7 +363,7 @@ const VOICE_WAVEFORM_PEAKS: number[] = [
 ];
 
 /**
- * The voice attachment backing the seeded `chatom.voice` node (Slice 2c). `url`
+ * The voice attachment backing the seeded `chatom.voice-message` node (Slice 2c). `url`
  * points at a small OGG clip bundled in `public/` so the play button actually
  * plays offline with no network dependency. `meta` carries the duration and the
  * waveform peaks the player renders; `attachmentIndex: 0` in the node resolves it.
@@ -381,9 +381,9 @@ const VOICE_NOTE_ATTACHMENT: Attachment = {
 };
 
 /**
- * A message document carrying a single `chatom.voice` extension node (Slice 2c).
+ * A message document carrying a single `chatom.voice-message` extension node (Slice 2c).
  * The node references `attachments[0]` (the voice clip) via `attachmentIndex`; the
- * `@axiomasoft/chatom-voice/vue` `VoiceRenderer` resolves it and plays it locally. An engine
+ * `@axiomasoft/chatom-voice-message/vue` `VoiceMessageRenderer` resolves it and plays it locally. An engine
  * WITHOUT the renderer falls through to `fallbackText`.
  */
 const VOICE_DEMO_DOC: ChatomDocument = {
@@ -393,7 +393,7 @@ const VOICE_DEMO_DOC: ChatomDocument = {
     {
       type: "extension",
       attrs: {
-        ext: "chatom.voice",
+        ext: "chatom.voice-message",
         instanceId: "voice-1",
         version: 1,
         fallbackText: "[voice message]",
@@ -463,9 +463,9 @@ const SEEDS: ChannelSeed[] = [
         attachments: [RICH_DEMO_IMAGE],
       },
       {
-        // Slice 2c: a voice message. Its document carries a single `chatom.voice`
+        // Slice 2c: a voice message. Its document carries a single `chatom.voice-message`
         // extension node referencing attachments[0] (the bundled OGG clip); the
-        // playground registers @axiomasoft/chatom-voice/vue's VoiceRenderer, so this renders as a
+        // playground registers @axiomasoft/chatom-voice-message/vue's VoiceMessageRenderer, so this renders as a
         // real inline player (waveform + duration + seek + speed). An engine
         // without the renderer falls through to the `[voice message]` fallbackText.
         from: "u-chloe",
@@ -1056,7 +1056,7 @@ export interface MockChat {
    */
   pollTarget(instanceId: string): { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
-   * The channel + message id carrying the seeded `chatom.voice` instance (Slice
+   * The channel + message id carrying the seeded `chatom.voice-message` instance (Slice
    * 2c) — the target for the voice-player demo panel. `instanceId` is `voice-1`.
    */
   voiceTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
@@ -1144,7 +1144,7 @@ export function createMockChat(): MockChat {
 
   /**
    * Locate the seeded voice message by scanning message documents for a
-   * `chatom.voice` extension node (Slice 2c). Unlike poll/counter, the voice
+   * `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice
    * instance is render-only with NO `extensions[]` companion (it reads from
    * `attachments[]`), so we match on the document node's `instanceId` instead.
    */
@@ -1159,7 +1159,7 @@ export function createMockChat(): MockChat {
         }
         for (const node of nodes) {
           const attrs = (node as { attrs?: Record<string, unknown> }).attrs;
-          if (attrs?.ext === "chatom.voice" && typeof attrs.instanceId === "string") {
+          if (attrs?.ext === "chatom.voice-message" && typeof attrs.instanceId === "string") {
             return {
               channelId: message.channel_id,
               messageId: message.id,

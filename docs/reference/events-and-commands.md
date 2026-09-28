@@ -178,7 +178,7 @@ A `MessageSending` veto listener must return `false` synchronously — it cannot
 
 ### Realtime fan-out
 
-`Chatom\Broadcasting\BroadcastDomainEvents` is a Laravel event **subscriber** that bridges a subset of domain facts to the panel's broadcast driver. It subscribes to:
+`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is a Laravel event **subscriber** that bridges a subset of domain facts to the panel's broadcast driver. It subscribes to:
 
 | Domain event | Broadcast event name | Notes |
 | --- | --- | --- |
@@ -225,7 +225,7 @@ Stage a webhook from a listener with the (non-faceted, container-resolved) `Webh
 ```php
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Channels\Events\ChannelCreated;
-use Chatom\Webhooks\Services\WebhookDispatcher;
+use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): void {

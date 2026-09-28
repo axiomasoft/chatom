@@ -48,9 +48,9 @@
             "source": "packages/poll/composer.json"
         },
         {
-            "name": "axiomasoft/chatom-voice",
-            "provider": "Chatom\\Voice\\VoiceServiceProvider",
-            "source": "packages/voice/composer.json"
+            "name": "axiomasoft/chatom-voice-message",
+            "provider": "Chatom\\VoiceMessage\\VoiceMessageServiceProvider",
+            "source": "packages/voice-message/composer.json"
         }
     ],
     "npm": [
@@ -89,13 +89,13 @@
             "source": "packages/poll/package.json"
         },
         {
-            "name": "@axiomasoft/chatom-voice",
+            "name": "@axiomasoft/chatom-voice-message",
             "exports": [
                 "./vue",
                 "./vue/style.css",
                 "./package.json"
             ],
-            "source": "packages/voice/package.json"
+            "source": "packages/voice-message/package.json"
         }
     ],
     "php": {
@@ -208,7 +208,7 @@
             "Chatom\\Search\\SearchServiceProvider",
             "Chatom\\Forum\\ForumServiceProvider",
             "Chatom\\Poll\\PollServiceProvider",
-            "Chatom\\Voice\\VoiceServiceProvider"
+            "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
         ]
     },
     "ts_exports": [

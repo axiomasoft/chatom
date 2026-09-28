@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
-use Chatom\Forum\Panels\ForumPanelProvider;
+use Chatom\Forum\ForumPanelProvider;
 use Chatom\Spaces\Panel;
 
 /**

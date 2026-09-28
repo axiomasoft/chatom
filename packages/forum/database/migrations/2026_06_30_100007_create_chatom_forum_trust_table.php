@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Schema\ForumTrustTables;
+use Chatom\Forum\Internal\Schema\ForumTrustTables;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;

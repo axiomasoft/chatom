@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Models\Taxonomy\ForumCategory;
-use Chatom\Forum\Models\Taxonomy\ForumTag;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;

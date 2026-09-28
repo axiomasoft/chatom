@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Internal\Models;
+
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+
+/**
+ * Per-panel message model for the forum panel (D13).
+ *
+ * A thin CONCRETE subclass: HasChatomPanel resolves getTable() to the forum
+ * panel's "messages" table (forum_messages) and the panel's id strategy, so a
+ * forum post rehydrates to the isolated table across jobs/broadcasts/Scout —
+ * never a runtime $table footgun.
+ */
+final class ForumMessage extends Message
+{
+    use HasChatomPanel;
+
+    protected string $chatomEntity = 'messages';
+
+    /**
+     * Read the panel name from config('chatom-forum.panel') — the single source the provider
+     * and side-table migrations also read — so renaming the forum panel re-points this
+     * concrete model to the right {panel}_* table. 'default' fails fast in the provider.
+     */
+    protected function chatomPanelName(): string
+    {
+        return (string) config('chatom-forum.panel', 'forum');
+    }
+}

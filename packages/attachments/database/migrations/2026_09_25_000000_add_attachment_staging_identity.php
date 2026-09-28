@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Schema\AttachmentStagingSchema;
+use Chatom\Attachments\Internal\Schema\AttachmentStagingSchema;
 use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;
 

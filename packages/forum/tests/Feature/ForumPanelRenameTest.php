@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Forum\Models\Panel\ForumChannel;
-use Chatom\Forum\Models\Panel\ForumMessage;
+use Chatom\Forum\Internal\Models\ForumChannel;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Tests\Support\RenamesForumPanel;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\PanelRegistry;

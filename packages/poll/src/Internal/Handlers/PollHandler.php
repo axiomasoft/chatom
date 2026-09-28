@@ -1,0 +1,482 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Poll\Internal\Handlers;
+
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Documents\Contracts\ProvidesViewerProjection;
+use Chatom\Poll\Data\PollData;
+use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Models\PollExtension;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The server-authoritative vote round-trip for the `chatom.poll` extension — the
+ * interactive worked example of the framework, modeled on ReactionService's
+ * transition-or-noop discipline and core's CounterHandler fixture.
+ *
+ * It runs INSIDE ExtensionActionService's transaction (the service owns
+ * DB::transaction; the handler never opens its own) and AFTER the service-level
+ * gate (membership + InteractWithExtension) has already authorized the actor. It
+ * still rejects an unknown optionId as defense-in-depth, exactly as the contract
+ * asks: the payload describes content, the handler describes the state transition.
+ *
+ * The action contract:
+ *   action_id = 'vote'
+ *   value     = <optionId>            (single-select)
+ *           or  [<optionId>, ...]     (multiselect)
+ *
+ * The vote write:
+ *   - single-select: DELETE the actor's prior ballots for this instance, INSERT the
+ *     chosen one (re-voting the SAME option is a no-op — same single row survives).
+ *   - multiselect: TOGGLE each chosen option — insert it if absent, delete it if the
+ *     actor already cast it.
+ *
+ * After the write the AGGREGATE { tallies, totalVotes } is recomputed from the
+ * chatom_poll_votes rows (like reaction_summary) and written to the instance child
+ * row `data` ONLY IF it changed (a no-op re-vote leaves `data` untouched), so the
+ * service's wasChanged() gate fires `extension.updated` only on a real transition.
+ * The return is the actor's PROJECTED state { tallies, totalVotes, voted } — the
+ * actor's own ballots, the REST-response truth an optimistic UI reconciles against.
+ */
+final readonly class PollHandler implements ExtensionHandler, ProjectsActionState, ProvidesViewerProjection
+{
+    public const ACTION_VOTE = 'vote';
+
+    public const ACTION_CLOSE = 'close';
+
+    /**
+     * @return array<string, mixed> the actor's projected state after the action
+     */
+    public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array
+    {
+        $locked = $this->lockInstance($instance);
+
+        if ($actionId === self::ACTION_CLOSE) {
+            $this->close(instance: $locked);
+
+            return $this->projectAction(instance: $locked, actor: $actor);
+        }
+
+        if ($actionId === self::ACTION_VOTE) {
+            $this->vote(instance: $locked, actor: $actor, value: $value);
+        }
+
+        return $this->projectAction(instance: $locked, actor: $actor);
+    }
+
+    public function projectAction(Model $instance, Chatable $actor): array
+    {
+        return $this->projection(instance: $instance, actor: $actor);
+    }
+
+    /**
+     * The READ-path generalization of the vote-response projection (plan OQ#4): the
+     * viewer's own ballots for EVERY poll instance on the page, in ONE batched query
+     * keyed by (message_id, instance_id) — no per-instance N+1.
+     *
+     * The ballots in chatom_poll_votes are keyed by the INSTANCE ROW pk
+     * (poll_instance_id -> chatom_poll_extensions.id); each instance row is itself
+     * keyed by (message_id, instance_id) because a document-node instance_id is
+     * unique only WITHIN a message. So we match BOTH dimensions: keying by
+     * instance_id alone would collapse two messages that reuse the same node id and
+     * fabricate one's vote onto the other. A single join over chatom_poll_extensions
+     * pulls every option_id the viewer cast across the page's instances at once
+     * (whereIn message_id × whereIn instance_id, filtered to the exact requested
+     * pairs, AND pv.user_id = :viewer).
+     *
+     * The result is the per-viewer overlay only — { voted, option_ids } — leaving the
+     * shared aggregate (tallies/totalVotes) to the resolved-extension data. An
+     * instance the viewer never voted on is omitted (absence = not voted), so the
+     * map stays sparse.
+     *
+     * @param  array<int, array{messageId: string, instanceId: string}>  $instances
+     * @return array<string, array<string, array<string, mixed>>> messageId => instanceId => { voted, option_ids }
+     */
+    public function projectForViewer(string $viewerId, array $instances): array
+    {
+        if ($viewerId === '') {
+            return [];
+        }
+
+        // The requested (message_id, instance_id) pairs — the child-row key.
+        $wanted = [];
+        $messageIds = [];
+        $instanceIds = [];
+
+        foreach ($instances as $instance) {
+            $messageId = (string) $instance['messageId'];
+            $instanceId = (string) $instance['instanceId'];
+
+            if ($messageId === '' || $instanceId === '') {
+                continue;
+            }
+
+            $wanted["{$messageId}\0{$instanceId}"] = true;
+            $messageIds[$messageId] = true;
+            $instanceIds[$instanceId] = true;
+        }
+
+        if ($wanted === []) {
+            return [];
+        }
+
+        $votesTable = PollVote::TABLE;
+        $instancesTable = PollExtension::TABLE;
+
+        // The base query builder (not the model builder) carries no per-model column
+        // typing, so a joined SELECT over qualified columns stays type-clean while
+        // mapping the page's (message_id, instance_id) nodes to their ballot rows in
+        // ONE go. whereIn × whereIn is a SUPERSET of the requested pairs; we keep only
+        // the real pairs below so a shared instance_id across messages can't leak.
+        $rows = PollVote::query()->getQuery()
+            ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
+            ->whereIn("{$instancesTable}.message_id", array_keys($messageIds))
+            ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
+            ->where("{$votesTable}.user_id", $viewerId)
+            ->orderBy("{$votesTable}.created_at")
+            ->get([
+                "{$instancesTable}.message_id as message_id",
+                "{$instancesTable}.instance_id as node_instance_id",
+                "{$votesTable}.option_id as option_id",
+            ]);
+
+        /** @var array<string, array<string, array<int, string>>> $optionIds */
+        $optionIds = [];
+
+        foreach ($rows as $row) {
+            $messageId = (string) $row->message_id;
+            $instanceId = (string) $row->node_instance_id;
+
+            if (! isset($wanted["{$messageId}\0{$instanceId}"])) {
+                continue;
+            }
+
+            $optionIds[$messageId][$instanceId][] = (string) $row->option_id;
+        }
+
+        $projection = [];
+
+        foreach ($optionIds as $messageId => $byInstance) {
+            foreach ($byInstance as $instanceId => $chosen) {
+                $projection[$messageId][$instanceId] = [
+                    'voted' => true,
+                    'option_ids' => array_values($chosen),
+                ];
+            }
+        }
+
+        return $projection;
+    }
+
+    /**
+     * Apply the actor's vote, then recompute and (transition-or-noop) persist the
+     * aggregate tally. The poll config (options + allowMultiselect) is read from the
+     * frozen document node, NOT the instance `data` — the instance `data` is strictly
+     * the aggregate { tallies, totalVotes }, the broadcast shape.
+     */
+    private function lockInstance(Model $instance): Model
+    {
+        $locked = $instance->newQuery()->whereKey($instance->getKey())->lockForUpdate()->first();
+
+        if ($locked instanceof Model) {
+            $instance->setAttribute('data', $locked->getAttribute('data'));
+        }
+
+        return $instance;
+    }
+
+    private function close(Model $instance): void
+    {
+        $data = $this->data(instance: $instance);
+        $data['closed'] = true;
+        $instance->setAttribute('data', $data);
+        $instance->save();
+    }
+
+    private function vote(Model $instance, Chatable $actor, mixed $value): void
+    {
+        if (($this->data(instance: $instance)['closed'] ?? false) === true) {
+            throw ValidationException::withMessages([
+                'value' => ['This poll is closed.'],
+            ]);
+        }
+
+        $config = $this->config(instance: $instance);
+        $chosen = $this->normalizeChosen(value: $value, config: $config);
+
+        $this->writeVotes(
+            instance: $instance,
+            actor: $actor,
+            chosen: $chosen,
+            allowMultiselect: $config->allowMultiselect,
+        );
+
+        $this->refreshAggregate(instance: $instance, config: $config);
+    }
+
+    /**
+     * Persist the actor's ballots in chatom_poll_votes.
+     *
+     *   - single-select: clear the actor's prior ballots for this instance, then
+     *     insert the single chosen one (firstOrCreate keeps a re-vote of the SAME
+     *     option a no-op once the prior delete left it in place — but we clear first
+     *     so switching options replaces cleanly).
+     *   - multiselect: toggle each chosen option — delete it if already cast,
+     *     otherwise insert it.
+     *
+     * @param  array<int, string>  $chosen  validated, non-empty option ids
+     */
+    private function writeVotes(Model $instance, Chatable $actor, array $chosen, bool $allowMultiselect): void
+    {
+        $instanceId = (string) $instance->getKey();
+        $userId = (string) $actor->getChatomId();
+
+        if (! $allowMultiselect) {
+            $this->writeSingleSelect(instanceId: $instanceId, userId: $userId, optionId: $chosen[0]);
+
+            return;
+        }
+
+        foreach ($chosen as $optionId) {
+            $this->toggleVote(instanceId: $instanceId, userId: $userId, optionId: $optionId);
+        }
+    }
+
+    /**
+     * Single-select: the actor holds at most one ballot. Re-voting the same option is
+     * a no-op (delete-then-insert reproduces the identical row, so the recomputed
+     * tally is unchanged and the service fires no event); switching options replaces
+     * the prior ballot.
+     */
+    private function writeSingleSelect(string $instanceId, string $userId, string $optionId): void
+    {
+        PollVote::query()
+            ->where('poll_instance_id', $instanceId)
+            ->where('user_id', $userId)
+            ->where('option_id', '!=', $optionId)
+            ->delete();
+
+        PollVote::query()->firstOrCreate([
+            'poll_instance_id' => $instanceId,
+            'user_id' => $userId,
+            'option_id' => $optionId,
+        ]);
+    }
+
+    /**
+     * Multiselect: toggle a single option for the actor — remove the ballot if it
+     * exists, otherwise add it.
+     */
+    private function toggleVote(string $instanceId, string $userId, string $optionId): void
+    {
+        $key = [
+            'poll_instance_id' => $instanceId,
+            'user_id' => $userId,
+            'option_id' => $optionId,
+        ];
+
+        $existing = PollVote::query()->where($key)->first();
+
+        if ($existing instanceof PollVote) {
+            $existing->delete();
+
+            return;
+        }
+
+        PollVote::query()->create($key);
+    }
+
+    /**
+     * Recompute the aggregate { tallies, totalVotes } from the ballots and write it
+     * to the instance `data` ONLY when it actually changed — the transition-or-noop
+     * seam the service's wasChanged() gate reads to decide whether to broadcast.
+     */
+    private function refreshAggregate(Model $instance, PollData $config): void
+    {
+        $aggregate = $this->computeAggregate(instance: $instance, config: $config);
+        $current = $this->data(instance: $instance);
+
+        if (($current['closed'] ?? false) === true) {
+            $aggregate['closed'] = true;
+        }
+
+        if ($current === $aggregate) {
+            return;
+        }
+
+        $instance->setAttribute('data', $aggregate);
+        $instance->save();
+    }
+
+    /**
+     * The denormalized aggregate the renderer and broadcast consume: a tally per
+     * declared option id (zero-filled so every option is always present in a stable
+     * order) plus the total ballot count.
+     *
+     * @return array{tallies: array<string, int>, totalVotes: int}
+     */
+    private function computeAggregate(Model $instance, PollData $config): array
+    {
+        $counts = PollVote::query()
+            ->where('poll_instance_id', (string) $instance->getKey())
+            ->selectRaw('option_id, COUNT(*) as aggregate')
+            ->groupBy('option_id')
+            ->pluck('aggregate', 'option_id');
+
+        $tallies = [];
+        $totalVotes = 0;
+
+        foreach ($config->optionIds() as $optionId) {
+            $count = (int) $counts->get($optionId, 0);
+            $tallies[$optionId] = $count;
+            $totalVotes += $count;
+        }
+
+        return [
+            'tallies' => $tallies,
+            'totalVotes' => $totalVotes,
+        ];
+    }
+
+    /**
+     * The actor's projected view: the shared aggregate plus THIS actor's own
+     * ballots. `voted` is a single optionId (single-select), a list of optionIds
+     * (multiselect) or null when the actor has not voted — the per-viewer projection
+     * that never lives in a stored column or the broadcast.
+     *
+     * @return array<string, mixed>
+     */
+    private function projection(Model $instance, Chatable $actor): array
+    {
+        $config = $this->config(instance: $instance);
+        $aggregate = $this->computeAggregate(instance: $instance, config: $config);
+
+        $own = PollVote::query()
+            ->where('poll_instance_id', (string) $instance->getKey())
+            ->where('user_id', (string) $actor->getChatomId())
+            ->orderBy('created_at')
+            ->pluck('option_id')
+            ->all();
+
+        return [
+            'instanceId' => (string) $instance->getAttribute('instance_id'),
+            'tallies' => $aggregate['tallies'],
+            'totalVotes' => $aggregate['totalVotes'],
+            'closed' => ($this->data(instance: $instance)['closed'] ?? false) === true,
+            'voted' => $this->projectVoted(own: $own, allowMultiselect: $config->allowMultiselect),
+        ];
+    }
+
+    /**
+     * Shape the actor's own ballots for the projection: null when none, a single
+     * optionId for single-select, the list for multiselect.
+     *
+     * @param  array<int, string>  $own
+     * @return string|array<int, string>|null
+     */
+    private function projectVoted(array $own, bool $allowMultiselect): string|array|null
+    {
+        if ($own === []) {
+            return null;
+        }
+
+        if ($allowMultiselect) {
+            return array_values(array_map(static fn (mixed $id): string => (string) $id, $own));
+        }
+
+        return (string) $own[0];
+    }
+
+    /**
+     * Validate the action `value` into the non-empty list of chosen option ids,
+     * rejecting an unknown option or an empty/typeshape-wrong vote with a
+     * ValidationException (422) — defense-in-depth behind the service gate.
+     *
+     * @return array<int, string>
+     */
+    private function normalizeChosen(mixed $value, PollData $config): array
+    {
+        $chosen = is_array($value)
+            ? array_values(array_map(static fn (mixed $id): string => (string) $id, $value))
+            : [(string) $value];
+
+        $chosen = array_values(array_unique(array_filter(
+            $chosen,
+            static fn (string $id): bool => $id !== '',
+        )));
+
+        if ($chosen === []) {
+            throw ValidationException::withMessages([
+                'value' => ['A vote must name at least one poll option.'],
+            ]);
+        }
+
+        if (! $config->allowMultiselect && count($chosen) > 1) {
+            throw ValidationException::withMessages([
+                'value' => ['This poll accepts a single option per vote.'],
+            ]);
+        }
+
+        foreach ($chosen as $optionId) {
+            if (! $config->hasOption($optionId)) {
+                throw ValidationException::withMessages([
+                    'value' => ["Unknown poll option [{$optionId}]."],
+                ]);
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
+     * The frozen poll CONFIG (question/options/allowMultiselect) for this instance,
+     * read from the message document node whose instanceId matches — the durable
+     * source of the option allowlist and the multiselect flag. Kept out of the
+     * instance `data` so that column stays strictly the aggregate.
+     */
+    private function config(Model $instance): PollData
+    {
+        // getAttribute('message') resolves (and lazy-loads) the message relation on
+        // the concrete PollExtension — the durable source of the frozen poll config.
+        $message = $instance->getAttribute('message');
+        $content = $message instanceof Model ? $message->getAttribute('content') : null;
+        $instanceId = (string) $instance->getAttribute('instance_id');
+
+        if (is_array($content)) {
+            foreach (ChatomDocument::fromArray($content)->extensionNodes() as $attrs) {
+                if (($attrs['instanceId'] ?? null) === $instanceId) {
+                    return PollData::fromArray($this->nodeData(attrs: $attrs));
+                }
+            }
+        }
+
+        return PollData::fromArray([]);
+    }
+
+    /**
+     * The node's `data` payload (the PollData config) out of the document node attrs.
+     *
+     * @param  array<string, mixed>  $attrs
+     * @return array<string, mixed>
+     */
+    private function nodeData(array $attrs): array
+    {
+        return is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function data(Model $instance): array
+    {
+        $data = $instance->getAttribute('data');
+
+        return is_array($data) ? $data : [];
+    }
+}

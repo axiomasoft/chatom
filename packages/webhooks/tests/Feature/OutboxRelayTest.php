@@ -6,7 +6,7 @@ use Chatom\ChatManager;
 use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Outbox\OutboxRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
-use Chatom\Webhooks\Jobs\DeliverWebhook;
+use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;

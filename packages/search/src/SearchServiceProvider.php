@@ -8,7 +8,7 @@ use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\ChatManager;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Search\Drivers\DatabaseSearchDriver;
+use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
 use Chatom\Spaces\PanelRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;

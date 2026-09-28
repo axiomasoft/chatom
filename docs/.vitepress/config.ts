@@ -42,7 +42,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Reactions, pins & mentions', link: '/features/reactions-pins-mentions' },
       { text: 'Attachments & search', link: '/features/attachments-and-search' },
       { text: 'Read receipts, typing & presence', link: '/features/presence' },
-      { text: 'Voice messages', link: '/features/voice' },
+      { text: 'Voice messages', link: '/features/voice-message' },
       { text: 'Per-viewer projection', link: '/features/per-viewer-projection' },
       { text: 'Polls', link: '/features/poll' },
       { text: 'Forum (Q&A)', link: '/features/forum' },

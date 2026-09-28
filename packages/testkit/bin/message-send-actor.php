@@ -10,7 +10,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Models\OperationReceipt;
 use Chatom\Outbox\Models\OutboxMessage;
-use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

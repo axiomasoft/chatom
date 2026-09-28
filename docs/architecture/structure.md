@@ -20,7 +20,7 @@ The monorepo contains ten PHP source packages and one Composer metapackage. Its 
 | `packages/search` | `axiomasoft/chatom-search` | `Chatom\Search\` | `axiomasoft/chatom` |
 | `packages/forum` | `axiomasoft/chatom-forum` | `Chatom\Forum\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
 | `packages/poll` | `axiomasoft/chatom-poll` | `Chatom\Poll\` | `axiomasoft/chatom` |
-| `packages/voice` | `axiomasoft/chatom-voice` | `Chatom\Voice\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
+| `packages/voice-message` | `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments` |
 | `packages/testkit` | `axiomasoft/chatom-testkit` | `Chatom\Testkit\` | `axiomasoft/chatom` |
 | `packages/full` | `axiomasoft/chatom-full` | `—` | `axiomasoft/chatom`, `axiomasoft/chatom-attachments`, `axiomasoft/chatom-presence`, `axiomasoft/chatom-webhooks`, `axiomasoft/chatom-broadcasting` |
 
@@ -39,7 +39,7 @@ chatom-full
 chatom-search  → chatom
 chatom-poll    → chatom
 chatom-forum   → chatom + chatom-attachments
-chatom-voice   → chatom + chatom-attachments
+chatom-voice-message   → chatom + chatom-attachments
 chatom-testkit → chatom
 ```
 
@@ -56,7 +56,7 @@ TypeScript code is colocated under `packages/<name>/js`. Four packages publish n
 | `packages/core/js` | `@axiomasoft/chatom` | `.`, `./vue`, `./react`, `./widget`, Vue CSS |
 | `packages/forum/js` | `@axiomasoft/chatom-forum` | `.`, `./vue`, `./vue/style.css` |
 | `packages/poll/js` | `@axiomasoft/chatom-poll` | `./vue`, `./vue/style.css` |
-| `packages/voice/js` | `@axiomasoft/chatom-voice` | `./vue`, `./vue/style.css` |
+| `packages/voice-message/js` | `@axiomasoft/chatom-voice-message` | `./vue`, `./vue/style.css` |
 
 These packages build ESM and declarations into their package-local `dist/`. The root pnpm workspace also contains `apps/playground`, a private application. The VitePress documentation remains under `docs/`. Composer archives exclude JavaScript, package test harnesses and development metadata through each source package's `.gitattributes`; npm artifacts use their own `package.json` file lists.
 
@@ -85,7 +85,7 @@ Test namespaces mirror the code namespace with `Tests` after the package root: `
 
 Providers use `Illuminate\Support\ServiceProvider`. `register()` installs container bindings and merges the package's own configuration; `boot()` loads its routes and migrations and registers console resources. Companions contribute to core registries through `Chatom\Plugins\LegacyRegistration`; direct writes to `chatom.*` configuration are forbidden outside that bridge. Registrations store class names and scalars for `config:cache` compatibility.
 
-Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication; providers also expose the publish tags declared in their manifests, including `chatom-migrations`, `chatom-attachments-migrations` and `chatom-webhooks-migrations`.
+Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication; providers also expose the publish tags declared in their manifests, including `chatom-migrations`, `chatom-attachments-migrations` and `chatom-webhooks-migrations`.
 
 The temporary bridge and its removal owners are recorded in [Core boundary](./core-boundary#временные-швы). Dependency and public-surface rules are in [Layer dependency rules](./layering-rules).
 

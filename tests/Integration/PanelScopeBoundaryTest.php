@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Actors\Contracts\UserResolver;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Broadcasting\BroadcastDomainEvents;
+use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
@@ -26,7 +26,7 @@ use Chatom\Spaces\Exceptions\UnknownPanelException;
 use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 

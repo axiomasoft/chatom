@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Drivers\FlysystemStorageDriver;
-use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
-use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
+use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
+use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
 use Chatom\ChatManager;
-use Chatom\Presence\RedisPresenceStore;
-use Chatom\Search\Drivers\DatabaseSearchDriver;
+use Chatom\Presence\Internal\Drivers\RedisPresenceStore;
+use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
 
 /**
  * Resolution of the real (non-Null) built-in drivers through the ChatManager

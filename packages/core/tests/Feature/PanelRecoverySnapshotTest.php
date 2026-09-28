@@ -10,7 +10,7 @@ use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

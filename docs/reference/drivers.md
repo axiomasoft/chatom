@@ -184,8 +184,8 @@ Every contract ships with a zero-dependency default and, where it makes sense, r
 | Name    | Class                                                | Behaviour |
 | ------- | ---------------------------------------------------- | --------- |
 | `null`  | `Chatom\Realtime\Internal\Drivers\NullBroadcastDriver`       | No-op — swallows every event. Tests, CI, "no realtime" deployments. **Default.** |
-| `echo`  | `Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
-| `redis` | `Chatom\Broadcasting\Drivers\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
+| `echo`  | `Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
+| `redis` | `Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
 
 Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}` and presence channel `chatom.channel.{id}`. chatom never owns the channel auth callbacks — you authorize them in your own `routes/channels.php`.
 
@@ -193,14 +193,14 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 
 | Name        | Class                                          | Behaviour |
 | ----------- | ---------------------------------------------- | --------- |
-| `flysystem` | `Chatom\Attachments\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom-attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
+| `flysystem` | `Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom-attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
 | `null`      | `Chatom\Storage\Internal\Drivers\NullStorageDriver`     | Fail-fast: `store()` throws `StorageDriverUnavailableException`; `delete()` returns `false`; `temporaryUrl()` is an identity pass-through. |
 
 ### Search
 
 | Name       | Class                                         | Behaviour |
 | ---------- | --------------------------------------------- | --------- |
-| `database` | `Chatom\Search\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
+| `database` | `Chatom\Search\Internal\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
 | `null`     | `Chatom\Messages\Internal\Drivers\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
 
 The `database` driver is built with a `PanelRegistry` so it resolves the default panel's `Message` model — a per-panel `Message` subclass on its own table is searched correctly.
@@ -215,9 +215,9 @@ The `database` driver is built with a `PanelRegistry` so it resolves the default
 
 | Name    | Class                                     | Behaviour |
 | ------- | ----------------------------------------- | --------- |
-| `cache` | `Chatom\Presence\CachePresenceStore`      | TTL delegated to the cache store; keeps an auxiliary index so `keys()` can enumerate. Works on any cache backend. **Default.** |
+| `cache` | `Chatom\Presence\Internal\Drivers\CachePresenceStore`      | TTL delegated to the cache store; keeps an auxiliary index so `keys()` can enumerate. Works on any cache backend. **Default.** |
 | `array` | `Chatom\Realtime\Internal\Drivers\ArrayPresenceStore`      | In-memory, single-process; state lives only for the instance lifetime. Tests / single-process use. |
-| `redis` | `Chatom\Presence\RedisPresenceStore`      | Each key is a Redis string with `SET … EX` self-expiry; connection resolved lazily per command. Multi-process / multi-server deployments. |
+| `redis` | `Chatom\Presence\Internal\Drivers\RedisPresenceStore`      | Each key is a Redis string with `SET … EX` self-expiry; connection resolved lazily per command. Multi-process / multi-server deployments. |
 
 ## Config keys
 

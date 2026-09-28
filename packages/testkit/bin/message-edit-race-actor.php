@@ -11,7 +11,7 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

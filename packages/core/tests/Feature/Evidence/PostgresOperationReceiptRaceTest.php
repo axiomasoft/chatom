@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
-use Chatom\Testkit\Concurrency\ProcessWorker;
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\ProcessWorker;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

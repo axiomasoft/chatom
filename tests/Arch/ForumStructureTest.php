@@ -14,59 +14,59 @@ declare(strict_types=1);
  */
 dataset('forum_domain_classes', [
     // Models / <Domain>
-    'Models\\Topics\\ForumTopic' => ['Chatom\Forum\Models\Topics\ForumTopic'],
-    'Models\\Taxonomy\\ForumCategory' => ['Chatom\Forum\Models\Taxonomy\ForumCategory'],
-    'Models\\Taxonomy\\ForumTag' => ['Chatom\Forum\Models\Taxonomy\ForumTag'],
-    'Models\\Taxonomy\\ForumTagGroup' => ['Chatom\Forum\Models\Taxonomy\ForumTagGroup'],
-    'Models\\Taxonomy\\ForumTagGroupMember' => ['Chatom\Forum\Models\Taxonomy\ForumTagGroupMember'],
-    'Models\\Taxonomy\\ForumCategoryTagRule' => ['Chatom\Forum\Models\Taxonomy\ForumCategoryTagRule'],
-    'Models\\Taxonomy\\ForumTopicTag' => ['Chatom\Forum\Models\Taxonomy\ForumTopicTag'],
-    'Models\\Votes\\ForumMessageVote' => ['Chatom\Forum\Models\Votes\ForumMessageVote'],
-    'Models\\Votes\\ForumMessageVoteStat' => ['Chatom\Forum\Models\Votes\ForumMessageVoteStat'],
+    'Models\\Topics\\ForumTopic' => ['Chatom\Forum\Topics\Internal\Models\ForumTopic'],
+    'Models\\Taxonomy\\ForumCategory' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumCategory'],
+    'Models\\Taxonomy\\ForumTag' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTag'],
+    'Models\\Taxonomy\\ForumTagGroup' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroup'],
+    'Models\\Taxonomy\\ForumTagGroupMember' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroupMember'],
+    'Models\\Taxonomy\\ForumCategoryTagRule' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule'],
+    'Models\\Taxonomy\\ForumTopicTag' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag'],
+    'Models\\Votes\\ForumMessageVote' => ['Chatom\Forum\Votes\Internal\Models\ForumMessageVote'],
+    'Models\\Votes\\ForumMessageVoteStat' => ['Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat'],
 
     // Repositories / <Domain>
-    'Repositories\\Topics\\ForumTopicReadRepository' => ['Chatom\Forum\Repositories\Topics\ForumTopicReadRepository'],
-    'Repositories\\Topics\\ForumTopicStoreRepository' => ['Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository'],
-    'Repositories\\Taxonomy\\ForumCategoryReadRepository' => ['Chatom\Forum\Repositories\Taxonomy\ForumCategoryReadRepository'],
-    'Repositories\\Taxonomy\\ForumTagReadRepository' => ['Chatom\Forum\Repositories\Taxonomy\ForumTagReadRepository'],
-    'Repositories\\Taxonomy\\ForumCategoryTagRuleReadRepository' => ['Chatom\Forum\Repositories\Taxonomy\ForumCategoryTagRuleReadRepository'],
-    'Repositories\\Taxonomy\\ForumTopicTagStoreRepository' => ['Chatom\Forum\Repositories\Taxonomy\ForumTopicTagStoreRepository'],
-    'Repositories\\Votes\\ForumVoteReadRepository' => ['Chatom\Forum\Repositories\Votes\ForumVoteReadRepository'],
-    'Repositories\\Votes\\ForumVoteStoreRepository' => ['Chatom\Forum\Repositories\Votes\ForumVoteStoreRepository'],
+    'Repositories\\Topics\\ForumTopicReadRepository' => ['Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository'],
+    'Repositories\\Topics\\ForumTopicStoreRepository' => ['Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository'],
+    'Repositories\\Taxonomy\\ForumCategoryReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository'],
+    'Repositories\\Taxonomy\\ForumTagReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository'],
+    'Repositories\\Taxonomy\\ForumCategoryTagRuleReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryTagRuleReadRepository'],
+    'Repositories\\Taxonomy\\ForumTopicTagStoreRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumTopicTagStoreRepository'],
+    'Repositories\\Votes\\ForumVoteReadRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository'],
+    'Repositories\\Votes\\ForumVoteStoreRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository'],
 
     // Actions / <Domain>
-    'Actions\\Topics\\CreateTopicAction' => ['Chatom\Forum\Actions\Topics\CreateTopicAction'],
-    'Actions\\Votes\\CastVoteAction' => ['Chatom\Forum\Actions\Votes\CastVoteAction'],
+    'Actions\\Topics\\CreateTopicAction' => ['Chatom\Forum\Topics\Internal\Actions\CreateTopicAction'],
+    'Actions\\Votes\\CastVoteAction' => ['Chatom\Forum\Votes\Internal\Actions\CastVoteAction'],
 
     // Data / <Domain>
-    'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Data\Topics\CreateTopicCommand'],
-    'Data\\Votes\\CastVoteCommand' => ['Chatom\Forum\Data\Votes\CastVoteCommand'],
-    'Data\\Votes\\ForumVoteProjection' => ['Chatom\Forum\Data\Votes\ForumVoteProjection'],
-    'Data\\Votes\\ForumVoteTally' => ['Chatom\Forum\Data\Votes\ForumVoteTally'],
+    'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Topics\Data\CreateTopicCommand'],
+    'Data\\Votes\\CastVoteCommand' => ['Chatom\Forum\Votes\Data\CastVoteCommand'],
+    'Data\\Votes\\ForumVoteProjection' => ['Chatom\Forum\Votes\Data\ForumVoteProjection'],
+    'Data\\Votes\\ForumVoteTally' => ['Chatom\Forum\Votes\Data\ForumVoteTally'],
 
     // Services / <Domain>
-    'Services\\Topics\\ForumTopicAuthorization' => ['Chatom\Forum\Services\Topics\ForumTopicAuthorization'],
-    'Services\\Taxonomy\\ForumTagRuleValidator' => ['Chatom\Forum\Services\Taxonomy\ForumTagRuleValidator'],
-    'Services\\Votes\\ForumVoteAuthorization' => ['Chatom\Forum\Services\Votes\ForumVoteAuthorization'],
-    'Services\\Votes\\WilsonScore' => ['Chatom\Forum\Services\Votes\WilsonScore'],
+    'Services\\Topics\\ForumTopicAuthorization' => ['Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization'],
+    'Services\\Taxonomy\\ForumTagRuleValidator' => ['Chatom\Forum\Taxonomy\Internal\Services\ForumTagRuleValidator'],
+    'Services\\Votes\\ForumVoteAuthorization' => ['Chatom\Forum\Votes\Internal\Services\ForumVoteAuthorization'],
+    'Services\\Votes\\WilsonScore' => ['Chatom\Forum\Votes\Internal\Services\WilsonScore'],
 
     // Http\Controllers / <Domain>
-    'Http\\Controllers\\Topics\\ForumTopicController' => ['Chatom\Forum\Http\Controllers\Topics\ForumTopicController'],
-    'Http\\Controllers\\Taxonomy\\ForumTaxonomyController' => ['Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController'],
-    'Http\\Controllers\\Votes\\ForumVoteController' => ['Chatom\Forum\Http\Controllers\Votes\ForumVoteController'],
+    'Http\\Controllers\\Topics\\ForumTopicController' => ['Chatom\Forum\Topics\Internal\Http\Controllers\ForumTopicController'],
+    'Http\\Controllers\\Taxonomy\\ForumTaxonomyController' => ['Chatom\Forum\Taxonomy\Internal\Http\Controllers\ForumTaxonomyController'],
+    'Http\\Controllers\\Votes\\ForumVoteController' => ['Chatom\Forum\Votes\Internal\Http\Controllers\ForumVoteController'],
 
     // Http\Requests / <Domain>
-    'Http\\Requests\\Topics\\CreateTopicRequest' => ['Chatom\Forum\Http\Requests\Topics\CreateTopicRequest'],
-    'Http\\Requests\\Votes\\CastVoteRequest' => ['Chatom\Forum\Http\Requests\Votes\CastVoteRequest'],
+    'Http\\Requests\\Topics\\CreateTopicRequest' => ['Chatom\Forum\Topics\Internal\Http\Requests\CreateTopicRequest'],
+    'Http\\Requests\\Votes\\CastVoteRequest' => ['Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest'],
 
     // Http\Resources / <Domain>
-    'Http\\Resources\\Topics\\ForumTopicResource' => ['Chatom\Forum\Http\Resources\Topics\ForumTopicResource'],
-    'Http\\Resources\\Taxonomy\\ForumCategoryResource' => ['Chatom\Forum\Http\Resources\Taxonomy\ForumCategoryResource'],
-    'Http\\Resources\\Taxonomy\\ForumTagResource' => ['Chatom\Forum\Http\Resources\Taxonomy\ForumTagResource'],
-    'Http\\Resources\\Votes\\ForumPostVote' => ['Chatom\Forum\Http\Resources\Votes\ForumPostVote'],
+    'Http\\Resources\\Topics\\ForumTopicResource' => ['Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource'],
+    'Http\\Resources\\Taxonomy\\ForumCategoryResource' => ['Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumCategoryResource'],
+    'Http\\Resources\\Taxonomy\\ForumTagResource' => ['Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource'],
+    'Http\\Resources\\Votes\\ForumPostVote' => ['Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote'],
 
     // Enums / <Domain>
-    'Enums\\Taxonomy\\ForumTagType' => ['Chatom\Forum\Enums\Taxonomy\ForumTagType'],
+    'Enums\\Taxonomy\\ForumTagType' => ['Chatom\Forum\Taxonomy\Enums\ForumTagType'],
 ]);
 
 it('places every forum class under its tech-folder/Domain-subfolder namespace', function (string $fqcn): void {
@@ -77,8 +77,8 @@ it('places every forum class under its tech-folder/Domain-subfolder namespace', 
 })->with('forum_domain_classes');
 
 it('keeps the forum Schema namespace FLAT (no domain subfolder, like core)', function (): void {
-    expect(class_exists('Chatom\Forum\Schema\ForumTables'))->toBeTrue()
-        ->and(class_exists('Chatom\Forum\Schema\ForumVoteTables'))->toBeTrue();
+    expect(class_exists('Chatom\Forum\Internal\Schema\ForumTables'))->toBeTrue()
+        ->and(class_exists('Chatom\Forum\Internal\Schema\ForumVoteTables'))->toBeTrue();
 });
 
 it('keeps the ForumServiceProvider at the package src root namespace', function (): void {

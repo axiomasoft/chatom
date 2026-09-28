@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * Playground voice-message demo (Slice 2c). Renders the seeded `chatom.voice`
- * message live through `@axiomasoft/chatom-voice/vue`'s `VoiceRenderer` — a render-only inline
+ * Playground voice-message demo (Slice 2c). Renders the seeded `chatom.voice-message`
+ * message live through `@axiomasoft/chatom-voice-message/vue`'s `VoiceMessageRenderer` — a render-only inline
  * player (waveform + duration + seek + speed) over the message's `attachments[]`.
  *
  * Wiring (mirrors `PollDemo` / `CounterDemo`):
- *  - `provideExtensions(voiceExtensions)` registers `{ 'chatom.voice': VoiceRenderer }`.
- *  - The seeded voice message's document (a single `chatom.voice` node referencing
+ *  - `provideExtensions(voiceExtensions)` registers `{ 'chatom.voice-message': VoiceMessageRenderer }`.
+ *  - The seeded voice message's document (a single `chatom.voice-message` node referencing
  *    `attachments[0]`) is read from the mock db, then rendered through
  *    `ChatomContent`, which threads the message's `attachments[]` to the renderer.
  *  - The renderer resolves `attachments[attachmentIndex]` (a `voice` attachment),
@@ -19,12 +19,12 @@
 import { computed } from "vue";
 import type { Attachment, ChatomDocument } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions } from "@axiomasoft/chatom/vue";
-import { voiceExtensions } from "@axiomasoft/chatom-voice/vue";
+import { voiceExtensions } from "@axiomasoft/chatom-voice-message/vue";
 import type { MockChat } from "./mock.js";
 
 const props = defineProps<{ mock: MockChat }>();
 
-// Register the published voice renderer under `chatom.voice`.
+// Register the published voice renderer under `chatom.voice-message`.
 provideExtensions(voiceExtensions);
 
 const target = props.mock.voiceTarget();
@@ -43,7 +43,7 @@ const attachments = computed<readonly Attachment[]>(() => message.value?.attachm
 
 <template>
   <section v-if="doc" class="voice-demo" data-testid="voice-demo">
-    <h2 class="voice-demo__title">Voice message (Slice 2c · @axiomasoft/chatom-voice/vue)</h2>
+    <h2 class="voice-demo__title">Voice message (Slice 2c · @axiomasoft/chatom-voice-message/vue)</h2>
     <p class="voice-demo__hint">
       A render-only inline player over the message's <code>attachments[]</code>:
       press play to hear the bundled clip, drag the waveform to seek, tap

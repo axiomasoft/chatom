@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Search\Drivers\DatabaseSearchDriver;
+use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
 use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;

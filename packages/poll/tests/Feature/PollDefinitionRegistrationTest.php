@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Poll\Data\PollData;
-use Chatom\Poll\Handlers\PollHandler;
+use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\PollServiceProvider;
 

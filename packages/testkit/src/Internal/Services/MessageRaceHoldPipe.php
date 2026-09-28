@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit\Internal\Services;
+
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Closure;
+use PDO;
+use RuntimeException;
+
+/**
+ * Holds actor A inside the open send transaction after the message insert.
+ * The gate row is written on a second connection so the parent can see it
+ * before the receipt transaction commits.
+ */
+final class MessageRaceHoldPipe implements MessagePipe
+{
+    public function handle(SendMessageData $data, Closure $next): mixed
+    {
+        /** @var array<string, mixed> $payload */
+        $payload = app('message-race-payload');
+
+        if (($payload['role'] ?? null) === 'A') {
+            self::signalAndWait($payload);
+        }
+
+        return $next($data);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    public static function signalAndWait(array $payload): void
+    {
+        /** @var array<string, mixed> $connection */
+        $connection = $payload['connection'];
+        $pdo = self::pdo($connection);
+        $pdo->exec('insert into message_race_gate (id) values (1)');
+        $statement = $pdo->prepare('select pg_advisory_lock(?)');
+        $statement->execute([(int) $payload['lock_key']]);
+        $statement->fetch();
+    }
+
+    public static function waitForGate(PDO $pdo): void
+    {
+        $deadline = microtime(true) + 15;
+
+        while (microtime(true) < $deadline) {
+            $found = $pdo->query('select id from message_race_gate')->fetchColumn();
+
+            if ($found !== false) {
+                return;
+            }
+
+            usleep(20_000);
+        }
+
+        throw new RuntimeException('message race gate was not signaled');
+    }
+
+    /**
+     * @param  array<string, mixed>  $connection
+     */
+    public static function pdo(array $connection): PDO
+    {
+        $pdo = new PDO(
+            sprintf('pgsql:host=%s;port=%d;dbname=%s', $connection['host'], (int) $connection['port'], $connection['database']),
+            (string) $connection['username'],
+            (string) $connection['password'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+        );
+        $searchPath = $connection['search_path'] ?? null;
+
+        if (is_string($searchPath) && $searchPath !== '') {
+            $pdo->exec('set search_path to '.$pdo->quote($searchPath));
+        }
+
+        return $pdo;
+    }
+}

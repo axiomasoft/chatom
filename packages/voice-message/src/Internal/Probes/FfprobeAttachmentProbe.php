@@ -1,0 +1,301 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\VoiceMessage\Internal\Probes;
+
+use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
+use Illuminate\Http\UploadedFile;
+use RuntimeException;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
+use Throwable;
+
+/**
+ * Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells
+ * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
+ * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
+ * (`waveform_peaks`) the slice-2b renderer scrubs — so both the bubble length and
+ * the waveform are facts the client could never have faked.
+ *
+ * Only AttachmentType::Voice is handled; any other type passes through untouched
+ * (the probe is bound app-wide, so it must be inert for images/videos/documents).
+ *
+ * REQUIRED-vs-BEST-EFFORT failure split (config-honesty):
+ *   - DURATION is REQUIRED. If ffprobe is absent or fails on a Voice file the probe
+ *     THROWS a MediaProbeUnavailableException — it never fabricates a duration.
+ *   - WAVEFORM is BEST-EFFORT. If ffmpeg is absent or the decode/peak step fails we
+ *     simply OMIT `waveform_peaks`/`waveform_version` and continue with duration.
+ *     We NEVER emit fake/zero peaks to fake success, and a missing ffmpeg must not
+ *     fail an upload whose duration probed fine.
+ *
+ * TRADEOFF: waveform extraction runs SYNCHRONOUSLY at upload here — acceptable for
+ * short, size-capped voice notes. Research §4 prefers async/queued extraction; that
+ * is deferred to slice 3 alongside normalization (ffmpeg→Opus) and a StorageDriver
+ * read seam (so a queued job can re-read the stored file). Slice 2a stays sync to
+ * unblock the visible player fastest.
+ */
+final class FfprobeAttachmentProbe implements AttachmentProbe
+{
+    /**
+     * How long a single ffprobe/ffmpeg invocation may run before it is failed.
+     */
+    private const TIMEOUT_SECONDS = 15.0;
+
+    private const MAX_PROBE_OUTPUT_BYTES = 65536;
+
+    private const MAX_WAVEFORM_SECONDS = 300;
+
+    /**
+     * The bump this waveform format carries in meta, so a future re-encode of the
+     * envelope shape stays distinguishable on read-back.
+     */
+    private const WAVEFORM_VERSION = 1;
+
+    /**
+     * The mono PCM sample rate we decode at — modest on purpose: peak envelopes are
+     * coarse, so 8 kHz is plenty and keeps the decode cheap.
+     */
+    private const WAVEFORM_SAMPLE_RATE = 8000;
+
+    /**
+     * The full-scale amplitude of signed 16-bit PCM, used to normalize peaks 0..100.
+     */
+    private const PCM_S16_MAX = 32768;
+
+    /**
+     * @param  array<string, mixed>  $meta
+     * @return array<string, mixed>
+     */
+    public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+    {
+        if ($type !== AttachmentType::Voice) {
+            return $meta;
+        }
+
+        $path = (string) $file->getRealPath();
+
+        // REQUIRED: a failed duration probe throws and aborts the upload.
+        $probed = $this->probe(path: $path);
+
+        // BEST-EFFORT: peaks are added only when ffmpeg decodes cleanly; on any
+        // failure this returns [] and the upload proceeds with duration alone.
+        $waveform = $this->waveform(path: $path);
+
+        return [...$meta, ...$probed, ...$waveform];
+    }
+
+    /**
+     * Run ffprobe against the file and return the measured facts, or throw when the
+     * binary is missing or the probe fails / yields no usable duration.
+     *
+     * @return array<string, mixed>
+     */
+    private function probe(string $path): array
+    {
+        $binary = (new ExecutableFinder)->find('ffprobe');
+
+        if ($binary === null) {
+            throw MediaProbeUnavailableException::binaryMissing();
+        }
+
+        $process = new Process([
+            $binary,
+            '-v', 'error',
+            '-show_entries', 'format=duration:stream=codec_name',
+            '-of', 'json',
+            $path,
+        ]);
+        $process->setTimeout($this->timeoutSeconds());
+
+        $outputBytes = 0;
+
+        try {
+            $process->run(static function (string $type, string $buffer) use (&$outputBytes): void {
+                $outputBytes += strlen($buffer);
+
+                if ($outputBytes > self::MAX_PROBE_OUTPUT_BYTES) {
+                    throw new RuntimeException('probe output exceeded its byte limit');
+                }
+            });
+        } catch (Throwable $exception) {
+            throw MediaProbeUnavailableException::probeFailed(reason: $exception->getMessage());
+        }
+
+        if (! $process->isSuccessful()) {
+            throw MediaProbeUnavailableException::probeFailed(
+                reason: trim($process->getErrorOutput()) ?: 'non-zero exit',
+            );
+        }
+
+        return $this->parse(output: $process->getOutput());
+    }
+
+    /**
+     * Parse ffprobe's JSON into the metadata shape. A missing/non-numeric duration
+     * is a probe failure — we do not guess.
+     *
+     * @return array<string, mixed>
+     */
+    private function parse(string $output): array
+    {
+        /** @var array<string, mixed>|null $decoded */
+        $decoded = json_decode($output, associative: true);
+
+        $format = is_array($decoded) && is_array($decoded['format'] ?? null) ? $decoded['format'] : [];
+        $duration = $format['duration'] ?? null;
+
+        if (! is_numeric($duration)) {
+            throw MediaProbeUnavailableException::probeFailed(reason: 'no duration in ffprobe output');
+        }
+
+        $meta = ['duration_ms' => (int) round((float) $duration * 1000)];
+
+        $codec = $this->firstCodec(decoded: is_array($decoded) ? $decoded : []);
+
+        if ($codec !== null) {
+            $meta['codec'] = $codec;
+        }
+
+        return $meta;
+    }
+
+    /**
+     * The codec name of the first stream, when ffprobe reported one.
+     *
+     * @param  array<string, mixed>  $decoded
+     */
+    private function firstCodec(array $decoded): ?string
+    {
+        $streams = is_array($decoded['streams'] ?? null) ? $decoded['streams'] : [];
+        $first = is_array($streams[0] ?? null) ? $streams[0] : [];
+        $codec = $first['codec_name'] ?? null;
+
+        return is_string($codec) && $codec !== '' ? $codec : null;
+    }
+
+    /**
+     * BEST-EFFORT peak envelope. Decodes the clip to mono s16le PCM via ffmpeg and
+     * downsamples it into the configured bucket count. Returns the meta fragment
+     * `['waveform_peaks' => int[], 'waveform_version' => 1]` on success, or an empty
+     * array on ANY failure (ffmpeg missing, non-zero exit, empty/odd output) — the
+     * caller then keeps duration and simply omits the waveform. Never throws, never
+     * fabricates.
+     *
+     * @return array<string, mixed>
+     */
+    private function waveform(string $path): array
+    {
+        $binary = (new ExecutableFinder)->find('ffmpeg');
+
+        if ($binary === null) {
+            return [];
+        }
+
+        // Bound the DECODED output with -t: ffmpeg decodes faster than realtime, so
+        // without a duration cap a small, highly-compressed but hours-long clip would
+        // emit an unbounded PCM stream that getOutput()+unpack() explode into a
+        // multi-GB PHP array — OOMing this SYNCHRONOUS upload worker. -t caps the
+        // decoded seconds deterministically regardless of container/compression;
+        // peaks then cover at most the first max_seconds of the note (acceptable
+        // degradation for an over-long clip; the wall-clock timeout is a backstop).
+        $maxSeconds = min(self::MAX_WAVEFORM_SECONDS, max(1, (int) config('chatom-voice-message.waveform.max_seconds', 300)));
+
+        $process = new Process([
+            $binary,
+            '-i', $path,
+            '-ac', '1',
+            '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
+            '-t', (string) $maxSeconds,
+            '-f', 's16le',
+            '-',
+        ]);
+        $process->setTimeout($this->timeoutSeconds());
+
+        $outputBytes = 0;
+        $maxOutputBytes = $maxSeconds * self::WAVEFORM_SAMPLE_RATE * 2 + 8192;
+
+        try {
+            $process->run(static function (string $type, string $buffer) use (&$outputBytes, $maxOutputBytes): void {
+                $outputBytes += strlen($buffer);
+
+                if ($outputBytes > $maxOutputBytes) {
+                    throw new RuntimeException('waveform output exceeded its byte limit');
+                }
+            });
+        } catch (Throwable) {
+            return [];
+        }
+
+        if (! $process->isSuccessful()) {
+            return [];
+        }
+
+        $peaks = $this->peaksFromPcm(pcm: $process->getOutput());
+
+        if ($peaks === []) {
+            return [];
+        }
+
+        return [
+            'waveform_peaks' => $peaks,
+            'waveform_version' => self::WAVEFORM_VERSION,
+        ];
+    }
+
+    /**
+     * Distil a signed-16-bit little-endian mono PCM stream into a fixed number of
+     * peak buckets, each the normalized (0..100) peak absolute amplitude within it.
+     *
+     * EDGE: the bucket count is config('chatom-voice-message.waveform.peaks'). A clip with FEWER
+     * samples than buckets yields fewer peaks (one per available sample) rather than
+     * padded zeros — the renderer treats the array length as the bar count.
+     *
+     * @return list<int>
+     */
+    private function peaksFromPcm(string $pcm): array
+    {
+        $bucketCount = max(1, (int) config('chatom-voice-message.waveform.peaks', 64));
+
+        // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
+        // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
+        // silently byte-swap peaks on a big-endian host). 1-indexed, so array_values
+        // reseats to a 0-based list before chunking.
+        /** @var array<int, int>|false $samples */
+        $samples = unpack('v*', $pcm);
+
+        if ($samples === false || $samples === []) {
+            return [];
+        }
+
+        $samples = array_values($samples);
+        $sampleCount = count($samples);
+        $bucketCount = min($bucketCount, $sampleCount);
+        $bucketSize = (int) ceil($sampleCount / $bucketCount);
+
+        $peaks = [];
+
+        foreach (array_chunk($samples, $bucketSize) as $bucket) {
+            $peak = 0;
+
+            foreach ($bucket as $sample) {
+                // Map the unsigned 16-bit LE value back to its signed magnitude:
+                // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose
+                // absolute amplitude is 65536 - v. peak = the larger deviation.
+                $magnitude = $sample < self::PCM_S16_MAX ? $sample : 65536 - $sample;
+                $peak = max($peak, $magnitude);
+            }
+
+            $peaks[] = (int) round($peak / self::PCM_S16_MAX * 100);
+        }
+
+        return $peaks;
+    }
+
+    private function timeoutSeconds(): float
+    {
+        return max(0.05, min(self::TIMEOUT_SECONDS, (float) config('chatom-voice-message.probe.timeout_seconds', self::TIMEOUT_SECONDS)));
+    }
+}

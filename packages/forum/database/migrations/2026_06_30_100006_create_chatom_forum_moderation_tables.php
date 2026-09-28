@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Schema\ForumModerationTables;
+use Chatom\Forum\Internal\Schema\ForumModerationTables;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;

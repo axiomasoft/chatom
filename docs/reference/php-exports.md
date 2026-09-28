@@ -24,7 +24,7 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 | `axiomasoft/chatom-poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
 | `axiomasoft/chatom-presence` | `Chatom\Presence\PresenceServiceProvider` | `packages/presence/composer.json` |
 | `axiomasoft/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
-| `axiomasoft/chatom-voice` | `Chatom\Voice\VoiceServiceProvider` | `packages/voice/composer.json` |
+| `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\VoiceMessageServiceProvider` | `packages/voice-message/composer.json` |
 | `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\WebhooksServiceProvider` | `packages/webhooks/composer.json` |
 
 ## Artisan commands
@@ -140,5 +140,5 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Poll\PollServiceProvider`
 - `Chatom\Presence\PresenceServiceProvider`
 - `Chatom\Search\SearchServiceProvider`
-- `Chatom\Voice\VoiceServiceProvider`
+- `Chatom\VoiceMessage\VoiceMessageServiceProvider`
 - `Chatom\Webhooks\WebhooksServiceProvider`

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy;
 
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Attachments\Http\Resources\AttachmentResource;
+use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Models\Message;

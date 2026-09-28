@@ -26,7 +26,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\ParseMentions;
 use Chatom\Outbox\Models\OutboxMessage;
-use Chatom\Webhooks\Services\WebhookDispatcher;
+use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

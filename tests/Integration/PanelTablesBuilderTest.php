@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\Schema;
 
 /**

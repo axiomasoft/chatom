@@ -11,7 +11,7 @@ This note is a **current** upgrade claim: [Release truth](/reference/release-tru
 | NAME-ACTOR | `accepted_by_member_id` |
 | NAME-SCHEMA | `PanelTablesBuilder` |
 | NAME-A14 | current boolean, timestamp, metadata, and state spellings |
-| NAME-VENDOR | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice` |
+| NAME-VENDOR | `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice-message` |
 | NAME-CORE | `axiomasoft/chatom` |
 | NAME-LAYOUT | technical-first tree, except the later Reactions pilot |
 

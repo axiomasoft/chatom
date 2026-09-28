@@ -7,7 +7,7 @@ namespace Chatom\Webhooks\Legacy;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Webhooks\Schema\WebhookTables;
+use Chatom\Webhooks\Internal\Schema\WebhookTables;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final readonly class WebhookPanelSchema implements PanelSchemaContributor

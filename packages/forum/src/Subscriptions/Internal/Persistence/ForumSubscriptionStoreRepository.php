@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Subscriptions\Internal\Persistence;
+
+use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionLevel;
+use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+
+/**
+ * Write side of the forum subscription store: the idempotent per-(member, target)
+ * upsert of a level and the delete. Opens no transactions and dispatches no events —
+ * it runs inside the subscription Actions and each owns its lifecycle.
+ *
+ * The one-subscription-per-(member, target) rule is the DATABASE's job (UNIQUE
+ * member_id, target_type, target_id). The upsert is keyed on that unique triple via
+ * updateOrCreate, so a concurrent duplicate create collides on the constraint and
+ * UPDATES the same row instead of inserting a second — never a read-then-check-then-write.
+ */
+final readonly class ForumSubscriptionStoreRepository
+{
+    /**
+     * Create or update the member's subscription on a target to $level. An UPSERT keyed
+     * on the unique (member_id, target_type, target_id) triple: create sets the level,
+     * a repeat with a new level switches it. Returns the resulting row.
+     */
+    public function upsert(
+        string $memberId,
+        ForumSubscriptionTarget $targetType,
+        string $targetId,
+        ForumSubscriptionLevel $level,
+    ): ForumSubscription {
+        return ForumSubscription::query()->updateOrCreate(
+            attributes: [
+                'member_id' => $memberId,
+                'target_type' => $targetType->value,
+                'target_id' => $targetId,
+            ],
+            values: [
+                'level' => $level->value,
+            ],
+        );
+    }
+
+    /**
+     * Delete the member's subscription on a target. Idempotent: deleting an absent
+     * subscription is a no-op. Returns whether a row was removed.
+     */
+    public function delete(
+        string $memberId,
+        ForumSubscriptionTarget $targetType,
+        string $targetId,
+    ): bool {
+        return ForumSubscription::query()
+            ->forTarget($memberId, $targetType, $targetId)
+            ->delete() > 0;
+    }
+}

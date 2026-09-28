@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments;
 
-use Chatom\Attachments\Commands\SweepAttachmentsCommand;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Contracts\AttachmentStoreRepository;
-use Chatom\Attachments\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Internal\Console\SweepAttachmentsCommand;
+use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
+use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
+use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Legacy\AttachmentMessageContribution;
 use Chatom\Attachments\Legacy\AttachmentPanelSchema;
 use Chatom\Attachments\Legacy\AttachmentPurgeParticipant;
 use Chatom\Attachments\Legacy\AttachmentsCapabilityEvaluator;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Attachments\Pipeline\PersistAttachments;
-use Chatom\Attachments\Pipeline\ValidateAttachments;
-use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
-use Chatom\Attachments\Support\NullAttachmentProbe;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
 use Chatom\Messages\Models\Message;

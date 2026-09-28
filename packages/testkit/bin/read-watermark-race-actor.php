@@ -12,7 +12,7 @@ use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\ReadReceiptService;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

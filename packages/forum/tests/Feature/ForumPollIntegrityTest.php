@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
-use Chatom\Forum\Models\Taxonomy\ForumCategory;
-use Chatom\Forum\Models\Taxonomy\ForumCategoryTagRule;
-use Chatom\Forum\Models\Taxonomy\ForumTag;
-use Chatom\Forum\Models\Taxonomy\ForumTagGroup;
-use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Forum\Services\Ranking\ForumRankKey;
+use Chatom\Forum\Internal\Services\ForumCompanionContext;
+use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroup;
 use Chatom\Spaces\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;

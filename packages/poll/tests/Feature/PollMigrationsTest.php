@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\PollExtension;
-use Chatom\Poll\Models\PollVote;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

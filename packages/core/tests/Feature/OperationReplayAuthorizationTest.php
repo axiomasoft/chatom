@@ -17,8 +17,8 @@ use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Testkit\Fixtures\Extensions\CounterExtension;
-use Chatom\Testkit\Fixtures\Extensions\CounterExtensionFixture;
+use Chatom\Testkit\Internal\Services\CounterExtension;
+use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

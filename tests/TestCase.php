@@ -12,10 +12,10 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Search\SearchServiceProvider;
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
-use Chatom\Voice\Testing\FakeAttachmentProbe;
-use Chatom\Voice\VoiceServiceProvider;
+use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Foundation\Application;
 
@@ -45,7 +45,7 @@ abstract class TestCase extends PackageTestCase
      * core test asserts an exact channel-type count) and no tables yet.
      *
      * VoiceServiceProvider joins on the extension axis like PollServiceProvider: its
-     * register() PUSHES the chatom.voice definition onto chatom.extensions and binds
+     * register() PUSHES the chatom.voice-message definition onto chatom.extensions and binds
      * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
      * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
      * ffprobe binary is needed.
@@ -63,7 +63,7 @@ abstract class TestCase extends PackageTestCase
             SearchServiceProvider::class,
             PollServiceProvider::class,
             ForumServiceProvider::class,
-            VoiceServiceProvider::class,
+            VoiceMessageServiceProvider::class,
         ];
     }
 

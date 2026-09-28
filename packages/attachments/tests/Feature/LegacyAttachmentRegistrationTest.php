@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Pipeline\PersistAttachments;
-use Chatom\Attachments\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
+use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Messages\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Pipeline\AttachExtensions;

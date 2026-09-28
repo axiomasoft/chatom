@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Enums\DeliveryScope;
+use Chatom\Webhooks\Internal\Services\EndpointAudience;
+use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\Services\EndpointAudience;
-use Chatom\Webhooks\Services\WebhookSignature;
 use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

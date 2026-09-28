@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Testkit\Concurrency\BarrierTimeoutException;
-use Chatom\Testkit\Concurrency\ConcurrencyScenario;
-use Chatom\Testkit\Concurrency\PhysicalConnection;
-use Chatom\Testkit\Concurrency\SharedConnectionDetectedException;
-use Chatom\Testkit\Database\TestDatabaseGuard;
-use Chatom\Testkit\Database\UnsafeTestDatabaseException;
+use Chatom\Testkit\Exceptions\BarrierTimeoutException;
+use Chatom\Testkit\Exceptions\SharedConnectionDetectedException;
+use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
+use Chatom\Testkit\Internal\Services\ConcurrencyScenario;
+use Chatom\Testkit\Internal\Services\PhysicalConnection;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\DB;
 
 function harnessConfig(): array

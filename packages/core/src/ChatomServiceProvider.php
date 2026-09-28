@@ -166,7 +166,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // Server-authoritative metadata enrichment for uploads (never trust the
         // client for facts like a voice message's duration). The default is an
         // identity pass-through so core behaviour is byte-identical; a companion
-        // package (axiomasoft/chatom-voice) binds a real probe over this default.
+        // package (axiomasoft/chatom-voice-message) binds a real probe over this default.
 
         // PresenceStore / PushDriver are resolved through the ChatManager driver
         // registry; bind the contracts to the configured driver so pipes and

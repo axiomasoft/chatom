@@ -19,7 +19,7 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 | `@axiomasoft/chatom` | `.`, `./package.json`, `./react`, `./vue`, `./vue/style.css`, `./vue/theme.css`, `./vue/theme/*.css`, `./widget`, `./widget/chatom-widget.js` | `packages/core/package.json` |
 | `@axiomasoft/chatom-forum` | `.`, `./package.json`, `./vue`, `./vue/style.css` | `packages/forum/package.json` |
 | `@axiomasoft/chatom-poll` | `./package.json`, `./vue`, `./vue/style.css` | `packages/poll/package.json` |
-| `@axiomasoft/chatom-voice` | `./package.json`, `./vue`, `./vue/style.css` | `packages/voice/package.json` |
+| `@axiomasoft/chatom-voice-message` | `./package.json`, `./vue`, `./vue/style.css` | `packages/voice-message/package.json` |
 
 ## `@axiomasoft/chatom` symbols
 

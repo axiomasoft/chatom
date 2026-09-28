@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Config;
-use Chatom\Search\Http\Controllers\SearchController;
+use Chatom\Search\Internal\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(Config::routePrefix())

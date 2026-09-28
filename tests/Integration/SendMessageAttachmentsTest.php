@@ -18,7 +18,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Voice\Testing\FakeAttachmentProbe;
+use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  * INSIDE the send transaction (PersistAttachments runs after PersistMessage, before
  * the side-effect pipes), and a read-back — send response or history — exposes the
  * rows through MessageResource's attachments[] identically. The whole point of the
- * slice: a chatom.voice / chatom.image node's attachmentIndex resolves to the
+ * slice: a chatom.voice-message / chatom.image node's attachmentIndex resolves to the
  * persisted attachment, so the read-back carries the server-probed meta.duration_ms
  * that slice 1 could not surface.
  *
@@ -343,12 +343,12 @@ it('exposes an empty attachments[] for a message sent without attachments', func
 
 // ===========================================================================
 // 3. STORAGE_ATTACHMENT resolvability — the whole point of the slice.
-//    A chatom.voice / chatom.image node's attachmentIndex resolves to the
+//    A chatom.voice-message / chatom.image node's attachmentIndex resolves to the
 //    persisted attachment on read-back, and its meta rides along (voice:
 //    the server-probed duration_ms 18342 slice 1 could not surface).
 // ===========================================================================
 
-it('resolves a chatom.voice node attachmentIndex to the persisted voice attachment on read-back', function (): void {
+it('resolves a chatom.voice-message node attachmentIndex to the persisted voice attachment on read-back', function (): void {
     $sender = attachSender();
     $channel = attachChannel($sender);
 
@@ -358,7 +358,7 @@ it('resolves a chatom.voice node attachmentIndex to the persisted voice attachme
             [
                 'type' => 'extension',
                 'attrs' => [
-                    'ext' => 'chatom.voice',
+                    'ext' => 'chatom.voice-message',
                     'instanceId' => 'v-1',
                     'version' => 1,
                     'fallbackText' => '[voice]',
@@ -390,7 +390,7 @@ it('resolves a chatom.voice node attachmentIndex to the persisted voice attachme
 
     // The voice extension node carries attachmentIndex 0.
     $voiceNode = collect($payload['extensions'])
-        ->first(fn (array $ext): bool => ($ext['type'] ?? null) === 'chatom.voice');
+        ->first(fn (array $ext): bool => ($ext['type'] ?? null) === 'chatom.voice-message');
 
     expect($voiceNode)->not->toBeNull()
         ->and($voiceNode['data']['attachmentIndex'])->toBe(0);

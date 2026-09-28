@@ -7,9 +7,9 @@ namespace Chatom\Poll;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Poll\Data\PollData;
-use Chatom\Poll\Handlers\PollHandler;
+use Chatom\Poll\Internal\Handlers\PollHandler;
+use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Models\PollExtension;
-use Chatom\Poll\Repair\PollTallyRebuilder;
 use Illuminate\Support\ServiceProvider;
 
 /**

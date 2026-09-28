@@ -42,26 +42,26 @@ export type TopicSlug = string;
 // ---------------------------------------------------------------------------
 
 /**
- * `Chatom\Forum\Enums\Ranking\ForumFeedSort` — the topic-list feed order behind
+ * `Chatom\Forum\Ranking\Enums\ForumFeedSort` — the topic-list feed order behind
  * `GET forum/topics?sort=`. Absent/unknown keeps the default (newest-first).
  */
 export type ForumFeedSort = "hot" | "top" | "latest" | "new";
 
 /**
- * `Chatom\Forum\Enums\Search\ForumSearchSort` — the search order behind
+ * `Chatom\Forum\Search\Enums\ForumSearchSort` — the search order behind
  * `GET forum/search?sort=`. Defaults to the cursor-safe `recent`.
  */
 export type ForumSearchSort = "recent" | "relevance";
 
 /**
- * `Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget` — what a subscription
+ * `Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget` — what a subscription
  * watches. `target_id` is: the topic's CHANNEL id (topic), a category id (category),
  * or a tag id (tag).
  */
 export type ForumSubscriptionTarget = "topic" | "category" | "tag";
 
 /**
- * `Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel` — the escalating watch
+ * `Chatom\Forum\Subscriptions\Enums\ForumSubscriptionLevel` — the escalating watch
  * level. `muted` also suppresses the unread indicator on the topic list.
  */
 export type ForumSubscriptionLevel =

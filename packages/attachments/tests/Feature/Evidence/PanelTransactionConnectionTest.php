@@ -13,7 +13,7 @@ use Chatom\Schema\PanelTablesBuilder;
 use Chatom\Spaces\Panel;
 use Chatom\Spaces\PanelRegistry;
 use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Database\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

@@ -7,7 +7,7 @@ namespace Chatom\Forum\Tests;
 use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
 
 abstract class TestCase extends PackageTestCase

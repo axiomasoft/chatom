@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class PackageTestCase extends Orchestra

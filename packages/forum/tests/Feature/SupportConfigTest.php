@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Config;
+use Chatom\Forum\ForumPanelProvider;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Forum\Panels\ForumPanelProvider;
 use Chatom\Spaces\DefaultChatPanel;
 
 /*

@@ -24,7 +24,7 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Receiver verification
 
-The POST includes `X-Chatom-Event`, `X-Chatom-Event-Id`, `X-Chatom-Delivery-Id`, `X-Chatom-Timestamp`, `X-Chatom-Key-Version`, `X-Chatom-Destination` and `X-Chatom-Signature`. The signature is a versioned HMAC over the exact body and those identity fields. Verify it with the current and, during its grace period, previous endpoint signing key. Reject timestamps outside the configured replay window and duplicate delivery IDs. The canonical byte sequence is defined by `Chatom\Webhooks\Services\WebhookSignature`; hashing the body alone does not verify a current delivery.
+The POST includes `X-Chatom-Event`, `X-Chatom-Event-Id`, `X-Chatom-Delivery-Id`, `X-Chatom-Timestamp`, `X-Chatom-Key-Version`, `X-Chatom-Destination` and `X-Chatom-Signature`. The signature is a versioned HMAC over the exact body and those identity fields. Verify it with the current and, during its grace period, previous endpoint signing key. Reject timestamps outside the configured replay window and duplicate delivery IDs. The canonical byte sequence is defined by `Chatom\Webhooks\Internal\Services\WebhookSignature`; hashing the body alone does not verify a current delivery.
 
 Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/guide/privacy) covers logging limits.
 

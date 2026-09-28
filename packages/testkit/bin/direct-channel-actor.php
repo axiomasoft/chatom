@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
-use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

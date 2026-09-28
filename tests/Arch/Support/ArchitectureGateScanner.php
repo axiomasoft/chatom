@@ -23,7 +23,7 @@ final class ArchitectureGateScanner
     public const COMPANION_PREFIXES = [
         'Chatom\\Forum\\',
         'Chatom\\Poll\\',
-        'Chatom\\Voice\\',
+        'Chatom\\VoiceMessage\\',
         'Chatom\\Webhooks\\',
         'Chatom\\Broadcasting\\',
         'Chatom\\Attachments\\',

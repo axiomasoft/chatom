@@ -1,0 +1,4 @@
+providers:
+  - Chatom\ChatomServiceProvider
+  - Chatom\Attachments\AttachmentsServiceProvider
+  - Chatom\VoiceMessage\VoiceMessageServiceProvider
