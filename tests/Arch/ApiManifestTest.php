@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Tests\Arch\Support\ApiManifest;
+use Chatom\Tests\Arch\Support\ApiManifestPlatform;
+use Chatom\Tests\Arch\Support\ApiSurface;
+use Chatom\Tests\TestCase;
+
+uses(TestCase::class);
+
+final class ApiManifestSignatureProbe
+{
+    public static function implicit(): self
+    {
+        return new self;
+    }
+
+    public static function explicit(): ApiManifestSignatureProbe
+    {
+        return new self;
+    }
+}
+
+it('preserves declared self separately from an explicit class return across PHP versions', function (): void {
+    expect(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'implicit')))
+        ->toBe('static implicit(): \\self')
+        ->and(ApiManifest::signature(new ReflectionMethod(ApiManifestSignatureProbe::class, 'explicit')))
+        ->toBe('static explicit(): \\ApiManifestSignatureProbe');
+});
+
+it('keeps every php-api.json manifest in sync with the code', function (): void {
+    $root = dirname(__DIR__, 2);
+    $surface = ApiSurface::fromRoot($root);
+    $manifests = (new ApiManifest($surface))->build(ApiManifestPlatform::collect($this->app, $root));
+
+    foreach ($manifests as $package => $manifest) {
+        $path = ApiManifest::path($root, $package);
+        $encoded = ApiManifest::encode($manifest);
+
+        if (getenv('CHATOM_UPDATE_API_MANIFEST') === '1') {
+            @mkdir(dirname($path), 0755, true);
+            file_put_contents($path, $encoded);
+
+            continue;
+        }
+        expect(is_file($path))->toBeTrue("Missing {$path}: run php scripts/generate-api-manifest.php")
+            ->and((string) file_get_contents($path))->toBe($encoded);
+    }
+    // No orphan manifest for a package that no longer has a surface.
+    $expected = array_map(static fn (string $p): string => ApiManifest::path($root, $p), array_keys($manifests));
+    expect(array_values(array_diff(glob($root.'/packages/*/resources/contracts/php-api.json') ?: [], $expected)))->toBe([]);
+});

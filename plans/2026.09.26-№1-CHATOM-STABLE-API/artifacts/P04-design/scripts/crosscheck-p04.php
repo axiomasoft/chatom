@@ -13,10 +13,28 @@ declare(strict_types=1);
 
 $root = getcwd();
 $plan = $root.'/plans/2026.09.26-№1-CHATOM-STABLE-API';
+// The proposal predates the accepted P03 vocabulary changes. Apply its
+// recorded exact PHP type-token renames without rewriting the frozen TSV.
+$renames = [];
+$rules = fopen($plan.'/artifacts/P03/rename-rules.csv', 'r');
+$header = fgetcsv($rules, escape: '');
+while (($row = fgetcsv($rules, escape: '')) !== false) {
+    $rule = array_combine($header, $row);
+    if ($rule['match'] === 'exact' && $rule['scope'] === ''
+        && in_array('php', explode('|', $rule['channels']), true)
+        && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $rule['from']) === 1) {
+        $renames[$rule['from']] = $rule['to'];
+    }
+}
+fclose($rules);
+$currentName = static fn (string $fqcn): string => implode('\\', array_map(
+    static fn (string $part): string => $renames[$part] ?? $part,
+    explode('\\', $fqcn),
+));
 $proposal = [];
 foreach (array_slice(file($plan.'/artifacts/P04-design/classification-p04.tsv', FILE_IGNORE_NEW_LINES), 1) as $line) {
     $c = explode("\t", $line);
-    $proposal[$c[0]] = ['verdict' => $c[4], 'item' => $c[5], 'target' => $c[8]];
+    $proposal[$currentName($c[0])] = ['verdict' => $c[4], 'item' => $c[5], 'target' => $currentName($c[8])];
 }
 
 if (! in_array('--final', $argv, true)) {

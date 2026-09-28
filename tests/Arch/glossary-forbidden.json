@@ -554,8 +554,8 @@
         },
         {
             "rule": "G09",
-            "path": "tests/Arch/__snapshots__/api-surface.snapshot.php",
-            "contains": "2 => 'voice',",
+            "path": "packages/attachments/resources/contracts/php-api.json",
+            "contains": "\"voice\",",
             "term": "voice"
         },
         {

@@ -1,0 +1,3857 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "core",
+    "types": {
+        "Chatom\\Actors\\ActorIdentity": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "id": "readonly string",
+                "namespace": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $namespace, string $id)",
+                "from": "static from(\\Chatom\\Actors\\Contracts\\Actor $actor): \\self"
+            }
+        },
+        "Chatom\\Actors\\Contracts\\Actor": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "getChatomAvatar": "getChatomAvatar(): ?string",
+                "getChatomId": "getChatomId(): int|string",
+                "getChatomName": "getChatomName(): string"
+            }
+        },
+        "Chatom\\Actors\\Contracts\\ActorProvider": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "resolveById": "resolveById(int|string $id): ?\\Chatom\\Actors\\Contracts\\Actor",
+                "resolveFromRequest": "resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Actors\\Contracts\\Actor"
+            }
+        },
+        "Chatom\\Agents\\Contracts\\Agent": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "implements": [
+                "Chatom\\Actors\\Contracts\\Actor"
+            ],
+            "methods": {
+                "handlerKey": "handlerKey(): string"
+            }
+        },
+        "Chatom\\Agents\\Contracts\\AgentHandler": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $incoming, string $channelId): ?string"
+            }
+        },
+        "Chatom\\Attributes\\Api": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "since": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $since)"
+            }
+        },
+        "Chatom\\Attributes\\Spi": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "constants": {
+                "CALL": "'call'",
+                "IMPLEMENT": "'implement'"
+            },
+            "properties": {
+                "kind": "readonly string",
+                "since": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $kind, string $since)"
+            }
+        },
+        "Chatom\\Audit\\Audits": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Audit\\Contracts\\AuditRecorder $recorder)",
+                "record": "record(\\Chatom\\Audit\\Enums\\AuditAction $action, \\Chatom\\Actors\\ActorIdentity $actor, array $target, string $outcome, ?string $correlationId = null): void"
+            }
+        },
+        "Chatom\\Audit\\Contracts\\AuditRecorder": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "record": "record(\\Chatom\\Audit\\Data\\AuditRecord $record): void",
+                "recorded": "recorded(): array"
+            }
+        },
+        "Chatom\\Audit\\Data\\AuditRecord": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "action": "readonly \\Chatom\\Audit\\Enums\\AuditAction",
+                "actorId": "readonly string",
+                "actorNamespace": "readonly string",
+                "correlationId": "readonly ?string",
+                "id": "readonly ?string",
+                "occurredAt": "readonly \\DateTimeImmutable",
+                "outcome": "readonly string",
+                "target": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Audit\\Enums\\AuditAction $action, string $actorNamespace, string $actorId, array $target, string $outcome, \\DateTimeImmutable $occurredAt, ?string $correlationId = null, ?string $id = null)",
+                "forActor": "static forActor(\\Chatom\\Audit\\Enums\\AuditAction $action, \\Chatom\\Actors\\Contracts\\Actor $actor, array $target, string $outcome, ?string $correlationId = null): \\self",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Audit\\DatabaseAuditRecorder": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Audit\\Contracts\\AuditRecorder"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Illuminate\\Database\\ConnectionInterface $connection, string $table = 'chatom_audit_records')",
+                "record": "record(\\Chatom\\Audit\\Data\\AuditRecord $record): void",
+                "recorded": "recorded(): array",
+                "target": "static target(array $target): array"
+            }
+        },
+        "Chatom\\Audit\\Enums\\AuditAction": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Role": "AUD-ROLE",
+                "Remove": "AUD-REMOVE",
+                "Moderate": "AUD-MODERATE",
+                "Endpoint": "AUD-ENDPOINT",
+                "Repair": "AUD-REPAIR",
+                "Redrive": "AUD-REDRIVE"
+            }
+        },
+        "Chatom\\Authorization\\Exceptions\\ActionNotAllowedException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Authorization\\Policies\\ChannelPolicy": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Authorization\\SenderAuthorization $authorization)",
+                "addMember": "addMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
+                "changeMemberRole": "changeMemberRole(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
+                "delete": "delete(\\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Channels\\Models\\Channel $channel): bool",
+                "muteMember": "muteMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
+                "removeMember": "removeMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
+                "update": "update(\\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Channels\\Models\\Channel $channel): bool",
+                "view": "view(\\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Channels\\Models\\Channel $channel): bool"
+            }
+        },
+        "Chatom\\Authorization\\Policies\\SpacePolicyResolver": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Illuminate\\Contracts\\Container\\Container $container, \\Chatom\\Spaces\\ScopeResolver $scopes)",
+                "forChannel": "forChannel(\\Chatom\\Channels\\Models\\Channel $channel): \\Chatom\\Authorization\\Policies\\ChannelPolicy",
+                "forMessage": "forMessage(\\Chatom\\Messages\\Models\\Message $message): \\Chatom\\Authorization\\Internal\\Policies\\MessagePolicy"
+            }
+        },
+        "Chatom\\Authorization\\SenderAuthorization": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Channels\\ChannelTypeRegistry $types)",
+                "allows": "allows(\\Chatom\\Members\\Models\\ChannelMember $member, \\Chatom\\Channels\\Enums\\ChannelAction $action, string $channelType): bool",
+                "canInteract": "canInteract(\\Chatom\\Members\\Models\\ChannelMember $member, string $channelType): bool",
+                "canReact": "canReact(\\Chatom\\Members\\Models\\ChannelMember $member, string $channelType): bool",
+                "isMuted": "isMuted(\\Chatom\\Members\\Models\\ChannelMember $member): bool",
+                "memberOf": "memberOf(string $channelId, int|string $userId, ?string $space = null): ?\\Chatom\\Members\\Models\\ChannelMember"
+            }
+        },
+        "Chatom\\Capabilities\\CapabilityRegistry": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(array $spaces)",
+                "all": "all(): array",
+                "forSpace": "forSpace(?string $spaceId): \\Chatom\\Capabilities\\Internal\\Services\\SpaceCapabilities",
+                "requireEnabled": "requireEnabled(string $spaceId, \\Chatom\\Capabilities\\Enums\\Capability $capability): void"
+            }
+        },
+        "Chatom\\Capabilities\\Enums\\Capability": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Attachments": "attachments",
+                "Reactions": "reactions",
+                "Pins": "pins",
+                "ExtensionChildStorage": "extension_child_storage"
+            }
+        },
+        "Chatom\\Capabilities\\Enums\\CapabilityState": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Disabled": "disabled",
+                "Enabled": "enabled",
+                "Misconfigured": "misconfigured",
+                "Absent": "absent"
+            },
+            "methods": {
+                "allowsRead": "allowsRead(): bool",
+                "allowsWrite": "allowsWrite(): bool"
+            }
+        },
+        "Chatom\\Capabilities\\Exceptions\\CapabilityAbsentException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "capability": "readonly \\Chatom\\Capabilities\\Enums\\Capability",
+                "state": "readonly \\Chatom\\Capabilities\\Enums\\CapabilityState"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Capabilities\\Enums\\Capability $capability, \\Chatom\\Capabilities\\Enums\\CapabilityState $state, string $message = '')"
+            }
+        },
+        "Chatom\\Channels\\ChannelTypePresets": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "definitions": "static definitions(): array"
+            }
+        },
+        "Chatom\\Channels\\ChannelTypeRegistry": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "all": "all(): array",
+                "fromConfig": "static fromConfig(array $types): \\self",
+                "get": "get(string $type): \\Chatom\\Channels\\Data\\ChannelTypeDefinition",
+                "has": "has(string $type): bool",
+                "register": "register(string $type, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $definition): void"
+            }
+        },
+        "Chatom\\Channels\\Contracts\\ChannelRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "activeMembers": "activeMembers(string $channelId, ?string $space = null): \\Illuminate\\Support\\Collection",
+                "addMember": "addMember(string $channelId, int|string $userId, \\Chatom\\Members\\Enums\\MemberRole $role, ?string $space = null): \\Chatom\\Members\\Models\\ChannelMember",
+                "advanceReadWatermark": "advanceReadWatermark(\\Chatom\\Members\\Models\\ChannelMember $member, int $targetPosition, string $lastReadMessageId, \\DateTimeInterface $readAt, ?string $space = null): \\Chatom\\ReadState\\Data\\ReadWatermarkAdvanceResult",
+                "archive": "archive(\\Chatom\\Channels\\Models\\Channel $channel): void",
+                "create": "create(array $attributes, ?string $space = null): \\Chatom\\Channels\\Models\\Channel",
+                "delete": "delete(\\Chatom\\Channels\\Models\\Channel $channel): void",
+                "find": "find(string $id, ?string $space = null): ?\\Chatom\\Channels\\Models\\Channel",
+                "findDirectChannel": "findDirectChannel(string $channelId, ?string $space = null): ?\\Chatom\\Channels\\Models\\Channel",
+                "getForUser": "getForUser(int|string $userId, ?string $space = null): \\Illuminate\\Support\\Collection",
+                "isMember": "isMember(string $channelId, int|string $userId, ?string $space = null): bool",
+                "lockChannelForSend": "lockChannelForSend(string $channelId, ?string $space = null): \\Chatom\\Channels\\Models\\Channel",
+                "lockChannelTransition": "lockChannelTransition(string $channelId, ?string $space = null): \\Chatom\\Channels\\Models\\Channel",
+                "lockMemberForReadMark": "lockMemberForReadMark(string $channelId, int|string $userId, ?string $space = null): ?\\Chatom\\Members\\Models\\ChannelMember",
+                "lockMembershipTransition": "lockMembershipTransition(string $channelId, int|string $userId, ?string $space = null): \\Chatom\\Members\\Data\\MembershipTransitionContext",
+                "markMemberRead": "markMemberRead(\\Chatom\\Members\\Models\\ChannelMember $member, string $lastReadMessageId, \\DateTimeInterface $readAt): \\Chatom\\Members\\Models\\ChannelMember",
+                "memberOf": "memberOf(string $channelId, int|string $userId, ?string $space = null): ?\\Chatom\\Members\\Models\\ChannelMember",
+                "membershipsOf": "membershipsOf(int|string $userId, ?string $space = null): \\Illuminate\\Support\\Collection",
+                "notifiableMemberIds": "notifiableMemberIds(string $channelId, int|string $exceptUserId, ?string $space = null): \\Illuminate\\Support\\Collection",
+                "paginateForUser": "paginateForUser(int|string $userId, ?string $type = null, bool $includeArchived = false, ?string $cursor = null, int $limit = 50, ?string $space = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator",
+                "paginateMembers": "paginateMembers(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator",
+                "projectLastMessageIfNewer": "projectLastMessageIfNewer(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message): void",
+                "removeMember": "removeMember(string $channelId, int|string $userId, ?string $space = null): void",
+                "roleOf": "roleOf(string $channelId, int|string $userId, ?string $space = null): ?\\Chatom\\Members\\Enums\\MemberRole",
+                "setMemberMute": "setMemberMute(string $channelId, int|string $userId, ?\\DateTimeInterface $until, ?string $space = null): \\Chatom\\Members\\Models\\ChannelMember",
+                "totalUnreadForUser": "totalUnreadForUser(int|string $userId, ?string $space = null): int",
+                "transitionChannelDelete": "transitionChannelDelete(\\Chatom\\Channels\\Models\\Channel $channel, int $expectedRevision): \\Chatom\\Channels\\Data\\ChannelTransitionResult",
+                "transitionChannelUpdate": "transitionChannelUpdate(\\Chatom\\Channels\\Models\\Channel $channel, array $attributes, int $expectedRevision): \\Chatom\\Channels\\Data\\ChannelTransitionResult",
+                "transitionMembershipAdd": "transitionMembershipAdd(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, \\Chatom\\Members\\Enums\\MemberRole $role, bool $bootstrap = false): \\Chatom\\Members\\Data\\MembershipTransitionResult",
+                "transitionMembershipMute": "transitionMembershipMute(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, ?\\DateTimeInterface $until): \\Chatom\\Members\\Data\\MembershipTransitionResult",
+                "transitionMembershipRemove": "transitionMembershipRemove(\\Chatom\\Members\\Data\\MembershipTransitionContext $context): \\Chatom\\Members\\Data\\MembershipTransitionResult",
+                "transitionMembershipRole": "transitionMembershipRole(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision): \\Chatom\\Members\\Data\\MembershipTransitionResult",
+                "update": "update(\\Chatom\\Channels\\Models\\Channel $channel, array $attributes): \\Chatom\\Channels\\Models\\Channel",
+                "updateMemberRole": "updateMemberRole(string $channelId, int|string $userId, \\Chatom\\Members\\Enums\\MemberRole $role, ?string $space = null): \\Chatom\\Members\\Models\\ChannelMember"
+            }
+        },
+        "Chatom\\Channels\\Data\\ChannelTransitionResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly ?\\Chatom\\Channels\\Models\\Channel",
+                "code": "readonly \\Chatom\\Channels\\Enums\\ChannelTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $code, ?\\Chatom\\Channels\\Models\\Channel $channel = null)",
+                "created": "static created(\\Chatom\\Channels\\Models\\Channel $channel): \\self",
+                "rejected": "static rejected(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $code): \\self",
+                "unchanged": "static unchanged(\\Chatom\\Channels\\Models\\Channel $channel): \\self"
+            }
+        },
+        "Chatom\\Channels\\Data\\ChannelTypeDefinition": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "attachments": "readonly bool",
+                "extraPipes": "readonly array",
+                "grants": "readonly array",
+                "reactions": "readonly bool",
+                "readEvents": "readonly bool",
+                "slowModeSeconds": "readonly int",
+                "threads": "readonly bool",
+                "typingEvents": "readonly bool"
+            },
+            "methods": {
+                "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [], array $extraPipes = [])",
+                "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Enums\\ChannelAction|string $action): bool",
+                "fromArray": "static fromArray(array $config): \\self",
+                "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null, ?array $extraPipes = null): \\self"
+            }
+        },
+        "Chatom\\Channels\\Data\\CreateChannelData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "createdBy": "readonly int|string",
+                "extraData": "readonly array",
+                "memberIds": "readonly array",
+                "name": "readonly ?string",
+                "settings": "readonly array",
+                "space": "readonly ?string",
+                "title": "readonly ?string",
+                "type": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $type, int|string $createdBy, ?string $space = null, ?string $name = null, ?string $title = null, array $memberIds = [], array $extraData = [], array $settings = [])"
+            }
+        },
+        "Chatom\\Channels\\Data\\QueryChannelsData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "cursor": "readonly ?string",
+                "includeArchived": "readonly bool",
+                "limit": "readonly int",
+                "space": "readonly ?string",
+                "type": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(?string $type = null, ?string $space = null, bool $includeArchived = false, ?string $cursor = null, int $limit = 50)"
+            }
+        },
+        "Chatom\\Channels\\Enums\\ChannelAction": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "SendMessage": "send_message",
+                "EditOwnMessage": "edit_own_message",
+                "DeleteOwnMessage": "delete_own_message",
+                "DeleteAnyMessage": "delete_any_message",
+                "AddMembers": "add_members",
+                "RemoveMembers": "remove_members",
+                "UpdateChannel": "update_channel",
+                "PinMessage": "pin_message",
+                "MuteMembers": "mute_members",
+                "AddReaction": "add_reaction",
+                "InteractWithExtension": "interact_with_extension",
+                "CreateTopic": "create_topic",
+                "AcceptAnswer": "accept_answer",
+                "ManageTags": "manage_tags"
+            }
+        },
+        "Chatom\\Channels\\Enums\\ChannelTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "StaleRevision": "stale_revision",
+                "InvalidIntent": "invalid_intent"
+            }
+        },
+        "Chatom\\Channels\\Events\\ChannelArchived": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "archived": "readonly bool",
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, bool $archived = true)"
+            }
+        },
+        "Chatom\\Channels\\Events\\ChannelCreated": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel)"
+            }
+        },
+        "Chatom\\Channels\\Events\\ChannelUpdated": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel)"
+            }
+        },
+        "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Channels\\Exceptions\\ChannelTransitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "outcome": "readonly \\Chatom\\Channels\\Enums\\ChannelTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Enums\\ChannelTransitionCode $outcome, string $message)"
+            }
+        },
+        "Chatom\\Channels\\Exceptions\\DirectChannelsUnsupportedException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forSpace": "static forSpace(string $space, string $strategy): \\self"
+            }
+        },
+        "Chatom\\Channels\\Exceptions\\InvalidChannelTypeException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Channels\\Models\\Channel": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "forceDeleting": "protected",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "bootSoftDeletes": "static bootSoftDeletes()",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "forceDelete": "forceDelete()",
+                "forceDeleteQuietly": "forceDeleteQuietly()",
+                "forceDeleted": "static forceDeleted($callback)",
+                "forceDeleting": "static forceDeleting($callback)",
+                "forceDestroy": "static forceDestroy($ids)",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getDeletedAtColumn": "getDeletedAtColumn()",
+                "getQualifiedDeletedAtColumn": "getQualifiedDeletedAtColumn()",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "initializeHasExtraData": "initializeHasExtraData(): void",
+                "initializeSoftDeletes": "initializeSoftDeletes()",
+                "isForceDeleting": "isForceDeleting()",
+                "members": "members(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+                "messages": "messages(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+                "newChatomKey": "protected newChatomKey(): string",
+                "performDeleteOnModel": "protected performDeleteOnModel()",
+                "pins": "pins(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+                "restore": "restore()",
+                "restoreQuietly": "restoreQuietly()",
+                "restored": "static restored($callback)",
+                "restoring": "static restoring($callback)",
+                "runSoftDelete": "protected runSoftDelete()",
+                "softDeleted": "static softDeleted($callback)",
+                "trashed": "trashed()",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\ChatManager": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Illuminate\\Contracts\\Container\\Container $container)",
+                "broadcastDriver": "broadcastDriver(?string $name = null): \\Chatom\\Realtime\\Contracts\\BroadcastDriver",
+                "extend": "extend(string $type, string $name, \\Closure $factory): \\static",
+                "presenceStore": "presenceStore(?string $name = null): \\Chatom\\Realtime\\Contracts\\PresenceStore",
+                "pushDriver": "pushDriver(?string $name = null): \\Chatom\\Notifications\\Contracts\\PushDriver",
+                "searchDriver": "searchDriver(?string $name = null): \\Chatom\\Messages\\Contracts\\SearchDriver",
+                "storageDriver": "storageDriver(?string $name = null): \\Chatom\\Storage\\Contracts\\StorageDriver"
+            }
+        },
+        "Chatom\\Chatom": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Internal\\Services\\ChannelService $channels, \\Chatom\\Messages\\Internal\\Services\\MessageService $messages, \\Chatom\\Reactions\\Internal\\Services\\ReactionService $reactions, \\Chatom\\Pins\\Internal\\Services\\PinService $pins, \\Chatom\\ReadState\\ReadReceiptService $readReceipts, \\Chatom\\Realtime\\Internal\\Services\\TypingService $typing, \\Chatom\\Realtime\\Internal\\Services\\PresenceService $presence, \\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "channels": "channels(): \\Chatom\\Channels\\Internal\\Services\\ChannelService",
+                "messages": "messages(): \\Chatom\\Messages\\Internal\\Services\\MessageService",
+                "pins": "pins(): \\Chatom\\Pins\\Internal\\Services\\PinService",
+                "presence": "presence(): \\Chatom\\Realtime\\Internal\\Services\\PresenceService",
+                "reactions": "reactions(): \\Chatom\\Reactions\\Internal\\Services\\ReactionService",
+                "readReceipts": "readReceipts(): \\Chatom\\ReadState\\ReadReceiptService",
+                "registerSpace": "registerSpace(\\Chatom\\Spaces\\ChatSpaceProvider|\\Chatom\\Spaces\\Space $space): void",
+                "space": "space(string $name = 'default'): \\Chatom\\Spaces\\Space",
+                "spaces": "spaces(): \\Chatom\\Spaces\\SpaceRegistry",
+                "typing": "typing(): \\Chatom\\Realtime\\Internal\\Services\\TypingService"
+            }
+        },
+        "Chatom\\ChatomServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        },
+        "Chatom\\Configuration\\Config": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "actorProvider": "static actorProvider(): ?string",
+                "channelTypes": "static channelTypes(): array",
+                "defaultSpace": "static defaultSpace(): ?string",
+                "driver": "static driver(string $type): string",
+                "extraDataEnabled": "static extraDataEnabled(): bool",
+                "idStrategy": "static idStrategy(): string",
+                "messagesMaxContentBytes": "static messagesMaxContentBytes(): int",
+                "messagesMaxDepth": "static messagesMaxDepth(): int",
+                "messagesMaxNodes": "static messagesMaxNodes(): int",
+                "model": "static model(string $key): string",
+                "nodes": "static nodes(): array",
+                "paginationDefault": "static paginationDefault(): int",
+                "paginationMax": "static paginationMax(): int",
+                "pipeline": "static pipeline(string $action): array",
+                "presenceTtl": "static presenceTtl(string $kind): int",
+                "routeMiddleware": "static routeMiddleware(): array",
+                "routePrefix": "static routePrefix(): string",
+                "spaces": "static spaces(): array",
+                "table": "static table(string $key): string",
+                "userModel": "static userModel(): ?string"
+            }
+        },
+        "Chatom\\Configuration\\Exceptions\\FrozenDefinitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Diagnostics\\Data\\CapabilityDiagnostic": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly string",
+                "message": "readonly string",
+                "remediation": "readonly string",
+                "scope": "readonly string",
+                "severity": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $code, string $severity, string $scope, string $message, string $remediation)",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Diagnostics\\Data\\DoctorFinding": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly string",
+                "message": "readonly string",
+                "remediation": "readonly string",
+                "severity": "readonly string",
+                "slice": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $code, string $severity, string $slice, string $message, string $remediation = '')",
+                "fromCapability": "static fromCapability(\\Chatom\\Diagnostics\\Data\\CapabilityDiagnostic $diagnostic): \\self",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Diagnostics\\Data\\DoctorReport": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "findings": "readonly array",
+                "generatedAt": "readonly string",
+                "ok": "readonly bool",
+                "slices": "readonly array",
+                "space": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Documents\\Contracts\\ExtensionHandler": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "handle": "handle(string $actionId, mixed $value, \\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Actor $actor): array"
+            }
+        },
+        "Chatom\\Documents\\Contracts\\MessageNodePayload": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "fromArray": "static fromArray(array $data): \\self",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Documents\\Contracts\\ProjectsActionState": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "projectAction": "projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Actor $actor): array"
+            }
+        },
+        "Chatom\\Documents\\Contracts\\ProvidesViewerProjection": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "projectForViewer": "projectForViewer(string $viewerId, array $instances): array"
+            }
+        },
+        "Chatom\\Documents\\Data\\ExtensionTypeDefinition": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "constants": {
+                "NODE_BLOCK": "'block'",
+                "NODE_INLINE": "'inline'",
+                "NODE_KINDS": "['block', 'inline']",
+                "POLICY_BOTH": "'both'",
+                "POLICY_REFERENCE": "'reference'",
+                "POLICY_SNAPSHOT": "'snapshot'",
+                "REFERENCE_POLICIES": "['snapshot', 'reference', 'both']",
+                "STORAGES": "['child_table', 'inline', 'attachment']",
+                "STORAGE_ATTACHMENT": "'attachment'",
+                "STORAGE_CHILD_TABLE": "'child_table'",
+                "STORAGE_INLINE": "'inline'"
+            },
+            "properties": {
+                "handler": "readonly ?string",
+                "interactive": "readonly bool",
+                "model": "readonly ?string",
+                "nodeKind": "readonly string",
+                "payload": "readonly ?string",
+                "referencePolicy": "readonly string",
+                "slug": "readonly string",
+                "storage": "readonly string",
+                "version": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(string $slug, int $version = 1, ?string $payload = null, bool $interactive = false, string $storage = self::STORAGE_INLINE, string $referencePolicy = self::POLICY_SNAPSHOT, ?string $handler = null, string $nodeKind = self::NODE_BLOCK, ?string $model = null)",
+                "fromArray": "static fromArray(array $config): \\self",
+                "hasPayload": "hasPayload(): bool",
+                "usesChildTable": "usesChildTable(): bool",
+                "with": "with(?string $slug = null, ?int $version = null, ?string $payload = null, ?bool $interactive = null, ?string $storage = null, ?string $referencePolicy = null, ?string $handler = null, ?string $nodeKind = null, ?string $model = null): \\self"
+            }
+        },
+        "Chatom\\Documents\\Data\\LinkCardData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Documents\\Contracts\\MessageNodePayload"
+            ],
+            "properties": {
+                "description": "readonly ?string",
+                "imageUrl": "readonly ?string",
+                "title": "readonly ?string",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $url, ?string $title = null, ?string $description = null, ?string $imageUrl = null)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Documents\\Data\\ResolvedExtension": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "data": "readonly array",
+                "fallbackText": "readonly ?string",
+                "instanceId": "readonly string",
+                "type": "readonly string",
+                "version": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(string $type, int $version, string $instanceId, ?string $fallbackText, array $data)",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Documents\\Events\\ExtensionUpdated": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorId": "readonly string",
+                "data": "readonly array",
+                "idempotencyKey": "readonly ?string",
+                "instanceId": "readonly string",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "type": "readonly string",
+                "version": "readonly int",
+                "viewerState": "readonly ?array"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey = null, ?array $viewerState = null)"
+            }
+        },
+        "Chatom\\Documents\\Exceptions\\DuplicateExtensionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Documents\\Exceptions\\ExtensionInstanceNotFoundException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Documents\\Exceptions\\ExtensionNotInteractiveException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Documents\\Exceptions\\UnknownExtensionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Documents\\ExtensionPresets": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "definitions": "static definitions(): array"
+            }
+        },
+        "Chatom\\Documents\\ExtensionRegistry": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "all": "all(): array",
+                "fromConfig": "static fromConfig(array $types): \\self",
+                "get": "get(string $slug): \\Chatom\\Documents\\Data\\ExtensionTypeDefinition",
+                "has": "has(string $slug): bool",
+                "isEmpty": "isEmpty(): bool",
+                "register": "register(\\Chatom\\Documents\\Data\\ExtensionTypeDefinition $definition): void"
+            }
+        },
+        "Chatom\\Documents\\MessageDocument": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "constants": {
+                "SCHEMA_VERSION": "1"
+            },
+            "properties": {
+                "content": "readonly array",
+                "schemaVersion": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $schemaVersion, array $content)",
+                "extensionNodes": "extensionNodes(): array",
+                "fromArray": "static fromArray(array $document): \\self",
+                "fromPlainText": "static fromPlainText(string $text): \\self",
+                "isEmpty": "isEmpty(): bool",
+                "mentionUserIds": "mentionUserIds(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Errors\\Enums\\ErrorCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "ActionNotAllowed": "action_not_allowed",
+                "AttachmentTooLarge": "attachment_too_large",
+                "AttachmentsDisabled": "attachments_disabled",
+                "CapabilityAbsent": "capability_absent",
+                "ChannelNotFound": "channel_not_found",
+                "DirectChannelsUnsupported": "direct_channels_unsupported",
+                "DuplicateExtension": "duplicate_extension",
+                "ExtensionInstanceNotFound": "extension_instance_not_found",
+                "ExtensionNotInteractive": "extension_not_interactive",
+                "FingerprintMismatch": "fingerprint_mismatch",
+                "FingerprintVersion": "fingerprint_version",
+                "Frozen": "frozen",
+                "FrozenDefinition": "frozen_definition",
+                "FeatureUnavailable": "feature_unavailable",
+                "InternalError": "internal_error",
+                "InvalidChannelType": "invalid_channel_type",
+                "InvalidConfiguration": "invalid_configuration",
+                "InvalidExtensionDefinition": "invalid_extension_definition",
+                "InvalidIntent": "invalid_intent",
+                "InvalidPipeline": "invalid_pipeline",
+                "MessageNotFound": "message_not_found",
+                "MessageRejected": "message_rejected",
+                "MixedConnection": "mixed_connection",
+                "NotAMember": "not_a_member",
+                "RateLimitExceeded": "rate_limit_exceeded",
+                "RepairRefused": "repair_refused",
+                "ReactionNotAllowed": "reaction_not_allowed",
+                "ReceiptContention": "receipt_contention",
+                "ReceiptIsolation": "receipt_isolation",
+                "ReceiptIntent": "receipt_intent",
+                "SharedStorage": "shared_storage",
+                "StaleRevision": "stale_revision",
+                "StaleScope": "stale_scope",
+                "StorageDriverUnavailable": "storage_driver_unavailable",
+                "Unauthorized": "unauthorized",
+                "Unauthenticated": "unauthenticated",
+                "UnknownExtension": "unknown_extension",
+                "UnknownSpace": "unknown_space",
+                "UnknownSpaceConnection": "unknown_space_connection",
+                "ValidationFailed": "validation_failed"
+            }
+        },
+        "Chatom\\Errors\\Exceptions\\ChatomException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "abstract"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
+            }
+        },
+        "Chatom\\Events\\Enums\\EventAudience": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Shared": "shared",
+                "Viewer": "viewer",
+                "Presence": "presence",
+                "Process": "process"
+            }
+        },
+        "Chatom\\Events\\Enums\\EventKind": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "DomainFact": "domain_fact",
+                "ViewerProjection": "viewer_projection",
+                "Ephemeral": "ephemeral",
+                "InProcess": "in_process"
+            }
+        },
+        "Chatom\\Events\\EventEnvelope": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "constants": {
+                "ENVELOPE_KEYS": "['event', 'event_id', 'version', 'occurred_at', 'space', 'actor_id', 'origin', 'resource_revision', 'channel_position', 'data']",
+                "VIEWER_KEYS": "['unread_count', 'viewer_state', 'voted', 'notifications', 'muted_until', 'last_read_at', 'last_read_position']"
+            },
+            "methods": {
+                "sharedData": "static sharedData(array $data): array",
+                "wrap": "static wrap(string $wireKey, string $eventId, array $data, string $space, ?string $actorId, string $origin = 'human', ?string $occurredAt = null, ?int $resourceRevision = null, ?int $channelPosition = null, bool $shared = true): array"
+            }
+        },
+        "Chatom\\Events\\EventFamilyRegistry": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "all": "static all(): array",
+                "findFamily": "static findFamily(string $family): ?\\Chatom\\Events\\Internal\\Services\\EventFamily",
+                "findWire": "static findWire(string $wireKey): ?\\Chatom\\Events\\Internal\\Services\\EventFamily",
+                "requireWire": "static requireWire(string $wireKey): \\Chatom\\Events\\Internal\\Services\\EventFamily",
+                "unknownDisposition": "static unknownDisposition(string $wireKey): string"
+            }
+        },
+        "Chatom\\Events\\Exceptions\\UnknownEventException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "InvalidArgumentException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct(string $wireKey)"
+            }
+        },
+        "Chatom\\Facades\\Chatom": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\Facades\\Facade"
+        },
+        "Chatom\\Http\\Contract\\ContractFiles": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "directory": "static directory(): string",
+                "openApi": "static openApi(): string",
+                "schema": "static schema(string $name): string"
+            }
+        },
+        "Chatom\\Http\\Controllers\\Controller": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "abstract"
+            ],
+            "extends": "Illuminate\\Routing\\Controller",
+            "methods": {
+                "actor": "protected actor(\\Illuminate\\Http\\Request $request): \\Chatom\\Actors\\Contracts\\Actor",
+                "authorizeOrFail": "protected authorizeOrFail(bool $allowed, string $message = 'This action is unauthorized.', string $exception = 'Chatom\\Members\\Exceptions\\NotAMemberException'): void",
+                "cursor": "protected cursor(\\Illuminate\\Http\\Request $request, string $scope): ?string",
+                "listScope": "protected listScope(\\Illuminate\\Http\\Request $request, string $feed, string $subject): string",
+                "paginationLimit": "protected paginationLimit(\\Illuminate\\Http\\Request $request): ?int",
+                "space": "protected space(\\Illuminate\\Http\\Request $request): ?string"
+            }
+        },
+        "Chatom\\Http\\Requests\\ChatomFormRequest": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "abstract"
+            ],
+            "extends": "Illuminate\\Foundation\\Http\\FormRequest",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Validation\\ValidatesWhenResolved",
+                "Stringable"
+            ],
+            "methods": {
+                "failedAuthorization": "protected failedAuthorization(): void",
+                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void"
+            }
+        },
+        "Chatom\\Http\\Resources\\Concerns\\FormatsTimestamps": {
+            "kind": "trait",
+            "layer": "unclassified",
+            "methods": {
+                "isoAttribute": "protected isoAttribute(string $key): ?string",
+                "stringId": "protected stringId(string $key): ?string"
+            }
+        },
+        "Chatom\\Http\\Resources\\CursorResourceCollection": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Http\\Resources\\Json\\AnonymousResourceCollection",
+            "implements": [
+                "ArrayAccess",
+                "Countable",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Responsable",
+                "IteratorAggregate",
+                "JsonSerializable",
+                "Traversable"
+            ],
+            "methods": {
+                "paginationInformation": "paginationInformation(mixed $request, mixed $paginated, array $default): array"
+            }
+        },
+        "Chatom\\Members\\Data\\MembershipTransitionContext": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember",
+                "space": "readonly ?string",
+                "userId": "readonly int|string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, int|string $userId, ?\\Chatom\\Members\\Models\\ChannelMember $member, ?string $space)"
+            }
+        },
+        "Chatom\\Members\\Data\\MembershipTransitionResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Members\\Enums\\MembershipTransitionCode",
+                "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember",
+                "previousRole": "readonly ?\\Chatom\\Members\\Enums\\MemberRole"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Members\\Enums\\MembershipTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?\\Chatom\\Members\\Enums\\MemberRole $previousRole = null)",
+                "created": "static created(\\Chatom\\Members\\Models\\ChannelMember $member, ?\\Chatom\\Members\\Enums\\MemberRole $previousRole = null): \\self",
+                "rejected": "static rejected(\\Chatom\\Members\\Enums\\MembershipTransitionCode $code): \\self",
+                "unchanged": "static unchanged(?\\Chatom\\Members\\Models\\ChannelMember $member = null): \\self"
+            }
+        },
+        "Chatom\\Members\\Enums\\MemberRole": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Owner": "owner",
+                "Moderator": "moderator",
+                "Member": "member",
+                "Guest": "guest"
+            },
+            "methods": {
+                "isPrivileged": "isPrivileged(): bool"
+            }
+        },
+        "Chatom\\Members\\Enums\\MembershipTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "InvalidIntent": "invalid_intent",
+                "Unauthorized": "unauthorized",
+                "Frozen": "frozen",
+                "StaleRevision": "stale_revision"
+            },
+            "methods": {
+                "emitsFact": "emitsFact(): bool",
+                "writesState": "writesState(): bool"
+            }
+        },
+        "Chatom\\Members\\Events\\MemberAdded": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "member": "readonly \\Chatom\\Members\\Models\\ChannelMember"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Members\\Models\\ChannelMember $member)"
+            }
+        },
+        "Chatom\\Members\\Events\\MemberRemoved": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "userId": "readonly int|string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, int|string $userId)"
+            }
+        },
+        "Chatom\\Members\\Events\\MemberRoleChanged": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "member": "readonly \\Chatom\\Members\\Models\\ChannelMember",
+                "previousRole": "readonly \\Chatom\\Members\\Enums\\MemberRole"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Members\\Models\\ChannelMember $member, \\Chatom\\Members\\Enums\\MemberRole $previousRole)"
+            }
+        },
+        "Chatom\\Members\\Exceptions\\MembershipTransitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "outcome": "readonly \\Chatom\\Members\\Enums\\MembershipTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Members\\Enums\\MembershipTransitionCode $outcome, string $message)"
+            }
+        },
+        "Chatom\\Members\\Exceptions\\NotAMemberException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Members\\Models\\ChannelMember": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Mentions\\Contracts\\MentionRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "forUser": "forUser(int|string $userId, ?string $cursor = null, int $limit = 50, ?string $space = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator",
+                "storeForMessage": "storeForMessage(string $messageId, array $userIds, ?string $space = null): void"
+            }
+        },
+        "Chatom\\Mentions\\Models\\Mention": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "constants": {
+                "UPDATED_AT": "null"
+            },
+            "properties": {
+                "chatomEntity": "protected string",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessagePipe": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessageRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "countUnread": "countUnread(string $channelId, int|string $readerId, ?int $afterPosition, ?string $space = null): int",
+                "create": "create(array $attributes, ?string $space = null): \\Chatom\\Messages\\Models\\Message",
+                "find": "find(string $id, ?string $space = null): ?\\Chatom\\Messages\\Models\\Message",
+                "findByClientMessageId": "findByClientMessageId(string $channelId, string $clientMessageId, ?string $space = null, int|string|null $senderId = null): ?\\Chatom\\Messages\\Models\\Message",
+                "findWithTrashed": "findWithTrashed(string $id, ?string $space = null): ?\\Chatom\\Messages\\Models\\Message",
+                "getHistory": "getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator",
+                "latestInChannel": "latestInChannel(string $channelId, ?string $space = null): ?\\Chatom\\Messages\\Models\\Message",
+                "lockMessageTransition": "lockMessageTransition(string $channelId, string $messageId, ?string $space = null): \\Chatom\\Operations\\Data\\MessageTransitionContext",
+                "softDelete": "softDelete(\\Chatom\\Messages\\Models\\Message $message): void",
+                "transitionMessageDelete": "transitionMessageDelete(\\Chatom\\Operations\\Data\\MessageTransitionContext $context, int $expectedRevision): \\Chatom\\Operations\\Data\\MessageTransitionResult",
+                "transitionMessageUpdate": "transitionMessageUpdate(\\Chatom\\Operations\\Data\\MessageTransitionContext $context, array $attributes, int $expectedRevision): \\Chatom\\Operations\\Data\\MessageTransitionResult",
+                "update": "update(\\Chatom\\Messages\\Models\\Message $message, array $attributes): \\Chatom\\Messages\\Models\\Message"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\RecoveryReader": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "read": "read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\SearchDriver": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "deleteMessage": "deleteMessage(string $messageId): void",
+                "indexMessage": "indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void",
+                "search": "search(string $channelId, string $query, int $limit = 20): \\Illuminate\\Support\\Collection"
+            }
+        },
+        "Chatom\\Messages\\Data\\EditMessageData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "body": "readonly string",
+                "content": "readonly ?\\Chatom\\Documents\\MessageDocument",
+                "expectedRevision": "readonly ?int",
+                "extraData": "readonly ?array"
+            },
+            "methods": {
+                "__construct": "__construct(string $body, ?\\Chatom\\Documents\\MessageDocument $content = null, ?array $extraData = null, ?int $expectedRevision = null)",
+                "forMessage": "static forMessage(\\Chatom\\Messages\\Models\\Message $message, string $body, ?\\Chatom\\Documents\\MessageDocument $content = null, ?array $extraData = null): \\self",
+                "from": "static from(array $attributes): \\self"
+            }
+        },
+        "Chatom\\Messages\\Data\\RecoveryNotice": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "entityId": "readonly string",
+                "family": "readonly string",
+                "fields": "readonly array",
+                "position": "readonly ?int",
+                "revision": "readonly ?int"
+            },
+            "methods": {
+                "__construct": "__construct(string $family, string $entityId, ?int $revision = null, ?int $position = null, array $fields = [])"
+            }
+        },
+        "Chatom\\Messages\\Data\\RecoveryRequest": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channelId": "readonly string",
+                "messageLimit": "readonly int",
+                "presentedCheckpoint": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, int $messageLimit = 50, ?string $presentedCheckpoint = null)"
+            }
+        },
+        "Chatom\\Messages\\Data\\SendMessageData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "body": "readonly string",
+                "channelId": "readonly string",
+                "clientMessageId": "readonly ?string",
+                "content": "readonly ?\\Chatom\\Documents\\MessageDocument",
+                "contributions": "readonly array",
+                "extraData": "readonly array",
+                "mentions": "readonly array",
+                "parentId": "readonly ?string",
+                "replyToId": "readonly ?string",
+                "sender": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "silent": "readonly bool",
+                "space": "readonly ?string",
+                "type": "readonly \\Chatom\\Messages\\Enums\\MessageType"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, \\Chatom\\Actors\\Contracts\\Actor $sender, string $body, ?\\Chatom\\Documents\\MessageDocument $content = null, \\Chatom\\Messages\\Enums\\MessageType $type = Chatom\\Messages\\Enums\\MessageType::Regular, ?string $space = null, ?string $replyToId = null, ?string $parentId = null, array $contributions = [], array $extraData = [], ?string $clientMessageId = null, array $mentions = [], bool $silent = false)",
+                "hasContributions": "hasContributions(): bool",
+                "with": "with(?string $body = null, ?\\Chatom\\Documents\\MessageDocument $content = null, ?array $mentions = null): \\self"
+            }
+        },
+        "Chatom\\Messages\\Enums\\DeleteScope": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "SelfOnly": "self",
+                "Everyone": "everyone"
+            }
+        },
+        "Chatom\\Messages\\Enums\\MessageStatus": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Sending": "sending",
+                "Sent": "sent",
+                "Delivered": "delivered",
+                "Read": "read",
+                "Pending": "pending",
+                "Hidden": "hidden"
+            },
+            "methods": {
+                "isHiddenFromStream": "isHiddenFromStream(): bool"
+            }
+        },
+        "Chatom\\Messages\\Enums\\MessageTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "StaleRevision": "stale_revision",
+                "InvalidIntent": "invalid_intent"
+            }
+        },
+        "Chatom\\Messages\\Enums\\MessageType": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Regular": "regular",
+                "System": "system",
+                "Ephemeral": "ephemeral",
+                "Error": "error",
+                "Deleted": "deleted"
+            }
+        },
+        "Chatom\\Messages\\Enums\\PositionSource": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Commit": "commit",
+                "Backfill": "backfill"
+            }
+        },
+        "Chatom\\Messages\\Events\\MessageDeleted": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "scope": "readonly \\Chatom\\Messages\\Enums\\DeleteScope"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Messages\\Enums\\DeleteScope $scope)"
+            }
+        },
+        "Chatom\\Messages\\Events\\MessageEdited": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "message": "readonly \\Chatom\\Messages\\Models\\Message"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message)"
+            }
+        },
+        "Chatom\\Messages\\Events\\MessageSending": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "data": "readonly \\Chatom\\Messages\\Data\\SendMessageData"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\SendMessageData $data)"
+            }
+        },
+        "Chatom\\Messages\\Events\\MessageSent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "data": "readonly \\Chatom\\Messages\\Data\\SendMessageData",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Messages\\Data\\SendMessageData $data)"
+            }
+        },
+        "Chatom\\Messages\\Exceptions\\InvalidPipelineException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Messages\\Exceptions\\MessageNotFoundException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Messages\\Exceptions\\MessageRejectedException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct(string $reason, string $message = '')",
+                "reason": "reason(): string"
+            }
+        },
+        "Chatom\\Messages\\Exceptions\\MessageTransitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "outcome": "readonly \\Chatom\\Messages\\Enums\\MessageTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Enums\\MessageTransitionCode $outcome, string $message)"
+            }
+        },
+        "Chatom\\Messages\\Exceptions\\RateLimitExceededException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct(int $retryAfter, string $message = '')",
+                "retryAfter": "retryAfter(): int"
+            }
+        },
+        "Chatom\\Messages\\Http\\Resources\\MessageResource": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Http\\Resources\\Json\\JsonResource",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Responsable",
+                "JsonSerializable"
+            ],
+            "methods": {
+                "collection": "static collection($resource): \\Chatom\\Http\\Resources\\CursorResourceCollection",
+                "toArray": "toArray(\\Illuminate\\Http\\Request $request): array",
+                "withResolvedExtensions": "withResolvedExtensions(array $nodes): \\self",
+                "withResponse": "withResponse(\\Illuminate\\Http\\Request $request, \\Symfony\\Component\\HttpFoundation\\Response $response): void",
+                "withSpaceExtras": "withSpaceExtras(array $extras): \\self",
+                "withViewerState": "withViewerState(array $viewerState): \\self"
+            }
+        },
+        "Chatom\\Messages\\MessageExtensionResolver": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Documents\\ExtensionRegistry $nodes, \\Chatom\\Capabilities\\CapabilityRegistry $capabilities)",
+                "resolve": "resolve(\\Chatom\\Messages\\Models\\Message $message, ?string $space = null): array",
+                "resolveMany": "resolveMany(iterable $messages, ?string $space = null): array"
+            }
+        },
+        "Chatom\\Messages\\Models\\Message": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "forceDeleting": "protected",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "bootSoftDeletes": "static bootSoftDeletes()",
+                "booted": "protected static booted(): void",
+                "casts": "protected casts(): array",
+                "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "forceDelete": "forceDelete()",
+                "forceDeleteQuietly": "forceDeleteQuietly()",
+                "forceDeleted": "static forceDeleted($callback)",
+                "forceDeleting": "static forceDeleting($callback)",
+                "forceDestroy": "static forceDestroy($ids)",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getDeletedAtColumn": "getDeletedAtColumn()",
+                "getQualifiedDeletedAtColumn": "getQualifiedDeletedAtColumn()",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "initializeHasExtraData": "initializeHasExtraData(): void",
+                "initializeSoftDeletes": "initializeSoftDeletes()",
+                "isForceDeleting": "isForceDeleting()",
+                "newChatomKey": "protected newChatomKey(): string",
+                "performDeleteOnModel": "protected performDeleteOnModel()",
+                "reactions": "reactions(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+                "replyTo": "replyTo(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "restore": "restore()",
+                "restoreQuietly": "restoreQuietly()",
+                "restored": "static restored($callback)",
+                "restoring": "static restoring($callback)",
+                "runSoftDelete": "protected runSoftDelete()",
+                "softDeleted": "static softDeleted($callback)",
+                "trashed": "trashed()",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\ApplyContentFilters": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\AuthorizeSender": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Authorization\\SenderAuthorization $authorization)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\BroadcastMessage": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\ChatManager $manager, \\Chatom\\Messages\\Pipeline\\SendContext $context, \\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\EnforceRateLimit": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Channels\\ChannelTypeRegistry $types, \\Chatom\\Messages\\Contracts\\MessageRepository $messages, \\Chatom\\Spaces\\ScopeResolver $scopes)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\NormalizeContent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\NotifyOfflineMembers": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\ChatManager $manager, \\Chatom\\Realtime\\Contracts\\PresenceStore $presence, \\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Messages\\Pipeline\\SendContext $context, \\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\ParseMentions": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\PersistExtensionNodeState": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Documents\\Internal\\Services\\ExtensionChildWriter $childWriter, \\Chatom\\Messages\\Pipeline\\SendContext $context)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\PersistMentions": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Mentions\\Contracts\\MentionRepository $mentions, \\Chatom\\Messages\\Pipeline\\SendContext $context)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\PersistMessage": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Contracts\\MessageRepository $messages, \\Chatom\\Messages\\Pipeline\\SendContext $context)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\RecordOutboxEvent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Outbox\\Contracts\\OutboundEventSink $outbox, \\Chatom\\Messages\\Pipeline\\SendContext $context)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\SendContext": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "properties": {
+                "operation": "readonly \\Chatom\\Operations\\Internal\\Pipeline\\OperationContext"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Operations\\Internal\\Pipeline\\OperationContext $operation)",
+                "deliveryIntentId": "deliveryIntentId(): ?string",
+                "hasMessage": "hasMessage(): bool",
+                "message": "message(): \\Chatom\\Messages\\Models\\Message",
+                "outcome": "outcome(): \\Chatom\\Operations\\Enums\\ReceiptCode",
+                "setDeliveryIntentId": "setDeliveryIntentId(string $deliveryIntentId): void",
+                "setMessage": "setMessage(\\Chatom\\Messages\\Models\\Message $message): void",
+                "setOutcome": "setOutcome(\\Chatom\\Operations\\Enums\\ReceiptCode $outcome): void"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\ValidateContent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Messages\\Contracts\\MessagePipe"
+            ],
+            "methods": {
+                "__construct": "__construct(?\\Chatom\\Documents\\Internal\\Services\\DocumentValidator $validator = null, ?\\Chatom\\Documents\\Internal\\Services\\PlainTextRenderer $renderer = null, ?\\Chatom\\Documents\\ExtensionRegistry $nodes = null)",
+                "handle": "handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed"
+            }
+        },
+        "Chatom\\Messages\\ViewerProjection": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Reactions\\Contracts\\ReactionRepository $reactions, \\Chatom\\Documents\\ExtensionRegistry $nodes, \\Illuminate\\Contracts\\Container\\Container $container, \\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Authorization\\SenderAuthorization $authorization)",
+                "forPage": "forPage(iterable $messages, \\Chatom\\Actors\\Contracts\\Actor $viewer, ?string $space = null, ?string $channelId = null): array"
+            }
+        },
+        "Chatom\\Notifications\\Contracts\\PushDriver": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "send": "send(int|string $userId, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void",
+                "sendBulk": "sendBulk(array $userIds, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void"
+            }
+        },
+        "Chatom\\Notifications\\Data\\PushNotificationData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "body": "readonly string",
+                "data": "readonly array",
+                "title": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $title, string $body, array $data = [])",
+                "from": "static from(array $attributes): \\self"
+            }
+        },
+        "Chatom\\Operations\\Contracts\\IdempotencyReceiptStore": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "execute": "execute(\\Chatom\\Spaces\\Space $space, \\Chatom\\Operations\\Data\\ReceiptIntent $intent, \\Closure $work, ?string $isolation = null): \\Chatom\\Operations\\Data\\ReceiptResult"
+            }
+        },
+        "Chatom\\Operations\\Data\\MessageTransitionContext": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "message": "readonly ?\\Chatom\\Messages\\Models\\Message",
+                "space": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, ?\\Chatom\\Messages\\Models\\Message $message, ?string $space)"
+            }
+        },
+        "Chatom\\Operations\\Data\\MessageTransitionResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Messages\\Enums\\MessageTransitionCode",
+                "message": "readonly ?\\Chatom\\Messages\\Models\\Message"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Enums\\MessageTransitionCode $code, ?\\Chatom\\Messages\\Models\\Message $message = null)",
+                "created": "static created(\\Chatom\\Messages\\Models\\Message $message): \\self",
+                "rejected": "static rejected(\\Chatom\\Messages\\Enums\\MessageTransitionCode $code): \\self",
+                "unchanged": "static unchanged(\\Chatom\\Messages\\Models\\Message $message): \\self"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptCompletion": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "deliveryIntentId": "readonly ?string",
+                "outcome": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode",
+                "resourceId": "readonly ?string",
+                "resourceType": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Operations\\Enums\\ReceiptCode $outcome, ?string $resourceType = null, ?string $resourceId = null, ?string $deliveryIntentId = null)"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptIntent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorId": "readonly string",
+                "actorNamespace": "readonly string",
+                "clientKey": "readonly string",
+                "fingerprint": "readonly \\Chatom\\Operations\\Internal\\Services\\OperationFingerprint",
+                "operation": "readonly string",
+                "targetKey": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $actorNamespace, string $actorId, string $operation, string $targetKey, string $clientKey, \\Chatom\\Operations\\Internal\\Services\\OperationFingerprint $fingerprint)"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "cause": "readonly ?\\Throwable",
+                "code": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode",
+                "receipt": "readonly ?\\Chatom\\Operations\\Models\\IdempotencyReceipt"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Operations\\Enums\\ReceiptCode $code, ?\\Chatom\\Operations\\Models\\IdempotencyReceipt $receipt = null, ?\\Throwable $cause = null)",
+                "ranDomainWork": "ranDomainWork(): bool"
+            }
+        },
+        "Chatom\\Operations\\Data\\SendMessageResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode",
+                "data": "readonly \\Chatom\\Messages\\Data\\SendMessageData",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Operations\\Enums\\ReceiptCode $code, \\Chatom\\Messages\\Data\\SendMessageData $data)"
+            }
+        },
+        "Chatom\\Operations\\Enums\\ReceiptCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "Replayed": "replayed",
+                "FingerprintMismatch": "fingerprint_mismatch",
+                "FingerprintVersion": "fingerprint_version",
+                "RolledBack": "rolled_back",
+                "InFlight": "in_flight"
+            },
+            "methods": {
+                "conflicts": "conflicts(): bool"
+            }
+        },
+        "Chatom\\Operations\\Exceptions\\ReceiptConflictException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "receiptCode": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Operations\\Enums\\ReceiptCode $receiptCode)"
+            }
+        },
+        "Chatom\\Operations\\Exceptions\\ReceiptContentionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "sqlstate": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $sqlstate, string $message, ?\\Throwable $previous = null)",
+                "fromQuery": "static fromQuery(\\Illuminate\\Database\\QueryException $exception): \\self"
+            }
+        },
+        "Chatom\\Operations\\Exceptions\\ReceiptIntentException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Operations\\Exceptions\\ReceiptIsolationException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Operations\\Exceptions\\UnknownFingerprintVersionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "version": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $version)"
+            }
+        },
+        "Chatom\\Operations\\Models\\IdempotencyReceipt": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "guarded": "protected",
+                "hidden": "protected",
+                "incrementing": "",
+                "keyType": "protected",
+                "primaryKey": "protected"
+            },
+            "methods": {
+                "casts": "protected casts(): array",
+                "getTable": "getTable(): string"
+            }
+        },
+        "Chatom\\Outbox\\Contracts\\OutboundEventSink": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "dispatch": "dispatch(\\Chatom\\Outbox\\Enums\\OutboxEvent $event, array $payload, ?string $space = null): void"
+            }
+        },
+        "Chatom\\Outbox\\Contracts\\OutboxConsumer": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "consume": "consume(\\Chatom\\Spaces\\Space $space, \\Chatom\\Outbox\\Data\\OutboxRecord $record): bool",
+                "key": "key(): string"
+            }
+        },
+        "Chatom\\Outbox\\Data\\OutboundIntent": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "stage": "static stage(\\Chatom\\Spaces\\Space $space, \\Chatom\\Outbox\\Enums\\OutboxEvent $event, string $eventId, array $payload, ?string $topic = null, ?int $resourceRevision = null, ?int $channelPosition = null): void"
+            }
+        },
+        "Chatom\\Outbox\\Data\\OutboxRecord": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "event": "readonly string",
+                "eventId": "readonly string",
+                "payload": "readonly array",
+                "topic": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $eventId, string $event, array $payload, ?string $topic)"
+            }
+        },
+        "Chatom\\Outbox\\Data\\OutboxStageResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "consumers": "readonly array",
+                "eventId": "readonly string",
+                "replayed": "readonly bool",
+                "status": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $eventId, string $status, bool $replayed, array $consumers)"
+            }
+        },
+        "Chatom\\Outbox\\Enums\\OutboxEvent": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "MessageCreated": "message.created",
+                "MessageUpdated": "message.updated",
+                "MessageDeleted": "message.deleted",
+                "ChannelCreated": "channel.created",
+                "ChannelUpdated": "channel.updated",
+                "MemberAdded": "member.added",
+                "MemberRemoved": "member.removed",
+                "ReactionAdded": "reaction.added",
+                "ReactionRemoved": "reaction.removed",
+                "MessageRead": "message.read",
+                "MessagePinned": "message.pinned",
+                "MessageUnpinned": "message.unpinned",
+                "ChannelArchived": "channel.archived",
+                "MemberRoleChanged": "member.role_changed",
+                "ExtensionUpdated": "extension.updated"
+            }
+        },
+        "Chatom\\Outbox\\Models\\OutboxMessage": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Outbox\\OutboxRelay": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\SpaceRegistry $spaces, \\Chatom\\Outbox\\OutboxWriter $writer)",
+                "process": "process(int $limit = 100): int"
+            }
+        },
+        "Chatom\\Outbox\\OutboxWriter": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Outbox\\Contracts\\OutboundEventSink"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "completeLocked": "completeLocked(\\Chatom\\Spaces\\Space $space, array $row): \\Chatom\\Outbox\\Data\\OutboxStageResult",
+                "dispatch": "dispatch(\\Chatom\\Outbox\\Enums\\OutboxEvent $event, array $payload, ?string $space = null): void",
+                "stage": "stage(\\Chatom\\Spaces\\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \\Chatom\\Outbox\\Data\\OutboxStageResult"
+            }
+        },
+        "Chatom\\Pins\\Contracts\\PinRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "lockPinTransition": "lockPinTransition(string $channelId, string $messageId, int|string $pinnedBy, ?string $space = null): \\Chatom\\Pins\\Data\\PinTransitionContext",
+                "paginateForChannel": "paginateForChannel(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator",
+                "pin": "pin(string $channelId, string $messageId, int|string $pinnedBy, ?string $space = null): \\Chatom\\Pins\\Models\\Pin",
+                "transitionPin": "transitionPin(\\Chatom\\Pins\\Data\\PinTransitionContext $context): \\Chatom\\Pins\\Data\\PinTransitionResult",
+                "transitionUnpin": "transitionUnpin(\\Chatom\\Pins\\Data\\PinTransitionContext $context): \\Chatom\\Pins\\Data\\PinTransitionResult",
+                "unpin": "unpin(string $channelId, string $messageId, ?string $space = null): bool"
+            }
+        },
+        "Chatom\\Pins\\Data\\PinTransitionContext": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember",
+                "message": "readonly ?\\Chatom\\Messages\\Models\\Message",
+                "pin": "readonly ?\\Chatom\\Pins\\Models\\Pin",
+                "pinnedBy": "readonly int|string",
+                "space": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, ?\\Chatom\\Members\\Models\\ChannelMember $member, ?\\Chatom\\Messages\\Models\\Message $message, ?\\Chatom\\Pins\\Models\\Pin $pin, int|string $pinnedBy, ?string $space)"
+            }
+        },
+        "Chatom\\Pins\\Data\\PinTransitionResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Pins\\Enums\\PinTransitionCode",
+                "pin": "readonly ?\\Chatom\\Pins\\Models\\Pin"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Pins\\Enums\\PinTransitionCode $code, ?\\Chatom\\Pins\\Models\\Pin $pin = null)",
+                "created": "static created(\\Chatom\\Pins\\Models\\Pin $pin): \\self",
+                "rejected": "static rejected(\\Chatom\\Pins\\Enums\\PinTransitionCode $code): \\self",
+                "unchanged": "static unchanged(?\\Chatom\\Pins\\Models\\Pin $pin = null): \\self"
+            }
+        },
+        "Chatom\\Pins\\Enums\\PinTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "InvalidIntent": "invalid_intent",
+                "Unauthorized": "unauthorized"
+            },
+            "methods": {
+                "emitsFact": "emitsFact(): bool",
+                "writesState": "writesState(): bool"
+            }
+        },
+        "Chatom\\Pins\\Events\\MessagePinned": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "pin": "readonly \\Chatom\\Pins\\Models\\Pin"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Pins\\Models\\Pin $pin)"
+            }
+        },
+        "Chatom\\Pins\\Events\\MessageUnpinned": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "userId": "readonly int|string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message, int|string $userId)"
+            }
+        },
+        "Chatom\\Pins\\Exceptions\\PinTransitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "outcome": "readonly \\Chatom\\Pins\\Enums\\PinTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Pins\\Enums\\PinTransitionCode $outcome, string $message)"
+            }
+        },
+        "Chatom\\Pins\\Models\\Pin": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "constants": {
+                "CREATED_AT": "null",
+                "UPDATED_AT": "null"
+            },
+            "properties": {
+                "chatomEntity": "protected string",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Plugins\\LegacyRegistration": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "capabilityEvaluator": "static capabilityEvaluator(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability, string $class): void",
+                "capabilityEvaluatorFor": "static capabilityEvaluatorFor(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability): ?\\Chatom\\Plugins\\Legacy\\CapabilityEvaluator",
+                "channelType": "static channelType(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $definition): void",
+                "defaultDriver": "static defaultDriver(\\Illuminate\\Contracts\\Foundation\\Application $app, string $type, string $name, string $coreFallback): void",
+                "doctorSlice": "static doctorSlice(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "doctorSlices": "static doctorSlices(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "extension": "static extension(\\Illuminate\\Contracts\\Foundation\\Application $app, string $slug, array $definition): void",
+                "insertSendPipe": "static insertSendPipe(\\Illuminate\\Contracts\\Foundation\\Application $app, string $pipe, string $after): void",
+                "messageContribution": "static messageContribution(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "messageContributions": "static messageContributions(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "messageEagerLoads": "static messageEagerLoads(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Spaces\\Space $space): array",
+                "outboxConsumer": "static outboxConsumer(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "outboxConsumers": "static outboxConsumers(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "provideFeature": "static provideFeature(\\Illuminate\\Contracts\\Foundation\\Application $app, string $feature): void",
+                "providedFeatures": "static providedFeatures(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
+                "pruner": "static pruner(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "pruners": "static pruners(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "purgeMember": "static purgeMember(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "purgeMembers": "static purgeMembers(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "space": "static space(\\Illuminate\\Contracts\\Foundation\\Application $app, string $provider): void",
+                "spaceEntities": "static spaceEntities(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
+                "spaceEntity": "static spaceEntity(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, string $suffix, string $model): void",
+                "spaceModels": "static spaceModels(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
+                "spaceSchema": "static spaceSchema(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
+                "spaceSchemas": "static spaceSchemas(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "spaceTables": "static spaceTables(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
+                "telemetryLabelValues": "static telemetryLabelValues(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, ?array $values = null): array"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\CapabilityEvaluator": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "state": "state(\\Chatom\\Spaces\\Space $space, array $config): \\Chatom\\Capabilities\\Enums\\CapabilityState"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\DoctorSliceContributor": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "slice": "slice(\\Chatom\\Spaces\\Space $space): array",
+                "sliceCode": "sliceCode(): string"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\MessageContribution": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "contentKey": "contentKey(): string",
+                "eagerLoads": "eagerLoads(\\Chatom\\Spaces\\Space $space): array",
+                "fromValidated": "fromValidated(array $validated): array",
+                "key": "key(): string",
+                "resourceFields": "resourceFields(\\Chatom\\Messages\\Models\\Message $message, \\Illuminate\\Http\\Request $request): array",
+                "sendRules": "sendRules(): array"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\MessagePurgeMember": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Space $space, string $messageId): bool",
+                "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\ProvidesErrorCode": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\Pruner": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "prune": "prune(\\Chatom\\Spaces\\SpaceRegistry $spaces, \\Carbon\\CarbonInterface $cutoff): string",
+                "retentionDays": "retentionDays(): int"
+            }
+        },
+        "Chatom\\Plugins\\Legacy\\SpaceSchemaContributor": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "create": "create(\\Chatom\\Spaces\\Space $space): void",
+                "createEntity": "createEntity(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "createsEntity": "createsEntity(string $entity): bool",
+                "drop": "drop(\\Chatom\\Spaces\\Space $space): void",
+                "dropEntity": "dropEntity(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "expectedTables": "expectedTables(\\Chatom\\Spaces\\Space $space): array",
+                "operationalIndexes": "operationalIndexes(\\Chatom\\Spaces\\Space $space): array"
+            }
+        },
+        "Chatom\\Reactions\\Contracts\\ReactionRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "add": "add(string $messageId, int|string $userId, string $emoji, ?string $space = null): \\Chatom\\Reactions\\Models\\Reaction",
+                "forMessage": "forMessage(string $messageId, ?string $space = null): \\Illuminate\\Support\\Collection",
+                "lockReactionTransition": "lockReactionTransition(string $channelId, string $messageId, int|string $userId, string $emoji, ?string $space = null): \\Chatom\\Reactions\\Data\\ReactionTransitionContext",
+                "ownReactionsForViewer": "ownReactionsForViewer(array $messageIds, int|string $userId, ?string $space = null): array",
+                "projectReactionSummary": "projectReactionSummary(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): void",
+                "remove": "remove(string $messageId, int|string $userId, string $emoji, ?string $space = null): bool",
+                "summaryFor": "summaryFor(string $messageId, ?string $space = null): array",
+                "transitionReactionAdd": "transitionReactionAdd(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): \\Chatom\\Reactions\\Data\\ReactionTransitionResult",
+                "transitionReactionRemove": "transitionReactionRemove(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): \\Chatom\\Reactions\\Data\\ReactionTransitionResult"
+            }
+        },
+        "Chatom\\Reactions\\Data\\ReactionTransitionContext": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "emoji": "readonly string",
+                "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember",
+                "message": "readonly ?\\Chatom\\Messages\\Models\\Message",
+                "reaction": "readonly ?\\Chatom\\Reactions\\Models\\Reaction",
+                "space": "readonly ?string",
+                "userId": "readonly int|string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, ?\\Chatom\\Members\\Models\\ChannelMember $member, ?\\Chatom\\Messages\\Models\\Message $message, ?\\Chatom\\Reactions\\Models\\Reaction $reaction, int|string $userId, string $emoji, ?string $space)"
+            }
+        },
+        "Chatom\\Reactions\\Data\\ReactionTransitionResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Reactions\\Enums\\ReactionTransitionCode",
+                "reaction": "readonly ?\\Chatom\\Reactions\\Models\\Reaction"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $code, ?\\Chatom\\Reactions\\Models\\Reaction $reaction = null)",
+                "created": "static created(\\Chatom\\Reactions\\Models\\Reaction $reaction): \\self",
+                "rejected": "static rejected(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $code): \\self",
+                "unchanged": "static unchanged(?\\Chatom\\Reactions\\Models\\Reaction $reaction = null): \\self"
+            }
+        },
+        "Chatom\\Reactions\\Enums\\ReactionTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "InvalidIntent": "invalid_intent",
+                "Unauthorized": "unauthorized"
+            },
+            "methods": {
+                "emitsFact": "emitsFact(): bool",
+                "writesState": "writesState(): bool"
+            }
+        },
+        "Chatom\\Reactions\\Events\\ReactionAdded": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "readonly"
+            ],
+            "properties": {
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "reaction": "readonly \\Chatom\\Reactions\\Models\\Reaction"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Reactions\\Models\\Reaction $reaction)"
+            }
+        },
+        "Chatom\\Reactions\\Events\\ReactionRemoved": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "readonly"
+            ],
+            "properties": {
+                "emoji": "readonly string",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "userId": "readonly int|string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, int|string $userId, string $emoji)"
+            }
+        },
+        "Chatom\\Reactions\\Exceptions\\ReactionNotAllowedException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Reactions\\Exceptions\\ReactionTransitionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "outcome": "readonly \\Chatom\\Reactions\\Enums\\ReactionTransitionCode"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Reactions\\Enums\\ReactionTransitionCode $outcome, string $message)"
+            }
+        },
+        "Chatom\\Reactions\\Models\\Reaction": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "constants": {
+                "UPDATED_AT": "null"
+            },
+            "properties": {
+                "chatomEntity": "protected string",
+                "guarded": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\ReadState\\Data\\ReadWatermarkAdvanceResult": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\ReadState\\Enums\\ReadMarkTransitionCode",
+                "lastReadMessageId": "readonly ?string",
+                "member": "readonly ?\\Chatom\\Members\\Models\\ChannelMember"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\ReadState\\Enums\\ReadMarkTransitionCode $code, ?\\Chatom\\Members\\Models\\ChannelMember $member = null, ?string $lastReadMessageId = null)",
+                "created": "static created(\\Chatom\\Members\\Models\\ChannelMember $member, string $lastReadMessageId): \\self",
+                "rejected": "static rejected(): \\self",
+                "unchanged": "static unchanged(\\Chatom\\Members\\Models\\ChannelMember $member): \\self"
+            }
+        },
+        "Chatom\\ReadState\\Enums\\ReadMarkTransitionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "Rejected": "rejected"
+            },
+            "methods": {
+                "emitsFact": "emitsFact(): bool"
+            }
+        },
+        "Chatom\\ReadState\\Events\\MessagesRead": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "lastReadMessageId": "readonly string",
+                "reader": "readonly \\Chatom\\Actors\\Contracts\\Actor"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $reader, string $lastReadMessageId)"
+            }
+        },
+        "Chatom\\ReadState\\ReadReceiptService": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Contracts\\ChannelRepository $channels, \\Chatom\\Messages\\Contracts\\MessageRepository $messages, \\Illuminate\\Contracts\\Events\\Dispatcher $events, \\Chatom\\Spaces\\SpaceRegistry $spaces)",
+                "markRead": "markRead(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $reader, ?\\Chatom\\Messages\\Models\\Message $upTo = null, ?string $requestedMessageId = null): void",
+                "readBy": "readBy(\\Chatom\\Messages\\Models\\Message $message): \\Illuminate\\Support\\Collection",
+                "totalUnread": "totalUnread(\\Chatom\\Actors\\Contracts\\Actor $actor, ?string $space = null): int",
+                "unreadCount": "unreadCount(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $actor): int"
+            }
+        },
+        "Chatom\\Realtime\\Contracts\\BroadcastDriver": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "toChannel": "toChannel(string $channelId, string $event, array $payload): void",
+                "toPresence": "toPresence(string $channelId, string $event, array $payload): void",
+                "toUser": "toUser(int|string $userId, string $event, array $payload): void"
+            }
+        },
+        "Chatom\\Realtime\\Contracts\\PresenceStore": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "exists": "exists(string $key): bool",
+                "forget": "forget(string $key): void",
+                "keys": "keys(string $pattern): array",
+                "lastTouchedAt": "lastTouchedAt(string $key): ?\\Carbon\\CarbonInterface",
+                "touch": "touch(string $key, int $ttlSeconds): void"
+            }
+        },
+        "Chatom\\Realtime\\Events\\PresenceChanged": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "online": "readonly bool"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Actors\\Contracts\\Actor $actor, bool $online)"
+            }
+        },
+        "Chatom\\Realtime\\Events\\TypingStarted": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $actor)"
+            }
+        },
+        "Chatom\\Realtime\\Events\\TypingStopped": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $actor)"
+            }
+        },
+        "Chatom\\Repair\\Contracts\\ProjectionRebuilder": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "applyOne": "applyOne(\\Chatom\\Spaces\\Space $space, string $id): void",
+                "catchUp": "catchUp(): bool",
+                "inspect": "inspect(\\Chatom\\Spaces\\Space $space, \\Chatom\\Repair\\Data\\RepairScope $scope): \\Chatom\\Repair\\Data\\RepairManifest",
+                "projection": "projection(): \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "rebuildable": "rebuildable(): bool"
+            }
+        },
+        "Chatom\\Repair\\Data\\RepairManifest": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "constants": {
+                "SCHEMA": "'chatom-repair-manifest/v1'"
+            },
+            "properties": {
+                "checkpoint": "readonly ?string",
+                "count": "readonly int",
+                "digest": "readonly string",
+                "drifted": "readonly int",
+                "extra": "readonly array",
+                "ids": "readonly array",
+                "outcome": "readonly \\Chatom\\Repair\\Enums\\RepairOutcome",
+                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "reason": "readonly ?string",
+                "spaceId": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, string $spaceId, array $ids, int $count, int $drifted, string $digest, \\Chatom\\Repair\\Enums\\RepairOutcome $outcome, ?string $checkpoint = null, ?string $reason = null, array $extra = [])",
+                "digestFor": "static digestFor(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids): string",
+                "digestForScope": "static digestForScope(\\Chatom\\Repair\\Data\\RepairScope $scope): string",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Repair\\Data\\RepairScope": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\ActorIdentity",
+                "checkpoint": "readonly ?string",
+                "expectedDigest": "readonly ?string",
+                "ids": "readonly array",
+                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "spaceId": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids, \\Chatom\\Actors\\ActorIdentity $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
+                "canonicalIds": "canonicalIds(): array",
+                "remainingIds": "remainingIds(): array"
+            }
+        },
+        "Chatom\\Repair\\Enums\\RepairOutcome": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "DryRun": "dry-run",
+                "Applied": "applied",
+                "Refused": "refused",
+                "Suppressed": "suppressed",
+                "Delivered": "delivered"
+            }
+        },
+        "Chatom\\Repair\\Exceptions\\RepairRefusedException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Schema\\AutoIncrementIds": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Schema\\Contracts\\IdStrategy"
+            ],
+            "methods": {
+                "actor": "actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void",
+                "cast": "cast(): string",
+                "key": "key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = 'id'): void",
+                "modelConcern": "modelConcern(): ?string",
+                "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void"
+            }
+        },
+        "Chatom\\Schema\\Contracts\\IdStrategy": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "actor": "actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void",
+                "cast": "cast(): string",
+                "key": "key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = 'id'): void",
+                "modelConcern": "modelConcern(): ?string",
+                "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void"
+            }
+        },
+        "Chatom\\Schema\\IdStrategyResolver": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "resolve": "resolve(?string $key = null): \\Chatom\\Schema\\Contracts\\IdStrategy"
+            }
+        },
+        "Chatom\\Schema\\SpaceTablesBuilder": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "createAll": "createAll(\\Chatom\\Spaces\\Space $space): void",
+                "createExtensionTable": "createExtensionTable(\\Chatom\\Spaces\\Space $space, string $tableName): void",
+                "createTable": "createTable(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "defineExtensionTable": "defineExtensionTable(\\Illuminate\\Database\\Schema\\Blueprint $table, \\Chatom\\Spaces\\Space $space): void",
+                "defineReceipts": "defineReceipts(\\Illuminate\\Database\\Schema\\Blueprint $table, \\Chatom\\Spaces\\Space $space): void",
+                "dropAll": "dropAll(\\Chatom\\Spaces\\Space $space): void",
+                "dropExtensionTable": "dropExtensionTable(string $tableName, ?\\Chatom\\Spaces\\Space $space = null): void",
+                "dropTable": "dropTable(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "expectedTables": "expectedTables(\\Chatom\\Spaces\\Space $space): array",
+                "operationalIndexes": "operationalIndexes(\\Chatom\\Spaces\\Space $space): array",
+                "receiptKeyConstraint": "receiptKeyConstraint(\\Chatom\\Spaces\\Space $space): string"
+            }
+        },
+        "Chatom\\Schema\\UlidIds": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Schema\\Contracts\\IdStrategy"
+            ],
+            "methods": {
+                "actor": "actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void",
+                "cast": "cast(): string",
+                "key": "key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = 'id'): void",
+                "modelConcern": "modelConcern(): string",
+                "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void"
+            }
+        },
+        "Chatom\\Schema\\Uuid7Ids": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Schema\\Contracts\\IdStrategy"
+            ],
+            "methods": {
+                "actor": "actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void",
+                "cast": "cast(): string",
+                "key": "key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = 'id'): void",
+                "modelConcern": "modelConcern(): string",
+                "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void"
+            }
+        },
+        "Chatom\\Spaces\\ChatSpaceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "abstract"
+            ],
+            "methods": {
+                "booted": "booted(\\Chatom\\Spaces\\Space $space): void",
+                "fillMessage": "fillMessage(\\Chatom\\Messages\\Data\\SendMessageData $data): array",
+                "pipes": "pipes(): array",
+                "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
+                "resolve": "resolve(): \\Chatom\\Spaces\\Space",
+                "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
+            }
+        },
+        "Chatom\\Spaces\\Data\\RestoredScope": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "identity": "readonly \\Chatom\\Spaces\\Data\\ScopeIdentity",
+                "space": "readonly \\Chatom\\Spaces\\Space"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\ScopeIdentity $identity, \\Chatom\\Spaces\\Space $space, \\Chatom\\Actors\\Contracts\\Actor $actor)"
+            }
+        },
+        "Chatom\\Spaces\\Data\\ScopeIdentity": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorId": "readonly string",
+                "channelId": "readonly ?string",
+                "definitionDigest": "readonly string",
+                "objectId": "readonly ?string",
+                "spaceId": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $spaceId, string $actorId, string $definitionDigest, ?string $channelId = null, ?string $objectId = null)",
+                "fromArray": "static fromArray(array $payload): \\self",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Spaces\\DefaultSpaceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Spaces\\ChatSpaceProvider",
+            "methods": {
+                "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
+            }
+        },
+        "Chatom\\Spaces\\Exceptions\\MixedConnectionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Spaces\\Exceptions\\SharedStorageException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Spaces\\Exceptions\\StaleScopeException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Spaces\\Exceptions\\UnknownSpaceConnectionException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Spaces\\Exceptions\\UnknownSpaceException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Spaces\\Models\\Concerns\\HasChatomSpace": {
+            "kind": "trait",
+            "layer": "unclassified",
+            "methods": {
+                "chatomEntityKey": "protected chatomEntityKey(): string",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomSpace": "protected chatomSpace(): \\Chatom\\Spaces\\Space",
+                "chatomSpaceName": "protected chatomSpaceName(): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomSpace": "initializeHasChatomSpace(): void"
+            }
+        },
+        "Chatom\\Spaces\\ScopeResolver": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Spaces\\SpaceRegistry $spaces, \\Chatom\\Configuration\\Internal\\Services\\RuntimeDefinitions $definitions)",
+                "cacheKey": "cacheKey(string $namespace, string $spaceId, string ...$parts): string",
+                "digest": "digest(): string",
+                "fromRequest": "fromRequest(\\Illuminate\\Http\\Request $request): string",
+                "identity": "identity(string $spaceId, string $actorId, ?string $channelId = null, ?string $objectId = null): \\Chatom\\Spaces\\Data\\ScopeIdentity",
+                "requireSpace": "requireSpace(?string $space): string",
+                "space": "space(?string $space): \\Chatom\\Spaces\\Space",
+                "spaceFromModel": "spaceFromModel(\\Illuminate\\Database\\Eloquent\\Model $model): \\Chatom\\Spaces\\Space",
+                "spaceIdFromModel": "spaceIdFromModel(\\Illuminate\\Database\\Eloquent\\Model $model): string"
+            }
+        },
+        "Chatom\\Spaces\\Space": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false)",
+                "aliasOf": "aliasOf(string $spaceId): \\self",
+                "aliasOfId": "aliasOfId(): ?string",
+                "allowedChannelTypes": "allowedChannelTypes(): ?array",
+                "channelType": "channelType(string $type): \\self",
+                "channelTypeKey": "channelTypeKey(): string",
+                "channelTypes": "channelTypes(array $keys): \\self",
+                "connection": "connection(string $name): \\self",
+                "connectionName": "connectionName(): string",
+                "driver": "driver(string $kind, string $name): \\self",
+                "driverOverride": "driverOverride(string $kind): ?string",
+                "drivers": "drivers(array $map): \\self",
+                "extraPipes": "extraPipes(): array",
+                "feature": "feature(string $name, bool $on = true): \\self",
+                "featureEnabled": "featureEnabled(string $name): bool",
+                "featureIsSet": "featureIsSet(string $name): bool",
+                "features": "features(array $flags): \\self",
+                "getId": "getId(): string",
+                "hasOwnTables": "hasOwnTables(): bool",
+                "host": "host(string $model): \\self",
+                "hostModel": "hostModel(): ?string",
+                "id": "id(string $id): \\self",
+                "idStrategy": "idStrategy(string $strategy): \\self",
+                "idStrategyKey": "idStrategyKey(): string",
+                "isFrozen": "isFrozen(): bool",
+                "materialize": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection): \\self",
+                "memberModel": "memberModel(): ?string",
+                "members": "members(string $model): \\self",
+                "model": "model(string $entity): string",
+                "models": "models(array $map): \\self",
+                "pipeline": "pipeline(array $pipes): \\self",
+                "pipelineOverride": "pipelineOverride(): ?array",
+                "pipes": "pipes(array $pipes): \\self",
+                "policies": "policies(array $map): \\self",
+                "policyFor": "policyFor(string $entity): ?string",
+                "resource": "resource(string $resource): \\self",
+                "resourceClass": "resourceClass(): ?string",
+                "setting": "setting(string $key, mixed $value): \\self",
+                "settingValue": "settingValue(string $key, mixed $default = null): mixed",
+                "settings": "settings(array $values): \\self",
+                "storage": "storage(): \\Chatom\\Spaces\\Internal\\Services\\SpaceStorage",
+                "storageFingerprint": "storageFingerprint(): string",
+                "table": "table(string $base): string",
+                "tablePrefix": "tablePrefix(string $prefix): \\self",
+                "tablePrefixValue": "tablePrefixValue(): ?string",
+                "tables": "tables(array $map): \\self",
+                "withoutMembers": "withoutMembers(): \\self"
+            }
+        },
+        "Chatom\\Spaces\\SpaceRegistry": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "all": "all(): array",
+                "default": "default(): \\Chatom\\Spaces\\Space",
+                "fromConfig": "static fromConfig(array $providerClasses, string $defaultClass): \\self",
+                "get": "get(string $name): \\Chatom\\Spaces\\Space",
+                "has": "has(string $name): bool",
+                "register": "register(\\Chatom\\Spaces\\Space $space): void",
+                "registerProvider": "registerProvider(\\Chatom\\Spaces\\ChatSpaceProvider $provider): void"
+            }
+        },
+        "Chatom\\Spaces\\SpaceTransaction": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "afterCommit": "static afterCommit(\\Chatom\\Spaces\\Space $space, \\Closure $callback): void",
+                "assertDeclared": "static assertDeclared(string $name): void",
+                "assertSame": "static assertSame(\\Chatom\\Spaces\\Space $space, \\Illuminate\\Database\\Eloquent\\Model $model): void",
+                "connection": "static connection(\\Chatom\\Spaces\\Space $space): \\Illuminate\\Database\\Connection",
+                "run": "static run(\\Chatom\\Spaces\\Space $space, \\Closure $callback): mixed",
+                "schema": "static schema(\\Chatom\\Spaces\\Space $space): \\Illuminate\\Database\\Schema\\Builder"
+            }
+        },
+        "Chatom\\Storage\\Contracts\\AddressableStorageDriver": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "implements": [
+                "Chatom\\Storage\\Contracts\\StorageDriver"
+            ],
+            "methods": {
+                "locator": "locator(string $key): string",
+                "storeAt": "storeAt(\\Illuminate\\Http\\UploadedFile $file, string $key): void"
+            }
+        },
+        "Chatom\\Storage\\Contracts\\StorageDriver": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "delete": "delete(string $url): bool",
+                "store": "store(\\Illuminate\\Http\\UploadedFile $file, string $path): string",
+                "temporaryUrl": "temporaryUrl(string $url, int $ttlSeconds = 3600): string"
+            }
+        },
+        "Chatom\\Storage\\Exceptions\\StorageDriverUnavailableException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Chatom\\Support\\Models\\Concerns\\HasChatomKey": {
+            "kind": "trait",
+            "layer": "unclassified",
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Telemetry\\Contracts\\SignalRecorder": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "count": "count(\\Chatom\\Telemetry\\Enums\\SignalName $signal, int $value, array $labels = []): void",
+                "gauge": "gauge(\\Chatom\\Telemetry\\Enums\\SignalName $signal, float $value, array $labels = []): void",
+                "trace": "trace(string $name, array $fields = []): void"
+            }
+        },
+        "Chatom\\Telemetry\\Enums\\MetricOperation": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "MessageSend": "message.send",
+                "ExtensionAct": "extension.act",
+                "Other": "other"
+            },
+            "methods": {
+                "fromOperation": "static fromOperation(string $operation): \\self"
+            }
+        },
+        "Chatom\\Telemetry\\Enums\\MetricOutcome": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Created": "created",
+                "Unchanged": "unchanged",
+                "Replayed": "replayed",
+                "Conflict": "conflict",
+                "Rejected": "rejected",
+                "Delivered": "delivered",
+                "Retryable": "retryable",
+                "Dead": "dead",
+                "Suppressed": "suppressed",
+                "VersionMismatch": "version_mismatch",
+                "Expired": "expired",
+                "Unauthorized": "unauthorized",
+                "Drift": "drift",
+                "Ok": "ok"
+            },
+            "methods": {
+                "fromDeliveryStatus": "static fromDeliveryStatus(string $status): \\self",
+                "fromReceipt": "static fromReceipt(string $code): \\self"
+            }
+        },
+        "Chatom\\Telemetry\\Enums\\ProjectionCode": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Position": "PRJ-POSITION",
+                "Revision": "PRJ-REVISION",
+                "Unread": "PRJ-UNREAD",
+                "PublicRead": "PRJ-PUBLIC-READ",
+                "Reaction": "PRJ-REACTION",
+                "MemberCount": "PRJ-MEMBER-COUNT",
+                "Activity": "PRJ-ACTIVITY",
+                "ForumVote": "PRJ-FORUM-VOTE",
+                "ForumRank": "PRJ-FORUM-RANK",
+                "ForumSearch": "PRJ-FORUM-SEARCH",
+                "PollTally": "PRJ-POLL-TALLY",
+                "Receipt": "PRJ-RECEIPT",
+                "Attempt": "PRJ-ATTEMPT"
+            }
+        },
+        "Chatom\\Telemetry\\Enums\\SignalName": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "SendOutcome": "SIG-SEND-OUTCOME",
+                "OutboxAge": "SIG-OUTBOX-AGE",
+                "DeliveryOutcome": "SIG-DELIVERY-ATTEMPT",
+                "Dlq": "SIG-DLQ",
+                "ProjDrift": "SIG-PROJ-DRIFT",
+                "RecoveryFail": "SIG-RECOVERY-FAIL",
+                "Corr": "SIG-CORR"
+            },
+            "methods": {
+                "allowedLabels": "allowedLabels(): array",
+                "isMetric": "isMetric(): bool",
+                "unit": "unit(): string"
+            }
+        },
+        "Chatom\\Telemetry\\NullSignalRecorder": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Telemetry\\Contracts\\SignalRecorder"
+            ],
+            "methods": {
+                "count": "count(\\Chatom\\Telemetry\\Enums\\SignalName $signal, int $value, array $labels = []): void",
+                "gauge": "gauge(\\Chatom\\Telemetry\\Enums\\SignalName $signal, float $value, array $labels = []): void",
+                "trace": "trace(string $name, array $fields = []): void"
+            }
+        },
+        "Chatom\\Telemetry\\Signals": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Telemetry\\Contracts\\SignalRecorder $recorder)",
+                "corr": "corr(string $operationId, string $operation): void",
+                "delivery": "delivery(string $status, ?string $failureClass = null): void",
+                "drift": "drift(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection): void",
+                "outboxAge": "outboxAge(float $seconds, int $due): void",
+                "recoveryFail": "recoveryFail(string $outcome): void",
+                "sendOutcome": "sendOutcome(string $operation, string $outcome): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom",
+        "providers": [
+            "Chatom\\ChatomServiceProvider"
+        ],
+        "config": {
+            "chatom.channel_types.forum_topic.attachments": true,
+            "chatom.channel_types.forum_topic.extra_pipes": [
+                "Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsPipe"
+            ],
+            "chatom.channel_types.forum_topic.grants.guest": [
+                "add_reaction"
+            ],
+            "chatom.channel_types.forum_topic.grants.member": [
+                "send_message",
+                "edit_own_message",
+                "delete_own_message",
+                "add_reaction",
+                "interact_with_extension",
+                "create_topic",
+                "accept_answer"
+            ],
+            "chatom.channel_types.forum_topic.grants.moderator": [
+                "send_message",
+                "edit_own_message",
+                "delete_own_message",
+                "delete_any_message",
+                "update_channel",
+                "remove_members",
+                "pin_message",
+                "mute_members",
+                "add_reaction",
+                "interact_with_extension",
+                "create_topic",
+                "accept_answer",
+                "manage_tags"
+            ],
+            "chatom.channel_types.forum_topic.grants.owner": [
+                "send_message",
+                "edit_own_message",
+                "delete_own_message",
+                "delete_any_message",
+                "add_members",
+                "remove_members",
+                "update_channel",
+                "pin_message",
+                "mute_members",
+                "add_reaction",
+                "interact_with_extension",
+                "create_topic",
+                "accept_answer",
+                "manage_tags"
+            ],
+            "chatom.channel_types.forum_topic.reactions": true,
+            "chatom.channel_types.forum_topic.read_events": true,
+            "chatom.channel_types.forum_topic.slow_mode_seconds": 5,
+            "chatom.channel_types.forum_topic.threads": true,
+            "chatom.channel_types.forum_topic.typing_events": true,
+            "chatom.content_filters.blocklist": [],
+            "chatom.default_space": "Chatom\\Spaces\\DefaultSpaceProvider",
+            "chatom.drivers.broadcast": "null",
+            "chatom.drivers.presence": "cache",
+            "chatom.drivers.push": "null",
+            "chatom.drivers.search": "database",
+            "chatom.drivers.storage": "flysystem",
+            "chatom.extra_data.enabled": true,
+            "chatom.idempotency.store": null,
+            "chatom.idempotency.ttl": 600,
+            "chatom.ids.default": "uuid7",
+            "chatom.ids.strategies.bigint": "Chatom\\Schema\\AutoIncrementIds",
+            "chatom.ids.strategies.ulid": "Chatom\\Schema\\UlidIds",
+            "chatom.ids.strategies.uuid7": "Chatom\\Schema\\Uuid7Ids",
+            "chatom.messages.max_content_bytes": 65536,
+            "chatom.messages.max_depth": 64,
+            "chatom.messages.max_length": 4000,
+            "chatom.messages.max_nodes": 5000,
+            "chatom.migrations.path": null,
+            "chatom.models.attachment": "Chatom\\Attachments\\Models\\Attachment",
+            "chatom.models.channel": "Chatom\\Channels\\Models\\Channel",
+            "chatom.models.member": "Chatom\\Members\\Models\\ChannelMember",
+            "chatom.models.mention": "Chatom\\Mentions\\Models\\Mention",
+            "chatom.models.message": "Chatom\\Messages\\Models\\Message",
+            "chatom.models.outbox": "Chatom\\Outbox\\Models\\OutboxMessage",
+            "chatom.models.pin": "Chatom\\Pins\\Models\\Pin",
+            "chatom.models.reaction": "Chatom\\Reactions\\Models\\Reaction",
+            "chatom.models.receipt": "Chatom\\Operations\\Models\\IdempotencyReceipt",
+            "chatom.models.webhook_delivery": "Chatom\\Webhooks\\Models\\WebhookDelivery",
+            "chatom.models.webhook_endpoint": "Chatom\\Webhooks\\Models\\WebhookEndpoint",
+            "chatom.nodes.chatom.image.interactive": false,
+            "chatom.nodes.chatom.image.node_kind": "block",
+            "chatom.nodes.chatom.image.payload": "Chatom\\Attachments\\Data\\ImageData",
+            "chatom.nodes.chatom.image.reference_policy": "snapshot",
+            "chatom.nodes.chatom.image.storage": "attachment",
+            "chatom.nodes.chatom.image.version": 1,
+            "chatom.nodes.chatom.poll.handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
+            "chatom.nodes.chatom.poll.interactive": true,
+            "chatom.nodes.chatom.poll.model": "Chatom\\Poll\\Models\\PollExtension",
+            "chatom.nodes.chatom.poll.node_kind": "block",
+            "chatom.nodes.chatom.poll.payload": "Chatom\\Poll\\Data\\PollData",
+            "chatom.nodes.chatom.poll.reference_policy": "snapshot",
+            "chatom.nodes.chatom.poll.storage": "child_table",
+            "chatom.nodes.chatom.poll.version": 1,
+            "chatom.nodes.chatom.voice-message.interactive": false,
+            "chatom.nodes.chatom.voice-message.node_kind": "block",
+            "chatom.nodes.chatom.voice-message.payload": "Chatom\\VoiceMessage\\Data\\VoiceMessageData",
+            "chatom.nodes.chatom.voice-message.reference_policy": "snapshot",
+            "chatom.nodes.chatom.voice-message.storage": "attachment",
+            "chatom.nodes.chatom.voice-message.version": 1,
+            "chatom.operations.audit_recorder": "Chatom\\Audit\\DatabaseAuditRecorder",
+            "chatom.operations.signal_recorder": "Chatom\\Telemetry\\NullSignalRecorder",
+            "chatom.pagination.default_limit": 50,
+            "chatom.pagination.max_limit": 100,
+            "chatom.pipeline.send_message": [
+                "Chatom\\Messages\\Pipeline\\ValidateContent",
+                "Chatom\\Messages\\Pipeline\\NormalizeContent",
+                "Chatom\\Messages\\Pipeline\\ParseMentions",
+                "Chatom\\Messages\\Pipeline\\AuthorizeSender",
+                "Chatom\\Attachments\\Internal\\Pipeline\\ValidateAttachments",
+                "Chatom\\Messages\\Pipeline\\ApplyContentFilters",
+                "Chatom\\Messages\\Pipeline\\EnforceRateLimit",
+                "Chatom\\Messages\\Pipeline\\PersistMessage",
+                "Chatom\\Messages\\Pipeline\\PersistMentions",
+                "Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments",
+                "Chatom\\Messages\\Pipeline\\PersistExtensionNodeState",
+                "Chatom\\Messages\\Pipeline\\BroadcastMessage",
+                "Chatom\\Messages\\Pipeline\\RecordOutboxEvent",
+                "Chatom\\Messages\\Pipeline\\NotifyOfflineMembers"
+            ],
+            "chatom.presence.heartbeat_ttl": 30,
+            "chatom.presence.typing_ttl": 5,
+            "chatom.route.middleware": [
+                "api"
+            ],
+            "chatom.route.prefix": "api/v1/chatom",
+            "chatom.spaces": [
+                "Chatom\\Forum\\ForumSpaceProvider"
+            ],
+            "chatom.table_names.attachments": "chatom_attachments",
+            "chatom.table_names.channels": "chatom_channels",
+            "chatom.table_names.members": "chatom_members",
+            "chatom.table_names.mentions": "chatom_mentions",
+            "chatom.table_names.messages": "chatom_messages",
+            "chatom.table_names.outbox": "chatom_outbox",
+            "chatom.table_names.pins": "chatom_pins",
+            "chatom.table_names.reactions": "chatom_reactions",
+            "chatom.table_names.receipts": "chatom_receipts",
+            "chatom.table_names.webhook_deliveries": "chatom_webhook_deliveries",
+            "chatom.table_names.webhook_endpoints": "chatom_webhook_endpoints",
+            "chatom.user.model": null,
+            "chatom.user.resolver": null
+        },
+        "routes": [
+            {
+                "name": "chatom.channels.archive",
+                "method": "POST",
+                "uri": "channels/{channel}/archive"
+            },
+            {
+                "name": "chatom.channels.destroy",
+                "method": "DELETE",
+                "uri": "channels/{channel}"
+            },
+            {
+                "name": "chatom.channels.index",
+                "method": "GET",
+                "uri": "channels"
+            },
+            {
+                "name": "chatom.channels.members.destroy",
+                "method": "DELETE",
+                "uri": "channels/{channel}/members/{member}"
+            },
+            {
+                "name": "chatom.channels.members.store",
+                "method": "POST",
+                "uri": "channels/{channel}/members"
+            },
+            {
+                "name": "chatom.channels.pins",
+                "method": "GET",
+                "uri": "channels/{channel}/pins"
+            },
+            {
+                "name": "chatom.channels.recovery",
+                "method": "GET",
+                "uri": "channels/{channel}/recovery"
+            },
+            {
+                "name": "chatom.channels.show",
+                "method": "GET",
+                "uri": "channels/{channel}"
+            },
+            {
+                "name": "chatom.channels.store",
+                "method": "POST",
+                "uri": "channels"
+            },
+            {
+                "name": "chatom.channels.unarchive",
+                "method": "POST",
+                "uri": "channels/{channel}/unarchive"
+            },
+            {
+                "name": "chatom.channels.update",
+                "method": "PATCH",
+                "uri": "channels/{channel}"
+            },
+            {
+                "name": "chatom.mentions.index",
+                "method": "GET",
+                "uri": "mentions"
+            },
+            {
+                "name": "chatom.messages.destroy",
+                "method": "DELETE",
+                "uri": "messages/{message}"
+            },
+            {
+                "name": "chatom.messages.index",
+                "method": "GET",
+                "uri": "channels/{channel}/messages"
+            },
+            {
+                "name": "chatom.messages.store",
+                "method": "POST",
+                "uri": "channels/{channel}/messages"
+            },
+            {
+                "name": "chatom.messages.update",
+                "method": "PATCH",
+                "uri": "messages/{message}"
+            },
+            {
+                "name": "chatom.nodes.actions",
+                "method": "POST",
+                "uri": "messages/{message}/nodes/{instance}/actions"
+            },
+            {
+                "name": "chatom.pins.destroy",
+                "method": "DELETE",
+                "uri": "messages/{message}/pin"
+            },
+            {
+                "name": "chatom.pins.store",
+                "method": "POST",
+                "uri": "messages/{message}/pin"
+            },
+            {
+                "name": "chatom.reactions.destroy",
+                "method": "DELETE",
+                "uri": "messages/{message}/reactions"
+            },
+            {
+                "name": "chatom.reactions.store",
+                "method": "POST",
+                "uri": "messages/{message}/reactions"
+            },
+            {
+                "name": "chatom.reads.store",
+                "method": "POST",
+                "uri": "channels/{channel}/read"
+            },
+            {
+                "name": "chatom.reads.unread",
+                "method": "GET",
+                "uri": "channels/{channel}/unread"
+            }
+        ],
+        "commands": [
+            {
+                "name": "chatom:backfill-message-positions",
+                "signature": "chatom:backfill-message-positions [<space>]"
+            },
+            {
+                "name": "chatom:doctor",
+                "signature": "chatom:doctor [options]"
+            },
+            {
+                "name": "chatom:install",
+                "signature": "chatom:install [options]"
+            },
+            {
+                "name": "chatom:make-extension",
+                "signature": "chatom:make-extension [options] [--] <slug>"
+            },
+            {
+                "name": "chatom:make-space",
+                "signature": "chatom:make-space [options] [--] <name>"
+            },
+            {
+                "name": "chatom:prune",
+                "signature": "chatom:prune [options]"
+            },
+            {
+                "name": "chatom:repair",
+                "signature": "chatom:repair [options] [--] <projection>"
+            },
+            {
+                "name": "chatom:restore-rehearse",
+                "signature": "chatom:restore-rehearse [options]"
+            },
+            {
+                "name": "chatom:space:migrations",
+                "signature": "chatom:space:migrations [options] [--] <name>"
+            }
+        ],
+        "publishTags": [
+            "chatom-config",
+            "chatom-migrations"
+        ],
+        "middleware": [
+            "chatom.user => Chatom\\Actors\\Internal\\Http\\Middleware\\ResolveChatomUser"
+        ]
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "broadcasting",
+    "types": {
+        "Chatom\\Broadcasting\\BroadcastingServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-broadcasting",
+        "providers": [
+            "Chatom\\Broadcasting\\BroadcastingServiceProvider"
+        ]
+    }
+}

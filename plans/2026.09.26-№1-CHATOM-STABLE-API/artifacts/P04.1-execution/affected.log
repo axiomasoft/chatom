@@ -1,0 +1,20 @@
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it reports every rule on the negative fixtures                       0.02s
+  ✓ it classifies every public type and leaks nothing across layers or…  1.30s
+
+   PASS  Tests\Consumers\Laravel\ExampleSurfaceTest
+  ✓ the Laravel comments example uses only documented public seams       0.01s
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           1.13s
+  ✓ it preserves declared self separately from an explicit class return… 0.01s
+
+   PASS  Tests\Consumers\Docs\DocsClaimGateTest
+  ✓ current documentation claims bind packed artifacts and pass the rel… 0.02s
+  ✓ API-reference inputs are a subset of the P07 public inventory
+  ✓ deliberately broken command, import, link and target-as-current are… 0.01s
+
+  Tests:    8 passed (68 assertions)
+  Duration: 2.54s
+  Random Order Seed: 1790611632

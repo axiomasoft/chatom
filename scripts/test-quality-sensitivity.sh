@@ -6,7 +6,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARTIFACT="${ROOT}/var/gate-sensitivity"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+API_PROBE=''
+cleanup() {
+  if [[ -n "$API_PROBE" ]]; then rm -f "$API_PROBE"; fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 
 mkdir -p "$ARTIFACT"
 log() { printf '[gate-sensitivity] %s\n' "$*"; }
@@ -100,16 +105,29 @@ fi
 grep -q 'CapabilityEvaluator' "$copy/owner.log" || fail "GATE-LEGACY owner control failed for another reason"
 log "GATE-LEGACY rejects undocumented seams and missing removal owners"
 
-# GATE-SNAPSHOT — mutating the golden must produce a readable diff (compare-only gate)
-copy="$TMP/snapshot-drift"
+# GATE-API — an unmarked public type must turn the live classification gate red
+copy="$TMP/api-gate"
 mkdir -p "$copy"
-cp "$ROOT/tests/Arch/__snapshots__/api-surface.snapshot.php" "$copy/golden.php"
-php -r '$p=require $argv[1]; $k=array_key_first($p["contracts"]); $p["contracts"][$k][0]="broken()"; file_put_contents($argv[2], "<?php\n\ndeclare(strict_types=1);\n\nreturn ".var_export($p,true).";\n");' \
-  "$copy/golden.php" "$copy/mutated.php"
-if diff -q "$copy/golden.php" "$copy/mutated.php" >/dev/null; then
-  fail "GATE-SNAPSHOT could not build drift sample"
+target="$ROOT/packages/core/src/Support/SensitivityProbe.php"
+[[ ! -e "$target" ]] || fail "GATE-API probe path already exists"
+API_PROBE="$target"
+cat > "$target" <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Support;
+
+final class SensitivityProbe {}
+PHP
+if (cd "$ROOT" && vendor/bin/pest tests/Arch/ApiClassificationTest.php --filter='classifies every public type' >"$copy/out.txt" 2>&1); then
+  fail "GATE-API stayed green on an unclassified public type"
 fi
-log "GATE-SNAPSHOT controlled symbol drift diff bytes=$(diff -u "$copy/golden.php" "$copy/mutated.php" | wc -c)"
+rm -f "$target"
+API_PROBE=''
+grep -Fq 'R2 Chatom\Support\SensitivityProbe unclassified' "$copy/out.txt" || fail "GATE-API red for the wrong reason"
+cp "$copy/out.txt" "$ARTIFACT/api-negative.log"
+log "GATE-API red on unclassified probe"
 
 # GATE-FIXTURE — parity negative control in manifest self-test
 if vendor/bin/pest "$ROOT/tests/Integration/ContractFixtureParityTest.php" --filter "negative control" >/dev/null; then

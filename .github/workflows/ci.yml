@@ -64,8 +64,8 @@ jobs:
           composer test:support-matrix
           php scripts/support-matrix-gate.php negative
 
-      - name: Public API snapshot (compare only)
-        run: composer test:api-snapshot
+      - name: PHP API manifests and classification
+        run: composer test:api-manifest && composer test:api-classification
 
       - name: Shared contract fixtures (PHP)
         run: composer test:contract-fixtures

@@ -1,0 +1,104 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "poll",
+    "types": {
+        "Chatom\\Poll\\Data\\PollData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Documents\\Contracts\\MessageNodePayload"
+            ],
+            "constants": {
+                "MAX_OPTIONS": "10",
+                "MAX_QUESTION_LENGTH": "255",
+                "MIN_OPTIONS": "2"
+            },
+            "properties": {
+                "allowMultiselect": "readonly bool",
+                "options": "readonly array",
+                "question": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $question, array $options, bool $allowMultiselect = false)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "hasOption": "hasOption(string $optionId): bool",
+                "optionIds": "optionIds(): array",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Poll\\Data\\PollOption": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "id": "readonly string",
+                "label": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, string $label)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Poll\\Models\\PollExtension": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "constants": {
+                "TABLE": "'chatom_poll_extensions'"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "votes": "votes(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany"
+            }
+        },
+        "Chatom\\Poll\\PollServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "SLUG": "'chatom.poll'"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "definition": "static definition(): array",
+                "register": "register(): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-poll",
+        "providers": [
+            "Chatom\\Poll\\PollServiceProvider"
+        ]
+    }
+}

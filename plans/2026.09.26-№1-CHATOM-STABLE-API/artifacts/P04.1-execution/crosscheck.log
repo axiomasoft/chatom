@@ -1,0 +1,6 @@
+EXTRA_IN_BASELINE Chatom\Attachments\ImagePreset (no proposal row: new type after design)
+EXTRA_IN_BASELINE Chatom\Documents\ExtensionRegistry (no proposal row: new type after design)
+EXTRA_IN_BASELINE Chatom\Http\Contract\ContractFiles (no proposal row: new type after design)
+EXTRA_IN_BASELINE Chatom\Outbox\OutboxWriter (no proposal row: new type after design)
+EXTRA_IN_BASELINE Chatom\Webhooks\Legacy\WebhookWorkerDoctorSlice (no proposal row: new type after design)
+missing_in_baseline=0 extra_in_baseline=5

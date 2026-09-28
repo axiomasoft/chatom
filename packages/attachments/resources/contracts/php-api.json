@@ -1,0 +1,289 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "attachments",
+    "types": {
+        "Chatom\\Attachments\\AttachmentsConfig": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "disk": "static disk(): ?string",
+                "setting": "static setting(\\Chatom\\Spaces\\Space $space, string $key, mixed $default = null): mixed"
+            }
+        },
+        "Chatom\\Attachments\\AttachmentsServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        },
+        "Chatom\\Attachments\\Contracts\\AttachmentProbe": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "enrich": "enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array"
+            }
+        },
+        "Chatom\\Attachments\\Contracts\\AttachmentStoreRepository": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "methods": {
+                "storeForMessage": "storeForMessage(string $messageId, array $attachments, ?string $space = null): void"
+            }
+        },
+        "Chatom\\Attachments\\Contracts\\FinalizesValidatedAttachments": {
+            "kind": "interface",
+            "layer": "unclassified",
+            "implements": [
+                "Chatom\\Attachments\\Contracts\\AttachmentStoreRepository"
+            ],
+            "methods": {
+                "finalizeForMessage": "finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Actors\\Contracts\\Actor $actor, string $channelId, ?string $space = null): void"
+            }
+        },
+        "Chatom\\Attachments\\Data\\AttachmentData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "meta": "readonly array",
+                "name": "readonly ?string",
+                "sizeBytes": "readonly int",
+                "type": "readonly \\Chatom\\Attachments\\Enums\\AttachmentType",
+                "url": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Attachments\\Enums\\AttachmentType $type, string $url, int $sizeBytes, ?string $name = null, array $meta = [])",
+                "from": "static from(array $attributes): \\self"
+            }
+        },
+        "Chatom\\Attachments\\Data\\ImageData": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Documents\\Contracts\\MessageNodePayload"
+            ],
+            "properties": {
+                "alt": "readonly ?string",
+                "attachmentIndex": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $attachmentIndex, ?string $alt = null)",
+                "fromArray": "static fromArray(array $data): \\self",
+                "rules": "rules(): array",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Attachments\\Enums\\AttachmentType": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Image": "image",
+                "Document": "document",
+                "Voice": "voice",
+                "Video": "video"
+            }
+        },
+        "Chatom\\Attachments\\Enums\\MediaState": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Staging": "staging",
+                "Validated": "validated",
+                "Finalized": "finalized",
+                "Failed": "failed",
+                "Deleted": "deleted"
+            }
+        },
+        "Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\ProvidesErrorCode",
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct(int $maxBytes, int $actualBytes, string $message = '')",
+                "actualBytes": "actualBytes(): int",
+                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode",
+                "maxBytes": "maxBytes(): int"
+            }
+        },
+        "Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\ProvidesErrorCode",
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "errorCode": "errorCode(): \\Chatom\\Errors\\Enums\\ErrorCode"
+            }
+        },
+        "Chatom\\Attachments\\ImagePreset": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "definition": "static definition(): array"
+            }
+        },
+        "Chatom\\Attachments\\Legacy\\AttachmentMessageContribution": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\MessageContribution"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Capabilities\\CapabilityRegistry $capabilities)",
+                "contentKey": "contentKey(): string",
+                "eagerLoads": "eagerLoads(\\Chatom\\Spaces\\Space $space): array",
+                "fromValidated": "fromValidated(array $validated): array",
+                "key": "key(): string",
+                "resourceFields": "resourceFields(\\Chatom\\Messages\\Models\\Message $message, \\Illuminate\\Http\\Request $request): array",
+                "sendRules": "sendRules(): array"
+            }
+        },
+        "Chatom\\Attachments\\Legacy\\AttachmentPurgeMember": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\MessagePurgeMember"
+            ],
+            "methods": {
+                "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Space $space, string $messageId): bool",
+                "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
+            }
+        },
+        "Chatom\\Attachments\\Legacy\\AttachmentSpaceSchema": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\SpaceSchemaContributor"
+            ],
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Attachments\\Internal\\Schema\\AttachmentTables $tables)",
+                "create": "create(\\Chatom\\Spaces\\Space $space): void",
+                "createEntity": "createEntity(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "createsEntity": "createsEntity(string $entity): bool",
+                "drop": "drop(\\Chatom\\Spaces\\Space $space): void",
+                "dropEntity": "dropEntity(\\Chatom\\Spaces\\Space $space, string $entity): void",
+                "expectedTables": "expectedTables(\\Chatom\\Spaces\\Space $space): array",
+                "operationalIndexes": "operationalIndexes(\\Chatom\\Spaces\\Space $space): array"
+            }
+        },
+        "Chatom\\Attachments\\Legacy\\AttachmentsCapabilityEvaluator": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Legacy\\CapabilityEvaluator"
+            ],
+            "methods": {
+                "state": "state(\\Chatom\\Spaces\\Space $space, array $config): \\Chatom\\Capabilities\\Enums\\CapabilityState"
+            }
+        },
+        "Chatom\\Attachments\\Models\\Attachment": {
+            "kind": "class",
+            "layer": "unclassified",
+            "extends": "Illuminate\\Database\\Eloquent\\Model",
+            "implements": [
+                "ArrayAccess",
+                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
+                "Illuminate\\Contracts\\Queue\\QueueableEntity",
+                "Illuminate\\Contracts\\Routing\\UrlRoutable",
+                "Illuminate\\Contracts\\Support\\Arrayable",
+                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
+                "Illuminate\\Contracts\\Support\\Jsonable",
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "properties": {
+                "chatomEntity": "protected string",
+                "fillable": "protected"
+            },
+            "methods": {
+                "bootHasChatomKey": "static bootHasChatomKey(): void",
+                "casts": "protected casts(): array",
+                "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
+                "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "getConnectionName": "getConnectionName(): ?string",
+                "getTable": "getTable(): string",
+                "initializeHasChatomKey": "initializeHasChatomKey(): void",
+                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+                "newChatomKey": "protected newChatomKey(): string",
+                "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-attachments",
+        "providers": [
+            "Chatom\\Attachments\\AttachmentsServiceProvider"
+        ],
+        "config": {
+            "chatom-attachments.allowed_types": [],
+            "chatom-attachments.disk": null,
+            "chatom-attachments.max_size.default": 26214400,
+            "chatom-attachments.models.attachment": "Chatom\\Attachments\\Models\\Attachment",
+            "chatom-attachments.table_names.attachments": "chatom_attachments"
+        },
+        "routes": [
+            {
+                "name": "chatom.channels.attachments",
+                "method": "POST",
+                "uri": "channels/{channel}/attachments"
+            }
+        ],
+        "commands": [
+            {
+                "name": "chatom:attachments:sweep",
+                "signature": "chatom:attachments:sweep [options]"
+            }
+        ],
+        "publishTags": [
+            "chatom-attachments-config",
+            "chatom-attachments-migrations"
+        ]
+    }
+}

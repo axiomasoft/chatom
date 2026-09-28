@@ -1,0 +1,46 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "presence",
+    "types": {
+        "Chatom\\Presence\\PresenceServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "methods": {
+                "boot": "boot(): void",
+                "register": "register(): void"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-presence",
+        "providers": [
+            "Chatom\\Presence\\PresenceServiceProvider"
+        ],
+        "routes": [
+            {
+                "name": "chatom.presence.heartbeat",
+                "method": "POST",
+                "uri": "presence/heartbeat"
+            },
+            {
+                "name": "chatom.presence.online",
+                "method": "GET",
+                "uri": "channels/{channel}/online"
+            },
+            {
+                "name": "chatom.typing.start",
+                "method": "POST",
+                "uri": "channels/{channel}/typing/start"
+            },
+            {
+                "name": "chatom.typing.stop",
+                "method": "POST",
+                "uri": "channels/{channel}/typing/stop"
+            }
+        ]
+    }
+}

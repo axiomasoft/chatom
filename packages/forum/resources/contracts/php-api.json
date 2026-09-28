@@ -1,0 +1,471 @@
+{
+    "schema": "chatom.php-api/1",
+    "package": "forum",
+    "types": {
+        "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "sharedCompanionTable": "static sharedCompanionTable(string $spaceId, string $otherId, string $table): \\self",
+                "sharesDefaultSpace": "static sharesDefaultSpace(): \\self"
+            }
+        },
+        "Chatom\\Forum\\ForumServiceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "TYPE": "'forum_topic'"
+            },
+            "methods": {
+                "boot": "boot(): void",
+                "definition": "static definition(): array",
+                "register": "register(): void"
+            }
+        },
+        "Chatom\\Forum\\ForumSpaceProvider": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Spaces\\ChatSpaceProvider",
+            "methods": {
+                "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
+            }
+        },
+        "Chatom\\Forum\\Moderation\\Data\\FlagPostCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "flagger": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "reason": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $flagger, string $reason)"
+            }
+        },
+        "Chatom\\Forum\\Moderation\\Data\\HidePostCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "expectedRevision": "readonly int",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "note": "readonly ?string",
+                "reasonCode": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $actor, int $expectedRevision, ?string $reasonCode = null, ?string $note = null)"
+            }
+        },
+        "Chatom\\Forum\\Moderation\\Data\\RestorePostCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "expectedRevision": "readonly int",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $actor, int $expectedRevision)"
+            }
+        },
+        "Chatom\\Forum\\Ranking\\Data\\TopicSignal": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "replyCount": "readonly int",
+                "voteScore": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $voteScore, int $replyCount)"
+            }
+        },
+        "Chatom\\Forum\\Ranking\\Enums\\ForumFeedSort": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Hot": "hot",
+                "Top": "top",
+                "Latest": "latest",
+                "New": "new"
+            },
+            "methods": {
+                "fromRequest": "static fromRequest(?string $value): ?\\self"
+            }
+        },
+        "Chatom\\Forum\\ReadState\\Data\\MarkTopicReadCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Models\\Channel",
+                "messageId": "readonly ?string",
+                "postNumber": "readonly ?int",
+                "reader": "readonly \\Chatom\\Actors\\Contracts\\Actor"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $reader, ?int $postNumber = null, ?string $messageId = null)"
+            }
+        },
+        "Chatom\\Forum\\Search\\Data\\ForumSearchQuery": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "authorId": "readonly ?string",
+                "categoryId": "readonly ?string",
+                "channelIds": "readonly ?array",
+                "includeHidden": "readonly bool",
+                "solved": "readonly ?bool",
+                "sort": "readonly \\Chatom\\Forum\\Search\\Enums\\ForumSearchSort",
+                "tagId": "readonly ?string",
+                "term": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $term, ?string $categoryId, ?string $tagId, ?string $authorId, ?bool $solved, \\Chatom\\Forum\\Search\\Enums\\ForumSearchSort $sort, bool $includeHidden, ?array $channelIds)",
+                "noMatch": "static noMatch(): string"
+            }
+        },
+        "Chatom\\Forum\\Search\\Data\\ForumSearchResults": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "page": "readonly ?\\Illuminate\\Pagination\\CursorPaginator",
+                "topN": "readonly ?\\Illuminate\\Support\\Collection"
+            },
+            "methods": {
+                "bounded": "static bounded(\\Illuminate\\Support\\Collection $topN): \\self",
+                "isPaginated": "isPaginated(): bool",
+                "paginated": "static paginated(\\Illuminate\\Pagination\\CursorPaginator $page): \\self"
+            }
+        },
+        "Chatom\\Forum\\Search\\Enums\\ForumSearchSort": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Recent": "recent",
+                "Relevance": "relevance"
+            },
+            "methods": {
+                "fromRequest": "static fromRequest(?string $value): \\self"
+            }
+        },
+        "Chatom\\Forum\\Subscriptions\\Data\\DeleteSubscriptionCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "subscriber": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "targetId": "readonly string",
+                "targetType": "readonly \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Actors\\Contracts\\Actor $subscriber, \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget $targetType, string $targetId)"
+            }
+        },
+        "Chatom\\Forum\\Subscriptions\\Data\\SetSubscriptionCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "level": "readonly \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionLevel",
+                "subscriber": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "targetId": "readonly string",
+                "targetType": "readonly \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Actors\\Contracts\\Actor $subscriber, \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget $targetType, string $targetId, \\Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionLevel $level)"
+            }
+        },
+        "Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionLevel": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Muted": "muted",
+                "Normal": "normal",
+                "Tracking": "tracking",
+                "Watching": "watching"
+            },
+            "methods": {
+                "fromRequest": "static fromRequest(?string $value): ?\\self"
+            }
+        },
+        "Chatom\\Forum\\Subscriptions\\Enums\\ForumSubscriptionTarget": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Topic": "topic",
+                "Category": "category",
+                "Tag": "tag"
+            },
+            "methods": {
+                "fromRequest": "static fromRequest(?string $value): ?\\self"
+            }
+        },
+        "Chatom\\Forum\\Taxonomy\\Enums\\ForumTagType": {
+            "kind": "enum",
+            "layer": "unclassified",
+            "cases": {
+                "Facet": "facet",
+                "TopicType": "topic_type",
+                "PseudoCategory": "pseudo_category",
+                "Workflow": "workflow",
+                "Audience": "audience"
+            }
+        },
+        "Chatom\\Forum\\Topics\\Data\\AcceptAnswerCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "acceptor": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "topic": "readonly \\Chatom\\Forum\\Topics\\Internal\\Models\\ForumTopic"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Forum\\Topics\\Internal\\Models\\ForumTopic $topic, \\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $acceptor)"
+            }
+        },
+        "Chatom\\Forum\\Topics\\Data\\CreateTopicCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "author": "readonly \\Chatom\\Actors\\Contracts\\Actor",
+                "body": "readonly string",
+                "categorySlug": "readonly ?string",
+                "content": "readonly ?\\Chatom\\Documents\\MessageDocument",
+                "forumMode": "readonly string",
+                "space": "readonly ?string",
+                "tagSlugs": "readonly array",
+                "title": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $title, \\Chatom\\Actors\\Contracts\\Actor $author, string $body = '', ?\\Chatom\\Documents\\MessageDocument $content = null, string $forumMode = 'flat', ?string $space = null, ?string $categorySlug = null, array $tagSlugs = [])"
+            }
+        },
+        "Chatom\\Forum\\Votes\\Data\\CastVoteCommand": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "message": "readonly \\Chatom\\Messages\\Models\\Message",
+                "value": "readonly int",
+                "voter": "readonly \\Chatom\\Actors\\Contracts\\Actor"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message, \\Chatom\\Actors\\Contracts\\Actor $voter, int $value)"
+            }
+        },
+        "Chatom\\Forum\\Votes\\Data\\ForumVoteProjection": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "downCount": "readonly int",
+                "myVote": "readonly int",
+                "score": "readonly int",
+                "upCount": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $myVote, int $score, int $upCount, int $downCount)",
+                "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Forum\\Votes\\Data\\ForumVoteTally": {
+            "kind": "class",
+            "layer": "unclassified",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "downCount": "readonly int",
+                "lastVoteAt": "readonly ?\\Illuminate\\Support\\Carbon",
+                "upCount": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $upCount, int $downCount, ?\\Illuminate\\Support\\Carbon $lastVoteAt = null)",
+                "score": "score(): int"
+            }
+        }
+    },
+    "platform": {
+        "composer": "axiomasoft/chatom-forum",
+        "providers": [
+            "Chatom\\Forum\\ForumServiceProvider"
+        ],
+        "config": {
+            "chatom-forum.channel_type": "forum_topic",
+            "chatom-forum.connection": null,
+            "chatom-forum.creator_role": "member",
+            "chatom-forum.forum_mode": "flat",
+            "chatom-forum.forum_modes": [
+                "flat",
+                "flat_with_reply_refs"
+            ],
+            "chatom-forum.moderation.content_limits.below_trust_level": 10,
+            "chatom-forum.moderation.content_limits.max_links": null,
+            "chatom-forum.moderation.content_limits.max_mentions": null,
+            "chatom-forum.moderation.default_trust_level": 100,
+            "chatom-forum.moderation.new_member_trust_level": null,
+            "chatom-forum.space": "forum"
+        },
+        "routes": [
+            {
+                "name": "chatom.forum.categories.index",
+                "method": "GET",
+                "uri": "forum/categories"
+            },
+            {
+                "name": "chatom.forum.flags.resolve",
+                "method": "POST",
+                "uri": "forum/flags/{id}/resolve"
+            },
+            {
+                "name": "chatom.forum.messages.flag",
+                "method": "POST",
+                "uri": "forum/messages/{id}/flag"
+            },
+            {
+                "name": "chatom.forum.messages.hide",
+                "method": "POST",
+                "uri": "forum/messages/{id}/hide"
+            },
+            {
+                "name": "chatom.forum.messages.restore",
+                "method": "POST",
+                "uri": "forum/messages/{id}/restore"
+            },
+            {
+                "name": "chatom.forum.messages.vote",
+                "method": "POST",
+                "uri": "forum/messages/{id}/vote"
+            },
+            {
+                "name": "chatom.forum.search",
+                "method": "GET",
+                "uri": "forum/search"
+            },
+            {
+                "name": "chatom.forum.subscriptions.destroy",
+                "method": "DELETE",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.index",
+                "method": "GET",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.store",
+                "method": "POST",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.subscriptions.update",
+                "method": "PUT",
+                "uri": "forum/subscriptions"
+            },
+            {
+                "name": "chatom.forum.tags.index",
+                "method": "GET",
+                "uri": "forum/tags"
+            },
+            {
+                "name": "chatom.forum.topics.accept",
+                "method": "POST",
+                "uri": "forum/topics/{slug}/accept"
+            },
+            {
+                "name": "chatom.forum.topics.flags",
+                "method": "GET",
+                "uri": "forum/topics/{slug}/flags"
+            },
+            {
+                "name": "chatom.forum.topics.index",
+                "method": "GET",
+                "uri": "forum/topics"
+            },
+            {
+                "name": "chatom.forum.topics.read",
+                "method": "POST",
+                "uri": "forum/topics/{slug}/read"
+            },
+            {
+                "name": "chatom.forum.topics.show",
+                "method": "GET",
+                "uri": "forum/topics/{slug}"
+            },
+            {
+                "name": "chatom.forum.topics.store",
+                "method": "POST",
+                "uri": "forum/topics"
+            }
+        ],
+        "commands": [
+            {
+                "name": "chatom:forum:rerank",
+                "signature": "chatom:forum:rerank [options]"
+            }
+        ]
+    }
+}

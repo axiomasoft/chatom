@@ -1,0 +1,46 @@
+{
+  "schema": "chatom.p04-classification-reconciliation/1",
+  "raw": {
+    "missing_in_baseline": [
+      "Chatom\\Documents\\ChatomDocument",
+      "Chatom\\Documents\\Contracts\\ExtensionPayload",
+      "Chatom\\Messages\\Pipeline\\AttachExtensions",
+      "Chatom\\Spaces\\DefaultChatSpace"
+    ],
+    "extra_in_baseline": [
+      "Chatom\\Attachments\\ImagePreset",
+      "Chatom\\Documents\\Contracts\\MessageNodePayload",
+      "Chatom\\Documents\\ExtensionRegistry",
+      "Chatom\\Documents\\MessageDocument",
+      "Chatom\\Http\\Contract\\ContractFiles",
+      "Chatom\\Messages\\Pipeline\\PersistExtensionNodeState",
+      "Chatom\\Outbox\\OutboxWriter",
+      "Chatom\\Spaces\\DefaultSpaceProvider",
+      "Chatom\\Webhooks\\Legacy\\WebhookWorkerDoctorSlice"
+    ]
+  },
+  "accepted_p03_renames": {
+    "ChatomDocument": "MessageDocument",
+    "ExtensionPayload": "MessageNodePayload",
+    "AttachExtensions": "PersistExtensionNodeState",
+    "DefaultChatSpace": "DefaultSpaceProvider"
+  },
+  "normalized": {
+    "missing_in_baseline": [],
+    "extra_in_baseline": {
+      "Chatom\\Attachments\\ImagePreset": "P03.1 accepted exposure; artifacts/P03.1-execution/map-delta.json",
+      "Chatom\\Documents\\ExtensionRegistry": "P03.1 public exposure; artifacts/P03.1-execution/README.md",
+      "Chatom\\Http\\Contract\\ContractFiles": "P03.1 keep exposure; artifacts/P03.1-execution/README.md",
+      "Chatom\\Outbox\\OutboxWriter": "P03.1 keep exposure; artifacts/P03.1-execution/README.md",
+      "Chatom\\Webhooks\\Legacy\\WebhookWorkerDoctorSlice": "P02 delivery seam retained by P03.1; artifacts/P03.1-execution/map-delta.json"
+    }
+  },
+  "rule_counts": {
+    "R1": 0,
+    "R2": 281,
+    "R3": 0,
+    "R4": 0,
+    "R5": 0,
+    "R6": 453
+  }
+}

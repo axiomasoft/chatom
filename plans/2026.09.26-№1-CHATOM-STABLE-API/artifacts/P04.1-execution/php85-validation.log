@@ -1,0 +1,12 @@
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it classifies every public type and leaks nothing across layers or…  1.32s
+  ✓ it reports every rule on the negative fixtures                       0.02s
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           1.18s
+  ✓ it preserves declared self separately from an explicit class return… 0.01s
+
+  Tests:    4 passed (24 assertions)
+  Duration: 2.56s
+  Random Order Seed: 1790611635

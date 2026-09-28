@@ -38,7 +38,7 @@ final class ArchitectureGateScanner
      * @var list<string>
      */
     public const CORE_MODULES = [
-        'Actors', 'Agents', 'Audit', 'Authorization', 'Capabilities', 'Channels', 'Configuration',
+        'Actors', 'Agents', 'Attributes', 'Audit', 'Authorization', 'Capabilities', 'Channels', 'Configuration',
         'Diagnostics', 'Documents', 'Errors', 'Events', 'Facades', 'Http', 'Internal', 'Members',
         'Mentions', 'Messages', 'Notifications', 'Operations', 'Outbox', 'Pins', 'Plugins',
         'Reactions', 'ReadState', 'Realtime', 'Repair', 'Schema', 'Spaces', 'Storage', 'Support',

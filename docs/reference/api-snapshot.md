@@ -42,7 +42,7 @@ Eight of the categories map directly to the contract documents (`public-surface.
 
 ## The golden file & regeneration
 
-The captured surface lives in a single golden file: **`tests/Arch/__snapshots__/api-surface.snapshot.php`**, a plain PHP array (not a serialized object) with one top-level key per category — `contracts`, `facade`, `events`, `event_registry`, `config`, `routes`, `envelope`, `errors`, `exceptions`, `enums`, `publish_tags`, `commands`, `migrations`, `stubs`, `misc`. It sits at the test-suite root rather than inside any single package's `tests/` directory, because the surface it captures spans packages (routes and enums, for instance, come from both core and companion packages).
+The captured surface lives in a single golden file: **`packages/<pkg>/resources/contracts/php-api.json`**, a plain PHP array (not a serialized object) with one top-level key per category — `contracts`, `facade`, `events`, `event_registry`, `config`, `routes`, `envelope`, `errors`, `exceptions`, `enums`, `publish_tags`, `commands`, `migrations`, `stubs`, `misc`. It sits at the test-suite root rather than inside any single package's `tests/` directory, because the surface it captures spans packages (routes and enums, for instance, come from both core and companion packages).
 
 A single golden file, rather than one per category, keeps a PR that touches two related categories (a contract change alongside its event) reviewable in one diff instead of scattered across many files.
 
@@ -50,13 +50,13 @@ A single golden file, rather than one per category, keeps a PR that touches two 
 
 The golden file is a derived artifact, never hand-edited — the same discipline as `composer.lock`.
 
-- **`CHATOM_UPDATE_API_SNAPSHOT=1`** — setting this environment variable switches the snapshot test from *compare* mode to *write* mode: it rebuilds every section and overwrites the golden file instead of diffing against it.
-- **`composer test:api-snapshot:update`** — the one documented entry point for regeneration; it wraps the run with the environment variable above.
+- **`CHATOM_UPDATE_API_MANIFEST=1`** — setting this environment variable switches the snapshot test from *compare* mode to *write* mode: it rebuilds every section and overwrites the golden file instead of diffing against it.
+- **`php scripts/generate-api-manifest.php`** — the one documented entry point for regeneration; it wraps the run with the environment variable above.
 - The regeneration script runs the generator **twice** in a row on the same tree and requires an empty diff between the two runs before accepting the result. A non-empty diff between two runs of the same tree indicates a non-deterministic generator (unstable sort, environment-dependent output), not a legitimate second answer, and the regeneration aborts.
 - A regeneration that changes the golden file's content should be accompanied by a recorded decision (a plan/ADR entry) and, when the change is anything beyond a purely additive extension, an entry in `UPGRADING.md`.
 
 ::: warning CI never regenerates
-CI always runs the snapshot test **without** the environment variable — comparison only. If CI ever set `CHATOM_UPDATE_API_SNAPSHOT`, it would silently rewrite the golden file to match whatever the code currently does on every run, which defeats the entire mechanism: the snapshot would stop catching anything because it would adapt to the code automatically.
+CI always runs the snapshot test **without** the environment variable — comparison only. If CI ever set `CHATOM_UPDATE_API_MANIFEST`, it would silently rewrite the golden file to match whatever the code currently does on every run, which defeats the entire mechanism: the snapshot would stop catching anything because it would adapt to the code automatically.
 :::
 
 ### Canonicalization rules

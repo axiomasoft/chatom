@@ -155,6 +155,34 @@ function chatomDocsResolveLink(string $fromFile, string $href, string $docsDir):
     return '__missing__';
 }
 
+/** Snapshot-shaped view of the php-api manifests for the claim assertions. */
+function chatomDocsSurface(string $root): array
+{
+    $view = ['contracts' => [], 'exceptions' => [], 'facade' => [], 'commands' => [], 'packages' => []];
+    foreach (glob($root.'/packages/*/resources/contracts/php-api.json') ?: [] as $file) {
+        $m = chatomDocsLoadJson($file);
+        foreach ($m['types'] as $fqcn => $t) {
+            if ($t['kind'] === 'interface') {
+                $view['contracts'][$fqcn] = array_values($t['methods'] ?? []);
+            }
+
+            if ($t['kind'] === 'class' && str_contains($fqcn, '\\Exceptions\\')) {
+                $view['exceptions'][$fqcn] = $t['extends'] ?? '';
+            }
+        }
+        foreach ($m['platform']['commands'] ?? [] as $c) {
+            $view['commands'][] = $c;
+        }
+        foreach ($m['platform']['providers'] ?? [] as $p) {
+            $view['packages'][] = ['name' => $m['platform']['composer'], 'provider' => $p];
+        }
+    }
+    $core = chatomDocsLoadJson($root.'/packages/core/resources/contracts/php-api.json');
+    $view['facade'] = array_keys($core['types']['Chatom\\Chatom']['methods'] ?? []);   // accessor names
+
+    return $view;
+}
+
 /**
  * @param  array<string, mixed>  $manifest
  * @param  array<string, mixed>  $inputs
@@ -163,7 +191,7 @@ function chatomDocsResolveLink(string $fromFile, string $href, string $docsDir):
 function chatomDocsCheckAssertions(string $root, array $manifest, array $inputs): array
 {
     $errors = [];
-    $snapshot = require $root.'/tests/Arch/__snapshots__/api-surface.snapshot.php';
+    $snapshot = chatomDocsSurface($root);
 
     if (! is_array($snapshot)) {
         return ['public API snapshot is unreadable'];
@@ -304,12 +332,7 @@ function chatomDocsAssertContract(string $id, array $claim, array $snapshot): ar
  */
 function chatomDocsAssertFacade(string $id, array $claim, array $snapshot): array
 {
-    $have = [];
-    foreach ($snapshot['facade'] as $row) {
-        if (preg_match('/static \S+ ([a-zA-Z0-9_]+)\(/', $row, $m) === 1) {
-            $have[] = $m[1];
-        }
-    }
+    $have = $snapshot['facade'];
     foreach ($claim['methods'] ?? [] as $method) {
         if (! in_array($method, $have, true)) {
             return ["{$id}: facade missing {$method}"];
@@ -547,7 +570,7 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         $errors[] = 'api-reference-inputs must not be a src glob';
     }
 
-    $snapshot = require $root.'/tests/Arch/__snapshots__/api-surface.snapshot.php';
+    $snapshot = chatomDocsSurface($root);
     foreach ($inputs['php']['contracts'] as $fqcn) {
         if (! isset($snapshot['contracts'][$fqcn])) {
             $errors[] = "api-reference contract {$fqcn} is not in the P07 snapshot";

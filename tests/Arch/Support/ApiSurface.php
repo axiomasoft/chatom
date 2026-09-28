@@ -1,0 +1,583 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Arch\Support;
+
+use Chatom\Attributes\Api;
+use Chatom\Attributes\Spi;
+use FilesystemIterator;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
+use PHPStan\PhpDocParser\Ast\Type\CallableTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\PhpDocParser\Lexer\Lexer;
+use PHPStan\PhpDocParser\Parser\ConstExprParser;
+use PHPStan\PhpDocParser\Parser\PhpDocParser;
+use PHPStan\PhpDocParser\Parser\TokenIterator;
+use PHPStan\PhpDocParser\Parser\TypeParser;
+use PHPStan\PhpDocParser\ParserConfig;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionProperty;
+use ReflectionType;
+use Throwable;
+
+/**
+ * Classification gate for the PHP public surface: every type outside `\Internal\` carries exactly one of
+ * #[Api] / #[Spi]; marked types reference only types their layer may expose; a package references another
+ * package's types only through Api/Spi. The same scan feeds the php-api.json manifests.
+ */
+final class ApiSurface
+{
+    public const INTERNAL_SEGMENT = '\\Internal\\';
+
+    /** External roots an #[Api] signature may name (besides PHP built-ins). */
+    public const API_EXTERNAL = ['Psr\\', 'Carbon\\CarbonInterface', 'Carbon\\CarbonImmutable', 'Illuminate\\Contracts\\'];
+
+    /** Extra external roots an #[Spi] signature may name: the framework it extends. */
+    public const SPI_EXTERNAL = ['Illuminate\\', 'Symfony\\Component\\HttpFoundation\\'];
+
+    private const PSEUDO_TYPES = ['int', 'integer', 'string', 'float', 'double', 'bool', 'boolean', 'true', 'false', 'null',
+        'void', 'never', 'never-return', 'mixed', 'object', 'array', 'iterable', 'callable', 'resource', 'scalar', 'numeric',
+        'self', 'static', '$this', 'parent', 'list', 'non-empty-list', 'non-empty-array', 'array-key', 'class-string',
+        'interface-string', 'enum-string', 'trait-string', 'callable-string', 'literal-string', 'non-empty-string',
+        'non-falsy-string', 'numeric-string', 'lowercase-string', 'truthy-string', 'positive-int', 'negative-int',
+        'non-positive-int', 'non-negative-int', 'non-zero-int', 'key-of', 'value-of', 'int-mask', 'int-mask-of',
+        'closed-resource', 'open-resource', 'empty', 'pure-callable', 'callable-array', 'callable-object', 'noreturn'];
+
+    /** @var array<string, array{package: string, file: string}>|null */
+    private ?array $types = null;
+
+    /** @var array<string, array{namespace: string, uses: array<string, string>}> */
+    private array $fileContext = [];
+
+    private PhpDocParser $docParser;
+
+    private Lexer $lexer;
+
+    /**
+     * @param  array<string, string>  $packageSrc  package => absolute src directory
+     * @param  string  $namespaceRoot  product namespace; fixtures pass their own root
+     */
+    public function __construct(
+        private readonly string $root,
+        private readonly array $packageSrc,
+        private readonly string $namespaceRoot = 'Chatom\\',
+    ) {
+        $config = new ParserConfig(usedAttributes: []);
+        $this->lexer = new Lexer($config);
+        $constExpr = new ConstExprParser($config);
+        $this->docParser = new PhpDocParser($config, new TypeParser($config, $constExpr), $constExpr);
+    }
+
+    public static function fromRoot(string $root): self
+    {
+        $src = [];
+        foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
+            $dir = dirname($manifest);
+
+            // The development-only testkit is outside the nine product PHP surfaces.
+            if (basename($dir) !== 'testkit' && is_dir($dir.'/src')) {
+                $src[basename($dir)] = $dir.'/src';
+            }
+        }
+        ksort($src);
+
+        return new self($root, $src);
+    }
+
+    /** @return array<string, array{package: string, file: string}> FQCN => owner, sorted */
+    public function types(): array
+    {
+        if ($this->types !== null) {
+            return $this->types;
+        }
+        $types = [];
+        $parser = (new ParserFactory)->createForHostVersion();
+        foreach ($this->packageSrc as $package => $dir) {
+            foreach ($this->phpFiles($dir) as $file) {
+                $ast = (new NodeTraverser(new NameResolver))->traverse($parser->parse((string) file_get_contents($file)) ?? []);
+                foreach ((new NodeFinder)->findInstanceOf($ast, Node\Stmt\ClassLike::class) as $class) {
+                    if ($class->namespacedName !== null) {
+                        $types[$class->namespacedName->toString()] = ['package' => $package, 'file' => $file];
+                    }
+                }
+            }
+        }
+        ksort($types);
+
+        return $this->types = $types;
+    }
+
+    /**
+     * @return array{layer: 'api'|'spi'|'none', kind: ?string, since: ?string, error: ?string}
+     */
+    public function classify(string $fqcn): array
+    {
+        $ref = new ReflectionClass($fqcn);
+        $api = $ref->getAttributes(Api::class);
+        $spi = $ref->getAttributes(Spi::class);
+
+        if ($api !== [] && $spi !== []) {
+            return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => 'double-marked'];
+        }
+
+        try {
+            if ($api !== []) {
+                return ['layer' => 'api', 'kind' => null, 'since' => $api[0]->newInstance()->since, 'error' => null];
+            }
+
+            if ($spi !== []) {
+                $attr = $spi[0]->newInstance();
+
+                return ['layer' => 'spi', 'kind' => $attr->kind, 'since' => $attr->since, 'error' => null];
+            }
+        } catch (Throwable $e) {
+            return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => 'invalid-marker: '.$e->getMessage()];
+        }
+
+        return ['layer' => 'none', 'kind' => null, 'since' => null, 'error' => null];
+    }
+
+    public static function isInternal(string $fqcn): bool
+    {
+        return str_contains($fqcn, self::INTERNAL_SEGMENT);
+    }
+
+    /**
+     * Every rule violation, one sorted line each: "<rule> <subject>[ <detail>]".
+     *
+     * @return list<string>
+     */
+    public function violations(): array
+    {
+        $out = [];
+        foreach ($this->types() as $fqcn => $owner) {
+            $c = $this->classify($fqcn);
+
+            if ($c['error'] !== null) {
+                $out[] = "R3 {$fqcn} {$c['error']}";
+
+                continue;
+            }
+
+            if (self::isInternal($fqcn)) {
+                if ($c['layer'] !== 'none') {
+                    $out[] = "R1 {$fqcn} internal type carries #[".ucfirst($c['layer']).']';
+                }
+
+                continue;
+            }
+
+            if ($c['layer'] === 'none') {
+                $out[] = "R2 {$fqcn} unclassified";
+
+                continue;
+            }
+            foreach ($this->shapeViolations($fqcn, $c) as $line) {
+                $out[] = $line;
+            }
+            foreach ($this->referencedTypes($fqcn) as [$where, $name]) {
+                $problem = $this->leak($c['layer'], $name);
+
+                if ($problem !== null) {
+                    $out[] = "R5 {$fqcn} {$where} -> {$name} ({$problem})";
+                }
+            }
+        }
+        foreach ($this->crossPackageReferences() as [$file, $package, $name, $owner]) {
+            $problem = $this->foreignUse($name);
+
+            if ($problem !== null) {
+                $rel = ltrim(substr($file, strlen($this->root)), '/');
+                $out[] = "R6 {$rel} {$package} -> {$owner}:{$name} ({$problem})";
+            }
+        }
+        $out = array_values(array_unique($out));
+        sort($out);
+
+        return $out;
+    }
+
+    /**
+     * @param  array{layer: string, kind: ?string}  $c
+     * @return list<string>
+     */
+    private function shapeViolations(string $fqcn, array $c): array
+    {
+        $ref = new ReflectionClass($fqcn);
+        $isClass = ! $ref->isInterface() && ! $ref->isTrait() && ! $ref->isEnum();
+        $out = [];
+
+        if ($c['layer'] === 'api') {
+            if ($ref->isTrait()) {
+                $out[] = "R4 {$fqcn} #[Api] trait (a trait is only ever an Spi implement surface)";
+            } elseif ($isClass && ! $ref->isFinal() && ! $ref->isSubclassOf(Throwable::class)) {
+                // Exception hierarchies stay open for catch-by-parent; every other Api class is final.
+                $out[] = "R4 {$fqcn} #[Api] class must be final (only exceptions may be extended)";
+            }
+        }
+
+        if ($c['layer'] === 'spi' && $c['kind'] === Spi::IMPLEMENT && ($ref->isEnum() || ($isClass && $ref->isFinal()))) {
+            $out[] = "R4 {$fqcn} #[Spi(IMPLEMENT)] on a final class or enum cannot be implemented";
+        }
+
+        if ($c['layer'] === 'spi' && $c['kind'] === Spi::CALL && $ref->isTrait()) {
+            $out[] = "R4 {$fqcn} #[Spi(CALL)] trait (use IMPLEMENT: a trait is mixed into the plugin's class)";
+        }
+
+        return $out;
+    }
+
+    /**
+     * Class-like names the declared surface of $fqcn exposes: parents, interfaces, public members (+ protected
+     * when extensible), native types and phpdoc (@param/@return/@throws/@var/@extends/@implements/@method/@property).
+     *
+     * @return list<array{0: string, 1: string}> [where, FQCN]
+     */
+    public function referencedTypes(string $fqcn): array
+    {
+        $ref = new ReflectionClass($fqcn);
+        $extensible = ! $ref->isFinal() && ! $ref->isEnum();
+        $refs = [];
+
+        if (($parent = $ref->getParentClass()) !== false) {
+            $refs[] = ['extends', $parent->getName()];
+        }
+        foreach ($ref->getInterfaceNames() as $i) {
+            $refs[] = ['implements', $i];
+        }
+        $classDoc = $this->doc($ref->getDocComment());
+        $templates = $this->templates($classDoc);
+        foreach ($this->docTypes($classDoc, ['@extends', '@implements', '@method', '@property', '@property-read']) as $t) {
+            foreach ($this->names($t, (string) $ref->getFileName(), $templates) as $n) {
+                $refs[] = ['doc', $n];
+            }
+        }
+        foreach ($ref->getMethods() as $m) {
+            if (! $this->ownsMember($m, $ref) || ! ($m->isPublic() || ($extensible && $m->isProtected()))) {
+                continue;
+            }
+            $where = $m->getName().'()';
+            foreach ($m->getParameters() as $p) {
+                foreach ($this->nativeNames($p->getType(), $ref) as $n) {
+                    $refs[] = [$where, $n];
+                }
+            }
+            foreach ($this->nativeNames($m->getReturnType(), $ref) as $n) {
+                $refs[] = [$where, $n];
+            }
+            $doc = $this->doc($m->getDocComment());
+            $scope = [...$templates, ...$this->templates($doc)];
+            foreach ($this->docTypes($doc, ['@param', '@return', '@throws']) as $t) {
+                foreach ($this->names($t, (string) $m->getFileName(), $scope) as $n) {
+                    $refs[] = [$where, $n];
+                }
+            }
+        }
+        foreach ($ref->getProperties() as $p) {
+            if (! $this->ownsMember($p, $ref) || ! ($p->isPublic() || ($extensible && $p->isProtected()))) {
+                continue;
+            }
+            $where = '$'.$p->getName();
+            foreach ($this->nativeNames($p->getType(), $ref) as $n) {
+                $refs[] = [$where, $n];
+            }
+            foreach ($this->docTypes($this->doc($p->getDocComment()), ['@var']) as $t) {
+                foreach ($this->names($t, (string) $ref->getFileName(), $templates) as $n) {
+                    $refs[] = [$where, $n];
+                }
+            }
+        }
+
+        return $refs;
+    }
+
+    private function ownsMember(ReflectionMethod|ReflectionProperty $member, ReflectionClass $ref): bool
+    {
+        // Declared in this type, or by one of our own traits; framework traits/parents are the framework's API.
+        if ($member->getDeclaringClass()->getName() !== $ref->getName()) {
+            return false;
+        }
+        $file = $member instanceof ReflectionMethod ? $member->getFileName() : $ref->getFileName();
+
+        return is_string($file) && str_starts_with($file, $this->root.'/packages/');
+    }
+
+    private function leak(string $layer, string $name): ?string
+    {
+        if (str_starts_with($name, $this->namespaceRoot)) {
+            if (! isset($this->types()[$name])) {
+                return class_exists($name) || interface_exists($name) || enum_exists($name) ? null : 'unknown type';
+            }
+
+            if (self::isInternal($name)) {
+                return 'internal';
+            }
+            $target = $this->classify($name)['layer'];
+
+            return $layer === 'api' && $target === 'spi' ? 'spi in api signature' : null;
+        }
+
+        if ((class_exists($name) || interface_exists($name) || enum_exists($name)) && (new ReflectionClass($name))->isInternal()) {
+            return null;
+        }
+        foreach ($layer === 'api' ? self::API_EXTERNAL : [...self::API_EXTERNAL, ...self::SPI_EXTERNAL] as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return null;
+            }
+        }
+
+        return 'external type not allowed for #['.ucfirst($layer).']';
+    }
+
+    private function foreignUse(string $name): ?string
+    {
+        if (self::isInternal($name)) {
+            return 'internal';
+        }
+
+        return $this->classify($name)['layer'] === 'none' ? 'unclassified' : null;
+    }
+
+    /**
+     * Every Chatom type referenced by package B that another package A owns.
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: string}> [file, B, FQCN, A]
+     */
+    public function crossPackageReferences(): array
+    {
+        $types = $this->types();
+        $parser = (new ParserFactory)->createForHostVersion();
+        $out = [];
+        foreach ($this->packageSrc as $package => $dir) {
+            foreach ($this->phpFiles($dir) as $file) {
+                $ast = (new NodeTraverser(new NameResolver))->traverse($parser->parse((string) file_get_contents($file)) ?? []);
+                $seen = [];
+                foreach ((new NodeFinder)->findInstanceOf($ast, Node\Name::class) as $name) {
+                    $fq = $name->getAttribute('resolvedName') ?? ($name instanceof Node\Name\FullyQualified ? $name : null);
+                    $n = $fq instanceof Node\Name ? $fq->toString() : $name->toString();
+
+                    if (isset($types[$n]) && $types[$n]['package'] !== $package && ! isset($seen[$n])) {
+                        $seen[$n] = true;
+                        $out[] = [$file, $package, $n, $types[$n]['package']];
+                    }
+                }
+                foreach ($this->docNamesInFile($file) as $n) {
+                    if (isset($types[$n]) && $types[$n]['package'] !== $package && ! isset($seen[$n])) {
+                        $seen[$n] = true;
+                        $out[] = [$file, $package, $n, $types[$n]['package']];
+                    }
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> */
+    private function docNamesInFile(string $file): array
+    {
+        $names = [];
+        foreach (token_get_all((string) file_get_contents($file)) as $t) {
+            if (is_array($t) && $t[0] === T_DOC_COMMENT) {
+                $doc = $this->doc($t[1]);
+                foreach ($this->docTypes($doc, ['@param', '@return', '@throws', '@var', '@extends', '@implements', '@method', '@property', '@property-read', '@template']) as $type) {
+                    array_push($names, ...$this->names($type, $file, $this->templates($doc)));
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    private function doc(string|false $comment): ?PhpDocNode
+    {
+        if ($comment === false || $comment === '') {
+            return null;
+        }
+
+        return $this->docParser->parse(new TokenIterator($this->lexer->tokenize($comment)));
+    }
+
+    /** @return list<string> */
+    private function templates(?PhpDocNode $doc): array
+    {
+        if ($doc === null) {
+            return [];
+        }
+        $names = [];
+        foreach ($doc->getTags() as $tag) {
+            // @template, @template-covariant, @template-contravariant (+ @phpstan-/@psalm- prefixed)
+            if (preg_match('/^@(?:phpstan-|psalm-)?template(?:-covariant|-contravariant)?$/', $tag->name) === 1
+                && property_exists($tag->value, 'name')) {
+                $names[] = $tag->value->name;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param  list<string>  $tags
+     * @return list<TypeNode>
+     */
+    private function docTypes(?PhpDocNode $doc, array $tags): array
+    {
+        if ($doc === null) {
+            return [];
+        }
+        $types = [];
+        foreach ($doc->getTags() as $tag) {
+            if (! in_array($tag->name, $tags, true)) {
+                continue;
+            }
+            $v = $tag->value;
+
+            if (property_exists($v, 'type') && $v->type instanceof TypeNode) {
+                $types[] = $v->type;
+            }
+
+            if (property_exists($v, 'returnType') && $v->returnType instanceof TypeNode) {
+                $types[] = $v->returnType;
+            }
+
+            if (property_exists($v, 'bound') && $v->bound instanceof TypeNode) {
+                $types[] = $v->bound;
+            }
+
+            if (property_exists($v, 'parameters') && is_array($v->parameters)) {
+                foreach ($v->parameters as $p) {
+                    if (property_exists($p, 'type') && $p->type instanceof TypeNode) {
+                        $types[] = $p->type;
+                    }
+                }
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * Resolved class-like names inside a phpdoc type (generics, unions, shapes, callables included).
+     *
+     * @param  list<string>  $templates
+     * @return list<string>
+     */
+    private function names(TypeNode $type, string $file, array $templates): array
+    {
+        $out = [];
+        $walk = function (mixed $node) use (&$walk, &$out, $file, $templates): void {
+            if ($node instanceof IdentifierTypeNode) {
+                $raw = $node->name;
+
+                if (! in_array(strtolower($raw), self::PSEUDO_TYPES, true) && ! in_array($raw, $templates, true)
+                    && preg_match('/^\\\\?[A-Za-z_][A-Za-z0-9_\\\\]*$/', $raw) === 1) {
+                    $out[] = $this->resolve($raw, $file);
+                }
+
+                return;
+            }
+
+            if ($node instanceof GenericTypeNode || $node instanceof CallableTypeNode || $node instanceof TypeNode
+                || is_array($node) || (is_object($node) && str_starts_with($node::class, 'PHPStan\\PhpDocParser\\Ast\\'))) {
+                foreach (is_array($node) ? $node : get_object_vars($node) as $child) {
+                    if (is_array($child) || is_object($child)) {
+                        $walk($child);
+                    }
+                }
+            }
+        };
+        $walk($type);
+
+        return $out;
+    }
+
+    private function resolve(string $name, string $file): string
+    {
+        if (str_starts_with($name, '\\')) {
+            return ltrim($name, '\\');
+        }
+        $ctx = $this->fileContext[$file] ??= $this->context($file);
+        $first = strtolower(explode('\\', $name)[0]);
+
+        if (isset($ctx['uses'][$first])) {
+            $rest = substr($name, strlen(explode('\\', $name)[0]));
+
+            return $ctx['uses'][$first].$rest;
+        }
+
+        return ltrim($ctx['namespace'].'\\'.$name, '\\');
+    }
+
+    /** @return array{namespace: string, uses: array<string, string>} */
+    private function context(string $file): array
+    {
+        $ast = (new ParserFactory)->createForHostVersion()->parse((string) file_get_contents($file)) ?? [];
+        $ns = '';
+        $uses = [];
+        foreach ((new NodeFinder)->find($ast, static fn (Node $n): bool => $n instanceof Node\Stmt\Namespace_ || $n instanceof Node\Stmt\Use_ || $n instanceof Node\Stmt\GroupUse) as $n) {
+            if ($n instanceof Node\Stmt\Namespace_) {
+                $ns = $n->name?->toString() ?? '';
+            } elseif ($n instanceof Node\Stmt\Use_ && $n->type === Node\Stmt\Use_::TYPE_NORMAL) {
+                foreach ($n->uses as $u) {
+                    $uses[strtolower($u->getAlias()->toString())] = $u->name->toString();
+                }
+            } elseif ($n instanceof Node\Stmt\GroupUse) {
+                foreach ($n->uses as $u) {
+                    $uses[strtolower($u->getAlias()->toString())] = $n->prefix->toString().'\\'.$u->name->toString();
+                }
+            }
+        }
+
+        return ['namespace' => $ns, 'uses' => $uses];
+    }
+
+    /** @return list<string> */
+    private function nativeNames(?ReflectionType $type, ReflectionClass $scope): array
+    {
+        if ($type === null) {
+            return [];
+        }
+
+        if ($type instanceof ReflectionNamedType) {
+            if ($type->isBuiltin()) {
+                return [];
+            }
+            $n = $type->getName();
+
+            return in_array(strtolower($n), ['self', 'static', 'parent'], true) ? [] : [$n];
+        }
+        $out = [];
+        foreach ($type->getTypes() as $t) {
+            array_push($out, ...$this->nativeNames($t, $scope));
+        }
+
+        return $out;
+    }
+
+    /** @return list<string> */
+    private function phpFiles(string $dir): array
+    {
+        $files = [];
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            if ($f->isFile() && $f->getExtension() === 'php') {
+                $files[] = $f->getPathname();
+            }
+        }
+        sort($files);
+
+        return $files;
+    }
+}

@@ -1,0 +1,7 @@
+
+  ⨯⨯
+
+  ──────────────────────────────────────────────────────────────────── Laravel
+    FAIL   ........................................... 2 files, 2 style issues
+  ⨯ tests/Arch/Support/ApiManifest.php new_with_parentheses, global_namespace…
+  ⨯ tests/Arch/Support/ApiSurface.php new_with_parentheses, global_namespace_…

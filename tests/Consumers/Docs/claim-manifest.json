@@ -223,7 +223,7 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
+      "fixture": "packages/core/resources/contracts/php-api.json",
       "assertion": "provider-discovered",
       "symbols": [
         "Chatom\\ChatomServiceProvider"
@@ -239,7 +239,7 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
+      "fixture": "packages/core/resources/contracts/php-api.json",
       "assertion": "snapshot-contract-methods",
       "symbols": [
         "Chatom\\Actors\\Contracts\\Actor"
@@ -260,7 +260,7 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
+      "fixture": "packages/core/resources/contracts/php-api.json",
       "assertion": "snapshot-facade-methods",
       "symbols": [
         "Chatom\\Facades\\Chatom"
@@ -316,7 +316,7 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
+      "fixture": "packages/core/resources/contracts/php-api.json",
       "assertion": "snapshot-command",
       "command": "chatom:doctor",
       "symbols": []

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 362342b253ede1de8254c4c079bb0e381bc547817e919e5900e6cd50d69f91a4
+inputs_sha256: 659434ba3458826689619a9f0d0d536567501f661e91ff37eeb3ccbb9661564c
 generated_by: task plan-views status
 -->
 
@@ -27,7 +27,7 @@ generated_by: task plan-views status
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
-| P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
+| P04 | Application API и Extension SPI: классификация и гейт | 1/6 | 🟡 In progress |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
@@ -80,7 +80,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | ⬜ Not started | — |
+| P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | 🟢 Done | 2026-09-28 |
 | P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | ⬜ Not started | — |
 | P04.3 | Исключения и `ErrorCode` | ⬜ Not started | — |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | ⬜ Not started | — |
@@ -282,6 +282,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-close · in-progress · Reconcile inline P03 closure after D43 acceptance metadata recovery; current original design remains GREEN. |
 | 2026-09-28 | codex | plan-close · closed-green · Inline P03 closure reconciled GREEN after D43; allow; fresh phases/P03/P03.closed.md and execution handoff P03.handoff.md. Authorized P03.5/P03.6 scope complete. |
+| 2026-09-28 | codex | plan-run · in-progress · — |
+| 2026-09-28 | codex | plan-run · closed-green · P04.1 GREEN; 9 manifests; checks passed; review: cursor/grok-4.7/high GREEN. Details: artifacts/P04.1-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

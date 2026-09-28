@@ -1,27 +1,33 @@
-# HANDOFF — 2026-09-28 — after P03.6
+# HANDOFF — 2026-09-28 — after P04.1
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1
+**Next:** design-finish: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish
 
 | Параметр | Значение |
 | --- | --- |
 | Batch | solo |
-| Model | implementation |
+| Model | frontier |
 | Thinking | high |
-| Context | continue-root |
+| Context | cold-start-root: capability-missing |
+| Суть | Обновить design finish и GREEN design audit перед P04.3. |
 
-```session-continuity-decision/v1
-{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.6-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+**Native Codex command:**
+```bash
+codex -C /home/vostrikov/projects/packages/chatom -m gpt-6-astra -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish'
 ```
 
-**Done:** P03.5 and P03.6 GREEN; glossary gate and precise negative controls; final FQCN map 582 types / missing_or_stale=0; P00 coverage 39 rows / uncovered=0. Complete phase checks GREEN under D38–D43. P03 directly closed with current assurance and no admitted audit.
+```session-continuity-decision/v1
+{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "checkpoint:artifacts/P04.1-execution/checkpoint.md"], "outcome": "cold-start-root", "reason": "capability-missing", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+```
 
-**Remaining:** Owner-authorized P03.5/P03.6 scope complete. P04.1 is the normative successor recommendation outside this invocation; implementation/high, full independent review per its sheet row. Consume final map, rules and P03 Phase Handoff before P04 implementation.
+**Done:** P04.1 GREEN: API/SPI attributes, R1–R6 report gate and shrink-only baseline, byte-exact negative fixtures, nine deterministic PHP manifests, retired old snapshot, migrated docs/sensitivity/CI. Composer check 613 passed / 4 skipped; packages and dependency checks GREEN; Golden 82 passed / 1 skipped; PHP 8.5 gates GREEN; fresh cursor/grok-4.7/high review GREEN in two rounds.
 
-**Open risks:** Two unchanged foreign plan-lint findings; byte-identical origin/main baseline RED; phase-base shrink-only guard GREEN with no suppression. Driver-specific package/root skips are visible in the receipts; all 83 PostgreSQL Golden tests passed on an owned disposable DB. Baseline rename metadata remains until PLAN3.P12.1.
+**Remaining:** Authorized P04.1 scope complete. Archived-input and formal-dependency spec repairs changed the design fingerprint: PLAN_DESIGN_FINISH_MISSING. Finish and independent GREEN design audit must bind the repaired specifications before P04.3. Design requires frontier/high; this attested implementation/high route cannot admit it. Existing finish/audit events are unchanged. P04.3 remains the normative execution successor after the gate; P04.2 depends on completed P04.3 per D-P04-01.
 
-**Checkpoint:** artifacts/P03.6-execution/checkpoint.md
+**Open risks:** Existing plan-lint findings: two historical P01 completion notes lack write-site codes; the read-budget-v1 root contract was already absent before this item. Driver-specific skips are recorded. Baseline intentionally retains R2=281 and R6=453 until later P04 classification items.
 
-**Sources of truth:** journal.jsonl; phases/P03/P03.5.state.md; phases/P03/P03.6.state.md; phases/P03/P03.closed.md; phases/P03/P03.handoff.md; artifacts/P03.5-execution/README.md; artifacts/P03.6-execution/README.md and validation-receipts.json.
+**Checkpoint:** artifacts/P04.1-execution/checkpoint.md
+
+**Sources of truth:** journal.jsonl; phases/P04/P04.1.state.md; artifacts/P04.1-execution/README.md, verification.json, validation-receipts.json, review-round2.json; artifacts/P04/reconciliation.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

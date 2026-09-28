@@ -5,7 +5,8 @@
         "var",
         "tests/Arch/__snapshots__",
         "plans",
-        "tests/Arch/fixtures/legacy-registration"
+        "tests/Arch/fixtures/legacy-registration",
+        "tests/Arch/fixtures/api"
     ],
     "rules": {
         "blank_line_before_statement": {
