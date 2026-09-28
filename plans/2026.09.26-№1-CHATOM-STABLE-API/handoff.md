@@ -22,3 +22,7 @@
 **Checkpoint:** artifacts/P02.8-execution/checkpoint.md
 
 **Sources of truth:** phases/P02/P02.closed.md; phases/P02/P02.8.state.md; journal.jsonl; artifacts/P02.8-execution/README.md.
+
+## Запрошенный владельцем follow-up — до P03.1
+
+[Аудит P01–P02 на Grok 4.7, затем завершение на Sol](artifacts/P01-P02-audit-followup.md). Здесь сохранены точные команды запуска и вопросы проверки. Предыдущий Next остаётся продуктовой рекомендацией после этого follow-up; аудит ещё не выполнен. Владелец подтвердил порядок: аудит P01 и P02, затем finish Sol.
