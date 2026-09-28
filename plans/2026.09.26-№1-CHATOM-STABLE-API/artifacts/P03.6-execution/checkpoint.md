@@ -1,0 +1,1 @@
+P03.5/P03.6 complete GREEN. P03 directly closed with all current phase checks; no audit admitted. Final map: artifacts/P03/fqcn-final.tsv (582 types), rename-coverage.tsv (39 rows). Next recommendation outside this scope: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1; implementation/high; continue-root.

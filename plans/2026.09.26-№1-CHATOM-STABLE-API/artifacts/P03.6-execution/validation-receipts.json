@@ -1,0 +1,117 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+    "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+    "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E10",
+      "command": "- `for c in php js docs; do $PHP84 php $D/scripts/rename-terms.php verify --channel=$c; done` → exit 0 каждый.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E11",
+      "command": "- `$PHP84 php $D/scripts/relayout.php verify --item=P03.1 && $PHP84 php $D/scripts/relayout.php verify --item=P03.2` → exit 0.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E12",
+      "command": "- `$PHP84 php $D/scripts/fqcn-final.php` → `missing_or_stale=0`, exit 0.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- Покрытие (`examples.md §P03.6`) → `uncovered=0`.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- Phase-level (`phases/P03/P03.md` §Validation) целиком зелёный, включая `pnpm -r`, glossary-гейт, `test-quality-sensitivity.sh`.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `python3 <task>/scripts/plan-lint.py plans/2026.09.26-№1-CHATOM-STABLE-API` → без новых ошибок.",
+      "contract_sha256": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69",
+      "spec_sha256": "d6e608302d5407a6b893e3c1d06fc088be53ce7a6f0df37d6d1a38fc18a556e5",
+      "head": "c54d901a547e1db347dcda4901cbe7cf5055e9a5",
+      "tree": "a9fb9c46ddf9b7412b2200921c9bffdf6c13195dbf61c4803dda3edc7c0aa581",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:41:35Z"
+    }
+  ],
+  "write_sites": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "5dbef351b9638a003a57e85c2f8750bf345f173a69c4496939eaea90e6d4ac69"
+  },
+  "effective_acceptance": "D38–D43; original spec; owning Task bullet-parser fix 256e0a27; closure-only reattestation; unchanged origin/main RED retained",
+  "logs": {
+    "verify-php.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "packages.log": "8f1286deb8634cfb27cda2e3c774a5caa82d153d8ee98ffc80c6b0abbca3e281",
+    "task-contract-tests.log": "e8af5e817e7d49095ee05ab341295e20524f31bd5bad01b7a44ed9eb6fb3fa6d",
+    "layout-companions.log": "aab07eac4aec2885835ed626cac47597e5eca8da389b2ec791ded7abe4663d41",
+    "pg-golden.log": "b5be483724cdd5d8ef76b8a25237577118abd91b2f6f966adf7f147d89434deb",
+    "layout-core.log": "aab07eac4aec2885835ed626cac47597e5eca8da389b2ec791ded7abe4663d41",
+    "fqcn.log": "f6805104e124c7a9d1e774fa1876dbad4e4cb1c01f1836bc7d417ef193d0951c",
+    "arch.log": "dc1b9af5e7e303660c4076773c7aec7b2f5828cf075a54ab2764da76af32574e",
+    "golden-map.log": "ab36cc8551ca626c5ff0899e63cc73ea4ee3fadec997c0bdd423e1b03409745e",
+    "baseline-phase.log": "241b62ecce05cfdbe7865fa19aebd69c771b0e4f5765ee405ae56fe3983f233f",
+    "task-integration-tests.log": "d0f13af1b39528c8497cc0dd7085b32924d1ae51af227cc566579860bc7f5fc1",
+    "lint-packages.log": "e809140ec61c29423f07e9c8b97adae1120fd393920f22b67654e5204e1b504b",
+    "docs-negative.log": "8afca137f7d959b4146e116ff1db34a0a7f99e17a5776bb46531e9deecc61921",
+    "baseline-default.log": "4baa06661b7971ca6fc32489b7838a0e4b583722b3af6ee92b32cb6a7b474086",
+    "plan-lint-final.log": "55dc62e4a89a64e4eef1e629bbf2438c1ea823356dc6fae35767fbd999714cad",
+    "verify-docs.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "docs-positive.log": "32f8db58462a7465def679f91aa5195a74cbd003c05b7b5fe426634040bef91e",
+    "verify-js.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "coverage.log": "1aa605c3dbd50f6a58afd1323809e97655abb5844e918ed824a48daecde99500",
+    "plan-lint-repaired.log": "ae266c8ac9a9c3b938de9b5816e759785fcb92057f54cb792745f60aceab5e24",
+    "task-closure-tests.log": "35b21f8b4f81b1c5557bdc3b2fd8dcbc541c48f388424edd399a1e2b6c3ccafb",
+    "plan-lint.log": "b7166a196d11c7cc0fbe5652012e2f4a6062d017c32bf1a31d1634f5cae189e5"
+  }
+}

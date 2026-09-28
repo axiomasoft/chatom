@@ -1,0 +1,12 @@
+{
+  "product_acceptance_commit": "c54d901",
+  "unchanged_product_delta": "",
+  "sha256": {
+    "artifacts/P03.5-execution/check-final.log": "e4a9273d01c7367ae049565c39490a5f5ed89700669a49baa85dd9b613624783",
+    "artifacts/P03.5-execution/glossary.log": "995d662e728ffdced3f75938db8a2226f3312464260b30b82fff8c6ab1444861",
+    "artifacts/P03.5-execution/sensitivity.log": "284dd12b25771c0ed801003a62219e861b6af220b9b6aabc511b483dca7a7b0c",
+    "artifacts/P03.5-execution/typecheck.log": "570855b39b856bafdf134feece181f3131779d345724ad0499b0ef44871be01b",
+    "artifacts/P03.5-execution/client-tests.log": "3f9be9d856edea10357fdb9545c613f87b3c0f71cb106874511a37e39cf42632",
+    "artifacts/P03.5-execution/build.log": "2fb2faed050ad7d8b6127426b12f6611b0091e9e9870e1b61281be21f940bace"
+  }
+}

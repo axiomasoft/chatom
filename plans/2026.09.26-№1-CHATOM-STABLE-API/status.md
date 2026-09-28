@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: cbe60c19aeb1f4c292d94cdee21dcf1e674d2a241c4bf8dadf6c7300c5d7983e
+inputs_sha256: 362342b253ede1de8254c4c079bb0e381bc547817e919e5900e6cd50d69f91a4
 generated_by: task plan-views status
 -->
 
@@ -26,7 +26,7 @@ generated_by: task plan-views status
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
-| P03 | Глоссарий, переименования и модульная раскладка | 5/6 | 🟡 In progress |
+| P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
@@ -74,7 +74,7 @@ generated_by: task plan-views status
 | P03.3 | Термин Space: panel → space во всех поверхностях (PHP, схема, wire, config, TS/CSS, docs) | 🟢 Done | 2026-09-28 |
 | P03.4 | Прочие термины D23/D31 и glossary v1 во всех поверхностях | 🟢 Done | 2026-09-28 |
 | P03.5 | Glossary-гейт (tests/Arch/GlossaryTest.php) с негативным контролем | 🟢 Done | 2026-09-28 |
-| P03.6 | Reconciliation: полнота переименований, финальные FQCN, покрытие rename-map | ⬜ Not started | — |
+| P03.6 | Reconciliation: полнота переименований, финальные FQCN, покрытие rename-map | 🟢 Done | 2026-09-28 |
 
 ## Phase P04
 
@@ -273,6 +273,15 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-exec · in-progress · — |
 | 2026-09-28 | codex | plan-exec · closed-green · Glossary gate + JSON + GATE-GLOSSARY; live empty; 2 tests / 8 assertions. Composer check: 610 passed, 4 skipped. All sensitivity/client checks GREEN. D42. Self-check GREEN. artifacts/P03.5-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-exec · in-progress · — |
+| 2026-09-28 | codex | plan-exec · closed-green · note сокращена; полный текст: journal.jsonl:133 |
+| 2026-09-28 | codex | plan-close · in-progress · Inline closure of GREEN P03 within admitted P03.5/P03.6 workset; prepare durable phase-close identity and revalidate current assurance before terminal append. |
+| 2026-09-28 | codex | plan-close · closed-green · Inline P03 close: all six items GREEN; allow; current phases/P03/P03.closed.md. Authorized P03.5/P03.6 scope complete. |
+| 2026-09-28 | codex | plan-close · in-progress · D43 closure-only recovery: reattest unchanged GREEN product evidence against original audited item spec and corrected Task bullet parser. No product implementation replay. |
+| 2026-09-28 | codex | plan-close · closed-green · D43 inline closure reattested: all checks GREEN; original design audit remains GREEN; FQCN 582/0 stale, P00 coverage 39/0 uncovered. Task parser tests 125+56 GREEN; no product replay. artifacts/P03.6-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-close · in-progress · Reconcile inline P03 closure after D43 acceptance metadata recovery; current original design remains GREEN. |
+| 2026-09-28 | codex | plan-close · closed-green · Inline P03 closure reconciled GREEN after D43; allow; fresh phases/P03/P03.closed.md and execution handoff P03.handoff.md. Authorized P03.5/P03.6 scope complete. |
 
 ## Owner Gates
 

@@ -1,27 +1,27 @@
-# HANDOFF — 2026-09-28 — after P03.5
+# HANDOFF — 2026-09-28 — after P03.6
 
-**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.6
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1
 
 | Параметр | Значение |
 | --- | --- |
-| Batch | B03-D |
+| Batch | solo |
 | Model | implementation |
-| Thinking | medium |
+| Thinking | high |
 | Context | continue-root |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:920422c2ed0f89762b823c5b71eb2d2cdfd261793f7af8ae6315bc2c1d9870a8", "loaded-inputs:reusable", "cold-start-cost:0"], "outcome": "continue-root", "reason": "compatible-active-work", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.6-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P03.5 GREEN: generated glossary gate, precise D41 non-domain predicates, known fixture/negative controls, live terminology repairs, complete Composer and client checks.
+**Done:** P03.5 and P03.6 GREEN; glossary gate and precise negative controls; final FQCN map 582 types / missing_or_stale=0; P00 coverage 39 rows / uncovered=0. Complete phase checks GREEN under D38–D43. P03 directly closed with current assurance and no admitted audit.
 
-**Remaining:** Continue P03.6 in this authorized invocation. Reconcile all rules, FQCN and P00 coverage; validate complete phase and direct-close GREEN P03.
+**Remaining:** Owner-authorized P03.5/P03.6 scope complete. P04.1 is the normative successor recommendation outside this invocation; implementation/high, full independent review per its sheet row. Consume final map, rules and P03 Phase Handoff before P04 implementation.
 
-**Open risks:** Three unchanged foreign plan-lint findings and default-main baseline RED remain recorded. No new public shapes/identifiers or suppression.
+**Open risks:** Two unchanged foreign plan-lint findings; byte-identical origin/main baseline RED; phase-base shrink-only guard GREEN with no suppression. Driver-specific package/root skips are visible in the receipts; all 83 PostgreSQL Golden tests passed on an owned disposable DB. Baseline rename metadata remains until PLAN3.P12.1.
 
-**Checkpoint:** artifacts/P03.5-execution/checkpoint.md
+**Checkpoint:** artifacts/P03.6-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P03/P03.5.state.md; decisions/D42-p035-glossary-gate-correction.md; artifacts/P03.5-execution/README.md and validation-receipts.json.
+**Sources of truth:** journal.jsonl; phases/P03/P03.5.state.md; phases/P03/P03.6.state.md; phases/P03/P03.closed.md; phases/P03/P03.handoff.md; artifacts/P03.5-execution/README.md; artifacts/P03.6-execution/README.md and validation-receipts.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 
