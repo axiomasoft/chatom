@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Documents\Internal\Data;
+
+use Chatom\Operations\Enums\ReceiptCode;
+
+final readonly class ExtensionActionResult
+{
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $viewerState
+     */
+    public function __construct(
+        public int $version,
+        public array $data,
+        public array $viewerState,
+        public ReceiptCode $receipt,
+    ) {}
+}

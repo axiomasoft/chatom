@@ -6,16 +6,17 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +49,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -61,7 +64,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     $this->spy = registerViewerExtSpy();
@@ -137,7 +140,7 @@ function vesSendPoll(
         ['id' => 'B', 'label' => 'Banana'],
     ],
 ): Message {
-    return vesService()->send(new SendMessageData(
+    return vesService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -171,7 +174,7 @@ function vesSendPoll(
  */
 function vesSendCounter(Channel $channel, Actor $sender, string $instanceId = 'cnt-1', array $data = ['label' => 'Votes', 'count' => 0]): Message
 {
-    return vesService()->send(new SendMessageData(
+    return vesService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

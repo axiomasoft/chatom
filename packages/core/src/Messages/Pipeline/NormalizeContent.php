@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Pipeline;
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Spaces\SpaceRegistry;
 use Closure;
 
@@ -23,7 +23,7 @@ final readonly class NormalizeContent implements MessagePipe
         private SpaceRegistry $spaces,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         $space = $this->spaces->get($data->space ?? 'default');
 

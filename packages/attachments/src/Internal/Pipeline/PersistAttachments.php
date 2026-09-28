@@ -10,7 +10,7 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SendContext;
 use Chatom\Spaces\SpaceRegistry;
@@ -35,14 +35,14 @@ final readonly class PersistAttachments implements MessagePipe
         private SpaceRegistry $spaces,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
         /** @var list<AttachmentData> $items */
-        $items = $data->contributions['attachments'] ?? [];
+        $items = $data->contributions()['attachments'] ?? [];
 
         if ($this->context->hasMessage()) {
             $message = $this->context->message();
-            $space = $this->spaces->get($data->space ?? 'default');
+            $space = $this->spaces->get($data->space() ?? 'default');
             $attachmentsEnabled = $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments);
 
             if ($attachmentsEnabled && $items !== []) {
@@ -53,9 +53,9 @@ final readonly class PersistAttachments implements MessagePipe
                 $this->attachments->finalizeForMessage(
                     messageId: (string) $message->getKey(),
                     attachments: $items,
-                    actor: $data->sender,
-                    channelId: $data->channelId,
-                    space: $data->space,
+                    actor: $data->sender(),
+                    channelId: $data->channelId(),
+                    space: $data->space(),
                 );
             }
 

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Enums;
 
+use Chatom\Attributes\Api;
+
 /**
  * Role of a member within a channel. Concrete grants per role come from the
  * ChannelTypeDefinition; this enum only names the role.
  */
+#[Api(since: '1.0')]
 enum MemberRole: string
 {
     case Owner = 'owner';

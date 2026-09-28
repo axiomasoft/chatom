@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,7 +40,9 @@ function pageActor(string $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -51,14 +54,14 @@ beforeEach(function (): void {
             return pageActor((string) $id);
         }
     };
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
 it('rejects non-integer and out-of-range limits instead of coercing them', function (): void {
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'limits',
@@ -77,7 +80,7 @@ it('rejects non-integer and out-of-range limits instead of coercing them', funct
 
 it('rejects malformed, oversized and cross-scope cursors', function (): void {
     $actor = 'a6048cbd-ca02-ecd4-9376-1171122c6735';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'cursors',
@@ -93,7 +96,7 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
         ->assertStatus(422)
         ->assertJsonPath('error', 'validation_failed');
 
-    $other = app(ChannelService::class)->create(new CreateChannelData(
+    $other = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'other',

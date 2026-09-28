@@ -8,8 +8,8 @@ use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
@@ -100,7 +100,7 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
     $sender = opctxActor();
     $channel = opctxChannel($sender);
 
-    $outer = app(MessageService::class)->send(new SendMessageData(
+    $outer = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'outer-nested-send',
@@ -131,7 +131,7 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
     $error = null;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'must-not-run',
@@ -176,11 +176,11 @@ final class RegCh001NestedSendPipe implements MessagePipe
 
     public static ?Message $inner = null;
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if (self::$armed) {
             self::$armed = false;
-            self::$inner = app(MessageService::class)->send(new SendMessageData(
+            self::$inner = app(MessageService::class)->send(new SendMessageInput(
                 channelId: $data->channelId,
                 sender: $data->sender,
                 body: 'inner-nested-send',
@@ -196,7 +196,7 @@ final class RegCh004RecordingPipe implements MessagePipe
 {
     public static bool $ran = false;
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         self::$ran = true;
 

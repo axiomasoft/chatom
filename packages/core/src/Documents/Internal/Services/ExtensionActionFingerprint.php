@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 
 /**
  * Version 1 of the normalized extension.act intent (D19).
@@ -27,12 +27,12 @@ final readonly class ExtensionActionFingerprint
         string $actionId,
         mixed $value,
     ): OperationFingerprint {
-        $identity = ActorIdentity::from($actor);
+        $identity = ReceiptActorNamespace::for($actor);
 
         return OperationFingerprint::version1([
             'action' => $actionId,
-            'actor_id' => $identity->id,
-            'actor_namespace' => $identity->namespace,
+            'actor_id' => $identity['id'],
+            'actor_namespace' => $identity['namespace'],
             'extension' => $extension,
             'instance_id' => $instanceId,
             'message_id' => $messageId,

@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\EditMessageData;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Spaces\SpaceRegistry;
@@ -120,7 +120,7 @@ function runMessageEditRaceActor(array $payload): array
         $current = $messages->find(id: $messageId, space: $space->getId());
         $message = app(MessageService::class)->edit(
             message: $current,
-            data: new EditMessageData(body: $body, expectedRevision: $expectedRevision),
+            data: new EditMessageInput(body: $body, expectedRevision: $expectedRevision),
             actor: new IdActor((string) $current->sender_id),
         );
 

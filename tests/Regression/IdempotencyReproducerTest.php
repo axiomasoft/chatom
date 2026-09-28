@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Models\OutboxMessage;
@@ -121,7 +121,7 @@ it('REG-N01: unique-violation loser re-reads the winner instead of 25P02', funct
 it('REG-CH-002: same-key replay does not create a second message or outbox row', function (): void {
     $sender = idemActor('1de901d0-0002-4000-8000-000000000002');
     $channel = idemChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'idempotent-body',
@@ -144,7 +144,7 @@ it('REG-CH-003: same key with a different body is a conflict and writes nothing'
     $sender = idemActor('1de901d0-0003-4000-8000-000000000003');
     $channel = idemChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'original-intent',
@@ -154,7 +154,7 @@ it('REG-CH-003: same key with a different body is a conflict and writes nothing'
     $conflicted = false;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'different-intent',
@@ -181,7 +181,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
 
         $sender = idemActor('1de901d0-0003-4000-8000-000000000013');
         $channel = idemChannel($sender);
-        $message = app(MessageService::class)->send(new SendMessageData(
+        $message = app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',

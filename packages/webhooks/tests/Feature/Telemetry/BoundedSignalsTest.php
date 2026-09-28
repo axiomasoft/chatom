@@ -7,9 +7,9 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\RecoveryRequest;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
@@ -79,7 +79,7 @@ it('records no metrics under the default no-op recorder', function (): void {
         'notifications' => true,
     ]);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'hello',
@@ -103,7 +103,7 @@ it('records send created with closed labels and a correlation trace', function (
         'notifications' => true,
     ]);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'secret body must not leak',
@@ -148,7 +148,7 @@ it('records rejected when send is vetoed and keeps cardinality bounded', functio
         'notifications' => true,
     ]);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'nope',

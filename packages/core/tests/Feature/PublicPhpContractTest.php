@@ -12,8 +12,8 @@ use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Chatom;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Facades\Chatom as ChatomFacade;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 
 it('keeps facade @method lines identical to the manager public proxies', function (): void {
     $manager = new ReflectionClass(Chatom::class);
@@ -36,7 +36,7 @@ it('keeps facade @method lines identical to the manager public proxies', functio
 
 it('stores public mention and channel ids as strings', function (): void {
     $sender = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: '9007199254740993',
         sender: $sender,
         body: 'hi',

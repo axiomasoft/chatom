@@ -8,13 +8,14 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Tests\TestCase;
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Models\WebhookEndpoint;
@@ -28,6 +29,8 @@ use Illuminate\Testing\TestResponse;
 
 final class GoldenWorld implements ActorProvider
 {
+    use ProvidesTestActorType;
+
     public string $channel;
 
     public array $messages = [];
@@ -49,7 +52,7 @@ final class GoldenWorld implements ActorProvider
         Str::createUuidsUsing(function () use (&$counter): string {
             return sprintf('00000000-0000-7000-8000-%012x', ++$counter);
         });
-        config()->set('chatom.user.resolver', self::class);
+        config()->set('chatom.actors.providers', [self::class]);
         app()->instance(self::class, $this);
         $this->broadcast = new GoldenBroadcastDriver;
         app(ChatManager::class)->extend('broadcast', 'golden', fn () => $this->broadcast);
@@ -81,7 +84,7 @@ final class GoldenWorld implements ActorProvider
         $this->request('chatom.reactions.store', ['message' => $this->messages[0]], ['emoji' => '👍'], 'bob')->assertSuccessful();
         $this->request('chatom.pins.store', ['message' => $this->messages[1]])->assertSuccessful();
         $this->request('chatom.reads.store', ['channel' => $this->channel], ['up_to' => $this->messages[1]])->assertSuccessful();
-        $message = app(MessageService::class)->send(new SendMessageData(
+        $message = app(MessageService::class)->send(new SendMessageInput(
             channelId: $this->channel, sender: $this->actor('alice'), body: '',
             content: MessageDocument::fromArray(['type' => 'doc', 'content' => [[
                 'type' => 'extension', 'attrs' => ['ext' => 'chatom.poll', 'instanceId' => 'poll-1', 'version' => 1, 'fallbackText' => '[poll] Pick a fruit', 'data' => ['question' => 'Pick a fruit', 'options' => [['id' => 'A', 'label' => 'Apple'], ['id' => 'B', 'label' => 'Banana']], 'allowMultiselect' => false]],
@@ -129,7 +132,7 @@ final class GoldenWorld implements ActorProvider
         };
     }
 
-    public function resolveFromRequest(Request $request): ?Actor
+    public function fromRequest(Request $request): ?Actor
     {
         $id = $request->header('X-Chatom-Actor');
 

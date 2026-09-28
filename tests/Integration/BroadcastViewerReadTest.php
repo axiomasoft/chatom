@@ -12,7 +12,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

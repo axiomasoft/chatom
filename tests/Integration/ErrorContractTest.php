@@ -6,7 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
@@ -15,6 +15,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ use Illuminate\Support\Facades\Route;
  *    succeeds, proving the 403 is about the missing grant and not a blanket denial.
  *
  * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
- * config('chatom.user.resolver') reads the acting actor identifier from X-Chatom-Actor,
+ * config('chatom.actors.providers') reads the acting actor identifier from X-Chatom-Actor,
  * so each request can act as a different subject (absent header => null => 401).
  */
 uses(RefreshDatabase::class);
@@ -78,7 +79,9 @@ function errorContractActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -91,7 +94,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     config()->set('chatom.drivers.broadcast', 'null');
@@ -436,7 +439,7 @@ it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split
 // --- B5. Control: the privileged actor succeeds at the same grant actions ----
 
 it('lets the owner update the channel — proving the 403 is the missing grant, not blanket', function (): void {
-    $channel = errorContractChannelSvc()->create(new CreateChannelData(
+    $channel = errorContractChannelSvc()->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         name: 'Before',

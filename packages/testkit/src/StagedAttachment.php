@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
@@ -20,12 +20,12 @@ final class StagedAttachment
         $resolved = app(SpaceRegistry::class)->get($space ?? 'default');
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
-        $identity = ActorIdentity::from($sender);
+        $identity = app(ActorDirectory::class)->refOf($sender);
 
         $row = $class::query()->create([
             'message_id' => null,
             'channel_id' => (string) $channel->getKey(),
-            'actor_namespace' => $identity->namespace,
+            'actor_namespace' => $identity->type,
             'actor_id' => $identity->id,
             'state' => MediaState::Validated,
             'storage_key' => $data->url,

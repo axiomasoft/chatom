@@ -12,13 +12,13 @@ Channels are the channel containers and messages are what flows through them. Th
 
 Everything in chatom hangs off two tables: `chatom_channels` and `chatom_messages` (names are configurable — see [Configuration](/guide/configuration)). Both are space-aware: a `space` discriminator column on each row keeps the default space and any custom [spaces](/concepts/spaces) cohabiting in one schema without bleeding into each other. Both are soft-deleted, so a delete is a reversible tombstone rather than a destructive wipe.
 
-You never touch these models directly through Eloquent in application code. The public surface is the `Chatom` facade, which hands you the two services:
+You never touch these models directly through Eloquent in application code. The public facade returns transport-agnostic module interfaces:
 
 ```php
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
 
-$channels = Chatom::channels(); // Chatom\Channels\Internal\Services\ChannelService
-$messages = Chatom::messages(); // Chatom\Messages\Internal\Services\MessageService
+$channels = Chatom::channels(); // Chatom\Channels\Contracts\Channels
+$messages = Chatom::messages(); // Chatom\Messages\Contracts\Messages
 ```
 
 The services orchestrate; the repositories own the queries; the models own only their shape, casts and relations. No `where`-chains live in the services.
@@ -69,26 +69,27 @@ Each relation resolves its related class through the space's model map, so a cus
 ### Creating and listing channels
 
 ```php
-use Chatom\Chatom;
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Channels\Data\QueryChannelsData;
+use Chatom\Facades\Chatom;
+use Chatom\Channels\Data\CreateChannel;
+use Chatom\Channels\Data\QueryChannels;
 
-$channel = Chatom::channels()->create(new CreateChannelData(
+$channel = Chatom::channels()->create(new CreateChannel(
     type: 'messaging',
-    createdBy: $user->getChatomId(),
+    createdBy: $userRef,
     name: 'Project Aurora',
-    memberIds: [$alice->getChatomId(), $bob->getChatomId()],
+    members: [$aliceRef, $bobRef],
 ));
 
 // Cursor-paginated, newest-activity first, scoped to the actor's channels.
-$page = Chatom::channels()->query($user, new QueryChannelsData(
+$page = Chatom::channels()->query(new QueryChannels(
+    viewer: $userRef,
     type: 'messaging',
     includeArchived: false,
     limit: 50,
 ));
 ```
 
-`create()` runs one transaction — it inserts the channel, seats the creator as `Owner` and each `memberId` as `Member` — then, **after the transaction commits**, fires `ChannelCreated` followed by one `MemberAdded` per seated member. Deferring the events past commit means a failing listener can never roll the channel back.
+`create()` runs one transaction — it inserts the channel, seats the creator as `Owner` and each actor in `members` as `Member` — then fires the domain events after commit.
 
 The other lifecycle calls are thin wrappers that mutate via the repository and fire a fact event: `update()` → `ChannelUpdated`, `archive()` / `unarchive()` → `ChannelArchived(archived: bool)`, plus `addMember` / `removeMember` / `updateRole` / `mute` / `unmute` and a soft-delete `delete()`.
 
@@ -101,8 +102,8 @@ If a space restricts the channel types it accepts (`allowedChannelTypes()` retur
 A direct channel is the one canonical channel between exactly two members. `direct()` is an **idempotent get-or-create**: call it any number of times, from any number of processes, with the pair in any order, and you converge on the same single frozen channel.
 
 ```php
-$dm = Chatom::channels()->direct($alice, $bob);
-// $dm === Chatom::channels()->direct($bob, $alice) — same id, same row
+$dm = Chatom::channels()->openDirect(new OpenDirectChannel($aliceRef, $bobRef));
+// Reversing the two refs returns the same id and row.
 ```
 
 ### How the determinism works
@@ -183,7 +184,7 @@ The messages table also has a unique `(channel_id, sender_id, client_message_id)
 `MessageService::send()` is the *only* way a message enters the system. It is deliberately thin:
 
 ```php
-public function send(SendMessageData $data): Message
+public function send(SendMessageInput $data): Message
 {
     if ($this->vetoed(new MessageSending(data: $data))) {
         throw new MessageRejectedException(reason: 'cancelled');
@@ -198,43 +199,40 @@ public function send(SendMessageData $data): Message
 ```
 
 1. It fires the **cancellable** `MessageSending` event. A listener returning `false` vetoes the send, which surfaces as `MessageRejectedException` (HTTP 422).
-2. It drives the `SendMessageData` command through the configured pipeline, which returns the persisted `Message`.
+2. It drives the `SendMessageInput` command through the configured pipeline, which returns the persisted `Message`.
 3. It fires the `MessageSent` fact with the stored message.
 
 No business rules live in the service — they all live in the pipes and the channel-type definition.
 
-### The command: `SendMessageData`
+### The command: `SendMessage`
 
 ```php
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\MessageType;
 
-$data = new SendMessageData(
-    channelId: (string) $channel->getKey(),
-    sender: $user,                       // a Actor object, not an id
-    body: 'Hello @bob',
+$data = new SendMessage(
+    channel: $channel->id,
+    sender: $userRef,
+    content: MessageDocument::fromPlainText('Hello @bob'),
     type: MessageType::Regular,          // default
-    space: null,                         // default space
-    replyToId: null,
-    parentId: null,
-    attachments: [],                     // array<AttachmentData>
+    replyTo: null,
+    parent: null,
     extraData: [],
     clientMessageId: 'b1f3…',            // optional idempotency key
-    mentions: [],                        // durable mention targets (Actor ids)
     silent: false,
 );
 
-$message = Chatom::messages()->send($data);
+$message = Chatom::messages()->send($data)->message;
 ```
 
-The DTO is immutable. Pipes that enrich it (normalising the body, parsing mentions) return a fresh copy via `$data->with(...)`, which the pipeline carries forward — the readonly original is never mutated.
+The public DTO is immutable. The adapter converts it to the internal pipeline input before applying the existing send behavior.
 
 ### The ten pipes
 
 The pipeline is composed per send: the **base pipeline** (a space's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the space's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
 
 ```
-                 SendMessageData (immutable command)
+                 SendMessageInput (immutable command)
                             │
    ── PRE-PERSIST ── (synchronous; any pipe may throw → nothing is written) ──
                             │
@@ -303,7 +301,7 @@ The whole pipeline runs inside a single `DB::transaction`:
 
 ### The `SendContext` seam
 
-The pipeline payload stays the immutable `SendMessageData` command, so every pipe's `handle()` keeps typing the same DTO. The persisted `Message` is published through a per-send `SendContext` (bound fresh by the runner, never a singleton) so the post-boundary pipes — and `MessageService` itself — can read the stored message without changing the pipe signature.
+The pipeline payload stays the immutable `SendMessageInput` command, so every pipe's `handle()` keeps typing the same DTO. The persisted `Message` is published through a per-send `SendContext` (bound fresh by the runner, never a singleton) so the post-boundary pipes — and `MessageService` itself — can read the stored message without changing the pipe signature.
 
 ### Customising the pipeline
 
@@ -311,14 +309,14 @@ You do not patch the package to extend the pipeline. A **channel type** can appe
 
 ## Reading history — cursor only
 
-`MessageService::history()` returns a `CursorPaginator`, **newest message first**. There is no offset pagination anywhere in chatom (ADR-003): offset paging degrades on large, fast-moving channels and double-counts when new messages arrive mid-scroll. Cursor paging is stable under writes.
+`Messages::history()` returns `Page<MessageView>`, **newest message first**. There is no offset pagination anywhere in chatom.
 
 ```php
-$page = Chatom::messages()->history($channel);          // first page, newest first
-$next = Chatom::messages()->history($channel, cursor: $page->nextCursor()?->encode());
+$page = Chatom::messages()->history(new MessageHistory($channel->id));
+$next = Chatom::messages()->history(new MessageHistory($channel->id, cursor: $page->nextCursor));
 
 // Tune the page size (clamped to chatom.pagination.max_limit, default 100).
-$page = Chatom::messages()->history($channel, limit: 30);
+$page = Chatom::messages()->history(new MessageHistory($channel->id, limit: 30));
 ```
 
 Under the hood the query orders by `created_at DESC` then the key descending (a stable tie-break), clamps the requested limit to the configured maximum, and stays space-aware by reading the channel's `space` discriminator. The default page size is `chatom.pagination.default_limit` (50).
@@ -338,13 +336,15 @@ A chat UI opens at the bottom — the newest message. Returning newest-first mea
 ## Editing a message
 
 ```php
-use Chatom\Chatom;
-use Chatom\Messages\Data\EditMessageData;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Facades\Chatom;
+use Chatom\Messages\Data\EditMessage;
 
-$updated = Chatom::messages()->edit(
-    $message,
-    new EditMessageData(body: 'fixed typo'),       // extraData omitted = left untouched
-);
+$updated = Chatom::messages()->edit(new EditMessage(
+    message: $message->id,
+    actor: $actorRef,
+    content: MessageDocument::fromPlainText('fixed typo'),
+));
 ```
 
 `edit()` rewrites the `body`, stamps `edited_at = now()` (so a UI can show an "edited" marker), optionally replaces `extra_data` when the DTO carries a non-null value, and fires `MessageEdited`. Over REST it is `PATCH /messages/{message}`, authorized as update (own message **and** the channel-type grant), failing with `ActionNotAllowedException` (403) otherwise.
@@ -354,11 +354,12 @@ $updated = Chatom::messages()->edit(
 Deletion is always a **soft delete** — the row gets a `deleted_at` tombstone, never a hard wipe — carrying a scope:
 
 ```php
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\Messages\Data\DeleteMessage;
 use Chatom\Messages\Enums\DeleteScope;
 
-Chatom::messages()->delete($message, $actor, DeleteScope::SelfOnly);  // hide for me
-Chatom::messages()->delete($message, $actor, DeleteScope::Everyone);  // remove for all
+Chatom::messages()->delete(new DeleteMessage($message->id, $actorRef, DeleteScope::SelfOnly, $message->revision));
+Chatom::messages()->delete(new DeleteMessage($message->id, $actorRef, DeleteScope::Everyone, $message->revision));
 ```
 
 | Scope | Value | Meaning |

@@ -1,0 +1,24 @@
+
+   PASS  Tests\Feature\Api\ApplicationApiTest
+  ✓ it exposes member commands and reports domain errors as ChatomExcep… 0.14s
+  ✓ it exposes mention and read-state queries with a read command        0.05s
+  ✓ it exposes realtime commands and queries with typed actors           0.04s
+  ✓ it exposes reaction and pin commands with matching queries           0.05s
+  ✓ it exposes message commands and queries without returning models     0.05s
+  ✓ it exposes space and channel commands and queries through views      0.05s
+  ✓ it includes attachment contributions in sent, found, and history me… 0.05s
+  ✓ it maps document action failures to the public Chatom exception hie… 0.04s
+
+  Tests:    8 passed (27 assertions)
+  Duration: 0.52s
+  Random Order Seed: 1790623614
+
+
+Warning: PHP Startup: Unable to load dynamic library '/home/vostrikov/projects/packages/chatom/vendor/phpstan/phpstan/turbo-ext/linux-gnu-x86_64/phpstan_turbo-8.4.so' (tried: /home/vostrikov/projects/packages/chatom/vendor/phpstan/phpstan/turbo-ext/linux-gnu-x86_64/phpstan_turbo-8.4.so (Dynamic loading not supported), /lib/php/extensions/no-debug-non-zts-20240924//home/vostrikov/projects/packages/chatom/vendor/phpstan/phpstan/turbo-ext/linux-gnu-x86_64/phpstan_turbo-8.4.so.so (Dynamic loading not supported)) in Unknown on line 0
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+ 0/1 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 1/1 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors
+

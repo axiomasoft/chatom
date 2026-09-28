@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -35,7 +35,7 @@ abstract class ChatSpaceProvider
      *
      * @return array<string, mixed>
      */
-    public function fillMessage(SendMessageData $data): array
+    public function fillMessage(SendMessageInput $data): array
     {
         return [];
     }

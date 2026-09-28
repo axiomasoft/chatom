@@ -4,15 +4,28 @@ declare(strict_types=1);
 
 namespace Chatom\Actors\Contracts;
 
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Attributes\Spi;
 use Illuminate\Http\Request;
 
 /**
  * Resolves the acting Actor for headless setups, where chatom does not own
  * authentication. Implemented by the consumer against its own auth layer.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Actor;
+    public function type(): string;
 
-    public function resolveById(string|int $id): ?Actor;
+    public function kind(): ActorKind;
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, Actor>
+     */
+    public function resolveMany(array $ids): array;
+
+    public function recognizes(Actor $actor): bool;
+
+    public function fromRequest(Request $request): ?Actor;
 }

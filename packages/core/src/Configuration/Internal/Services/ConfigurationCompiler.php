@@ -33,7 +33,7 @@ final class ConfigurationCompiler
      */
     public const array CORE_KEYS = [
         'route',
-        'user',
+        'actors',
         'table_names',
         'models',
         'ids',

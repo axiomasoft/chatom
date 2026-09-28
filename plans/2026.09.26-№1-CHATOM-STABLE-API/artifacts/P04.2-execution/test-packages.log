@@ -1,0 +1,1745 @@
+> bash scripts/test-packages.sh
+[packages] attachments
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   WARN  Tests\Feature\AttachmentSweepPostgresRaceTest
+  - it rechecks a locked staging row before deleting its blob → Require… 0.04s
+
+   PASS  Tests\Feature\FlysystemStorageDriverTest
+  ✓ it does not throw when deleting an unknown locator                   0.01s
+  ✓ it stores an uploaded file on the configured disk and returns its u… 0.01s
+  ✓ it returns an addressable temporary url without throwing on a local disk
+  ✓ it uses an opaque stored name independent of the uploaded filename
+  ✓ it deletes a stored file by its url locator
+  ✓ it reads the disk to write to from the chatom attachments config
+
+   PASS  Tests\Feature\AttachmentUploadTest
+  ✓ it 413s a file over the per-type size ceiling                        0.07s
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.03s
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.03s
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.03s
+  ✓ it infers the AttachmentType from server-identified bytes with data… 0.03s
+  ✓ it sweeps a blob left after a process stops between storage and val… 0.04s
+  ✓ it 401s the upload route when no actor can be resolved               0.03s
+  ✓ it 403s not_a_member when an outsider uploads to a channel           0.03s
+  ✓ it reclaims unused validated uploads only when an expiry policy is…  0.03s
+  ✓ it 422s an upload with no file (FormRequest validation)              0.03s
+  ✓ it keeps hostile filenames out of storage paths and never overwrite… 0.03s
+  ✓ it applies channel membership to direct PHP uploads as well as HTTP… 0.03s
+  ✓ it keeps a failed voice probe off the public response                0.03s
+  ✓ it 422s attachments.disabled when the space has attachments turned…  0.03s
+  ✓ it refuses an upload inside a database transaction before any bytes… 0.03s
+  ✓ it 422s a type outside the configured allow-list and stores nothing  0.03s
+  ✓ it retains an unfinished row when blob deletion fails and retries i… 0.03s
+  ✓ it rejects a client image MIME when the bytes are not an image       0.03s
+  ✓ it 404s channel_not_found when uploading to an unknown channel       0.03s
+  ✓ it accepts a file under the per-type ceiling (boundary control)      0.03s
+  ✓ it lets a member upload an image: 201 with the AttachmentResource s… 0.03s
+  ✓ it uploads on the default space where attachments are enabled (cont… 0.03s
+  ✓ it stores the binary under a space- and channel-namespaced prefix    0.03s
+  ✓ it rejects an unstaged attachment URL on the HTTP send path          0.03s
+  ✓ it accepts an allowed type under the same allow-list (control)       0.03s
+
+   PASS  Tests\Feature\SpaceWorkerRehydrationTest
+  ✓ it rehydrates serialized scope from ids and the definition digest    0.02s
+  ✓ it does not keep a prior actor from leftover request state           0.01s
+  ✓ it fails closed when the serialized actor cannot be resolved         0.01s
+  ✓ it fails closed when serialized scope is missing required fields     0.01s
+  ✓ it re-authorizes a job against the reloaded channel                  0.01s
+  ✓ it fails closed when a queued payload names an unknown space         0.01s
+  ✓ it 403s a job whose reloaded actor is not a member                   0.01s
+  ✓ it 404s a job that carries an overlapping id for the wrong space     0.28s
+  ✓ it fails closed when the serialized digest does not match            0.03s
+
+   PASS  Tests\Feature\Evidence\SpaceTransactionConnectionTest
+  ✓ it opens the send transaction on the space connection and shares it… 0.16s
+  ✓ it cannot let a default-connection failure commit or roll back a cu… 0.15s
+  ✓ it binds after-commit callbacks to the space connection, not the de… 0.01s
+  ✓ it rolls back declared space writes when a post-persist pipe fails   0.16s
+
+   PASS  Tests\Feature\AttachmentStagingMigrationTest
+  ✓ it upgrades a populated legacy attachment table without changing ex… 0.01s
+
+   PASS  Tests\Feature\SpaceSettingsPipelineTest
+  ✓ it rejects a body over the space messages.max_length override        0.02s
+  ✓ it accepts a body exactly at the space messages.max_length override… 0.02s
+  ✓ it falls back to the channel type slowModeSeconds for a space with…  0.02s
+  ✓ it rejects an attachment over the space attachments.max_size overri… 0.01s
+  ✓ it accepts a type inside the space attachments.allowed_types allow-… 0.02s
+  ✓ it uses the global attachments.max_size for a space with no overrid… 0.01s
+  ✓ it does not rate-limit a space with no slow_mode override when the…  0.02s
+  ✓ it uses the global messages.max_length for a space with no override… 0.01s
+  ✓ it enforces a space slow_mode override even when the channel type h… 0.02s
+  ✓ it keeps an idempotent retry (same client_message_id) passing throu… 0.02s
+  ✓ it accepts an attachment at or under the space attachments.max_size… 0.02s
+  ✓ it rejects a type outside the space attachments.allowed_types allow… 0.01s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+  ✓ it registers the package routes                                      0.01s
+
+   PASS  Tests\Feature\LegacyAttachmentRegistrationTest
+  ✓ it rejects a missing anchor instead of appending a send pipe
+  ✓ it keeps the send pipeline order when attachments are installed
+
+   PASS  Tests\Feature\MakeSpaceCommandTest
+  ✓ it embeds the chosen id strategy into the provider via --id          0.01s
+  ✓ it maps the members model onto the ChannelMember base with the members entity key
+  ✓ it renders the full provider body with id, prefix and the entity model map
+  ✓ it overwrites existing files when --force is passed                  0.01s
+  ✓ it defaults the table prefix to <name>_chat when none is given
+  ✓ it studly-cases a kebab space name and lowercases the id
+  ✓ it studly-cases a multi-word snake space name into class names
+  ✓ it scaffolds a per-space model for every base entity extending the right base
+  ✓ it drops the members entity from the model map and files for --no-members
+  ✓ it omits the host call and withoutMembers for a plain space
+  ✓ it prints the next-step guidance after scaffolding                   0.01s
+  ✓ it injects the host model into the provider via --host
+
+   PASS  Tests\Feature\AttachmentResolvedSpacePathTest
+  ✓ it produces the default prefix when no space is passed (null -> def… 0.03s
+  ✓ it produces the byte-identical default-space prefix                  0.03s
+  ✓ it maps an empty canonical id to the default segment (guard preserv… 0.03s
+  ✓ it slugs a mixed-case/whitespace canonical id via spaceSegment       0.03s
+  ✓ it segments by the RESOLVED canonical id, not the raw request strin… 0.03s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.01s
+
+   PASS  Tests\Unit\EnumsTest
+  ✓ it marks Owner and Moderator as privileged with dataset "owner"
+  ✓ it marks Owner and Moderator as privileged with dataset "moderator"
+  ✓ it backs every MessageStatus case with its wire value
+  ✓ it marks Member and Guest as not privileged with dataset "member"
+  ✓ it marks Member and Guest as not privileged with dataset "guest"
+  ✓ it backs every WebhookEvent case with its dotted wire name
+  ✓ it backs every AttachmentType case with its wire value
+  ✓ it backs every MessageType case with its wire value
+  ✓ it backs every MemberRole case with its wire value
+  ✓ it backs every DeleteScope case with its wire value
+
+   PASS  Tests\Unit\ExtensionDataTest
+  ✓ it round-trips ImageData through fromArray()->toArray()
+  ✓ it defaults ImageData attachmentIndex to 0 and alt to null when absent
+  ✓ it round-trips LinkCardData through fromArray()->toArray()
+  ✓ it treats alt as an optional string on ImageData
+  ✓ it rejects a javascript: imageUrl on LinkCardData
+  ✓ it requires url on LinkCardData
+  ✓ it accepts a well-formed LinkCardData with an http(s) imageUrl
+  ✓ it fills optional LinkCardData fields with null when absent
+  ✓ it requires a non-negative integer attachmentIndex on ImageData with dataset "negative"
+  ✓ it requires a non-negative integer attachmentIndex on ImageData with dataset "zero"
+  ✓ it requires a non-negative integer attachmentIndex on ImageData with dataset "positive"
+  ✓ it requires a non-negative integer attachmentIndex on ImageData with dataset "string"
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset "data"
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset "ftp"
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset "javascript"
+  ✓ it accepts an http(s) url on LinkCardData with dataset "http"
+  ✓ it accepts an http(s) url on LinkCardData with dataset "https"
+
+   PASS  Tests\Unit\DataTest
+  ✓ it keeps every explicit value passed to CreateChannelInput           0.01s
+  ✓ it builds PushNotificationData from named arguments with default data
+  ✓ it builds AttachmentData from named arguments with defaults
+  ✓ it maps camelCase extraData through EditMessageInput::from
+  ✓ it maps a snake_case array through AttachmentData::from
+  ✓ it builds QueryChannelsInput from named arguments with defaults
+  ✓ it keeps every explicit value passed to QueryChannelsInput
+  ✓ it keeps every explicit value passed to SendMessageInput
+  ✓ it accepts an AttachmentType instance and camelCase size in AttachmentData::from
+  ✓ it builds CreateChannelInput from named arguments with defaults
+  ✓ it maps an array through PushNotificationData::from
+  ✓ it defaults custom data to empty array in PushNotificationData::from
+  ✓ it maps snake_case extra_data through EditMessageInput::from
+  ✓ it builds SendMessageInput from named arguments and applies defaults
+  ✓ it leaves extra data null when EditMessageInput::from omits it
+  ✓ it builds EditMessageInput from named arguments with default null extra data
+
+   PASS  Tests\Unit\ExtensionPresetsTest
+  ✓ it shapes chatom.image as a render-only attachment-backed block node
+  ✓ it exposes exactly the two built-in nodes as ExtensionTypeDefinition instances
+  ✓ it declares every built-in payload as an MessageNodePayload implementation with dataset "chatom.link-card"
+  ✓ it declares every built-in payload as an MessageNodePayload implementation with dataset "chatom.image"
+  ✓ it ships only render-only built-ins (none interactive, none child_table) with dataset "chatom.link-card"
+  ✓ it ships only render-only built-ins (none interactive, none child_table) with dataset "chatom.image"
+  ✓ it shapes chatom.link-card as a render-only inline-storage card
+
+   PASS  Tests\Unit\DocumentValidatorRegistryTest
+  ✓ it degrades to shape-only when handed an EMPTY registry
+  ✓ it does not run payload rules() on the unbound path even for a known slug
+  ✓ it rejects a registered chatom.link-card whose data is missing the required url
+  ✓ it rejects a registered chatom.link-card whose imageUrl is a javascript: uri
+  ✓ it rejects a document carrying two extension nodes that share one instanceId at root
+  ✓ it degrades to shape-only when constructed without a registry (unbound path)
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive control) with dataset "lc-1"
+  ✓ it accepts a slug-like instanceId of the allowed charset (positive control) with dataset "crm.42_x"
+  ✓ it rejects an extension node whose instanceId exceeds 128 chars
+  ✓ it rejects a duplicate instanceId when the second node is nested inside a link (any-depth walk)
+  ✓ it rejects a document nested beyond messages.max_depth
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "slash"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "space"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "colon"
+  ✓ it rejects an extension node whose instanceId carries an out-of-charset character with dataset "emoji"
+  ✓ it still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "empty string"
+  ✓ it still yields the distinct missing-instance-id reason for an empty or absent instanceId with dataset "absent"
+  ✓ it accepts two extension nodes that carry DISTINCT instanceIds (positive control)
+  ✓ it accepts a registered chatom.image with a well-formed payload
+  ✓ it accepts a shallow document within the default depth ceiling
+  ✓ it accepts a registered chatom.link-card with a well-formed payload
+  ✓ it rejects an extension node whose slug is not registered
+  ✓ it accepts a deeply nested document when max_depth is disabled with 0
+
+   PASS  Tests\Unit\ExtensionRegistryTest
+  ✓ it throws UnknownExtensionException for an unknown slug              0.01s
+  ✓ it replaces a matching preset wholesale from config rather than collision-throwing
+  ✓ it preserves the first definition on a collision (no silent overwrite)
+  ✓ it keys the preset payloads as expected after fromConfig()
+  ✓ it leaves the untouched preset intact during a per-slug override
+  ✓ it infers the slug from the config map key when the block omits it
+  ✓ it throws DuplicateExtensionException when register() hits a slug collision
+  ✓ it round-trips a registered definition through get()
+  ✓ it reports emptiness via isEmpty()
+  ✓ it reports membership via has()
+  ✓ it yields exactly the two typed presets for an empty config
+  ✓ it hands back the typed preset definitions verbatim for an empty config
+  ✓ it adds a custom config-only slug alongside the two typed presets
+  ✓ it lists every registered definition via all()
+
+   PASS  Tests\Unit\ExceptionsTest
+  ✓ it keeps a stable error code independent of the exception class basename
+  ✓ it exposes both sizes on AttachmentTooLargeException
+  ✓ it exposes the machine-readable reason on MessageRejectedException
+  ✓ it prefers an explicit message over the default on AttachmentTooLargeException
+  ✓ it roots ChatomException at RuntimeException
+  ✓ it maps transition and receipt rejections to product codes, not class names
+  ✓ it exposes the cooldown on RateLimitExceededException
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Channels\Exceptions\In…eption')
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Channels\Exceptions\Ch…eption')
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Spaces\Exceptions\Unkn…eption')
+  ✓ it is a ChatomException for every domain exception with ('Chatom\Members\Exceptions\Not…eption')
+  ✓ it makes the carrier exceptions ChatomException instances too
+  ✓ it prefers an explicit message over the default on RateLimitExceededException
+  ✓ it prefers an explicit message over the reason on MessageRejectedException
+
+   PASS  Tests\Unit\NullDriversTest
+  ✓ it swallows every broadcast fan-out without throwing
+  ✓ it throws StorageDriverUnavailableException when asked to store bytes
+  ✓ it drops every push notification without throwing
+  ✓ it returns the locator unchanged from temporaryUrl
+  ✓ it returns an empty collection from search
+  ✓ it reports deletion as a no-op false
+  ✓ it drops search indexing without throwing
+
+  Tests:    1 skipped, 187 passed (541 assertions)
+  Duration: 2.61s
+  Random Order Seed: 1790623209
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/attachments/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 55 files in 0.006 s)
+
+[packages] broadcasting
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.08s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+
+   PASS  Tests\Feature\LaravelEchoBroadcastDriverTest
+  ✓ it does not throw when fanning out on the null broadcast connection  0.01s
+  ✓ it broadcasts toChannel on a private chatom channel with the event and payload
+  ✓ it broadcasts toPresence on a presence chatom channel
+  ✓ it broadcasts toUser on a private chatom user channel
+
+   PASS  Tests\Unit\RedisBroadcastDriverTest
+  ✓ it publishes toPresence as a JSON envelope on the presence channel name
+  ✓ it publishes toUser as a JSON envelope on the private user channel name
+  ✓ it publishes on the configured named connection
+  ✓ it publishes toChannel as a JSON envelope on the private channel name
+
+  Tests:    10 passed (26 assertions)
+  Duration: 0.17s
+  Random Order Seed: 1790623212
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/broadcasting/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 10 files in 0.001 s)
+
+[packages] core
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\MessageIdempotencyOutcomeTest
+  ✓ it creates two messages for different keys with the same body        0.10s
+  ✓ it does not dispatch MessageSent again on replay                     0.02s
+  ✓ it conflicts when the same key carries a different body and writes…  0.02s
+  ✓ it conflicts when the same key changes a meaning-bearing flag        0.02s
+  ✓ it keeps the same client key independent across channels             0.02s
+  ✓ it rolls the message and delivery intent back with the receipt, the… 0.02s
+  ✓ it persists one mention row when the same keyed send is retried      0.02s
+  ✓ it does not write a receipt when validation rejects the send         0.01s
+  ✓ it replays the same key and intent without a second message, child,… 0.02s
+  ✓ it does not let two actors share a client key in one channel         0.02s
+  ✓ it keeps sends without a client key as separate messages and writes… 0.02s
+
+   PASS  Tests\Feature\OutboxWriterTest
+  ✓ it stages a settled event with only the core provider installed      0.02s
+
+   PASS  Tests\Feature\SpaceConsoleCommandsTest
+  ✓ it runs the installer, asks for the id strategy and declines migrat… 0.02s
+  ✓ it publishes the config when installing                              0.01s
+  ✓ it refuses to regenerate without --force and overwrites with it
+  ✓ it generates a per-space migration for a registered prefixed space
+  ✓ it rejects a registered prefix-less default-style space
+  ✓ it surfaces the unknown-space hint and writes no file for an empty registry
+  ✓ it prints the next-step embed guidance after install                 0.01s
+  ✓ it confirms migrations when the operator accepts                     0.01s
+  ✓ it fails when the requested space is not registered
+  ✓ it resolves the registry binding the generator depends on (sanity)
+
+   PASS  Tests\Feature\EventAudienceContractTest
+  ✓ it keeps viewer fields off shared and webhook families
+
+   PASS  Tests\Feature\SendContentDocumentTest
+  ✓ it 422s an oversized content payload at the HTTP edge (request vali… 0.02s
+  ✓ it persists a content doc carrying a registered built-in extension…  0.02s
+  ✓ it emits the message-document in the MessageResource payload         0.02s
+  ✓ it persists the message-document and its derived plaintext body      0.02s
+  ✓ it flattens a nested-child rejection to message_rejected at the HTT… 0.02s
+  ✓ it persists mention rows extracted from the message-document         0.02s
+  ✓ it rolls back the send when a content array sits on a leaf inline n… 0.01s
+  ✓ it rejects an empty message-document with no attachments as empty_m… 0.01s
+  ✓ it rejects an unknown node type before persisting anything           0.01s
+  ✓ it rolls back the whole send when the message-document is invalid    0.01s
+  ✓ it lets a content payload under the HTTP-edge size bound through (2… 0.02s
+  ✓ it wraps a plain-string body into a document and persists content +… 0.01s
+  ✓ it rejects an extension node whose slug is not registered (registry… 0.01s
+  ✓ it rolls back the send when an unknown node is nested under a link   0.01s
+
+   WARN  Tests\Feature\Evidence\PostgresMessageOrderRaceTest
+  - it orders concurrent sends by commit position even when the later-s… 0.01s
+
+   PASS  Tests\Feature\OperationParityTest
+  ✓ it returns stale_revision from PHP and HTTP for the same expected r… 0.02s
+  ✓ it cannot bypass MessageType rules through PHP and rejects the same… 0.02s
+  ✓ it sends the same message through PHP, HTTP and a queued job         0.02s
+  ✓ it does not treat the configured route prefix as part of the PHP op… 0.01s
+
+   PASS  Tests\Feature\MessagePipelineAtomicityTest
+  ✓ it rolls back the message and delivery intent when a later pipe fai… 0.02s
+  ✓ it does not keep a receipt when authorization fails before the clai… 0.01s
+  ✓ it rechecks membership after the channel lock before persisting a s… 0.01s
+
+   PASS  Tests\Feature\MakeSpaceCommandSmokeTest
+  ✓ it omits the members model for a member-less space                   0.01s
+  ✓ it scaffolds a space provider and per-space models
+  ✓ it refuses to overwrite without force
+
+   PASS  Tests\Feature\PublicPhpContractTest
+  ✓ it exposes Actor implementer ids without closing them to string-only
+  ✓ it rejects an unknown MessageType at the PHP boundary
+  ✓ it returns an explicit absence outcome instead of a missing class
+  ✓ it stores public mention and channel ids as strings
+  ✓ it keeps facade @method lines identical to the manager public proxies
+
+   WARN  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  - it gives one session the extension transition and the other a replay → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\HttpConcurrencyContractTest
+  ✓ it accepts If-Match as the same revision clock and returns 412 when… 0.02s
+  ✓ it returns 409 fingerprint_mismatch when the same client key carrie… 0.02s
+  ✓ it rejects a missing revision and a mismatched If-Match/body pair    0.02s
+
+   PASS  Tests\Feature\ChannelServiceTest
+  ✓ it resolves the same direct channel regardless of member order (a,b… 0.02s
+  ✓ it archives a channel (archived_at) and fires ChannelArchived(true)  0.01s
+  ✓ it adds a member and fires MemberAdded                               0.01s
+  ✓ it mutes a member until a given time and clears it on unmute         0.02s
+  ✓ it creates a frozen direct channel with both members seated          0.01s
+  ✓ it creates a channel, seats the creator as Owner plus the member ro… 0.01s
+  ✓ it does not fire MemberAdded when the same seat is added again unch… 0.02s
+  ✓ it returns a cursor paginator of the channels the actor belongs to   0.02s
+  ✓ it does not seat the creator twice when they appear in memberIds     0.01s
+  ✓ it unarchives a channel (clears archived_at) and fires ChannelArchi… 0.01s
+  ✓ it soft-deletes a channel via delete() (deleted_at stamped, row rec… 0.01s
+  ✓ it rejects add with a different role for an already-active seat      0.02s
+  ✓ it fires ChannelCreated once and one MemberAdded per seated member…  0.01s
+  ✓ it excludes archived channels from query() unless includeArchived i… 0.02s
+  ✓ it updates a member role and fires MemberRoleChanged with the previ… 0.01s
+  ✓ it is idempotent on direct(): a second call returns the same channe… 0.01s
+  ✓ it soft-removes a member (left_at stamped) and fires MemberRemoved   0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresMessageRevisionRaceTest
+  - it rejects a concurrent edit at the same expected revision → Postgr… 0.01s
+
+   PASS  Tests\Feature\MentionsHttpTest
+  ✓ it does not surface another user mentions in the actor inbox         0.02s
+  ✓ it returns a 200 empty collection for an actor with no mentions      0.01s
+  ✓ it 401s the mentions inbox when no actor can be resolved             0.01s
+  ✓ it lists the actor mentions newest first with the message included,… 0.01s
+
+   PASS  Tests\Feature\EditMessageContentTest
+  ✓ it edits content + body through the real PATCH route                 0.02s
+  ✓ it rejects an oversized edit document and does not mutate the messa… 0.01s
+  ✓ it 422s an oversized edit content payload at the HTTP edge (request… 0.02s
+  ✓ it wraps a plain-string edit into a single-paragraph doc and update… 0.02s
+  ✓ it edits with a structural content doc and updates content + the re… 0.02s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.01s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.01s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.01s
+  ✓ it keeps content and body consistent after an edit (regression for…  0.02s
+
+   PASS  Tests\Feature\HasChatomSpaceTest
+  ✓ it generates a uuid7 key on create when the space inherits the glob… 0.01s
+  ✓ it generates a ulid key on create under an explicit ulid space stra… 0.01s
+  ✓ it configures the key type from the space id strategy, not the global default
+  ✓ it leaves the base Message and Channel on the shared default-space schema
+  ✓ it keeps an auto-increment integer key under a bigint space strategy
+  ✓ it falls back to parent resolution when the concern declares no space
+  ✓ it resolves getTable() through the declared space for a per-space Message subclass
+
+   PASS  Tests\Feature\Repair\ProjectionRepairTest
+  ✓ it resumes member_count from a checkpoint and refuses verify-only p… 0.02s
+  ✓ it refuses a resume checkpoint outside the approved range            0.01s
+  ✓ it applies member_count from live seats and catches up after a conc… 0.01s
+  ✓ it dry-runs member_count without writing projections and audits A24  0.01s
+  ✓ it rebuilds reaction, activity, unread and public-read without movi… 0.02s
+  ✓ it prints a dry-run manifest from artisan and refuses an empty appl… 0.02s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.01s
+  ✓ it registers the package routes                                      0.01s
+  ✓ it registers the package provider                                    0.01s
+
+   PASS  Tests\Feature\SpacePolicyOverrideTest
+  ✓ it lets the same member view an equivalent channel on the default s… 0.01s
+  ✓ it 403s the owner editing their message on a space whose MessagePol… 0.01s
+  ✓ it 403s a member viewing a channel on a space whose ChannelPolicy d… 0.01s
+  ✓ it lets the owner edit their message on the default space (parity)   0.02s
+  ✓ it 403s the same non-member on an equivalent channel on the default… 0.01s
+  ✓ it lets a non-member view a channel on a space whose ChannelPolicy…  0.01s
+
+   PASS  Tests\Feature\SpaceAwareModelTest
+  ✓ it persists a per-space model into the prefixed table                0.01s
+  ✓ it follows an explicit per-space id strategy regardless of the glob… 0.01s
+  ✓ it resolves getTable() through the space for a per-space model       0.01s
+  ✓ it leaves the base default-space models on the shared schema         0.01s
+
+   PASS  Tests\Feature\SpaceChannelTypesScopeTest
+  ✓ it creates any valid type on the default space, which carries no sc… 0.02s
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.01s
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.01s
+  ✓ it creates any valid type on a space without a channel-type scope (… 0.01s
+  ✓ it allows every type a multi-type scope lists with dataset "team"    0.01s
+  ✓ it allows every type a multi-type scope lists with dataset "messagi… 0.01s
+  ✓ it does not persist anything when the scope rejects the type (guard… 0.01s
+  ✓ it lets direct() create a DM on a scoped space even when the scope…  0.01s
+  ✓ it creates a channel whose type IS within the space scope            0.01s
+  ✓ it rejects creating a channel of a type outside the space scope      0.01s
+
+   PASS  Tests\Feature\MessageRepositoriesTest
+  ✓ it lists notifiable member ids, excluding the sender and opted-out…  0.02s
+  ✓ it resolves an active membership and ignores a member who has left   0.01s
+  ✓ it returns null when finding a missing message                       0.01s
+  ✓ it reports a member role, or null for a non-member                   0.01s
+  ✓ it looks up a message by client_message_id for idempotency, scoped…  0.01s
+  ✓ it updates a message and returns it refreshed                        0.02s
+  ✓ it soft-deletes a message through the repository                     0.01s
+  ✓ it returns a cursor-paginated history newest-first, clamped to the…  0.02s
+  ✓ it creates a message via the repository with the given attributes    0.01s
+  ✓ it finds and creates channels via the repository                     0.01s
+
+   PASS  Tests\Feature\SpaceAwareSendTest
+  ✓ it sends a message into the space-prefixed messages table, not the…  0.02s
+
+   PASS  Tests\Feature\PinHttpTest
+  ✓ it dispatches MessageUnpinned when a message is unpinned             0.02s
+  ✓ it is idempotent: a repeated pin of the same message keeps a single… 0.02s
+  ✓ it dispatches MessagePinned when a message is pinned                 0.01s
+  ✓ it 403s not_a_member listing channel pins as an outsider             0.01s
+  ✓ it lets an owner unpin a pin: 204 and the pin row is removed         0.01s
+  ✓ it unpins an unpinned message as a no-op: 204, no rows touched, no…  0.01s
+  ✓ it lists a channel pins for a member: 200, pinned_at desc, with the… 0.01s
+  ✓ it 403s not_a_member when an outsider pins a message                 0.02s
+  ✓ it 404s channel_not_found listing pins of an unknown channel         0.01s
+  ✓ it lets a moderator pin a message: 201 (moderator holds the PinMess… 0.01s
+  ✓ it 404s message_not_found when pinning an unknown message            0.01s
+  ✓ it lets an owner pin a message: 201 with the PinResource shape and…  0.01s
+  ✓ it 403s action_not_allowed when a member without the PinMessage gra… 0.01s
+  ✓ it 403s action_not_allowed when a member without the grant unpins    0.02s
+  ✓ it dispatches MessagePinned once on the transition and not again on… 0.02s
+
+   PASS  Tests\Feature\ExtensionActionIdempotencyTest
+  ✓ it conflicts when the same message key changes the action value      0.02s
+  ✓ it writes no receipt when the action has no client key               0.02s
+  ✓ it does not let the same client key collide across messages that sh… 0.02s
+
+   PASS  Tests\Feature\HttpPaginationContractTest
+  ✓ it rejects non-integer and out-of-range limits instead of coercing…  0.02s
+  ✓ it renders package errors on chatom routes for JSON Accept and igno… 0.01s
+  ✓ it rejects malformed, oversized and cross-scope cursors              0.03s
+
+   WARN  Tests\Feature\Evidence\PostgresReadWatermarkRaceTest
+  - it linearizes concurrent duplicate mark as one created and one unchanged → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it keeps the greater watermark when low and high marks race → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   WARN  Tests\Feature\Evidence\PostgresMembershipTransitionRaceTest
+  - it linearizes concurrent duplicate add as one created and one unchanged → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it linearizes add after remove as a single active rejoin seat → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it rejects role change on a seat removed under lock ordering → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it rejects removing the last owner under concurrency → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it linearizes concurrent rejoin so member_count matches the active roster → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\BigintKeyStrategyModelsTest
+  ✓ it keeps an auto-incrementing integer key on the models under bigin… 0.02s
+  ✓ it assigns an auto-increment integer key on create under bigint      0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresReactionPinRaceTest
+  - it linearizes concurrent remove and add on the same reaction key → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it linearizes concurrent duplicate reaction add as one created and one unchanged → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it linearizes concurrent duplicate pin as one created and one unchanged → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it linearizes concurrent pin and unpin on the same message → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.01s
+
+   WARN  Tests\Feature\Evidence\PostgresMessageIdempotencyRaceTest
+  - it gives one session the message and the other a replay without a second intent → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\PersistMentionsTest
+  ✓ it surfaces a persisted mention in the mentioned actor inbox read    0.02s
+  ✓ it does not extract mentions from a plain @-string when no document… 0.02s
+  ✓ it persists mentions supplied explicitly on the command              0.02s
+  ✓ it persists a mention row per mention node when a message is sent    0.02s
+  ✓ it does not duplicate mention rows for an idempotent resend          0.02s
+  ✓ it writes no mention rows when the message mentions nobody           0.01s
+
+   PASS  Tests\Feature\MessageOperationContextTest
+  ✓ it does not install SendContext on the container during a send       0.02s
+  ✓ it rejects omitting each mandatory stage before the transaction wit… 0.01s
+  ✓ it rejects omitting each mandatory stage before the transaction wit… 0.01s
+  ✓ it rejects omitting each mandatory stage before the transaction wit… 0.01s
+  ✓ it rejects reordering mandatory stages before the transaction        0.01s
+
+   WARN  Tests\Feature\Evidence\ConcurrencyHarnessTest
+  - it a staged insert and controlled release select the unique-winner without sleeps → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  ✓ it rejects a system database whose name does not prove test identity
+  - it a killed worker leaves no hanging child or open test transaction → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  ✓ it rejects an unsafe host even when the database name looks like a test identity
+  ✓ it rejects a missing test-only opt-in even when the database name ends with _test
+  - it detects a negative control that reuses one physical connection → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it a deliberately unreleased barrier times out, cleans up and fails diagnostically → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it two process actors expose distinct backend PIDs and meet a named barrier → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  ✓ it skips PostgreSQL concurrency proof on the default sqlite profile with an explicit reason
+  ✓ it rejects a non-testing application environment before connecting
+  ✓ it rejects the default sqlite profile before destructive work
+
+   PASS  Tests\Feature\OperationFingerprintVersionTest
+  ✓ it replays a stored version 1 digest and rejects an unknown version… 0.02s
+
+   PASS  Tests\Feature\ChannelServiceUnit9bTest
+  ✓ it rejects direct() on a bigint-keyed space with DirectChannelsUnsu… 0.01s
+  ✓ it re-increments member_count when a previously-removed member rejo… 0.02s
+  ✓ it leaves member_count unchanged when an active member only changes… 0.01s
+  ✓ it restores a soft-deleted channel back into the default scope       0.01s
+  ✓ it cursor-paginates message-less channels created via the service w… 0.02s
+  ✓ it decrements member_count by one when an active member is removed   0.02s
+  ✓ it persists the channel even when a ChannelCreated listener throws…  0.01s
+  // after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER DB::transaction() returns, so the row survives
+  ✓ it lists a single message-less channel on its own (degenerate curso… 0.01s
+  ✓ it clamps member_count at zero: a double remove never drives it neg… 0.02s
+  ✓ it rejects direct() on a ulid-keyed space with DirectChannelsUnsupp… 0.01s
+  ✓ it seeds last_message_at on create so a message-less channel has a…  0.01s
+  ✓ it allows direct() on the default uuid7 space and yields exactly on… 0.01s
+  ✓ it increments member_count by one when a new member is added         0.01s
+  ✓ it soft-deletes via delete(): trashed() true, deleted_at set, defau… 0.01s
+  ✓ it counts the creator plus the seated roster in member_count on cre… 0.02s
+  ✓ it does not double-count the creator in member_count when they appe… 0.01s
+
+   PASS  Tests\Feature\EventSchemaContractTest
+  ✓ it registers every P06 family once and validates a string-id fixtur… 0.02s
+  ✓ it rejects a numeric id and a breaking shape
+
+   PASS  Tests\Feature\PinServiceTest
+  ✓ it fires MessagePinned exactly once on the transition, not on the i… 0.02s
+  ✓ it rejects an unpin from a member without the grant with ActionNotA… 0.01s
+  ✓ it pins a message and returns the Pin row stamped with the actor     0.01s
+  ✓ it is idempotent on channel+message: a repeated pin returns the sam… 0.02s
+  ✓ it scopes pinsFor to the given channel only                          0.01s
+  ✓ it rejects a pin from a non-member with NotAMemberException and wri… 0.01s
+  ✓ it throws ChannelNotFoundException when the message channel is gone  0.01s
+  ✓ it rejects a pin from a seated member without the grant with Action… 0.02s
+  ✓ it dispatches MessagePinned only after the pin transaction closes    0.01s
+  ✓ it treats an unpin of a non-pin as a no-op: succeeds but fires NO e… 0.01s
+  ✓ it unpins a pin and dispatches MessageUnpinned after the transactio… 0.01s
+  ✓ it paginates channel pins newest-first with the message eager-loade… 0.01s
+
+   PASS  Tests\Feature\MutationTransitionSafetyTest
+  ✓ it deletes a message once and rejects an edit based on an old revis… 0.02s
+  ✓ it linearizes channel changes, ignores repeated intent and rejects…  0.02s
+  ✓ it rechecks the actor after loading a channel or message for mutati… 0.02s
+
+   PASS  Tests\Feature\IdempotencyReceiptStoreTest
+  ✓ it states the sqlite isolation limit instead of claiming a postgres… 0.01s
+  ✓ it reads the winner through the write PDO                            0.01s
+  ✓ it lets a fully rolled-back winner be claimed again                  0.01s
+  ✓ it rejects an empty caller key before writing a row                  0.01s
+  ✓ it stores the named receipt key on the space connection              0.01s
+  ✓ it does not write when the fingerprint or its version differs        0.01s
+  ✓ it keeps two space ids and two connections from sharing a receipt    0.04s
+  ✓ it commits the receipt and the business row together and replays wi… 0.01s
+  ✓ it rethrows another unique, foreign-key or check failure with ('che… 0.01s
+  ✓ it rethrows another unique, foreign-key or check failure with ('fk'… 0.02s
+  ✓ it rethrows another unique, foreign-key or check failure with ('uni… 0.01s
+  ✓ it rolls a domain failure back to one rolled_back row and allows a…  0.01s
+
+   PASS  Tests\Feature\OperationReplayAuthorizationTest
+  ✓ it does not return another actor's message for the same client key   0.02s
+  ✓ it does not project an action after the actor loses membership       0.02s
+  ✓ it returns the same message when the sender may still see it         0.02s
+  ✓ it does not return the body after membership is revoked and does no… 0.02s
+  ✓ it does not disclose a soft-deleted message and does not restore it  0.02s
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.02s
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.02s
+  ✓ it answers not_found after purge and does not create another messag… 0.02s
+  ✓ it does not project an action after the message is deleted           0.02s
+
+   PASS  Tests\Feature\IdempotencyReceiptRetentionTest
+  ✓ it does not put client keys, actor ids or fingerprints on receipt d… 0.01s
+  ✓ it keeps in-flight and committed receipts when prune runs twice      0.02s
+
+   PASS  Tests\Feature\MembershipQueryShapeTest
+  ✓ it lists an actor channel page with exists rather than an unbounded… 0.02s
+  ✓ it does not grow total-unread query count with memberships           0.02s
+
+   PASS  Tests\Feature\RecoverySnapshotTest
+  ✓ it clears local state when membership is revoked or the channel is…  0.02s
+  ✓ it rejects a foreign space and a stale or wrong checkpoint without…  0.01s
+  ✓ it replaces a bounded window and keeps history, read mark, and chec… 0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresIdempotencyReceiptRaceTest
+  - it gives one session the receipt and the other a replay without 25P02 with ('read committed') → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it gives one session the receipt and the other a replay without 25P02 with ('serializable') → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+  - it gives one session the receipt and the other a replay without 25P02 with ('repeatable read') → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\SpaceRecoverySnapshotTest
+  ✓ it reads a registered non-default space on its own connection and c… 0.14s
+
+   PASS  Tests\Feature\CachedConfigurationBootTest
+  ✓ it boots the compiled snapshot before the first container consumer runs
+  ✓ it resolves the same compiled digest after forgetting container singletons
+
+   PASS  Tests\Feature\MessageModerationGateTest
+  ✓ it keeps every pre-existing message status intact (none renamed or…  0.01s
+  ✓ it exposes additive Pending and Hidden moderation-gate statuses      0.01s
+  ✓ it persists a message under the Hidden gate status without altering… 0.01s
+  ✓ it marks Pending and Hidden as hidden-from-stream and the rest as v… 0.01s
+
+   PASS  Tests\Feature\MySqlReceiptKeyTest
+  ✓ it preserves full utf8 receipt keys and replays only the exact six-… 0.02s
+
+   PASS  Tests\Feature\RecoveryHttpTest
+  ✓ it exposes a bounded, schema-valid snapshot and clears on revoked m… 0.02s
+
+   PASS  Tests\Feature\AbsentContributionTest
+  ✓ it rejects media-only input before content validation when the companion is absent
+
+   PASS  Tests\Feature\RecoveryAuthorizationTest
+  ✓ it returns the same canonical messages to two devices and a private… 0.02s
+  ✓ it checks authorization at snapshot time and omits hidden or delete… 0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresDirectChannelRaceTest
+  - it converges on one direct channel after two concurrent inserts contend on its unique id → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\ReactionServiceTest
+  ✓ it is idempotent on the same message+user+emoji: no duplicate row,…  0.02s
+  ✓ it nulls the message summary when the last reaction is removed       0.01s
+  ✓ it removing a reaction that was never there is a no-op: fires NO Re… 0.01s
+  ✓ it returns the emoji counts as a summary collection                  0.02s
+  ✓ it annotates the summary with me for the emojis the actor reacted w… 0.02s
+  ✓ it rejects a reaction from a non-member                              0.01s
+  ✓ it removes a reaction, refreshes the summary and fires ReactionRemo… 0.02s
+  ✓ it adds a reaction, refreshes the message summary and fires Reactio… 0.01s
+  ✓ it fires ReactionAdded exactly once on the transition, not on the i… 0.01s
+  ✓ it rejects a reaction on a channel type with reactions disabled      0.01s
+  ✓ it aggregates distinct emojis and counts in the message summary      0.02s
+
+   PASS  Tests\Feature\EloquentMentionRepositoryTest
+  ✓ it returns only the given user mentions                              0.02s
+  ✓ it clamps the per-page limit to the configured maximum               0.02s
+  ✓ it orders the mentions newest first by created_at                    0.01s
+  ✓ it walks to the next page via the encoded cursor without overlap     0.01s
+  ✓ it eager-loads the mentioning message                                0.01s
+  ✓ it cursor-paginates the mentions with the requested limit            0.01s
+
+   PASS  Tests\Feature\Evidence\RealtimeRecoveryTraceTest
+  ✓ it refetch equals the converged projection after a missed delete     0.02s
+  ✓ it ignores a buffered create already inside the snapshot window and… 0.02s
+  ✓ it drops older, duplicate, and reordered notices and keeps a newer…  0.02s
+
+   PASS  Tests\Feature\Audit\MembershipAuditTest
+  ✓ it audits role change and remove without bodies or secrets           0.02s
+
+   PASS  Tests\Feature\Repair\RestoreRehearseTest
+  ✓ it inventories a disposable connection and never migrates down       0.02s
+  ✓ it refuses the live space connection                                 0.01s
+
+   PASS  Tests\Feature\ForumChannelColumnsTest
+  ✓ it exposes title and locked_at on the ChannelResource                0.01s
+  ✓ it adds title and locked_at to the channels table                    0.01s
+  ✓ it renders a null locked_at on an open channel resource              0.01s
+  ✓ it persists and reads title and locked_at through the Channel model  0.01s
+  ✓ it leaves title and locked_at null on an ordinary channel            0.01s
+
+   PASS  Tests\Feature\ProviderTest
+  ✓ it registers the chatom service provider
+
+   PASS  Tests\Feature\IdStrategySchemaTest
+  ✓ it creates the primary-key column via key() with dataset "uuid7"
+  ✓ it creates the primary-key column via key() with dataset "bigint"
+  ✓ it creates the primary-key column via key() with dataset "ulid"
+  ✓ it adds a nullable reference column via reference() with dataset "ulid"
+  ✓ it adds a nullable reference column via reference() with dataset "bigint"
+  ✓ it adds a nullable reference column via reference() with dataset "uuid7"
+  ✓ it honours a custom primary-key column name with dataset "bigint"
+  ✓ it honours a custom primary-key column name with dataset "uuid7"
+  ✓ it honours a custom primary-key column name with dataset "ulid"
+  ✓ it adds a nullable actor column via actor() with dataset "bigint"
+  ✓ it adds a nullable actor column via actor() with dataset "ulid"
+  ✓ it adds a nullable actor column via actor() with dataset "uuid7"
+
+   PASS  Tests\Feature\SpaceDriverOverrideTest
+  ✓ it does NOT route the broadcast into the spy on the default space (… 0.02s
+  ✓ it falls back to the configured default push driver when the space…  0.02s
+  ✓ it does NOT route the push into the spy on the default space (parit… 0.02s
+  ✓ it routes the broadcast fan-out into the spy driver named by the sp… 0.01s
+  ✓ it routes the offline push fan-out into the spy driver named by the… 0.01s
+  ✓ it falls back to the configured default broadcast driver when the s… 0.01s
+
+   PASS  Tests\Feature\SpacePipelineOverrideTest
+  ✓ it replaces the global base pipeline with the space override, then…  0.02s
+  ✓ it runs the global send pipeline unchanged when the space sets no p… 0.01s
+
+   PASS  Tests\Feature\ReadReceiptServiceTest
+  ✓ it does not rewind the watermark when marking an older message afte… 0.02s
+  ✓ it counts only messages created after the cursor                     0.01s
+  ✓ it sums unread across every channel the actor is an active member o… 0.01s
+  ✓ it does NOT fire MessagesRead when re-marking the position the curs… 0.01s
+  ✓ it counts unread messages after the cursor, excluding the reader ow… 0.01s
+  ✓ it fires MessagesRead exactly once on a forward cursor advance       0.01s
+  ✓ it excludes moderation-hidden messages from history, unread and rea… 0.02s
+  ✓ it marks read up to an explicit message rather than the latest       0.01s
+  ✓ it is a no-op when the channel has no messages                       0.01s
+  ✓ it rejects a read target deleted after the caller loaded it          0.01s
+  ✓ it returns zero unread for a non-member                              0.01s
+  ✓ it excludes soft-deleted messages from the unread count              0.01s
+  ✓ it excludes silent messages from the unread count                    0.01s
+  ✓ it is a no-op when the reader is not an active member                0.02s
+  ✓ it advances the cursor, zeroes the unread counter and fires Message… 0.01s
+  ✓ it reports the active members who have read a message, excluding th… 0.01s
+
+   PASS  Tests\Unit\ChatomDocumentTest
+  ✓ it extracts the userId of every mention node in document order, ded… 0.01s
+  ✓ it wraps a plain string into a single-paragraph document
+  ✓ it wraps an empty/blank string into an empty doc
+  ✓ it PRESERVES unknown node types losslessly (never drops them)
+  ✓ it trims the wrapped text but does not collapse inner whitespace
+  ✓ it rejects a missing top-level type with a content_invalid reason
+  ✓ it keeps an explicit schemaVersion from the envelope
+  ✓ it hydrates a doc envelope and defaults the schema version
+  ✓ it coerces an integer mention userId to a string
+  ✓ it ignores a mention node missing a usable userId
+  ✓ it re-indexes the content list with array_values (string keys dropped to ints)
+  ✓ it round-trips a document through toArray losslessly
+  ✓ it treats a missing or non-list content as an empty doc
+  ✓ it rejects an envelope whose top-level type is not "doc"
+  ✓ it reports an empty document as empty and a content-bearing one as non-empty
+  ✓ it returns no mention ids for a document with no mention nodes
+
+   PASS  Tests\Unit\SpaceSettingsTest
+  ✓ it falls back to the global chatom config when the space has no override
+  ✓ it returns null from pipelineOverride() when no pipeline override is set
+  ✓ it falls back to the passed default when neither space nor config has the key
+  ✓ it treats an empty pipeline() list as an explicit override, not "unset"
+  ✓ it returns the same instance from the pipeline and settings fluent setters with dataset "settings"
+  ✓ it returns the same instance from the pipeline and settings fluent setters with dataset "setting"
+  ✓ it returns the same instance from the pipeline and settings fluent setters with dataset "pipeline"
+  ✓ it lets a space setting win over the global config value
+  ✓ it round-trips the configured pipeline list through pipelineOverride()
+  ✓ it resolves an array setting value (e.g. attachments.max_size) through settingValue()
+  ✓ it returns the space value for a key set via setting()
+  ✓ it returns null from settingValue() when nothing resolves and no default is given
+  ✓ it merges multiple keys via settings() and keeps both readable
+  ✓ it lets a later settings() merge override an earlier key value
+  ✓ it merges settings() on top of earlier setting()/settings() calls without dropping prior keys
+
+   PASS  Tests\Unit\Telemetry\LabelGuardTest
+  ✓ it accepts PRJ-* projection codes and drops row ids
+  ✓ it keeps only closed metric labels and coerces unknown operations to other
+
+   PASS  Tests\Unit\Telemetry\RedactorTest
+  ✓ it redacts nested bodies, secrets, tokens, URLs, fingerprints and viewer projections
+
+   PASS  Tests\Unit\ExtensionTypeDefinitionTest
+  ✓ it accepts every legal referencePolicy value with ('snapshot')
+  ✓ it accepts every legal referencePolicy value with ('reference')
+  ✓ it accepts every legal referencePolicy value with ('both')
+  ✓ it applies the documented constructor defaults
+  ✓ it throws when a rowless definition declares a child model with dataset "inline"
+  ✓ it throws when a rowless definition declares a child model with dataset "attachment"
+  ✓ it collapses an empty payload/handler config value to null
+  ✓ it reports whether it carries a payload contract via hasPayload()
+  ✓ it reports usesChildTable() false for an inline/attachment kind with dataset "inline"
+  ✓ it reports usesChildTable() false for an inline/attachment kind with dataset "attachment"
+  ✓ it accepts a well-formed lowercase-kebab vendor.kind slug with dataset "kebab kind"
+  ✓ it accepts a well-formed lowercase-kebab vendor.kind slug with dataset "simple"
+  ✓ it accepts a well-formed lowercase-kebab vendor.kind slug with dataset "kebab vendor"
+  ✓ it accepts a well-formed lowercase-kebab vendor.kind slug with dataset "numeric"
+  ✓ it rejects a handler class-string that does not exist
+  ✓ it re-guards on with() so an override into an illegal value still throws
+  ✓ it rejects a model class-string that does not exist
+  ✓ it accepts every legal nodeKind value with ('inline')
+  ✓ it accepts every legal nodeKind value with ('block')
+  ✓ it accepts contract-satisfying class-strings for payload, handler and model
+  ✓ it rejects a payload class-string that does not exist
+  ✓ it rejects an out-of-set referencePolicy value
+  ✓ it rejects a config array without a non-empty string slug with dataset "null"
+  ✓ it rejects a config array without a non-empty string slug with dataset "integer"
+  ✓ it rejects a config array without a non-empty string slug with dataset "absent"
+  ✓ it rejects a config array without a non-empty string slug with dataset "empty string"
+  ✓ it rejects a model class that exists but is not an Eloquent Model
+  ✓ it accepts every legal storage value with ('child_table')
+  ✓ it accepts every legal storage value with ('inline')
+  ✓ it accepts every legal storage value with ('attachment')
+  ✓ it rejects a handler class that exists but is not an ExtensionHandler
+  ✓ it falls back to constructor defaults for omitted config keys
+  ✓ it returns an immutable copy with overridden fields
+  ✓ it throws when an interactive definition omits its handler
+  ✓ it allows a child_table definition that supplies a child model
+  ✓ it throws when a child_table definition omits its child model
+  ✓ it rejects a malformed slug with dataset "uppercase"
+  ✓ it rejects a malformed slug with dataset "no dot"
+  ✓ it rejects a malformed slug with dataset "empty"
+  ✓ it rejects a malformed slug with dataset "trailing dot"
+  ✓ it rejects a malformed slug with dataset "leading dot"
+  ✓ it rejects a malformed slug with dataset "double dot"
+  ✓ it rejects a malformed slug with dataset "underscore"
+  ✓ it rejects a malformed slug with dataset "space"
+  ✓ it rejects a payload class that exists but is not an MessageNodePayload
+  ✓ it hydrates every field from a snake_case config array
+  ✓ it does not mutate the source definition on with()
+  ✓ it allows a non-interactive definition with no handler
+  ✓ it rejects a wrong-contract class hydrated through fromArray (the registration path)
+  ✓ it allows an interactive definition that supplies a handler
+  ✓ it rejects an out-of-set nodeKind value
+  ✓ it rejects an out-of-set storage value
+
+   PASS  Tests\Unit\DocumentValidatorTest
+  ✓ it accepts a paragraph of text with the allowed marks                0.01s
+  ✓ it accepts a large node count when the node bound is disabled with 0
+  ✓ it accepts an oversized document when the byte bound is disabled with 0
+  ✓ it rejects a malformed extension node whose data is not an object
+  ✓ it rejects a document whose schemaVersion is from the future
+  ✓ it rejects a link with a disallowed protocol
+  ✓ it rejects an extension node missing an integer version
+  ✓ it rejects a content array on a leaf/atom inline node with dataset "emoji"
+  ✓ it rejects a content array on a leaf/atom inline node with dataset "mention"
+  ✓ it rejects a content array on a leaf/atom inline node with dataset "text"
+  ✓ it rejects a content array on a leaf/atom inline node with dataset "extension"
+  ✓ it currently accepts an arbitrary extension slug (shape-only; slug allowlist is a slice-3 seam)
+  ✓ it rejects an extension node missing its fallbackText
+  ✓ it accepts a valid link carrying a text child (does not over-reject)
+  ✓ it rejects a javascript: link nested inside a link content array
+  ✓ it rejects a text node missing its text string
+  ✓ it accepts an extension node with an optional source object
+  ✓ it rejects an unknown node nested inside a link content array
+  ✓ it accepts an inline extension node inside a paragraph
+  ✓ it accepts an emoji node carrying a unicode value OR a shortcode
+  ✓ it rejects a node whose content is not a list
+  ✓ it rejects an extension node missing its instanceId
+  ✓ it rejects an unknown inline node type
+  ✓ it rejects an emoji node carrying neither emoji nor shortcode
+  ✓ it rejects an unknown block node type
+  ✓ it accepts mention, link and emoji inline nodes
+  ✓ it rejects an oversized document on SIZE before walking node types
+  ✓ it rejects a text node mark outside bold|italic|code
+  ✓ it accepts an empty document
+  ✓ it rejects an extension node missing its ext slug
+  ✓ it rejects a document exceeding the configured node ceiling
+  ✓ it rejects a document whose serialized size exceeds the byte ceiling
+  ✓ it rejects a mention node missing its userId
+  ✓ it accepts a well-shaped block extension node
+
+   PASS  Tests\Unit\ChannelTypesTest
+  ✓ it reports membership via has()                                      0.01s
+  ✓ it grants an action listed for the role with dataset "owner -> send_message"
+  ✓ it grants an action listed for the role with dataset "owner -> delete_any_message"
+  ✓ it grants an action listed for the role with dataset "member -> send_message"
+  ✓ it denies every action for a role with no grant entry
+  ✓ it shapes the support preset as a throttled, reaction-free channel
+  ✓ it applies the documented constructor defaults
+  ✓ it lets messaging guests talk and react but not pin
+  ✓ it honours the hydrated grant matrix through allows()
+  ✓ it hydrates every field from a snake_case config array
+  ✓ it round-trips a registered definition through get()
+  ✓ it lists every registered type via all()
+  ✓ it denies every action when the grant matrix is empty with dataset "guest"
+  ✓ it denies every action when the grant matrix is empty with dataset "owner"
+  ✓ it denies every action when the grant matrix is empty with dataset "moderator"
+  ✓ it denies every action when the grant matrix is empty with dataset "member"
+  ✓ it does not mutate the source definition on with()
+  ✓ it names exactly fourteen channel actions
+  ✓ it lets team members invite teammates while messaging members cannot
+  ✓ it grants moderators moderation powers in the messaging preset
+  ✓ it throws InvalidChannelTypeException for an unknown type
+  ✓ it falls back to constructor defaults for omitted config keys
+  ✓ it treats an enum action and its string value identically
+  ✓ it returns an immutable copy with overridden fields
+  ✓ it denies an action not listed for the role with dataset "member -> add_members"
+  ✓ it denies an action not listed for the role with dataset "member -> delete_any_message"
+  ✓ it denies an action not listed for the role with dataset "owner -> add_reaction"
+  ✓ it backs every ChannelAction case with its wire value
+  ✓ it withholds delete_any_message from messaging members
+  ✓ it builds a registry from the config presets map
+
+   PASS  Tests\Unit\SpacePolicyResolverTest
+  ✓ it does not throw for a valid message override that extends the def… 0.01s
+  ✓ it throws when the message space is not registered
+  ✓ it resolves the default ChannelPolicy for a registered space with no channel override
+  ✓ it ignores a message-only override when resolving the channel policy
+  ✓ it resolves the default MessagePolicy for a registered space with no message override
+  ✓ it does not throw for a valid channel override that extends the default (control)
+  ✓ it ignores a channel-only override when resolving the message policy
+  ✓ it resolves the space override class for a channel whose space declared one
+  ✓ it throws when the channel space is not registered
+  ✓ it throws when a message space override does not extend the default MessagePolicy
+  ✓ it resolves the default ChannelPolicy when the channel space attribute is null
+  ✓ it resolves the default ChannelPolicy when the channel space attribute is not a string
+  ✓ it resolves both overrides independently when a space declares channel and message policies
+  ✓ it resolves the default MessagePolicy when the message space attribute is not a string
+  ✓ it resolves the default MessagePolicy when the message space attribute is null
+  ✓ it resolves the space override class for a message whose space declared one
+  ✓ it honours a channel override only on its own space, default policy on the default space
+  ✓ it throws when a channel space override does not extend the default ChannelPolicy
+
+   PASS  Tests\Unit\SmokeTest
+  ✓ it merges the chatom config defaults                                 0.01s
+
+   PASS  Tests\Unit\SpacesTest
+  ✓ it builds custom spaces from a config provider list
+  ✓ it throws UnknownSpaceException for an unknown space
+  ✓ it falls back to the global config model when the space has no override
+  ✓ it derives a table name from the space prefix when no explicit map exists
+  ✓ it round-trips the channel type through channelTypeKey()
+  ✓ it falls back to the global config table name with neither map nor prefix
+  ✓ it registers only the default space from an empty config list
+  ✓ it prefers an explicit id strategy over the config default
+  ✓ it applies the documented builder defaults
+  ✓ it names a database connection and includes it in the storage fingerprint
+  ✓ it falls back to database.default when no connection is named
+  ✓ it round-trips the resource class through resourceClass()
+  ✓ it exposes the default space via default()
+  ✓ it prefers an explicit member model over the auth user model
+  ✓ it round-trips a registered space through get()
+  ✓ it resolves a directly registered space through the table resolver
+  ✓ it resolves the built-in default space
+  ✓ it round-trips the host model through hostModel()
+  ✓ it registers a space from its provider
+  ✓ it round-trips extra pipes through extraPipes()
+  ✓ it prefers an explicit table map over a prefix or the config default
+  ✓ it lets an explicit features map override the members flag
+  ✓ it lets a features map override the defaults
+  ✓ it reports membership via has()
+  ✓ it lists every registered space via all()
+  ✓ it falls back to the configured auth user model for members
+  ✓ it ties the members feature flag to withoutMembers()
+  ✓ it returns null for the member model when members are disabled
+  ✓ it returns the documented per-feature defaults with dataset "reads"
+  ✓ it returns the documented per-feature defaults with dataset "threads"
+  ✓ it returns the documented per-feature defaults with dataset "extra_data"
+  ✓ it returns the documented per-feature defaults with dataset "reactions"
+  ✓ it returns the documented per-feature defaults with dataset "mixed_members"
+  ✓ it returns the documented per-feature defaults with dataset "pins"
+  ✓ it returns the documented per-feature defaults with dataset "attachments"
+  ✓ it returns the documented per-feature defaults with dataset "members"
+  ✓ it returns the documented per-feature defaults with dataset "unknown feature"
+  ✓ it falls back to the global default id strategy
+  ✓ it prefers the space model map over the config default
+  ✓ it lets a single feature toggle override the default
+  ✓ it delegates table resolution to the registry
+  ✓ it returns the same instance from every fluent setter with dataset "aliasOf"
+  ✓ it returns the same instance from every fluent setter with dataset "withoutMembers"
+  ✓ it returns the same instance from every fluent setter with dataset "members"
+  ✓ it returns the same instance from every fluent setter with dataset "models"
+  ✓ it returns the same instance from every fluent setter with dataset "feature"
+  ✓ it returns the same instance from every fluent setter with dataset "channelType"
+  ✓ it returns the same instance from every fluent setter with dataset "tables"
+  ✓ it returns the same instance from every fluent setter with dataset "idStrategy"
+  ✓ it returns the same instance from every fluent setter with dataset "features"
+  ✓ it returns the same instance from every fluent setter with dataset "host"
+  ✓ it returns the same instance from every fluent setter with dataset "pipes"
+  ✓ it returns the same instance from every fluent setter with dataset "id"
+  ✓ it returns the same instance from every fluent setter with dataset "resource"
+  ✓ it returns the same instance from every fluent setter with dataset "connection"
+
+   PASS  Tests\Unit\IdStrategyTest
+  ✓ it casts AutoIncrementIds keys to integer                            0.01s
+  ✓ it resolves the default strategy from config when no key is given
+  ✓ it maps UlidIds to the HasUlids model concern
+  ✓ it implements the IdStrategy contract for every strategy with dataset "uuid7"
+  ✓ it implements the IdStrategy contract for every strategy with dataset "bigint"
+  ✓ it implements the IdStrategy contract for every strategy with dataset "ulid"
+  ✓ it honours a non-default config default when resolving without a key
+  ✓ it maps Uuid7Ids to the HasUuids model concern
+  ✓ it casts Uuid7Ids and UlidIds keys to string with dataset "ulid"
+  ✓ it casts Uuid7Ids and UlidIds keys to string with dataset "uuid7"
+  ✓ it exposes no model concern for AutoIncrementIds
+  ✓ it throws on an unknown strategy key
+  ✓ it resolves a strategy by its config key with dataset "uuid7"
+  ✓ it resolves a strategy by its config key with dataset "bigint"
+  ✓ it resolves a strategy by its config key with dataset "ulid"         0.01s
+
+   PASS  Tests\Unit\SpaceDriverScopeTest
+  ✓ it replaces the channel-type scope on a second channelTypes() call
+  ✓ it sets multiple driver overrides at once via drivers()
+  ✓ it returns null for an unset kind even when another kind is overridden
+  ✓ it returns null for a driver kind the space does not override
+  ✓ it round-trips a single broadcast driver override through driverOverride()
+  ✓ it returns null for allowedChannelTypes() when the space sets no scope
+  ✓ it round-trips a single push driver override through driverOverride()
+  ✓ it merges drivers() on top of the existing driver map without dropping prior kinds
+  ✓ it keeps an empty channel-type scope as an empty list, not null
+  ✓ it lets a later driver() call override the same kind set earlier
+  ✓ it lets a later drivers() entry override the same kind set earlier
+  ✓ it returns the same instance from driver()/drivers()/channelTypes() with dataset "channelTypes"
+  ✓ it returns the same instance from driver()/drivers()/channelTypes() with dataset "drivers"
+  ✓ it returns the same instance from driver()/drivers()/channelTypes() with dataset "driver"
+  ✓ it round-trips a channel-type scope through allowedChannelTypes()
+
+   PASS  Tests\Unit\ChannelTypePresetsTest
+  ✓ it marks the support preset as throttled, reaction-free, guests send-only
+  ✓ it marks the messaging preset as a flat, reaction-friendly channel
+  ✓ it exposes exactly the three built-in types as ChannelTypeDefinition instances
+  ✓ it grants the owner every ChannelAction case in each preset with dataset "team"
+  ✓ it grants the owner every ChannelAction case in each preset with dataset "support"
+  ✓ it grants the owner every ChannelAction case in each preset with dataset "messaging"
+  ✓ it replaces a per-type preset wholesale rather than merging it
+  ✓ it yields exactly the three typed defaults for an empty config
+  ✓ it marks the team preset as threaded with members able to add members
+  ✓ it adds a custom config-only type alongside the three typed defaults
+  ✓ it leaves untouched types as their typed defaults during a per-type override
+  ✓ it resolves allows() through the enum on a typed support preset
+
+   PASS  Tests\Unit\PlainTextRendererTest
+  ✓ it trims the final projection and drops empty blocks
+  ✓ it renders an empty document as an empty string
+  ✓ it renders an emoji as its unicode value
+  ✓ it renders an extension node as its fallbackText
+  ✓ it renders a link as its inline text content
+  ✓ it renders a mention as @userId when no label is present
+  ✓ it joins blocks with a blank line
+  ✓ it renders a rich multi-block document end-to-end
+  ✓ it renders a mention as attrs.label when present
+  ✓ it concatenates text nodes within a block
+  ✓ it renders an emoji as :shortcode: when only a shortcode is present
+  ✓ it PRESERVES inner whitespace verbatim (does not collapse runs)
+
+   PASS  Tests\Unit\OperationFingerprintTest
+  ✓ it treats a missing field as different from null and does not trim or normalize
+  ✓ it rejects a non-canonical digest and a version below 1
+  ✓ it sorts object keys and keeps array order in version 1
+
+  Tests:    24 skipped, 593 passed (1831 assertions)
+  Duration: 5.47s
+  Random Order Seed: 1790623213
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 512 files in 0.04 s)
+
+[packages] forum
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Unit\WilsonScoreTest
+  ✓ it returns the exact 80% lower bound for a fixed 50/3 case           0.04s
+  // reference 0.887847873439325 from the Wilson formula at z=1.281551565545
+  ✓ it exposes the 80% z-score as the single-source constant
+  ✓ it ranks strong evidence above a single up-vote (the plan invariant)
+  ✓ it returns the exact 80% lower bound for a fixed 9/1 case
+  // reference 0.717555698609624 from the Wilson formula at z=1.281551565545
+  ✓ it returns 0.0 with no evidence (n = 0)
+
+   WARN  Tests\Feature\MySqlParentGuardTest
+  - it rejects raw self-parent inserts and updates while preserving par… 0.09s
+  - it rejects raw self-parent inserts and updates while preserving par… 0.05s
+
+   PASS  Tests\Feature\ForumTopicCrudTest
+  ✓ it 422s a POST with neither body nor content (topic never opened em… 0.04s
+  ✓ it opens a topic: 201 with the topic and its derived slug            0.04s
+  ✓ it paginates the post list by cursor with no overlap and no gap (re… 0.06s
+  ✓ it 404s a read for an unknown slug                                   0.03s
+  ✓ it sends the first post THROUGH the send pipeline, staging the outb… 0.03s
+  ✓ it 422s a POST with a missing title                                  0.03s
+  ✓ it 403s a POST when the creator role lacks the CreateTopic grant     0.03s
+  ✓ it 403s a read for a non-member of the topic channel (visibility)    0.03s
+  ✓ it 401s the write route when no actor can be resolved                0.02s
+  ✓ it atomically creates a forum_topic channel, a topic row and the fi… 0.03s
+  ✓ it registers the forum topic routes under the chatom prefix          0.02s
+  ✓ it carries the title on channel CREATE and emits ChannelCreated onc… 0.03s
+  ✓ it returns posts in stable newest-first sequence order on one page   0.04s
+  ✓ it disambiguates duplicate titles into unique slugs                  0.04s
+  ✓ it 422s a POST with a blank title                                    0.03s
+  ✓ it rolls back the channel AND the topic row when the first-post sen… 0.03s
+  // rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open
+  ✓ it seats the topic author as Owner on the new channel                0.03s
+  ✓ it 422s a POST with an unknown forum_mode                            0.03s
+  ✓ it shows a topic with its flat post list nested under posts          0.03s
+  ✓ it confirms the default creator role IS granted CreateTopic on foru… 0.02s
+
+   PASS  Tests\Feature\ForumModerationTest
+  ✓ it 404s a flag on a wholly unknown message                           0.03s
+  ✓ it 422s re-hiding an already-hidden post                             0.04s
+  ✓ it reaches open flags on posts across queue pages via the cursor (o… 0.05s
+  ✓ it two distinct members flagging the same post record two separate…  0.03s
+  ✓ it 403s the flag queue for a non-moderator member                    0.03s
+  ✓ it treats a second flag by the same member as an idempotent refresh… 0.03s
+  ✓ it lists only open flags in the topic queue for a moderator          0.04s
+  ✓ it 403s a hide from a non-member                                     0.03s
+  ✓ it allows a seated Moderator (holding DeleteAnyMessage) to hide a p… 0.03s
+  ✓ it 403s the flag queue for a non-member                              0.03s
+  ✓ it hides a post as a moderator: status Hidden, audit row, open flag… 0.04s
+  ✓ it resolves a single open flag as a moderator                        0.03s
+  ✓ it does not resurface a flag auto-resolved by a hide                 0.04s
+  ✓ it restores a hidden post to its prior visible status and appends a… 0.04s
+  ✓ it records a privacy-safe A24 moderate row without the hide note     0.03s
+  ✓ it 403s a flag from a non-member of the topic channel                0.03s
+  ✓ it registers the forum moderation routes under the chatom prefix     0.02s
+  ✓ it surfaces a flag on the OLDEST post even when it falls off the po… 0.05s
+  ✓ it 422s a flag with no reason                                        0.03s
+  ✓ it 401s the flag route when no actor can be resolved                 0.03s
+  ✓ it 403s a hide from a member without the DeleteAnyMessage grant      0.03s
+  ✓ it records a forum_flags row when a seated member flags a post       0.03s
+  ✓ it drops a resolved flag out of the cursor-paged queue while older…  0.05s
+  ✓ it 422s flagging a message that does not belong to a forum topic     0.03s
+  ✓ it rejects a stale restore revision without changing the post or it… 0.04s
+  ✓ it excludes a hidden post from a non-moderator page but includes it… 0.05s
+  ✓ it 403s resolving a flag as a non-moderator member                   0.03s
+  ✓ it 422s resolving an already-resolved flag                           0.04s
+  ✓ it keeps cursor pagination stable across a now-hidden post for a no… 0.05s
+  ✓ it 403s a restore from a member without the DeleteAnyMessage grant   0.04s
+  ✓ it re-opens a resolved flag when the same member re-flags the post   0.04s
+  ✓ it 422s restoring a post that is not hidden                          0.03s
+
+   PASS  Tests\Feature\ForumAcceptAnswerTest
+  ✓ it 401s the accept route when no actor can be resolved               0.05s
+  ✓ it raises needs_rerank on the topic when an answer is accepted       0.04s
+  ✓ it 422s accepting a message that belongs to another topics channel   0.04s
+  ✓ it stamps the accepted-answer pointer, timestamp and accepter on a…  0.04s
+  ✓ it 403s an accept from a member whose role lacks the AcceptAnswer g… 0.04s
+  ✓ it keeps extra.vote and extra.is_accepted co-resident on a post (th… 0.04s
+  ✓ it registers the forum accept-answer route under the chatom prefix   0.02s
+  ✓ it re-accepting the same post is a no-op re-stamp keeping the one p… 0.04s
+  ✓ it moves the single pointer from A to B when a different post is ac… 0.04s
+  ✓ it 403s an accept from a non-member of the topic channel             0.04s
+  ✓ it 404s accepting a wholly unknown message id                        0.03s
+  ✓ it lets a seated member (holding the AcceptAnswer grant) accept an…  0.04s
+  ✓ it flags the accepted post with extra.is_accepted on the read path…  0.04s
+
+   PASS  Tests\Feature\SupportConfigTest
+  ✓ it returns the default-space provider FQCN                           0.01s
+  ✓ it reads the heartbeat presence TTL
+  ✓ it reads the default pagination page size
+  ✓ it reads the max pagination page size
+  ✓ it lets the node ceiling be overridden and 0-disabled via config
+  ✓ it exposes only the forum companion space on the spaces list
+  ✓ it reads the default message-document node ceiling
+  ✓ it includes the api middleware in the route stack
+  ✓ it reads the typing presence TTL
+  ✓ it returns an empty pipeline for an unconfigured action
+  ✓ it exposes only the forum companion type on the channel-types override map
+  ✓ it reads the API route prefix
+  ✓ it reads the default message-document byte ceiling
+  ✓ it lets the byte ceiling be overridden and 0-disabled via config
+
+   PASS  Tests\Feature\ForumProviderBootTest
+  ✓ it pushes forum_topic onto chatom.channel_types without clobbering core presets
+  ✓ it lets a host app pre-declaring forum_topic win over the package default
+  ✓ it encodes a moderation-leaning grant matrix on forum_topic
+  ✓ it boots the ForumServiceProvider in the test app
+  ✓ it resolves the forum_topic channel type from the registry via the config path
+
+   PASS  Tests\Feature\ForumSpaceRenameTest
+  ✓ it re-points the forum space provider id and table map to the confi… 0.03s
+  ✓ it re-points the concrete per-space models getTable() to the config… 0.03s
+  ✓ it builds the renamed space schema and persists a post round-trip i… 0.03s
+  ✓ it resolves the forum space from the registry by whatever config na… 0.03s
+
+   PASS  Tests\Feature\ForumSpaceRegistrationTest
+  ✓ it maps every forum conversational entity to a forum_* table         0.02s
+  ✓ it creates the forum space conversational tables via the migration…  0.02s
+  ✓ it persists a forum post round-trip through the isolated forum_* sc… 0.02s
+  ✓ it resolves the forum space from the registry by its config name     0.03s
+  ✓ it binds CONCRETE per-space models (D13, no runtime $table) to the…  0.02s
+  ✓ it keeps the default space resolving alongside the forum space       0.02s
+  ✓ it leaves the forum space registration config-cache safe (idempoten… 0.02s
+  ✓ it does NOT create a forum_pins table — pins are not a forum facet   0.02s
+  ✓ it exposes the forum space name via config as the single source      0.02s
+  ✓ it uses the uuid7 id strategy matching the channels key type         0.02s
+  ✓ it carries the canonical space schema on the forum tables            0.02s
+
+   PASS  Tests\Feature\ForumReadStateTest
+  ✓ it 401s the read route when no actor can be resolved                 0.04s
+  ✓ it is correct per DISTINCT viewer on the same page                   0.04s
+  ✓ it is UNIQUE per (member, target): a second create updates rather t… 0.04s
+  ✓ it creates a tag subscription                                        0.03s
+  ✓ it 403s a read from a non-member of the topic channel                0.03s
+  ✓ it clamps an over-large post_number to the topics latest post        0.04s
+  ✓ it is idempotent: re-reading the same post keeps one row and the sa… 0.04s
+  ✓ it 422s a topic subscription from a non-member of the topic channel  0.03s
+  ✓ it writes a SINGLE watermark row per topic — never a row per post    0.05s
+  ✓ it 422s an unknown level value at validation                         0.03s
+  ✓ it registers the read-tracking and subscription routes under the ch… 0.03s
+  ✓ it lets a seated member advance their own watermark                  0.04s
+  ✓ it does not fan out subscription rows on a read — reading writes no… 0.04s
+  ✓ it marks a never-opened topic as new-since for the viewer            0.04s
+  ✓ it never moves the watermark backwards — a lower post_number keeps…  0.04s
+  ✓ it batches the unread read-state queries — query count does not sca… 0.06s
+  ✓ it resolves a message_id to its post ordinal within the topic        0.04s
+  ✓ it upserts the read watermark with last_seen_post_number and last_r… 0.04s
+  ✓ it creates a topic subscription with a level (201) and lists it      0.03s
+  ✓ it 422s a subscription on an unknown category target                 0.03s
+  ✓ it keeps exactly one row per (member, channel) across two sequentia… 0.04s
+  ✓ it is idempotent on delete: removing an absent subscription still 2… 0.03s
+  ✓ it deletes a subscription (204) and it disappears from the list      0.03s
+  ✓ it 422s a message_id that does not belong to the topics channel      0.04s
+  ✓ it updates the level via PUT keyed on the unique target (200)        0.03s
+  ✓ it suppresses the unread indicator for a MUTED topic subscription    0.04s
+  ✓ it 422s a subscription on an unknown topic target                    0.03s
+  ✓ it 401s the subscription routes when no actor can be resolved        0.03s
+  ✓ it surfaces unread in viewer_state when posts exist past the viewer… 0.04s
+  ✓ it scopes the subscription list to the acting member                 0.03s
+  ✓ it clears the unread indicator once the viewer reads to the latest…  0.04s
+  ✓ it creates a category subscription                                   0.03s
+  ✓ it 422s a subscription on an unknown tag target                      0.03s
+
+   PASS  Tests\Feature\ForumRankingTest
+  ✓ it flips needs_rerank on a vote WITHOUT recomputing hot_score inlin… 0.04s
+  ✓ it preserves a negative sign and floors the log at 1 for the hot sc… 0.02s
+  ✓ it computes quality as vote_score + 1.2*ln(1+replies) + accepted bo… 0.02s
+  ✓ it composes ?sort=hot with the ?category= filter                     0.04s
+  ✓ it orders ?sort=top by top_score desc and cursor-paginates stably (… 0.05s
+  ✓ it falls back to the default order for an unknown ?sort value        0.04s
+  ✓ it is idempotent: a second immediate rerank changes nothing new      0.04s
+  ✓ it leaves a non-dirty, already-scored topic untouched                0.03s
+  ✓ it orders ?sort=new by created_at desc and cursor-paginates stably   0.05s
+  ✓ it orders ?sort=hot by hot_score desc and cursor-paginates stably (… 0.05s
+  ✓ it keeps the default (newest-first) order when ?sort is absent       0.04s
+  ✓ it computes hot as sign(quality)*log10(max(|quality|,1)) + age term  0.02s
+  ✓ it recomputes dirty topics, clears the flag and stamps score_update… 0.04s
+  ✓ it marks the topic dirty when a new reply lands via the MessageSent… 0.04s
+  ✓ it composes ?sort=hot with the ?tag= filter                          0.05s
+  ✓ it orders ?sort=latest by recent activity (updated_at desc)          0.05s
+
+   PASS  Tests\Feature\ForumPublishGateTest
+  ✓ it upserts the same single band row on a subsequent setLevel         0.03s
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.05s
+  ✓ it never caps a member AT/ABOVE the trust threshold posting the sam… 0.05s
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.04s
+  ✓ it lets a below-threshold member AT the cap through (boundary is in… 0.04s
+  ✓ it never caps a low-trust message with many links (gate is forum-sp… 0.03s
+  ✓ it counts links, images and mentions from the document (the parse b… 0.02s
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.04s
+  ✓ it 422s a below-threshold member over the cap and persists nothing…  0.04s
+  ✓ it persists a stored trust level and reads it back through the Foru… 0.02s
+  ✓ it does not cap when a cap is null even for a below-threshold membe… 0.04s
+  ✓ it honours a lowered config default_trust_level for an unseeded mem… 0.02s
+  ✓ it publishes a normal member post as Sent and lists it with the shi… 0.04s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it merges the package configuration                                  0.03s
+  ✓ it registers the package routes                                      0.02s
+  ✓ it registers the package provider                                    0.02s
+
+   PASS  Tests\Feature\ForumPollIntegrityTest
+  ✓ it rejects a self-parent and a taxonomy cycle                        0.03s
+  ✓ it rejects a tag parent cycle                                        0.02s
+  ✓ it rejects a tag-rule bound that is negative or inverted             0.02s
+  ✓ it keeps the rank key identical to the formatted score               0.02s
+  ✓ it fails closed when two dedicated spaces claim the forum topic tab… 0.02s
+  ✓ it allows the same companion table name on a distinct connection     0.02s
+
+   WARN  Tests\Feature\ForumNamedPostgresTest
+  - it keeps forum writes, lock contention and populated upgrades on its named PostgreSQL connection → Requires two isolated PostgreSQL test databases and forum_testing.
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.02s
+
+   PASS  Tests\Feature\ForumSpaceFailFastTest
+  ✓ it builds a valid space for any dedicated (non-default) config name
+  ✓ it throws fail-fast when config points the forum at the default space
+  ✓ it does NOT clobber the default space when misconfigured — it refuses outright
+
+   PASS  Tests\Feature\ForumVoteTest
+  ✓ it 403s a vote from a non-member of the topic channel                0.03s
+  ✓ it 401s the vote route when no actor can be resolved                 0.03s
+  ✓ it stores wilson 0 for a single down-vote (no positive evidence)     0.03s
+  ✓ it 404s a vote on an unknown message                                 0.02s
+  ✓ it guarantees one ballot per voter via the composite primary key     0.03s
+  ✓ it clears a vote when value=0 is sent                                0.03s
+  ✓ it registers the forum vote route under the chatom prefix            0.02s
+  ✓ it projects each viewers own vote on the read path, correct per dis… 0.04s
+  ✓ it keeps the post list in flat newest-first order regardless of vot… 0.05s
+  ✓ it keeps a vote when the same desired value is re-sent               0.04s
+  ✓ it 422s an out-of-range vote value                                   0.03s
+  ✓ it persists wilson equal to the WilsonScore service output for the…  0.05s
+  ✓ it records one up-vote and returns the correct per-viewer projectio… 0.03s
+  ✓ it switches a vote from up to down keeping exactly one row and flip… 0.04s
+  ✓ it allows the author to vote on their own post (self-vote)           0.03s
+  ✓ it raises needs_rerank and writes the stat row in the same vote wri… 0.03s
+
+   PASS  Tests\Feature\ForumTaxonomyTest
+  ✓ it returns the category tree from GET /forum/categories in position… 0.03s
+  ✓ it creates a topic in a category carrying unrestricted tags          0.03s
+  ✓ it lets the author see their own tagged topic regardless of tags     0.04s
+  ✓ it lists topics in latest order (newest first) with the applied tag… 0.04s
+  ✓ it 422s an unknown tag slug on create                                0.03s
+  ✓ it filters the topic list by ?tag= slug                              0.04s
+  ✓ it allows any tag set in a category with no rules                    0.03s
+  ✓ it creates the topic when the REQUIRED tag-group is satisfied        0.03s
+  ✓ it creates the topic when an EXCLUSIVE group gets exactly one tag    0.03s
+  ✓ it 422s when FEWER than min_count tags from a group are applied      0.03s
+  ✓ it filters the topic list by ?category= slug                         0.04s
+  ✓ it 422s an unknown category slug on create (no topic created)        0.03s
+  ✓ it combines ?category= and ?tag= filters                             0.05s
+  ✓ it succeeds applying a restricted tag WITH the ManageTags grant      0.03s
+  ✓ it returns an empty page (not a 404) for an unknown filter slug      0.03s
+  ✓ it 422s when a REQUIRED tag-group has no applied tag                 0.03s
+  ✓ it 403s applying a restricted tag without the ManageTags grant (no…  0.03s
+  ✓ it does NOT consult the ManageTags grant for unrestricted tags       0.03s
+  ✓ it 422s when an EXCLUSIVE group gets more than one tag               0.03s
+  ✓ it 422s when MORE than max_count tags from a group are applied       0.03s
+  ✓ it applies all six taxonomy tables on SQLite                         0.02s
+  ✓ it still 403s a NON-member regardless of the topic tags (category A… 0.03s
+  ✓ it returns the tag list from GET /forum/tags                         0.02s
+
+   PASS  Tests\Feature\ForumCanAcceptCapabilityTest
+  ✓ it keeps the show query count flat as the page grows (can_accept is… 0.08s
+  ✓ it sets can_accept true on every post for a member granted AcceptAn… 0.04s
+  ✓ it gives a grant-lacking member no can_accept and a 403 at the acce… 0.04s
+  ✓ it sets can_accept true for a plain member holding the AcceptAnswer… 0.04s
+  ✓ it denies a non-member the read entirely (403) and 403s accept — pa… 0.04s
+  ✓ it confirms a granted members can_accept true implies POST accept s… 0.04s
+  ✓ it carries can_edit/can_delete on forum posts matching the forum_to… 0.04s
+
+  Tests:    3 skipped, 225 passed (1156 assertions)
+  Duration: 7.14s
+  Random Order Seed: 1790623219
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/forum/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 161 files in 0.015 s)
+
+[packages] poll
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\PollMigrationsTest
+  ✓ it applies the chatom_poll_extensions instance table on SQLite       0.08s
+  ✓ it blocks a duplicate ballot via the unique(poll_instance_id, user_… 0.02s
+  ✓ it applies the chatom_poll_votes ballots table on SQLite             0.01s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.01s
+
+   WARN  Tests\Feature\PollPostgresRaceTest
+  - it serializes poll votes and close on a populated PostgreSQL instance → Requires an isolated PostgreSQL test database.
+
+   PASS  Tests\Feature\PollDefinitionRegistrationTest
+  ✓ it resolves the chatom.poll definition from the registry via the config path
+  ✓ it lets a host app pre-declaring chatom.poll win over the package default
+
+  Tests:    1 skipped, 7 passed (21 assertions)
+  Duration: 0.20s
+  Random Order Seed: 1790623227
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 16 files in 0.002 s)
+
+[packages] presence
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Unit\ChatManagerTest
+  ✓ it fails fast when no driver is configured for the type              0.04s
+  ✓ it prefers an explicit name over the configured driver
+  ✓ it resolves the configured driver name when none is passed explicitly
+  ✓ it resolves the null push driver by explicit name
+  ✓ it caches a resolved driver and returns the same instance for the same type+name
+  ✓ it caches each type+name pair independently
+  ✓ it resolves the null broadcast driver by explicit name
+  ✓ it fails fast when an unknown driver name is requested
+  ✓ it rejects an unknown type in extend
+  ✓ it re-registering the same name clears the cached instance and rebuilds it
+  ✓ it resolves the null search driver by explicit name
+  ✓ it returns itself from extend for fluent chaining
+  ✓ it resolves the array presence store by explicit name
+  ✓ it resolves the cache presence store by explicit name
+  ✓ it resolves the null storage driver by explicit name
+  ✓ it fails fast for an unknown storage driver name
+  ✓ it fails fast when the configured driver name is not registered
+  ✓ it registers and resolves a custom driver via extend
+  ✓ it falls back to the configured presence store when no name is passed
+
+   PASS  Tests\Unit\RedisPresenceStoreTest
+  ✓ it lastTouchedAt issues a namespaced GET and parses the stored time… 0.01s
+  ✓ it exists issues a namespaced EXISTS and reports a hit as present
+  ✓ it touch issues a namespaced SET with an EX ttl carrying the touched-at timestamp
+  ✓ it routes commands to the configured named connection
+  ✓ it resolves the connection lazily and only when a command runs
+  ✓ it lastTouchedAt returns null when the key is absent
+  ✓ it keys issues a namespaced KEYS and strips the namespace from the results
+  ✓ it exists reports a miss as absent
+  ✓ it forget issues a namespaced DEL
+
+   PASS  Tests\Unit\PresenceStoresTest
+  ✓ it drops forgotten keys from the index on the cache store            0.01s
+  ✓ it expires a key past its TTL on the array store
+  ✓ it returns null lastTouchedAt for an absent key on the cache store
+  ✓ it returns the touch timestamp as a CarbonInterface on the cache store
+  ✓ it reports an untouched key as absent
+  ✓ it returns null lastTouchedAt for an expired key on the array store
+  ✓ it prunes store-expired members from the index on the cache store
+  ✓ it touches a key and reports it as present on the cache store
+  ✓ it touches a key and reports it as present
+  ✓ it returns the touch timestamp as a CarbonInterface on the array store
+  ✓ it omits expired keys from a pattern match on the array store
+  ✓ it selects live keys by pattern through the index on the cache store
+  ✓ it forgets a key on the array store
+  ✓ it keeps a key alive until exactly its TTL boundary on the array store
+  ✓ it reports an untouched key as absent on the cache store
+  ✓ it selects live keys by pattern on the array store
+  ✓ it forgets a key on the cache store
+  ✓ it returns null lastTouchedAt for an absent key on the array store
+  ✓ it expires a key past its TTL on the cache store
+
+   PASS  Tests\Feature\TypingServiceTest
+  ✓ it stops an actor typing so typingIn no longer contains them and fi… 0.05s
+  ✓ it expires a typing key after the configured typing TTL              0.01s
+  ✓ it lists every actor currently typing in a channel                   0.01s
+  ✓ it scopes typingIn to the given channel                              0.01s
+  ✓ it broadcasts typing over the Null driver without throwing           0.01s
+  ✓ it marks an actor typing so typingIn contains them and fires Typing… 0.01s
+
+   PASS  Tests\Feature\PresenceServiceTest
+  ✓ it goes offline once the heartbeat key passes the configured heartb… 0.01s
+  ✓ it marks an actor online on heartbeat                                0.01s
+  ✓ it marks an actor offline and fires PresenceChanged(offline) when t… 0.01s
+  ✓ it lists a channel active members who are currently online           0.02s
+  ✓ it returns null lastSeen for an actor that was never seen            0.01s
+  ✓ it fires PresenceChanged(online) exactly once on the offline->onlin… 0.01s
+  ✓ it returns the last-seen time as a CarbonInterface after a heartbea… 0.01s
+  ✓ it markOffline is a no-op (no event) for an already-offline actor    0.01s
+  ✓ it re-fires PresenceChanged(online) when a heartbeat follows TTL ex… 0.01s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider
+  ✓ it registers the package routes
+
+   PASS  Tests\Feature\ContainerBindingsTest
+  ✓ it hydrates the channel-type registry from the config presets
+  ✓ it resolves ChatManager as a singleton
+  ✓ it resolves ChannelTypeRegistry as a singleton
+  ✓ it exposes channel-type definitions through the container registry
+  ✓ it resolves SpaceTableResolver from the container
+  ✓ it resolves SpaceRegistry as a singleton
+  ✓ it resolves IdStrategyResolver as a singleton
+  ✓ it resolves the cache presence store via the container-bound manager
+  ✓ it resolves the null broadcast driver via the container-bound manager
+
+  Tests:    73 passed (108 assertions)
+  Duration: 0.48s
+  Random Order Seed: 1790623228
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/presence/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 14 files in 0.002 s)
+
+[packages] search
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\DatabaseSearchDriverTest
+  ✓ it scopes the search to the given channel and ignores other channel… 0.09s
+  ✓ it does not let a bare percent wildcard term match every row (accep… 0.01s
+  ✓ it matches case-insensitively so a lowercase term hits a mixed-case… 0.01s
+  ✓ it excludes messages that do not match the query                     0.01s
+  ✓ it still finds a plain substring term after the escaping change      0.01s
+  ✓ it finds a body containing a literal percent sign                    0.01s
+  ✓ it returns an empty collection for a blank query                     0.01s
+  ✓ it clamps the result set to the requested limit                      0.01s
+  ✓ it returns the messages whose body matches the substring query       0.01s
+  ✓ it skips messages with a null body                                   0.01s
+  ✓ it finds a body containing a literal underscore without treating it… 0.01s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package routes                                      0.01s
+  ✓ it registers the package provider
+
+   PASS  Tests\Feature\SearchHttpTest
+  ✓ it matches case-insensitively so a lowercase term hits a mixed-case… 0.02s
+  ✓ it 403s not_a_member searching a channel the actor is not in         0.02s
+  ✓ it returns only the matching messages as a MessageResource collecti… 0.01s
+  ✓ it returns an empty 200 collection for a blank query                 0.01s
+  ✓ it returns an empty 200 collection when the q parameter is absent    0.01s
+  ✓ it treats a literal percent sign in the query as itself, not a wild… 0.01s
+  ✓ it treats a literal underscore in the query as itself, not a single… 0.01s
+  ✓ it 404s channel_not_found searching an unknown channel               0.01s
+  ✓ it scopes the search to the channel and ignores hits in other chann… 0.01s
+  ✓ it 401s search when no actor can be resolved                         0.01s
+
+  Tests:    23 passed (55 assertions)
+  Duration: 0.43s
+  Random Order Seed: 1790623230
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/search/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 9 files in 0.001 s)
+
+[packages] testkit
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/testkit/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 30 files in 0.003 s)
+
+[packages] voice-message
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\VoiceWaveformReadBackTest
+  ✓ it resolves a chatom.voice-message node on read-back to the persist… 0.10s
+  ✓ it exposes the waveform peaks on a history read-back over HTTP       0.02s
+
+   PASS  Tests\Feature\VoiceDefinitionRegistrationTest
+  ✓ it rejects a chatom.voice-message node whose attachmentIndex is neg… 0.02s
+  ✓ it resolves the chatom.voice-message definition from the registry v… 0.01s
+  ✓ it pushes the voice definition into chatom.nodes config without clo… 0.01s
+  ✓ it accepts a valid chatom.voice-message node over HTTP (201)         0.02s
+  ✓ it persists a message whose content carries a valid chatom.voice-me… 0.02s
+  ✓ it accepts a chatom.voice-message block node through the registry-a… 0.01s
+  ✓ it shapes chatom.voice-message as a render-only attachment-backed k… 0.01s
+  ✓ it lets a host app pre-declaring chatom.voice-message win over the…  0.01s
+
+   PASS  Tests\Feature\VoiceAttachmentProbeSeamTest
+  ✓ it enriches an audio upload with meta.duration_ms under the FakeAtt… 0.04s
+  ✓ it enriches an audio upload with the waveform peak envelope under t… 0.03s
+  ✓ it leaves meta empty on an audio upload under the default NullAttac… 0.03s
+  ✓ it surfaces the probed duration_ms through the AttachmentResource m… 0.03s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.03s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.03s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.03s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider
+  ✓ it merges the package configuration
+
+   PASS  Tests\Unit\VoiceDataTest
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "array"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "bool"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "null"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "string"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "float"
+  ✓ it fails validation when attachmentIndex is missing (required)
+  ✓ it round-trips VoiceMessageData through fromArray()->toArray()
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "string"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "zero"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "positive"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "negative"
+  ✓ it defaults VoiceMessageData attachmentIndex to 0 when absent
+  ✓ it exposes exactly the attachmentIndex rule shape
+
+   PASS  Tests\Unit\FfprobeWaveformTest
+  ✓ it produces a waveform envelope of exactly config bucket count for…  0.09s
+  ✓ it yields fewer peaks than buckets for a clip with fewer samples th… 0.08s
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-out) with dataset "image"
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-out) with dataset "video"
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-out) with dataset "document"
+  ✓ it honors a non-default config bucket count for the real waveform    0.09s
+  ✓ it merges voice.waveform.peaks config defaulting to 64
+
+   PASS  Tests\Unit\FfprobeAttachmentProbeTest
+  ✓ it returns the meta array by identity for a non-Voice type (empty meta)
+  ✓ it passes non-Voice types through untouched without probing with dataset "video"
+  ✓ it passes non-Voice types through untouched without probing with dataset "image"
+  ✓ it passes non-Voice types through untouched without probing with dataset "document"
+  ✓ it throws MediaProbeUnavailableException when ffprobe fails on an u… 0.03s
+  ✓ it fails a stalled ffprobe at the configured bounded timeout         0.21s
+  ✓ it throws MediaProbeUnavailableException when the ffprobe binary is… 0.01s
+  ✓ it rejects oversized ffprobe output before decoding it               0.01s
+  ✓ it keeps the measured duration but omits an oversized waveform       0.01s
+
+  Tests:    48 passed (1182 assertions)
+  Duration: 1.11s
+  Random Order Seed: 1790623232
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/voice-message/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 15 files in 0.002 s)
+
+[packages] webhooks
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.09s
+
+   PASS  Tests\Feature\MigrationReversibilityTest
+  ✓ it rolls the receipt migration back without dropping messages        0.04s
+  ✓ it rolls every default-space table back via down() then rebuilds vi… 0.06s
+
+   PASS  Tests\Feature\OutboxRelayTest
+  ✓ it chatom:prune deletes settled outbox rows and terminal deliveries… 0.03s
+  ✓ it is idempotent: a second process() does not re-fan an already-dis… 0.02s
+  ✓ it chatom:relay wakes an expired lease left by a crashed worker      0.02s
+  ✓ it chatom:prune respects retention measured via Carbon::setTestNow   0.02s
+  ✓ it chatom:relay re-dispatches a due failed retry but skips a not-ye… 0.02s
+  ✓ it chatom:relay does not broadcast: no double broadcast on the reli… 0.02s
+  ✓ it chatom:relay drains a pending outbox row into a delivery and a j… 0.02s
+  ✓ it chatom:prune honours the --days override                          0.02s
+  ✓ it chatom:relay does not re-dispatch terminal deliveries             0.02s
+  ✓ it chatom:relay honours the --limit option                           0.02s
+  ✓ it does not create a delivery for an endpoint not subscribed to the… 0.02s
+  ✓ it fans a pending outbox row out to a subscribed active endpoint an… 0.02s
+  ✓ it leaves a not-yet-available outbox row pending                     0.02s
+  ✓ it fans out to every subscribed active endpoint and skips the unsub… 0.02s
+  ✓ it does not broadcast during relay: the broadcast driver is never t… 0.02s
+  ✓ it counts a processed row even when no endpoint is subscribed        0.02s
+  ✓ it does not create a delivery for an inactive endpoint               0.02s
+
+   PASS  Tests\Feature\WebhookEnvelopeIdentityTest
+  ✓ it stages committed message revisions and positions for create, edi… 0.03s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest
+  - it does not let a stale PostgreSQL token overwrite the newer lease…  0.02s
+
+   PASS  Tests\Feature\DeliveryAttemptTest
+  ✓ it rejects a stale token and keeps the newer lease                   0.02s
+  ✓ it reclaims an expired lease and refuses a retry before its due tim… 0.02s
+  ✓ it fails early when the lease does not outlive the HTTP timeout      0.02s
+
+   PASS  Tests\Feature\OutboxWriterTest
+  ✓ it stages a settled intent when the feature consumer is disabled     0.02s
+  ✓ it rolls back the intent and every destination when the domain tran… 0.02s
+  ✓ it does not insert a second intent when the same event id is staged… 0.02s
+  ✓ it writes the intent on the space connection                         0.02s
+  ✓ it calls a durable consumer once and reports replay without calling… 0.02s
+  ✓ it settles an intent with no eligible endpoint instead of leaving i… 0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest
+  - it keeps one destination row when two PostgreSQL sessions insert the same identity → PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.
+
+   PASS  Tests\Feature\Telemetry\BoundedSignalsTest
+  ✓ it records no metrics under the default no-op recorder               0.02s
+  ✓ it records send created with closed labels and a correlation trace   0.02s
+  ✓ it records recovery failure without a checkpoint token label         0.02s
+  ✓ it records a delivery attempt without payload or URL labels          0.02s
+  ✓ it records rejected when send is vetoed and keeps cardinality bound… 0.02s
+
+   PASS  Tests\Feature\SpaceWebhookDeliveryTest
+  ✓ it uses the webhooks retention window when prune has no days overri… 0.02s
+  ✓ it keeps endpoint, intent, retry, and HTTP acknowledgement on the o… 0.19s
+
+   PASS  Tests\Feature\DeliverWebhookTest
+  ✓ it puts resource revision and channel position in the envelope, out… 0.02s
+  ✓ it marks the delivery delivered and sends the signed, evented POST…  0.02s
+  ✓ it keeps the endpoint active while failure_count stays below the th… 0.02s
+  ✓ it records the transport error message when the POST throws          0.02s
+  ✓ it uses the configured backoff schedule for next_retry_at            0.02s
+  ✓ it signs the exact JSON body the endpoint receives with the endpoin… 0.02s
+  ✓ it parks the delivery dead after max_attempts and bumps the endpoin… 0.02s
+  ✓ it is a no-op when the delivery row no longer exists                 0.02s
+  ✓ it marks the delivery failed and arms a future retry on a non-2xx    0.02s
+  ✓ it is a no-op when re-run on an already-delivered delivery           0.02s
+  ✓ it is a no-op when re-run on an already-dead delivery                0.02s
+  ✓ it auto-disables the endpoint once failure_count reaches disable_af… 0.02s
+
+   PASS  Tests\Feature\WebhookEndpointSecurityTest
+  ✓ it suppresses a destination that rebinds between resolutions         0.02s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.02s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.02s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.02s
+  ✓ it allows a trusted-global endpoint onto a private address           0.02s
+  ✓ it suppresses a redirect past the configured hop limit               0.02s
+  ✓ it suppresses disabled, revoked, revised, and re-scoped endpoints b… 0.02s
+  ✓ it strips viewer-private fields and refuses an unbounded cross-scop… 0.02s
+  ✓ it suppresses a redirect onto a private address and a hop past the…  0.02s
+
+   PASS  Tests\Feature\Repair\DlqRedriveTest
+  ✓ it dry-runs dead identities without mutating attempts and audits A2… 0.02s
+  ✓ it redrives a dead attempt to pending with the same identity         0.02s
+  ✓ it refuses suppressed, leased and not-dead identities and suppresse… 0.02s
+
+   PASS  Tests\Feature\Diagnostics\DoctorCommandTest
+  ✓ it emits stable JSON slices with zero writes                         0.02s
+  ✓ it reports a missing space connection in JSON without crashing the…  0.02s
+  ✓ it prints human output and redacts seeded secrets                    0.02s
+  ✓ it detects member_count drift without printing row ids               0.02s
+  ✓ it flags a lease that does not outlive timeout                       0.02s
+
+   PASS  Tests\Feature\WebhookFanoutTest
+  ✓ it refuses an endpoint stored for another connection unless that re… 0.26s
+
+   PASS  Tests\Unit\WebhookSigningProtocolTest
+  ✓ it signs the versioned canonical bytes and rejects a mutated body,…  0.02s
+  ✓ it keeps signing secrets out of the serialized endpoint              0.02s
+  ✓ it rejects an expired timestamp and a delivery id that was already…  0.02s
+  ✓ it accepts the previous key only until the rotation window ends      0.02s
+  ✓ it rotates the secret and bumps the destination revision             0.02s
+
+   PASS  Tests\Unit\DeliveryLabelGuardTest
+  ✓ it omits unknown delivery failure classes and never labels SIG-CORR
+
+  Tests:    2 skipped, 79 passed (321 assertions)
+  Duration: 2.26s
+  Random Order Seed: 1790623234
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/webhooks/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 50 files in 0.005 s)
+

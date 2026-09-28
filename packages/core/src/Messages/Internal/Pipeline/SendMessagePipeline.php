@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\SendContext;
@@ -19,14 +18,15 @@ use Chatom\Operations\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Data\ReceiptResult;
-use Chatom\Operations\Data\SendMessageResult;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Chatom\Operations\Internal\Data\MessageSendResult;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
+use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Operations\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
@@ -39,7 +39,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Runs a SendMessageData command through the configured send pipeline and
+ * Runs a SendMessageInput command through the configured send pipeline and
  * returns the persisted message with an explicit receipt outcome. The pipeline is composed per send:
  *   base pipes (space pipeline override ?? config chatom.pipeline.send_message)
  *   + the channel type's extraPipes
@@ -73,7 +73,7 @@ final readonly class SendMessagePipeline
         private Signals $signals,
     ) {}
 
-    public function send(SendMessageData $data): SendMessageResult
+    public function send(SendMessageInput $data): MessageSendResult
     {
         $classes = $this->pipeClasses(data: $data);
         self::assertMandatoryStages($classes);
@@ -94,7 +94,7 @@ final readonly class SendMessagePipeline
         $authorize = $pipes[(int) array_search(AuthorizeSender::class, $classes, true)];
         $normalized = $this->run($data, array_slice($pipes, 0, $boundary));
 
-        if (! $normalized instanceof SendMessageData) {
+        if (! $normalized instanceof SendMessageInput) {
             throw InvalidPipelineException::forMessage('pipeline.send_message normalization must return the send command.');
         }
 
@@ -110,7 +110,7 @@ final readonly class SendMessagePipeline
 
             $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
-            return new SendMessageResult(
+            return new MessageSendResult(
                 message: $context->message(),
                 code: ReceiptCode::Created,
                 data: $normalized,
@@ -166,7 +166,7 @@ final readonly class SendMessagePipeline
         if ($result->code === ReceiptCode::Created) {
             $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
-            return new SendMessageResult(
+            return new MessageSendResult(
                 message: $context->message(),
                 code: ReceiptCode::Created,
                 data: $normalized,
@@ -195,20 +195,20 @@ final readonly class SendMessagePipeline
         $context->setOutcome($result->code);
         $this->signals->corr(operationId: $context->operation->operationId, operation: 'message.send');
 
-        return new SendMessageResult(
+        return new MessageSendResult(
             message: $visible,
             code: $result->code,
             data: $normalized,
         );
     }
 
-    private function intent(SendMessageData $data, Space $space, string $clientKey): ReceiptIntent
+    private function intent(SendMessageInput $data, Space $space, string $clientKey): ReceiptIntent
     {
-        $actor = ActorIdentity::from($data->sender);
+        $actor = ReceiptActorNamespace::for($data->sender);
 
         return new ReceiptIntent(
-            actorNamespace: $actor->namespace,
-            actorId: $actor->id,
+            actorNamespace: $actor['namespace'],
+            actorId: $actor['id'],
             operation: 'message.send',
             targetKey: 'channel:'.$data->channelId,
             clientKey: $clientKey,
@@ -219,7 +219,7 @@ final readonly class SendMessagePipeline
     /**
      * @param  array<int, object>  $pipes
      */
-    private function run(SendMessageData $data, array $pipes): mixed
+    private function run(SendMessageInput $data, array $pipes): mixed
     {
         return $this->container->make(Pipeline::class)
             ->send($data)
@@ -259,7 +259,7 @@ final readonly class SendMessagePipeline
     /**
      * @return array<int, class-string>
      */
-    private function pipeClasses(SendMessageData $data): array
+    private function pipeClasses(SendMessageInput $data): array
     {
         $space = $this->spaces->get($data->space ?? 'default');
 

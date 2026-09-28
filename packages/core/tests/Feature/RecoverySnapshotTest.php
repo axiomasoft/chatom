@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\RecoveryRequest;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
@@ -22,7 +22,7 @@ it('replaces a bounded window and keeps history, read mark, and checkpoint disti
     $service = app(MessageService::class);
 
     foreach (['one', 'two', 'three'] as $body) {
-        $service->send(new SendMessageData(
+        $service->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $actor,
             body: $body,
@@ -48,7 +48,7 @@ it('replaces a bounded window and keeps history, read mark, and checkpoint disti
 it('clears local state when membership is revoked or the channel is deleted', function (): void {
     $actor = recoveryActor('22222222-2222-7222-8222-222222222222');
     $channel = recoveryChannel([(string) $actor->getChatomId()]);
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'secret',

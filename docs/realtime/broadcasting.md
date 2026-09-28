@@ -120,7 +120,7 @@ With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for y
 The `Chatom\Messages\Pipeline\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
 
 ```php
-public function handle(SendMessageData $data, Closure $next): mixed
+public function handle(SendMessageInput $data, Closure $next): mixed
 {
     if ($this->context->hasMessage() && ! $data->silent) {
         $message = $this->context->message();
@@ -149,7 +149,7 @@ It resolves the driver from the message's space override (falling back to the co
 `client_message_id` echoes the sender's idempotency key (or `null` when none was supplied). Echo is safe: the client dedupes the optimistic message against the broadcast by `client_message_id`, so reconciliation does not depend on the REST `201` and there is no flicker.
 
 ::: tip Silent messages
-A message sent with `silent: true` on `SendMessageData` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
+A message sent with `silent: true` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
 :::
 
 ## Mutations via `BroadcastDomainEvents`

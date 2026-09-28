@@ -14,7 +14,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\SpaceTablesBuilder;
@@ -179,14 +179,14 @@ it('keeps overlapping ids on two named connections physically isolated', functio
     isolationSeat('alpha', $sender);
     isolationSeat('beta', $sender);
 
-    $alphaMessage = app(MessageService::class)->send(new SendMessageData(
+    $alphaMessage = app(MessageService::class)->send(new SendMessageInput(
         channelId: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
         sender: $sender,
         body: 'alpha only',
         space: 'alpha',
         clientMessageId: 'shared-space-key',
     ));
-    $betaMessage = app(MessageService::class)->send(new SendMessageData(
+    $betaMessage = app(MessageService::class)->send(new SendMessageInput(
         channelId: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
         sender: $sender,
         body: 'beta only',
@@ -266,7 +266,7 @@ it('lets an explicit alias share the named connection and channel rows', functio
     $sender = isolationSender();
     isolationSeat('alpha', $sender);
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
         sender: $sender,
         body: 'alias shared row',

@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
@@ -25,7 +25,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * keeps using the configured default (parity).
  *
  * The override space carries no table prefix / model map, so it resolves to the
- * default chatom_* schema RefreshDatabase already built; the SendMessageData space
+ * default chatom_* schema RefreshDatabase already built; the SendMessageInput space
  * field selects the space inside BroadcastMessage / NotifyOfflineMembers. The
  * fan-out is deferred via DB::afterCommit, but MessageService::send runs its own
  * transaction, so afterCommit flushes synchronously here (the spy fires before
@@ -211,7 +211,7 @@ it('routes the broadcast fan-out into the spy driver named by the space override
     $sender = driverSender();
     $channel = driverChannelWithMember($sender, space: 'realtime');
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'broadcast me',
@@ -239,7 +239,7 @@ it('does NOT route the broadcast into the spy on the default space (parity)', fu
     $sender = driverSender();
     $channel = driverChannelWithMember($sender, space: 'default');
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'default broadcast',
@@ -261,7 +261,7 @@ it('falls back to the configured default broadcast driver when the space sets no
     $sender = driverSender();
     $channel = driverChannelWithMember($sender, space: 'plain');
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no override',
@@ -287,7 +287,7 @@ it('routes the offline push fan-out into the spy driver named by the space overr
     $channel = driverChannelWithMember($sender, space: 'mobile');
     seatOfflineRecipient($channel);
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'ping the offline member',
@@ -311,7 +311,7 @@ it('does NOT route the push into the spy on the default space (parity)', functio
     $channel = driverChannelWithMember($sender, space: 'default');
     seatOfflineRecipient($channel);
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'default push',
@@ -333,7 +333,7 @@ it('falls back to the configured default push driver when the space sets no over
     $channel = driverChannelWithMember($sender, space: 'plain');
     seatOfflineRecipient($channel);
 
-    driverMessageService()->send(new SendMessageData(
+    driverMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no push override',

@@ -4,36 +4,34 @@ declare(strict_types=1);
 
 namespace Chatom\Facades;
 
-use Chatom\Channels\Internal\Services\ChannelService;
-use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Pins\Internal\Services\PinService;
-use Chatom\Reactions\Internal\Services\ReactionService;
-use Chatom\ReadState\ReadReceiptService;
-use Chatom\Realtime\Internal\Services\PresenceService;
-use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Contracts\Channels;
+use Chatom\Documents\Contracts\Documents;
+use Chatom\Members\Contracts\Members;
+use Chatom\Mentions\Contracts\Mentions;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Pins\Contracts\Pins;
+use Chatom\Reactions\Contracts\Reactions;
+use Chatom\ReadState\Contracts\ReadState;
+use Chatom\Realtime\Contracts\Realtime;
+use Chatom\Spaces\Contracts\Spaces;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * Static gateway to the chatom root manager (Appendix C). Resolves the 'chatom'
- * singleton so consumers can call Chatom::messages()->send(...) without injecting
- * the manager. Behaviour lives in the services behind the manager, not here.
- *
- * @method static ChannelService channels()
- * @method static MessageService messages()
- * @method static ReactionService reactions()
- * @method static PinService pins()
- * @method static ReadReceiptService readReceipts()
- * @method static TypingService typing()
- * @method static PresenceService presence()
- * @method static Space space(string $name = 'default')
- * @method static SpaceRegistry spaces()
- * @method static void registerSpace(ChatSpaceProvider|Space $space)
+ * @method static Spaces spaces()
+ * @method static Channels channels()
+ * @method static Members members()
+ * @method static Messages messages()
+ * @method static Reactions reactions()
+ * @method static Pins pins()
+ * @method static Mentions mentions()
+ * @method static ReadState readState()
+ * @method static Documents documents()
+ * @method static Realtime realtime()
  *
  * @see \Chatom\Chatom
  */
+#[Api(since: '1.0')]
 final class Chatom extends Facade
 {
     protected static function getFacadeAccessor(): string

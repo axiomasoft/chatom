@@ -1,0 +1,7 @@
+{
+  "schema_version": "review-candidate/v1",
+  "base": "ff8449ce01c942f7ae87249bce39af4fc8cdba9b",
+  "candidate_tree": "6b6045b80e03764503b8195e6eae8098169390f9",
+  "patch_sha256": "d9fcb2810f0f87db55f45c3bc7467784bf8e96286d67503bd49da36c011b1f11",
+  "note": "candidate.patch excludes candidate.patch and candidate.json; unrelated owner finding excluded"
+}

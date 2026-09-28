@@ -7,13 +7,14 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\StagedAttachment;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,7 +41,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -53,7 +56,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -147,7 +150,7 @@ it('resolves a chatom.voice-message node on read-back to the persisted attachmen
         ],
     ]);
 
-    $message = waveformService()->send(new SendMessageData(
+    $message = waveformService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -216,7 +219,7 @@ it('exposes the waveform peaks on a history read-back over HTTP', function (): v
         ],
     ]);
 
-    waveformService()->send(new SendMessageData(
+    waveformService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
+use Chatom\Actors\Internal\Providers\EloquentUserProvider;
+use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\DatabaseAuditRecorder;
@@ -13,26 +17,37 @@ use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Internal\Persistence\EloquentChannelRepository;
+use Chatom\Channels\Internal\Services\ChannelsApi;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
+use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Console\MakeExtensionCommand;
+use Chatom\Documents\Internal\Services\DocumentsApi;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\ErrorStatus;
 use Chatom\Internal\Console\InstallCommand;
 use Chatom\Internal\Console\PruneCommand;
+use Chatom\Members\Contracts\Members;
+use Chatom\Members\Internal\Services\MembersApi;
 use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Contracts\Mentions;
 use Chatom\Mentions\Internal\Persistence\EloquentMentionRepository;
+use Chatom\Mentions\Internal\Services\MentionsApi;
 use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\RecoveryReader;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Console\BackfillMessagePositionsCommand;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
+use Chatom\Messages\Internal\Services\MessagesApi;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Operations\Contracts\IdempotencyReceiptStore;
@@ -40,11 +55,19 @@ use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\PinRepository;
+use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
+use Chatom\Pins\Internal\Services\PinsApi;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Contracts\ReactionRepository;
+use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
+use Chatom\Reactions\Internal\Services\ReactionsApi;
+use Chatom\ReadState\Contracts\ReadState;
+use Chatom\ReadState\Internal\Services\ReadStateApi;
 use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Contracts\Realtime;
+use Chatom\Realtime\Internal\Services\RealtimeApi;
 use Chatom\Repair\Internal\Console\RepairCommand;
 use Chatom\Repair\Internal\Console\RestoreRehearseCommand;
 use Chatom\Repair\Internal\Services\ActivityRebuilder;
@@ -55,8 +78,10 @@ use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
 use Chatom\Spaces\Internal\Console\SpaceMigrationsCommand;
+use Chatom\Spaces\Internal\Services\SpacesApi;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
@@ -84,6 +109,38 @@ final class ChatomServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
+
+        $this->app->bind(ActorDirectory::class, static function (Application $app): ActorDirectory {
+            $classes = config('chatom.actors.providers', []);
+            $classes = is_array($classes) ? array_values($classes) : [];
+
+            if ($classes === []) {
+                $classes = [EloquentUserProvider::class];
+            }
+
+            $providers = array_map(
+                static function (mixed $class) use ($app): ActorProvider {
+                    if (! is_string($class) || $class === '') {
+                        throw InvalidConfigurationException::forMessage(
+                            'chatom.actors.providers must contain provider class names.',
+                        );
+                    }
+
+                    $provider = $app->make($class);
+
+                    if (! $provider instanceof ActorProvider) {
+                        throw InvalidConfigurationException::forMessage(
+                            "Actor provider [{$class}] must implement ActorProvider.",
+                        );
+                    }
+
+                    return $provider;
+                },
+                $classes,
+            );
+
+            return new ActorRegistry($providers);
+        });
 
         $this->app->singleton(
             RuntimeDefinitions::class,
@@ -140,6 +197,17 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(OutboundEventSink::class, OutboxWriter::class);
         $this->app->bind(IdempotencyReceiptStore::class, ConnectionIdempotencyReceiptStore::class);
         $this->app->bind(RecoveryReader::class, EloquentRecoveryReader::class);
+
+        $this->app->bind(Spaces::class, SpacesApi::class);
+        $this->app->bind(Channels::class, ChannelsApi::class);
+        $this->app->bind(Members::class, MembersApi::class);
+        $this->app->bind(Messages::class, MessagesApi::class);
+        $this->app->bind(Reactions::class, ReactionsApi::class);
+        $this->app->bind(Pins::class, PinsApi::class);
+        $this->app->bind(Mentions::class, MentionsApi::class);
+        $this->app->bind(ReadState::class, ReadStateApi::class);
+        $this->app->bind(Documents::class, DocumentsApi::class);
+        $this->app->bind(Realtime::class, RealtimeApi::class);
 
         $this->app->singleton(
             SignalRecorder::class,

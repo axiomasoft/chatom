@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Data;
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -19,7 +19,7 @@ final readonly class RepairScope
         public string $spaceId,
         public ProjectionCode $projection,
         public array $ids,
-        public ActorIdentity $actor,
+        public ActorRef $actor,
         public ?string $checkpoint = null,
         public ?string $expectedDigest = null,
     ) {}

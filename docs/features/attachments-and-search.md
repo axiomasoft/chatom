@@ -148,7 +148,7 @@ A message may carry attachments **without** a body — `body` is `required_witho
 }
 ```
 
-On send these become `AttachmentData` instances inside `SendMessageData`, and the `ValidateAttachments` pipe re-checks type and size against the space before the message is persisted.
+On send these become `AttachmentData` instances inside the internal `SendMessageInput`, and the `ValidateAttachments` pipe re-checks type and size before persistence.
 
 ### StorageDriver — the swap seam
 

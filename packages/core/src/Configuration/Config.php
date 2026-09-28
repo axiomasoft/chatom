@@ -144,28 +144,6 @@ final class Config
     }
 
     /**
-     * The configured ActorProvider FQCN, or null to use the default
-     * AuthActorProvider.
-     *
-     * @return class-string|null
-     */
-    public static function actorProvider(): ?string
-    {
-        return config('chatom.user.resolver');
-    }
-
-    /**
-     * The Actor model used to resolve an acting actor by id, falling back to
-     * the application's user model.
-     *
-     * @return class-string|null
-     */
-    public static function userModel(): ?string
-    {
-        return config('chatom.user.model') ?? config('auth.providers.users.model');
-    }
-
-    /**
      * The middleware stack applied to chatom's API routes.
      *
      * @return array<int, string>

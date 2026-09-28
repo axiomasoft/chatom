@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
@@ -126,6 +127,7 @@ function attachmentServiceWith(array $spacesByLookupKey): array
         spaces: $registry,
         probe: new NullAttachmentProbe,
         policies: app(SpacePolicyResolver::class),
+        actors: app(ActorDirectory::class),
     );
 
     return [$service, $driver];

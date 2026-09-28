@@ -11,8 +11,8 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -33,7 +33,7 @@ final readonly class AuthorizeSender implements MessagePipe
         private SenderAuthorization $authorization,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         $member = $this->authorization->memberOf(
             channelId: $data->channelId,

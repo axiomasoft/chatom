@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
@@ -14,6 +14,7 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\Route;
  * insufficient grant), and the domain-exception -> 4xx mapping (404/403/429/413).
  *
  * Acting Actor: the package owns no users table, so a test ActorProvider
- * (HeaderActorProvider) is bound through config('chatom.user.resolver'). It reads
+ * (HeaderActorProvider) is registered through config('chatom.actors.providers'). It reads
  * the actor identifier from the X-Chatom-Actor header, so each request can act as a
  * different Actor; absence of the header yields a null actor -> a hard 401.
  */
@@ -69,13 +70,15 @@ function httpActor(string|int $id): Actor
 /**
  * Bind a ActorProvider that resolves the acting Actor from the X-Chatom-Actor
  * request header. With no header the actor is null, exercising the middleware's
- * 401 path. Bound through config('chatom.user.resolver') exactly as a headless
+ * 401 path. Registered through config('chatom.actors.providers') exactly as a headless
  * consumer would wire its own resolver.
  */
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -88,7 +91,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // The default broadcast driver in config is 'null' already; keep side-effect
@@ -393,7 +396,7 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
 it('indexes only the channels the actor belongs to', function (): void {
     $mine = channelWithMember('4b2a1529-867b-8d69-7685-b1722ccd0149', name: 'Mine');
     // A channel the actor is NOT a member of.
-    channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc'));
+    channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc'));
 
     $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('4b2a1529-867b-8d69-7685-b1722ccd0149'));
 
@@ -423,7 +426,7 @@ it('403s show for a non-member', function (): void {
 
 it('updates a channel for a privileged actor: 200', function (): void {
     // The actor is the Owner (granted update_channel) of a freshly created channel.
-    $channel = channelSvc()->create(new CreateChannelData(
+    $channel = channelSvc()->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         name: 'Before',
@@ -441,7 +444,7 @@ it('updates a channel for a privileged actor: 200', function (): void {
 
 it('requires a channel revision and rejects a stale channel update', function (): void {
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: $actor, name: 'Before'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: $actor, name: 'Before'));
     $url = chatomUrl('channels.update', ['channel' => $channel->getKey()]);
 
     $this->patchJson($url, ['name' => 'No revision'], actingHeaders($actor))
@@ -463,7 +466,7 @@ it('403s a channel update for a plain member without the grant', function (): vo
 });
 
 it('soft-deletes a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
     $key = $channel->getKey();
 
     $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
@@ -474,7 +477,7 @@ it('soft-deletes a channel for the owner', function (): void {
 });
 
 it('adds and removes a member through the channel members routes', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
     // Owner adds a member.
     $this->postJson(
@@ -507,7 +510,7 @@ it('adds and removes a member through the channel members routes', function (): 
 });
 
 it('archives and unarchives a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelData(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
 
     $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()

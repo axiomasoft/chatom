@@ -5,15 +5,16 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -42,7 +43,9 @@ beforeEach(function (): void {
     // edit cases below can act as the message owner via X-Chatom-Actor.
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -55,7 +58,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -119,7 +122,7 @@ function editService(): MessageService
  */
 function editSeedMessage(Actor $sender, Channel $channel, string $body = 'original'): Message
 {
-    return editService()->send(new SendMessageData(
+    return editService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: $body,
@@ -148,7 +151,7 @@ it('edits with a structural content doc and updates content + the re-derived bod
         ],
     ]);
 
-    $edited = editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
+    $edited = editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
 
     $fresh = $edited->fresh();
 
@@ -174,9 +177,9 @@ it('wraps a plain-string edit into a single-paragraph doc and updates both colum
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel);
 
-    // No content doc => EditMessageData.content is null => edit() wraps the body
+    // No content doc => EditMessageInput.content is null => edit() wraps the body
     // into a single-paragraph document (back-compat), exactly like send.
-    $edited = editService()->edit($message, EditMessageData::forMessage($message, body: 'just plain text'), editSender((string) $message->sender_id));
+    $edited = editService()->edit($message, EditMessageInput::forMessage($message, body: 'just plain text'), editSender((string) $message->sender_id));
 
     $fresh = $edited->fresh();
 
@@ -206,7 +209,7 @@ it('rejects an invalid edit document and does not mutate the message', function 
     $document = MessageDocument::fromArray(['type' => 'doc', 'content' => $content]);
 
     try {
-        editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
+        editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail("Expected MessageRejectedException [{$reason}] for an invalid edit document.");
     } catch (MessageRejectedException $e) {
         expect($e->reason())->toBe($reason);
@@ -261,7 +264,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
     ]);
 
     try {
-        editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
+        editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $document), editSender((string) $message->sender_id));
         $this->fail('Expected MessageRejectedException for an oversized edit document.');
     } catch (MessageRejectedException $e) {
         expect($e->reason())->toBe('content_invalid:content_too_large');
@@ -284,7 +287,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
     // Seed with one structural doc, then edit to a DIFFERENT structural doc: the
     // stored body must be the projection of the stored content, not the stale
     // projection of the original — the regression the FIX closes.
-    $message = editService()->send(new SendMessageData(
+    $message = editService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -306,7 +309,7 @@ it('keeps content and body consistent after an edit (regression for the desync f
         ],
     ]);
 
-    editService()->edit($message, EditMessageData::forMessage($message, body: '', content: $newDocument), editSender((string) $message->sender_id));
+    editService()->edit($message, EditMessageInput::forMessage($message, body: '', content: $newDocument), editSender((string) $message->sender_id));
 
     $fresh = $message->fresh();
 

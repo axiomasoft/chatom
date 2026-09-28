@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Data;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Reactions\Data\ReactionView;
+use DateTimeImmutable;
+
+#[Api(since: '1.0')]
+final readonly class MessageView
+{
+    /**
+     * @param  list<ReactionView>  $reactions
+     * @param  array<string, mixed>  $extraData
+     * @param  list<ResolvedExtension>  $nodes
+     * @param  array<string, mixed>  $contributions
+     * @param  array<string, mixed>  $extra
+     */
+    public function __construct(
+        public MessageId $id,
+        public ChannelId $channel,
+        public ActorRef $sender,
+        public MessageType $type,
+        public MessageStatus $status,
+        public MessageDocument $content,
+        public string $body,
+        public bool $silent,
+        public ?MessageId $replyTo,
+        public ?MessageId $parent,
+        public int $replyCount,
+        public array $reactions,
+        public ?string $clientMessageId,
+        public int $position,
+        public int $revision,
+        public array $extraData,
+        public array $nodes,
+        public array $contributions,
+        public array $extra,
+        public ?DateTimeImmutable $editedAt,
+        public DateTimeImmutable $createdAt,
+        public DateTimeImmutable $updatedAt,
+    ) {}
+}

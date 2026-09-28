@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\SenderAuthorization;
@@ -15,11 +14,12 @@ use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Events\ExtensionUpdated;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Internal\Data\ExtensionActionResult;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
@@ -30,6 +30,7 @@ use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\ScopeResolver;
@@ -115,6 +116,26 @@ final readonly class ExtensionActionService
         ?string $idempotencyKey = null,
         ?string $space = null,
     ): array {
+        return $this->actWithReceipt(
+            message: $message,
+            instanceId: $instanceId,
+            actionId: $actionId,
+            value: $value,
+            actor: $actor,
+            idempotencyKey: $idempotencyKey,
+            space: $space,
+        )->viewerState;
+    }
+
+    public function actWithReceipt(
+        Message $message,
+        string $instanceId,
+        string $actionId,
+        mixed $value,
+        Actor $actor,
+        ?string $idempotencyKey = null,
+        ?string $space = null,
+    ): ExtensionActionResult {
         $space = $this->spaceOf(message: $message, space: $space);
 
         // SAFETY NET (FIX 1): authorize against the channel BEFORE resolving the
@@ -156,7 +177,12 @@ final readonly class ExtensionActionService
                 outcome: $produced[1] ? 'created' : 'unchanged',
             );
 
-            return $produced[0];
+            return new ExtensionActionResult(
+                version: $version,
+                data: $this->resolvedData($instance->fresh() ?? $instance),
+                viewerState: $produced[0],
+                receipt: $produced[1] ? ReceiptCode::Created : ReceiptCode::Unchanged,
+            );
         }
 
         $produced = null;
@@ -229,7 +255,12 @@ final readonly class ExtensionActionService
 
             $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
 
-            return $produced;
+            return new ExtensionActionResult(
+                version: $version,
+                data: $this->resolvedData($instance->fresh() ?? $instance),
+                viewerState: $produced,
+                receipt: $result->code,
+            );
         }
 
         $this->authorize(message: $message, actor: $actor, space: $space);
@@ -242,7 +273,14 @@ final readonly class ExtensionActionService
 
         $this->signals->sendOutcome(operation: 'extension.act', outcome: $result->code->value);
 
-        return $this->replayProjection(handler: $handler, message: $current, instance: $instance, actor: $actor);
+        $currentInstance = $instance->fresh() ?? $instance;
+
+        return new ExtensionActionResult(
+            version: $version,
+            data: $this->resolvedData($currentInstance),
+            viewerState: $this->replayProjection(handler: $handler, message: $current, instance: $currentInstance, actor: $actor),
+            receipt: $result->code,
+        );
     }
 
     /**
@@ -341,11 +379,11 @@ final readonly class ExtensionActionService
         mixed $value,
         string $clientKey,
     ): ReceiptIntent {
-        $identity = ActorIdentity::from($actor);
+        $identity = ReceiptActorNamespace::for($actor);
 
         return new ReceiptIntent(
-            actorNamespace: $identity->namespace,
-            actorId: $identity->id,
+            actorNamespace: $identity['namespace'],
+            actorId: $identity['id'],
             operation: 'extension.act',
             targetKey: 'message:'.$message->getKey().':instance:'.$instanceId.':type:'.$extension.':v:'.$version,
             clientKey: $clientKey,

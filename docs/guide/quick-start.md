@@ -38,34 +38,36 @@ final class User extends Model implements Actor
 }
 ```
 
-That is the whole contract — three methods. From here on, every chatom call that needs an actor takes a `Actor` object (not a bare id), so members of any model resolve uniformly.
+That is the whole contract — three methods. Application API calls identify actors with `ActorRef`, which combines a provider type and id. For the built-in user provider, use `ActorRef::of('user', $user->getChatomId())`.
 
 ::: tip Channel types
-`create()` takes a `type` string — a key into the channel-type registry. The examples below use `'messaging'`; use whatever types you have registered, or the built-in `direct` type via [`channels()->direct()`](#bonus-direct-1-1-channels). See [Channel types & grants](/concepts/channels-and-messages#the-type-discriminator). The built-in presets are `messaging`, `team`, and `support` — there is no `group` type.
+`create()` takes a `type` string — a key into the channel-type registry. The examples below use `'messaging'`; use whatever types you have registered, or open a direct channel with `channels()->openDirect()`. See [Channel types & grants](/concepts/channels-and-messages#the-type-discriminator).
 :::
 
 ## 1. Create a channel
 
-A channel is created from a [`CreateChannelData`](/reference/rest-api#create-channel) command. The creator is seated as `Owner`, any `memberIds` you pass are seated as `Member`, all in one transaction; `ChannelCreated` and one `MemberAdded` per seated member fire **after** the transaction commits.
+A channel is created from a [`CreateChannel`](/reference/rest-api#create-channel) command. The creator is seated as `Owner`, and each actor in `members` is seated as `Member`, all in one transaction.
 
 ::: code-group
 
 ```php [PHP]
 use Chatom\Facades\Chatom;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\CreateChannel;
 
 $alice = User::find(1);
 
-$channel = Chatom::channels()->create(new CreateChannelData(
+$aliceRef = ActorRef::of('user', $alice->getChatomId());
+$channel = Chatom::channels()->create(new CreateChannel(
     type: 'messaging',
-    createdBy: $alice->getChatomId(),
+    createdBy: $aliceRef,
     name: 'Launch team',
-    memberIds: [],            // extra initial members, beyond the creator
+    members: [],              // extra initial members, beyond the creator
     settings: [],             // overrides on top of the channel-type definition
     extraData: [],            // free-form JSON escape hatch
 ));
 
-$channel->getKey(); // the channel id (a uuid7 on the default space)
+$channel->id->value; // the channel id (a uuid7 on the default space)
 ```
 
 ```bash [REST]
@@ -110,15 +112,18 @@ Adding (or reactivating) a member is a single call; it fires `MemberAdded` after
 ::: code-group
 
 ```php [PHP]
+use Chatom\Members\Data\AddMember;
 use Chatom\Members\Enums\MemberRole;
 
 $bob = User::find(2);
+$bobRef = ActorRef::of('user', $bob->getChatomId());
 
-$member = Chatom::channels()->addMember(
-    channel: $channel,
-    actor: $bob,
+$member = Chatom::members()->add(new AddMember(
+    channel: $channel->id,
+    member: $bobRef,
     role: MemberRole::Member,   // Owner | Moderator | Member | Guest
-);
+    actor: $aliceRef,
+));
 ```
 
 ```bash [REST]
@@ -136,32 +141,33 @@ Over REST, `addMember` is authorized by the space's channel policy (`addMember` 
 
 ## 3. Send a message
 
-`send()` is the **only** way a message enters the system. You build a [`SendMessageData`](/reference/rest-api#send-message) command and hand it to the service, which fires the cancellable `MessageSending`, drives the command through the [send pipeline](/advanced/extending#custom-send-pipeline-pipes) (normalize → parse mentions → authorize → validate attachments → content filters → rate limit → **persist** → mentions → broadcast → webhooks → push), then fires `MessageSent`.
+`send()` is the **only** way a message enters the system. Build a public [`SendMessage`](/reference/rest-api#send-message) command and hand it to the Application API.
 
 ::: code-group
 
 ```php [PHP]
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Data\SendMessage;
 
-$message = Chatom::messages()->send(new SendMessageData(
-    channelId: (string) $channel->getKey(),
-    sender: $alice,
+$result = Chatom::messages()->send(SendMessage::text(
+    channel: $channel->id,
+    sender: $aliceRef,
     body: 'Hello team 👋',
 ));
+$message = $result->message;
 
-$message->getKey();        // the new message id
-$message->getAttribute('body'); // 'Hello team 👋'
+$message->id->value;
+$message->body; // 'Hello team 👋'
 ```
 
 ```php [PHP — with options]
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Data\SendMessage;
 
-$reply = Chatom::messages()->send(new SendMessageData(
-    channelId: (string) $channel->getKey(),
-    sender: $bob,
-    body: 'Welcome aboard, @alice!',
-    replyToId: (string) $message->getKey(), // quote/reply
-    mentions: [$alice->getChatomId()],      // durable mention targets
+$reply = Chatom::messages()->send(new SendMessage(
+    channel: $channel->id,
+    sender: $bobRef,
+    content: MessageDocument::fromPlainText('Welcome aboard, @alice!'),
+    replyTo: $message->id,
     silent: false,                          // true = no unread bump / no push
     extraData: ['source' => 'web'],         // free-form JSON
 ));
@@ -201,33 +207,35 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
 :::
 
 ::: tip The DTO is immutable
-`SendMessageData` is a `readonly` command — the single input shape for the pipeline. Pipes that enrich the message (e.g. mention parsing rewriting the body) produce a fresh copy via `->with(...)` rather than mutating it. Over REST, `body` is `required_without:attachments`, so an attachments-only message is allowed.
+`SendMessage` is a `final readonly` command. Its `content` is a structured `MessageDocument`; `SendMessage::text()` is the convenience constructor for plain text.
 :::
 
 If a listener vetoes `MessageSending` (returns `false`), `send()` throws `MessageRejectedException` (`422 message_rejected` over REST). That is the one place you can reject a send before it persists.
 
 ## 4. Read history (cursor)
 
-History is **cursor-paginated, newest first** (no offset paging). `history()` returns a Laravel `CursorPaginator`; pass its `nextCursor()` back to walk older messages. The limit is clamped to the configured maximum.
+History is **cursor-paginated, newest first** (no offset paging). `history()` returns `Page<MessageView>`; pass its `nextCursor` into the next query.
 
 ::: code-group
 
 ```php [PHP]
-$page = Chatom::messages()->history(
-    channel: $channel,
+use Chatom\Messages\Data\MessageHistory;
+
+$page = Chatom::messages()->history(new MessageHistory(
+    channel: $channel->id,
     cursor: null,   // null = first (newest) page
     limit: 50,      // clamped to pagination.max_limit (default 100)
-);
+));
 
-foreach ($page as $message) {
-    echo $message->getAttribute('body'), PHP_EOL;
+foreach ($page->items as $message) {
+    echo $message->body, PHP_EOL;
 }
 
 // Next (older) page:
-$next = $page->nextCursor()?->encode();
+$next = $page->nextCursor;
 
 if ($next !== null) {
-    $older = Chatom::messages()->history(channel: $channel, cursor: $next);
+    $older = Chatom::messages()->history(new MessageHistory(channel: $channel->id, cursor: $next));
 }
 ```
 
@@ -254,7 +262,7 @@ curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=eyJpZCI6
 :::
 
 ::: tip Mark as read
-Reading history does not move the unread cursor. Advance a reader's read pointer explicitly with `Chatom::readReceipts()->markRead(channel: $channel, reader: $alice)` (defaults to the channel's latest message). Unread state is a single cursor per member — not a row per message — so `unreadCount($channel, $actor)` and `totalUnread($actor)` are cheap. See [Read receipts](/features/presence#read-receipts-a-cursor-not-a-fan-out).
+Reading history does not move the unread cursor. Advance it explicitly with `Chatom::readState()->markRead(new MarkRead($channel->id, $aliceRef))`. Unread state is one cursor per member. See [Read receipts](/features/presence#read-receipts-a-cursor-not-a-fan-out).
 :::
 
 ## 5. React and pin
@@ -266,18 +274,16 @@ Reactions are idempotent on `message + user + emoji`. Adding refreshes the messa
 ::: code-group
 
 ```php [PHP]
-$reaction = Chatom::reactions()->add(
-    message: $message,
-    actor: $bob,
-    emoji: '👍',
-);
+use Chatom\Reactions\Data\AddReaction;
+use Chatom\Reactions\Data\ReactionSummary;
+use Chatom\Reactions\Data\RemoveReaction;
 
-// emoji => { count, me } for the viewer
-$summary = Chatom::reactions()->summary(message: $message, for: $bob);
-// e.g. ['👍' => ['count' => 1, 'me' => true]]
+Chatom::reactions()->add(new AddReaction($message->id, $bobRef, '👍'));
+
+$summary = Chatom::reactions()->summary(new ReactionSummary($message->id, $bobRef));
 
 // idempotent remove (fires ReactionRemoved only if a row was deleted)
-Chatom::reactions()->remove(message: $message, actor: $bob, emoji: '👍');
+Chatom::reactions()->remove(new RemoveReaction($message->id, $bobRef, '👍'));
 ```
 
 ```bash [REST]
@@ -319,13 +325,16 @@ Pinning is idempotent on `channel + message` and requires the actor to be a memb
 ::: code-group
 
 ```php [PHP]
-$pin = Chatom::pins()->pin(message: $message, actor: $alice);
+use Chatom\Pins\Data\ListPins;
+use Chatom\Pins\Data\PinMessage;
+use Chatom\Pins\Data\UnpinMessage;
 
-// cursor-paginated pins, newest first, each with its message eager-loaded
-$pins = Chatom::pins()->pinsFor(channel: $channel);
+$pin = Chatom::pins()->pin(new PinMessage($message->id, $aliceRef));
+
+$pins = Chatom::pins()->list(new ListPins($channel->id));
 
 // idempotent unpin
-Chatom::pins()->unpin(message: $message, actor: $alice);
+Chatom::pins()->unpin(new UnpinMessage($message->id, $aliceRef));
 ```
 
 ```bash [REST]
@@ -353,7 +362,9 @@ A non-member throws `NotAMemberException` (`403 not_a_member`); a member without
 For a one-to-one channel, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
 
 ```php
-$dm = Chatom::channels()->direct($alice, $bob);
+use Chatom\Channels\Data\OpenDirectChannel;
+
+$dm = Chatom::channels()->openDirect(new OpenDirectChannel($aliceRef, $bobRef));
 // calling it again with the same pair returns the same channel — no duplicate
 ```
 
@@ -365,39 +376,43 @@ Deterministic direct ids require a uuid id strategy. The default space is `uuid7
 
 ```php
 use Chatom\Facades\Chatom;
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Data\CreateChannel;
+use Chatom\Members\Data\AddMember;
+use Chatom\Messages\Data\MessageHistory;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Pins\Data\PinMessage;
+use Chatom\Reactions\Data\AddReaction;
+use Chatom\ReadState\Data\MarkRead;
 
 $alice = User::find(1);
 $bob   = User::find(2);
+$aliceRef = ActorRef::of('user', $alice->getChatomId());
+$bobRef = ActorRef::of('user', $bob->getChatomId());
 
 // 1. create
-$channel = Chatom::channels()->create(new CreateChannelData(
+$channel = Chatom::channels()->create(new CreateChannel(
     type: 'messaging',
-    createdBy: $alice->getChatomId(),
+    createdBy: $aliceRef,
     name: 'Launch team',
 ));
 
 // 2. add a member
-Chatom::channels()->addMember(channel: $channel, actor: $bob, role: MemberRole::Member);
+Chatom::members()->add(new AddMember($channel->id, $bobRef, MemberRole::Member, $aliceRef));
 
 // 3. send
-$message = Chatom::messages()->send(new SendMessageData(
-    channelId: (string) $channel->getKey(),
-    sender: $alice,
-    body: 'Hello team 👋',
-));
+$message = Chatom::messages()->send(SendMessage::text($channel->id, $aliceRef, 'Hello team 👋'))->message;
 
 // 4. read history (newest first)
-$history = Chatom::messages()->history(channel: $channel);
+$history = Chatom::messages()->history(new MessageHistory($channel->id));
 
 // 5. react + pin
-Chatom::reactions()->add(message: $message, actor: $bob, emoji: '👍');
-Chatom::pins()->pin(message: $message, actor: $alice);
+Chatom::reactions()->add(new AddReaction($message->id, $bobRef, '👍'));
+Chatom::pins()->pin(new PinMessage($message->id, $aliceRef));
 
 // mark Bob caught up
-Chatom::readReceipts()->markRead(channel: $channel, reader: $bob);
+Chatom::readState()->markRead(new MarkRead($channel->id, $bobRef));
 ```
 
 ## What's next

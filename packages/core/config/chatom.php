@@ -41,16 +41,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Acting user resolution (headless / HTTP access layer)
+    | Actor types and request authentication
     |--------------------------------------------------------------------------
-    | chatom never owns authentication. The ResolveChatomUser middleware resolves
-    | the acting Actor through the configured resolver, falling back to the
-    | guard's authenticated user (AuthActorProvider). `model` is the Actor model
-    | used to resolve an actor by id; it defaults to the application user model.
+    | Each provider owns one stable actor type. The built-in `user` provider uses
+    | the configured model and Laravel's authenticated user. Applications may add
+    | providers for bots or other actor tables; ids may overlap across types.
     */
-    'user' => [
-        'resolver' => env('CHATOM_ACTOR_PROVIDER'),
-        'model' => env('CHATOM_USER_MODEL'),
+    'actors' => [
+        'providers' => [],
+        'user_model' => env('CHATOM_USER_MODEL'),
+        'default_type' => 'user',
     ],
 
     /*

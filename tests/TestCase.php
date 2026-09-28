@@ -12,6 +12,7 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Search\SearchServiceProvider;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
@@ -79,6 +80,7 @@ abstract class TestCase extends PackageTestCase
     {
         tap($app['config'], function ($config): void {
             $config->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+            $config->set('chatom.actors.providers', [TestActorProvider::class]);
             $config->set('database.default', 'testing');
             $config->set('database.connections.testing', $this->databaseConnection());
 

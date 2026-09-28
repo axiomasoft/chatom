@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\PollExtension;

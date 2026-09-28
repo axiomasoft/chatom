@@ -26,7 +26,7 @@ Layering-rules L1–L4 and the ServiceProvider canon must fail on a representati
 | Resources without I/O | Eloquent/DB write or query in a `*Resource.php` | none; MessageResource may resolve nodes through a service, not through `DB::` / `::query()` |
 | Config-cache-safe provider | `register()` calling `loadRoutesFrom`, `loadMigrationsFrom`, `Gate::`, `Event::`, `publishes`, `commands` | none |
 
-P10 explicitly exposes `ActorIdentity` (also present in exported operation signatures), `Audits`, and `Signals` to companions for operator audit and telemetry. The L3 allowlist names these three classes exactly; their surrounding internal namespaces remain closed.
+P10 explicitly exposes `ActorRef` (also present in exported operation signatures), `Audits`, and `Signals` to companions for operator audit and telemetry. The L3 allowlist names these three classes exactly; their surrounding internal namespaces remain closed.
 
 `Chatom\Http\Controllers\Controller` stays on the implementer allowlist because it is the declared HTTP adapter base, not a domain service.
 

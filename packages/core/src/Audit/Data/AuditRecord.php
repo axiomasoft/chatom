@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Data;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
 
@@ -38,11 +38,11 @@ final readonly class AuditRecord
         string $outcome,
         ?string $correlationId = null,
     ): self {
-        $identity = ActorIdentity::from($actor);
+        $identity = app(ActorDirectory::class)->refOf($actor);
 
         return new self(
             action: $action,
-            actorNamespace: $identity->namespace,
+            actorNamespace: $identity->type,
             actorId: $identity->id,
             target: $target,
             outcome: $outcome,

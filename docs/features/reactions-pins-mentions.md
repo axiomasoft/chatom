@@ -62,33 +62,26 @@ A non-member or a member without the grant gets a `ReactionNotAllowedException` 
 ::: code-group
 
 ```php [Add a reaction]
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\Reactions\Data\AddReaction;
 
 // Idempotent on (message, user, emoji). Fires ReactionAdded ONLY on create.
-$reaction = Chatom::reactions()->add(
-    message: $message,
-    actor: $user,        // any Actor
-    emoji: '👍',
-);
+Chatom::reactions()->add(new AddReaction($messageId, $userRef, '👍'));
 
 // Re-running the same call returns the existing row, no second ReactionAdded.
 ```
 
 ```php [Remove a reaction]
 // Idempotent: removing an absent reaction is a no-op (no ReactionRemoved fired).
-Chatom::reactions()->remove(
-    message: $message,
-    actor: $user,
-    emoji: '👍',
-);
+Chatom::reactions()->remove(new RemoveReaction($messageId, $userRef, '👍'));
 ```
 
 ```php [Summary]
-use Illuminate\Support\Collection;
+use Chatom\Reactions\Data\ReactionSummary;
 
 // emoji => ['count' => int, 'me' => bool]
 // Pass $for to annotate which emojis the given actor reacted with.
-$summary = Chatom::reactions()->summary(message: $message, for: $user);
+$summary = Chatom::reactions()->summary(new ReactionSummary($messageId, $userRef));
 
 // Collection {
 //   '👍' => ['count' => 3, 'me' => true],
@@ -178,26 +171,27 @@ Listing pins is a lighter check: the controller only requires the actor to be ab
 ::: code-group
 
 ```php [Pin]
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\Pins\Data\PinMessage;
 
 // Idempotent on (channel, message). Fires MessagePinned ONLY on create.
-$pin = Chatom::pins()->pin(message: $message, actor: $user);
+$pin = Chatom::pins()->pin(new PinMessage($messageId, $userRef));
 ```
 
 ```php [Unpin]
 // Idempotent: unpinning a non-pin is a no-op (no MessageUnpinned).
-Chatom::pins()->unpin(message: $message, actor: $user);
+Chatom::pins()->unpin(new UnpinMessage($messageId, $userRef));
 ```
 
 ```php [List pins (newest first)]
-use Illuminate\Contracts\Pagination\CursorPaginator;
+use Chatom\Pins\Data\ListPins;
 
 // Cursor-paginated, newest pin first, each Pin's message eager-loaded.
-$pins = Chatom::pins()->pinsFor(
-    channel: $channel,
+$pins = Chatom::pins()->list(new ListPins(
+    channel: $channelId,
     cursor: $cursor,   // ?string
     limit: 50,         // ?int — defaults to the configured page size
-);
+));
 ```
 
 :::
@@ -280,7 +274,7 @@ Mentions are **not** a separate API call. They are parsed from the message body 
 ### The flow: parse → persist (in-transaction) → inbox
 
 ```
-SendMessageData ─▶ … ─▶ ParseMentions (pipe 2) ──┐  fills $data->mentions
+SendMessageInput ─▶ … ─▶ ParseMentions (pipe 2) ──┐  fills $data->mentions
                                                   │  from @-tokens + caller-supplied ids
                                                   ▼
                   PersistMessage (boundary) ─▶ PersistMentions (pipe 7b)
@@ -294,7 +288,7 @@ See [Channels & messages](/concepts/channels-and-messages) for the full [send pi
 
 #### 1. `ParseMentions` — extract `@`-tokens (pipe 2, before persist)
 
-`ParseMentions` runs a regex over the body and merges the matched tokens with any mentions the caller already supplied on `SendMessageData::$mentions`, de-duplicating:
+`ParseMentions` runs a regex over the body and merges the matched tokens with any mentions already present on the internal `SendMessageInput`, de-duplicating:
 
 ```php
 // Matches @handle / @user_id tokens (letter/underscore/digit start, then
@@ -307,7 +301,7 @@ return $next($data->with(mentions: $mentions));
 ```
 
 ::: warning Headless mentions — a token IS the id
-chatom is identity-headless: the parsed token **is** the mentioned target id, with **no directory lookup**. The mentions written are exactly `$data->mentions`. If your `@handle`s are not equal to chatom ids, resolve them to ids in a custom pipe (or pass resolved ids on `SendMessageData::$mentions` directly) before `PersistMentions` runs.
+chatom is identity-headless: the parsed token **is** the mentioned target id. If your `@handle`s are not equal to chatom ids, resolve them in a custom pipe before `PersistMentions` runs.
 :::
 
 #### 2. `PersistMentions` — write durable rows (pipe 7b, after the persist boundary)
@@ -382,7 +376,7 @@ GET /api/v1/chatom/mentions?limit=20&cursor=...
 `MentionResource` exposes only `id`, `message_id`, the eager-loaded `message`, and `created_at` — internal columns are not leaked.
 
 ::: tip No standalone "create mention" endpoint
-Mentions are a side effect of sending a message. To mention someone, include `@id` in the message body (or pass ids on `SendMessageData::$mentions`); there is no `POST /mentions`.
+Mentions are a side effect of sending a message. Include `@id` in text content; there is no `POST /mentions`.
 :::
 
 ---

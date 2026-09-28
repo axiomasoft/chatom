@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\RecoveryRequest;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Testkit\PackageTestCase;
@@ -18,7 +18,7 @@ it('checks authorization at snapshot time and omits hidden or deleted bodies', f
     $member = recoveryActor('44444444-4444-7444-8444-444444444444');
     $outsider = recoveryActor('55555555-5555-7555-8555-555555555555');
     $channel = recoveryChannel([(string) $member->getChatomId()]);
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $member,
         body: 'visible',
@@ -48,7 +48,7 @@ it('returns the same canonical messages to two devices and a private read mark t
     $first = recoveryActor('66666666-6666-7666-8666-666666666666');
     $second = recoveryActor('77777777-7777-7777-8777-777777777777');
     $channel = recoveryChannel([(string) $first->getChatomId(), (string) $second->getChatomId()]);
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $first,
         body: 'shared',

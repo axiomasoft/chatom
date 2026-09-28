@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 
 /**
  * Derives the plaintext projection of a chatom document — the value stored in

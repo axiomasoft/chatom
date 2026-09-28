@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\PollServiceProvider;
@@ -74,7 +74,7 @@ function vpService(): MessageService
  */
 function vpPlainMessage(Channel $channel, Actor $sender, string $body = 'plain post'): Message
 {
-    return vpService()->send(new SendMessageData(
+    return vpService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: $body,
@@ -97,7 +97,7 @@ function vpPollMessage(
     ],
     ?string $space = null,
 ): Message {
-    return vpService()->send(new SendMessageData(
+    return vpService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

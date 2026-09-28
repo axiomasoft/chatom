@@ -17,15 +17,19 @@ use App\Chatom\SiteB\Member as SiteBMember;
 use App\Chatom\SiteB\Message as SiteBMessage;
 use App\Policies\CommentsChannelPolicy;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Data\CreateChannel;
 use Chatom\ChatManager;
 use Chatom\Facades\Chatom;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Data\MessageHistory;
+use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\ScopeRehydrator;
 use Chatom\Spaces\ScopeResolver;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
@@ -77,25 +81,27 @@ $report['optional_absent'] = [
 
 $actor = $app->make(HeaderActorProvider::class)->resolveById('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
 $assert($actor instanceof Actor, 'identity resolver must return Actor');
+$actorRef = $app->make(ActorDirectory::class)->refOf($actor);
 
-$comments = Chatom::channels()->create(new CreateChannelData(
+$commentsSpace = SpaceId::from('comments');
+$comments = Chatom::channels()->create(new CreateChannel(
     type: 'messaging',
-    createdBy: $actor->getChatomId(),
-    space: 'comments',
+    createdBy: $actorRef,
+    space: $commentsSpace,
     name: 'post-42',
 ));
-$comment = Chatom::messages()->send(new SendMessageData(
-    channelId: (string) $comments->getKey(),
-    sender: $actor,
+$comment = Chatom::messages()->send(SendMessage::text(
+    channel: $comments->id,
+    sender: $actorRef,
     body: 'First comment on the post',
-    space: 'comments',
+    space: $commentsSpace,
 ));
-$history = Chatom::messages()->history($comments);
-$assert(count($history->items()) === 1, 'UX01 history must contain the comment');
-$assert((string) $history->items()[0]->getKey() === (string) $comment->getKey(), 'UX01 history key mismatch');
+$history = Chatom::messages()->history(new MessageHistory(channel: $comments->id, space: $commentsSpace));
+$assert(count($history->items) === 1, 'UX01 history must contain the comment');
+$assert($history->items[0]->id->equals($comment->message->id), 'UX01 history key mismatch');
 
 $httpSend = Request::create(
-    uri: '/api/v1/chatom/channels/'.$comments->getKey().'/messages?space=comments',
+    uri: '/api/v1/chatom/channels/'.$comments->id->value.'/messages?space=comments',
     method: 'POST',
     parameters: [],
     cookies: [],
@@ -112,10 +118,10 @@ $httpResponse = $app->handle($httpSend);
 $assert($httpResponse->getStatusCode() === 201, 'UX01 HTTP send expected 201, got '.$httpResponse->getStatusCode().' '.$httpResponse->getContent());
 $app->terminate($httpSend, $httpResponse);
 $report['ux01'] = [
-    'channel_id' => (string) $comments->getKey(),
+    'channel_id' => $comments->id->value,
     'php_send' => true,
     'http_send' => true,
-    'history' => count(Chatom::messages()->history($comments)->items()),
+    'history' => count(Chatom::messages()->history(new MessageHistory(channel: $comments->id, space: $commentsSpace))->items),
 ];
 
 $sharedId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
@@ -141,25 +147,24 @@ $seat = static function (string $space, Actor $sender, string $channelId): void 
 $seat('site_a', $actor, $sharedId);
 $seat('site_b', $actor, $sharedId);
 
-$alphaMessage = Chatom::messages()->send(new SendMessageData(
-    channelId: $sharedId,
-    sender: $actor,
+$alphaMessage = Chatom::messages()->send(SendMessage::text(
+    channel: ChannelId::from($sharedId),
+    sender: $actorRef,
     body: 'alpha only',
-    space: 'site_a',
-    clientMessageId: 'shared-space-key',
-));
-$betaMessage = Chatom::messages()->send(new SendMessageData(
-    channelId: $sharedId,
-    sender: $actor,
+    space: SpaceId::from('site_a'),
+)->withClientMessageId('shared-space-key'));
+$betaMessage = Chatom::messages()->send(SendMessage::text(
+    channel: ChannelId::from($sharedId),
+    sender: $actorRef,
     body: 'beta only',
-    space: 'site_b',
-    clientMessageId: 'shared-space-key',
-));
+    space: SpaceId::from('site_b'),
+)->withClientMessageId('shared-space-key'));
 
-$assert($alphaMessage instanceof SiteAMessage, 'UX03 site_a must persist the space model');
-$assert($betaMessage instanceof SiteBMessage, 'UX03 site_b must persist the space model');
-$assert(SiteAMessage::query()->whereKey($alphaMessage->getKey())->exists(), 'UX03 alpha row missing');
-$assert(! SiteBMessage::query()->whereKey($alphaMessage->getKey())->exists(), 'UX03 alpha leaked into site_b');
+$alphaModel = SiteAMessage::query()->find($alphaMessage->message->id->value);
+$betaModel = SiteBMessage::query()->find($betaMessage->message->id->value);
+$assert($alphaModel instanceof SiteAMessage, 'UX03 site_a must persist the space model');
+$assert($betaModel instanceof SiteBMessage, 'UX03 site_b must persist the space model');
+$assert(! SiteBMessage::query()->whereKey($alphaMessage->message->id->value)->exists(), 'UX03 alpha leaked into site_b');
 $assert(DB::connection('site_a')->table('site_a_messages')->count() === 1, 'UX03 site_a message count');
 $assert(DB::connection('site_b')->table('site_b_messages')->count() === 1, 'UX03 site_b message count');
 
@@ -217,8 +222,8 @@ $assert(! in_array('alpha only', $betaBodies, true), 'UX03 HTTP site_b leaked al
 $report['ux03'] = [
     'shared_channel_id' => $sharedId,
     'shared_channel_name' => 'shared-name',
-    'site_a_connection' => $alphaMessage->getConnectionName(),
-    'site_b_connection' => $betaMessage->getConnectionName(),
+    'site_a_connection' => $alphaModel->getConnectionName(),
+    'site_b_connection' => $betaModel->getConnectionName(),
     'cache_keys_distinct' => true,
     'job_space' => $restored->identity->spaceId,
     'http_isolated' => true,
@@ -233,11 +238,11 @@ $assert($resolvedPolicy->update($actor, $channel) === false, 'UX05 policy must d
 $blocked = false;
 
 try {
-    Chatom::messages()->send(new SendMessageData(
-        channelId: $sharedId,
-        sender: $actor,
+    Chatom::messages()->send(SendMessage::text(
+        channel: ChannelId::from($sharedId),
+        sender: $actorRef,
         body: 'BLOCKED',
-        space: 'site_a',
+        space: SpaceId::from('site_a'),
     ));
 } catch (MessageRejectedException $exception) {
     $blocked = $exception->reason() === 'blocked_comment';

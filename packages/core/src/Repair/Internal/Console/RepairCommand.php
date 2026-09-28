@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Console;
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Internal\Services\RepairService;
 use Chatom\Telemetry\Enums\ProjectionCode;
@@ -46,7 +46,7 @@ final class RepairCommand extends Command
             spaceId: (string) $this->option('space'),
             projection: $code,
             ids: $ids,
-            actor: new ActorIdentity(namespace: 'operator', id: (string) $this->option('actor')),
+            actor: ActorRef::of(type: 'operator', id: (string) $this->option('actor')),
             checkpoint: is_string($from) && $from !== '' ? $from : null,
             expectedDigest: is_string($digest) && $digest !== '' ? $digest : null,
         );

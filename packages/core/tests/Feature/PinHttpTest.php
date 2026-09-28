@@ -13,6 +13,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Pins\Events\MessagePinned;
 use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Models\Pin;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -66,7 +67,9 @@ function pinHttpActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -79,7 +82,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     config()->set('chatom.drivers.broadcast', 'null');

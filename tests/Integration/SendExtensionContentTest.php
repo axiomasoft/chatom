@@ -5,15 +5,16 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -36,7 +37,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -49,7 +52,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -173,7 +176,7 @@ it('persists a message whose content carries a valid registered link-card node',
         ],
     ]);
 
-    $message = extService()->send(new SendMessageData(
+    $message = extService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -217,7 +220,7 @@ it('rolls back the whole send when a registered extension payload is invalid', f
     ]);
 
     try {
-        extService()->send(new SendMessageData(
+        extService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -254,7 +257,7 @@ it('rolls back the whole send when a link-card imageUrl is a javascript: uri', f
     ]);
 
     try {
-        extService()->send(new SendMessageData(
+        extService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -293,7 +296,7 @@ it('rolls back the whole send when the message-document is nested past max_depth
     ]);
 
     try {
-        extService()->send(new SendMessageData(
+        extService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',

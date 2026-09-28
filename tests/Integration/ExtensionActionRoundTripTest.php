@@ -8,16 +8,17 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,7 +54,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -66,7 +69,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Register the spy broadcast driver up front so the send path's message.created
@@ -152,7 +155,7 @@ function actionService(): MessageService
  */
 function sendCounterMessage(Channel $channel, Actor $sender, string $instanceId = 'cnt-1', array $data = ['label' => 'Votes', 'count' => 0]): Message
 {
-    return actionService()->send(new SendMessageData(
+    return actionService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -458,7 +461,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
     // on every edit). The writer now distinguishes CREATE (seed) from UPDATE (preserve
     // `data`), so an edit re-carrying cnt-a KEEPS its accumulated ['label' => 'A',
     // 'count' => 1] regardless of the resent snapshot.
-    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
+    actionService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -487,7 +490,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
         ->toBe(['label' => 'B', 'count' => 2]);
 
     // Edit again to REMOVE cnt-a (keep only cnt-b): cnt-a's row is deleted.
-    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
+    actionService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -505,7 +508,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
         ->and(CounterExtension::query()->where('instance_id', 'cnt-b')->exists())->toBeTrue();
 
     // Edit to a plain-text doc with NO extension nodes: every stateful row is pruned.
-    actionService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: 'just text now'), actionActor((string) $message->sender_id));
+    actionService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: 'just text now'), actionActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->count())->toBe(0);
 });
@@ -529,7 +532,7 @@ it('returns 422 for an action on a render-only / non-interactive extension', fun
     $channel = actionChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);
 
     // chatom.link-card is a registered render-only (non-interactive) built-in.
-    $message = actionService()->send(new SendMessageData(
+    $message = actionService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

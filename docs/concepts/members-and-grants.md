@@ -78,21 +78,24 @@ rules come from the channel type's grant matrix, not from this method.
 
 ### Adding, removing, role changes
 
-Membership is managed through `Chatom::channels()` (`ChannelService`). The actor is always a
-`Actor`, never an Eloquent `User` — chatom is headless.
+Membership is managed through `Chatom::members()`. Public commands identify both the target
+member and optional caller with typed `ActorRef` values.
 
 ```php
 use Chatom\Facades\Chatom;
+use Chatom\Members\Data\AddMember;
+use Chatom\Members\Data\ChangeMemberRole;
+use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Enums\MemberRole;
 
 // Add (or reactivate) a member; defaults to MemberRole::Member.
-$member = Chatom::channels()->addMember($channel, $actor, MemberRole::Moderator);
+$member = Chatom::members()->add(new AddMember($channelId, $actorRef, MemberRole::Moderator, $callerRef));
 
 // Promote / demote.
-$member = Chatom::channels()->updateRole($channel, $actor, MemberRole::Owner);
+$member = Chatom::members()->changeRole(new ChangeMemberRole($channelId, $actorRef, MemberRole::Owner, actor: $callerRef));
 
 // Soft-remove (see below).
-Chatom::channels()->removeMember($channel, $actor);
+Chatom::members()->remove(new RemoveMember($channelId, $actorRef, $callerRef));
 ```
 
 Each of these emits a domain event: `MemberAdded`, `MemberRoleChanged` (carrying the
@@ -121,14 +124,17 @@ like a non-member by every authorization check.
 A mute is a time-boxed silence stored on the seat as `muted_until`:
 
 ```php
+use Chatom\Members\Data\MuteMember;
+use Chatom\Members\Data\UnmuteMember;
+
 // Mute for an hour.
-Chatom::channels()->mute($channel, $actor, now()->addHour());
+Chatom::members()->mute(new MuteMember($channelId, $actorRef, new DateTimeImmutable('+1 hour'), $callerRef));
 
 // Mute indefinitely (null = no expiry to clear it past).
-Chatom::channels()->mute($channel, $actor);
+Chatom::members()->mute(new MuteMember($channelId, $actorRef, null, $callerRef));
 
 // Lift it.
-Chatom::channels()->unmute($channel, $actor);
+Chatom::members()->unmute(new UnmuteMember($channelId, $actorRef, $callerRef));
 ```
 
 A member counts as muted when `muted_until` is set **and in the future**
@@ -140,15 +146,15 @@ A member counts as muted when `muted_until` is set **and in the future**
 
 Reading is modelled as a **cursor** that advances forward, not as a per-message read flag. The
 member row holds `last_read_message_id` / `last_read_at`, and a denormalised `unread_count`.
-Advancing the cursor is driven by `Chatom::readReceipts()`:
+Advancing the cursor is driven by `Chatom::readState()`:
 
 ```php
 // Advance to the latest message (default) or up to a specific one.
-Chatom::readReceipts()->markRead($channel, $reader);
-Chatom::readReceipts()->markRead($channel, $reader, $upToMessage);
+Chatom::readState()->markRead(new MarkRead($channelId, $readerRef));
+Chatom::readState()->markRead(new MarkRead($channelId, $readerRef, $upToMessageId));
 
-$count = Chatom::readReceipts()->unreadCount($channel, $reader);
-$total = Chatom::readReceipts()->totalUnread($reader);  // across all channels
+$count = Chatom::readState()->unreadCount(new UnreadCount($channelId, $readerRef));
+$total = Chatom::readState()->totalUnread(new TotalUnread($readerRef));
 ```
 
 `markRead()` only moves the cursor *forward* and fires `MessagesRead` **only when the cursor

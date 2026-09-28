@@ -36,8 +36,8 @@ Several facts fire **only when state actually changed**, so listeners never see 
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MessageSending` | **Cancellable** | `SendMessageData $data` | Before the send pipeline runs. No `Message` exists yet. A listener returning `false` aborts the send. |
-| `MessageSent` | Fact | `Message $message`, `SendMessageData $data` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
+| `MessageSending` | **Cancellable** | `SendMessageInput $data` | Before the send pipeline runs. No `Message` exists yet. A listener returning `false` aborts the send. |
+| `MessageSent` | Fact | `Message $message`, `SendMessageInput $data` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
 | `MessageEdited` | Fact | `Message $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
 | `MessageDeleted` | Fact | `Message $message`, `Actor $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
 
@@ -52,7 +52,7 @@ use Chatom\Messages\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (MessageSending $event): ?bool {
-    // $event->data is the immutable SendMessageData command — no Message yet.
+    // $event->data is the immutable internal SendMessageInput — no Message yet.
     if (str_contains($event->data->body, 'forbidden phrase')) {
         return false; // veto: send() throws MessageRejectedException(reason: 'cancelled')
     }
@@ -73,7 +73,7 @@ use Illuminate\Support\Facades\Event;
 
 Event::listen(function (MessageSent $event): void {
     $message = $event->message;  // persisted Chatom\Messages\Models\Message
-    $command = $event->data;     // the originating SendMessageData
+    $command = $event->data;     // the originating SendMessageInput
     // notify an external system, kick off an AI reply, etc.
 });
 ```

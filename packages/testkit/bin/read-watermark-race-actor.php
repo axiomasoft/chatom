@@ -9,7 +9,7 @@ use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;

@@ -6,6 +6,7 @@ namespace Chatom\Presence\Tests;
 
 use Chatom\ChatomServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 
 abstract class TestCase extends PackageTestCase
@@ -16,5 +17,11 @@ abstract class TestCase extends PackageTestCase
             ChatomServiceProvider::class,
             PresenceServiceProvider::class,
         ];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 }

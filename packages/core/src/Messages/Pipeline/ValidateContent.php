@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
-use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -52,7 +52,7 @@ final readonly class ValidateContent implements MessagePipe
         $this->renderer = $renderer ?? new PlainTextRenderer;
     }
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         $document = $this->resolveDocument(data: $data);
 
@@ -71,7 +71,7 @@ final readonly class ValidateContent implements MessagePipe
      * The canonical document for this send: the supplied content, or a
      * single-paragraph wrapper around the plain-string body (back-compat).
      */
-    private function resolveDocument(SendMessageData $data): MessageDocument
+    private function resolveDocument(SendMessageInput $data): MessageDocument
     {
         return $data->content ?? MessageDocument::fromPlainText($data->body);
     }

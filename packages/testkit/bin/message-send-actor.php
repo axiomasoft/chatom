@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\ChatomServiceProvider;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
@@ -101,7 +101,7 @@ function runMessageSendActor(array $payload): array
     };
 
     try {
-        $message = app(MessageService::class)->send(new SendMessageData(
+        $message = app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $payload['channel_id'],
             sender: $sender,
             body: 'race-body',

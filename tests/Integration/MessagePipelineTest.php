@@ -12,8 +12,6 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageDeleted;
@@ -22,6 +20,8 @@ use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\ParseMentions;
@@ -145,7 +145,7 @@ it('persists a Sent message and fires MessageSent on the happy path', function (
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '   hello   world   ',
@@ -184,8 +184,8 @@ it('is idempotent on client_message_id: two sends write one row with the same id
         'clientMessageId' => 'client-abc',
     ];
 
-    $first = messageService()->send(new SendMessageData(...$payload));
-    $second = messageService()->send(new SendMessageData(...$payload));
+    $first = messageService()->send(new SendMessageInput(...$payload));
+    $second = messageService()->send(new SendMessageInput(...$payload));
 
     expect($second->getKey())->toBe($first->getKey())
         ->and(Message::query()->count())->toBe(1);
@@ -204,7 +204,7 @@ it('rejects a non-member with NotAMemberException', function (): void {
         'created_by' => '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc',
     ]);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'let me in',
@@ -227,7 +227,7 @@ it('rejects a member whose role is not granted send_message', function (): void 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender, type: 'readonly');
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'shh',
@@ -248,7 +248,7 @@ it('rejects a muted member', function (): void {
         'muted_until' => now()->addHour(),
     ]);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'while muted',
@@ -272,7 +272,7 @@ it('enforces slow mode: a second immediate send is rate-limited', function (): v
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender, type: 'support');
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'first',
@@ -282,7 +282,7 @@ it('enforces slow mode: a second immediate send is rate-limited', function (): v
     expect($first->exists)->toBeTrue();
 
     try {
-        messageService()->send(new SendMessageData(
+        messageService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'too soon',
@@ -305,7 +305,7 @@ it('rejects an attachment over the configured size limit', function (): void {
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'see attachment',
@@ -336,7 +336,7 @@ it('rejects an attachment over the configured size limit', function (): void {
 it('parses @-mentions from the body into the command, merging caller mentions', function (): void {
     $pipe = new ParseMentions;
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: 'ch-1',
         sender: messageSender(),
         body: 'hey @alice and @bob_42, ping @alice again',
@@ -344,13 +344,13 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
     );
 
     $captured = null;
-    $pipe->handle($data, function (SendMessageData $next) use (&$captured): SendMessageData {
+    $pipe->handle($data, function (SendMessageInput $next) use (&$captured): SendMessageInput {
         $captured = $next;
 
         return $next;
     });
 
-    expect($captured)->toBeInstanceOf(SendMessageData::class)
+    expect($captured)->toBeInstanceOf(SendMessageInput::class)
         ->and($captured->mentions)->toContain('preset')
         ->and($captured->mentions)->toContain('alice')
         ->and($captured->mentions)->toContain('bob_42')
@@ -368,7 +368,7 @@ it('vetoes the send when a MessageSending listener returns false', function (): 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'should be vetoed',
@@ -404,7 +404,7 @@ it('stages a message.created outbox row through the Null-driver side-effects', f
         'notifications' => true,
     ]);
 
-    $message = messageService()->send(new SendMessageData(
+    $message = messageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'fan me out',
@@ -431,8 +431,8 @@ it('does not double-stage the outbox row for an idempotent resend', function ():
         'clientMessageId' => 'cmid-1',
     ];
 
-    messageService()->send(new SendMessageData(...$payload));
-    messageService()->send(new SendMessageData(...$payload));
+    messageService()->send(new SendMessageInput(...$payload));
+    messageService()->send(new SendMessageInput(...$payload));
 
     expect(OutboxMessage::query()->where('event', 'message.created')->count())->toBe(1);
 });
@@ -459,7 +459,7 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
 
-    $message = messageService()->send(new SendMessageData(
+    $message = messageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'original',
@@ -467,7 +467,7 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
 
     expect($message->edited_at)->toBeNull();
 
-    $edited = messageService()->edit($message, EditMessageData::forMessage($message, body: 'updated body'), $sender);
+    $edited = messageService()->edit($message, EditMessageInput::forMessage($message, body: 'updated body'), $sender);
 
     expect($edited->body)->toBe('updated body')
         ->and($edited->edited_at)->toBeInstanceOf(Carbon::class)
@@ -488,7 +488,7 @@ it('soft-deletes a message and fires MessageDeleted carrying the actor and scope
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
 
-    $message = messageService()->send(new SendMessageData(
+    $message = messageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'delete me',
@@ -524,7 +524,7 @@ it('returns a cursor-paginated history newest-first', function (): void {
     foreach (range(1, 3) as $i) {
         Carbon::setTestNow(now()->addSeconds($i));
 
-        $message = messageService()->send(new SendMessageData(
+        $message = messageService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: "message {$i}",

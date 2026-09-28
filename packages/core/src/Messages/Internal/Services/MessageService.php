@@ -9,13 +9,11 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
-use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
@@ -23,12 +21,15 @@ use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Data\MessageTransitionResult;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Operations\Internal\Data\MessageSendResult;
+use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -70,7 +71,12 @@ final readonly class MessageService
      *
      * @throws MessageRejectedException
      */
-    public function send(SendMessageData $data): Message
+    public function send(SendMessageInput $data): Message
+    {
+        return $this->sendWithReceipt($data)->message;
+    }
+
+    public function sendWithReceipt(SendMessageInput $data): MessageSendResult
     {
         if ($this->vetoed(new MessageSending(data: $data))) {
             $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
@@ -92,7 +98,7 @@ final readonly class MessageService
             $this->events->dispatch(new MessageSent(message: $result->message, data: $result->data));
         }
 
-        return $result->message;
+        return $result;
     }
 
     /**
@@ -130,7 +136,7 @@ final readonly class MessageService
      *
      * @throws MessageRejectedException
      */
-    public function edit(Message $message, EditMessageData $data, Actor $actor): Message
+    public function edit(Message $message, EditMessageInput $data, Actor $actor): Message
     {
         if ($data->expectedRevision === null) {
             throw MessageTransitionException::fromOutcome(

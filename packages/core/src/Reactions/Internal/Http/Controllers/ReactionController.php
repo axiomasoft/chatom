@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Http\Controllers;
 
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Http\Requests\AddReactionRequest;
 use Chatom\Reactions\Internal\Http\Resources\ReactionResource;
+use Chatom\Reactions\Internal\Services\ReactionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 class ReactionController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ReactionService $reactions,
         private readonly MessageRepository $messages,
     ) {}
 
@@ -37,7 +37,7 @@ class ReactionController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $reaction = $this->chatom->reactions()->add(
+        $reaction = $this->reactions->add(
             message: $model,
             actor: $this->actor($request),
             emoji: $request->emoji(),
@@ -55,7 +55,7 @@ class ReactionController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $this->chatom->reactions()->remove(
+        $this->reactions->remove(
             message: $model,
             actor: $this->actor($request),
             emoji: $request->emoji(),

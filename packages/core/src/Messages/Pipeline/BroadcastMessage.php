@@ -7,7 +7,7 @@ namespace Chatom\Messages\Pipeline;
 use Chatom\ChatManager;
 use Chatom\Events\EventEnvelope;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\SpaceRegistry;
 use Closure;
@@ -32,7 +32,7 @@ final readonly class BroadcastMessage implements MessagePipe
         private SpaceRegistry $spaces,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->context->hasMessage() && ! $data->silent) {
             $message = $this->context->message();
@@ -47,7 +47,7 @@ final readonly class BroadcastMessage implements MessagePipe
         return $next($data);
     }
 
-    private function broadcast(SendMessageData $data, Message $message, ?string $driver, string $spaceId): void
+    private function broadcast(SendMessageInput $data, Message $message, ?string $driver, string $spaceId): void
     {
         $messageId = (string) $message->getKey();
         $senderId = (string) $data->sender->getChatomId();

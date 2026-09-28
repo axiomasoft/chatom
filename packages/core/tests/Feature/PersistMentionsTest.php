@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,7 +122,7 @@ it('persists a mention row per mention node when a message is sent', function ()
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
-    $message = persistMentionsService()->send(new SendMessageData(
+    $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -144,7 +144,7 @@ it('does not extract mentions from a plain @-string when no document carries men
     // A plain-string send is wrapped into a single-paragraph TEXT-only document;
     // it carries no mention nodes, so no mention rows are written (the regex
     // fallback only fires when content is genuinely absent — never here).
-    $message = persistMentionsService()->send(new SendMessageData(
+    $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'ping @alice and @bob please',
@@ -157,7 +157,7 @@ it('persists mentions supplied explicitly on the command', function (): void {
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
-    $message = persistMentionsService()->send(new SendMessageData(
+    $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no inline tokens here',
@@ -183,7 +183,7 @@ it('writes no mention rows when the message mentions nobody', function (): void 
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
-    $message = persistMentionsService()->send(new SendMessageData(
+    $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'a plain message with no targets',
@@ -209,8 +209,8 @@ it('does not duplicate mention rows for an idempotent resend', function (): void
         'clientMessageId' => 'cmid-mentions-1',
     ];
 
-    $first = persistMentionsService()->send(new SendMessageData(...$payload));
-    $second = persistMentionsService()->send(new SendMessageData(...$payload));
+    $first = persistMentionsService()->send(new SendMessageInput(...$payload));
+    $second = persistMentionsService()->send(new SendMessageInput(...$payload));
 
     // Same message (idempotent), and exactly two mention rows total — not four.
     expect($second->getKey())->toBe($first->getKey())
@@ -226,7 +226,7 @@ it('surfaces a persisted mention in the mentioned actor inbox read', function ()
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
-    $message = persistMentionsService()->send(new SendMessageData(
+    $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

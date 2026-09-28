@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
@@ -30,7 +30,7 @@ it('rolls back the message and delivery intent when a later pipe fails, then acc
 
     $sender = atomicitySender('a36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = atomicityChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'atomic-retry',
@@ -60,7 +60,7 @@ it('does not keep a receipt when authorization fails before the claim', function
         'created_by' => (string) $sender->getChatomId(),
     ]);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'not-a-member',
@@ -79,7 +79,7 @@ it('rechecks membership after the channel lock before persisting a send', functi
     $sender = atomicitySender('b36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = atomicityChannel($sender);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'too late',

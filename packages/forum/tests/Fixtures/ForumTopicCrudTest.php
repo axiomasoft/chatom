@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 
 final class ForumFirstPostBoomPipe implements MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         throw new RuntimeException('first-post send failed mid-open');
     }

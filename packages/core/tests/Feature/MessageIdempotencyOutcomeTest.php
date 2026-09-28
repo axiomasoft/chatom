@@ -7,9 +7,9 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -34,7 +34,7 @@ it('replays the same key and intent without a second message, child, or after-co
 
     $sender = outcomeSender('136304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'same-intent',
@@ -49,6 +49,7 @@ it('replays the same key and intent without a second message, child, or after-co
         ->and(OutboxMessage::query()->count())->toBe(1)
         ->and(IdempotencyReceipt::query()->count())->toBe(1)
         ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed')
+        ->and(IdempotencyReceipt::query()->value('actor_namespace'))->toBe(str_replace("\0", '\\0', $sender::class))
         ->and(IdempotencyReceipt::query()->value('outcome'))->toBe('created')
         ->and(IdempotencyReceipt::query()->value('delivery_intent_id'))->toBe('message.created:'.$first->getKey())
         ->and(OutcomeAfterCommitPipe::$scheduled)->toBe(1)
@@ -59,14 +60,14 @@ it('conflicts when the same key carries a different body and writes nothing new'
     $sender = outcomeSender('236304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'original-intent',
         clientMessageId: 'client-conflict',
     ));
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'different-intent',
@@ -83,13 +84,13 @@ it('creates two messages for different keys with the same body', function (): vo
     $sender = outcomeSender('336304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'identical',
         clientMessageId: 'key-a',
     ));
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'identical',
@@ -104,12 +105,12 @@ it('keeps sends without a client key as separate messages and writes no receipt'
     $sender = outcomeSender('436304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'unkeyed',
     ));
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'unkeyed',
@@ -131,13 +132,13 @@ it('does not let two actors share a client key in one channel', function (): voi
         'notifications' => true,
     ]);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $first,
         body: 'from-first',
         clientMessageId: 'shared-key',
     ));
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $second,
         body: 'from-second',
@@ -156,7 +157,7 @@ it('rolls the message and delivery intent back with the receipt, then accepts a 
 
     $sender = outcomeSender('736304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'retry-after-rollback',
@@ -185,7 +186,7 @@ it('does not dispatch MessageSent again on replay', function (): void {
     Event::fake([MessageSent::class]);
     $sender = outcomeSender('836304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'fact-once',
@@ -202,14 +203,14 @@ it('conflicts when the same key changes a meaning-bearing flag', function (): vo
     $sender = outcomeSender('a46304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'silent-intent',
         clientMessageId: 'client-silent',
     ));
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'silent-intent',
@@ -226,13 +227,13 @@ it('keeps the same client key independent across channels', function (): void {
     $first = outcomeChannel($sender);
     $second = outcomeChannel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $first->getKey(),
         sender: $sender,
         body: 'channel-scope',
         clientMessageId: 'client-channel',
     ));
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $second->getKey(),
         sender: $sender,
         body: 'channel-scope',
@@ -246,7 +247,7 @@ it('keeps the same client key independent across channels', function (): void {
 it('persists one mention row when the same keyed send is retried', function (): void {
     $sender = outcomeSender('c46304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'hello @mentioned',
@@ -265,7 +266,7 @@ it('does not write a receipt when validation rejects the send', function (): voi
     $sender = outcomeSender('936304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
@@ -44,6 +44,7 @@ final readonly class AttachmentService
         private SpaceRegistry $spaces,
         private AttachmentProbe $probe,
         private SpacePolicyResolver $policies,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -90,7 +91,7 @@ final readonly class AttachmentService
             throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
         }
 
-        $identity = ActorIdentity::from($actor);
+        $identity = $this->actors->refOf($actor);
 
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
@@ -107,7 +108,7 @@ final readonly class AttachmentService
             'state' => MediaState::Staging,
             'channel_id' => (string) $channel->getKey(),
             'storage_driver' => $driverName,
-            'actor_namespace' => $identity->namespace,
+            'actor_namespace' => $identity->type,
             'actor_id' => $identity->id,
         ]);
         $row->save();

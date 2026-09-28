@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Pipeline;
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Closure;
@@ -22,7 +22,7 @@ final readonly class RecordOutboxEvent implements MessagePipe
         private SendContext $context,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->context->hasMessage()) {
             $message = $this->context->message();

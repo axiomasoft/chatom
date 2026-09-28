@@ -7,6 +7,7 @@ namespace Chatom\Forum\Tests;
 use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
 
@@ -24,6 +25,7 @@ abstract class TestCase extends PackageTestCase
     protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
 
         if (getenv('CHATOM_TEST_FORUM_CONNECTION') === 'forum_testing') {
             $connection = $this->databaseConnection();

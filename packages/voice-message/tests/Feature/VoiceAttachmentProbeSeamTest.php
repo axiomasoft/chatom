@@ -10,6 +10,7 @@ use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
@@ -59,7 +60,9 @@ function probeActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -72,7 +75,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     config()->set('chatom.drivers.broadcast', 'null');

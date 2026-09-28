@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\ReadState\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Actions\MarkTopicReadAction;
@@ -33,7 +33,7 @@ final class ForumReadStateController extends Controller
     use ResolvesForumSpace;
 
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelRepository $channels,
         private readonly MarkTopicReadAction $markRead,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumReadStateAuthorization $authorization,
@@ -88,7 +88,7 @@ final class ForumReadStateController extends Controller
      */
     private function resolveChannel(MarkTopicReadRequest $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

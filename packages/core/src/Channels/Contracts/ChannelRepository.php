@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Contracts;
 
-use Chatom\Channels\Data\ChannelTransitionResult;
+use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Models\Channel;
-use Chatom\Members\Data\MembershipTransitionContext;
-use Chatom\Members\Data\MembershipTransitionResult;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Internal\Data\MembershipTransitionContext;
+use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\ReadState\Data\ReadWatermarkAdvanceResult;
+use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;

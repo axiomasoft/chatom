@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Webhooks\Enums\SuppressionReason;
@@ -62,7 +62,7 @@ it('dry-runs dead identities without mutating attempts and audits A24', function
         $writes[] = $query->sql;
     });
 
-    $manifest = app(DlqRedrive::class)->dryRun([$identity], new ActorIdentity(namespace: 'operator', id: 'ops-redrive'));
+    $manifest = app(DlqRedrive::class)->dryRun([$identity], ActorRef::of(type: 'operator', id: 'ops-redrive'));
 
     expect($manifest['outcome'])->toBe(RepairOutcome::DryRun->value)
         ->and($manifest['rows'][0]['eligible'])->toBeTrue()
@@ -96,7 +96,7 @@ it('redrives a dead attempt to pending with the same identity', function (): voi
 
 it('refuses suppressed, leased and not-dead identities and suppresses a revoked endpoint', function (): void {
     $redrive = app(DlqRedrive::class);
-    $actor = new ActorIdentity(namespace: 'operator', id: 'ops-redrive');
+    $actor = ActorRef::of(type: 'operator', id: 'ops-redrive');
     $endpoint = redriveEndpoint();
 
     $suppressed = redriveDelivery($endpoint, [

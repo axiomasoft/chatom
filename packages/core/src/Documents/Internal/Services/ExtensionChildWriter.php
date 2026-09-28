@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Documents\MessageDocument;
 use Illuminate\Database\Eloquent\Model;
 
 /**

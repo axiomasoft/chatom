@@ -7,15 +7,15 @@ namespace Chatom\Channels\Internal\Http\Controllers;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Channels\Data\QueryChannelsData;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Http\Requests\ChannelRevisionRequest;
 use Chatom\Channels\Internal\Http\Requests\CreateChannelRequest;
 use Chatom\Channels\Internal\Http\Requests\UpdateChannelRequest;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Configuration\Config;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
@@ -35,7 +35,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class ChannelController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelService $channels,
         private readonly SpacePolicyResolver $policies,
     ) {}
 
@@ -44,9 +44,9 @@ final class ChannelController extends Controller
      */
     public function index(Request $request): CursorResourceCollection
     {
-        $channels = $this->chatom->channels()->query(
+        $channels = $this->channels->query(
             actor: $this->actor($request),
-            criteria: new QueryChannelsData(
+            criteria: new QueryChannelsInput(
                 type: is_string($request->input('type')) ? $request->input('type') : null,
                 space: $this->space($request),
                 includeArchived: $request->boolean('include_archived'),
@@ -63,7 +63,7 @@ final class ChannelController extends Controller
      */
     public function store(CreateChannelRequest $request): JsonResponse
     {
-        $channel = $this->chatom->channels()->create(new CreateChannelData(
+        $channel = $this->channels->create(new CreateChannelInput(
             type: (string) $request->validated('type'),
             createdBy: $this->actor($request)->getChatomId(),
             space: $this->space($request),
@@ -102,7 +102,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $updated = $this->chatom->channels()->update(
+        $updated = $this->channels->update(
             channel: $model,
             attributes: $request->channelAttributes(),
             actor: $this->actor($request),
@@ -124,7 +124,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $this->chatom->channels()->delete($model, $this->actor($request), $request->expectedRevision());
+        $this->channels->delete($model, $this->actor($request), $request->expectedRevision());
 
         return response()->noContent();
     }
@@ -145,7 +145,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $member = $this->chatom->channels()->addMember(
+        $member = $this->channels->addMember(
             channel: $model,
             actor: new IdActor($request->targetUserId()),
             role: $request->role(),
@@ -173,7 +173,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $this->chatom->channels()->removeMember(
+        $this->channels->removeMember(
             channel: $model,
             actor: new IdActor($member),
             caller: $this->actor($request),
@@ -194,7 +194,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->chatom->channels()->archive($model, $this->actor($request), $request->expectedRevision()));
+        return ChannelResource::make($this->channels->archive($model, $this->actor($request), $request->expectedRevision()));
     }
 
     /**
@@ -209,7 +209,7 @@ final class ChannelController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        return ChannelResource::make($this->chatom->channels()->unarchive($model, $this->actor($request), $request->expectedRevision()));
+        return ChannelResource::make($this->channels->unarchive($model, $this->actor($request), $request->expectedRevision()));
     }
 
     /**
@@ -218,7 +218,7 @@ final class ChannelController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

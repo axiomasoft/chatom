@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Data;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 
 /**
  * Command describing a forum topic to open: its title, the author, the first

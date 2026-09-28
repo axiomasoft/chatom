@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Models\OutboxMessage;
@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Proves MessageService::send honours a space: a SendMessageData carrying
+ * Proves MessageService::send honours a space: a SendMessageInput carrying
  * space:'crm' drives the whole pipeline through the space's per-space (prefixed)
  * schema — the channel/membership lookups, the AuthorizeSender grant evaluation
  * and PersistMessage all land in crm_chat_* via the space model map (D3/D13),
@@ -92,7 +92,7 @@ it('sends a message into the space-prefixed messages table, not the default one'
         'notifications' => true,
     ]);
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'space routed',

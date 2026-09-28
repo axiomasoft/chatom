@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-28 — after P04.3
+# HANDOFF — 2026-09-28 — after P04.2
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6
 
 | Параметр | Значение |
 | --- | --- |
 | Batch | solo |
-| Model | frontier |
+| Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P04.2 — Application API: typed commands, queries and views. |
+| Суть | P04.6 — события и HTTP Resources на P04.2 views; wire-форматы неизменны. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P04.3-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:d9fcb2810f0f87db55f45c3bc7467784bf8e96286d67503bd49da36c011b1f11", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P04.2-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P04.3 GREEN: exception identities/categories and safe context, 42 core/four companion codes, one HTTP map, six Internal transition enums, synchronized TS/docs/manifests and mapped attachment Golden scenarios. Composer check: 626 passed / 4 skipped; packages: 1246 passed / 31 skipped; Golden: 84 passed / 1 skipped; Node typecheck/test/build and docs/manifests GREEN. Baseline 734 → 644, no growth. All 38 existing core status pairs preserved. Review light: same-session self-check and affected tests.
+**Done:** P04.2 GREEN: stable Application API, ten module contracts, immutable commands/queries, model-free views, typed ids and actors, facade migration, regenerated manifests and reduced classification baseline. Composer, package, Golden, docs, manifest and sensitivity checks GREEN. Two independent review rounds completed; the final N+1 finding was repaired and verified by the focused Application API test and targeted PHPStan.
 
-**Remaining:** Requested P04.3 scope is complete. P04.2 is ready under D-P04-01 and requires frontier/high; it is a recommendation outside this invocation's scope. InvalidCommandException and the error hierarchy it needs are implemented. Context remains continue-root because no new session was requested in this invocation.
+**Remaining:** Requested P04.2 scope is complete. P04.6 is ready under D-P04-01 and consumes the delivered view mappers for events and HTTP Resources. It requires implementation/high and a fresh cursor/grok-4.7/high full review.
 
-**Open risks:** Driver-specific concurrency proofs retain the SQLite-profile skips. Five exact legacy absent-companion reason lines belong to PLAN3.P08.3 (D45); no additional residue is permitted. Prior foreign plan-lint findings remain visible: two historical P01 completion notes lack write-site codes and the root read-budget-v1 contract is absent. This item does not alter them.
+**Open risks:** Driver-specific concurrency proofs retain their existing PostgreSQL-profile skips. P04.6 must preserve Golden wire fixtures while replacing model-bearing event and Resource surfaces with the P04.2 views.
 
-**Checkpoint:** artifacts/P04.3-execution/checkpoint.md
+**Checkpoint:** artifacts/P04.2-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P04/P04.3.state.md; decisions/D45-p043-legacy-reason-acceptance.md; artifacts/P04.3-execution/README.md, verification.json, validation-receipts.json, write-site-check.json, continuity.json and acceptance-bookkeeping-rebind.json.
+**Sources of truth:** journal.jsonl; phases/P04/P04.2.state.md; artifacts/P04.2-execution/README.md, verification.json, baseline-audit.json, candidate.json and review-round{1,2}.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

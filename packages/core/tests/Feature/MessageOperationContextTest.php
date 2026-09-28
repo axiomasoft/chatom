@@ -6,8 +6,8 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
@@ -78,7 +78,7 @@ it('does not install SendContext on the container during a send', function (): v
     $sender = opctx2Actor();
     $channel = opctx2Channel($sender);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no-container-context',
@@ -102,7 +102,7 @@ it('rejects omitting each mandatory stage before the transaction', function (str
     $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000003');
     $channel = opctx2Channel($sender);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'must-not-write',
@@ -130,7 +130,7 @@ it('rejects reordering mandatory stages before the transaction', function (): vo
     $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000004');
     $channel = opctx2Channel($sender);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'reordered-must-not-write',

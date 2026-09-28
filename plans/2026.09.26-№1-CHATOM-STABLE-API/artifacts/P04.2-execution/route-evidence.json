@@ -1,0 +1,21 @@
+{
+  "schema_version": "route-evidence/v1",
+  "command": "task:plan-run",
+  "plan_id": "2026.09.26-\u21161-CHATOM-STABLE-API",
+  "item_id": "P04.2",
+  "run_id": "b7971f9ed54337150c6787d23263419abd7ce3d4c9d34f23132da7be54f23f59",
+  "attempt": 1,
+  "executor": {
+    "provider": "codex",
+    "model": "gpt-5.6-sol",
+    "effort": "high",
+    "thread_id": "01a0e922-b67b-7e52-871a-6e6a8f0d1b2e"
+  },
+  "reviewer": {
+    "provider": "cursor",
+    "model": "grok-4.7",
+    "effort": "high",
+    "fresh_context": true
+  },
+  "status": "route-bound"
+}

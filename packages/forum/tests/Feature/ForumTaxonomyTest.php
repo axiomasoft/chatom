@@ -13,6 +13,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroupMember;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -72,7 +73,9 @@ function taxoActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -85,7 +88,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     config()->set('chatom.drivers.broadcast', 'null');

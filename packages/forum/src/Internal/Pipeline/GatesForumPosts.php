@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
-use Chatom\Documents\MessageDocument;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
 
 /**
@@ -26,13 +26,13 @@ trait GatesForumPosts
      * configured forum space. Everything else (chat spaces, system messages) is out of
      * scope and the gate passes it through.
      */
-    protected function gatesThisSend(SendMessageData $data): bool
+    protected function gatesThisSend(MessagePipeData $data): bool
     {
-        if ($data->type !== MessageType::Regular) {
+        if ($data->type() !== MessageType::Regular) {
             return false;
         }
 
-        return $data->space === $this->forumSpace();
+        return $data->space() === $this->forumSpace();
     }
 
     /**
@@ -40,9 +40,9 @@ trait GatesForumPosts
      * wrapped into a single-paragraph doc (the same back-compat wrap the core pipeline
      * applies), so a gate can inspect a document regardless of how the caller sent it.
      */
-    protected function documentOf(SendMessageData $data): MessageDocument
+    protected function documentOf(MessagePipeData $data): MessageDocument
     {
-        return $data->content ?? MessageDocument::fromPlainText($data->body);
+        return $data->content() ?? MessageDocument::fromPlainText($data->body());
     }
 
     /**

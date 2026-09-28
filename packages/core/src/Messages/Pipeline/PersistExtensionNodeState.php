@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
-use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -36,7 +36,7 @@ final readonly class PersistExtensionNodeState implements MessagePipe
         private SendContext $context,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->context->hasMessage() && $data->content instanceof MessageDocument) {
             $this->childWriter->persist(

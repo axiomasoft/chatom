@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\SendContext;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +15,7 @@ final class OutcomeAfterCommitPipe implements MessagePipe
 
     public function __construct(private readonly SendContext $context) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         self::$scheduled++;
         DB::connection($this->context->operation->connection)->afterCommit(static function (): void {
@@ -30,7 +30,7 @@ final class OutcomeFailurePipe implements MessagePipe
 {
     public static bool $armed = false;
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if (self::$armed) {
             throw new RuntimeException('forced-send-failure');

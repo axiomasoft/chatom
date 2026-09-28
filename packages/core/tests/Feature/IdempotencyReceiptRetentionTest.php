@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Diagnostics\Internal\Services\ReceiptDiagnostics;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Models\IdempotencyReceipt;
@@ -22,7 +22,7 @@ beforeEach(function (): void {
 it('keeps in-flight and committed receipts when prune runs twice', function (): void {
     $sender = retentionActor('b16304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = retentionChannel($sender);
-    $payload = new SendMessageData(
+    $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'kept-body',

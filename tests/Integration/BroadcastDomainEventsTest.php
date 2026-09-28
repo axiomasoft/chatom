@@ -10,16 +10,16 @@ use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Events\MessagesRead;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -191,7 +191,7 @@ it('broadcasts message.updated with the right id, channel_id and body on edit', 
     $channel = bdeChannel(memberIds: ['02bd92fa-a38a-aa6c-c0ea-75e59937a1ef']);
     $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'before edit']);
 
-    bdeMessageService()->edit($message, EditMessageData::forMessage($message, body: 'after edit'), bdeActor((string) $message->sender_id));
+    bdeMessageService()->edit($message, EditMessageInput::forMessage($message, body: 'after edit'), bdeActor((string) $message->sender_id));
 
     $calls = bdeCallsFor($spy, 'message.updated');
 
@@ -440,7 +440,7 @@ it('emits exactly one message.created on send and the subscriber never doubles i
     $sender = bdeActor('136304e6-b54e-b7f0-ba31-897fcb5d783a', 'Sender');
     $channel = bdeChannel(memberIds: [(string) $sender->getChatomId()]);
 
-    bdeMessageService()->send(new SendMessageData(
+    bdeMessageService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'hello world',

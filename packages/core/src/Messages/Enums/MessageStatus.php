@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Enums;
 
+use Chatom\Attributes\Api;
+
 /**
  * Server-acceptance status of a message.
  *
@@ -18,6 +20,7 @@ namespace Chatom\Messages\Enums;
  * in core assigns Pending/Hidden, so the visible/sent default stands until an
  * extension opts in.
  */
+#[Api(since: '1.0')]
 enum MessageStatus: string
 {
     case Sending = 'sending';

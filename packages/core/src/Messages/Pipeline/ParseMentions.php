@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -25,7 +25,7 @@ final class ParseMentions implements MessagePipe
      */
     private const string MENTION_PATTERN = '/(?<![\\w@])@([a-zA-Z0-9_][\\w.\\-]*)/';
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         $parsed = $data->content instanceof MessageDocument
             ? $data->content->mentionUserIds()

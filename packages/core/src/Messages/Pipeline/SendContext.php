@@ -11,8 +11,8 @@ use RuntimeException;
 
 /**
  * A per-send mutable holder threaded through the send pipeline alongside the
- * SendMessageData command. The pipeline payload stays the immutable command DTO
- * (so MessagePipe::handle keeps typing SendMessageData); the persisted Message
+ * SendMessageInput command. The pipeline payload stays the immutable internal DTO
+ * (so MessagePipe::handle keeps typing SendMessageInput); the persisted Message
  * is recorded here by PersistMessage so the side-effect pipes after the boundary
  * (Broadcast / Outbox / Notify) and the MessageService can read it.
  *

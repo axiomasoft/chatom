@@ -10,13 +10,14 @@ use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -45,7 +46,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -58,7 +61,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -769,7 +772,7 @@ it('omits the read overlay on a silent foreign message (parity with countUnread)
     // A normal foreign message and a SILENT foreign one, both before the cursor.
     Carbon::setTestNow(Carbon::parse('2026-06-29 12:00:00'));
     $normal = vpPlainMessage($channel, $author, body: 'normal');
-    $silent = vpService()->send(new SendMessageData(
+    $silent = vpService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $author,
         body: 'silent one',

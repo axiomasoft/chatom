@@ -6,13 +6,13 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
@@ -21,6 +21,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterData;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
@@ -52,7 +53,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -65,7 +68,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Register the test.counter kind into the bound registry AND create its typed
@@ -166,7 +169,7 @@ it('writes exactly one child row keyed by the node instanceId, message_id, versi
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -208,7 +211,7 @@ it('writes one row per distinct instanceId carried by the document', function ()
         ],
     ]);
 
-    statefulService()->send(new SendMessageData(
+    statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -228,7 +231,7 @@ it('keeps exactly one child row across an idempotent re-send (same client_messag
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $send = fn (): Message => statefulService()->send(new SendMessageData(
+    $send = fn (): Message => statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -268,7 +271,7 @@ it('writes no child row for a render-only inline link-card node', function (): v
         ],
     ]);
 
-    statefulService()->send(new SendMessageData(
+    statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -296,7 +299,7 @@ it('writes no child row for a render-only attachment image node', function (): v
         ],
     ]);
 
-    statefulService()->send(new SendMessageData(
+    statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -315,7 +318,7 @@ it('surfaces the live child-row state in nodes[], overriding the node snapshot',
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -368,7 +371,7 @@ it('passes a render-only node through with its own node data and merges only the
         ],
     ]);
 
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -395,7 +398,7 @@ it('emits the ExtensionResource shape in the message API nodes[]', function (): 
     $sender = statefulSender('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = statefulChannel($sender);
 
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -451,7 +454,7 @@ it('maps the reference policy onto the persisted child columns', function (strin
         ],
     ]);
 
-    statefulService()->send(new SendMessageData(
+    statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -542,7 +545,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
         'notifications' => true,
     ]);
 
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -600,7 +603,7 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
 
     // A default-space message carrying a stateful counter node — its child row is
     // written to the shared default table with space = 'default'.
-    $message = statefulService()->send(new SendMessageData(
+    $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -650,7 +653,7 @@ it('batch-resolves a message list with one child-row query per stateful kind (no
     $messages = [];
 
     foreach (['m1', 'm2', 'm3'] as $i => $tag) {
-        $messages[] = statefulService()->send(new SendMessageData(
+        $messages[] = statefulService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',

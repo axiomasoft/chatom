@@ -28,5 +28,8 @@ interface MessageContribution
     public function eagerLoads(Space $space): array;
 
     /** @return array<string, mixed> */
+    public function viewFields(Message $message): array;
+
+    /** @return array<string, mixed> */
     public function resourceFields(Message $message, Request $request): array;
 }

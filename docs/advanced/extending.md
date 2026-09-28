@@ -50,18 +50,18 @@ throw `MessageRejectedException` to abort the send before persistence.
 ```php
 namespace Chatom\Contracts\Messages;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 interface MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed;
+    public function handle(SendMessageInput $data, Closure $next): mixed;
 }
 ```
 
 Pipes are resolved from the container, so you can constructor-inject any dependency
 (repositories, the `ChatManager`, an HTTP client, a classifier). The pipeline runs on
-the immutable [`SendMessageData`](/reference/rest-api) command; to enrich it for
+the immutable [`SendMessageInput`](/reference/rest-api) command; to enrich it for
 downstream pipes, pass a copy via `$data->with(...)` to `$next` (e.g. `ParseMentions`
 extends `mentions`).
 
@@ -84,7 +84,7 @@ namespace App\Chat\Pipes;
 
 use App\Services\SpamScorer;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Closure;
 
@@ -94,7 +94,7 @@ final readonly class RejectSpam implements MessagePipe
         private SpamScorer $scorer,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->scorer->score($data->body) > 0.9) {
             throw new MessageRejectedException(reason: 'spam_detected');
@@ -348,7 +348,7 @@ interface Agent extends Actor
 // Returns the reply body, or null to stay silent.
 interface AgentHandler
 {
-    public function handle(SendMessageData $incoming, string $channelId): ?string;
+    public function handle(SendMessageInput $incoming, string $channelId): ?string;
 }
 ```
 
@@ -356,7 +356,7 @@ Because `Agent` extends [`Actor`](#id-strategies-and-the-actor-seam), a bot is
 a first-class member — it appears as a member, can send and receive, and obeys the
 same grants as any other actor. `handlerKey()` routes the agent to its `AgentHandler`,
 whose `handle()` returns the reply body (or `null` to stay silent). The handler receives
-the incoming `SendMessageData` and the channel id, so it can reply through the normal
+the incoming `SendMessageInput` and the channel id, so it can reply through the normal
 `MessageService::send()` path.
 
 ::: tip Where the bridge lives
@@ -387,37 +387,41 @@ interface Actor
 ```
 
 For headless setups where chatom does not own authentication, the acting `Actor` is
-produced by a `ActorProvider`. The default `AuthActorProvider` returns the guard's
-authenticated user when it implements `Actor`, and looks an id up via the configured
-`chatom.user.model`. To plug a custom auth layer, implement the contract and bind it via
-config:
+produced by an `ActorProvider`. The default `EloquentUserProvider` owns the stable
+`user` type, reads the guard's authenticated user and resolves ids via
+`chatom.actors.user_model`. Add providers for bots or other actor tables:
 
 ```php
 namespace App\Chat;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Enums\ActorKind;
 use Illuminate\Http\Request;
 
 final readonly class ApiTokenActorProvider implements ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Actor
-    {
-        return $request->user(); // your model implements Actor
-    }
+    public function type(): string { return 'user'; }
 
-    public function resolveById(string|int $id): ?Actor
+    public function kind(): ActorKind { return ActorKind::Human; }
+
+    public function resolveMany(array $ids): array { /* id => Actor */ }
+
+    public function recognizes(Actor $actor): bool { return $actor instanceof \App\Models\User; }
+
+    public function fromRequest(Request $request): ?Actor
     {
-        return \App\Models\User::find($id);
+        return $request->user() instanceof Actor ? $request->user() : null;
     }
 }
 ```
 
 ```php
 // config/chatom.php
-'user' => [
-    'resolver' => \App\Chat\ApiTokenActorProvider::class, // env CHATOM_ACTOR_PROVIDER
-    'model' => \App\Models\User::class,                  // env CHATOM_USER_MODEL
+'actors' => [
+    'providers' => [\App\Chat\ApiTokenActorProvider::class],
+    'user_model' => \App\Models\User::class,
+    'default_type' => 'user',
 ],
 ```
 
@@ -563,7 +567,7 @@ composer refactor:check       # Rector (dry-run)
 
 For your own pipes, drivers, resolvers and id strategies, mirror the package's layering:
 
-- **Pipes** — unit-test against a stubbed `SendMessageData` and a `$next` closure;
+- **Pipes** — unit-test against a stubbed `SendMessageInput` and a `$next` closure;
   assert it calls `$next` on the happy path and throws `MessageRejectedException` when it
   should reject.
 - **Drivers** — unit-test the contract methods directly; in feature tests keep the

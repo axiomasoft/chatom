@@ -19,12 +19,13 @@ A complete inventory of the keys chatom (and its companion packages) publish und
 | `route.prefix` | string | `api/v1/chatom` | `CHATOM_ROUTE_PREFIX` | no | URL prefix every chatom route is mounted under. |
 | `route.middleware` | `array<int, string>` | `['api']` | — | no | Base middleware stack, prepended before the package's own `chatom.user` middleware. |
 
-### `user` — acting actor resolution
+### `actors` — typed actor resolution
 
 | Key | Type | Default | Env | Per-space | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `user.resolver` | `?class-string` | `null` | `CHATOM_ACTOR_PROVIDER` | no | FQCN of a custom `ActorProvider`. `null` uses the built-in `AuthActorProvider` (the guard's authenticated user). |
-| `user.model` | `?class-string` | `null` → falls back to `auth.providers.users.model` | `CHATOM_USER_MODEL` | no | The `Actor` model used to resolve an actor by id. |
+| `actors.providers` | `list<class-string<ActorProvider>>` | `[]` | — | no | Providers for stable actor types such as `user` and `bot`; an empty list uses `EloquentUserProvider`. |
+| `actors.user_model` | `?class-string` | `null` → falls back to `auth.providers.users.model` | `CHATOM_USER_MODEL` | no | Model used by the built-in `user` provider. |
+| `actors.default_type` | string | `user` | — | no | Temporary type used for stored actor ids until typed actor columns land. |
 
 ### `table_names` — default-space table names
 

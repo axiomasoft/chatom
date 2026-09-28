@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Spaces\Space;
@@ -69,7 +69,7 @@ it('emits stable JSON slices with zero writes', function (): void {
 });
 
 it('prints human output and redacts seeded secrets', function (): void {
-    app(ChannelService::class)->create(new CreateChannelData(
+    app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: (string) doctorOpsActor()->getChatomId(),
         name: 'Ops',
@@ -125,7 +125,7 @@ it('reports a missing space connection in JSON without crashing the remaining di
 });
 
 it('detects member_count drift without printing row ids', function (): void {
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: (string) doctorOpsActor('44444444-4444-7444-8444-444444444444')->getChatomId(),
         memberIds: [],

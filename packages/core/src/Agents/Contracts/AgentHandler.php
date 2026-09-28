@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Contracts;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 
 /**
  * Backend-agnostic seam that produces an agent's reply to an incoming message.
@@ -13,5 +13,5 @@ use Chatom\Messages\Data\SendMessageData;
  */
 interface AgentHandler
 {
-    public function handle(SendMessageData $incoming, string $channelId): ?string;
+    public function handle(SendMessageInput $incoming, string $channelId): ?string;
 }

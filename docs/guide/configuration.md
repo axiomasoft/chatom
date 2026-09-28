@@ -64,26 +64,27 @@ See the [REST API reference](/reference/rest-api) for the full route table.
 
 ## `user` — acting actor resolution
 
-chatom is headless: it has no users table and no login flow. The `chatom.user` middleware resolves the acting `Actor` through the configured resolver, falling back to the guard's authenticated user.
+chatom is headless: it has no users table and no login flow. The `chatom.user` middleware authenticates through the configured typed actor providers.
 
 ```php
-'user' => [
-    'resolver' => env('CHATOM_ACTOR_PROVIDER'),
-    'model' => env('CHATOM_USER_MODEL'),
+'actors' => [
+    'providers' => [],
+    'user_model' => env('CHATOM_USER_MODEL'),
+    'default_type' => 'user',
 ],
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `user.resolver` | `null` | FQCN of a custom `ActorProvider`. `null` uses the built-in `AuthActorProvider` (the guard's authenticated user). Env: `CHATOM_ACTOR_PROVIDER`. |
-| `user.model` | `null` → falls back to `auth.providers.users.model` | The `Actor` model used to resolve an actor **by id**. Env: `CHATOM_USER_MODEL`. |
-
-`Config::userModel()` resolves `user.model` first and only then `auth.providers.users.model`, so leaving `user.model` unset transparently reuses your application's user model.
+| `actors.providers` | `[]` | Provider FQCNs, one per stable actor type. Empty uses `EloquentUserProvider`. |
+| `actors.user_model` | `null` → falls back to `auth.providers.users.model` | Model used by the built-in `user` provider. Env: `CHATOM_USER_MODEL`. |
+| `actors.default_type` | `user` | Temporary type for actor ids stored before typed columns. |
 
 ```php
-'user' => [
-    'resolver' => \App\Chat\TenantActorProvider::class,
-    'model' => \App\Models\User::class,
+'actors' => [
+    'providers' => [\App\Chat\TenantActorProvider::class],
+    'user_model' => \App\Models\User::class,
+    'default_type' => 'user',
 ],
 ```
 
@@ -335,7 +336,7 @@ See [Members, roles & grants](/concepts/members-and-grants) for the grant model.
 
 ## `pipeline.send_message` — the message send pipeline
 
-The ordered stages `MessageService::send` runs on a `SendMessageData` (ADR-004). Pipes **before** `PersistMessage` are synchronous and may reject the send (throw). `PersistMessage` is the boundary that stores the message; `PersistMentions` writes parsed mention rows in the same transaction; the rest are side-effects on the stored message.
+The ordered stages run on the internal `SendMessageInput` (ADR-004). Pipes **before** `PersistMessage` are synchronous and may reject the send. `PersistMessage` stores the message; later pipes apply side effects.
 
 ```php
 'pipeline' => [

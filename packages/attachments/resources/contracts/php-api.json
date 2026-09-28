@@ -183,7 +183,8 @@
                 "fromValidated": "fromValidated(array $validated): array",
                 "key": "key(): string",
                 "resourceFields": "resourceFields(\\Chatom\\Messages\\Models\\Message $message, \\Illuminate\\Http\\Request $request): array",
-                "sendRules": "sendRules(): array"
+                "sendRules": "sendRules(): array",
+                "viewFields": "viewFields(\\Chatom\\Messages\\Models\\Message $message): array"
             }
         },
         "Chatom\\Attachments\\Legacy\\AttachmentPurgeMember": {

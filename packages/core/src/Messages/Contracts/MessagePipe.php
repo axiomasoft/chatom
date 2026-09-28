@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -16,5 +16,5 @@ use Closure;
  */
 interface MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed;
+    public function handle(SendMessageInput $data, Closure $next): mixed;
 }

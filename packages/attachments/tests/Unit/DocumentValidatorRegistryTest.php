@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\ImagePreset;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
-use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /*

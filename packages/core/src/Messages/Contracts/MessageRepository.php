@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Contracts;
 
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Data\MessageTransitionContext;
-use Chatom\Operations\Data\MessageTransitionResult;
+use Chatom\Operations\Internal\Data\MessageTransitionContext;
+use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**

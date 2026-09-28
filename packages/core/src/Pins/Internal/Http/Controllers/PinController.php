@@ -6,14 +6,15 @@ namespace Chatom\Pins\Internal\Http\Controllers;
 
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Http\Resources\PinResource;
+use Chatom\Pins\Internal\Services\PinService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,7 +30,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class PinController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly PinService $pins,
+        private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
     ) {}
@@ -42,7 +44,7 @@ final class PinController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $pin = $this->chatom->pins()->pin(
+        $pin = $this->pins->pin(
             message: $model,
             actor: $this->actor($request),
         );
@@ -59,7 +61,7 @@ final class PinController extends Controller
     {
         $model = $this->resolveMessage($request, $message);
 
-        $this->chatom->pins()->unpin(
+        $this->pins->unpin(
             message: $model,
             actor: $this->actor($request),
         );
@@ -77,7 +79,7 @@ final class PinController extends Controller
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
-        $pins = $this->chatom->pins()->pinsFor(
+        $pins = $this->pins->pinsFor(
             channel: $model,
             cursor: $this->cursor($request, $this->listScope($request, 'pins', (string) $model->getKey())),
             limit: $this->paginationLimit($request),
@@ -107,7 +109,7 @@ final class PinController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

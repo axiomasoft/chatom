@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Moderation\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Data\HidePostCommand;
@@ -52,7 +52,7 @@ final class ForumModerationController extends Controller
     use ResolvesForumSpace;
 
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelRepository $channels,
         private readonly MessageRepository $messages,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumFlagReadRepository $flags,
@@ -215,7 +215,7 @@ final class ForumModerationController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

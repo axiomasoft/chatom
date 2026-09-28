@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Closure;
 use PDO;
 use RuntimeException;
@@ -17,7 +17,7 @@ use RuntimeException;
  */
 final class MessageRaceHoldPipe implements MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
         /** @var array<string, mixed> $payload */
         $payload = app('message-race-payload');

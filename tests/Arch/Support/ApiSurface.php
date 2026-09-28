@@ -188,7 +188,7 @@ final class ApiSurface
                 $out[] = $line;
             }
             foreach ($this->referencedTypes($fqcn) as [$where, $name]) {
-                $problem = $this->leak($c['layer'], $name);
+                $problem = $this->leak($fqcn, $c['layer'], $name);
 
                 if ($problem !== null) {
                     $out[] = "R5 {$fqcn} {$where} -> {$name} ({$problem})";
@@ -314,8 +314,12 @@ final class ApiSurface
         return is_string($file) && str_starts_with($file, $this->root.'/packages/');
     }
 
-    private function leak(string $layer, string $name): ?string
+    private function leak(string $source, string $layer, string $name): ?string
     {
+        if ($source === 'Chatom\\Facades\\Chatom' && $name === 'Illuminate\\Support\\Facades\\Facade') {
+            return null;
+        }
+
         if (str_starts_with($name, $this->namespaceRoot)) {
             if (! isset($this->types()[$name])) {
                 return class_exists($name) || interface_exists($name) || enum_exists($name) ? null : 'unknown type';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Audit;
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -24,14 +24,14 @@ final readonly class Audits
      */
     public function record(
         AuditAction $action,
-        ActorIdentity $actor,
+        ActorRef $actor,
         array $target,
         string $outcome,
         ?string $correlationId = null,
     ): void {
         $this->recorder->record(new AuditRecord(
             action: $action,
-            actorNamespace: $actor->namespace,
+            actorNamespace: $actor->type,
             actorId: $actor->id,
             target: DatabaseAuditRecorder::target($target),
             outcome: $outcome,

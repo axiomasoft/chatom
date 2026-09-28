@@ -6,7 +6,7 @@ namespace Chatom\Messages\Pipeline;
 
 use Chatom\Mentions\Contracts\MentionRepository;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -28,7 +28,7 @@ final readonly class PersistMentions implements MessagePipe
         private SendContext $context,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->context->hasMessage() && $data->mentions !== []) {
             $this->mentions->storeForMessage(

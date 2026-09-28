@@ -218,12 +218,12 @@ send before persistence:
 ```php
 namespace Chatom\Contracts\Messages;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 interface MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed;
+    public function handle(SendMessageInput $data, Closure $next): mixed;
 }
 ```
 
@@ -247,21 +247,19 @@ Fully documented, with the contract and the three built-in strategies, in
 ## Actor provider
 
 chatom never owns the identity layer. The acting `Actor` for an inbound
-request is produced by a `ActorProvider`; the default `AuthActorProvider` reads
-the guard's authenticated user. A headless consumer (token auth, a gateway, a
-bot identity) implements its own resolver and points `chatom.user.resolver` at
-it:
+request is produced by an `ActorProvider`; the default `EloquentUserProvider`
+owns the `user` type and reads the guard's authenticated user. A headless
+consumer registers one provider class per stable actor type in
+`chatom.actors.providers`:
 
 ```php
-namespace Chatom\Contracts;
-
-use Chatom\Actors\Contracts\Actor;
-use Illuminate\Http\Request;
-
 interface ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Actor;
-    public function resolveById(string|int $id): ?Actor;
+    public function type(): string;
+    public function kind(): ActorKind;
+    public function resolveMany(array $ids): array;
+    public function recognizes(Actor $actor): bool;
+    public function fromRequest(Request $request): ?Actor;
 }
 ```
 

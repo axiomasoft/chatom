@@ -6,15 +6,16 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -42,7 +43,9 @@ beforeEach(function (): void {
     // cases below can act as a member via X-Chatom-Actor.
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -55,7 +58,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -136,7 +139,7 @@ it('persists the message-document and its derived plaintext body', function (): 
         ],
     ]);
 
-    $message = contentService()->send(new SendMessageData(
+    $message = contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -170,7 +173,7 @@ it('persists mention rows extracted from the message-document', function (): voi
         ],
     ]);
 
-    $message = contentService()->send(new SendMessageData(
+    $message = contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -196,7 +199,7 @@ it('wraps a plain-string body into a document and persists content + body', func
     $sender = contentSender();
     $channel = contentChannel($sender);
 
-    $message = contentService()->send(new SendMessageData(
+    $message = contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'just a plain string',
@@ -235,7 +238,7 @@ it('rolls back the whole send when the message-document is invalid', function ()
     ]);
 
     try {
-        contentService()->send(new SendMessageData(
+        contentService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -261,7 +264,7 @@ it('rejects an unknown node type before persisting anything', function (): void 
     ]);
 
     try {
-        contentService()->send(new SendMessageData(
+        contentService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -285,7 +288,7 @@ it('rejects an empty message-document with no attachments as empty_message', fun
     $document = MessageDocument::fromArray(['type' => 'doc', 'content' => []]);
 
     try {
-        contentService()->send(new SendMessageData(
+        contentService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -321,7 +324,7 @@ it('rejects an extension node whose slug is not registered (registry allowlist)'
         ],
     ]);
 
-    expect(fn () => contentService()->send(new SendMessageData(
+    expect(fn () => contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -358,7 +361,7 @@ it('persists a content doc carrying a registered built-in extension node', funct
         ],
     ]);
 
-    $message = contentService()->send(new SendMessageData(
+    $message = contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -388,7 +391,7 @@ it('emits the message-document in the MessageResource payload', function (): voi
         ],
     ]);
 
-    $message = contentService()->send(new SendMessageData(
+    $message = contentService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -433,7 +436,7 @@ it('rolls back the send when an unknown node is nested under a link', function (
     ]);
 
     try {
-        contentService()->send(new SendMessageData(
+        contentService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',
@@ -462,7 +465,7 @@ it('rolls back the send when a content array sits on a leaf inline node', functi
     ]);
 
     try {
-        contentService()->send(new SendMessageData(
+        contentService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: '',

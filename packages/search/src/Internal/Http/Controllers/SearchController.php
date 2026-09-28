@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Search\Internal\Http\Controllers;
 
 use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Http\Resources\MessageResource;
@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 final class SearchController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelRepository $channels,
         private readonly SearchService $search,
         private readonly SpacePolicyResolver $policies,
     ) {}
@@ -66,7 +66,7 @@ final class SearchController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

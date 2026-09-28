@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
+use Chatom\Attributes\Api;
+
 /**
  * One resolved extension instance for the read surface (Part A4): the document
  * node's identity plus its resolved `data` state. For a render-only node the
@@ -15,6 +17,7 @@ namespace Chatom\Documents\Data;
  * Hand-rolled `final readonly` DTO like readonly value objects — core stays
  * illuminate/* only, no spatie/laravel-data.
  */
+#[Api(since: '1.0')]
 final readonly class ResolvedExtension
 {
     /**

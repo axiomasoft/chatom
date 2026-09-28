@@ -6,11 +6,12 @@ namespace Chatom\ReadState\Internal\Http\Controllers;
 
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\ReadState\Internal\Http\Requests\MarkReadRequest;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,8 @@ use Illuminate\Http\Request;
 final class ReadReceiptController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ReadReceiptService $readState,
+        private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
     ) {}
@@ -44,7 +46,7 @@ final class ReadReceiptController extends Controller
             ? null
             : $this->messages->find(id: $upToId, space: $this->space($request));
 
-        $this->chatom->readReceipts()->markRead(
+        $this->readState->markRead(
             channel: $model,
             reader: $actor,
             upTo: $upTo,
@@ -53,7 +55,7 @@ final class ReadReceiptController extends Controller
 
         return new JsonResponse([
             'channel_id' => (string) $model->getKey(),
-            'unread_count' => $this->chatom->readReceipts()->unreadCount(channel: $model, actor: $actor),
+            'unread_count' => $this->readState->unreadCount(channel: $model, actor: $actor),
         ]);
     }
 
@@ -70,13 +72,13 @@ final class ReadReceiptController extends Controller
 
         return new JsonResponse([
             'channel_id' => (string) $model->getKey(),
-            'unread_count' => $this->chatom->readReceipts()->unreadCount(channel: $model, actor: $actor),
+            'unread_count' => $this->readState->unreadCount(channel: $model, actor: $actor),
         ]);
     }
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

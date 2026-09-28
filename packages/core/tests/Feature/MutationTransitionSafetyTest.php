@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,7 +26,7 @@ it('linearizes channel changes, ignores repeated intent and rejects stale revisi
     Event::fake([ChannelUpdated::class, ChannelArchived::class]);
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $service = app(ChannelService::class);
-    $channel = $service->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId(), name: 'Before'));
+    $channel = $service->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId(), name: 'Before'));
 
     $same = $service->update($channel, ['name' => 'Before'], $actor, 1);
     expect($same->revision)->toBe(1);
@@ -56,14 +56,14 @@ it('rechecks the actor after loading a channel or message for mutation', functio
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channels = app(ChannelService::class);
     $messages = app(MessageService::class);
-    $channel = $channels->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId()));
-    $message = $messages->send(new SendMessageData(channelId: (string) $channel->getKey(), sender: $actor, body: 'original'));
+    $channel = $channels->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId()));
+    $message = $messages->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'original'));
 
     ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor->getChatomId())->update(['left_at' => now()]);
 
     expect(fn () => $channels->update($channel, ['name' => 'denied'], $actor, 1))
         ->toThrow(ActionNotAllowedException::class);
-    expect(fn () => $messages->edit($message, EditMessageData::forMessage($message, body: 'denied'), $actor))
+    expect(fn () => $messages->edit($message, EditMessageInput::forMessage($message, body: 'denied'), $actor))
         ->toThrow(ActionNotAllowedException::class);
     expect(fn () => $messages->delete($message, $actor, DeleteScope::Everyone, 1))
         ->toThrow(ActionNotAllowedException::class);
@@ -74,9 +74,9 @@ it('rechecks the actor after loading a channel or message for mutation', functio
 it('deletes a message once and rejects an edit based on an old revision', function (): void {
     Event::fake([MessageDeleted::class]);
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
-    $channel = app(ChannelService::class)->create(new CreateChannelData(type: 'messaging', createdBy: $actor->getChatomId()));
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId()));
     $service = app(MessageService::class);
-    $message = $service->send(new SendMessageData(channelId: (string) $channel->getKey(), sender: $actor, body: 'secret'));
+    $message = $service->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'secret'));
 
     $service->delete($message, $actor, DeleteScope::Everyone, 1);
     $service->delete($message, $actor, DeleteScope::Everyone, 1);
@@ -87,6 +87,6 @@ it('deletes a message once and rejects an edit based on an old revision', functi
         ->and($stored->content)->toBeNull();
     Event::assertDispatchedTimes(MessageDeleted::class, 1);
 
-    expect(fn () => $service->edit($message, EditMessageData::forMessage($message, body: 'resurrect'), $actor))
+    expect(fn () => $service->edit($message, EditMessageInput::forMessage($message, body: 'resurrect'), $actor))
         ->toThrow(MessageTransitionException::class);
 });

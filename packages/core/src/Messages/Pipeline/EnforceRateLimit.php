@@ -11,8 +11,8 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\Space;
@@ -38,7 +38,7 @@ final readonly class EnforceRateLimit implements MessagePipe
         private ScopeResolver $scopes,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if ($this->isIdempotentRetry(data: $data)) {
             return $next($data);
@@ -69,7 +69,7 @@ final readonly class EnforceRateLimit implements MessagePipe
      * retry is idempotent (PersistMessage returns the original), so charging slow
      * mode against it would wrongly reject a safe retry.
      */
-    private function isIdempotentRetry(SendMessageData $data): bool
+    private function isIdempotentRetry(SendMessageInput $data): bool
     {
         if ($data->clientMessageId === null) {
             return false;
@@ -83,7 +83,7 @@ final readonly class EnforceRateLimit implements MessagePipe
         ) instanceof Message;
     }
 
-    private function key(SendMessageData $data, Space $space): string
+    private function key(SendMessageInput $data, Space $space): string
     {
         return $this->scopes->cacheKey(
             'slowmode',

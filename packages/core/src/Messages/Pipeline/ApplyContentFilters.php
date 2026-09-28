@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Pipeline;
 
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -17,7 +17,7 @@ use Closure;
  */
 final class ApplyContentFilters implements MessagePipe
 {
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         /** @var array<int, string> $blocklist */
         $blocklist = config('chatom.content_filters.blocklist', []);

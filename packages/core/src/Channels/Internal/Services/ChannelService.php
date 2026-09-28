@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
-use Chatom\Channels\Data\ChannelTransitionResult;
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Channels\Data\QueryChannelsData;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
+use Chatom\Channels\Internal\Data\ChannelTransitionResult;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
-use Chatom\Members\Data\MembershipTransitionResult;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Events\MemberRemoved;
 use Chatom\Members\Events\MemberRoleChanged;
 use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Outbox\Data\OutboundIntent;
@@ -77,6 +77,7 @@ final readonly class ChannelService
         private ChannelPolicy $channelPolicy,
         private SpacePolicyResolver $policies,
         private Audits $audits,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -85,7 +86,7 @@ final readonly class ChannelService
      * per seated member. Persistence is one transaction; the events fire AFTER it
      * commits (F10), so a failing listener can never roll back the channel.
      */
-    public function create(CreateChannelData $data): Channel
+    public function create(CreateChannelInput $data): Channel
     {
         $this->assertChannelTypeAllowed($data->type, $data->space);
 
@@ -247,7 +248,7 @@ final readonly class ChannelService
      *
      * @return CursorPaginator<int, Channel>
      */
-    public function query(Actor $actor, QueryChannelsData $criteria): CursorPaginator
+    public function query(Actor $actor, QueryChannelsInput $criteria): CursorPaginator
     {
         return $this->channels->paginateForUser(
             userId: $actor->getChatomId(),
@@ -359,7 +360,7 @@ final readonly class ChannelService
 
         $this->audits->record(
             action: AuditAction::Remove,
-            actor: ActorIdentity::from($caller),
+            actor: $this->actors->refOf($caller),
             target: [
                 'channel_id' => $channelId,
                 'member_id' => $userId,
@@ -423,7 +424,7 @@ final readonly class ChannelService
 
         $this->audits->record(
             action: AuditAction::Role,
-            actor: ActorIdentity::from($caller),
+            actor: $this->actors->refOf($caller),
             target: [
                 'channel_id' => $channelId,
                 'member_id' => $userId,
@@ -529,7 +530,7 @@ final readonly class ChannelService
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'delete');
         $this->audits->record(
             action: AuditAction::Remove,
-            actor: ActorIdentity::from($actor),
+            actor: $this->actors->refOf($actor),
             target: [
                 'channel_id' => (string) $channel->getKey(),
                 'action' => 'delete',

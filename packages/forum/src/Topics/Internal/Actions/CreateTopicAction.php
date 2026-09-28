@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Actions;
 
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Chatom;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Channels\Contracts\Channels;
+use Chatom\Channels\Data\CreateChannel;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -18,7 +20,9 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessage;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -51,7 +55,9 @@ final readonly class CreateTopicAction
     private const MAX_SLUG_ATTEMPTS = 5;
 
     public function __construct(
-        private Chatom $chatom,
+        private Channels $channels,
+        private Messages $messages,
+        private ActorDirectory $actors,
         private ForumTopicReadRepository $topics,
         private ForumTopicStoreRepository $store,
         private ForumCategoryReadRepository $categories,
@@ -104,37 +110,38 @@ final readonly class CreateTopicAction
     private function open(CreateTopicCommand $command, string $slug, ?ForumCategory $category, Collection $tags): ForumTopic
     {
         return SpaceTransaction::run($this->context->space(), function () use ($command, $slug, $category, $tags): ForumTopic {
-            $channel = $this->chatom->channels()->create(new CreateChannelData(
+            $space = SpaceId::from($command->space ?? $this->context->space()->getId());
+            $author = $this->actors->refOf($command->author);
+            $channel = $this->channels->create(new CreateChannel(
                 type: 'forum_topic',
-                createdBy: $command->author->getChatomId(),
-                space: $command->space ?? $this->context->space()->getId(),
+                createdBy: $author,
+                space: $space,
                 name: $command->title,
                 title: $command->title,
             ));
 
             $topic = $this->store->create([
-                'channel_id' => (string) $channel->getKey(),
+                'channel_id' => $channel->id->value,
                 'slug' => $slug,
                 'forum_mode' => $command->forumMode,
                 'category_id' => $category !== null ? (string) $category->id : null,
             ]);
 
             $this->topicTags->sync(
-                channelId: (string) $channel->getKey(),
+                channelId: $channel->id->value,
                 tagIds: $tags->map(static fn (ForumTag $tag): string => (string) $tag->id)->all(),
             );
 
-            $message = $this->chatom->messages()->send(new SendMessageData(
-                channelId: (string) $channel->getKey(),
-                sender: $command->author,
-                body: $command->body,
-                content: $command->content,
-                space: $command->space ?? $this->context->space()->getId(),
+            $message = $this->messages->send(new SendMessage(
+                channel: $channel->id,
+                sender: $author,
+                content: $command->content ?? MessageDocument::fromPlainText($command->body),
+                space: $space,
             ));
 
             return $this->store->update(
                 topic: $topic,
-                attributes: ['first_message_id' => (string) $message->getKey()],
+                attributes: ['first_message_id' => $message->message->id->value],
             );
         });
     }

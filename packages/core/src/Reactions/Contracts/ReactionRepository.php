@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Contracts;
 
-use Chatom\Reactions\Data\ReactionTransitionContext;
-use Chatom\Reactions\Data\ReactionTransitionResult;
+use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
+use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Collection;
 

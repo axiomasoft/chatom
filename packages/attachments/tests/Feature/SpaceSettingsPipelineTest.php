@@ -11,10 +11,10 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\DefaultSpaceProvider;
@@ -103,7 +103,7 @@ function settingsChannelWithMember(Actor $sender, string $type = 'messaging'): C
 
 function sendBody(Actor $sender, Channel $channel, string $body, string $space): Message
 {
-    return app(MessageService::class)->send(new SendMessageData(
+    return app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: $body,
@@ -192,7 +192,7 @@ it('rejects an attachment over the space attachments.max_size override', functio
     $reject = null;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'see attachment',
@@ -219,7 +219,7 @@ it('accepts an attachment at or under the space attachments.max_size override (b
     $sender = settingsSender();
     $channel = settingsChannelWithMember($sender);
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'see attachment',
@@ -246,7 +246,7 @@ it('uses the global attachments.max_size for a space with no override (parity)',
     $reject = null;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'see attachment',
@@ -282,7 +282,7 @@ it('rejects a type outside the space attachments.allowed_types allow-list', func
     $reject = null;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'see attachment',
@@ -310,7 +310,7 @@ it('accepts a type inside the space attachments.allowed_types allow-list', funct
     $sender = settingsSender();
     $channel = settingsChannelWithMember($sender);
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'see attachment',
@@ -421,8 +421,8 @@ it('keeps an idempotent retry (same client_message_id) passing through space slo
         'clientMessageId' => 'cmid-slowmode',
     ];
 
-    $first = app(MessageService::class)->send(new SendMessageData(...$payload));
-    $second = app(MessageService::class)->send(new SendMessageData(...$payload));
+    $first = app(MessageService::class)->send(new SendMessageInput(...$payload));
+    $second = app(MessageService::class)->send(new SendMessageInput(...$payload));
 
     expect($second->getKey())->toBe($first->getKey())
         ->and(Message::query()->count())->toBe(1);

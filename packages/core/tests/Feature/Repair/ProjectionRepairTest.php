@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-function repairActor(): ActorIdentity
+function repairActor(): ActorRef
 {
-    return new ActorIdentity(namespace: 'operator', id: 'ops-repair');
+    return ActorRef::of(type: 'operator', id: 'ops-repair');
 }
 
 function repairService(): RepairService

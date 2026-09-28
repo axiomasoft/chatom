@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 
 /**
  * Fired before a message enters the send pipeline. Cancellable: a listener may
@@ -16,6 +16,6 @@ use Chatom\Messages\Data\SendMessageData;
 final readonly class MessageSending
 {
     public function __construct(
-        public SendMessageData $data,
+        public SendMessageInput $data,
     ) {}
 }

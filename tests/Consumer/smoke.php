@@ -8,9 +8,9 @@ declare(strict_types=1);
  */
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -95,12 +95,12 @@ if (! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider'])) {
             }
         };
 
-        $channel = $app->make(ChannelService::class)->create(new CreateChannelData(
+        $channel = $app->make(ChannelService::class)->create(new CreateChannelInput(
             type: 'messaging',
             createdBy: $actor->getChatomId(),
         ));
         $messages = $app->make(MessageService::class);
-        $message = $messages->send(new SendMessageData(
+        $message = $messages->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $actor,
             body: 'core only',

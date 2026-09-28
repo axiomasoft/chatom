@@ -9,10 +9,13 @@ use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
+use Chatom\Spaces\Contracts\Spaces;
+use Chatom\Spaces\Data\FindSpace;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -28,7 +31,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class AttachmentController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelRepository $channels,
+        private readonly Spaces $spaces,
         private readonly SpacePolicyResolver $policies,
         private readonly AttachmentService $attachments,
     ) {}
@@ -62,10 +66,10 @@ final class AttachmentController extends Controller
      */
     private function assertAttachmentsEnabled(Request $request): void
     {
-        $space = $this->chatom->spaces()->get($this->space($request) ?? 'default');
+        $space = $this->spaces->find(new FindSpace(SpaceId::from($this->space($request) ?? 'default')));
 
-        if (! $space->featureEnabled('attachments')) {
-            throw AttachmentsDisabledException::forSpace($space->getId());
+        if (! in_array('attachments', $space->features, true)) {
+            throw AttachmentsDisabledException::forSpace($space->id->value);
         }
     }
 
@@ -75,7 +79,7 @@ final class AttachmentController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

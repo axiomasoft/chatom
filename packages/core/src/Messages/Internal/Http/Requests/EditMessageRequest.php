@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Http\Requests;
 
 use Chatom\Configuration\Config;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Internal\Requests\Concerns\ReadsExpectedRevision;
 use Chatom\Http\Requests\ChatomFormRequest;
-use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Internal\Data\EditMessageInput;
 use Closure;
 
 /**
- * Validates a message-edit payload and maps it to the EditMessageData command.
+ * Validates a message-edit payload and maps it to the EditMessageInput command.
  *
  * Content is edited the same two ways a send accepts it: a structured `content`
  * document (the canonical JSON body, re-validated deeply by MessageService::edit)
@@ -41,12 +41,12 @@ final class EditMessageRequest extends ChatomFormRequest
         ];
     }
 
-    public function toData(): EditMessageData
+    public function toData(): EditMessageInput
     {
         /** @var array<string, mixed>|null $extra */
         $extra = $this->validated('extra_data');
 
-        return new EditMessageData(
+        return new EditMessageInput(
             body: $this->plainBody(),
             content: $this->contentDocument(),
             extraData: $extra,

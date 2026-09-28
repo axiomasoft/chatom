@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: e27781ae0aebd601bad330a924f69edcab284b3bda32c911a4bb93ba607da426
+inputs_sha256: 9b813dbce5c642092ba90b835c06d3a260138abae0074c95440c663232a53075
 generated_by: task plan-views status
 -->
 
@@ -27,7 +27,7 @@ generated_by: task plan-views status
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
-| P04 | Application API и Extension SPI: классификация и гейт | 2/6 | 🟡 In progress |
+| P04 | Application API и Extension SPI: классификация и гейт | 3/6 | 🟡 In progress |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
@@ -81,7 +81,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | 🟢 Done | 2026-09-28 |
-| P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | ⬜ Not started | — |
+| P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | 🟢 Done | 2026-09-28 |
 | P04.3 | Исключения и `ErrorCode` | 🟢 Done | 2026-09-28 |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | ⬜ Not started | — |
 | P04.5 | Snapshot/docs/semver-policy + reconciliation | ⬜ Not started | — |
@@ -292,6 +292,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-audit · audit-green · D45: rebind existing finished design and GREEN audit to the exact five prior P08.3 reason lines; no new independent audit or product decision. |
 | 2026-09-28 | codex | plan-run · closed-green · P04.3 GREEN: owned codes/categories, HTTP map, TS/docs/manifests/golden. 626 root + 1246 package + 84 Golden passed; self-check GREEN. D45/details: artifacts/P04.3-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex/gpt-5.6-sol/high | plan-run · in-progress · — |
+| 2026-09-28 | codex/gpt-5.6-sol/high | plan-run · closed-green · P04.2 GREEN: stable Application API delivered; all validation green; review: cursor/grok-4.7/high findings:1 (final N+1 repaired; targeted checks green). Details: artifacts/P04.2-execution/README.md. |
 
 ## Owner Gates
 

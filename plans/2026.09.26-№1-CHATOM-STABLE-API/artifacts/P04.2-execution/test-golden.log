@@ -1,0 +1,101 @@
+> @php -d memory_limit=1G vendor/bin/pest --testsuite=Golden
+
+   PASS  Tests\Golden\AttachmentGoldenTest
+  ✓ it preserves the mapped attachment failure contract with dataset "s… 0.19s
+  ✓ it preserves the mapped attachment failure contract with dataset "d… 0.10s
+  ✓ it preserves the committed attachment upload REST contract           0.17s
+
+   PASS  Tests\Golden\EventGoldenTest
+  ✓ it preserves all registered wire event contracts                     0.20s
+
+   WARN  Tests\Golden\SchemaGoldenTest
+  - it preserves the PostgreSQL default space schema → Schema golden re… 0.04s
+
+   PASS  Tests\Golden\NormalizerTest
+  ✓ it sorts only explicitly documented unordered collections before assigning identities
+  ✓ it normalizes repeated identities, links and noise while preserving list order and null
+
+   PASS  Tests\Golden\RestGoldenTest
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.attach… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.su… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.in… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.er… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.e… 0.10s
+  ✓ it preserves the REST contract with dataset "chatom.messages.index.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.s… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.succ… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.tags.inde… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.reads.unread.su… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.er… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.recove… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.categorie… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.mentions.index.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.08s
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.err… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.search.su… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.presence.online… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.suc… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.err… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.pins.s… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.search… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.fl… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.erro… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.sh… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.su… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.show.s… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.index.… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.suc… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.09s
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.09s
+  ✓ it every route has golden coverage                                   0.04s
+
+  Tests:    1 skipped, 84 passed (1330 assertions)
+  Duration: 7.51s
+  Random Order Seed: 1790623243
+

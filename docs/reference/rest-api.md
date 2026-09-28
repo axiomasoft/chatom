@@ -36,20 +36,18 @@ chatom never owns authentication. The `chatom.user` middleware ([`ResolveChatomU
 Resolution goes through a `ActorProvider`:
 
 ```php
-namespace Chatom\Contracts;
-
-use Illuminate\Http\Request;
-
 interface ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Actor;
-
-    public function resolveById(string|int $id): ?Actor;
+    public function type(): string;
+    public function kind(): ActorKind;
+    public function resolveMany(array $ids): array;
+    public function recognizes(Actor $actor): bool;
+    public function fromRequest(Request $request): ?Actor;
 }
 ```
 
-- **Default — `AuthActorProvider`.** When `chatom.user.resolver` (`CHATOM_ACTOR_PROVIDER`) is `null`, the acting `Actor` is simply the guard's authenticated user, but only when that user implements [`Actor`](/concepts/members-and-grants). A by-id lookup (`resolveById`) goes through the configured `chatom.user.model` (`CHATOM_USER_MODEL`); if no model is configured, by-id resolution returns `null`.
-- **Custom resolver.** A headless consumer (token auth, a gateway, a service identity, a bot) binds its own `ActorProvider` class name in `chatom.user.resolver`. It can read the actor from anything on the request — a bearer token, a session, or a header such as `X-Chatom-Actor`.
+- **Default — `EloquentUserProvider`.** When `chatom.actors.providers` is empty, the `user` provider uses the guard's authenticated actor and resolves ids through `chatom.actors.user_model`.
+- **Custom providers.** Register one `ActorProvider` class per stable type in `chatom.actors.providers`. Types may reuse the same id without colliding.
 
 ::: warning `X-Chatom-Actor` is not built in
 There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `ActorProvider` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Actor`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.
@@ -57,26 +55,27 @@ There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *
 
 ```php
 // config/chatom.php — point chatom at your resolver
-'user' => [
-    'resolver' => \App\Chat\HeaderActorResolver::class, // CHATOM_ACTOR_PROVIDER
-    'model'    => \App\Models\User::class,              // CHATOM_USER_MODEL
+'actors' => [
+    'providers' => [\App\Chat\HeaderActorProvider::class],
+    'user_model' => \App\Models\User::class,
+    'default_type' => 'user',
 ],
 ```
 
 ```php
 // A minimal header-based resolver
-final class HeaderActorResolver implements \Chatom\Actors\Contracts\ActorProvider
+final class HeaderActorProvider implements \Chatom\Actors\Contracts\ActorProvider
 {
-    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Actors\Contracts\Actor
+    public function type(): string { return 'user'; }
+    public function kind(): \Chatom\Actors\Enums\ActorKind { return \Chatom\Actors\Enums\ActorKind::Human; }
+    public function resolveMany(array $ids): array { /* id => Actor */ }
+    public function recognizes(\Chatom\Actors\Contracts\Actor $actor): bool { return $actor instanceof \App\Models\User; }
+
+    public function fromRequest(\Illuminate\Http\Request $request): ?\Chatom\Actors\Contracts\Actor
     {
         $id = $request->header('X-Chatom-Actor');
 
         return $id ? \App\Models\User::find($id) : null;
-    }
-
-    public function resolveById(string|int $id): ?\Chatom\Actors\Contracts\Actor
-    {
-        return \App\Models\User::find($id);
     }
 }
 ```

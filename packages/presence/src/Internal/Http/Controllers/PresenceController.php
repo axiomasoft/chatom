@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Presence\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
+use Chatom\Realtime\Contracts\Realtime;
+use Chatom\Realtime\Data\Heartbeat;
+use Chatom\Realtime\Data\OnlineIn;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,7 +27,9 @@ use Illuminate\Http\Response;
 final class PresenceController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly ChannelRepository $channels,
+        private readonly Realtime $realtime,
+        private readonly ActorDirectory $actors,
         private readonly SpacePolicyResolver $policies,
     ) {}
 
@@ -30,7 +38,7 @@ final class PresenceController extends Controller
      */
     public function heartbeat(Request $request): Response
     {
-        $this->chatom->presence()->heartbeat($this->actor($request));
+        $this->realtime->heartbeat(new Heartbeat($this->actors->refOf($this->actor($request))));
 
         return response()->noContent();
     }
@@ -41,18 +49,25 @@ final class PresenceController extends Controller
     public function online(Request $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
+        $space = $this->space($request);
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         return new JsonResponse([
             'channel_id' => (string) $model->getKey(),
-            'online' => $this->chatom->presence()->onlineInChannel($model)->all(),
+            'online' => array_map(
+                static fn ($actor): string => $actor->id,
+                $this->realtime->online(new OnlineIn(
+                    ChannelId::from($model->getKey()),
+                    $space === null ? null : SpaceId::from($space),
+                )),
+            ),
         ]);
     }
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

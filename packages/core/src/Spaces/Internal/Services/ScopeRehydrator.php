@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Actors\Internal\Http\Resolvers\AuthActorProvider;
-use Chatom\Configuration\Config;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Spaces\Data\RestoredScope;
 use Chatom\Spaces\Data\ScopeIdentity;
 use Chatom\Spaces\Exceptions\StaleScopeException;
 use Chatom\Spaces\ScopeResolver;
-use Illuminate\Contracts\Container\Container;
+use Throwable;
 
 /**
  * Reloads a serialized scope on a worker. Compares the definition digest, then
@@ -23,7 +22,7 @@ final readonly class ScopeRehydrator
 {
     public function __construct(
         private ScopeResolver $scopes,
-        private Container $container,
+        private ActorDirectory $actors,
     ) {}
 
     public function restore(ScopeIdentity $scope): RestoredScope
@@ -60,24 +59,12 @@ final readonly class ScopeRehydrator
 
     private function actor(string $actorId): Actor
     {
-        $resolver = $this->actorProvider();
-        $actor = $resolver->resolveById($actorId);
+        $type = config('chatom.actors.default_type', 'user');
 
-        if (! $actor instanceof Actor) {
+        try {
+            return $this->actors->resolve(ActorRef::of(is_string($type) ? $type : 'user', $actorId));
+        } catch (Throwable) {
             throw StaleScopeException::forMessage("Unknown chatom actor [{$actorId}].");
         }
-
-        return $actor;
-    }
-
-    private function actorProvider(): ActorProvider
-    {
-        $class = Config::actorProvider();
-
-        if ($class === null) {
-            return $this->container->make(AuthActorProvider::class);
-        }
-
-        return $this->container->make($class);
     }
 }

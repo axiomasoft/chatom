@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Core\Tests\Support;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Illuminate\Bus\Queueable;
@@ -18,7 +18,7 @@ final class SendMessageJob implements ShouldQueue
     use Queueable;
 
     public function __construct(
-        public SendMessageData $data,
+        public SendMessageInput $data,
     ) {}
 
     public function handle(MessageService $messages): Message

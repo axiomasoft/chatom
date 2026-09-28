@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Persistence;
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
@@ -30,6 +30,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 {
     public function __construct(
         private SpaceRegistry $spaces,
+        private ActorDirectory $actors,
     ) {}
 
     public function storeForMessage(string $messageId, array $attachments, ?string $space = null): void
@@ -58,7 +59,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             throw new MessageRejectedException(reason: 'attachment_owner_required');
         }
 
-        $identity = ActorIdentity::from($actor);
+        $identity = $this->actors->refOf($actor);
         $strategy = $this->spaces->get($space ?? 'default')->idStrategyKey();
         $kept = [];
 
@@ -74,7 +75,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
             if (! $staged instanceof Attachment
                 || $staged->channel_id !== $channelId
-                || $staged->actor_namespace !== $identity->namespace
+                || $staged->actor_namespace !== $identity->type
                 || $staged->actor_id !== $identity->id
                 || $staged->type !== $attachment->type
                 || $staged->size_bytes !== $attachment->sizeBytes

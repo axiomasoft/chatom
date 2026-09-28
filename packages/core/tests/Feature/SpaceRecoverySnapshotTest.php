@@ -10,6 +10,7 @@ use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Schema\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -88,9 +89,11 @@ it('reads a registered non-default space on its own connection and clears after 
 
     $resolver = new class($actor) implements ActorProvider
     {
+        use ProvidesTestActorType;
+
         public function __construct(private readonly Actor $actor) {}
 
-        public function resolveFromRequest(Request $request): ?Actor
+        public function fromRequest(Request $request): ?Actor
         {
             return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;
         }
@@ -100,7 +103,7 @@ it('reads a registered non-default space on its own connection and clears after 
             return (string) $id === (string) $this->actor->getChatomId() ? $this->actor : null;
         }
     };
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     $url = route('chatom.channels.recovery', ['channel' => $channelId]).'?space=audit';
     $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()

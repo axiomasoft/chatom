@@ -36,13 +36,14 @@ plus a denormalised unread counter that is reset on advance. Unread is then **co
 `ReadReceiptService::markRead()` advances the reader's cursor and (only on real movement) fires `MessagesRead`:
 
 ```php
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\ReadState\Data\MarkRead;
 
 // Mark the channel read up to its latest message (the default).
-Chatom::readReceipts()->markRead(channel: $channel, reader: $user);
+Chatom::readState()->markRead(new MarkRead($channelId, $userRef));
 
 // Or mark read up to a specific message (e.g. the last one rendered on screen).
-Chatom::readReceipts()->markRead(channel: $channel, reader: $user, upTo: $message);
+Chatom::readState()->markRead(new MarkRead($channelId, $userRef, $messageId));
 ```
 
 What it does, in order:
@@ -60,11 +61,11 @@ What it does, in order:
 
 ```php
 // Unread in one channel for one actor.
-$count = Chatom::readReceipts()->unreadCount(channel: $channel, actor: $user); // int
+$count = Chatom::readState()->unreadCount(new UnreadCount($channelId, $userRef));
 
 // Unread across every channel the actor is an active member of.
-$badge = Chatom::readReceipts()->totalUnread(actor: $user);            // int
-$badge = Chatom::readReceipts()->totalUnread(actor: $user, space: 'support'); // scoped to a space
+$badge = Chatom::readState()->totalUnread(new TotalUnread($userRef));
+$badge = Chatom::readState()->totalUnread(new TotalUnread($userRef, SpaceId::from('support')));
 ```
 
 The count is derived from the cursor: it counts messages **after** `last_read_message_id`, and deliberately **excludes**:
@@ -82,7 +83,7 @@ A non-member's unread count is `0`. `totalUnread()` simply sums each channel's c
 ```php
 use Chatom\Members\Models\ChannelMember;
 
-$readers = Chatom::readReceipts()->readBy($message); // Collection<int, ChannelMember>
+$readers = Chatom::readState()->readBy(new ReadBy($messageId)); // list<ActorRef>
 ```
 
 It returns the channel's active members whose cursor reached **at or past** the message — concretely, those whose `last_read_at` is greater than or equal to the message's `created_at`. The **sender is excluded**.
@@ -142,16 +143,19 @@ GET /api/v1/chatom/channels/01J.../unread
 Typing state is a short-TTL key in the `PresenceStore`, shaped `typing:{channelId}:{userId}`. A live key means "still typing"; it self-expires after the typing TTL (`presence.typing_ttl`, default **5 seconds**), so a client that crashes mid-message stops typing without ever sending a "stop". Typing **never** touches the database and **never** fans out through the message tables — this is the F10 ephemeral model.
 
 ```php
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\Realtime\Data\StartTyping;
+use Chatom\Realtime\Data\StopTyping;
+use Chatom\Realtime\Data\TypingIn;
 
 // Refresh the typing key, fire TypingStarted, broadcast typing.started.
-Chatom::typing()->start(channel: $channel, actor: $user);
+Chatom::realtime()->startTyping(new StartTyping($channelId, $userRef));
 
 // Clear the key, fire TypingStopped, broadcast typing.stopped.
-Chatom::typing()->stop(channel: $channel, actor: $user);
+Chatom::realtime()->stopTyping(new StopTyping($channelId, $userRef));
 
 // Ids of actors currently typing (live keys; expired ones are already gone).
-$ids = Chatom::typing()->typingIn($channel); // Collection<int, string>
+$actors = Chatom::realtime()->typing(new TypingIn($channelId)); // list<ActorRef>
 ```
 
 `start()` should be called repeatedly while the user types (the call refreshes the TTL); you do not need an explicit `stop()` if the user simply stops — the key expires. Each `start` / `stop` also broadcasts on the channel's **presence channel** over the configured `BroadcastDriver` (with the `Null` driver this is silent):
@@ -190,18 +194,22 @@ Send a heartbeat comfortably more often than `presence.heartbeat_ttl` (e.g. ever
 :::
 
 ```php
-use Chatom\Chatom;
+use Chatom\Facades\Chatom;
+use Chatom\Realtime\Data\Heartbeat;
+use Chatom\Realtime\Data\MarkOffline;
+use Chatom\Realtime\Data\OnlineIn;
+use Chatom\Realtime\Data\PresenceOf;
 
 // Refresh the online key. Fires PresenceChanged(online: true) ONLY on offline → online.
-Chatom::presence()->heartbeat($user);
+Chatom::realtime()->heartbeat(new Heartbeat($userRef));
 
 // Force offline now. Fires PresenceChanged(online: false) ONLY if they were online.
-Chatom::presence()->markOffline($user);
+Chatom::realtime()->markOffline(new MarkOffline($userRef));
 
 // State queries.
-$isOnline = Chatom::presence()->isOnline($user);                 // bool
-$online   = Chatom::presence()->onlineInChannel($channel);       // Collection<int, string> of user ids
-$lastSeen = Chatom::presence()->lastSeen($user);                 // ?CarbonInterface (last heartbeat)
+$isOnline = Chatom::realtime()->isOnline(new PresenceOf($userRef));
+$online   = Chatom::realtime()->online(new OnlineIn($channelId)); // list<ActorRef>
+$lastSeen = Chatom::realtime()->lastSeen(new PresenceOf($userRef)); // ?DateTimeImmutable
 ```
 
 - `heartbeat()` refreshes the TTL every call but dispatches `PresenceChanged(online: true)` **only** on the transition from offline to online — repeated heartbeats while already online are silent.
@@ -329,8 +337,8 @@ All three features emit transition-only domain facts. Hang listeners off these t
 | Event | Namespace | Fires when | Carries |
 | --- | --- | --- | --- |
 | `MessagesRead` | `Chatom\Events\Members` | The watermark moves **forward** | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` |
-| `TypingStarted` | `Chatom\Events\Presence` | `typing()->start()` | `Channel $channel`, `Actor $actor` |
-| `TypingStopped` | `Chatom\Events\Presence` | `typing()->stop()` | `Channel $channel`, `Actor $actor` |
+| `TypingStarted` | `Chatom\Events\Presence` | `realtime()->startTyping()` | `Channel $channel`, `Actor $actor` |
+| `TypingStopped` | `Chatom\Events\Presence` | `realtime()->stopTyping()` | `Channel $channel`, `Actor $actor` |
 | `PresenceChanged` | `Chatom\Events\Presence` | Online state **transitions** | `Actor $actor`, `bool $online` |
 
 See [Events & console commands](/reference/events-and-commands) for the full event catalogue.

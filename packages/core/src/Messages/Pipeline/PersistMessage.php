@@ -6,8 +6,8 @@ namespace Chatom\Messages\Pipeline;
 
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 use Closure;
 
@@ -23,14 +23,14 @@ final readonly class PersistMessage implements MessagePipe
         private SendContext $context,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         $this->context->setMessage($this->store(data: $data));
 
         return $next($data);
     }
 
-    private function store(SendMessageData $data): Message
+    private function store(SendMessageInput $data): Message
     {
         return $this->messages->create(
             attributes: [

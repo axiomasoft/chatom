@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
@@ -26,9 +26,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function companionRepairActor(): ActorIdentity
+function companionRepairActor(): ActorRef
 {
-    return new ActorIdentity(namespace: 'operator', id: 'ops-companion');
+    return ActorRef::of(type: 'operator', id: 'ops-companion');
 }
 
 function companionRepair(ProjectionCode $code, string $space, array $ids, ?string $digest = null): RepairScope

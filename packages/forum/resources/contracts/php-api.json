@@ -298,14 +298,14 @@
                 "author": "readonly \\Chatom\\Actors\\Contracts\\Actor",
                 "body": "readonly string",
                 "categorySlug": "readonly ?string",
-                "content": "readonly ?\\Chatom\\Documents\\MessageDocument",
+                "content": "readonly ?\\Chatom\\Documents\\Data\\MessageDocument",
                 "forumMode": "readonly string",
                 "space": "readonly ?string",
                 "tagSlugs": "readonly array",
                 "title": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $title, \\Chatom\\Actors\\Contracts\\Actor $author, string $body = '', ?\\Chatom\\Documents\\MessageDocument $content = null, string $forumMode = 'flat', ?string $space = null, ?string $categorySlug = null, array $tagSlugs = [])"
+                "__construct": "__construct(string $title, \\Chatom\\Actors\\Contracts\\Actor $author, string $body = '', ?\\Chatom\\Documents\\Data\\MessageDocument $content = null, string $forumMode = 'flat', ?string $space = null, ?string $categorySlug = null, array $tagSlugs = [])"
             }
         },
         "Chatom\\Forum\\Votes\\Data\\CastVoteCommand": {

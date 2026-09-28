@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Schema\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
@@ -104,7 +104,7 @@ it('opens the send transaction on the space connection and shares it with atomic
         }
     });
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'named connection',
@@ -138,7 +138,7 @@ it('rolls back declared space writes when a post-persist pipe fails', function (
     $sender = txnSender();
     $channel = txnSeat($sender);
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'must roll back',

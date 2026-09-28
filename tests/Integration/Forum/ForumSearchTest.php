@@ -13,6 +13,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -26,7 +27,7 @@ use Illuminate\Testing\TestResponse;
  * path is pg-only and not testable here (it degrades to the recent cursor page).
  *
  * Actor wiring mirrors ForumModerationTest / ForumAcceptAnswerTest: a header-driven
- * ActorProvider bound via config('chatom.user.resolver') resolves the acting Actor
+ * ActorProvider registered via config('chatom.actors.providers') resolves the acting Actor
  * from X-Chatom-Actor. openSearchTopic() seats its author as Owner (the store path
  * seats the creator, who therefore holds DeleteAnyMessage — the moderator seat and the
  * hide capability); extra actors are seated explicitly.
@@ -79,7 +80,9 @@ function fsearchActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -92,7 +95,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Keep the side-effect pipes silent on Null transports.

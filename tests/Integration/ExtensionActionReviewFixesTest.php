@@ -8,14 +8,15 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,7 +60,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -72,7 +75,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     $this->spy = fixBroadcastSpy();
@@ -151,7 +154,7 @@ function fixService(): MessageService
  */
 function fixSendCounter(Channel $channel, Actor $sender, string $instanceId = 'cnt-1', array $data = ['label' => 'Votes', 'count' => 0]): Message
 {
-    return fixService()->send(new SendMessageData(
+    return fixService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -178,7 +181,7 @@ function fixSendCounter(Channel $channel, Actor $sender, string $instanceId = 'c
  */
 function fixSendLinkCard(Channel $channel, Actor $sender, string $instanceId = 'lc-1'): Message
 {
-    return fixService()->send(new SendMessageData(
+    return fixService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -498,7 +501,7 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
     // Edit the message — body changes, the document STILL carries the SAME extension
     // node with its ORIGINAL initial snapshot (count 0). The accumulated `data` must
     // be PRESERVED (count stays 3), NOT reset to the snapshot.
-    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -529,7 +532,7 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 
     // Edit to ADD a brand-new instance cnt-2 alongside cnt-1.
-    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
+    fixService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([
         'type' => 'doc',
         'content' => [
             ['type' => 'extension', 'attrs' => [
@@ -567,7 +570,7 @@ it('DELETES an instance row when its node is removed on edit', function (): void
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->exists())->toBeTrue();
 
     // Edit to a plain-text doc with NO extension nodes: the stateful row is pruned.
-    fixService()->edit($message->fresh(), EditMessageData::forMessage($message->fresh(), body: 'just text now'), fixActor((string) $message->sender_id));
+    fixService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: 'just text now'), fixActor((string) $message->sender_id));
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->exists())->toBeFalse()
         ->and(CounterExtension::query()->count())->toBe(0);

@@ -4,103 +4,81 @@ declare(strict_types=1);
 
 namespace Chatom;
 
-use Chatom\Channels\Internal\Services\ChannelService;
-use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Pins\Internal\Services\PinService;
-use Chatom\Reactions\Internal\Services\ReactionService;
-use Chatom\ReadState\ReadReceiptService;
-use Chatom\Realtime\Internal\Services\PresenceService;
-use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\Exceptions\UnknownSpaceException;
-use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Attributes\Api;
+use Chatom\Channels\Contracts\Channels;
+use Chatom\Documents\Contracts\Documents;
+use Chatom\Members\Contracts\Members;
+use Chatom\Mentions\Contracts\Mentions;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Pins\Contracts\Pins;
+use Chatom\Reactions\Contracts\Reactions;
+use Chatom\ReadState\Contracts\ReadState;
+use Chatom\Realtime\Contracts\Realtime;
+use Chatom\Spaces\Contracts\Spaces;
 
-/**
- * The public entry point and façade target for the whole chat domain (Appendix C):
- * one object that hands out the six orchestration services and the space registry,
- * so consumers reach every capability through `Chatom::messages()->send(...)` etc.
- * without wiring each service by hand. It is a thin accessor — all behaviour lives
- * in the injected services; this only exposes them.
- */
+#[Api(since: '1.0')]
 final readonly class Chatom
 {
     public function __construct(
-        private ChannelService $channels,
-        private MessageService $messages,
-        private ReactionService $reactions,
-        private PinService $pins,
-        private ReadReceiptService $readReceipts,
-        private TypingService $typing,
-        private PresenceService $presence,
-        private SpaceRegistry $spaces,
+        private Spaces $spaces,
+        private Channels $channels,
+        private Members $members,
+        private Messages $messages,
+        private Reactions $reactions,
+        private Pins $pins,
+        private Mentions $mentions,
+        private ReadState $readState,
+        private Documents $documents,
+        private Realtime $realtime,
     ) {}
 
-    public function channels(): ChannelService
-    {
-        return $this->channels;
-    }
-
-    public function messages(): MessageService
-    {
-        return $this->messages;
-    }
-
-    public function reactions(): ReactionService
-    {
-        return $this->reactions;
-    }
-
-    public function pins(): PinService
-    {
-        return $this->pins;
-    }
-
-    public function readReceipts(): ReadReceiptService
-    {
-        return $this->readReceipts;
-    }
-
-    public function typing(): TypingService
-    {
-        return $this->typing;
-    }
-
-    public function presence(): PresenceService
-    {
-        return $this->presence;
-    }
-
-    /**
-     * A registered space by name (F6); the default space resolves under 'default'.
-     *
-     * @throws UnknownSpaceException when the space is unknown
-     */
-    public function space(string $name = 'default'): Space
-    {
-        return $this->spaces->get($name);
-    }
-
-    /**
-     * The central space registry (F6).
-     */
-    public function spaces(): SpaceRegistry
+    public function spaces(): Spaces
     {
         return $this->spaces;
     }
 
-    /**
-     * Register a space into the registry at runtime, either from a configured
-     * provider or a ready-built space value object.
-     */
-    public function registerSpace(ChatSpaceProvider|Space $space): void
+    public function channels(): Channels
     {
-        if ($space instanceof ChatSpaceProvider) {
-            $this->spaces->registerProvider($space);
+        return $this->channels;
+    }
 
-            return;
-        }
+    public function members(): Members
+    {
+        return $this->members;
+    }
 
-        $this->spaces->register($space);
+    public function messages(): Messages
+    {
+        return $this->messages;
+    }
+
+    public function reactions(): Reactions
+    {
+        return $this->reactions;
+    }
+
+    public function pins(): Pins
+    {
+        return $this->pins;
+    }
+
+    public function mentions(): Mentions
+    {
+        return $this->mentions;
+    }
+
+    public function readState(): ReadState
+    {
+        return $this->readState;
+    }
+
+    public function documents(): Documents
+    {
+        return $this->documents;
+    }
+
+    public function realtime(): Realtime
+    {
+        return $this->realtime;
     }
 }

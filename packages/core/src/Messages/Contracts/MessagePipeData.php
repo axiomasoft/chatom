@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Contracts;
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Attributes\Spi;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Enums\MessageType;
+
+/**
+ * Read-only message data exposed to application-defined send pipeline stages.
+ */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+interface MessagePipeData
+{
+    public function channelId(): string;
+
+    public function sender(): Actor;
+
+    public function body(): string;
+
+    public function content(): ?MessageDocument;
+
+    public function type(): MessageType;
+
+    public function space(): ?string;
+
+    /** @return array<string, list<object>> */
+    public function contributions(): array;
+}

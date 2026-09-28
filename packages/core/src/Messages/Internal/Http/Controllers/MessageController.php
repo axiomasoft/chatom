@@ -7,20 +7,21 @@ namespace Chatom\Messages\Internal\Http\Controllers;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Chatom;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\MessageRepository;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Http\Requests\DeleteMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\EditMessageRequest;
 use Chatom\Messages\Internal\Http\Requests\SendMessageRequest;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
@@ -41,7 +42,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class MessageController extends Controller
 {
     public function __construct(
-        private readonly Chatom $chatom,
+        private readonly MessageService $messageService,
+        private readonly ChannelService $channels,
         private readonly MessageRepository $messages,
         private readonly SpacePolicyResolver $policies,
         private readonly MessageExtensionResolver $nodes,
@@ -60,7 +62,7 @@ final class MessageController extends Controller
         $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         /** @var CursorPaginator<int, Message> $history */
-        $history = $this->chatom->messages()->history(
+        $history = $this->messageService->history(
             channel: $model,
             cursor: $this->cursor($request, $this->listScope($request, 'messages', (string) $model->getKey())),
             limit: $this->paginationLimit($request),
@@ -110,7 +112,7 @@ final class MessageController extends Controller
             throw new MessageRejectedException(reason: 'attachments_disabled');
         }
 
-        $message = $this->chatom->messages()->send(new SendMessageData(
+        $message = $this->messageService->send(new SendMessageInput(
             channelId: (string) $model->getKey(),
             sender: $this->actor($request),
             body: (string) ($request->validated('body') ?? ''),
@@ -147,7 +149,7 @@ final class MessageController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $edited = $this->chatom->messages()->edit(
+        $edited = $this->messageService->edit(
             message: $model,
             data: $request->toData(),
             actor: $this->actor($request),
@@ -176,7 +178,7 @@ final class MessageController extends Controller
             exception: ActionNotAllowedException::class,
         );
 
-        $this->chatom->messages()->delete(
+        $this->messageService->delete(
             message: $model,
             actor: $actor,
             scope: $this->deleteScope($request),
@@ -211,7 +213,7 @@ final class MessageController extends Controller
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
+        $channel = $this->channels->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");

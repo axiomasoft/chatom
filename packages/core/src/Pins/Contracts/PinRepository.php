@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Contracts;
 
-use Chatom\Pins\Data\PinTransitionContext;
-use Chatom\Pins\Data\PinTransitionResult;
+use Chatom\Pins\Internal\Data\PinTransitionContext;
+use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Models\Pin;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 

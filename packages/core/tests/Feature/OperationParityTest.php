@@ -5,17 +5,18 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Config;
 use Chatom\Core\Tests\Support\SendMessageJob;
 use Chatom\Errors\Enums\ErrorCode;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
@@ -30,7 +31,9 @@ function phpContractActor(string $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -43,7 +46,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     config()->set('chatom.drivers.broadcast', 'null');
 });
@@ -51,19 +54,19 @@ beforeEach(function (): void {
 it('sends the same message through PHP, HTTP and a queued job', function (): void {
     $actorId = '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49';
     $actor = phpContractActor($actorId);
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actorId,
         name: 'parity',
     ));
 
-    $php = app(MessageService::class)->send(new SendMessageData(
+    $php = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'from-php',
     ));
 
-    Bus::dispatchSync(new SendMessageJob(new SendMessageData(
+    Bus::dispatchSync(new SendMessageJob(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'from-job',
@@ -87,12 +90,12 @@ it('sends the same message through PHP, HTTP and a queued job', function (): voi
 it('returns stale_revision from PHP and HTTP for the same expected revision', function (): void {
     $actorId = 'a6048cbd-ca02-ecd4-9376-1171122c6735';
     $actor = phpContractActor($actorId);
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actorId,
         name: 'revisions',
     ));
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $actor,
         body: 'original',
@@ -103,7 +106,7 @@ it('returns stale_revision from PHP and HTTP for the same expected revision', fu
     try {
         app(MessageService::class)->edit(
             message: $message,
-            data: new EditMessageData(body: 'stale-php', expectedRevision: 99),
+            data: new EditMessageInput(body: 'stale-php', expectedRevision: 99),
             actor: $actor,
         );
     } catch (MessageTransitionException $exception) {
@@ -125,7 +128,7 @@ it('cannot bypass MessageType rules through PHP and rejects the same value over 
     expect(MessageType::tryFrom('not-a-type'))->toBeNull();
 
     $actorId = 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actorId,
         name: 'types',

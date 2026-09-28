@@ -73,7 +73,7 @@ The `default_space` is registered **first**, so an explicit space may override t
 | --- | --- | --- |
 | `space(Space $space): Space` | yes | Configure the fluent space (set its id and overrides). |
 | `resolve(): Space` | — | Builds the space from a fresh builder (called by the registry). |
-| `fillMessage(SendMessageData $data): array` | no (hook) | Extra attributes to **persist** on an outgoing message. No-op by default. |
+| `fillMessage(SendMessageInput $data): array` | no (hook) | Extra attributes to **persist** on an outgoing message. No-op by default. |
 | `presentMessage(Message $message): array` | no (hook) | Extra attributes to **expose** when presenting a message. No-op by default. |
 | `pipes(): array` | no (hook) | Extra `MessagePipe` classes to append to the send pipeline. No-op by default. |
 | `booted(Space $space): void` | no (hook) | Runs after the space is registered. No-op by default. |
@@ -388,37 +388,31 @@ return new class extends Migration
 
 ## Using a space at runtime
 
-Most service and DTO calls accept a `?string $space` (defaulting to `'default'`). Pass your space id to route the operation through that space's tables, models, policy, drivers and pipeline:
+Application API commands accept a `?SpaceId` (defaulting to the default space). Pass it to route the operation through that space's tables, models, policy, drivers and pipeline:
 
 ```php
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Channels\Data\CreateChannel;
+use Chatom\Messages\Data\SendMessage;
+use Chatom\Spaces\Data\SpaceId;
 
-$channel = Chatom::channels()->create(new CreateChannelData(
+$space = SpaceId::from('crm_tasks');
+$channel = Chatom::channels()->create(new CreateChannel(
     type: 'messaging',
-    createdBy: $user->getChatomId(),
-    space: 'crm_tasks',
+    createdBy: $userRef,
+    space: $space,
     name: 'Task #4711',
 ));
 
-Chatom::messages()->send(new SendMessageData(
-    channelId: $channel->id,
-    sender: $user,
-    body: 'On it.',
-    space: 'crm_tasks',
-));
+Chatom::messages()->send(SendMessage::text($channel->id, $userRef, 'On it.', $space));
 ```
 
-Resolve a space object or the registry directly when you need to inspect configuration:
+Resolve a public space view when you need its stable id, features or channel types:
 
 ```php
-$space = Chatom::space('crm_tasks');     // throws UnknownSpaceException if unknown
-$space->table('messages');               // "crm_chat_messages"
-$space->idStrategyKey();                 // "ulid"
-$space->featureEnabled('attachments');   // false
-
-Chatom::spaces()->all();                 // ['default' => Space, 'crm_tasks' => Space]
-Chatom::registerSpace(new MySpaceProvider); // register at runtime
+$space = Chatom::spaces()->find(new FindSpace(SpaceId::from('crm_tasks')));
+$space->features;
+$space->channelTypes;
+Chatom::spaces()->all(); // list<SpaceView>
 ```
 
 ## The default space

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -40,6 +40,8 @@ it('does not let the same client key collide across messages that share an insta
 
     expect(CounterExtension::query()->count())->toBe(2)
         ->and(IdempotencyReceipt::query()->count())->toBe(2)
+        ->and(IdempotencyReceipt::query()->pluck('actor_namespace')->unique()->values()->all())
+        ->toBe([str_replace("\0", '\\0', $sender::class)])
         ->and(CounterExtension::query()->where('message_id', $first->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(CounterExtension::query()->where('message_id', $second->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });
@@ -120,7 +122,7 @@ function extensionChannel(Actor $sender): Channel
 
 function extensionMessage(Channel $channel, Actor $sender, string $instanceId): Message
 {
-    return app(MessageService::class)->send(new SendMessageData(
+    return app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

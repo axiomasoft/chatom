@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Events;
 
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -17,6 +17,6 @@ final readonly class MessageSent
 {
     public function __construct(
         public Message $message,
-        public SendMessageData $data,
+        public SendMessageInput $data,
     ) {}
 }

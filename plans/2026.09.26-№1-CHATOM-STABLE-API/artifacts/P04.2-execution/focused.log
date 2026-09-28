@@ -1,0 +1,76 @@
+
+   PASS  Tests\Feature\Api\ApplicationApiTest
+  ✓ it exposes member commands and reports domain errors as ChatomExcep… 0.13s
+  ✓ it exposes reaction and pin commands with matching queries           0.05s
+  ✓ it maps document action failures to the public Chatom exception hie… 0.04s
+  ✓ it exposes mention and read-state queries with a read command        0.05s
+  ✓ it exposes space and channel commands and queries through views      0.04s
+  ✓ it exposes realtime commands and queries with typed actors           0.04s
+  ✓ it exposes message commands and queries without returning models     0.04s
+  ✓ it includes attachment contributions in sent, found, and history me… 0.05s
+
+   PASS  Tests\Feature\Api\ActorRefTypesTest
+  ✓ it rejects actors that no configured provider recognizes             0.01s
+  ✓ it keeps overlapping ids distinct across actor types
+
+   PASS  Tests\Integration\SendMessageAttachmentsTest
+  ✓ it carries attachments[] identically on the send response as on a r… 0.05s
+  ✓ it persists an empty meta as null (matching the extra_data conventi… 0.04s
+  ✓ it includes attachments[] on search hits                             0.05s
+  ✓ it rejects an arbitrary attachment URL and rolls the message back    0.04s
+  ✓ it uses server-owned attachment metadata and rejects a changed type… 0.04s
+  ✓ it persists two attachments preserving order (index 0/1 map to the…  0.04s
+  ✓ it persists one attachment row per AttachmentData linked by message… 0.04s
+  ✓ it eager-loads attachments across a history page without N+1         0.06s
+  ✓ it round-trips a populated meta intact                               0.04s
+  ✓ it does not wipe persisted attachments on an idempotent resend carr… 0.04s
+  ✓ it binds a staged token to the uploader and channel                  0.04s
+  ✓ it exposes an empty attachments[] for a message sent without attach… 0.04s
+  ✓ it resolves a chatom.image node attachmentIndex to the persisted im… 0.04s
+  ✓ it resolves a chatom.voice-message node attachmentIndex to the pers… 0.04s
+  ✓ it leaves no attachment rows when the send is rejected before the b… 0.04s
+  ✓ it does not duplicate attachment rows for an idempotent resend with… 0.04s
+  ✓ it exposes an empty attachments[] on the send response itself (no r… 0.04s
+  ✓ it exposes the persisted attachments[] in the read-back MessageReso… 0.04s
+
+  Tests:    28 passed (100 assertions)
+  Duration: 1.27s
+  Random Order Seed: 1790623063
+
+
+   PASS  Tests\Feature\MessageIdempotencyOutcomeTest
+  ✓ it creates two messages for different keys with the same body        0.10s
+  ✓ it keeps sends without a client key as separate messages and writes… 0.03s
+  ✓ it keeps the same client key independent across channels             0.02s
+  ✓ it rolls the message and delivery intent back with the receipt, the… 0.02s
+  ✓ it persists one mention row when the same keyed send is retried      0.02s
+  ✓ it conflicts when the same key changes a meaning-bearing flag        0.02s
+  ✓ it replays the same key and intent without a second message, child,… 0.02s
+  ✓ it does not let two actors share a client key in one channel         0.02s
+  ✓ it does not dispatch MessageSent again on replay                     0.02s
+  ✓ it does not write a receipt when validation rejects the send         0.01s
+  ✓ it conflicts when the same key carries a different body and writes…  0.02s
+
+   PASS  Tests\Feature\ExtensionActionIdempotencyTest
+  ✓ it conflicts when the same message key changes the action value      0.03s
+  ✓ it writes no receipt when the action has no client key               0.02s
+  ✓ it does not let the same client key collide across messages that sh… 0.02s
+
+  Tests:    14 passed (53 assertions)
+  Duration: 0.39s
+  Random Order Seed: 1790623064
+
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           0.80s
+  ✓ it preserves declared self separately from an explicit class return across PHP versions
+  ✓ it identifies package ownership below a parent directory also named packages
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it classifies every public type and leaks nothing across layers or…  0.88s
+  ✓ it reports every rule on the negative fixtures
+
+  Tests:    5 passed (26 assertions)
+  Duration: 1.73s
+  Random Order Seed: 1790623065
+

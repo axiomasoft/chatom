@@ -25,7 +25,7 @@ Default drivers are `null` broadcast/storage/search/push and `array` presence.
 
 Copy the `app/` tree into the application and register `CommentsServiceProvider`
 in `bootstrap/providers.php`. The provider lists the space FQCNs in
-`config('chatom.spaces')`, points `chatom.user.resolver` at `HeaderActorProvider`,
+`config('chatom.spaces')`, adds `HeaderActorProvider` to `chatom.actors.providers`,
 and registers the `site_a` / `site_b` SQLite connections used by UX03.
 
 Built-in channel types are `messaging`, `team`, and `support`. Quick-start

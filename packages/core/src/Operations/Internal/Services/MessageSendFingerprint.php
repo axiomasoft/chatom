@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
-use Chatom\Documents\MessageDocument;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 
 /**
  * Version 1 of the normalized message.send intent (D19).
@@ -19,12 +18,12 @@ use Chatom\Messages\Data\SendMessageData;
  */
 final readonly class MessageSendFingerprint
 {
-    public static function version1(SendMessageData $data, string $spaceId): OperationFingerprint
+    public static function version1(SendMessageInput $data, string $spaceId): OperationFingerprint
     {
-        $actor = ActorIdentity::from($data->sender);
+        $actor = ReceiptActorNamespace::for($data->sender);
         $intent = [
-            'actor_id' => $actor->id,
-            'actor_namespace' => $actor->namespace,
+            'actor_id' => $actor['id'],
+            'actor_namespace' => $actor['namespace'],
             'body' => $data->body,
             'channel_id' => $data->channelId,
             'space' => $spaceId,

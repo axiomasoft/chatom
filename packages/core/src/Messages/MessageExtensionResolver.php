@@ -6,9 +6,9 @@ namespace Chatom\Messages;
 
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Documents\MessageDocument;
 use Chatom\Messages\Models\Message;
 use Illuminate\Database\Eloquent\Model;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Closure;
 
@@ -49,7 +49,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
         private ForumDocumentInventory $inventory,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
         if ($this->applies($data)) {
             $this->enforce(document: $this->documentOf($data));
@@ -62,7 +62,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
      * Whether the caps apply to this send: a gate-relevant forum post whose sender is
      * BELOW the configured trust threshold. A trusted member (>= threshold) is skipped.
      */
-    private function applies(SendMessageData $data): bool
+    private function applies(MessagePipeData $data): bool
     {
         if (! $this->gatesThisSend($data)) {
             return false;
@@ -71,7 +71,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
         $threshold = (int) config('chatom-forum.moderation.content_limits.below_trust_level', 0);
 
         return ! $this->trust->isAtLeast(
-            memberId: (string) $data->sender->getChatomId(),
+            memberId: (string) $data->sender()->getChatomId(),
             threshold: $threshold,
         );
     }

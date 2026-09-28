@@ -8,9 +8,9 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
@@ -127,7 +127,7 @@ it('replaces the global base pipeline with the space override, then appends type
     $sender = overrideSender();
     $channel = overrideChannelWithMember($sender, type: 'marked');
 
-    $message = app(MessageService::class)->send(new SendMessageData(
+    $message = app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'routed through the override pipeline',
@@ -168,7 +168,7 @@ it('runs the global send pipeline unchanged when the space sets no pipeline over
     $reject = null;
 
     try {
-        app(MessageService::class)->send(new SendMessageData(
+        app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'definitely longer than five',

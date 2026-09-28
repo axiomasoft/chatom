@@ -11,7 +11,7 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Events\MessagesRead;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;

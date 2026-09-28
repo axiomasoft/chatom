@@ -61,8 +61,8 @@ final class CommentsServiceProvider extends ServiceProvider
                 SiteASpaceProvider::class,
                 SiteBSpaceProvider::class,
             ])),
-            'chatom.user.resolver' => HeaderActorProvider::class,
-            'chatom.user.model' => User::class,
+            'chatom.actors.providers' => [HeaderActorProvider::class],
+            'chatom.actors.user_model' => User::class,
         ]);
     }
 }

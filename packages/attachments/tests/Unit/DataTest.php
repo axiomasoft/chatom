@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
-use Chatom\Channels\Data\CreateChannelData;
-use Chatom\Channels\Data\QueryChannelsData;
-use Chatom\Messages\Data\EditMessageData;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Notifications\Data\PushNotificationData;
 
 /**
@@ -43,10 +43,10 @@ function makeActor(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', stri
     };
 }
 
-it('builds SendMessageData from named arguments and applies defaults', function (): void {
+it('builds SendMessageInput from named arguments and applies defaults', function (): void {
     $sender = makeActor();
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: 'ch-1',
         sender: $sender,
         body: 'hello',
@@ -66,11 +66,11 @@ it('builds SendMessageData from named arguments and applies defaults', function 
         ->and($data->silent)->toBeFalse();
 });
 
-it('keeps every explicit value passed to SendMessageData', function (): void {
+it('keeps every explicit value passed to SendMessageInput', function (): void {
     $sender = makeActor(id: 7, name: 'Bot');
     $attachment = new AttachmentData(type: AttachmentType::Image, url: 'https://cdn/x.png', sizeBytes: 10);
 
-    $data = new SendMessageData(
+    $data = new SendMessageInput(
         channelId: 'ch-9',
         sender: $sender,
         body: 'payload',
@@ -139,8 +139,8 @@ it('accepts an AttachmentType instance and camelCase size in AttachmentData::fro
         ->and($data->meta)->toBe([]);
 });
 
-it('builds CreateChannelData from named arguments with defaults', function (): void {
-    $data = new CreateChannelData(
+it('builds CreateChannelInput from named arguments with defaults', function (): void {
+    $data = new CreateChannelInput(
         type: 'direct',
         createdBy: 'a6048cbd-ca02-ecd4-9376-1171122c6735',
     );
@@ -154,8 +154,8 @@ it('builds CreateChannelData from named arguments with defaults', function (): v
         ->and($data->settings)->toBe([]);
 });
 
-it('keeps every explicit value passed to CreateChannelData', function (): void {
-    $data = new CreateChannelData(
+it('keeps every explicit value passed to CreateChannelInput', function (): void {
+    $data = new CreateChannelInput(
         type: 'group',
         createdBy: 42,
         space: 'crm',
@@ -173,15 +173,15 @@ it('keeps every explicit value passed to CreateChannelData', function (): void {
         ->and($data->settings)->toBe(['max' => 100]);
 });
 
-it('builds EditMessageData from named arguments with default null extra data', function (): void {
-    $data = new EditMessageData(body: 'edited');
+it('builds EditMessageInput from named arguments with default null extra data', function (): void {
+    $data = new EditMessageInput(body: 'edited');
 
     expect($data->body)->toBe('edited')
         ->and($data->extraData)->toBeNull();
 });
 
-it('maps snake_case extra_data through EditMessageData::from', function (): void {
-    $data = EditMessageData::from([
+it('maps snake_case extra_data through EditMessageInput::from', function (): void {
+    $data = EditMessageInput::from([
         'body' => 'edited',
         'extra_data' => ['edited' => true],
     ]);
@@ -190,8 +190,8 @@ it('maps snake_case extra_data through EditMessageData::from', function (): void
         ->and($data->extraData)->toBe(['edited' => true]);
 });
 
-it('maps camelCase extraData through EditMessageData::from', function (): void {
-    $data = EditMessageData::from([
+it('maps camelCase extraData through EditMessageInput::from', function (): void {
+    $data = EditMessageInput::from([
         'body' => 'edited',
         'extraData' => ['edited' => true],
     ]);
@@ -199,8 +199,8 @@ it('maps camelCase extraData through EditMessageData::from', function (): void {
     expect($data->extraData)->toBe(['edited' => true]);
 });
 
-it('leaves extra data null when EditMessageData::from omits it', function (): void {
-    $data = EditMessageData::from(['body' => 'edited']);
+it('leaves extra data null when EditMessageInput::from omits it', function (): void {
+    $data = EditMessageInput::from(['body' => 'edited']);
 
     expect($data->body)->toBe('edited')
         ->and($data->extraData)->toBeNull();
@@ -235,8 +235,8 @@ it('defaults custom data to empty array in PushNotificationData::from', function
     expect($data->data)->toBe([]);
 });
 
-it('builds QueryChannelsData from named arguments with defaults', function (): void {
-    $data = new QueryChannelsData;
+it('builds QueryChannelsInput from named arguments with defaults', function (): void {
+    $data = new QueryChannelsInput;
 
     expect($data->type)->toBeNull()
         ->and($data->space)->toBeNull()
@@ -245,8 +245,8 @@ it('builds QueryChannelsData from named arguments with defaults', function (): v
         ->and($data->limit)->toBe(50);
 });
 
-it('keeps every explicit value passed to QueryChannelsData', function (): void {
-    $data = new QueryChannelsData(
+it('keeps every explicit value passed to QueryChannelsInput', function (): void {
+    $data = new QueryChannelsInput(
         type: 'group',
         space: 'crm',
         includeArchived: true,

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Http\Contract\ContractFiles;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Testkit\ContractSchema;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -43,7 +44,9 @@ function schemaActor(string $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -55,14 +58,14 @@ beforeEach(function (): void {
             return schemaActor((string) $id);
         }
     };
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
 it('validates live channel and message resources against JSON Schema 2020-12', function (): void {
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'schema',

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -37,7 +38,9 @@ function concurrencyActor(string $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -49,14 +52,14 @@ beforeEach(function (): void {
             return concurrencyActor((string) $id);
         }
     };
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     config()->set('chatom.drivers.broadcast', 'null');
 });
 
 it('accepts If-Match as the same revision clock and returns 412 when it is stale', function (): void {
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'etag',
@@ -91,7 +94,7 @@ it('accepts If-Match as the same revision clock and returns 412 when it is stale
 
 it('rejects a missing revision and a mismatched If-Match/body pair', function (): void {
     $actor = 'a6048cbd-ca02-ecd4-9376-1171122c6735';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'precondition',
@@ -117,7 +120,7 @@ it('rejects a missing revision and a mismatched If-Match/body pair', function ()
 
 it('returns 409 fingerprint_mismatch when the same client key carries a different body', function (): void {
     $actor = 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b';
-    $channel = app(ChannelService::class)->create(new CreateChannelData(
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: $actor,
         name: 'receipt',

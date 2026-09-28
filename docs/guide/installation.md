@@ -141,9 +141,8 @@ If you use chatom's bundled REST API, every protected route runs the `chatom.use
 
 ```php [Default — guard's user]
 // No configuration needed.
-// AuthActorProvider resolves the acting Actor from the active
-// auth guard whenever the authenticated user implements Actor.
-// (resolveById uses chatom.user.model — see below.)
+// EloquentUserProvider resolves the acting Actor from the active
+// auth guard and resolves ids through chatom.actors.user_model.
 ```
 
 ```php [Custom — bind a ActorProvider]
@@ -151,40 +150,50 @@ namespace App\Chat;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Enums\ActorKind;
 use Illuminate\Http\Request;
 
 final class TokenActorProvider implements ActorProvider
 {
-    public function resolveFromRequest(Request $request): ?Actor
+    public function type(): string { return 'user'; }
+
+    public function kind(): ActorKind { return ActorKind::Human; }
+
+    public function resolveMany(array $ids): array
     {
-        // e.g. read a bearer token / API key and return your Actor
-        return $request->user(); // when it implements Actor
+        return \App\Models\User::query()->whereKey($ids)->get()
+            ->mapWithKeys(fn (Actor $actor) => [(string) $actor->getChatomId() => $actor])
+            ->all();
     }
 
-    public function resolveById(string|int $id): ?Actor
+    public function recognizes(Actor $actor): bool
     {
-        return \App\Models\User::query()->find($id);
+        return $actor instanceof \App\Models\User;
+    }
+
+    public function fromRequest(Request $request): ?Actor
+    {
+        return $request->user() instanceof Actor ? $request->user() : null;
     }
 }
 ```
 
 :::
 
-Point chatom at your resolver via env (read by `config('chatom.user.resolver')`):
+Register the provider in the published config:
 
-```dotenv
-# Custom acting-user resolution (FQCN of your ActorProvider)
-CHATOM_ACTOR_PROVIDER="App\Chat\TokenActorProvider"
-
-# Actor model used to resolve an actor by id (defaults to none).
-# AuthActorProvider::resolveById() returns null unless this is set.
-CHATOM_USER_MODEL="App\Models\User"
+```php
+'actors' => [
+    'providers' => [\App\Chat\TokenActorProvider::class],
+    'user_model' => \App\Models\User::class,
+    'default_type' => 'user',
+],
 ```
 
-When `CHATOM_ACTOR_PROVIDER` is unset, chatom uses the bundled `AuthActorProvider`, which returns the guard's authenticated user when it implements `Actor`.
+When `actors.providers` is empty, chatom uses the bundled `EloquentUserProvider` with the authenticated guard user and `actors.user_model`.
 
 ::: warning Pure-domain / no-REST use
-If you call the domain services directly (e.g. `Chatom::messages()->send(...)`) instead of the REST API, you pass the `Actor` actor in yourself and **no** `ActorProvider` is needed — the middleware and resolver only exist for the HTTP access layer.
+The PHP Application API uses `ActorRef` values and resolves them through `ActorDirectory`, so every referenced type needs a registered provider.
 :::
 
 ## Publish tags

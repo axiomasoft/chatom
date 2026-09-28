@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Services;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\ChatManager;
 use Chatom\Documents\Events\ExtensionUpdated;
 use Chatom\Events\EventEnvelope;
@@ -14,8 +16,10 @@ use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
+use Chatom\ReadState\Contracts\ReadState;
+use Chatom\ReadState\Data\UnreadCount;
 use Chatom\ReadState\Events\MessagesRead;
-use Chatom\ReadState\ReadReceiptService;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\ScopeResolver;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -57,7 +61,8 @@ final readonly class BroadcastDomainEvents
         private ChatManager $manager,
         private ScopeResolver $scopes,
         private ChannelTypeRegistry $channelTypes,
-        private ReadReceiptService $readReceipts,
+        private ReadState $readState,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -315,6 +320,7 @@ final readonly class BroadcastDomainEvents
 
         $channelId = (string) $channel->getKey();
         $readerId = (string) $event->reader->getChatomId();
+        $space = $this->spaceOf($channel);
 
         $this->fanOut(
             model: $channel,
@@ -343,7 +349,11 @@ final readonly class BroadcastDomainEvents
                 // persisted the reader's cursor (markMemberRead) before this subscriber
                 // runs, so the count is correct here; only the toUser fan-out itself is
                 // deferred to after-commit (fanOutToViewer).
-                'unread_count' => $this->readReceipts->unreadCount(channel: $channel, actor: $event->reader),
+                'unread_count' => $this->readState->unreadCount(new UnreadCount(
+                    channel: ChannelId::from($channelId),
+                    actor: $this->actors->refOf($event->reader),
+                    space: SpaceId::from($space->getId()),
+                )),
             ],
         );
     }

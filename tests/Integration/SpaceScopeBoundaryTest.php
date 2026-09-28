@@ -12,11 +12,11 @@ use Chatom\ChatManager;
 use Chatom\Chatom;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -26,6 +26,7 @@ use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Spaces\SpaceRegistry;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -62,7 +63,9 @@ function scopeBoundActor(string|int $id): Actor
 beforeEach(function (): void {
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -75,7 +78,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
     config()->set('chatom.drivers.broadcast', 'null');
 });
@@ -225,7 +228,7 @@ it('throws UnknownSpaceException for an unknown PHP space selector', function ()
     expect(fn () => app(ChannelService::class)->find(id: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb', space: 'ghost'))
         ->toThrow(UnknownSpaceException::class, 'Unknown chatom space [ghost].');
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
         sender: scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa'),
         body: 'nope',
@@ -273,21 +276,21 @@ it('keeps slow-mode cache claims from crossing overlapping channel ids', functio
     scopeBoundSeat('alpha', $sender, $channelId);
     scopeBoundSeat('beta', $sender, $channelId);
 
-    app(MessageService::class)->send(new SendMessageData(
+    app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
         sender: $sender,
         body: 'alpha first',
         space: 'alpha',
     ));
 
-    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
         sender: $sender,
         body: 'alpha too soon',
         space: 'alpha',
     )))->toThrow(RateLimitExceededException::class);
 
-    $beta = app(MessageService::class)->send(new SendMessageData(
+    $beta = app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
         sender: $sender,
         body: 'beta still allowed',

@@ -44,10 +44,10 @@ Every legitimate way a feature package reaches into the core is one of these; an
 | Mechanism | How it's declared | Example |
 | --- | --- | --- |
 | **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; extendable at runtime via `ChatManager::extend()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
-| **Space provider** | An abstract `ChatSpaceProvider` base class, listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe); registrable at runtime via `Chatom::registerSpace()` | A forum space provider extending `ChatSpaceProvider` |
+| **Space provider** | An abstract `ChatSpaceProvider` base class listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe) | A forum space provider extending `ChatSpaceProvider` |
 | **Named pipeline positions** | `chatom.pipeline.send_message` (the full base list) plus a channel type's `extra_pipes` plus a space's `pipes()` (append) / `pipeline()` (full replacement); governed by the `MessagePipe` contract | Companion-package pipes anchored `after:<core pipe>` |
 | **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.nodes`; each entry names a handler class and a payload class | Built-in document presets; poll and voice-message packages register their own node types |
-| **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `ActorProvider` (`chatom.user.resolver`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
+| **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `ActorProvider` (`chatom.actors.providers`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
 | **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The core channel/message/reaction/pin/mention repository contracts; attachment repositories belong to attachments |
 | **Container tags** | A class constant names the tag; multiple implementations of one role are collected under it | Available as a mechanism; not every axis in the package uses it today, but it is the sanctioned way to add a "list of providers" seam |
 

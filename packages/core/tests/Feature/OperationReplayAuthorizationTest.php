@@ -5,15 +5,15 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Documents\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Models\IdempotencyReceipt;
@@ -257,9 +257,9 @@ function replayChannel(Actor $sender): Channel
     return $channel;
 }
 
-function replaySend(Channel $channel, Actor $sender, string $body, string $key): SendMessageData
+function replaySend(Channel $channel, Actor $sender, string $body, string $key): SendMessageInput
 {
-    return new SendMessageData(
+    return new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: $body,
@@ -269,7 +269,7 @@ function replaySend(Channel $channel, Actor $sender, string $body, string $key):
 
 function replayExtensionMessage(Channel $channel, Actor $sender, string $instanceId): Message
 {
-    return app(MessageService::class)->send(new SendMessageData(
+    return app(MessageService::class)->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',

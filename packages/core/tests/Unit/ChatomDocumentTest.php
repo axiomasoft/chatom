@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**

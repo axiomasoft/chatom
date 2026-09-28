@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Repair\Enums\RepairOutcome;
@@ -28,7 +28,7 @@ final class DlqRedrive
      * @param  list<string>  $identities  event_id|destination_revision
      * @return array<string, mixed>
      */
-    public function dryRun(array $identities, ActorIdentity $actor): array
+    public function dryRun(array $identities, ActorRef $actor): array
     {
         $rows = [];
 
@@ -56,7 +56,7 @@ final class DlqRedrive
      * @param  list<string>  $identities
      * @return array<string, mixed>
      */
-    public function apply(array $identities, ActorIdentity $actor): array
+    public function apply(array $identities, ActorRef $actor): array
     {
         $results = [];
 
@@ -74,7 +74,7 @@ final class DlqRedrive
     /**
      * @return array<string, mixed>
      */
-    private function applyOne(string $identity, ActorIdentity $actor): array
+    private function applyOne(string $identity, ActorRef $actor): array
     {
         $delivery = $this->find($identity);
 
@@ -190,7 +190,7 @@ final class DlqRedrive
      * @param  list<string>  $identities
      */
     private function audit(
-        ActorIdentity $actor,
+        ActorRef $actor,
         array $identities,
         RepairOutcome $outcome,
         ?string $reason = null,

@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\ActorIdentity;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
-use Chatom\Documents\MessageDocument;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -44,7 +45,9 @@ beforeEach(function (): void {
 
     $resolver = new class implements ActorProvider
     {
-        public function resolveFromRequest(Request $request): ?Actor
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
         {
             $id = $request->header('X-Chatom-Actor');
 
@@ -57,7 +60,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.user.resolver', $resolver::class);
+    config()->set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -119,11 +122,11 @@ function attachService(): MessageService
 /** Seed a server-owned validated upload; this suite exercises send/read, not storage. */
 function attachStaged(AttachmentData $data, Actor $sender, Channel $channel): AttachmentData
 {
-    $identity = ActorIdentity::from($sender);
+    $identity = app(ActorDirectory::class)->refOf($sender);
     $row = Attachment::query()->create([
         'message_id' => null,
         'channel_id' => (string) $channel->getKey(),
-        'actor_namespace' => $identity->namespace,
+        'actor_namespace' => $identity->type,
         'actor_id' => $identity->id,
         'state' => MediaState::Validated,
         'storage_key' => $data->url,
@@ -174,7 +177,7 @@ it('persists one attachment row per AttachmentData linked by message_id', functi
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'with a file',
@@ -208,7 +211,7 @@ it('persists two attachments preserving order (index 0/1 map to the right rows)'
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'two files',
@@ -247,7 +250,7 @@ it('exposes the persisted attachments[] in the read-back MessageResource', funct
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'with files',
@@ -294,7 +297,7 @@ it('carries attachments[] identically on the send response as on a read-back', f
 
     // PersistAttachments eager-loads the rows onto the context message, so the send
     // response (the returned model) already exposes attachments[] — no re-read.
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'echo',
@@ -328,7 +331,7 @@ it('exposes an empty attachments[] for a message sent without attachments', func
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no files here',
@@ -368,7 +371,7 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
         ],
     ]);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -423,7 +426,7 @@ it('resolves a chatom.image node attachmentIndex to the persisted image attachme
         ],
     ]);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -462,7 +465,7 @@ it('persists an empty meta as null (matching the extra_data convention)', functi
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'meta empty',
@@ -494,7 +497,7 @@ it('round-trips a populated meta intact', function (): void {
 
     $meta = ['width' => 1920, 'height' => 1080, 'waveform' => [1, 2, 3], 'nested' => ['a' => 'b']];
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'meta full',
@@ -528,7 +531,7 @@ it('eager-loads attachments across a history page without N+1', function (): voi
 
     // Five messages, each carrying two attachments.
     foreach (range(1, 5) as $i) {
-        attachService()->send(new SendMessageData(
+        attachService()->send(new SendMessageInput(
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: "m{$i}",
@@ -593,7 +596,7 @@ it('leaves no attachment rows when the send is rejected before the boundary', fu
         ],
     ]);
 
-    expect(fn () => attachService()->send(new SendMessageData(
+    expect(fn () => attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
@@ -624,7 +627,7 @@ it('exposes an empty attachments[] on the send response itself (no re-read)', fu
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'no files, but the key must be present',
@@ -666,8 +669,8 @@ it('does not duplicate attachment rows for an idempotent resend with the same pa
         ]],
     ];
 
-    $first = attachService()->send(new SendMessageData(...$payload));
-    $second = attachService()->send(new SendMessageData(...$payload));
+    $first = attachService()->send(new SendMessageInput(...$payload));
+    $second = attachService()->send(new SendMessageInput(...$payload));
 
     // Same message (idempotent), and exactly ONE attachment row total — not two.
     expect($second->getKey())->toBe($first->getKey())
@@ -687,7 +690,7 @@ it('does not wipe persisted attachments on an idempotent resend carrying an empt
     ];
 
     // First send carries an attachment.
-    $first = attachService()->send(new SendMessageData(
+    $first = attachService()->send(new SendMessageInput(
         ...$base,
         contributions: ['attachments' => [
             attachStaged(new AttachmentData(
@@ -702,7 +705,7 @@ it('does not wipe persisted attachments on an idempotent resend carrying an empt
 
     // Resend with the SAME client_message_id but NO attachments must not delete the
     // row the first send persisted (the write is guarded; only the load runs).
-    $second = attachService()->send(new SendMessageData(...$base));
+    $second = attachService()->send(new SendMessageInput(...$base));
 
     expect($second->getKey())->toBe($first->getKey())
         ->and(Attachment::query()->where('message_id', $first->getKey())->count())->toBe(1);
@@ -721,7 +724,7 @@ it('includes attachments[] on search hits', function (): void {
     $sender = attachSender('f6777f75-a72a-bf7b-2ecc-e3b51f5a98d8');
     $channel = attachChannel($sender);
 
-    attachService()->send(new SendMessageData(
+    attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'a searchable needle body',
@@ -758,7 +761,7 @@ it('rejects an arbitrary attachment URL and rolls the message back', function ()
     $sender = attachSender();
     $channel = attachChannel($sender);
 
-    expect(fn () => attachService()->send(new SendMessageData(
+    expect(fn () => attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'unvalidated reference',
@@ -784,7 +787,7 @@ it('binds a staged token to the uploader and channel', function (): void {
     $staged = attachStaged(new AttachmentData(AttachmentType::Image, 'https://cdn.test/owned.png', 10), $owner, $channel);
 
     foreach ([[$other, $channel], [$owner, $otherChannel]] as [$sender, $target]) {
-        expect(fn () => attachService()->send(new SendMessageData(
+        expect(fn () => attachService()->send(new SendMessageInput(
             channelId: (string) $target->getKey(),
             sender: $sender,
             body: 'wrong owner or channel',
@@ -807,14 +810,14 @@ it('uses server-owned attachment metadata and rejects a changed type or size', f
         ['width' => 40],
     ), $sender, $channel);
 
-    expect(fn () => attachService()->send(new SendMessageData(
+    expect(fn () => attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'wrong size',
         contributions: ['attachments' => [new AttachmentData(AttachmentType::Image, $staged->url, 1)]],
     )))->toThrow(MessageRejectedException::class);
 
-    $message = attachService()->send(new SendMessageData(
+    $message = attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'server metadata wins',
@@ -825,7 +828,7 @@ it('uses server-owned attachment metadata and rejects a changed type or size', f
     expect($row->name)->toBe('verified.png')
         ->and($row->meta)->toBe(['width' => 40]);
 
-    expect(fn () => attachService()->send(new SendMessageData(
+    expect(fn () => attachService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'token replay',

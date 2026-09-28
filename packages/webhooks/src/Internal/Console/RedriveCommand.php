@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Console;
 
-use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Webhooks\Internal\Services\DlqRedrive;
 use Illuminate\Console\Command;
 
@@ -26,7 +26,7 @@ final class RedriveCommand extends Command
             array_map(static fn (mixed $id): string => (string) $id, (array) $this->option('identity')),
             static fn (string $id): bool => $id !== '',
         ));
-        $actor = new ActorIdentity(namespace: 'operator', id: (string) $this->option('actor'));
+        $actor = ActorRef::of(type: 'operator', id: (string) $this->option('actor'));
         $payload = $this->option('apply')
             ? $redrive->apply(identities: $identities, actor: $actor)
             : $redrive->dryRun(identities: $identities, actor: $actor);

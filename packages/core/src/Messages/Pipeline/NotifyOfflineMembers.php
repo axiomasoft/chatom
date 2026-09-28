@@ -7,7 +7,7 @@ namespace Chatom\Messages\Pipeline;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\ChatManager;
 use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\SpaceRegistry;
@@ -36,7 +36,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         private SpaceRegistry $spaces,
     ) {}
 
-    public function handle(SendMessageData $data, Closure $next): mixed
+    public function handle(SendMessageInput $data, Closure $next): mixed
     {
         if (! $this->context->hasMessage() || $data->silent) {
             return $next($data);
@@ -63,7 +63,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
      *
      * @return array<int, string|int>
      */
-    private function offlineRecipients(SendMessageData $data): array
+    private function offlineRecipients(SendMessageInput $data): array
     {
         return $this->channels->notifiableMemberIds(
             channelId: $data->channelId,
@@ -85,7 +85,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         return $this->presence->exists("online:{$userId}");
     }
 
-    private function notification(SendMessageData $data): PushNotificationData
+    private function notification(SendMessageInput $data): PushNotificationData
     {
         $message = $this->context->message();
 
