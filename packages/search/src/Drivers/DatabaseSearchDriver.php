@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Drivers;
 
-use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Contracts\Drivers\SearchDriver;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Support\Collection;
 
 /**

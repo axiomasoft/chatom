@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Capability;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Capabilities\CapabilityState;
-use Chatom\Capabilities\PanelCapabilities;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
+use Chatom\Capabilities\Internal\Services\PanelCapabilities;
 use Chatom\Chatom;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Errors\ErrorCode;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Exceptions\Capabilities\CapabilityAbsentException;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Facades\Chatom as ChatomFacade;
-use Chatom\Http\UserResolution\IdChatable;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageType;
 
 it('keeps facade @method lines identical to the manager public proxies', function (): void {
     $manager = new ReflectionClass(Chatom::class);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Moderation;
 
-use Chatom\Content\ChatomDocument;
+use Chatom\Documents\ChatomDocument;
 
 /**
  * Read-only counter of the moderation-relevant node kinds in a chatom document — the

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Chatom;
 
-use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 
 final class RecordingBroadcastDriver implements BroadcastDriver
 {

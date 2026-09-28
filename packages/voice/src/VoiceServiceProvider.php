@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Voice;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\ExtensionTypeDefinition;
 use Chatom\Voice\Data\VoiceData;
 use Chatom\Voice\Probes\FfprobeAttachmentProbe;
 use Illuminate\Support\ServiceProvider;

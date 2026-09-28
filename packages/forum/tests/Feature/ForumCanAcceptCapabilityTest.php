@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Chatom\Forum\Models\Panel\ForumMember;
+use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

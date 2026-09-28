@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Tests\Support;
 
-use Chatom\Configuration\RuntimeDefinitions;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Documents\ExtensionRegistry;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\ChannelTypeRegistry;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Spaces\PanelRegistry;
 
 /**
  * Test helper that RENAMES the forum's own panel to a dedicated custom name and rebuilds

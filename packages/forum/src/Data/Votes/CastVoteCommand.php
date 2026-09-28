@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\Votes;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Messages\Message;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Messages\Models\Message;
 
 /**
  * Command describing a vote cast on a forum post: the post, the voter and the signed

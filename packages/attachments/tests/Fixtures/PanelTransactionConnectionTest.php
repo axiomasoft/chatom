@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 class TxnAlphaChannel extends Channel
 {

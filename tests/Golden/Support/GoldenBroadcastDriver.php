@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Golden\Support;
 
-use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 
 final class GoldenBroadcastDriver implements BroadcastDriver
 {

@@ -27,7 +27,7 @@ Both producers share three guarantees:
 
 ## The `BroadcastDriver` contract
 
-All realtime fan-out goes through one transport-agnostic interface, `Chatom\Contracts\Drivers\BroadcastDriver`:
+All realtime fan-out goes through one transport-agnostic interface, `Chatom\Realtime\Contracts\BroadcastDriver`:
 
 ```php
 interface BroadcastDriver
@@ -117,7 +117,7 @@ With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for y
 
 ## `message.created` via the pipeline
 
-The `Chatom\Pipeline\Pipes\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
+The `Chatom\Messages\Pipeline\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
 
 ```php
 public function handle(SendMessageData $data, Closure $next): mixed

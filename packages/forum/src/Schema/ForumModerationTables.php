@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Schema;
 
-use Chatom\Contracts\IdStrategy;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
-use Chatom\Panels\Panel;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 /**

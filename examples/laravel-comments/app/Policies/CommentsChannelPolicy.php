@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Channels\Channel;
-use Chatom\Policies\Channels\ChannelPolicy;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Channels\Models\Channel;
 
 readonly class CommentsChannelPolicy extends ChannelPolicy
 {

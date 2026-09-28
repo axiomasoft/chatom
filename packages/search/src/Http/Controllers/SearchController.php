@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Http\Controllers;
 
+use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
-use Chatom\Http\Resources\MessageResource;
-use Chatom\Models\Channels\Channel;
-use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Search\Services\SearchService;
 use Illuminate\Http\Request;
 

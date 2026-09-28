@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Http\Resources\MessageResource;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Mentions\Mention;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\Config;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Config;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 

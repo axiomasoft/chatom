@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelMigrationGenerator;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Spaces\Internal\Services\PanelMigrationGenerator;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;

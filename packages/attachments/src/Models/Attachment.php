@@ -6,9 +6,9 @@ namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
-use Chatom\Models\Concerns\HasChatomKey;
-use Chatom\Models\Messages\Message;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
+use Chatom\Messages\Models\Message;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

@@ -7,7 +7,7 @@ namespace Chatom\Forum\Actions\Subscriptions;
 use Chatom\Forum\Data\Subscriptions\DeleteSubscriptionCommand;
 use Chatom\Forum\Repositories\Subscriptions\ForumSubscriptionStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 
 /**
  * Deletes a subscriber's watch on a forum target. Idempotent: deleting an absent

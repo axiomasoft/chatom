@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Audit;
 
-use Chatom\Contracts\Audit\AuditRecorder;
-use Chatom\Data\Audit\AuditRecord;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Telemetry\Redactor;
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Telemetry\Internal\Services\Redactor;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;

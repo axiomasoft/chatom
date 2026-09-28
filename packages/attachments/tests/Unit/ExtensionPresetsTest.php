@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
 use Chatom\Attachments\ImagePreset;
-use Chatom\Contracts\Extensions\ExtensionPayload;
-use Chatom\Data\Extensions\LinkCardData;
-use Chatom\Support\ExtensionPresets;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\LinkCardData;
+use Chatom\Documents\ExtensionPresets;
 
 /*
 |--------------------------------------------------------------------------

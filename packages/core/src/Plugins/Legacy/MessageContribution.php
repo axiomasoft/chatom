@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Legacy;
 
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Panel;
 use Illuminate\Http\Request;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

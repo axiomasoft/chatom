@@ -6,8 +6,8 @@ namespace Chatom\Attachments\Drivers;
 
 use Carbon\CarbonImmutable;
 use Chatom\Attachments\AttachmentsConfig;
-use Chatom\Contracts\Drivers\AddressableStorageDriver;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
+use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Pins\PinTransitionCode;
-use Chatom\Enums\Reactions\ReactionTransitionCode;
-use Chatom\Events\Pins\MessagePinned;
-use Chatom\Events\Reactions\ReactionAdded;
-use Chatom\Exceptions\Pins\PinTransitionException;
-use Chatom\Exceptions\Reactions\ReactionTransitionException;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Pins\PinService;
-use Chatom\Services\Reactions\ReactionService;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Models\Message;
+use Chatom\Pins\Enums\PinTransitionCode;
+use Chatom\Pins\Events\MessagePinned;
+use Chatom\Pins\Exceptions\PinTransitionException;
+use Chatom\Pins\Internal\Services\PinService;
+use Chatom\Reactions\Enums\ReactionTransitionCode;
+use Chatom\Reactions\Events\ReactionAdded;
+use Chatom\Reactions\Exceptions\ReactionTransitionException;
+use Chatom\Reactions\Internal\Services\ReactionService;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

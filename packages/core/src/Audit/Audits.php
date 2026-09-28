@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Audit;
 
-use Chatom\Contracts\Audit\AuditRecorder;
-use Chatom\Data\Audit\AuditRecord;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Operations\ActorIdentity;
+use Chatom\Actors\ActorIdentity;
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
 
 /**

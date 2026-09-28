@@ -8,8 +8,8 @@ use App\Chatom\SiteB\Channel;
 use App\Chatom\SiteB\Member;
 use App\Chatom\SiteB\Message;
 use App\Chatom\SiteB\Reaction;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\Panel;
 
 final class SiteBPanelProvider extends ChatPanelProvider
 {

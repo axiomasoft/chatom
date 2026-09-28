@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Models\Message;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
 use Illuminate\Database\QueryException;

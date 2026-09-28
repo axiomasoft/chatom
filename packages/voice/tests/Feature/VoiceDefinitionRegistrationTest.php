@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
-use Chatom\Content\ChatomDocument;
-use Chatom\Content\DocumentValidator;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\ExtensionRegistry;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Channels\Models\Channel;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Chatom\Testkit\StagedAttachment;
 use Chatom\Voice\Data\VoiceData;
 use Chatom\Voice\VoiceServiceProvider;

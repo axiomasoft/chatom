@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
 
 class PipelineMarkerRecorder
 {

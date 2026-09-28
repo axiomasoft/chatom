@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Topics;
 
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Config;
 use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomKey;
-use Chatom\Support\Config;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,8 +53,8 @@ use Illuminate\Support\Carbon;
 final class ForumTopic extends Model
 {
     use HasChatomKey, UsesForumPanel {
-        UsesForumPanel::getConnectionName insteadof HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_topics';

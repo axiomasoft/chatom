@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Concurrency;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Extensions\ExtensionHandler;
-use Chatom\Contracts\Extensions\ProjectsActionState;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Testkit\Fixtures\Extensions\CounterHandler;
 use Illuminate\Database\Eloquent\Model;
 

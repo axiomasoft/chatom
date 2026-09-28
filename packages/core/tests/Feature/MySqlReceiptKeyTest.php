@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Operations\OperationReceiptStore;
-use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Operations\OperationFingerprint;
-use Chatom\Operations\ReceiptCompletion;
-use Chatom\Operations\ReceiptIntent;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Data\ReceiptCompletion;
+use Chatom\Operations\Data\ReceiptIntent;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 

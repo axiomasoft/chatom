@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\Contracts\OutboundEventSink;
-use Chatom\Outbox\OutboxEvent;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 
 it('stages a settled event with only the core provider installed', function (): void {
     expect(app(OutboundEventSink::class))->toBeInstanceOf(OutboxWriter::class);

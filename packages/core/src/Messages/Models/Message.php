@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Models;
+
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Config;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Enums\PositionSource;
+use Chatom\Reactions\Models\Reaction;
+use Chatom\Support\Internal\Models\Concerns\HasExtraData;
+use Chatom\Support\Models\Concerns\HasChatomKey;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * A message posted to a channel: its kind, body, acceptance status and the
+ * threading / reply pointers.
+ *
+ * @property MessageType $type
+ * @property array<string, mixed>|null $content
+ * @property string|null $body
+ * @property MessageStatus $status
+ * @property bool $silent
+ * @property int $position
+ * @property PositionSource $position_source
+ * @property int $revision
+ * @property int $reply_count
+ * @property string|null $client_message_id
+ * @property array<string, mixed>|null $reaction_summary
+ * @property Carbon|null $edited_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+class Message extends Model
+{
+    use HasChatomKey;
+    use HasExtraData;
+    use SoftDeletes;
+
+    protected $guarded = [];
+
+    /**
+     * Base entity key for per-panel subclasses (D13). Unused on the default
+     * panel, where getTable() resolves through Support\Config.
+     */
+    protected string $chatomEntity = 'messages';
+
+    public function getTable(): string
+    {
+        return $this->table ?? Config::table('messages');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Message $message): void {
+            if ($message->getAttribute('position') !== null) {
+                return;
+            }
+
+            $channelId = $message->getAttribute('channel_id');
+
+            if ($channelId === null || $channelId === '') {
+                return;
+            }
+
+            $next = (int) static::query()
+                ->where('channel_id', $channelId)
+                ->max('position') + 1;
+
+            $message->setAttribute('position', max(1, $next));
+            $message->setAttribute('position_source', $message->getAttribute('position_source') ?? PositionSource::Commit);
+            $message->setAttribute('revision', $message->getAttribute('revision') ?? 1);
+        });
+    }
+
+    /**
+     * @return BelongsTo<Channel, $this>
+     */
+    public function channel(): BelongsTo
+    {
+        /** @var class-string<Channel> $related */
+        $related = $this->chatomRelatedModel('channel');
+
+        return $this->belongsTo(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    public function replyTo(): BelongsTo
+    {
+        /** @var class-string<Message> $related */
+        $related = $this->chatomRelatedModel('message');
+
+        return $this->belongsTo(related: $related, foreignKey: 'reply_to_id');
+    }
+
+    /**
+     * @return HasMany<Reaction, $this>
+     */
+    public function reactions(): HasMany
+    {
+        /** @var class-string<Reaction> $related */
+        $related = $this->chatomRelatedModel('reaction');
+
+        return $this->hasMany(related: $related, foreignKey: 'message_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => MessageType::class,
+            'content' => 'array',
+            'status' => MessageStatus::class,
+            'silent' => 'boolean',
+            'position' => 'integer',
+            'position_source' => PositionSource::class,
+            'revision' => 'integer',
+            'reply_count' => 'integer',
+            'reaction_summary' => 'array',
+            'edited_at' => 'datetime',
+        ];
+    }
+}

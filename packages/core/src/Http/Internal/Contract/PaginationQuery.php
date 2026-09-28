@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Http\Internal\Contract;
+
+use Chatom\Configuration\Config;
+use Illuminate\Http\Request;
+
+/**
+ * Integer page size in `1..configured max`. Zero, negatives, floats, arrays and
+ * numeric strings with leading zeros are rejected, never coerced.
+ */
+final class PaginationQuery
+{
+    public static function limit(Request $request): ?int
+    {
+        if (! $request->exists('limit')) {
+            return null;
+        }
+
+        $limit = $request->input('limit');
+        $max = Config::paginationMax();
+
+        if (is_int($limit)) {
+            if ($limit < 1 || $limit > $max) {
+                HttpError::validation(['limit' => ["The limit must be an integer in 1..{$max}."]]);
+            }
+
+            return $limit;
+        }
+
+        if (is_string($limit) && preg_match('/^[1-9]\d*$/', $limit) === 1) {
+            $value = (int) $limit;
+
+            if ($value > $max) {
+                HttpError::validation(['limit' => ["The limit must be an integer in 1..{$max}."]]);
+            }
+
+            return $value;
+        }
+
+        HttpError::validation(['limit' => ["The limit must be an integer in 1..{$max}."]]);
+    }
+
+    public static function cursor(Request $request, string $scope): ?string
+    {
+        if (! $request->exists('cursor')) {
+            return null;
+        }
+
+        $cursor = $request->input('cursor');
+
+        if ($cursor === null || $cursor === '') {
+            return null;
+        }
+
+        if (! is_string($cursor)) {
+            HttpError::validation(['cursor' => ['The cursor must be an opaque string.']]);
+        }
+
+        return HistoryCursor::unwrap($cursor, $scope);
+    }
+
+    public static function bindScope(Request $request, string $scope): void
+    {
+        $request->attributes->set('chatom_cursor_scope', $scope);
+    }
+}

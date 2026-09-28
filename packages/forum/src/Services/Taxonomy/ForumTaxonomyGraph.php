@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Services\Taxonomy;
 
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**

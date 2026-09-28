@@ -6,7 +6,7 @@ namespace Chatom\Presence;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Chatom\Contracts\Presence\PresenceStore;
+use Chatom\Realtime\Contracts\PresenceStore;
 use Illuminate\Contracts\Cache\Repository;
 
 /**

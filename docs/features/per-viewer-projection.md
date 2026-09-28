@@ -19,7 +19,7 @@ Every read splits into two layers:
 1. **The shared canonical record** — the message row and its shared aggregates (`reaction_summary`, a poll's tallies, a forum post's vote `score`). Identical for all viewers, safe to cache globally.
 2. **The thin per-viewer overlay** — computed at read time from the acting viewer's own rows, never written back. Merged onto the resource as `viewer_state`.
 
-`Chatom\Services\Viewer\ViewerProjection` builds layer 2. It is a read-only Service-layer evaluator: it persists **nothing**, accepts no `Request`, and the merged page is never cached globally — so one viewer's state can never leak into another's response.
+`Chatom\Messages\ViewerProjection` builds layer 2. It is a read-only Service-layer evaluator: it persists **nothing**, accepts no `Request`, and the merged page is never cached globally — so one viewer's state can never leak into another's response.
 
 ```php
 public function forPage(
@@ -102,7 +102,7 @@ The forum extends the shared `capabilities` block with its own `can_accept` bit 
 
 ## The `ProvidesViewerProjection` contract
 
-A stateful extension kind opts into the overlay by having its handler implement `Chatom\Contracts\Extensions\ProvidesViewerProjection`:
+A stateful extension kind opts into the overlay by having its handler implement `Chatom\Documents\Contracts\ProvidesViewerProjection`:
 
 ```php
 interface ProvidesViewerProjection
@@ -125,7 +125,7 @@ The one rule that keeps the read path O(k): the method is handed the **whole pag
 
 ## The extension framework
 
-An extension **kind** is described by one `Chatom\Support\ExtensionTypeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar or class-string, hydrated through `fromArray()` from the `chatom.extensions` config block, and guarded at construction so a malformed definition fails fast at boot.
+An extension **kind** is described by one `Chatom\Documents\Data\ExtensionTypeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar or class-string, hydrated through `fromArray()` from the `chatom.extensions` config block, and guarded at construction so a malformed definition fails fast at boot.
 
 ```php
 new ExtensionTypeDefinition(

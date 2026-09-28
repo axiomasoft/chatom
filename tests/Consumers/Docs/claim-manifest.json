@@ -242,7 +242,7 @@
       "fixture": "tests/Arch/__snapshots__/api-surface.snapshot.php",
       "assertion": "snapshot-contract-methods",
       "symbols": [
-        "Chatom\\Contracts\\Chatable"
+        "Chatom\\Actors\\Contracts\\Chatable"
       ],
       "methods": [
         "getChatomId(): int|string",
@@ -299,10 +299,10 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "packages/core/src/Outbox/OutboxEvent.php",
+      "fixture": "packages/core/src/Outbox/Enums/OutboxEvent.php",
       "assertion": "webhook-event-wire-key",
       "symbols": [
-        "Chatom\\Outbox\\OutboxEvent"
+        "Chatom\\Outbox\\Enums\\OutboxEvent"
       ],
       "wire_key": "message.created"
     },
@@ -331,7 +331,7 @@
         "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
         "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
       },
-      "fixture": "packages/core/src/Console/Commands/RepairCommand.php",
+      "fixture": "packages/core/src/Repair/Internal/Console/RepairCommand.php",
       "assertion": "repair-dry-run-default",
       "command": "chatom:repair",
       "symbols": []
@@ -359,7 +359,7 @@
       "fixture": "docs/guide/installation.md",
       "assertion": null,
       "symbols": [
-        "Chatom\\Contracts\\Chatable"
+        "Chatom\\Actors\\Contracts\\Chatable"
       ],
       "notes": "App\\Models\\User example is intentionally partial. Contract methods are proven by EXT-CHATABLE."
     },
@@ -373,7 +373,7 @@
       "assertion": null,
       "symbols": [
         "Chatom\\Facades\\Chatom",
-        "Chatom\\Data\\Messages\\SendMessageData"
+        "Chatom\\Messages\\Data\\SendMessageData"
       ],
       "notes": "Runnable tour is P11.2. This item does not execute every fence."
     },

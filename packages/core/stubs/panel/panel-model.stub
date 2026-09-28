@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use Chatom\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 use {{ baseModel }};
 
 /**

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Telemetry\SignalRecorder;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Data\Recovery\RecoveryRequest;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Telemetry\SignalName;
-use Chatom\Events\Messages\MessageSending;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Pipeline\OperationContext;
-use Chatom\Pipeline\SendMessagePipeline;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Services\Recovery\RecoveryService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Events\MessageSending;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Services\RecoveryService;
+use Chatom\Operations\Internal\Pipeline\OperationContext;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\NullSignalRecorder;
-use Chatom\Telemetry\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;

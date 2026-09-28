@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Exceptions;
 
-use Chatom\Enums\Errors\ErrorCode;
-use Chatom\Exceptions\ChatomException;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Plugins\Legacy\ProvidesErrorCode;
 
 /**

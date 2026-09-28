@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Repair\RepairManifest;
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Enums\Messages\PositionSource;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Reactions\Reaction;
-use Chatom\Operations\ActorIdentity;
-use Chatom\Repair\RepairService;
+use Chatom\Actors\ActorIdentity;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Models\Message;
+use Chatom\Reactions\Models\Reaction;
+use Chatom\Repair\Data\RepairManifest;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Internal\Services\RepairService;
+use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

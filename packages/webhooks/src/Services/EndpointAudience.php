@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Services;
 
-use Chatom\Contracts\Audit\AuditRecorder;
-use Chatom\Data\Audit\AuditRecord;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Webhooks\Enums\DeliveryScope;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Chatom\Webhooks\WebhooksConfig;

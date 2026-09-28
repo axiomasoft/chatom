@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Services;
 
-use Chatom\Contracts\Telemetry\SignalRecorder;
-use Chatom\Enums\Telemetry\SignalName;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Support\Str;

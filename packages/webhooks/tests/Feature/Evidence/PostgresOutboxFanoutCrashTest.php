@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Outbox\OutboundIntent;
-use Chatom\Outbox\OutboxEvent;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Outbox\Data\OutboundIntent;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\Database\TestDatabaseGuard;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Controllers\ChannelController;
-use Chatom\Http\Controllers\ExtensionActionController;
-use Chatom\Http\Controllers\MentionController;
-use Chatom\Http\Controllers\MessageController;
-use Chatom\Http\Controllers\PinController;
-use Chatom\Http\Controllers\ReadReceiptController;
-use Chatom\Http\Controllers\RecoveryController;
-use Chatom\Reactions\Http\ReactionController;
-use Chatom\Support\Config;
+use Chatom\Channels\Internal\Http\Controllers\ChannelController;
+use Chatom\Configuration\Config;
+use Chatom\Documents\Internal\Http\Controllers\ExtensionActionController;
+use Chatom\Mentions\Internal\Http\Controllers\MentionController;
+use Chatom\Messages\Internal\Http\Controllers\MessageController;
+use Chatom\Messages\Internal\Http\Controllers\RecoveryController;
+use Chatom\Pins\Internal\Http\Controllers\PinController;
+use Chatom\Reactions\Internal\Http\Controllers\ReactionController;
+use Chatom\ReadState\Internal\Http\Controllers\ReadReceiptController;
 use Illuminate\Support\Facades\Route;
 
 /*

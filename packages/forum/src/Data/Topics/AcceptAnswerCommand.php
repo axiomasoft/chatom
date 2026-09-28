@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\Topics;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Models\Messages\Message;
+use Chatom\Messages\Models\Message;
 
 /**
  * Command describing an accepted-answer stamp: the topic, the post to mark as its

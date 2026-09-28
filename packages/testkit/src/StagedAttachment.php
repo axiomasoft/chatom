@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
+use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Channels\Channel;
-use Chatom\Operations\ActorIdentity;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\PanelRegistry;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 final class StagedAttachment

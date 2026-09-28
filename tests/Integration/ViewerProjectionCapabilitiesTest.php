@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Reactions\Reaction;
-use Chatom\Policies\Panels\PanelPolicyResolver;
-use Chatom\Services\Viewer\ViewerProjection;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\ViewerProjection;
+use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -28,7 +28,7 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
  * same (viewer, message), so the UI affordance never drifts from the enforced
  * decision.
  *
- * Grant-matrix facts relied on (Chatom\Support\ChannelTypePresets, `messaging`):
+ * Grant-matrix facts relied on (Chatom\Channels\ChannelTypePresets, `messaging`):
  *   - Member    : EditOwnMessage ✓, DeleteOwnMessage ✓, DeleteAnyMessage ✗
  *   - Moderator : EditOwnMessage ✓, DeleteOwnMessage ✓, DeleteAnyMessage ✓
  *   - Owner     : all actions (DeleteAnyMessage ✓)
@@ -71,7 +71,6 @@ beforeEach(function (): void {
 // DeleteAnyMessage / foreign-edit paths (which need a PRIVILEGED role) are
 // reachable (vpChannel seats everyone as plain Member).
 // ---------------------------------------------------------------------------
-
 /**
  * A messaging channel with an active membership per (userId => MemberRole).
  *

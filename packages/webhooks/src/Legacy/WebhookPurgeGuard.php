@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy;
 
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class WebhookPurgeGuard implements MessagePurgeParticipant

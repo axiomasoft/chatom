@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
-use Chatom\Http\UserResolution\IdChatable;
-use Chatom\Services\Channels\ChannelService;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

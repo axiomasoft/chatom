@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Audit\Data;
+
+use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Audit\Enums\AuditAction;
+use DateTimeImmutable;
+
+/**
+ * Privacy-safe A24 row. Target keys are a closed allow list.
+ */
+final readonly class AuditRecord
+{
+    /**
+     * @param  array<string, string>  $target
+     */
+    public function __construct(
+        public AuditAction $action,
+        public string $actorNamespace,
+        public string $actorId,
+        public array $target,
+        public string $outcome,
+        public DateTimeImmutable $occurredAt,
+        public ?string $correlationId = null,
+        public ?string $id = null,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $target
+     */
+    public static function forActor(
+        AuditAction $action,
+        Chatable $actor,
+        array $target,
+        string $outcome,
+        ?string $correlationId = null,
+    ): self {
+        $identity = ActorIdentity::from($actor);
+
+        return new self(
+            action: $action,
+            actorNamespace: $identity->namespace,
+            actorId: $identity->id,
+            target: $target,
+            outcome: $outcome,
+            occurredAt: new DateTimeImmutable,
+            correlationId: $correlationId,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'action' => $this->action->value,
+            'actor_namespace' => $this->actorNamespace,
+            'actor_id' => $this->actorId,
+            'target' => $this->target,
+            'outcome' => $this->outcome,
+            'correlation_id' => $this->correlationId,
+            'occurred_at' => $this->occurredAt->format('c'),
+        ];
+    }
+}

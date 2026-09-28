@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Members\MembershipTransitionCode;
-use Chatom\Events\Members\MemberAdded;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Members\MembershipTransitionException;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Channels\ChannelService;
-use Chatom\Support\PanelTransaction;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Enums\MembershipTransitionCode;
+use Chatom\Members\Events\MemberAdded;
+use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

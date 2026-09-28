@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Pipeline\Pipes\ValidateContent;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\AuthorizeSender;
+use Chatom\Messages\Pipeline\PersistMessage;
+use Chatom\Messages\Pipeline\ValidateContent;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

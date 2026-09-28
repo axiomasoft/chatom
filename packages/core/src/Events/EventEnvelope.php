@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
+use Chatom\Events\Exceptions\UnknownEventException;
+
 /**
  * D22 envelope. Identity fields stay distinct from data and from each other.
  *

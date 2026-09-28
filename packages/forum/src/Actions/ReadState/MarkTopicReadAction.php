@@ -9,7 +9,7 @@ use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Repositories\ReadState\ForumReadStateReadRepository;
 use Chatom\Forum\Repositories\ReadState\ForumReadStateStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Moderation;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Models\ChannelMember;
 
 /**
  * Read-only evaluator for the two forum moderation gates, both flowing through the SAME

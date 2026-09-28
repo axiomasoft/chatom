@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Repositories\Channels\EloquentChannelRepository;
-use Chatom\Repositories\Messages\EloquentMessageRepository;
-use Chatom\Repositories\Pins\EloquentPinRepository;
+use Chatom\Channels\Internal\Persistence\EloquentChannelRepository;
+use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
+use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

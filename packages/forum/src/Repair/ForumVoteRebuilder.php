@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Repair;
 
-use Chatom\Contracts\Repair\ProjectionRebuilder;
-use Chatom\Data\Repair\RepairManifest;
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Exceptions\RepairRefusedException;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Forum\Repositories\Votes\ForumVoteReadRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteStoreRepository;
 use Chatom\Forum\Services\Votes\WilsonScore;
-use Chatom\Panels\Panel;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Data\RepairManifest;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Panel;
+use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-VOTE: recompute stats from ballots. Never toggles by summary.

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Events\Channels\ChannelCreated;
-use Chatom\Events\Channels\ChannelUpdated;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Events\ChannelCreated;
+use Chatom\Channels\Events\ChannelUpdated;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Models\Channels\Channel as DefaultChannel;
-use Chatom\Models\Messages\Message as DefaultMessage;
-use Chatom\Outbox\OutboxMessage;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\Outbox\Models\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -229,8 +229,8 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
 
     // Isolation: the rows live in the forum panel, NOT the default chatom_* tables.
     expect(ForumMessage::query()->count())->toBe(1)
-        ->and(DefaultMessage::query()->count())->toBe(0)
-        ->and(DefaultChannel::query()->count())->toBe(0);
+        ->and(Message::query()->count())->toBe(0)
+        ->and(Channel::query()->count())->toBe(0);
 });
 
 it('seats the topic author as Owner on the new channel', function (): void {

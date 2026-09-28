@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Telemetry\SignalName;
-use Chatom\Telemetry\LabelGuard;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\LabelGuard;
 
 it('omits unknown delivery failure classes and never labels SIG-CORR', function (): void {
     expect(LabelGuard::metric(SignalName::DeliveryAttempt, [

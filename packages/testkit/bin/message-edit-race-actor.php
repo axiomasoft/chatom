@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Enums\Messages\MessageTransitionCode;
-use Chatom\Exceptions\Messages\MessageTransitionException;
-use Chatom\Http\UserResolution\IdChatable;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Enums\MessageTransitionCode;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

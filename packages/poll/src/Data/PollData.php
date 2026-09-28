@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
-use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Documents\Contracts\ExtensionPayload;
 
 /**
  * The typed `data` payload (poll CONFIG) for the `chatom.poll` extension node —

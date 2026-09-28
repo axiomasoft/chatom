@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Content\DocumentValidator;
-use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
  * Unit-level proof of the write-boundary node-schema gate (slice 1, Q6a +

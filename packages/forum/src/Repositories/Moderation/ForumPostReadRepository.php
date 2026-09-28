@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Repositories\Moderation;
 
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Pagination\CursorPaginator;
 
 /**

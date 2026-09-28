@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Chatom\Testkit\Performance\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

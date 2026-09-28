@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Http\Requests\Topics;
 
-use Chatom\Content\ChatomDocument;
+use Chatom\Documents\ChatomDocument;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Chatom;
 
 use App\Models\Post;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\Panel;
 
 final class CommentsPanelProvider extends ChatPanelProvider
 {

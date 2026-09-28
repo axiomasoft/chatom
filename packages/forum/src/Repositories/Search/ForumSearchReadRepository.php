@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Repositories\Search;
 
-use Chatom\Enums\Messages\MessageStatus;
 use Chatom\Forum\Data\Search\ForumSearchQuery;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;

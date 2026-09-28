@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -129,7 +129,7 @@ it('renders a valid payload DTO implementing ExtensionPayload with fromArray/toA
     $payload = File::get($path);
 
     expect($payload)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
-        ->toContain('use Chatom\\Contracts\\Extensions\\ExtensionPayload;')
+        ->toContain('use Chatom\\Documents\\Contracts\\ExtensionPayload;')
         ->toContain('final readonly class PollData implements ExtensionPayload')
         ->toContain('public static function fromArray(array $data): self')
         ->toContain('public function toArray(): array')
@@ -148,7 +148,7 @@ it('renders a valid handler implementing ExtensionHandler for --interactive', fu
     $handler = File::get($path);
 
     expect($handler)->toContain('namespace App\\Chatom\\Extensions\\Poll;')
-        ->toContain('use Chatom\\Contracts\\Extensions\\ExtensionHandler;')
+        ->toContain('use Chatom\\Documents\\Contracts\\ExtensionHandler;')
         ->toContain('final readonly class PollHandler implements ExtensionHandler')
         ->toContain('public function handle(string $actionId, mixed $value, Model $instance, Chatable $actor): array');
 

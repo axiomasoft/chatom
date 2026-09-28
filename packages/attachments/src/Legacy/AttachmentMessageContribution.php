@@ -6,11 +6,11 @@ namespace Chatom\Attachments\Legacy;
 
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Http\Resources\AttachmentResource;
-use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessageContribution;
+use Chatom\Spaces\Panel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy;
 
-use Chatom\Diagnostics\DoctorFinding;
-use Chatom\Panels\Panel;
+use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
+use Chatom\Spaces\Panel;
 use Illuminate\Contracts\Config\Repository;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

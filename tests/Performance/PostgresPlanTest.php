@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Testkit\Database\TestDatabaseGuard;
 use Chatom\Testkit\Performance\QueryProbe;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;

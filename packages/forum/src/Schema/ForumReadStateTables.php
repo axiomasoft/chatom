@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Schema;
 
-use Chatom\Contracts\IdStrategy;
 use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Models\Subscriptions\ForumSubscription;
-use Chatom\Panels\Panel;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Schema\Blueprint;
 
 /**

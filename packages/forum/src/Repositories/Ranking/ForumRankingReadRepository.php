@@ -7,8 +7,8 @@ namespace Chatom\Forum\Repositories\Ranking;
 use Chatom\Forum\Data\Ranking\TopicSignal;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
 

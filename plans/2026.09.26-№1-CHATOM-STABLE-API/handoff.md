@@ -1,27 +1,27 @@
-# HANDOFF — 2026-09-28 — after P02.8
+# HANDOFF — 2026-09-28 — after P03.1
 
-**Next:** run-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1
+**Next:** waiting: owner accepts D38 acceptance correction → exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1
 
 | Параметр | Значение |
 | --- | --- |
-| Batch | solo |
+| Batch | B03-A (P03.1 only) |
 | Model | implementation |
 | Thinking | medium |
-| Context | continue-root |
+| Context | waiting-owner |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:098a72f8e29c1f2d319185364234e124b6e7bb2faf00034c62064895f1253037", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P02.8-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:098a72f8e29c1f2d319185364234e124b6e7bb2faf00034c62064895f1253037", "loaded-inputs:reusable", "cold-start-cost:0"], "outcome": "waiting-owner", "reason": "owner-wait", "runnable": false, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P02.8 GREEN; P02 directly closed with current acceptance and no admitted audit. D37 accepted; strict ownership, residue/Legacy gates, docs and archive reconciliation complete.
+**Done:** 295 core moves, 8 bridge removals, D21/L3 gates and mutations, snapshot/reference/docs regenerated; composer check (606 passed), all package suites/deps, Golden (82 passed), sensitivity and docs checks GREEN.
 
-**Remaining:** P03.1 is the next recommendation and requires owner invocation; this authorized scope is complete.
+**Remaining:** Owner decision D38 is required before acceptance amendment and P03.1 GREEN closure. P03.2 is not authorized by this invocation.
 
-**Open risks:** Four existing root-suite skips; historical P01 plan-lint note errors remain non-gating baseline. Residue removal is owned by P04.3/PLAN3.P08.
+**Open risks:** Six newly visible snapshot types plus two already exported Outbox contracts; three Golden PHP harness import changes required. Golden data unchanged. Default baseline guard RED predates this item; phase-base comparison GREEN. Two historical P01 completion-note lint errors remain non-gating.
 
-**Checkpoint:** artifacts/P02.8-execution/checkpoint.md
+**Checkpoint:** artifacts/P03.1-execution/checkpoint.md
 
-**Sources of truth:** phases/P02/P02.closed.md; phases/P02/P02.8.state.md; journal.jsonl; artifacts/P02.8-execution/README.md.
+**Sources of truth:** decisions/D38-p031-acceptance-correction.md; artifacts/P03.1-execution/README.md; phases/P03/P03.1.state.md; journal.jsonl.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

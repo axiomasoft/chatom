@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Repair;
 
-use Chatom\Contracts\Repair\ProjectionRebuilder;
-use Chatom\Data\Repair\RepairManifest;
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Exceptions\RepairRefusedException;
-use Chatom\Panels\Panel;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Data\RepairManifest;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Panel;
+use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-POLL-TALLY: recompute instance data from ballots. Does not persist viewer votes.

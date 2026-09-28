@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Resources;
 
-use Chatom\Http\Contract\HistoryCursor;
+use Chatom\Http\Internal\Contract\HistoryCursor;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 

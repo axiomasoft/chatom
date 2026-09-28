@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy;
 
-use Chatom\Panels\Panel;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Webhooks\Schema\WebhookTables;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Operations\ActorIdentity;
+use Chatom\Actors\ActorIdentity;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Webhooks\Enums\SuppressionReason;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;

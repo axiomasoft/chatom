@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Events\Members\MessagesRead;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Channels\ChannelService;
-use Chatom\Services\Members\ReadReceiptService;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Services\Reactions\ReactionService;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Reactions\Internal\Services\ReactionService;
+use Chatom\ReadState\Events\MessagesRead;
+use Chatom\ReadState\ReadReceiptService;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 

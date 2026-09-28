@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy;
 
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Capabilities\CapabilityState;
-use Chatom\Panels\Panel;
+use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
+use Chatom\Spaces\Panel;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator

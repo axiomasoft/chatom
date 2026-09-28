@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Chatom\SiteB;
 
-use Chatom\Models\Channels\Channel as BaseChannel;
-use Chatom\Models\Concerns\HasChatomPanel;
+use Chatom\Channels\Models\Channel as BaseChannel;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 final class Channel extends BaseChannel
 {

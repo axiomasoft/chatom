@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
 use Chatom\Attachments\ImagePreset;
-use Chatom\Data\Extensions\LinkCardData;
-use Chatom\Exceptions\Extensions\DuplicateExtensionException;
-use Chatom\Exceptions\Extensions\UnknownExtensionException;
-use Chatom\Support\ExtensionPresets;
-use Chatom\Support\ExtensionRegistry;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\LinkCardData;
+use Chatom\Documents\Exceptions\DuplicateExtensionException;
+use Chatom\Documents\Exceptions\UnknownExtensionException;
+use Chatom\Documents\ExtensionPresets;
+use Chatom\Documents\ExtensionRegistry;
 
 /*
 |--------------------------------------------------------------------------

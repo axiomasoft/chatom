@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models;
 
-use Chatom\Models\Concerns\HasChatomKey;
-use Chatom\Models\Messages\Message;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
+use Chatom\Messages\Models\Message;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;

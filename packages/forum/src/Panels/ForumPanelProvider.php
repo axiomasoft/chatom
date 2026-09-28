@@ -11,8 +11,8 @@ use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMention;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Panel\ForumReaction;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\Panel;
 
 /**
  * The forum's OWN chatom panel (D12 per-panel opt-in). The forum is a distinct,

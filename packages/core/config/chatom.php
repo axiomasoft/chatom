@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 use Chatom\Audit\DatabaseAuditRecorder;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Mentions\Mention;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Models\Pins\Pin;
-use Chatom\Models\Reactions\Reaction;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Pipeline\Pipes\ApplyContentFilters;
-use Chatom\Pipeline\Pipes\AttachExtensions;
-use Chatom\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Pipeline\Pipes\BroadcastMessage;
-use Chatom\Pipeline\Pipes\EnforceRateLimit;
-use Chatom\Pipeline\Pipes\NormalizeContent;
-use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
-use Chatom\Pipeline\Pipes\ParseMentions;
-use Chatom\Pipeline\Pipes\PersistMentions;
-use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Pipeline\Pipes\RecordOutboxEvent;
-use Chatom\Pipeline\Pipes\ValidateContent;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\ApplyContentFilters;
+use Chatom\Messages\Pipeline\AttachExtensions;
+use Chatom\Messages\Pipeline\AuthorizeSender;
+use Chatom\Messages\Pipeline\BroadcastMessage;
+use Chatom\Messages\Pipeline\EnforceRateLimit;
+use Chatom\Messages\Pipeline\NormalizeContent;
+use Chatom\Messages\Pipeline\NotifyOfflineMembers;
+use Chatom\Messages\Pipeline\ParseMentions;
+use Chatom\Messages\Pipeline\PersistMentions;
+use Chatom\Messages\Pipeline\PersistMessage;
+use Chatom\Messages\Pipeline\RecordOutboxEvent;
+use Chatom\Messages\Pipeline\ValidateContent;
+use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Pins\Models\Pin;
+use Chatom\Reactions\Models\Reaction;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
+use Chatom\Spaces\DefaultChatPanel;
 use Chatom\Telemetry\NullSignalRecorder;
 
 return [
@@ -86,7 +86,7 @@ return [
         'pin' => Pin::class,
         'mention' => Mention::class,
         'receipt' => OperationReceipt::class,
-        'outbox' => 'Chatom\\Outbox\\OutboxMessage',
+        'outbox' => 'Chatom\\Outbox\\Models\\OutboxMessage',
     ],
 
     /*
@@ -264,7 +264,7 @@ return [
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
     | panel (storage/isolation). The three built-in presets — messaging, team and
-    | support — are the TYPED source of truth in Chatom\Support\ChannelTypePresets,
+    | support — are the TYPED source of truth in Chatom\Channels\ChannelTypePresets,
     | with grant matrices derived from the ChannelAction and MemberRole enums (no
     | magic strings, so an enum-case rename propagates). They need NOT be repeated
     | here.
@@ -310,7 +310,7 @@ return [
     |--------------------------------------------------------------------------
     | An extension is a typed custom node inside a message document. The in-core
     | built-ins (chatom.link-card) live in typed PHP
-    | (Chatom\Support\ExtensionPresets); this block is the OVERRIDE/EXTEND
+    | (Chatom\Documents\ExtensionPresets); this block is the OVERRIDE/EXTEND
     | surface, hydrated on top of the presets into the ExtensionRegistry. A slug
     | matching a preset replaces it wholesale; a new slug adds a custom kind. The
     | registry doubles as the write-boundary allowlist: a document may only carry

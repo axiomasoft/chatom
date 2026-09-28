@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Documents\ExtensionRegistry;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Support\ExtensionRegistry;
 
 it('pushes the poll definition into chatom.extensions config without clobbering presets', function (): void {
     // The provider PUSHED chatom.poll into the config map (the cache-safe path). The

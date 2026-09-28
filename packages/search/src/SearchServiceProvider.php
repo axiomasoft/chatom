@@ -6,10 +6,10 @@ namespace Chatom\Search;
 
 use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\SearchDriver;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Search\Drivers\DatabaseSearchDriver;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 

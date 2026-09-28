@@ -88,7 +88,7 @@ other driver (see [drivers reference](/reference/drivers)).
 A panel is the isolation unit for storage and presentation: it lets the same
 core power multiple independently-tabled embeddings (a CRM's chat, a forum, a
 support widget) inside one host application. Consumers extend
-`Chatom\Panels\ChatPanelProvider`, implement `panel(Panel $panel): Panel`, and
+`Chatom\Spaces\ChatPanelProvider`, implement `panel(Panel $panel): Panel`, and
 register the provider FQCN in `chatom.panels`. Optional hooks —
 `fillMessage()`, `presentMessage()`, `pipes()`, `booted()` — customize
 behaviour further. Resolving an unregistered panel name fails loud with
@@ -191,7 +191,7 @@ interface ExtensionHandler
      *
      * @return array<string, mixed>
      */
-    public function handle(string $actionId, mixed $value, \Illuminate\Database\Eloquent\Model $instance, \Chatom\Contracts\Chatable $actor): array;
+    public function handle(string $actionId, mixed $value, \Illuminate\Database\Eloquent\Model $instance, \Chatom\Actors\Contracts\Chatable $actor): array;
 }
 ```
 
@@ -218,7 +218,7 @@ send before persistence:
 ```php
 namespace Chatom\Contracts\Messages;
 
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Messages\Data\SendMessageData;
 use Closure;
 
 interface MessagePipe
@@ -255,7 +255,7 @@ it:
 ```php
 namespace Chatom\Contracts;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Illuminate\Http\Request;
 
 interface UserResolver

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Audit\Enums\AuditAction;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMessage;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

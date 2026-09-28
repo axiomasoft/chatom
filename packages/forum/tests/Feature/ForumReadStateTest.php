@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
 use Chatom\Forum\Models\Panel\ForumMember;
@@ -12,6 +11,7 @@ use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Models\Subscriptions\ForumSubscription;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
+use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

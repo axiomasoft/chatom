@@ -17,15 +17,15 @@ You never touch these models directly through Eloquent in application code. The 
 ```php
 use Chatom\Chatom;
 
-$channels = Chatom::channels(); // Chatom\Services\Channels\ChannelService
-$messages = Chatom::messages(); // Chatom\Services\Messages\MessageService
+$channels = Chatom::channels(); // Chatom\Channels\Internal\Services\ChannelService
+$messages = Chatom::messages(); // Chatom\Messages\Internal\Services\MessageService
 ```
 
 The services orchestrate; the repositories own the queries; the models own only their shape, casts and relations. No `where`-chains live in the services.
 
 ## The Channel entity
 
-`Chatom\Models\Channels\Channel` is a conversation container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the panel-aware config layer (`Config::table('channels')`).
+`Chatom\Channels\Models\Channel` is a conversation container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the panel-aware config layer (`Config::table('channels')`).
 
 ### Columns
 
@@ -70,8 +70,8 @@ Each relation resolves its related class through the panel's model map, so a cus
 
 ```php
 use Chatom\Chatom;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Channels\QueryChannelsData;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Data\QueryChannelsData;
 
 $channel = Chatom::channels()->create(new CreateChannelData(
     type: 'messaging',
@@ -125,7 +125,7 @@ Because the id is a UUIDv5 hash, the target panel **must** use a uuid id strateg
 
 ## The Message entity
 
-`Chatom\Models\Messages\Message` is a single message posted to a channel. It is `SoftDeletes`, carries `extra_data`, and resolves its table through `Config::table('messages')`.
+`Chatom\Messages\Models\Message` is a single message posted to a channel. It is `SoftDeletes`, carries `extra_data`, and resolves its table through `Config::table('messages')`.
 
 ### Columns
 
@@ -206,8 +206,8 @@ No business rules live in the service — they all live in the pipes and the cha
 ### The command: `SendMessageData`
 
 ```php
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Messages\MessageType;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageType;
 
 $data = new SendMessageData(
     channelId: (string) $channel->getKey(),
@@ -339,7 +339,7 @@ A chat UI opens at the bottom — the newest message. Returning newest-first mea
 
 ```php
 use Chatom\Chatom;
-use Chatom\Data\Messages\EditMessageData;
+use Chatom\Messages\Data\EditMessageData;
 
 $updated = Chatom::messages()->edit(
     $message,
@@ -355,7 +355,7 @@ Deletion is always a **soft delete** — the row gets a `deleted_at` tombstone, 
 
 ```php
 use Chatom\Chatom;
-use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Messages\Enums\DeleteScope;
 
 Chatom::messages()->delete($message, $actor, DeleteScope::SelfOnly);  // hide for me
 Chatom::messages()->delete($message, $actor, DeleteScope::Everyone);  // remove for all

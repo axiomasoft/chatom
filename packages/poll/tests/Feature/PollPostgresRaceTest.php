@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
 use Chatom\Poll\Schema\PollIntegritySchema;
-use Chatom\Services\Extensions\ExtensionActionService;
-use Chatom\Services\Messages\MessageService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

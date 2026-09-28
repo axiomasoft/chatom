@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Chatom\Pipes;
 
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Closure;
 
 final class RejectBlankComment implements MessagePipe

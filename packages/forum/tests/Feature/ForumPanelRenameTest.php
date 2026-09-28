@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Tests\Support\RenamesForumPanel;
-use Chatom\Models\Channels\Channel as DefaultChannel;
-use Chatom\Models\Messages\Message as DefaultMessage;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
@@ -101,8 +101,8 @@ it('builds the renamed panel schema and persists a post round-trip into communit
         ->and(ForumMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
         ->and((string) $channel->getAttribute('panel'))->toBe('community')
         // Isolation holds under the rename: nothing leaks into the default chatom_* tables.
-        ->and(DefaultChannel::query()->count())->toBe(0)
-        ->and(DefaultMessage::query()->count())->toBe(0);
+        ->and(Channel::query()->count())->toBe(0)
+        ->and(Message::query()->count())->toBe(0);
 });
 
 // ===========================================================================

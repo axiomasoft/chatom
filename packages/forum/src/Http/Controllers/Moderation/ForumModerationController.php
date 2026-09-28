@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Http\Controllers\Moderation;
 
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Forum\Actions\Moderation\FlagPostAction;
 use Chatom\Forum\Actions\Moderation\HidePostAction;
 use Chatom\Forum\Actions\Moderation\ResolveFlagAction;
@@ -27,9 +26,10 @@ use Chatom\Forum\Repositories\Moderation\ForumFlagReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
 use Chatom\Forum\Services\Moderation\ForumModerationAuthorization;
 use Chatom\Http\Controllers\Controller;
-use Chatom\Http\Resources\MessageResource;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;

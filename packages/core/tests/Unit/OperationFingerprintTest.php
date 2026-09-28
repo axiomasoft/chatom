@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Operations\OperationFingerprint;
+use Chatom\Operations\Internal\Services\OperationFingerprint;
 
 it('sorts object keys and keeps array order in version 1', function (): void {
     $left = OperationFingerprint::version1([

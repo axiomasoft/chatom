@@ -19,7 +19,7 @@ deliberately separate from [panels](/concepts/panels) (the *storage* axis).
 
 ## Membership
 
-Membership is the `ChannelMember` model (`Chatom\Models\Members\ChannelMember`) — one row per
+Membership is the `ChannelMember` model (`Chatom\Members\Models\ChannelMember`) — one row per
 actor per channel, recording the actor's role, mute state, read cursor and a denormalised
 unread counter.
 
@@ -47,8 +47,8 @@ active in" cheap.
 :::
 
 ```php
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Members\Enums\MemberRole;
 
 $member->channel_role;          // MemberRole::Moderator (typed enum, not a string)
 $member->channel_role->isPrivileged(); // true for Owner/Moderator, false for Member/Guest
@@ -58,7 +58,7 @@ $member->muted_until?->isFuture(); // true while muted
 
 ### Roles
 
-`MemberRole` (`Chatom\Enums\Members\MemberRole`) is a string-backed enum that only *names* the
+`MemberRole` (`Chatom\Members\Enums\MemberRole`) is a string-backed enum that only *names* the
 role — it carries no grants of its own:
 
 | Case        | Value         | `isPrivileged()` |
@@ -83,7 +83,7 @@ Membership is managed through `Chatom::channels()` (`ChannelService`). The actor
 
 ```php
 use Chatom\Facades\Chatom;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Members\Enums\MemberRole;
 
 // Add (or reactivate) a member; defaults to MemberRole::Member.
 $member = Chatom::channels()->addMember($channel, $actor, MemberRole::Moderator);
@@ -160,7 +160,7 @@ full surface.
 
 What a role may do is expressed as a `role → list-of-actions` matrix that lives on the channel
 type, not on the role. The actions are the `ChannelAction` enum
-(`Chatom\Enums\ChannelTypes\ChannelAction`), each a *grantable capability*:
+(`Chatom\Channels\Enums\ChannelAction`), each a *grantable capability*:
 
 | Action               | Value                | Used by |
 | -------------------- | -------------------- | ------- |
@@ -176,7 +176,7 @@ type, not on the role. The actions are the `ChannelAction` enum
 | `AddReaction`        | `add_reaction`       | `ReactionService` (with the type's `reactions` flag). |
 
 The matrix itself is held by `ChannelTypeDefinition`
-(`Chatom\Support\ChannelTypeDefinition`), a `final readonly` value object that also carries
+(`Chatom\Channels\Data\ChannelTypeDefinition`), a `final readonly` value object that also carries
 the type's behaviour flags:
 
 ```php
@@ -213,7 +213,7 @@ bindings resolved through `ChatManager`.
 
 There are three built-in channel types — `messaging`, `team`, `support` — and as of the typed
 refactor they are defined in **typed PHP**, not in config. `ChannelTypePresets`
-(`Chatom\Support\ChannelTypePresets`) is the source of truth, and it builds each grant matrix
+(`Chatom\Channels\ChannelTypePresets`) is the source of truth, and it builds each grant matrix
 **from the `ChannelAction` and `MemberRole` enums** rather than from magic strings.
 
 ::: tip Why typed presets
@@ -352,7 +352,7 @@ and every grant you want to keep. (Keys absent from your array fall back to the
 
 Authorization for a member-action is read-only and centralised. Two collaborators implement it:
 
-- **`SenderAuthorization`** (`Chatom\Services\ChannelTypes\SenderAuthorization`) — the single
+- **`SenderAuthorization`** (`Chatom\Authorization\SenderAuthorization`) — the single
   read-side evaluator of *"may this actor do this action in this channel?"* No persistence, no
   `Request`. It resolves the active membership, checks the mute, and consults the channel type's
   grant matrix.

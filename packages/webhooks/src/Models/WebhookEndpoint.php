@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Models;
 
-use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;

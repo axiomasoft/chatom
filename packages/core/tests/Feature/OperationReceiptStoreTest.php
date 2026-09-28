@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Operations\OperationReceiptStore;
-use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Exceptions\Operations\ReceiptIntentException;
-use Chatom\Exceptions\Operations\ReceiptIsolationException;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Operations\OperationFingerprint;
-use Chatom\Operations\ReceiptCompletion;
-use Chatom\Operations\ReceiptIntent;
-use Chatom\Operations\ReceiptResult;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Data\ReceiptCompletion;
+use Chatom\Operations\Data\ReceiptIntent;
+use Chatom\Operations\Data\ReceiptResult;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Chatom\Operations\Exceptions\ReceiptIsolationException;
+use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Operations\Models\OperationReceipt;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
@@ -57,7 +57,7 @@ function receiptStore(): OperationReceiptStore
 }
 
 /**
- * @param  Closure(OperationReceipt): ReceiptCompletion  $work
+ * @param  Closure(OperationReceipt):ReceiptCompletion  $work
  */
 function receiptRun(ReceiptIntent $intent, Closure $work, ?Panel $panel = null): ReceiptResult
 {

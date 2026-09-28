@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Votes;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Models\Channels\Channel;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Models\Channel;
 
 /**
  * Read-only evaluator for the forum vote gate. Voting on a post requires channel

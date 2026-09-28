@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
-use Chatom\Outbox\OutboxEvent;
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
+use Chatom\Events\Exceptions\UnknownEventException;
+use Chatom\Events\Internal\Services\EventFamily;
+use Chatom\Outbox\Enums\OutboxEvent;
 
 /**
  * Exactly one row per P06 family. Wire keys stay the live WebhookEvent names.

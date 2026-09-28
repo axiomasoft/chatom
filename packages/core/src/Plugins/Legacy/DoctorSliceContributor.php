@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Legacy;
 
-use Chatom\Diagnostics\DoctorFinding;
-use Chatom\Panels\Panel;
+use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Spaces\Panel;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 interface DoctorSliceContributor

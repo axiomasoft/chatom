@@ -77,10 +77,11 @@ function readBaselineFile(string $path): string
     return $contents;
 }
 
+/** Baseline spelling changes can be supplied with --renames=<json>. */
 function main(): int
 {
     $root = dirname(__DIR__);
-    $options = getopt('', ['base:', 'baseline:', 'baseline-base-file:']);
+    $options = getopt('', ['base:', 'baseline:', 'baseline-base-file:', 'renames::']);
     $baselinePath = $options['baseline'] ?? 'phpstan-baseline.neon';
     $headPath = str_starts_with($baselinePath, '/') ? $baselinePath : $root.'/'.$baselinePath;
     $head = loadBaseline(readBaselineFile($headPath));
@@ -101,6 +102,18 @@ function main(): int
     }
 
     $base = loadBaseline($baseNeon);
+    // Moves/renames (PLAN2 P03) change key spelling, not the error set: translate base keys first.
+    $renamesPath = $root.'/'.($options['renames'] ?? 'phpstan-baseline-renames.json');
+
+    if (is_file($renamesPath)) {
+        $renames = json_decode((string) file_get_contents($renamesPath), true, 512, JSON_THROW_ON_ERROR);
+        $translated = [];
+        foreach ($base as $key => $count) {
+            $new = $renames[$key] ?? $key;
+            $translated[$new] = ($translated[$new] ?? 0) + $count;
+        }
+        $base = $translated;
+    }
     $violations = diff($base, $head);
 
     if ($violations !== []) {

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Documents\ChatomDocument;
 use Chatom\Forum\Models\Moderation\ForumMemberTrust;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Repositories\Moderation\ForumMemberTrustStoreRepository;
 use Chatom\Forum\Services\Moderation\ForumDocumentInventory;
 use Chatom\Forum\Services\Moderation\ForumTrust;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

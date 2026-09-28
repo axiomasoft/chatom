@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Members\ReadReceiptService;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\ReadState\ReadReceiptService;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

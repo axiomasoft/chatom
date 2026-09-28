@@ -48,7 +48,7 @@ Full namespace: `Chatom\Events\Messages\*`.
 This is the package's only veto point. `MessageService::send()` runs it through `Event::until`, which halts on the first non-`null` listener response; a `false` cancels the send and surfaces a `MessageRejectedException` (`422`, code `message_rejected`):
 
 ```php
-use Chatom\Events\Messages\MessageSending;
+use Chatom\Messages\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (MessageSending $event): ?bool {
@@ -68,11 +68,11 @@ Event::listen(function (MessageSending $event): ?bool {
 #### `MessageSent` (fact)
 
 ```php
-use Chatom\Events\Messages\MessageSent;
+use Chatom\Messages\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (MessageSent $event): void {
-    $message = $event->message;  // persisted Chatom\Models\Messages\Message
+    $message = $event->message;  // persisted Chatom\Messages\Models\Message
     $command = $event->data;     // the originating SendMessageData
     // notify an external system, kick off an AI reply, etc.
 });
@@ -136,7 +136,7 @@ chatom events are ordinary Laravel events — register listeners with any of the
 ::: code-group
 
 ```php [Closure listener]
-use Chatom\Events\Messages\MessageSent;
+use Chatom\Messages\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
 
 // e.g. in a service provider's boot()
@@ -148,17 +148,17 @@ Event::listen(function (MessageSent $event): void {
 ```php [Class listener]
 // app/Providers/EventServiceProvider.php
 protected $listen = [
-    \Chatom\Events\Messages\MessageSent::class => [
+    \Chatom\Messages\Events\MessageSent::class => [
         \App\Listeners\NotifyExternalSystem::class,
     ],
-    \Chatom\Events\Members\MemberAdded::class => [
+    \Chatom\Members\Events\MemberAdded::class => [
         \App\Listeners\SendWelcomeMessage::class,
     ],
 ];
 ```
 
 ```php [Queued listener]
-use Chatom\Events\Messages\MessageSent;
+use Chatom\Messages\Events\MessageSent;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 final class NotifyExternalSystem implements ShouldQueue
@@ -202,7 +202,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 
 ## Webhook event enum
 
-Webhooks are a separate, reliable delivery channel from realtime broadcasting: domain facts are staged in a transactional outbox and delivered to subscribed HTTP endpoints with retries. The wire identity of each deliverable event is the `Chatom\Outbox\OutboxEvent` string-backed enum — its **value** is the name carried in the delivery payload and matched against an endpoint's subscriptions.
+Webhooks are a separate, reliable delivery channel from realtime broadcasting: domain facts are staged in a transactional outbox and delivered to subscribed HTTP endpoints with retries. The wire identity of each deliverable event is the `Chatom\Outbox\Enums\OutboxEvent` string-backed enum — its **value** is the name carried in the delivery payload and matched against an endpoint's subscriptions.
 
 | Case | Wire value |
 | --- | --- |
@@ -223,8 +223,8 @@ The enum defines the full webhook vocabulary. Out of the box, only **`message.cr
 Stage a webhook from a listener with the (non-faceted, container-resolved) `WebhookDispatcher`:
 
 ```php
-use Chatom\Outbox\OutboxEvent;
-use Chatom\Events\Channels\ChannelCreated;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Webhooks\Services\WebhookDispatcher;
 use Illuminate\Support\Facades\Event;
 

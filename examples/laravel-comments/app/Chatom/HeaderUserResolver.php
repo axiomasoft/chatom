@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Chatom;
 
 use App\Models\User;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Illuminate\Http\Request;
 
 final class HeaderUserResolver implements UserResolver

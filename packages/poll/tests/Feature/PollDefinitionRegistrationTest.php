@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\ExtensionRegistry;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\PollServiceProvider;
-use Chatom\Support\ExtensionRegistry;
-use Chatom\Support\ExtensionTypeDefinition;
 
 /**
  * Pins the config-path registration of the chatom.poll definition (Slice 7c-php,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Voice\Data;
 
-use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Documents\Contracts\ExtensionPayload;
 
 /**
  * Payload for the `chatom.voice` extension: a render-only voice_message node that

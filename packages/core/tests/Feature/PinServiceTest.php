@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Events\Pins\MessagePinned;
-use Chatom\Events\Pins\MessageUnpinned;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Pins\Pin;
-use Chatom\Services\Pins\PinService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\Pins\Events\MessagePinned;
+use Chatom\Pins\Events\MessageUnpinned;
+use Chatom\Pins\Internal\Services\PinService;
+use Chatom\Pins\Models\Pin;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

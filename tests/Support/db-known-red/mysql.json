@@ -328,12 +328,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReplayAuthorizationTest::it withholds the body after delete-for-self and delete-for-everyone with data set \"(Chatom\\Enums\\Messages\\DeleteScope Enum (Everyone, 'everyone'))\"",
+            "test": "Tests.Feature.OperationReplayAuthorizationTest::it withholds the body after delete-for-self and delete-for-everyone with data set \"(Chatom\\Messages\\Enums\\DeleteScope Enum (Everyone, 'everyone'))\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReplayAuthorizationTest::it withholds the body after delete-for-self and delete-for-everyone with data set \"(Chatom\\Enums\\Messages\\DeleteScope Enum (SelfOnly, 'self'))\"",
+            "test": "Tests.Feature.OperationReplayAuthorizationTest::it withholds the body after delete-for-self and delete-for-everyone with data set \"(Chatom\\Messages\\Enums\\DeleteScope Enum (SelfOnly, 'self'))\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },

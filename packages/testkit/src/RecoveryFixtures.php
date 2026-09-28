@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Pipeline\OperationContext;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Operations\Internal\Pipeline\OperationContext;
+use Chatom\Spaces\PanelRegistry;
 
 function recoveryActor(string $id): Chatable
 {

@@ -34,9 +34,9 @@ return $reaction;
 
 | Feature   | Service                                   | Facade accessor        | Controller          |
 | --------- | ----------------------------------------- | ---------------------- | ------------------- |
-| Reactions | `Chatom\Services\Reactions\ReactionService` | `Chatom::reactions()`  | `ReactionController` |
-| Pins      | `Chatom\Services\Pins\PinService`           | `Chatom::pins()`       | `PinController`      |
-| Mentions  | `Chatom\Services\Mentions\MentionService`   | (via controller DI)    | `MentionController`  |
+| Reactions | `Chatom\Reactions\Internal\Services\ReactionService` | `Chatom::reactions()`  | `ReactionController` |
+| Pins      | `Chatom\Pins\Internal\Services\PinService`           | `Chatom::pins()`       | `PinController`      |
+| Mentions  | `Chatom\Mentions\Internal\Services\MentionService`   | (via controller DI)    | `MentionController`  |
 
 All three services are panel-aware: the panel a message or channel lives on is read from its `panel` discriminator attribute (`null` for the default panel), so the right table/model map is used automatically. See [Panels](/concepts/panels) for the multi-module model.
 
@@ -333,7 +333,7 @@ On an idempotent resend (same `clientMessageId`, where `PersistMessage` returned
 Each actor reads their **own** mentions, newest first. Scoping to `user_id = the actor` **is** the authorization — there is no separate grant, because the inbox is the actor's own data. `MentionService` is a thin, read-only delegator over `MentionRepository` (no persistence, no `Request`).
 
 ```php
-use Chatom\Services\Mentions\MentionService;
+use Chatom\Mentions\Internal\Services\MentionService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 $inbox = app(MentionService::class)->forActor(

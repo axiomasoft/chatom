@@ -5,6 +5,25 @@ declare(strict_types=1);
 return array (
   'contracts' =>
   array (
+    'Chatom\\Actors\\Contracts\\Chatable' =>
+    array (
+      0 => 'getChatomAvatar(): ?string',
+      1 => 'getChatomId(): int|string',
+      2 => 'getChatomName(): string',
+    ),
+    'Chatom\\Actors\\Contracts\\UserResolver' =>
+    array (
+      0 => 'resolveById(int|string $id): ?\\Chatom\\Actors\\Contracts\\Chatable',
+      1 => 'resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Actors\\Contracts\\Chatable',
+    ),
+    'Chatom\\Agents\\Contracts\\AgentHandler' =>
+    array (
+      0 => 'handle(\\Chatom\\Messages\\Data\\SendMessageData $incoming, string $channelId): ?string',
+    ),
+    'Chatom\\Agents\\Contracts\\ChatAgent' =>
+    array (
+      0 => 'handlerKey(): string',
+    ),
     'Chatom\\Attachments\\Contracts\\AttachmentProbe' =>
     array (
       0 => 'enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array',
@@ -15,155 +34,147 @@ return array (
     ),
     'Chatom\\Attachments\\Contracts\\FinalizesValidatedAttachments' =>
     array (
-      0 => 'finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Contracts\\Chatable $actor, string $channelId, ?string $panel = null): void',
+      0 => 'finalizeForMessage(string $messageId, array $attachments, \\Chatom\\Actors\\Contracts\\Chatable $actor, string $channelId, ?string $panel = null): void',
     ),
-    'Chatom\\Contracts\\AgentHandler' =>
+    'Chatom\\Audit\\Contracts\\AuditRecorder' =>
     array (
-      0 => 'handle(\\Chatom\\Data\\Messages\\SendMessageData $incoming, string $channelId): ?string',
-    ),
-    'Chatom\\Contracts\\Audit\\AuditRecorder' =>
-    array (
-      0 => 'record(\\Chatom\\Data\\Audit\\AuditRecord $record): void',
+      0 => 'record(\\Chatom\\Audit\\Data\\AuditRecord $record): void',
       1 => 'recorded(): array',
     ),
-    'Chatom\\Contracts\\Channels\\ChannelRepository' =>
+    'Chatom\\Channels\\Contracts\\ChannelRepository' =>
     array (
       0 => 'activeMembers(string $channelId, ?string $panel = null): \\Illuminate\\Support\\Collection',
-      1 => 'addMember(string $channelId, int|string $userId, \\Chatom\\Enums\\Members\\MemberRole $role, ?string $panel = null): \\Chatom\\Models\\Members\\ChannelMember',
-      2 => 'advanceReadWatermark(\\Chatom\\Models\\Members\\ChannelMember $member, int $targetPosition, string $lastReadMessageId, \\DateTimeInterface $readAt, ?string $panel = null): \\Chatom\\Operations\\ReadWatermarkAdvanceResult',
-      3 => 'archive(\\Chatom\\Models\\Channels\\Channel $channel): void',
-      4 => 'create(array $attributes, ?string $panel = null): \\Chatom\\Models\\Channels\\Channel',
-      5 => 'delete(\\Chatom\\Models\\Channels\\Channel $channel): void',
-      6 => 'find(string $id, ?string $panel = null): ?\\Chatom\\Models\\Channels\\Channel',
-      7 => 'findDirectChannel(string $channelId, ?string $panel = null): ?\\Chatom\\Models\\Channels\\Channel',
+      1 => 'addMember(string $channelId, int|string $userId, \\Chatom\\Members\\Enums\\MemberRole $role, ?string $panel = null): \\Chatom\\Members\\Models\\ChannelMember',
+      2 => 'advanceReadWatermark(\\Chatom\\Members\\Models\\ChannelMember $member, int $targetPosition, string $lastReadMessageId, \\DateTimeInterface $readAt, ?string $panel = null): \\Chatom\\ReadState\\Data\\ReadWatermarkAdvanceResult',
+      3 => 'archive(\\Chatom\\Channels\\Models\\Channel $channel): void',
+      4 => 'create(array $attributes, ?string $panel = null): \\Chatom\\Channels\\Models\\Channel',
+      5 => 'delete(\\Chatom\\Channels\\Models\\Channel $channel): void',
+      6 => 'find(string $id, ?string $panel = null): ?\\Chatom\\Channels\\Models\\Channel',
+      7 => 'findDirectChannel(string $channelId, ?string $panel = null): ?\\Chatom\\Channels\\Models\\Channel',
       8 => 'getForUser(int|string $userId, ?string $panel = null): \\Illuminate\\Support\\Collection',
       9 => 'isMember(string $channelId, int|string $userId, ?string $panel = null): bool',
-      10 => 'lockChannelForSend(string $channelId, ?string $panel = null): \\Chatom\\Models\\Channels\\Channel',
-      11 => 'lockChannelTransition(string $channelId, ?string $panel = null): \\Chatom\\Models\\Channels\\Channel',
-      12 => 'lockMemberForReadMark(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Models\\Members\\ChannelMember',
-      13 => 'lockMembershipTransition(string $channelId, int|string $userId, ?string $panel = null): \\Chatom\\Operations\\MembershipTransitionContext',
-      14 => 'markMemberRead(\\Chatom\\Models\\Members\\ChannelMember $member, string $lastReadMessageId, \\DateTimeInterface $readAt): \\Chatom\\Models\\Members\\ChannelMember',
-      15 => 'memberOf(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Models\\Members\\ChannelMember',
+      10 => 'lockChannelForSend(string $channelId, ?string $panel = null): \\Chatom\\Channels\\Models\\Channel',
+      11 => 'lockChannelTransition(string $channelId, ?string $panel = null): \\Chatom\\Channels\\Models\\Channel',
+      12 => 'lockMemberForReadMark(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Members\\Models\\ChannelMember',
+      13 => 'lockMembershipTransition(string $channelId, int|string $userId, ?string $panel = null): \\Chatom\\Members\\Data\\MembershipTransitionContext',
+      14 => 'markMemberRead(\\Chatom\\Members\\Models\\ChannelMember $member, string $lastReadMessageId, \\DateTimeInterface $readAt): \\Chatom\\Members\\Models\\ChannelMember',
+      15 => 'memberOf(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Members\\Models\\ChannelMember',
       16 => 'membershipsOf(int|string $userId, ?string $panel = null): \\Illuminate\\Support\\Collection',
       17 => 'notifiableMemberIds(string $channelId, int|string $exceptUserId, ?string $panel = null): \\Illuminate\\Support\\Collection',
       18 => 'paginateForUser(int|string $userId, ?string $type = null, bool $includeArchived = false, ?string $cursor = null, int $limit = 50, ?string $panel = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator',
       19 => 'paginateMembers(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator',
-      20 => 'projectLastMessageIfNewer(\\Chatom\\Models\\Channels\\Channel $channel, \\Chatom\\Models\\Messages\\Message $message): void',
+      20 => 'projectLastMessageIfNewer(\\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Messages\\Models\\Message $message): void',
       21 => 'removeMember(string $channelId, int|string $userId, ?string $panel = null): void',
-      22 => 'roleOf(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Enums\\Members\\MemberRole',
-      23 => 'setMemberMute(string $channelId, int|string $userId, ?\\DateTimeInterface $until, ?string $panel = null): \\Chatom\\Models\\Members\\ChannelMember',
+      22 => 'roleOf(string $channelId, int|string $userId, ?string $panel = null): ?\\Chatom\\Members\\Enums\\MemberRole',
+      23 => 'setMemberMute(string $channelId, int|string $userId, ?\\DateTimeInterface $until, ?string $panel = null): \\Chatom\\Members\\Models\\ChannelMember',
       24 => 'totalUnreadForUser(int|string $userId, ?string $panel = null): int',
-      25 => 'transitionChannelDelete(\\Chatom\\Models\\Channels\\Channel $channel, int $expectedRevision): \\Chatom\\Operations\\ChannelTransitionResult',
-      26 => 'transitionChannelUpdate(\\Chatom\\Models\\Channels\\Channel $channel, array $attributes, int $expectedRevision): \\Chatom\\Operations\\ChannelTransitionResult',
-      27 => 'transitionMembershipAdd(\\Chatom\\Operations\\MembershipTransitionContext $context, \\Chatom\\Enums\\Members\\MemberRole $role, bool $bootstrap = false): \\Chatom\\Operations\\MembershipTransitionResult',
-      28 => 'transitionMembershipMute(\\Chatom\\Operations\\MembershipTransitionContext $context, ?\\DateTimeInterface $until): \\Chatom\\Operations\\MembershipTransitionResult',
-      29 => 'transitionMembershipRemove(\\Chatom\\Operations\\MembershipTransitionContext $context): \\Chatom\\Operations\\MembershipTransitionResult',
-      30 => 'transitionMembershipRole(\\Chatom\\Operations\\MembershipTransitionContext $context, \\Chatom\\Enums\\Members\\MemberRole $role, int $expectedRevision): \\Chatom\\Operations\\MembershipTransitionResult',
-      31 => 'update(\\Chatom\\Models\\Channels\\Channel $channel, array $attributes): \\Chatom\\Models\\Channels\\Channel',
-      32 => 'updateMemberRole(string $channelId, int|string $userId, \\Chatom\\Enums\\Members\\MemberRole $role, ?string $panel = null): \\Chatom\\Models\\Members\\ChannelMember',
+      25 => 'transitionChannelDelete(\\Chatom\\Channels\\Models\\Channel $channel, int $expectedRevision): \\Chatom\\Channels\\Data\\ChannelTransitionResult',
+      26 => 'transitionChannelUpdate(\\Chatom\\Channels\\Models\\Channel $channel, array $attributes, int $expectedRevision): \\Chatom\\Channels\\Data\\ChannelTransitionResult',
+      27 => 'transitionMembershipAdd(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, \\Chatom\\Members\\Enums\\MemberRole $role, bool $bootstrap = false): \\Chatom\\Members\\Data\\MembershipTransitionResult',
+      28 => 'transitionMembershipMute(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, ?\\DateTimeInterface $until): \\Chatom\\Members\\Data\\MembershipTransitionResult',
+      29 => 'transitionMembershipRemove(\\Chatom\\Members\\Data\\MembershipTransitionContext $context): \\Chatom\\Members\\Data\\MembershipTransitionResult',
+      30 => 'transitionMembershipRole(\\Chatom\\Members\\Data\\MembershipTransitionContext $context, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision): \\Chatom\\Members\\Data\\MembershipTransitionResult',
+      31 => 'update(\\Chatom\\Channels\\Models\\Channel $channel, array $attributes): \\Chatom\\Channels\\Models\\Channel',
+      32 => 'updateMemberRole(string $channelId, int|string $userId, \\Chatom\\Members\\Enums\\MemberRole $role, ?string $panel = null): \\Chatom\\Members\\Models\\ChannelMember',
     ),
-    'Chatom\\Contracts\\ChatAgent' =>
+    'Chatom\\Documents\\Contracts\\ExtensionHandler' =>
     array (
-      0 => 'handlerKey(): string',
+      0 => 'handle(string $actionId, mixed $value, \\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Chatable $actor): array',
     ),
-    'Chatom\\Contracts\\Chatable' =>
-    array (
-      0 => 'getChatomAvatar(): ?string',
-      1 => 'getChatomId(): int|string',
-      2 => 'getChatomName(): string',
-    ),
-    'Chatom\\Contracts\\Drivers\\AddressableStorageDriver' =>
-    array (
-      0 => 'locator(string $key): string',
-      1 => 'storeAt(\\Illuminate\\Http\\UploadedFile $file, string $key): void',
-    ),
-    'Chatom\\Contracts\\Drivers\\BroadcastDriver' =>
-    array (
-      0 => 'toChannel(string $channelId, string $event, array $payload): void',
-      1 => 'toPresence(string $channelId, string $event, array $payload): void',
-      2 => 'toUser(int|string $userId, string $event, array $payload): void',
-    ),
-    'Chatom\\Contracts\\Drivers\\PushDriver' =>
-    array (
-      0 => 'send(int|string $userId, \\Chatom\\Data\\Messages\\PushNotificationData $notification): void',
-      1 => 'sendBulk(array $userIds, \\Chatom\\Data\\Messages\\PushNotificationData $notification): void',
-    ),
-    'Chatom\\Contracts\\Drivers\\SearchDriver' =>
-    array (
-      0 => 'deleteMessage(string $messageId): void',
-      1 => 'indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void',
-      2 => 'search(string $channelId, string $query, int $limit = 20): \\Illuminate\\Support\\Collection',
-    ),
-    'Chatom\\Contracts\\Drivers\\StorageDriver' =>
-    array (
-      0 => 'delete(string $url): bool',
-      1 => 'store(\\Illuminate\\Http\\UploadedFile $file, string $path): string',
-      2 => 'temporaryUrl(string $url, int $ttlSeconds = 3600): string',
-    ),
-    'Chatom\\Contracts\\Extensions\\ExtensionHandler' =>
-    array (
-      0 => 'handle(string $actionId, mixed $value, \\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Contracts\\Chatable $actor): array',
-    ),
-    'Chatom\\Contracts\\Extensions\\ExtensionPayload' =>
+    'Chatom\\Documents\\Contracts\\ExtensionPayload' =>
     array (
       0 => 'fromArray(array $data): \\self',
       1 => 'rules(): array',
       2 => 'toArray(): array',
     ),
-    'Chatom\\Contracts\\Extensions\\ProjectsActionState' =>
+    'Chatom\\Documents\\Contracts\\ProjectsActionState' =>
     array (
-      0 => 'projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Contracts\\Chatable $actor): array',
+      0 => 'projectAction(\\Illuminate\\Database\\Eloquent\\Model $instance, \\Chatom\\Actors\\Contracts\\Chatable $actor): array',
     ),
-    'Chatom\\Contracts\\Extensions\\ProvidesViewerProjection' =>
+    'Chatom\\Documents\\Contracts\\ProvidesViewerProjection' =>
     array (
       0 => 'projectForViewer(string $viewerId, array $instances): array',
     ),
-    'Chatom\\Contracts\\IdStrategy' =>
-    array (
-      0 => 'actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void',
-      1 => 'cast(): string',
-      2 => 'key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = \'id\'): void',
-      3 => 'modelConcern(): ?string',
-      4 => 'reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void',
-    ),
-    'Chatom\\Contracts\\Mentions\\MentionRepository' =>
+    'Chatom\\Mentions\\Contracts\\MentionRepository' =>
     array (
       0 => 'forUser(int|string $userId, ?string $cursor = null, int $limit = 50, ?string $panel = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator',
       1 => 'storeForMessage(string $messageId, array $userIds, ?string $panel = null): void',
     ),
-    'Chatom\\Contracts\\Messages\\MessagePipe' =>
+    'Chatom\\Messages\\Contracts\\MessagePipe' =>
     array (
-      0 => 'handle(\\Chatom\\Data\\Messages\\SendMessageData $data, \\Closure $next): mixed',
+      0 => 'handle(\\Chatom\\Messages\\Data\\SendMessageData $data, \\Closure $next): mixed',
     ),
-    'Chatom\\Contracts\\Messages\\MessageRepository' =>
+    'Chatom\\Messages\\Contracts\\MessageRepository' =>
     array (
       0 => 'countUnread(string $channelId, int|string $readerId, ?int $afterPosition, ?string $panel = null): int',
-      1 => 'create(array $attributes, ?string $panel = null): \\Chatom\\Models\\Messages\\Message',
-      2 => 'find(string $id, ?string $panel = null): ?\\Chatom\\Models\\Messages\\Message',
-      3 => 'findByClientMessageId(string $channelId, string $clientMessageId, ?string $panel = null, int|string|null $senderId = null): ?\\Chatom\\Models\\Messages\\Message',
-      4 => 'findWithTrashed(string $id, ?string $panel = null): ?\\Chatom\\Models\\Messages\\Message',
+      1 => 'create(array $attributes, ?string $panel = null): \\Chatom\\Messages\\Models\\Message',
+      2 => 'find(string $id, ?string $panel = null): ?\\Chatom\\Messages\\Models\\Message',
+      3 => 'findByClientMessageId(string $channelId, string $clientMessageId, ?string $panel = null, int|string|null $senderId = null): ?\\Chatom\\Messages\\Models\\Message',
+      4 => 'findWithTrashed(string $id, ?string $panel = null): ?\\Chatom\\Messages\\Models\\Message',
       5 => 'getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator',
-      6 => 'latestInChannel(string $channelId, ?string $panel = null): ?\\Chatom\\Models\\Messages\\Message',
-      7 => 'lockMessageTransition(string $channelId, string $messageId, ?string $panel = null): \\Chatom\\Operations\\MessageTransitionContext',
-      8 => 'softDelete(\\Chatom\\Models\\Messages\\Message $message): void',
-      9 => 'transitionMessageDelete(\\Chatom\\Operations\\MessageTransitionContext $context, int $expectedRevision): \\Chatom\\Operations\\MessageTransitionResult',
-      10 => 'transitionMessageUpdate(\\Chatom\\Operations\\MessageTransitionContext $context, array $attributes, int $expectedRevision): \\Chatom\\Operations\\MessageTransitionResult',
-      11 => 'update(\\Chatom\\Models\\Messages\\Message $message, array $attributes): \\Chatom\\Models\\Messages\\Message',
+      6 => 'latestInChannel(string $channelId, ?string $panel = null): ?\\Chatom\\Messages\\Models\\Message',
+      7 => 'lockMessageTransition(string $channelId, string $messageId, ?string $panel = null): \\Chatom\\Operations\\Data\\MessageTransitionContext',
+      8 => 'softDelete(\\Chatom\\Messages\\Models\\Message $message): void',
+      9 => 'transitionMessageDelete(\\Chatom\\Operations\\Data\\MessageTransitionContext $context, int $expectedRevision): \\Chatom\\Operations\\Data\\MessageTransitionResult',
+      10 => 'transitionMessageUpdate(\\Chatom\\Operations\\Data\\MessageTransitionContext $context, array $attributes, int $expectedRevision): \\Chatom\\Operations\\Data\\MessageTransitionResult',
+      11 => 'update(\\Chatom\\Messages\\Models\\Message $message, array $attributes): \\Chatom\\Messages\\Models\\Message',
     ),
-    'Chatom\\Contracts\\Operations\\OperationReceiptStore' =>
+    'Chatom\\Messages\\Contracts\\RecoveryReader' =>
     array (
-      0 => 'execute(\\Chatom\\Panels\\Panel $panel, \\Chatom\\Operations\\ReceiptIntent $intent, \\Closure $work, ?string $isolation = null): \\Chatom\\Operations\\ReceiptResult',
+      0 => 'read(string $panelId, string $channelId, string $actorId, int $messageLimit): array',
     ),
-    'Chatom\\Contracts\\Pins\\PinRepository' =>
+    'Chatom\\Messages\\Contracts\\SearchDriver' =>
     array (
-      0 => 'lockPinTransition(string $channelId, string $messageId, int|string $pinnedBy, ?string $panel = null): \\Chatom\\Operations\\PinTransitionContext',
+      0 => 'deleteMessage(string $messageId): void',
+      1 => 'indexMessage(string $channelId, string $messageId, string $body, array $meta = []): void',
+      2 => 'search(string $channelId, string $query, int $limit = 20): \\Illuminate\\Support\\Collection',
+    ),
+    'Chatom\\Notifications\\Contracts\\PushDriver' =>
+    array (
+      0 => 'send(int|string $userId, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void',
+      1 => 'sendBulk(array $userIds, \\Chatom\\Notifications\\Data\\PushNotificationData $notification): void',
+    ),
+    'Chatom\\Operations\\Contracts\\OperationReceiptStore' =>
+    array (
+      0 => 'execute(\\Chatom\\Spaces\\Panel $panel, \\Chatom\\Operations\\Data\\ReceiptIntent $intent, \\Closure $work, ?string $isolation = null): \\Chatom\\Operations\\Data\\ReceiptResult',
+    ),
+    'Chatom\\Outbox\\Contracts\\OutboundEventSink' =>
+    array (
+      0 => 'dispatch(\\Chatom\\Outbox\\Enums\\OutboxEvent $event, array $payload, ?string $panel = null): void',
+    ),
+    'Chatom\\Outbox\\Contracts\\OutboxConsumer' =>
+    array (
+      0 => 'consume(\\Chatom\\Spaces\\Panel $panel, \\Chatom\\Outbox\\Data\\OutboxRecord $record): bool',
+      1 => 'key(): string',
+    ),
+    'Chatom\\Pins\\Contracts\\PinRepository' =>
+    array (
+      0 => 'lockPinTransition(string $channelId, string $messageId, int|string $pinnedBy, ?string $panel = null): \\Chatom\\Pins\\Data\\PinTransitionContext',
       1 => 'paginateForChannel(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): \\Illuminate\\Contracts\\Pagination\\CursorPaginator',
-      2 => 'pin(string $channelId, string $messageId, int|string $pinnedBy, ?string $panel = null): \\Chatom\\Models\\Pins\\Pin',
-      3 => 'transitionPin(\\Chatom\\Operations\\PinTransitionContext $context): \\Chatom\\Operations\\PinTransitionResult',
-      4 => 'transitionUnpin(\\Chatom\\Operations\\PinTransitionContext $context): \\Chatom\\Operations\\PinTransitionResult',
+      2 => 'pin(string $channelId, string $messageId, int|string $pinnedBy, ?string $panel = null): \\Chatom\\Pins\\Models\\Pin',
+      3 => 'transitionPin(\\Chatom\\Pins\\Data\\PinTransitionContext $context): \\Chatom\\Pins\\Data\\PinTransitionResult',
+      4 => 'transitionUnpin(\\Chatom\\Pins\\Data\\PinTransitionContext $context): \\Chatom\\Pins\\Data\\PinTransitionResult',
       5 => 'unpin(string $channelId, string $messageId, ?string $panel = null): bool',
     ),
-    'Chatom\\Contracts\\Presence\\PresenceStore' =>
+    'Chatom\\Reactions\\Contracts\\ReactionRepository' =>
+    array (
+      0 => 'add(string $messageId, int|string $userId, string $emoji, ?string $panel = null): \\Chatom\\Reactions\\Models\\Reaction',
+      1 => 'forMessage(string $messageId, ?string $panel = null): \\Illuminate\\Support\\Collection',
+      2 => 'lockReactionTransition(string $channelId, string $messageId, int|string $userId, string $emoji, ?string $panel = null): \\Chatom\\Reactions\\Data\\ReactionTransitionContext',
+      3 => 'ownReactionsForViewer(array $messageIds, int|string $userId, ?string $panel = null): array',
+      4 => 'projectReactionSummary(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): void',
+      5 => 'remove(string $messageId, int|string $userId, string $emoji, ?string $panel = null): bool',
+      6 => 'summaryFor(string $messageId, ?string $panel = null): array',
+      7 => 'transitionReactionAdd(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): \\Chatom\\Reactions\\Data\\ReactionTransitionResult',
+      8 => 'transitionReactionRemove(\\Chatom\\Reactions\\Data\\ReactionTransitionContext $context): \\Chatom\\Reactions\\Data\\ReactionTransitionResult',
+    ),
+    'Chatom\\Realtime\\Contracts\\BroadcastDriver' =>
+    array (
+      0 => 'toChannel(string $channelId, string $event, array $payload): void',
+      1 => 'toPresence(string $channelId, string $event, array $payload): void',
+      2 => 'toUser(int|string $userId, string $event, array $payload): void',
+    ),
+    'Chatom\\Realtime\\Contracts\\PresenceStore' =>
     array (
       0 => 'exists(string $key): bool',
       1 => 'forget(string $key): void',
@@ -171,49 +182,38 @@ return array (
       3 => 'lastTouchedAt(string $key): ?\\Carbon\\CarbonInterface',
       4 => 'touch(string $key, int $ttlSeconds): void',
     ),
-    'Chatom\\Contracts\\Reactions\\ReactionRepository' =>
+    'Chatom\\Repair\\Contracts\\ProjectionRebuilder' =>
     array (
-      0 => 'add(string $messageId, int|string $userId, string $emoji, ?string $panel = null): \\Chatom\\Models\\Reactions\\Reaction',
-      1 => 'forMessage(string $messageId, ?string $panel = null): \\Illuminate\\Support\\Collection',
-      2 => 'lockReactionTransition(string $channelId, string $messageId, int|string $userId, string $emoji, ?string $panel = null): \\Chatom\\Operations\\ReactionTransitionContext',
-      3 => 'ownReactionsForViewer(array $messageIds, int|string $userId, ?string $panel = null): array',
-      4 => 'projectReactionSummary(\\Chatom\\Operations\\ReactionTransitionContext $context): void',
-      5 => 'remove(string $messageId, int|string $userId, string $emoji, ?string $panel = null): bool',
-      6 => 'summaryFor(string $messageId, ?string $panel = null): array',
-      7 => 'transitionReactionAdd(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
-      8 => 'transitionReactionRemove(\\Chatom\\Operations\\ReactionTransitionContext $context): \\Chatom\\Operations\\ReactionTransitionResult',
-    ),
-    'Chatom\\Contracts\\Recovery\\RecoveryReader' =>
-    array (
-      0 => 'read(string $panelId, string $channelId, string $actorId, int $messageLimit): array',
-    ),
-    'Chatom\\Contracts\\Repair\\ProjectionRebuilder' =>
-    array (
-      0 => 'applyOne(\\Chatom\\Panels\\Panel $panel, string $id): void',
+      0 => 'applyOne(\\Chatom\\Spaces\\Panel $panel, string $id): void',
       1 => 'catchUp(): bool',
-      2 => 'inspect(\\Chatom\\Panels\\Panel $panel, \\Chatom\\Data\\Repair\\RepairScope $scope): \\Chatom\\Data\\Repair\\RepairManifest',
-      3 => 'projection(): \\Chatom\\Enums\\Telemetry\\ProjectionCode',
+      2 => 'inspect(\\Chatom\\Spaces\\Panel $panel, \\Chatom\\Repair\\Data\\RepairScope $scope): \\Chatom\\Repair\\Data\\RepairManifest',
+      3 => 'projection(): \\Chatom\\Telemetry\\Enums\\ProjectionCode',
       4 => 'rebuildable(): bool',
     ),
-    'Chatom\\Contracts\\Telemetry\\SignalRecorder' =>
+    'Chatom\\Schema\\Contracts\\IdStrategy' =>
     array (
-      0 => 'count(\\Chatom\\Enums\\Telemetry\\SignalName $signal, int $value, array $labels = []): void',
-      1 => 'gauge(\\Chatom\\Enums\\Telemetry\\SignalName $signal, float $value, array $labels = []): void',
+      0 => 'actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void',
+      1 => 'cast(): string',
+      2 => 'key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = \'id\'): void',
+      3 => 'modelConcern(): ?string',
+      4 => 'reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void',
+    ),
+    'Chatom\\Storage\\Contracts\\AddressableStorageDriver' =>
+    array (
+      0 => 'locator(string $key): string',
+      1 => 'storeAt(\\Illuminate\\Http\\UploadedFile $file, string $key): void',
+    ),
+    'Chatom\\Storage\\Contracts\\StorageDriver' =>
+    array (
+      0 => 'delete(string $url): bool',
+      1 => 'store(\\Illuminate\\Http\\UploadedFile $file, string $path): string',
+      2 => 'temporaryUrl(string $url, int $ttlSeconds = 3600): string',
+    ),
+    'Chatom\\Telemetry\\Contracts\\SignalRecorder' =>
+    array (
+      0 => 'count(\\Chatom\\Telemetry\\Enums\\SignalName $signal, int $value, array $labels = []): void',
+      1 => 'gauge(\\Chatom\\Telemetry\\Enums\\SignalName $signal, float $value, array $labels = []): void',
       2 => 'trace(string $name, array $fields = []): void',
-    ),
-    'Chatom\\Contracts\\UserResolver' =>
-    array (
-      0 => 'resolveById(int|string $id): ?\\Chatom\\Contracts\\Chatable',
-      1 => 'resolveFromRequest(\\Illuminate\\Http\\Request $request): ?\\Chatom\\Contracts\\Chatable',
-    ),
-    'Chatom\\Outbox\\Contracts\\OutboundEventSink' =>
-    array (
-      0 => 'dispatch(\\Chatom\\Outbox\\OutboxEvent $event, array $payload, ?string $panel = null): void',
-    ),
-    'Chatom\\Outbox\\Contracts\\OutboxConsumer' =>
-    array (
-      0 => 'consume(\\Chatom\\Panels\\Panel $panel, \\Chatom\\Outbox\\OutboxRecord $record): bool',
-      1 => 'key(): string',
     ),
     'Chatom\\Webhooks\\Contracts\\DnsResolver' =>
     array (
@@ -235,44 +235,45 @@ return array (
   ),
   'exceptions' =>
   array (
-    'Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\ActionNotAllowedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Capabilities\\CapabilityAbsentException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\ChannelTypes\\InvalidChannelTypeException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Channels\\ChannelNotFoundException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Channels\\ChannelTransitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Channels\\DirectChannelsUnsupportedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\ChatomException' => 'RuntimeException',
-    'Chatom\\Exceptions\\Configuration\\FrozenDefinitionException' => 'Chatom\\Exceptions\\Configuration\\InvalidConfigurationException',
-    'Chatom\\Exceptions\\Configuration\\InvalidConfigurationException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Configuration\\SharedStorageException' => 'Chatom\\Exceptions\\Configuration\\InvalidConfigurationException',
-    'Chatom\\Exceptions\\Configuration\\StaleScopeException' => 'Chatom\\Exceptions\\Configuration\\InvalidConfigurationException',
-    'Chatom\\Exceptions\\Configuration\\UnknownPanelConnectionException' => 'Chatom\\Exceptions\\Configuration\\InvalidConfigurationException',
-    'Chatom\\Exceptions\\Drivers\\StorageDriverUnavailableException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Extensions\\DuplicateExtensionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Extensions\\ExtensionInstanceNotFoundException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Extensions\\ExtensionNotInteractiveException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Extensions\\InvalidExtensionDefinitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Extensions\\UnknownExtensionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Members\\MembershipTransitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Messages\\MessageNotFoundException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Messages\\MessageRejectedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Messages\\MessageTransitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\NotAMemberException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Operations\\ReceiptConflictException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Operations\\ReceiptContentionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Operations\\ReceiptIntentException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Operations\\ReceiptIsolationException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Operations\\UnknownFingerprintVersionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Panels\\UnknownPanelException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Pins\\PinTransitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Pipeline\\InvalidPipelineException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\RateLimitExceededException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Reactions\\ReactionNotAllowedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Reactions\\ReactionTransitionException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\RepairRefusedException' => 'Chatom\\Exceptions\\ChatomException',
-    'Chatom\\Exceptions\\Storage\\MixedConnectionException' => 'Chatom\\Exceptions\\ChatomException',
+    'Chatom\\Attachments\\Exceptions\\AttachmentTooLargeException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Attachments\\Exceptions\\AttachmentsDisabledException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Authorization\\Exceptions\\ActionNotAllowedException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Capabilities\\Exceptions\\CapabilityAbsentException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Channels\\Exceptions\\ChannelNotFoundException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Channels\\Exceptions\\ChannelTransitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Channels\\Exceptions\\DirectChannelsUnsupportedException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Channels\\Exceptions\\InvalidChannelTypeException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Configuration\\Exceptions\\FrozenDefinitionException' => 'Chatom\\Configuration\\Exceptions\\InvalidConfigurationException',
+    'Chatom\\Configuration\\Exceptions\\InvalidConfigurationException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Documents\\Exceptions\\DuplicateExtensionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Documents\\Exceptions\\ExtensionInstanceNotFoundException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Documents\\Exceptions\\ExtensionNotInteractiveException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Documents\\Exceptions\\InvalidExtensionDefinitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Documents\\Exceptions\\UnknownExtensionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Errors\\Exceptions\\ChatomException' => 'RuntimeException',
+    'Chatom\\Events\\Exceptions\\UnknownEventException' => 'InvalidArgumentException',
+    'Chatom\\Members\\Exceptions\\MembershipTransitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Members\\Exceptions\\NotAMemberException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Messages\\Exceptions\\InvalidPipelineException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Messages\\Exceptions\\MessageNotFoundException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Messages\\Exceptions\\MessageRejectedException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Messages\\Exceptions\\MessageTransitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Messages\\Exceptions\\RateLimitExceededException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Operations\\Exceptions\\ReceiptConflictException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Operations\\Exceptions\\ReceiptContentionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Operations\\Exceptions\\ReceiptIntentException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Operations\\Exceptions\\ReceiptIsolationException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Operations\\Exceptions\\UnknownFingerprintVersionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Pins\\Exceptions\\PinTransitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Reactions\\Exceptions\\ReactionNotAllowedException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Reactions\\Exceptions\\ReactionTransitionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Repair\\Exceptions\\RepairRefusedException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Spaces\\Exceptions\\MixedConnectionException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Spaces\\Exceptions\\SharedStorageException' => 'Chatom\\Configuration\\Exceptions\\InvalidConfigurationException',
+    'Chatom\\Spaces\\Exceptions\\StaleScopeException' => 'Chatom\\Configuration\\Exceptions\\InvalidConfigurationException',
+    'Chatom\\Spaces\\Exceptions\\UnknownPanelConnectionException' => 'Chatom\\Configuration\\Exceptions\\InvalidConfigurationException',
+    'Chatom\\Spaces\\Exceptions\\UnknownPanelException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
+    'Chatom\\Storage\\Exceptions\\StorageDriverUnavailableException' => 'Chatom\\Errors\\Exceptions\\ChatomException',
   ),
   'enums' =>
   array (
@@ -291,7 +292,7 @@ return array (
       3 => 'failed',
       4 => 'deleted',
     ),
-    'Chatom\\Enums\\Audit\\AuditAction' =>
+    'Chatom\\Audit\\Enums\\AuditAction' =>
     array (
       0 => 'AUD-ROLE',
       1 => 'AUD-REMOVE',
@@ -300,7 +301,21 @@ return array (
       4 => 'AUD-REPAIR',
       5 => 'AUD-REDRIVE',
     ),
-    'Chatom\\Enums\\ChannelTypes\\ChannelAction' =>
+    'Chatom\\Capabilities\\Enums\\Capability' =>
+    array (
+      0 => 'attachments',
+      1 => 'reactions',
+      2 => 'pins',
+      3 => 'extension_child_storage',
+    ),
+    'Chatom\\Capabilities\\Enums\\CapabilityState' =>
+    array (
+      0 => 'disabled',
+      1 => 'enabled',
+      2 => 'misconfigured',
+      3 => 'absent',
+    ),
+    'Chatom\\Channels\\Enums\\ChannelAction' =>
     array (
       0 => 'send_message',
       1 => 'edit_own_message',
@@ -317,14 +332,14 @@ return array (
       12 => 'accept_answer',
       13 => 'manage_tags',
     ),
-    'Chatom\\Enums\\Channels\\ChannelTransitionCode' =>
+    'Chatom\\Channels\\Enums\\ChannelTransitionCode' =>
     array (
       0 => 'created',
       1 => 'unchanged',
       2 => 'stale_revision',
       3 => 'invalid_intent',
     ),
-    'Chatom\\Enums\\Errors\\ErrorCode' =>
+    'Chatom\\Errors\\Enums\\ErrorCode' =>
     array (
       0 => 'action_not_allowed',
       1 => 'attachment_too_large',
@@ -367,142 +382,19 @@ return array (
       38 => 'unknown_panel_connection',
       39 => 'validation_failed',
     ),
-    'Chatom\\Enums\\Members\\MemberRole' =>
+    'Chatom\\Events\\Enums\\EventAudience' =>
     array (
-      0 => 'owner',
-      1 => 'moderator',
-      2 => 'member',
-      3 => 'guest',
+      0 => 'shared',
+      1 => 'viewer',
+      2 => 'presence',
+      3 => 'process',
     ),
-    'Chatom\\Enums\\Members\\MembershipTransitionCode' =>
+    'Chatom\\Events\\Enums\\EventKind' =>
     array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'invalid_intent',
-      3 => 'unauthorized',
-      4 => 'frozen',
-      5 => 'stale_revision',
-    ),
-    'Chatom\\Enums\\Members\\ReadMarkTransitionCode' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'rejected',
-    ),
-    'Chatom\\Enums\\Messages\\DeleteScope' =>
-    array (
-      0 => 'self',
-      1 => 'everyone',
-    ),
-    'Chatom\\Enums\\Messages\\MessageStatus' =>
-    array (
-      0 => 'sending',
-      1 => 'sent',
-      2 => 'delivered',
-      3 => 'read',
-      4 => 'pending',
-      5 => 'hidden',
-    ),
-    'Chatom\\Enums\\Messages\\MessageTransitionCode' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'stale_revision',
-      3 => 'invalid_intent',
-    ),
-    'Chatom\\Enums\\Messages\\MessageType' =>
-    array (
-      0 => 'regular',
-      1 => 'system',
+      0 => 'domain_fact',
+      1 => 'viewer_projection',
       2 => 'ephemeral',
-      3 => 'error',
-      4 => 'deleted',
-    ),
-    'Chatom\\Enums\\Messages\\PositionSource' =>
-    array (
-      0 => 'commit',
-      1 => 'backfill',
-    ),
-    'Chatom\\Enums\\Operations\\ReceiptCode' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'replayed',
-      3 => 'fingerprint_mismatch',
-      4 => 'fingerprint_version',
-      5 => 'rolled_back',
-      6 => 'in_flight',
-    ),
-    'Chatom\\Enums\\Pins\\PinTransitionCode' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'invalid_intent',
-      3 => 'unauthorized',
-    ),
-    'Chatom\\Enums\\Reactions\\ReactionTransitionCode' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'invalid_intent',
-      3 => 'unauthorized',
-    ),
-    'Chatom\\Enums\\Repair\\RepairOutcome' =>
-    array (
-      0 => 'dry-run',
-      1 => 'applied',
-      2 => 'refused',
-      3 => 'suppressed',
-      4 => 'delivered',
-    ),
-    'Chatom\\Enums\\Telemetry\\MetricOperation' =>
-    array (
-      0 => 'message.send',
-      1 => 'extension.act',
-      2 => 'other',
-    ),
-    'Chatom\\Enums\\Telemetry\\MetricOutcome' =>
-    array (
-      0 => 'created',
-      1 => 'unchanged',
-      2 => 'replayed',
-      3 => 'conflict',
-      4 => 'rejected',
-      5 => 'delivered',
-      6 => 'retryable',
-      7 => 'dead',
-      8 => 'suppressed',
-      9 => 'version_mismatch',
-      10 => 'expired',
-      11 => 'unauthorized',
-      12 => 'drift',
-      13 => 'ok',
-    ),
-    'Chatom\\Enums\\Telemetry\\ProjectionCode' =>
-    array (
-      0 => 'PRJ-POSITION',
-      1 => 'PRJ-REVISION',
-      2 => 'PRJ-UNREAD',
-      3 => 'PRJ-PUBLIC-READ',
-      4 => 'PRJ-REACTION',
-      5 => 'PRJ-MEMBER-COUNT',
-      6 => 'PRJ-ACTIVITY',
-      7 => 'PRJ-FORUM-VOTE',
-      8 => 'PRJ-FORUM-RANK',
-      9 => 'PRJ-FORUM-SEARCH',
-      10 => 'PRJ-POLL-TALLY',
-      11 => 'PRJ-RECEIPT',
-      12 => 'PRJ-ATTEMPT',
-    ),
-    'Chatom\\Enums\\Telemetry\\SignalName' =>
-    array (
-      0 => 'SIG-SEND-OUTCOME',
-      1 => 'SIG-OUTBOX-AGE',
-      2 => 'SIG-DELIVERY-ATTEMPT',
-      3 => 'SIG-DLQ',
-      4 => 'SIG-PROJ-DRIFT',
-      5 => 'SIG-RECOVERY-FAIL',
-      6 => 'SIG-CORR',
+      3 => 'in_process',
     ),
     'Chatom\\Forum\\Enums\\Ranking\\ForumFeedSort' =>
     array (
@@ -536,6 +428,161 @@ return array (
       2 => 'pseudo_category',
       3 => 'workflow',
       4 => 'audience',
+    ),
+    'Chatom\\Members\\Enums\\MemberRole' =>
+    array (
+      0 => 'owner',
+      1 => 'moderator',
+      2 => 'member',
+      3 => 'guest',
+    ),
+    'Chatom\\Members\\Enums\\MembershipTransitionCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'invalid_intent',
+      3 => 'unauthorized',
+      4 => 'frozen',
+      5 => 'stale_revision',
+    ),
+    'Chatom\\Messages\\Enums\\DeleteScope' =>
+    array (
+      0 => 'self',
+      1 => 'everyone',
+    ),
+    'Chatom\\Messages\\Enums\\MessageStatus' =>
+    array (
+      0 => 'sending',
+      1 => 'sent',
+      2 => 'delivered',
+      3 => 'read',
+      4 => 'pending',
+      5 => 'hidden',
+    ),
+    'Chatom\\Messages\\Enums\\MessageTransitionCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'stale_revision',
+      3 => 'invalid_intent',
+    ),
+    'Chatom\\Messages\\Enums\\MessageType' =>
+    array (
+      0 => 'regular',
+      1 => 'system',
+      2 => 'ephemeral',
+      3 => 'error',
+      4 => 'deleted',
+    ),
+    'Chatom\\Messages\\Enums\\PositionSource' =>
+    array (
+      0 => 'commit',
+      1 => 'backfill',
+    ),
+    'Chatom\\Operations\\Enums\\ReceiptCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'replayed',
+      3 => 'fingerprint_mismatch',
+      4 => 'fingerprint_version',
+      5 => 'rolled_back',
+      6 => 'in_flight',
+    ),
+    'Chatom\\Outbox\\Enums\\OutboxEvent' =>
+    array (
+      0 => 'message.created',
+      1 => 'message.updated',
+      2 => 'message.deleted',
+      3 => 'channel.created',
+      4 => 'channel.updated',
+      5 => 'member.added',
+      6 => 'member.removed',
+      7 => 'reaction.added',
+      8 => 'reaction.removed',
+      9 => 'message.read',
+      10 => 'message.pinned',
+      11 => 'message.unpinned',
+      12 => 'channel.archived',
+      13 => 'member.role_changed',
+      14 => 'extension.updated',
+    ),
+    'Chatom\\Pins\\Enums\\PinTransitionCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'invalid_intent',
+      3 => 'unauthorized',
+    ),
+    'Chatom\\Reactions\\Enums\\ReactionTransitionCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'invalid_intent',
+      3 => 'unauthorized',
+    ),
+    'Chatom\\ReadState\\Enums\\ReadMarkTransitionCode' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'rejected',
+    ),
+    'Chatom\\Repair\\Enums\\RepairOutcome' =>
+    array (
+      0 => 'dry-run',
+      1 => 'applied',
+      2 => 'refused',
+      3 => 'suppressed',
+      4 => 'delivered',
+    ),
+    'Chatom\\Telemetry\\Enums\\MetricOperation' =>
+    array (
+      0 => 'message.send',
+      1 => 'extension.act',
+      2 => 'other',
+    ),
+    'Chatom\\Telemetry\\Enums\\MetricOutcome' =>
+    array (
+      0 => 'created',
+      1 => 'unchanged',
+      2 => 'replayed',
+      3 => 'conflict',
+      4 => 'rejected',
+      5 => 'delivered',
+      6 => 'retryable',
+      7 => 'dead',
+      8 => 'suppressed',
+      9 => 'version_mismatch',
+      10 => 'expired',
+      11 => 'unauthorized',
+      12 => 'drift',
+      13 => 'ok',
+    ),
+    'Chatom\\Telemetry\\Enums\\ProjectionCode' =>
+    array (
+      0 => 'PRJ-POSITION',
+      1 => 'PRJ-REVISION',
+      2 => 'PRJ-UNREAD',
+      3 => 'PRJ-PUBLIC-READ',
+      4 => 'PRJ-REACTION',
+      5 => 'PRJ-MEMBER-COUNT',
+      6 => 'PRJ-ACTIVITY',
+      7 => 'PRJ-FORUM-VOTE',
+      8 => 'PRJ-FORUM-RANK',
+      9 => 'PRJ-FORUM-SEARCH',
+      10 => 'PRJ-POLL-TALLY',
+      11 => 'PRJ-RECEIPT',
+      12 => 'PRJ-ATTEMPT',
+    ),
+    'Chatom\\Telemetry\\Enums\\SignalName' =>
+    array (
+      0 => 'SIG-SEND-OUTCOME',
+      1 => 'SIG-OUTBOX-AGE',
+      2 => 'SIG-DELIVERY-ATTEMPT',
+      3 => 'SIG-DLQ',
+      4 => 'SIG-PROJ-DRIFT',
+      5 => 'SIG-RECOVERY-FAIL',
+      6 => 'SIG-CORR',
     ),
   ),
   'packages' =>
@@ -653,7 +700,7 @@ return array (
     'chatom.content_filters.blocklist' =>
     array (
     ),
-    'chatom.default_panel' => 'Chatom\\Panels\\DefaultChatPanel',
+    'chatom.default_panel' => 'Chatom\\Spaces\\DefaultChatPanel',
     'chatom.drivers.broadcast' => 'null',
     'chatom.drivers.presence' => 'cache',
     'chatom.drivers.push' => 'null',
@@ -692,14 +739,14 @@ return array (
     'chatom.messages.max_nodes' => 5000,
     'chatom.migrations.path' => NULL,
     'chatom.models.attachment' => 'Chatom\\Attachments\\Models\\Attachment',
-    'chatom.models.channel' => 'Chatom\\Models\\Channels\\Channel',
-    'chatom.models.member' => 'Chatom\\Models\\Members\\ChannelMember',
-    'chatom.models.mention' => 'Chatom\\Models\\Mentions\\Mention',
-    'chatom.models.message' => 'Chatom\\Models\\Messages\\Message',
-    'chatom.models.outbox' => 'Chatom\\Outbox\\OutboxMessage',
-    'chatom.models.pin' => 'Chatom\\Models\\Pins\\Pin',
-    'chatom.models.reaction' => 'Chatom\\Models\\Reactions\\Reaction',
-    'chatom.models.receipt' => 'Chatom\\Models\\Operations\\OperationReceipt',
+    'chatom.models.channel' => 'Chatom\\Channels\\Models\\Channel',
+    'chatom.models.member' => 'Chatom\\Members\\Models\\ChannelMember',
+    'chatom.models.mention' => 'Chatom\\Mentions\\Models\\Mention',
+    'chatom.models.message' => 'Chatom\\Messages\\Models\\Message',
+    'chatom.models.outbox' => 'Chatom\\Outbox\\Models\\OutboxMessage',
+    'chatom.models.pin' => 'Chatom\\Pins\\Models\\Pin',
+    'chatom.models.reaction' => 'Chatom\\Reactions\\Models\\Reaction',
+    'chatom.models.receipt' => 'Chatom\\Operations\\Models\\OperationReceipt',
     'chatom.models.webhook_delivery' => 'Chatom\\Webhooks\\Models\\WebhookDelivery',
     'chatom.models.webhook_endpoint' => 'Chatom\\Webhooks\\Models\\WebhookEndpoint',
     'chatom.operations.audit_recorder' => 'Chatom\\Audit\\DatabaseAuditRecorder',
@@ -712,20 +759,20 @@ return array (
     ),
     'chatom.pipeline.send_message' =>
     array (
-      0 => 'Chatom\\Pipeline\\Pipes\\ValidateContent',
-      1 => 'Chatom\\Pipeline\\Pipes\\NormalizeContent',
-      2 => 'Chatom\\Pipeline\\Pipes\\ParseMentions',
-      3 => 'Chatom\\Pipeline\\Pipes\\AuthorizeSender',
+      0 => 'Chatom\\Messages\\Pipeline\\ValidateContent',
+      1 => 'Chatom\\Messages\\Pipeline\\NormalizeContent',
+      2 => 'Chatom\\Messages\\Pipeline\\ParseMentions',
+      3 => 'Chatom\\Messages\\Pipeline\\AuthorizeSender',
       4 => 'Chatom\\Attachments\\Pipeline\\ValidateAttachments',
-      5 => 'Chatom\\Pipeline\\Pipes\\ApplyContentFilters',
-      6 => 'Chatom\\Pipeline\\Pipes\\EnforceRateLimit',
-      7 => 'Chatom\\Pipeline\\Pipes\\PersistMessage',
-      8 => 'Chatom\\Pipeline\\Pipes\\PersistMentions',
+      5 => 'Chatom\\Messages\\Pipeline\\ApplyContentFilters',
+      6 => 'Chatom\\Messages\\Pipeline\\EnforceRateLimit',
+      7 => 'Chatom\\Messages\\Pipeline\\PersistMessage',
+      8 => 'Chatom\\Messages\\Pipeline\\PersistMentions',
       9 => 'Chatom\\Attachments\\Pipeline\\PersistAttachments',
-      10 => 'Chatom\\Pipeline\\Pipes\\AttachExtensions',
-      11 => 'Chatom\\Pipeline\\Pipes\\BroadcastMessage',
-      12 => 'Chatom\\Pipeline\\Pipes\\RecordOutboxEvent',
-      13 => 'Chatom\\Pipeline\\Pipes\\NotifyOfflineMembers',
+      10 => 'Chatom\\Messages\\Pipeline\\AttachExtensions',
+      11 => 'Chatom\\Messages\\Pipeline\\BroadcastMessage',
+      12 => 'Chatom\\Messages\\Pipeline\\RecordOutboxEvent',
+      13 => 'Chatom\\Messages\\Pipeline\\NotifyOfflineMembers',
     ),
     'chatom.presence.heartbeat_ttl' => 30,
     'chatom.presence.typing_ttl' => 5,
@@ -1116,6 +1163,6 @@ return array (
   ),
   'middleware' =>
   array (
-    0 => 'chatom.user => Chatom\\Http\\Middleware\\ResolveChatomUser',
+    0 => 'chatom.user => Chatom\\Actors\\Internal\\Http\\Middleware\\ResolveChatomUser',
   ),
 );

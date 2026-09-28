@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Http\Controllers\Votes;
 
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\Messages\MessageNotFoundException;
 use Chatom\Forum\Actions\Votes\CastVoteAction;
 use Chatom\Forum\Data\Votes\CastVoteCommand;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
 use Chatom\Forum\Http\Requests\Votes\CastVoteRequest;
 use Chatom\Forum\Services\Votes\ForumVoteAuthorization;
 use Chatom\Http\Controllers\Controller;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
 
 /**

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Models\Panel\ForumAttachment;
 use Chatom\Forum\Models\Panel\ForumChannel;
@@ -10,10 +11,9 @@ use Chatom\Forum\Models\Panel\ForumMention;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Panel\ForumReaction;
 use Chatom\Forum\Panels\ForumPanelProvider;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 

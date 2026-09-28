@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Diagnostics\ReceiptDiagnostics;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Diagnostics\Internal\Services\ReceiptDiagnostics;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Models\OperationReceipt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

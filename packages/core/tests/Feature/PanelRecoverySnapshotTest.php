@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Recovery\RecoveryRequest;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Pipeline\OperationContext;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Internal\Services\RecoveryService;
+use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Services\Recovery\RecoveryService;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;

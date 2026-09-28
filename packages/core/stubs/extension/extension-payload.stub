@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Documents\Contracts\ExtensionPayload;
 
 /**
  * Typed `data` payload for the `{{ slug }}` extension.

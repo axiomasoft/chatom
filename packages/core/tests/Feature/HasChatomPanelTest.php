@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Support\Facades\Schema;
 
 /**

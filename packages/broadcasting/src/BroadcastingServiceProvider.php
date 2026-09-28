@@ -7,7 +7,7 @@ namespace Chatom\Broadcasting;
 use Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver;
 use Chatom\Broadcasting\Drivers\RedisBroadcastDriver;
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 

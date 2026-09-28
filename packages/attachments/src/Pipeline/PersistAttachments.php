@@ -7,13 +7,13 @@ namespace Chatom\Attachments\Pipeline;
 use Chatom\Attachments\Contracts\AttachmentStoreRepository;
 use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Pipeline\SendContext;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Pipeline\SendContext;
+use Chatom\Spaces\PanelRegistry;
 use Closure;
 
 /**

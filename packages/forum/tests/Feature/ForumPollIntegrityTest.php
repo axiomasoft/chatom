@@ -9,7 +9,7 @@ use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Taxonomy\ForumTagGroup;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 

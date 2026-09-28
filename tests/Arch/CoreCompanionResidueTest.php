@@ -79,7 +79,29 @@ test('core companion residue matches the shrink-only inventory', function (): vo
             $result->run();
 
             if ($result->isSuccessful()) {
-                expect(coreCompanionResidueProblems($root, $manifest, $result->getOutput()))->toBe([]);
+                $previous = json_decode($result->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+                // A Git-proven relocation preserves residue identity and its original limit.
+                $renames = new Process(['git', 'diff', '--name-status', '-z', '-M', $revision, '--', 'packages/core/src'], dirname(__DIR__, 2));
+                $renames->mustRun();
+                $fields = explode("\0", rtrim($renames->getOutput(), "\0"));
+                $paths = [];
+                for ($index = 0; $index < count($fields);) {
+                    $status = $fields[$index++];
+                    $from = $fields[$index++] ?? '';
+
+                    if (str_starts_with($status, 'R') || str_starts_with($status, 'C')) {
+                        $to = $fields[$index++] ?? '';
+
+                        if (str_starts_with($status, 'R')) {
+                            $paths[$from] = $to;
+                        }
+                    }
+                }
+                foreach ($previous['entries'] as &$entry) {
+                    $entry['path'] = $paths[$entry['path']] ?? $entry['path'];
+                }
+                unset($entry);
+                expect(coreCompanionResidueProblems($root, $manifest, json_encode($previous, JSON_THROW_ON_ERROR)))->toBe([]);
             }
         }
     }

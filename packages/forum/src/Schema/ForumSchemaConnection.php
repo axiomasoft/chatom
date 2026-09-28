@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Schema;
 
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Builder;
 

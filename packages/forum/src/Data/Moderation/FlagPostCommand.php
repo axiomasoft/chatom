@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\Moderation;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Messages\Message;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Messages\Models\Message;
 
 /**
  * Command describing a community flag on a forum post: the post, the reporting member

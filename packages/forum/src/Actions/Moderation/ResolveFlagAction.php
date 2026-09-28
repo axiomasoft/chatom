@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Moderation;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Forum\Models\Moderation\ForumFlag;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Forum\Repositories\Moderation\ForumFlagStoreRepository;
 use Chatom\Forum\Repositories\Moderation\ForumModerationStoreRepository;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 

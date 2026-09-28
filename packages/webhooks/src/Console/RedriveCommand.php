@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Console;
 
-use Chatom\Operations\ActorIdentity;
+use Chatom\Actors\ActorIdentity;
 use Chatom\Webhooks\Services\DlqRedrive;
 use Illuminate\Console\Command;
 

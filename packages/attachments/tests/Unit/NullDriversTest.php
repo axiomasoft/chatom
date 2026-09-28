@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Messages\PushNotificationData;
-use Chatom\Drivers\Broadcast\NullBroadcastDriver;
-use Chatom\Drivers\Push\NullPushDriver;
-use Chatom\Drivers\Search\NullSearchDriver;
-use Chatom\Drivers\Storage\NullStorageDriver;
-use Chatom\Exceptions\Drivers\StorageDriverUnavailableException;
+use Chatom\Messages\Internal\Drivers\NullSearchDriver;
+use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Notifications\Internal\Drivers\NullPushDriver;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
+use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 

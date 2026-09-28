@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Operations\ReceiptContentionException;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Outbox\OutboxMessage;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\ReceiptContentionException;
+use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

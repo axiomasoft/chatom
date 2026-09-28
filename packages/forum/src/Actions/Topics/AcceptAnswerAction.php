@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Topics;
 
-use Chatom\Contracts\Audit\AuditRecorder;
-use Chatom\Data\Audit\AuditRecord;
-use Chatom\Enums\Audit\AuditAction;
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
 use Chatom\Forum\Data\Topics\AcceptAnswerCommand;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Models\Messages\Message;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**

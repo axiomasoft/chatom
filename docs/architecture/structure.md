@@ -60,6 +60,25 @@ TypeScript code is colocated under `packages/<name>/js`. Four packages publish n
 
 These packages build ESM and declarations into their package-local `dist/`. The root pnpm workspace also contains `apps/playground`, a private application. The VitePress documentation remains under `docs/`. Composer archives exclude JavaScript, package test harnesses and development metadata through each source package's `.gitattributes`; npm artifacts use their own `package.json` file lists.
 
+### Feature modules
+
+Every package is split into feature modules (PLAN2.D21). The core's first namespace segment comes from a closed
+list — `Actors`, `Agents`, `Audit`, `Authorization`, `Capabilities`, `Channels`, `Configuration`, `Diagnostics`,
+`Documents`, `Errors`, `Events`, `Http`, `Members`, `Mentions`, `Messages`, `Notifications`, `Operations`, `Outbox`,
+`Pins`, `Plugins`, `Reactions`, `ReadState`, `Realtime`, `Repair`, `Schema`, `Spaces`, `Storage`, `Support`,
+`Telemetry` — plus the package root (`ChatomServiceProvider`, `Chatom`, `ChatManager`, `Facades\`) and a root
+`Internal\` for package-wide commands. A companion owns `Chatom\<Package>\` and is one module (the forum has
+sub-modules such as `Chatom\Forum\Topics\`). Segments owned by companions are never core modules.
+
+Inside a module, public types sit in `Contracts/`, `Data/`, `Enums/`, `Events/` and `Exceptions/`; the implementation
+sits in `Internal/` (`Models`, `Persistence`, `Services`, `Http`, `Console`, `Jobs`, `Policies`, `Pipeline`, …).
+A few implementation types that other packages or applications reference today (models, the base HTTP controller,
+send-pipeline pipes, id strategies) stay outside `Internal/` until the public API is classified. An architecture
+test fails on a core file outside the declared modules, on a type declared twice, and on a companion importing
+anything under `\Internal\`.
+
+Test namespaces mirror the code namespace with `Tests` after the package root: `Chatom\Tests\Feature\…`, `Chatom\Forum\Tests\Unit\…`.
+
 ## Ownership and provider rules
 
 `extra.chatom.owns` in each source package manifest declares owned namespaces, tables, configuration keys, publish tags, commands, routes, event types and npm names. `tests/Arch/OwnershipGateTest.php` checks these declarations against static and live surfaces with zero violations, overlaps or unresolved declarations. There is no ownership baseline or baseline-writing mode.

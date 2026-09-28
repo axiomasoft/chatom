@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Attachments\Services\AttachmentService;
-use Chatom\Capabilities\CapabilityCompiler;
 use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -159,7 +159,7 @@ function attachmentChannelWithMember(
  * (e.g. turning the 'attachments' feature off), so the controller's panel-aware
  * feature check reads it. The channel still lives on the default schema.
  *
- * @param  callable(Panel): Panel  $mutate
+ * @param  callable(Panel):Panel  $mutate
  */
 function attachmentRegisterDefaultPanel(callable $mutate): void
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Exceptions;
 
-use Chatom\Exceptions\ChatomException;
+use Chatom\Errors\Exceptions\ChatomException;
 
 /**
  * Thrown fail-fast (config-honesty, F4) when config('chatom-forum.panel') names a panel the

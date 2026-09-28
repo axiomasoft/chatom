@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Topics;
 
+use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Chatom;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Messages\SendMessageData;
 use Chatom\Forum\Data\Topics\CreateTopicCommand;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
@@ -19,7 +18,8 @@ use Chatom\Forum\Repositories\Topics\ForumTopicStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Taxonomy\ForumTagRuleValidator;
 use Chatom\Forum\Services\Topics\ForumTopicAuthorization;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
+use Chatom\Configuration\Config;
 use Chatom\Facades\Chatom;
-use Chatom\Support\Config;
 use FilesystemIterator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
@@ -63,13 +63,7 @@ final class PublicApiSnapshot
      */
     private static function contracts(): array
     {
-        $roots = [
-            ['dir' => dirname(__DIR__, 3).'/packages/attachments/src/Contracts', 'ns' => 'Chatom\\Attachments\\Contracts'],
-            ['dir' => dirname(__DIR__, 3).'/packages/core/src/Contracts', 'ns' => 'Chatom\\Contracts'],
-            ['dir' => dirname(__DIR__, 3).'/packages/core/src/Outbox/Contracts', 'ns' => 'Chatom\\Outbox\\Contracts'],
-            ['dir' => dirname(__DIR__, 3).'/packages/webhooks/src/Contracts', 'ns' => 'Chatom\\Webhooks\\Contracts'],
-            ['dir' => dirname(__DIR__, 3).'/packages/forum/src/Contracts', 'ns' => 'Chatom\\Forum\\Contracts'],
-        ];
+        $roots = self::moduleRoots('Contracts');
 
         $out = [];
 
@@ -105,12 +99,13 @@ final class PublicApiSnapshot
      */
     private static function exceptions(): array
     {
-        $dir = dirname(__DIR__, 3).'/packages/core/src/Exceptions';
         $out = [];
 
-        foreach ([...self::discoverTypes($dir, 'Chatom\\Exceptions'), ...self::discoverTypes(dirname(__DIR__, 3).'/packages/attachments/src/Exceptions', 'Chatom\\Attachments\\Exceptions')] as $fqcn) {
-            $parent = (new ReflectionClass($fqcn))->getParentClass();
-            $out[$fqcn] = $parent !== false ? $parent->getName() : '';
+        foreach (self::moduleRoots('Exceptions', forum: false) as $root) {
+            foreach (self::discoverTypes($root['dir'], $root['ns']) as $fqcn) {
+                $parent = (new ReflectionClass($fqcn))->getParentClass();
+                $out[$fqcn] = $parent !== false ? $parent->getName() : '';
+            }
         }
 
         ksort($out);
@@ -123,11 +118,7 @@ final class PublicApiSnapshot
      */
     private static function enums(): array
     {
-        $roots = [
-            ['dir' => dirname(__DIR__, 3).'/packages/attachments/src/Enums', 'ns' => 'Chatom\\Attachments\\Enums'],
-            ['dir' => dirname(__DIR__, 3).'/packages/core/src/Enums', 'ns' => 'Chatom\\Enums'],
-            ['dir' => dirname(__DIR__, 3).'/packages/forum/src/Enums', 'ns' => 'Chatom\\Forum\\Enums'],
-        ];
+        $roots = self::moduleRoots('Enums');
 
         $out = [];
 
@@ -316,6 +307,42 @@ final class PublicApiSnapshot
         sort($rows);
 
         return $rows;
+    }
+
+    /**
+     * Public type directories of the D21 feature modules: `<Module>/<kind>` in core and,
+     * unless disabled, the forum package root and its sub-modules. `Internal` never matches.
+     *
+     * @return list<array{dir: string, ns: string}>
+     */
+    private static function moduleRoots(string $kind, bool $forum = true): array
+    {
+        $repo = dirname(__DIR__, 3);
+        $sources = [
+            ['src' => $repo.'/packages/core/src', 'ns' => 'Chatom'],
+            ['src' => $repo.'/packages/attachments/src', 'ns' => 'Chatom\\Attachments'],
+        ];
+
+        if ($kind === 'Contracts') {
+            $sources[] = ['src' => $repo.'/packages/webhooks/src', 'ns' => 'Chatom\\Webhooks'];
+        }
+
+        if ($forum) {
+            $sources[] = ['src' => $repo.'/packages/forum/src', 'ns' => 'Chatom\\Forum'];
+        }
+        $roots = [];
+
+        foreach ($sources as $source) {
+            $dirs = array_merge(glob($source['src'].'/'.$kind, GLOB_ONLYDIR) ?: [], glob($source['src'].'/*/'.$kind, GLOB_ONLYDIR) ?: []);
+            sort($dirs);
+
+            foreach ($dirs as $dir) {
+                $relative = substr($dir, strlen($source['src']) + 1);
+                $roots[] = ['dir' => $dir, 'ns' => $source['ns'].'\\'.str_replace('/', '\\', $relative)];
+            }
+        }
+
+        return $roots;
     }
 
     /**

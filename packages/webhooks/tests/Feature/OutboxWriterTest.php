@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
-use Chatom\Outbox\OutboundIntent;
-use Chatom\Outbox\OutboxEvent;
-use Chatom\Outbox\OutboxMessage;
-use Chatom\Outbox\OutboxRecord;
+use Chatom\Outbox\Data\OutboundIntent;
+use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;

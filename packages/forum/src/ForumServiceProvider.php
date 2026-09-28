@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Events\Messages\MessageDeleted;
-use Chatom\Events\Messages\MessageEdited;
-use Chatom\Events\Messages\MessageSent;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Console\Commands\RerankTopicsCommand;
 use Chatom\Forum\Listeners\Ranking\MarkTopicNeedsRerank;
 use Chatom\Forum\Listeners\Search\ProjectSearchDocument;
@@ -18,8 +14,12 @@ use Chatom\Forum\Repair\ForumRankRebuilder;
 use Chatom\Forum\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Repair\ForumVoteRebuilder;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Events\MessageDeleted;
+use Chatom\Messages\Events\MessageEdited;
+use Chatom\Messages\Events\MessageSent;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 

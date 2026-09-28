@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy;
 
 use Chatom\Attachments\Schema\AttachmentTables;
-use Chatom\Panels\Panel;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final readonly class AttachmentPanelSchema implements PanelSchemaContributor

@@ -1,0 +1,2 @@
+PHPStan baseline grew (baseline may only shrink):
++1 packages/attachments/src/Commands/SweepAttachmentsCommand.php property.notFound #^Access to an undefined property Chatom\\Attachments\\Models\\Attachment\:\:\$created_at\.$#

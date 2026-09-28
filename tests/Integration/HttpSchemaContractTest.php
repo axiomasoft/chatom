@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Http\Resources\ChannelResource;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Http\Contract\ContractFiles;
-use Chatom\Http\Resources\ChannelResource;
-use Chatom\Http\Resources\MessageResource;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Testkit\ContractSchema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

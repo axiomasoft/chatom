@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Controllers;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Exceptions\ChatomException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Exceptions\Panels\UnknownPanelException;
-use Chatom\Http\Contract\PaginationQuery;
-use Chatom\Http\Middleware\ResolveChatomUser;
-use Chatom\Support\ScopeResolver;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
+use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Http\Internal\Contract\PaginationQuery;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\ScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
 

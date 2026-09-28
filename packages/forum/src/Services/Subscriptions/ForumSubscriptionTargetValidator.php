@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Subscriptions;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\SenderAuthorization;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
 use Chatom\Forum\Repositories\Taxonomy\ForumCategoryReadRepository;
 use Chatom\Forum\Repositories\Taxonomy\ForumTagReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
 use Illuminate\Validation\ValidationException;
 
 /**

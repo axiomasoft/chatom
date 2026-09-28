@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Capability;
-use Chatom\Capabilities\CapabilityCompiler;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Capabilities\CapabilityState;
-use Chatom\Configuration\ConfigurationCompiler;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

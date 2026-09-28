@@ -10,8 +10,8 @@ use App\Chatom\SiteA\Member;
 use App\Chatom\SiteA\Message;
 use App\Chatom\SiteA\Reaction;
 use App\Policies\CommentsChannelPolicy;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\Panel;
 
 final class SiteAPanelProvider extends ChatPanelProvider
 {

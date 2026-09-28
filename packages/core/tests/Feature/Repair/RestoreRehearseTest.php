@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Panels\PanelRegistry;
-use Chatom\Repair\RestoreRehearsal;
+use Chatom\Repair\Internal\Services\RestoreRehearsal;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;

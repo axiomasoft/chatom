@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Drivers\Broadcast\NullBroadcastDriver;
-use Chatom\Drivers\Presence\ArrayPresenceStore;
-use Chatom\Drivers\Push\NullPushDriver;
-use Chatom\Drivers\Search\NullSearchDriver;
-use Chatom\Drivers\Storage\NullStorageDriver;
+use Chatom\Messages\Internal\Drivers\NullSearchDriver;
+use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Presence\CachePresenceStore;
+use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 
 function makeChatManager(): ChatManager
 {

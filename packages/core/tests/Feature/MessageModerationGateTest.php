@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

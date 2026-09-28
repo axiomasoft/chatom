@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Members\ReadMarkTransitionCode;
-use Chatom\Events\Members\MessagesRead;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Members\ReadReceiptService;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Models\Message;
+use Chatom\ReadState\Enums\ReadMarkTransitionCode;
+use Chatom\ReadState\Events\MessagesRead;
+use Chatom\ReadState\ReadReceiptService;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

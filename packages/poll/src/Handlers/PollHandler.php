@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Handlers;
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Extensions\ExtensionHandler;
-use Chatom\Contracts\Extensions\ProjectsActionState;
-use Chatom\Contracts\Extensions\ProvidesViewerProjection;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;

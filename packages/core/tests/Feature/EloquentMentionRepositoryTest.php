@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Carbon\CarbonInterface;
-use Chatom\Contracts\Mentions\MentionRepository;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Mentions\Mention;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Models\Channel;
+use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

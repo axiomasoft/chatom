@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Extensions\ExtensionHandler;
-use Chatom\Contracts\Extensions\ExtensionPayload;
-use Chatom\Data\Extensions\LinkCardData;
-use Chatom\Exceptions\Extensions\InvalidExtensionDefinitionException;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ExtensionPayload;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Data\LinkCardData;
+use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
 use Illuminate\Database\Eloquent\Model;
 
 /*

@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Realtime\Internal\Services;
+
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\ChatManager;
+use Chatom\Configuration\Config;
+use Chatom\Events\EventEnvelope;
+use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Events\TypingStarted;
+use Chatom\Realtime\Events\TypingStopped;
+use Chatom\Spaces\ScopeResolver;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Collection;
+
+/**
+ * Typing indicators, EPHEMERAL by design (F10): state is a short-TTL key in the
+ * PresenceStore (Redis/Cache/Array), never the database. start/stop touch/forget
+ * the key and broadcast over the channel's panel BroadcastDriver (Null = silent),
+ * so typing never persists and never fans out through the message tables.
+ *
+ * Key shape: "typing:{digest}:{panelId}:{channelId}:{userId}". Overlapping
+ * channel ids on two panels never share a live typing key (P03.4).
+ */
+final readonly class TypingService
+{
+    public function __construct(
+        private PresenceStore $presence,
+        private ChatManager $manager,
+        private Dispatcher $events,
+        private ScopeResolver $scopes,
+    ) {}
+
+    /**
+     * Mark an actor as typing in a channel (refreshes the TTL), fire TypingStarted
+     * and broadcast it on the channel's presence channel.
+     */
+    public function start(Channel $channel, Chatable $actor): void
+    {
+        $this->presence->touch(
+            key: $this->key(channel: $channel, actor: $actor),
+            ttlSeconds: Config::presenceTtl('typing'),
+        );
+
+        $this->events->dispatch(new TypingStarted(channel: $channel, actor: $actor));
+
+        $this->broadcast(channel: $channel, actor: $actor, event: 'typing.started');
+    }
+
+    /**
+     * Clear an actor's typing key in a channel, fire TypingStopped and broadcast
+     * it.
+     */
+    public function stop(Channel $channel, Chatable $actor): void
+    {
+        $this->presence->forget(key: $this->key(channel: $channel, actor: $actor));
+
+        $this->events->dispatch(new TypingStopped(channel: $channel, actor: $actor));
+
+        $this->broadcast(channel: $channel, actor: $actor, event: 'typing.stopped');
+    }
+
+    /**
+     * The ids of actors currently typing in a channel, read from the live typing
+     * keys (expired keys are pruned by the store).
+     *
+     * @return Collection<int, string>
+     */
+    public function typingIn(Channel $channel): Collection
+    {
+        $prefix = $this->prefix($channel);
+
+        return collect($this->presence->keys("{$prefix}*"))
+            ->map(fn (string $key): string => substr($key, strlen($prefix)))
+            ->values();
+    }
+
+    /**
+     * Broadcast a typing event on the channel's presence channel over the panel's
+     * broadcast driver (panel-override ?? configured).
+     */
+    private function broadcast(Channel $channel, Chatable $actor, string $event): void
+    {
+        $panel = $this->scopes->panelFromModel($channel);
+
+        $channelId = (string) $channel->getKey();
+        $userId = (string) $actor->getChatomId();
+        $data = [
+            'channel_id' => $channelId,
+            'user_id' => $userId,
+        ];
+
+        if ($event === 'typing.started') {
+            $data['ttl_seconds'] = Config::presenceTtl('typing');
+        }
+
+        $this->manager->broadcastDriver($panel->driverOverride('broadcast'))->toPresence(
+            channelId: $channelId,
+            event: $event,
+            payload: EventEnvelope::wrap(
+                wireKey: $event,
+                eventId: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
+                data: $data,
+                panel: $panel->getId(),
+                actorId: $userId,
+            ),
+        );
+    }
+
+    private function key(Channel $channel, Chatable $actor): string
+    {
+        return $this->prefix($channel).$actor->getChatomId();
+    }
+
+    private function prefix(Channel $channel): string
+    {
+        $panelId = $this->scopes->panelIdFromModel($channel);
+
+        return "typing:{$this->scopes->digest()}:{$panelId}:{$channel->getKey()}:";
+    }
+}

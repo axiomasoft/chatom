@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Mentions\Contracts;
+
+use Chatom\Mentions\Models\Mention;
+use Illuminate\Contracts\Pagination\CursorPaginator;
+
+/**
+ * Read/store access to an actor's mentions (F2 mentions-inbox), resolved
+ * panel-aware (D3/D13): the concrete model and physical table come from the
+ * panel's model/table map. It opens no transactions and dispatches no events —
+ * the write runs inside the send pipeline's surrounding transaction, so the
+ * mention rows commit together with their message.
+ */
+interface MentionRepository
+{
+    /**
+     * Cursor-paginated mentions of an actor, newest first, each with its message
+     * eager-loaded (no N+1). Scoped to user_id = the actor, so a reader only ever
+     * sees their own inbox.
+     *
+     * @return CursorPaginator<int, Mention>
+     */
+    public function forUser(
+        string|int $userId,
+        ?string $cursor = null,
+        int $limit = 50,
+        ?string $panel = null,
+    ): CursorPaginator;
+
+    /**
+     * Persist the durable mention rows for a just-sent message: one row per
+     * mentioned user. Idempotent on unique(message_id, user_id) — a retried send
+     * (same message) never duplicates a row — and a no-op for an empty target
+     * list. Opens no transaction (the send pipeline already wraps it).
+     *
+     * @param  array<int, string|int>  $userIds
+     */
+    public function storeForMessage(string $messageId, array $userIds, ?string $panel = null): void;
+}

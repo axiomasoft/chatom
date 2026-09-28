@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\ConfigurationCompiler;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Exceptions\Configuration\SharedStorageException;
-use Chatom\Exceptions\Pipeline\InvalidPipelineException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Pipeline\Pipes\ValidateContent;
-use Chatom\Pipeline\SendMessagePipeline;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\AuthorizeSender;
+use Chatom\Messages\Pipeline\PersistMessage;
+use Chatom\Messages\Pipeline\ValidateContent;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Exceptions\SharedStorageException;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

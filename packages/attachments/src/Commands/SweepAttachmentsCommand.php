@@ -7,8 +7,8 @@ namespace Chatom\Attachments\Commands;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Console\Command;
 use Throwable;
 

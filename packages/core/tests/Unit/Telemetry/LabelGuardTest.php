@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Telemetry\SignalName;
-use Chatom\Telemetry\LabelGuard;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\LabelGuard;
 
 it('keeps only closed metric labels and coerces unknown operations to other', function (): void {
     $labels = LabelGuard::metric(SignalName::SendOutcome, [

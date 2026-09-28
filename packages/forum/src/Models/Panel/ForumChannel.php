@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Panel;
 
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
+use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 /**
  * Per-panel channel model for the forum panel (D13).

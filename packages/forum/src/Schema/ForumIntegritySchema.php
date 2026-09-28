@@ -10,8 +10,8 @@ use Chatom\Forum\Models\Taxonomy\ForumTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
-use Chatom\Panels\Panel;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\Subscriptions;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
 

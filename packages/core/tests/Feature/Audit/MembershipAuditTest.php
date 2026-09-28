@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 

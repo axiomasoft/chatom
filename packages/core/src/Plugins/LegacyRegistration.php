@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
-use Chatom\Capabilities\Capability;
-use Chatom\Exceptions\Pipeline\InvalidPipelineException;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Outbox\Contracts\OutboxConsumer;
-use Chatom\Panels\Panel;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
 use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
 use Chatom\Plugins\Legacy\PanelSchemaContributor;
 use Chatom\Plugins\Legacy\Pruner;
+use Chatom\Spaces\Panel;
 use Illuminate\Contracts\Foundation\Application;
 
 /**

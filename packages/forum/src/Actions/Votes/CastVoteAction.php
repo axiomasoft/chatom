@@ -14,7 +14,7 @@ use Chatom\Forum\Repositories\Votes\ForumVoteReadRepository;
 use Chatom\Forum\Repositories\Votes\ForumVoteStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Votes\WilsonScore;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**

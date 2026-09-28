@@ -16,7 +16,7 @@ This page assumes the package is installed and migrated. If not, run `php artisa
 chatom owns no users table — any model that can take part in a chat implements the [`Chatable`](/concepts/members-and-grants) contract. That is the only coupling between your identity layer and the chat domain.
 
 ```php
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Illuminate\Database\Eloquent\Model;
 
 final class User extends Model implements Chatable
@@ -52,7 +52,7 @@ A channel is created from a [`CreateChannelData`](/reference/rest-api#create-cha
 
 ```php [PHP]
 use Chatom\Facades\Chatom;
-use Chatom\Data\Channels\CreateChannelData;
+use Chatom\Channels\Data\CreateChannelData;
 
 $alice = User::find(1);
 
@@ -110,7 +110,7 @@ Adding (or reactivating) a member is a single call; it fires `MemberAdded` after
 ::: code-group
 
 ```php [PHP]
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Members\Enums\MemberRole;
 
 $bob = User::find(2);
 
@@ -141,7 +141,7 @@ Over REST, `addMember` is authorized by the panel's channel policy (`addMember` 
 ::: code-group
 
 ```php [PHP]
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Messages\Data\SendMessageData;
 
 $message = Chatom::messages()->send(new SendMessageData(
     channelId: (string) $channel->getKey(),
@@ -154,7 +154,7 @@ $message->getAttribute('body'); // 'Hello team 👋'
 ```
 
 ```php [PHP — with options]
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Messages\Data\SendMessageData;
 
 $reply = Chatom::messages()->send(new SendMessageData(
     channelId: (string) $channel->getKey(),
@@ -365,9 +365,9 @@ Deterministic direct ids require a uuid id strategy. The default panel is `uuid7
 
 ```php
 use Chatom\Facades\Chatom;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Members\Enums\MemberRole;
 
 $alice = User::find(1);
 $bob   = User::find(2);

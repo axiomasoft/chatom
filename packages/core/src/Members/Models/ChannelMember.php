@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Members\Models;
+
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Config;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Support\Models\Concerns\HasChatomKey;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Participation of an actor in a channel: their role, read cursor and the
+ * denormalised unread counter.
+ *
+ * @property MemberRole $channel_role
+ * @property int $revision
+ * @property Carbon $joined_at
+ * @property Carbon|null $left_at
+ * @property Carbon|null $muted_until
+ * @property Carbon|null $last_read_at
+ * @property int|null $last_read_position
+ * @property int $unread_count
+ * @property bool $notifications
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+class ChannelMember extends Model
+{
+    use HasChatomKey;
+
+    protected $guarded = [];
+
+    /**
+     * Base entity key for per-panel subclasses (D13). Unused on the default
+     * panel, where getTable() resolves through Support\Config.
+     */
+    protected string $chatomEntity = 'members';
+
+    public function getTable(): string
+    {
+        return $this->table ?? Config::table('members');
+    }
+
+    /**
+     * @return BelongsTo<Channel, $this>
+     */
+    public function channel(): BelongsTo
+    {
+        /** @var class-string<Channel> $related */
+        $related = Config::model('channel');
+
+        return $this->belongsTo(related: $related, foreignKey: 'channel_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'channel_role' => MemberRole::class,
+            'revision' => 'integer',
+            'joined_at' => 'datetime',
+            'left_at' => 'datetime',
+            'muted_until' => 'datetime',
+            'last_read_at' => 'datetime',
+            'last_read_position' => 'integer',
+            'unread_count' => 'integer',
+            'notifications' => 'boolean',
+        ];
+    }
+}

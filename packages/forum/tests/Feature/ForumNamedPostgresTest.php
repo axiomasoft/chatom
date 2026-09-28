@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Forum\Actions\Moderation\HidePostAction;
 use Chatom\Forum\Actions\Topics\AcceptAnswerAction;
 use Chatom\Forum\Actions\Votes\CastVoteAction;
@@ -24,7 +23,8 @@ use Chatom\Forum\Repositories\ReadState\ForumReadStateReadRepository;
 use Chatom\Forum\Schema\ForumIntegritySchema;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
 use Chatom\Forum\Services\Taxonomy\ForumTaxonomyGraph;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Schema\ForumIntegritySchema;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**

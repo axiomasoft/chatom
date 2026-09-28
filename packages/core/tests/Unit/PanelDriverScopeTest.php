@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 
 /*
 |--------------------------------------------------------------------------

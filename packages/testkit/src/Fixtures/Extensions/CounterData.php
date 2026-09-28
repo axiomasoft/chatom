@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Fixtures\Extensions;
 
-use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Documents\Contracts\ExtensionPayload;
 
 /**
  * Minimal STATEFUL fixture payload for the in-tests `test.counter` extension

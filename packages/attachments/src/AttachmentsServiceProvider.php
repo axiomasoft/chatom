@@ -17,13 +17,13 @@ use Chatom\Attachments\Pipeline\PersistAttachments;
 use Chatom\Attachments\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Repositories\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Support\NullAttachmentProbe;
-use Chatom\Capabilities\Capability;
+use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Models\Messages\Message;
-use Chatom\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Pipeline\Pipes\PersistMentions;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\AuthorizeSender;
+use Chatom\Messages\Pipeline\PersistMentions;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Storage\Contracts\StorageDriver;
 use Closure;
 use Illuminate\Support\ServiceProvider;
 

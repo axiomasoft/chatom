@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Configuration\Config;
 use Chatom\Core\Tests\Support\SendMessageJob;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Errors\ErrorCode;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Exceptions\Messages\MessageTransitionException;
-use Chatom\Http\UserResolution\IdChatable;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Channels\ChannelService;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\Config;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Models\Taxonomy;
 
 use Chatom\Forum\Models\Moderation\Concerns\UsesForumPanel;
-use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,8 +35,8 @@ use Illuminate\Validation\ValidationException;
 final class ForumCategoryTagRule extends Model
 {
     use HasChatomKey, UsesForumPanel {
-        UsesForumPanel::getConnectionName insteadof HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof HasChatomKey;
+        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_category_tag_rules';

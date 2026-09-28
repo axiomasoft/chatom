@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Channels\QueryChannelsData;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\PushNotificationData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Messages\MessageType;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Data\QueryChannelsData;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Notifications\Data\PushNotificationData;
 
 /**
  * Minimal Chatable test double — the send pipeline takes a participant object,

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom;
 
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Contracts\Drivers\PushDriver;
-use Chatom\Contracts\Drivers\SearchDriver;
-use Chatom\Contracts\Drivers\StorageDriver;
-use Chatom\Contracts\Presence\PresenceStore;
-use Chatom\Drivers\Broadcast\NullBroadcastDriver;
-use Chatom\Drivers\Presence\ArrayPresenceStore;
-use Chatom\Drivers\Push\NullPushDriver;
-use Chatom\Drivers\Search\NullSearchDriver;
-use Chatom\Drivers\Storage\NullStorageDriver;
+use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Messages\Internal\Drivers\NullSearchDriver;
+use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Notifications\Internal\Drivers\NullPushDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Contracts\PresenceStore;
+use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;

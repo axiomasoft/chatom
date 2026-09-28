@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Repositories;
 
+use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Contracts\Chatable;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Operations\ActorIdentity;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Support\Str;
 
 /**

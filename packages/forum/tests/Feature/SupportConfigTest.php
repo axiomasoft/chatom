@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Config;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Panels\ForumPanelProvider;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Support\Config;
+use Chatom\Spaces\DefaultChatPanel;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,7 +17,7 @@ use Chatom\Support\Config;
 
 it('exposes only the forum companion type on the channel-types override map', function (): void {
     // The built-in messaging/team/support presets are the typed source of truth
-    // in Chatom\Support\ChannelTypePresets; this raw config map is the override/
+    // in Chatom\Channels\ChannelTypePresets; this raw config map is the override/
     // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
     // the only entry here is forum_topic, pushed by the axiomasoft/chatom-forum companion
     // registered in the shared TestCase (an installed companion legitimately

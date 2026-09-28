@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Panels\Panel;
+use Chatom\Members\Enums\MemberRole;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Spaces\Panel;
 use Chatom\Testkit\Concurrency\ProcessWorker;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;
 use Chatom\Testkit\Database\TestDatabaseGuard;

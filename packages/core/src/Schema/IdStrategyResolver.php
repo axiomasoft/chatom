@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema;
 
-use Chatom\Contracts\IdStrategy;
+use Chatom\Schema\Contracts\IdStrategy;
 use InvalidArgumentException;
 
 /**

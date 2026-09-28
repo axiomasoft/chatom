@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Events\EventAudience;
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Events\EventKind;
-use Chatom\Http\Contract\EventContractFiles;
+use Chatom\Http\Internal\Contract\EventContractFiles;
 use Chatom\Testkit\ContractSchema;
 use Opis\JsonSchema\Validator;
 

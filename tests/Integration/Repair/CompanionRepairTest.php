@@ -2,12 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
+use Chatom\Actors\ActorIdentity;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
 use Chatom\Forum\Models\Panel\ForumMessage;
@@ -16,12 +12,16 @@ use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Models\Votes\ForumMessageVote;
 use Chatom\Forum\Models\Votes\ForumMessageVoteStat;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Operations\ActorIdentity;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
-use Chatom\Repair\RepairService;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Internal\Services\RepairService;
+use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

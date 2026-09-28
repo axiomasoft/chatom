@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
 use Chatom\Forum\Panels\ForumPanelProvider;
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 
 /**
  * Pins the config-honesty fail-fast (F4): config('chatom-forum.panel') is the SINGLE source

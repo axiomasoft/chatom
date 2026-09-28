@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
-use Chatom\Exceptions\Messages\MessageNotFoundException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Services\Extensions\ExtensionActionService;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Models\Channel;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
+use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Models\OperationReceipt;
 use Chatom\Testkit\Fixtures\Extensions\CounterExtension;
 use Chatom\Testkit\Fixtures\Extensions\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;

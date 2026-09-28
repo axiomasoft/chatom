@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Events\Presence\TypingStarted;
-use Chatom\Events\Presence\TypingStopped;
-use Chatom\Models\Channels\Channel;
-use Chatom\Services\Presence\TypingService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Realtime\Events\TypingStarted;
+use Chatom\Realtime\Events\TypingStopped;
+use Chatom\Realtime\Internal\Services\TypingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

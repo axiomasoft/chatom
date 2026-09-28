@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Schema;
 
-use Chatom\Contracts\IdStrategy;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumCategoryTagRule;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
@@ -12,8 +11,9 @@ use Chatom\Forum\Models\Taxonomy\ForumTagGroup;
 use Chatom\Forum\Models\Taxonomy\ForumTagGroupMember;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Panels\Panel;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Schema\Blueprint;
 
 /**

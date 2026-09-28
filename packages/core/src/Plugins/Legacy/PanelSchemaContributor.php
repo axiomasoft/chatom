@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Legacy;
 
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 interface PanelSchemaContributor

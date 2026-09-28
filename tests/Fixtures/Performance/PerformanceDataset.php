@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Performance;
 
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Enums\Messages\PositionSource;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Enums\Ranking\ForumFeedSort;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
@@ -17,14 +13,18 @@ use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Pins\Pin;
-use Chatom\Models\Reactions\Reaction;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Models\Message;
+use Chatom\Pins\Models\Pin;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
+use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 

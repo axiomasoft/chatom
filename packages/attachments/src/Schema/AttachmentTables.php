@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Schema;
 
-use Chatom\Contracts\IdStrategy;
-use Chatom\Panels\Panel;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 final class AttachmentTables

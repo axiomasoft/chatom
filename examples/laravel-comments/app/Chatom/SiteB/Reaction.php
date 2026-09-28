@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Chatom\SiteB;
 
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Reactions\Reaction as BaseReaction;
+use Chatom\Reactions\Models\Reaction as BaseReaction;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 final class Reaction extends BaseReaction
 {

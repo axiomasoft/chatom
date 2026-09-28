@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 62318bcf61e01b24ef4c35e678cd0bccdfe36ba41637bca87f40f58c5c40895e
+inputs_sha256: 97ab08bbe2fd3d7dd15e63ec3de2b342d4ed8fef70d15a2033b8f627dfbaa0ab
 generated_by: task plan-views status
 -->
 
@@ -16,7 +16,7 @@ generated_by: task plan-views status
 | Поле | Значение |
 |:--|:--|
 | Version | — |
-| Status | 🟡 In progress |
+| Status | 🔴 Blocked |
 | Last Updated | 2026-09-28 |
 
 ## 4. Phase Index & Status Board
@@ -26,7 +26,7 @@ generated_by: task plan-views status
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
-| P03 | Глоссарий, переименования и модульная раскладка | 0/6 | ⬜ Not started |
+| P03 | Глоссарий, переименования и модульная раскладка | 0/6 | 🔴 Blocked |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
@@ -69,7 +69,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P03.1 | Модульная раскладка core (карта модулей + relayout) + удаление bridge-классов | ⬜ Not started | — |
+| P03.1 | Модульная раскладка core (карта модулей + relayout) + удаление bridge-классов | 🔴 Blocked | 2026-09-28 |
 | P03.2 | Модульная раскладка companions + voice → voice-message | ⬜ Not started | — |
 | P03.3 | Термин Space: panel → space во всех поверхностях (PHP, схема, wire, config, TS/CSS, docs) | ⬜ Not started | — |
 | P03.4 | Прочие термины D23/D31 и glossary v1 во всех поверхностях | ⬜ Not started | — |
@@ -242,7 +242,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-close · closed-green · Inline P02 close: all eight items GREEN; PHASE_DIRECT_CLOSE_ASSURED; fresh phases/P02/P02.closed.md. Authorized P02.8 scope complete. |
 | 2026-09-28 | codex | plan-design · no-op · Bookkeeping rebind only: unchanged authored design except Validation delimiters and P02 Phase Handoff. Existing independent GREEN evidence reused; no redesign. artifacts/P02.8-execution/design-bookkeeping-rebind.json |
 | 2026-09-28 | codex | plan-audit · audit-green · Rebound existing independent GREEN review for delimiter/phase-handoff bookkeeping only. No new independent audit performed; unchanged design evidence reused. artifacts/P02.8-execution/design-bookkeeping-rebind.json |
+| 2026-09-28 | codex | plan-exec · in-progress · — |
+| 2026-09-28 | codex | plan-exec · escalated · Implementation and applicable checks GREEN; original acceptance contradictory. Await D38: six new + two existing snapshot types; three Golden PHP import updates, JSON unchanged. Evidence: artifacts/P03.1-execution/README.md. |
 
 ## Owner Gates
 
-- —
+- P03.1: escalation

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities;
 
-use Chatom\Exceptions\Capabilities\CapabilityAbsentException;
-use Chatom\Exceptions\Configuration\InvalidConfigurationException;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
+use Chatom\Capabilities\Internal\Services\PanelCapabilities;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 
 /**
  * Compiled capability posture for every panel in the current generation (D05).

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Policies\Channels\ChannelPolicy;
-use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Policies\ChannelPolicy;
 
 final readonly class FixtureChannelPolicy extends ChannelPolicy {}
 

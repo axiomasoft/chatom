@@ -180,7 +180,7 @@ Whether *this viewer* voted — and for which options — is **viewer-specific s
 }
 ```
 
-`PollHandler` implements `Chatom\Contracts\Extensions\ProvidesViewerProjection`, so the [ViewerProjection](/features/per-viewer-projection) hook calls `projectForViewer($viewerId, $instances)` **once** with the whole page's poll instances and nests the result. The contract holds:
+`PollHandler` implements `Chatom\Documents\Contracts\ProvidesViewerProjection`, so the [ViewerProjection](/features/per-viewer-projection) hook calls `projectForViewer($viewerId, $instances)` **once** with the whole page's poll instances and nests the result. The contract holds:
 
 - **One batched query, no N+1.** A single join over `chatom_poll_extensions` pulls every option the viewer cast across the page's instances at once (`whereIn message_id × whereIn instance_id`, filtered to the exact requested pairs, `AND user_id = :viewer`).
 - **Keyed by `(messageId, instanceId)`.** A document-node `instanceId` is unique only *within* a message, so keying by `instanceId` alone would fabricate one message's vote onto another that reuses the node id. Both dimensions are matched.

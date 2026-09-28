@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Actions\Moderation;
 
-use Chatom\Contracts\Audit\AuditRecorder;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Data\Audit\AuditRecord;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageTransitionCode;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Messages\MessageTransitionException;
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Forum\Data\Moderation\RestorePostCommand;
 use Chatom\Forum\Models\Moderation\ForumModerationAction;
 use Chatom\Forum\Repositories\Moderation\ForumModerationReadRepository;
 use Chatom\Forum\Repositories\Moderation\ForumModerationStoreRepository;
 use Chatom\Forum\Services\Moderation\ForumModerationAuthorization;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageTransitionCode;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**

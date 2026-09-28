@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Listeners\Ranking;
 
-use Chatom\Events\Messages\MessageSent;
 use Chatom\Forum\Repositories\Ranking\ForumRankingStoreRepository;
+use Chatom\Messages\Events\MessageSent;
 
 /**
  * Marks a forum topic dirty when a new post lands in it (plan §ranking: "a new post is

@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\ReadState\Internal\Http\Controllers;
+
+use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
+use Chatom\Chatom;
+use Chatom\Http\Controllers\Controller;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\ReadState\Internal\Http\Requests\MarkReadRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Thin HTTP entry for read receipts (cursor model, F7): markRead advances the
+ * member's cursor through ReadReceiptService; unread reports the count. Channel
+ * lookups go through the service, message lookups through the read repository.
+ * No Eloquent calls here.
+ */
+final class ReadReceiptController extends Controller
+{
+    public function __construct(
+        private readonly Chatom $chatom,
+        private readonly MessageRepository $messages,
+        private readonly PanelPolicyResolver $policies,
+    ) {}
+
+    /**
+     * Mark a channel read up to a message (write, view-authorized).
+     */
+    public function store(MarkReadRequest $request, string $channel): JsonResponse
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
+
+        $upToId = $request->upToMessageId();
+        $upTo = $upToId === null
+            ? null
+            : $this->messages->find(id: $upToId, panel: $this->panel($request));
+
+        $this->chatom->readReceipts()->markRead(
+            channel: $model,
+            reader: $actor,
+            upTo: $upTo,
+            requestedMessageId: $upToId,
+        );
+
+        return new JsonResponse([
+            'channel_id' => (string) $model->getKey(),
+            'unread_count' => $this->chatom->readReceipts()->unreadCount(channel: $model, actor: $actor),
+        ]);
+    }
+
+    /**
+     * The actor's unread count in a channel (read, view-authorized).
+     */
+    public function unread(Request $request, string $channel): JsonResponse
+    {
+        $model = $this->resolveChannel($request, $channel);
+
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
+
+        return new JsonResponse([
+            'channel_id' => (string) $model->getKey(),
+            'unread_count' => $this->chatom->readReceipts()->unreadCount(channel: $model, actor: $actor),
+        ]);
+    }
+
+    private function resolveChannel(Request $request, string $id): Channel
+    {
+        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+
+        if (! $channel instanceof Channel) {
+            throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
+        }
+
+        return $channel;
+    }
+}

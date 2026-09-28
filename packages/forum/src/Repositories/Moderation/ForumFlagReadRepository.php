@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Repositories\Moderation;
 
 use Chatom\Forum\Models\Moderation\ForumFlag;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Pagination\CursorPaginator;
 
 /**

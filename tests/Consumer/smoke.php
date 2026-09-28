@@ -7,14 +7,14 @@ declare(strict_types=1);
  * Executed inside a disposable Laravel application (not the monorepo testbench).
  */
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Outbox\OutboundIntent;
-use Chatom\Outbox\OutboxEvent;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Channels\ChannelService;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Outbox\Data\OutboundIntent;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Extensions\ProvidesViewerProjection;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Forum\Models\Panel\ForumChannel;
 use Chatom\Forum\Models\Panel\ForumMember;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Models\Reactions\Reaction;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\ViewerProjection;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Poll\Models\PollVote;
-use Chatom\Services\Members\ReadReceiptService;
-use Chatom\Services\Viewer\ViewerProjection;
+use Chatom\Reactions\Models\Reaction;
+use Chatom\ReadState\ReadReceiptService;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

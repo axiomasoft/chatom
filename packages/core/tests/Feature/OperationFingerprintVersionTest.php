@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\ConfigurationCompiler;
-use Chatom\Contracts\Operations\OperationReceiptStore;
-use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Exceptions\Operations\UnknownFingerprintVersionException;
-use Chatom\Models\Operations\OperationReceipt;
-use Chatom\Operations\FingerprintVersions;
-use Chatom\Operations\OperationFingerprint;
-use Chatom\Operations\ReceiptCompletion;
-use Chatom\Operations\ReceiptIntent;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Data\ReceiptCompletion;
+use Chatom\Operations\Data\ReceiptIntent;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
+use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Operations\Models\OperationReceipt;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

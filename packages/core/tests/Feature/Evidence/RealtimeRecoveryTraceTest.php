@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Data\Recovery\RecoveryNotice;
-use Chatom\Data\Recovery\RecoveryRequest;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Services\Recovery\RecoveryConvergence;
-use Chatom\Services\Recovery\RecoveryService;
+use Chatom\Messages\Data\RecoveryNotice;
+use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Services\RecoveryConvergence;
+use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

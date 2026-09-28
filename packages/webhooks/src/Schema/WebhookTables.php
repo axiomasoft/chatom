@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Schema;
 
-use Chatom\Panels\Panel;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 final class WebhookTables

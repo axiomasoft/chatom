@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Outbox\OutboundIntent;
-use Chatom\Outbox\OutboxEvent;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Outbox\Data\OutboundIntent;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;

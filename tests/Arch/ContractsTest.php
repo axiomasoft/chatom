@@ -8,7 +8,7 @@ arch('contracts are interfaces')
 
 arch('domain exceptions extend the base ChatomException')
     ->expect('Chatom\Exceptions')
-    ->toExtend('Chatom\Exceptions\ChatomException');
+    ->toExtend('Chatom\Errors\Exceptions\ChatomException');
 
 arch('enums live in the Enums namespace')
     ->expect('Chatom\Enums')

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Exceptions\Panels\UnknownPanelException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Policies\Channels\ChannelPolicy;
-use Chatom\Policies\Messages\MessagePolicy;
-use Chatom\Policies\Panels\PanelPolicyResolver;
+use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 
 /**
  * Unit coverage for the per-panel policy override resolver (Pb): forChannel/

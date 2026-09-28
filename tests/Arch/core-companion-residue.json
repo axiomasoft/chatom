@@ -2,61 +2,61 @@
   "schema": "chatom-core-residue/v1",
   "entries": [
     {
-      "path": "packages/core/src/Enums/Errors/ErrorCode.php",
+      "path": "packages/core/src/Errors/Enums/ErrorCode.php",
       "pattern": "~^(?:case AttachmentTooLarge \\= 'attachment_too_large';|case AttachmentsDisabled \\= 'attachments_disabled';)$~",
       "max": 2,
       "owner": "P04.3"
     },
     {
-      "path": "packages/core/src/Capabilities/Capability.php",
+      "path": "packages/core/src/Capabilities/Enums/Capability.php",
       "pattern": "~^(?:case Attachments \\= 'attachments';)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Diagnostics/ConfigurationDiagnostics.php",
+      "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
       "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-001',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-010',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'Set chatom\\.models\\.attachment to an existing model class or disable attachments on the panel\\.',|Capability\\:\\:Attachments\\-\\>value,)$~",
       "max": 4,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Panels/Panel.php",
+      "path": "packages/core/src/Spaces/Panel.php",
       "pattern": "~^(?:'reactions', 'attachments', 'pins', 'reads', 'extra_data' \\=\\> true,)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Support/ChannelTypeDefinition.php",
+      "path": "packages/core/src/Channels/Data/ChannelTypeDefinition.php",
       "pattern": "~^(?:\\?bool \\$attachments \\= null,|attachments\\: \\$attachments \\?\\? \\$this\\-\\>attachments,|attachments\\: \\(bool\\) \\(\\$config\\['attachments'\\] \\?\\? true\\),|public bool \\$attachments \\= true,)$~",
       "max": 4,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Support/ChannelTypePresets.php",
+      "path": "packages/core/src/Channels/ChannelTypePresets.php",
       "pattern": "~^(?:attachments\\: true,)$~",
       "max": 3,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Support/ExtensionTypeDefinition.php",
+      "path": "packages/core/src/Documents/Data/ExtensionTypeDefinition.php",
       "pattern": "~^(?:\\*                                    null \\(and forbidden\\) for inline/attachment kinds|\\* AttachExtensions writes its instance row through, while an inline/attachment|\\* The node points at an existing chatom attachment; carries no state of its own\\.|\\* kinds that point at attachments \\(chatom\\.image\\) carry no payload contract\\.|\\* table \\(Slice 4\\), keyed by the node's instanceId\\. inline/attachment kinds|public const array STORAGES \\= \\[self\\:\\:STORAGE_CHILD_TABLE, self\\:\\:STORAGE_INLINE, self\\:\\:STORAGE_ATTACHMENT\\];|public const string STORAGE_ATTACHMENT \\= 'attachment';)$~",
       "max": 7,
       "owner": "PLAN3.P08.2"
     },
     {
-      "path": "packages/core/src/Http/Controllers/MessageController.php",
+      "path": "packages/core/src/Messages/Internal/Http/Controllers/MessageController.php",
       "pattern": "~^(?:if \\(\\$request\\-\\>filled\\('attachments'\\) && \\! array_key_exists\\('attachments', \\$request\\-\\>contributionPayloads\\(\\)\\)\\) \\{|throw new MessageRejectedException\\(reason\\: 'attachments_disabled'\\);)$~",
       "max": 2,
       "owner": "PLAN3.P08.3"
     },
     {
-      "path": "packages/core/src/Configuration/ConfigurationCompiler.php",
+      "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
       "pattern": "~^(?:\\$builder\\-\\>feature\\('attachments', false\\);|if \\(\\! in_array\\('attachments', \\$providedFeatures, true\\) && \\! \\$builder\\-\\>featureIsSet\\('attachments'\\)\\) \\{)$~",
       "max": 2,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Events/EventFamily.php",
+      "path": "packages/core/src/Events/Internal/Services/EventFamily.php",
       "pattern": "~^(?:'webhook' \\=\\> \\$this\\-\\>webhook,|public bool \\$webhook,)$~",
       "max": 2,
       "owner": "PLAN3.P10.1"
@@ -74,19 +74,19 @@
       "owner": "PLAN3.P10.1"
     },
     {
-      "path": "packages/core/src/Capabilities/CapabilityCompiler.php",
+      "path": "packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php",
       "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> self\\:\\:evaluated\\(Capability\\:\\:Attachments, \\$panel, \\$config\\),)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Http/Contract/ErrorStatus.php",
+      "path": "packages/core/src/Http/Internal/Contract/ErrorStatus.php",
       "pattern": "~^(?:ErrorCode\\:\\:AttachmentTooLarge \\=\\> Response\\:\\:HTTP_REQUEST_ENTITY_TOO_LARGE,)$~",
       "max": 1,
       "owner": "P04.3"
     },
     {
-      "path": "packages/core/src/Http/Requests/SendMessageRequest.php",
+      "path": "packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php",
       "pattern": "~^(?:if \\(\\$this\\-\\>filled\\('attachments'\\) && \\! in_array\\('attachments', \\$keys, true\\)\\) \\{|throw new MessageRejectedException\\(reason\\: 'attachments_disabled'\\);)$~",
       "max": 2,
       "owner": "PLAN3.P08.3"

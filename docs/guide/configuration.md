@@ -12,7 +12,7 @@ After [installation](./installation) the file is published to your application:
 php artisan vendor:publish --tag=chatom-config
 ```
 
-You then edit `config/chatom.php` (or set the documented environment variables). Typed accessors over this tree live in `Chatom\Support\Config` — the package never reads raw `config('chatom.*')` strings ad hoc, so the file below is the single source of truth for key names.
+You then edit `config/chatom.php` (or set the documented environment variables). Typed accessors over this tree live in `Chatom\Configuration\Config` — the package never reads raw `config('chatom.*')` strings ad hoc, so the file below is the single source of truth for key names.
 
 ::: tip Config-cache safety
 The whole file is **config-cache safe**: every value is a scalar, a string, an array, or a class-string (FQCN) — never a closure or object. You can run `php artisan config:cache` in production without losing any chatom behaviour. The one rule that keeps it that way: where chatom needs *behaviour* (channel-type presets, drivers, panels), the config holds **class names and arrays**, and the package hydrates them at runtime.
@@ -88,7 +88,7 @@ chatom is headless: it has no users table and no login flow. The `chatom.user` m
 ```
 
 ::: tip Plug your own identity
-Your actor model must implement `Chatom\Contracts\Chatable`. Custom resolution (multi-tenant, API tokens, bot actors) goes in a `UserResolver`. See [Members, roles & grants](/concepts/members-and-grants).
+Your actor model must implement `Chatom\Actors\Contracts\Chatable`. Custom resolution (multi-tenant, API tokens, bot actors) goes in a `UserResolver`. See [Members, roles & grants](/concepts/members-and-grants).
 :::
 
 ## `models` — swappable Eloquent models
@@ -112,14 +112,14 @@ Every default-panel entity resolves its class through this map (D3). Relations r
 
 | Key | Default model |
 | --- | --- |
-| `models.channel` | `Chatom\Models\Channels\Channel` |
-| `models.member` | `Chatom\Models\Members\ChannelMember` |
-| `models.message` | `Chatom\Models\Messages\Message` |
-| `models.reaction` | `Chatom\Models\Reactions\Reaction` |
+| `models.channel` | `Chatom\Channels\Models\Channel` |
+| `models.member` | `Chatom\Members\Models\ChannelMember` |
+| `models.message` | `Chatom\Messages\Models\Message` |
+| `models.reaction` | `Chatom\Reactions\Models\Reaction` |
 | `models.attachment` | `Chatom\Attachments\Models\Attachment` |
-| `models.pin` | `Chatom\Models\Pins\Pin` |
-| `models.mention` | `Chatom\Models\Mentions\Mention` |
-| `models.outbox` | `Chatom\Outbox\OutboxMessage` |
+| `models.pin` | `Chatom\Pins\Models\Pin` |
+| `models.mention` | `Chatom\Mentions\Models\Mention` |
+| `models.outbox` | `Chatom\Outbox\Models\OutboxMessage` |
 | `models.webhook_endpoint` | `Chatom\Webhooks\Models\WebhookEndpoint` |
 | `models.webhook_delivery` | `Chatom\Webhooks\Models\WebhookDelivery` |
 
@@ -133,7 +133,7 @@ To override, extend the model and swap the binding:
 ```
 
 ::: tip Subclass, don't reimplement
-Extend the bundled model (`class Message extends \Chatom\Models\Messages\Message`) so casts, relations and key-strategy behaviour carry over. Resolve a model in code with `Chatom\Support\Config::model('message')`.
+Extend the bundled model (`class Message extends \Chatom\Messages\Models\Message`) so casts, relations and key-strategy behaviour carry over. Resolve a model in code with `Chatom\Configuration\Config::model('message')`.
 :::
 
 ## `table_names` — default-panel table names
@@ -230,7 +230,7 @@ The id strategy decides the column type of every primary and foreign key. `php a
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `panels` | `[]` | List of `ChatPanelProvider` FQCNs to register (config-cache safe — class-strings only). |
-| `default_panel` | `Chatom\Panels\DefaultChatPanel` | The provider used when a call omits a panel. Ships pre-registered so the core works out of the box. |
+| `default_panel` | `Chatom\Spaces\DefaultChatPanel` | The provider used when a call omits a panel. Ships pre-registered so the core works out of the box. |
 
 The `DefaultChatPanel` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
 
@@ -267,7 +267,7 @@ Only relevant when you generate per-panel tables. Point it elsewhere to keep gen
 
 ## `channel_types` — typed presets (override surface) {#channel-types-typed-presets-override-surface}
 
-A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *panel* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Support\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
+A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *panel* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
 
 ```php
 'channel_types' => [],
@@ -374,9 +374,9 @@ You can replace this list wholesale here, but the **additive** path is preferred
 ```php
 'pipeline' => [
     'send_message' => [
-        \Chatom\Pipeline\Pipes\NormalizeContent::class,
+        \Chatom\Messages\Pipeline\NormalizeContent::class,
         \App\Chat\Pipes\TranslateBody::class, // custom pre-persist enrichment
-        \Chatom\Pipeline\Pipes\ParseMentions::class,
+        \Chatom\Messages\Pipeline\ParseMentions::class,
         // …keep the rest…
     ],
 ],
@@ -622,7 +622,7 @@ CHATOM_WEBHOOK_RETENTION_DAYS=30
 ```
 
 ::: tip Reading config in code
-Always read chatom config through `Chatom\Support\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
+Always read chatom config through `Chatom\Configuration\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
 :::
 
 ## Related

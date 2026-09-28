@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Mentions\Models;
+
+use Chatom\Configuration\Config;
+use Chatom\Messages\Models\Message;
+use Chatom\Support\Models\Concerns\HasChatomKey;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * A record that an actor was mentioned in a message.
+ *
+ * @property Carbon|null $created_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static> query()
+ */
+class Mention extends Model
+{
+    use HasChatomKey;
+
+    public const UPDATED_AT = null;
+
+    protected $guarded = [];
+
+    /**
+     * Base entity key for per-panel subclasses (D13). Unused on the default
+     * panel, where getTable() resolves through Support\Config.
+     */
+    protected string $chatomEntity = 'mentions';
+
+    public function getTable(): string
+    {
+        return Config::table('mentions');
+    }
+
+    /**
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        /** @var class-string<Message> $related */
+        $related = Config::model('message');
+
+        return $this->belongsTo(related: $related, foreignKey: 'message_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+        ];
+    }
+}

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Models\Members\ChannelMember;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
 
 final class AtomicityFailurePipe implements MessagePipe
 {

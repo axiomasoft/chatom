@@ -1,0 +1,359 @@
+[
+  {
+    "fqcn": "Chatom\\Attachments\\ImagePreset",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Attachments\\ImagePreset",
+      "new_fqcn": "Chatom\\Attachments\\ImagePreset",
+      "new_package": "attachments",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Http\\Contract\\ContractFiles",
+    "before": {
+      "item": "P03.1",
+      "action": "move",
+      "old_fqcn": "Chatom\\Http\\Contract\\ContractFiles",
+      "new_fqcn": "Chatom\\Http\\Internal\\Contract\\ContractFiles",
+      "new_package": "core",
+      "note": ""
+    },
+    "after": {
+      "item": "P03.1",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Http\\Contract\\ContractFiles",
+      "new_fqcn": "Chatom\\Http\\Contract\\ContractFiles",
+      "new_package": "core",
+      "note": "exposed (public until P04.4 verdict)"
+    }
+  },
+  {
+    "fqcn": "Chatom\\Outbox\\OutboxWriter",
+    "before": {
+      "item": "P03.1",
+      "action": "move",
+      "old_fqcn": "Chatom\\Outbox\\OutboxWriter",
+      "new_fqcn": "Chatom\\Outbox\\Internal\\Services\\OutboxWriter",
+      "new_package": "core",
+      "note": ""
+    },
+    "after": {
+      "item": "P03.1",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Outbox\\OutboxWriter",
+      "new_fqcn": "Chatom\\Outbox\\OutboxWriter",
+      "new_package": "core",
+      "note": "exposed (public until P04.4 verdict)"
+    }
+  },
+  {
+    "fqcn": "Chatom\\Support\\ExtensionRegistry",
+    "before": {
+      "item": "P03.1",
+      "action": "move",
+      "old_fqcn": "Chatom\\Support\\ExtensionRegistry",
+      "new_fqcn": "Chatom\\Documents\\Internal\\Services\\ExtensionRegistry",
+      "new_package": "core",
+      "note": ""
+    },
+    "after": {
+      "item": "P03.1",
+      "action": "move",
+      "old_fqcn": "Chatom\\Support\\ExtensionRegistry",
+      "new_fqcn": "Chatom\\Documents\\ExtensionRegistry",
+      "new_package": "core",
+      "note": "exposed (public until P04.4 verdict)"
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\ActorOutcome",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\ActorOutcome",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\ActorOutcome",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\BarrierTimeoutException",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\BarrierTimeoutException",
+      "new_fqcn": "Chatom\\Testkit\\Exceptions\\BarrierTimeoutException",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\ConcurrencyScenario",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\ConcurrencyScenario",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\ConcurrencyScenario",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\ExtensionRaceHoldHandler",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\ExtensionRaceHoldHandler",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\ExtensionRaceHoldHandler",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\MessageRaceHoldPipe",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\MessageRaceHoldPipe",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\MessageRaceHoldPipe",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\PhysicalConnection",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\PhysicalConnection",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\PhysicalConnection",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\PostgresBarrier",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\PostgresBarrier",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\PostgresBarrier",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\ProcessWorker",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\ProcessWorker",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\ProcessWorker",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Concurrency\\SharedConnectionDetectedException",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Concurrency\\SharedConnectionDetectedException",
+      "new_fqcn": "Chatom\\Testkit\\Exceptions\\SharedConnectionDetectedException",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\ContractSchema",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Testkit\\ContractSchema",
+      "new_fqcn": "Chatom\\Testkit\\ContractSchema",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Database\\IsolatedPanelDatabase",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Database\\IsolatedPanelDatabase",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\IsolatedPanelDatabase",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Database\\TestDatabaseGuard",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Database\\TestDatabaseGuard",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\TestDatabaseGuard",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Database\\TestDatabaseIdentity",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Database\\TestDatabaseIdentity",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\TestDatabaseIdentity",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Database\\UnsafeTestDatabaseException",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Database\\UnsafeTestDatabaseException",
+      "new_fqcn": "Chatom\\Testkit\\Exceptions\\UnsafeTestDatabaseException",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\FaultInjection\\ProcessCrash",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\FaultInjection\\ProcessCrash",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\ProcessCrash",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterData",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterData",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\CounterData",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterExtension",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterExtension",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\CounterExtension",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterExtensionFixture",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterExtensionFixture",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\CounterExtensionFixture",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterHandler",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Fixtures\\Extensions\\CounterHandler",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\CounterHandler",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\PackageTestCase",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Testkit\\PackageTestCase",
+      "new_fqcn": "Chatom\\Testkit\\PackageTestCase",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Performance\\QueryProbe",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Performance\\QueryProbe",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\QueryProbe",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\Performance\\QueryTrace",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "move",
+      "old_fqcn": "Chatom\\Testkit\\Performance\\QueryTrace",
+      "new_fqcn": "Chatom\\Testkit\\Internal\\Services\\QueryTrace",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Testkit\\StagedAttachment",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Testkit\\StagedAttachment",
+      "new_fqcn": "Chatom\\Testkit\\StagedAttachment",
+      "new_package": "testkit",
+      "note": ""
+    }
+  },
+  {
+    "fqcn": "Chatom\\Webhooks\\Legacy\\WebhookWorkerDoctorSlice",
+    "before": null,
+    "after": {
+      "item": "P03.2",
+      "action": "keep",
+      "old_fqcn": "Chatom\\Webhooks\\Legacy\\WebhookWorkerDoctorSlice",
+      "new_fqcn": "Chatom\\Webhooks\\Legacy\\WebhookWorkerDoctorSlice",
+      "new_package": "webhooks",
+      "note": ""
+    }
+  }
+]

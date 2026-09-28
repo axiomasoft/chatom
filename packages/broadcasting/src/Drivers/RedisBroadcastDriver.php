@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Drivers;
 
-use Chatom\Contracts\Drivers\BroadcastDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Support\Facades\Redis;
 
 /**

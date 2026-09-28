@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Core\Tests\Support;
 
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\ImagePreset;
-use Chatom\Content\ChatomDocument;
-use Chatom\Content\DocumentValidator;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /*
 |--------------------------------------------------------------------------

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 final class User extends Authenticatable implements Chatable

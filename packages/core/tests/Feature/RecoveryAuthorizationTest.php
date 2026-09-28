@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Data\Recovery\RecoveryRequest;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Services\Recovery\RecoveryService;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

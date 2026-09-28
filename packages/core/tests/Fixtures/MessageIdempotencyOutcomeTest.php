@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Pipeline\SendContext;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Pipeline\SendContext;
 use Illuminate\Support\Facades\DB;
 
 final class OutcomeAfterCommitPipe implements MessagePipe

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments;
 
 use Chatom\Attachments\Data\ImageData;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
 
 final class ImagePreset
 {

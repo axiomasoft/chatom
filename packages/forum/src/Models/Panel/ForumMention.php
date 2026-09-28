@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Panel;
 
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Mentions\Mention;
+use Chatom\Mentions\Models\Mention;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 /**
  * Per-panel mention model for the forum panel (D13).

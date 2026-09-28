@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Chatable;
-use Chatom\Exceptions\Operations\ReceiptContentionException;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Extensions\ExtensionActionService;
-use Chatom\Support\ExtensionRegistry;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Testkit\Concurrency\ExtensionRaceHoldHandler;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\Fixtures\Extensions\CounterData;

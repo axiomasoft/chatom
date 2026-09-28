@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Data;
 
-use Chatom\Contracts\Extensions\ExtensionPayload;
+use Chatom\Documents\Contracts\ExtensionPayload;
 
 /**
  * Payload for the `chatom.image` built-in: a render-only node that points at an

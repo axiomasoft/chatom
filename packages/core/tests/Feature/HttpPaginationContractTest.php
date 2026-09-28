@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Services\ChannelService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;

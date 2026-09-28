@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Telemetry\Redactor;
+use Chatom\Telemetry\Internal\Services\Redactor;
 
 it('redacts nested bodies, secrets, tokens, URLs, fingerprints and viewer projections', function (): void {
     $hostile = [

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models;
 
-use Chatom\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;

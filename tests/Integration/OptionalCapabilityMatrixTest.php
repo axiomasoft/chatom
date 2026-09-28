@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Capability;
-use Chatom\Capabilities\CapabilityCompiler;
-use Chatom\Capabilities\CapabilityState;
-use Chatom\Configuration\ConfigurationCompiler;
-use Chatom\Configuration\RuntimeDefinitions;
-use Chatom\Diagnostics\ConfigurationDiagnostics;
-use Chatom\Exceptions\Configuration\InvalidConfigurationException;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
+use Chatom\Documents\ExtensionRegistry;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\ChannelTypeRegistry;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 
 function capabilityMatrixConfig(array $overlay = []): array
 {

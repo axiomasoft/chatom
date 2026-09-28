@@ -80,7 +80,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 | Key | Type | Default | Per-panel | Purpose |
 | --- | --- | --- | --- | --- |
 | `panels` | `array<int, class-string>` | `[]` | no | List of `ChatPanelProvider` FQCNs to register. |
-| `default_panel` | class-string | `Chatom\Panels\DefaultChatPanel` | no | Provider used when a call omits a panel. |
+| `default_panel` | class-string | `Chatom\Spaces\DefaultChatPanel` | no | Provider used when a call omits a panel. |
 
 ### `migrations` — generated per-panel migration output
 
@@ -164,7 +164,7 @@ Attachment storage limits, webhook delivery, and presence backends each ship the
 These are structural rules the config tree is built to, not stylistic preferences — breaking them breaks a consumer's install, not just the code style.
 
 ::: warning `mergeConfigFrom` only merges first-level keys
-Laravel's package config merge is shallow: it merges root keys of `chatom.*`, never keys nested inside them. If a consumer's published `config/chatom.php` predates a new nested key the package added, `config()` returns `null` for it — reading it raw would throw or silently misbehave. This is why every reader of a nested key in `Chatom\Support\Config` carries an inline default identical to the shipped config value; the inline default is what actually protects an out-of-date published file, not the package's own default.
+Laravel's package config merge is shallow: it merges root keys of `chatom.*`, never keys nested inside them. If a consumer's published `config/chatom.php` predates a new nested key the package added, `config()` returns `null` for it — reading it raw would throw or silently misbehave. This is why every reader of a nested key in `Chatom\Configuration\Config` carries an inline default identical to the shipped config value; the inline default is what actually protects an out-of-date published file, not the package's own default.
 :::
 
 ::: warning Partial overrides on nested array keys lose data
@@ -183,7 +183,7 @@ Calling `env()` outside a config file returns `null` once the config is cached �
 Wherever a key is per-panel overridable, the resolution order is always **panel override, then global config** (`panel-override ?? global`) — a panel that sets nothing falls straight through to the value documented in the tables above.
 :::
 
-Always read chatom config through the typed `Chatom\Support\Config` facade (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, …) rather than raw `config('chatom.*')` calls in your own extension code — one place owns the key names and return types.
+Always read chatom config through the typed `Chatom\Configuration\Config` facade (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, …) rather than raw `config('chatom.*')` calls in your own extension code — one place owns the key names and return types.
 
 ## Per-panel override axis
 

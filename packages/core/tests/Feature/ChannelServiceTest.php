@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Channels\QueryChannelsData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Events\Channels\ChannelArchived;
-use Chatom\Events\Channels\ChannelCreated;
-use Chatom\Events\Members\MemberAdded;
-use Chatom\Events\Members\MemberRemoved;
-use Chatom\Events\Members\MemberRoleChanged;
-use Chatom\Exceptions\Members\MembershipTransitionException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Data\QueryChannelsData;
+use Chatom\Channels\Events\ChannelArchived;
+use Chatom\Channels\Events\ChannelCreated;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Events\MemberAdded;
+use Chatom\Members\Events\MemberRemoved;
+use Chatom\Members\Events\MemberRoleChanged;
+use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Models\ChannelMember;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

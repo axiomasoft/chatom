@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Events\Channels\ChannelArchived;
-use Chatom\Events\Channels\ChannelUpdated;
-use Chatom\Events\Messages\MessageDeleted;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelTransitionException;
-use Chatom\Exceptions\Messages\MessageTransitionException;
-use Chatom\Http\UserResolution\IdChatable;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Channels\ChannelService;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Events\ChannelArchived;
+use Chatom\Channels\Events\ChannelUpdated;
+use Chatom\Channels\Exceptions\ChannelTransitionException;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Events\MessageDeleted;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 

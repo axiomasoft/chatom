@@ -6,7 +6,7 @@ namespace Chatom\Webhooks\Jobs;
 
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Chatom\Webhooks\Services\DeliveryAttempt;

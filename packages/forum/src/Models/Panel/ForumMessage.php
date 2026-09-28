@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Panel;
 
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Messages\Message;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 /**
  * Per-panel message model for the forum panel (D13).

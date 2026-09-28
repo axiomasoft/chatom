@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Contracts\Operations\OperationReceiptStore;
-use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Exceptions\Operations\ReceiptContentionException;
-use Chatom\Operations\OperationFingerprint;
-use Chatom\Operations\ReceiptCompletion;
-use Chatom\Operations\ReceiptIntent;
-use Chatom\Panels\Panel;
+use Chatom\Operations\Contracts\OperationReceiptStore;
+use Chatom\Operations\Data\ReceiptCompletion;
+use Chatom\Operations\Data\ReceiptIntent;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\ReceiptContentionException;
+use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Spaces\Panel;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

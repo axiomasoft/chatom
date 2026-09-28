@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Pipeline\Concerns;
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Messages\MessageType;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageType;
 
 /**
  * Shared guards for the forum pre-publish pipeline gates. The gate pipes are appended

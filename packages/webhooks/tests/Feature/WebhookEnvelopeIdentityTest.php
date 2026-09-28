@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Testkit\PackageTestCase;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments;
 
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 
 final class AttachmentsConfig
 {

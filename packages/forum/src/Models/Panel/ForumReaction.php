@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Panel;
 
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Reactions\Reaction;
+use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 /**
  * Per-panel reaction model for the forum panel (D13).

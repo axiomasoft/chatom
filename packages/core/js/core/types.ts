@@ -22,10 +22,10 @@ export type UserId = string;
 // Enums (string unions mirroring the PHP backed enums)
 // ---------------------------------------------------------------------------
 
-/** `Chatom\Enums\Members\MemberRole`. */
+/** `Chatom\Members\Enums\MemberRole`. */
 export type MemberRole = "owner" | "moderator" | "member" | "guest";
 
-/** `Chatom\Enums\Messages\MessageType`. */
+/** `Chatom\Messages\Enums\MessageType`. */
 export type MessageType =
   | "regular"
   | "system"
@@ -33,13 +33,13 @@ export type MessageType =
   | "error"
   | "deleted";
 
-/** `Chatom\Enums\Messages\MessageStatus` (server-side lifecycle). */
+/** `Chatom\Messages\Enums\MessageStatus` (server-side lifecycle). */
 export type MessageStatus = "sending" | "sent" | "delivered" | "read";
 
 /** `Chatom\Attachments\Enums\AttachmentType`. */
 export type AttachmentType = "image" | "document" | "voice" | "video";
 
-/** `Chatom\Enums\Messages\DeleteScope`. */
+/** `Chatom\Messages\Enums\DeleteScope`. */
 export type DeleteScope = "self" | "everyone";
 
 // ---------------------------------------------------------------------------
@@ -265,7 +265,7 @@ export interface Attachment {
 }
 
 /**
- * Mirror of `ExtensionResource` / `Chatom\Data\Extensions\ResolvedExtension`
+ * Mirror of `ExtensionResource` / `Chatom\Documents\Data\ResolvedExtension`
  * (Slice 4) — one resolved extension instance carried alongside the message.
  *
  * The server emits a `extensions[]` companion on each message: for every

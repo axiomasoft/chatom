@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Panels;
 
-use Chatom\Exceptions\Configuration\FrozenDefinitionException;
+use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 
 /**
  * Forum sidecar tables are one physical set per connection, bound to the

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\IdStrategy;
 use Chatom\Schema\AutoIncrementIds;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
 use Illuminate\Database\Schema\Blueprint;

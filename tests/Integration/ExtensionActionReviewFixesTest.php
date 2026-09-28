@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Messages\EditMessageData;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\EditMessageData;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Testkit\Fixtures\Extensions\CounterExtension;
 use Chatom\Testkit\Fixtures\Extensions\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;

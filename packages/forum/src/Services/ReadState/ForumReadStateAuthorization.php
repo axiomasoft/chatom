@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\ReadState;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Channels\Channel;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Models\Channel;
 
 /**
  * Read-only evaluator for the forum read-tracking gate. Advancing a viewer's read

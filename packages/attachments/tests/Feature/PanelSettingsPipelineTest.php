@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Exceptions\RateLimitExceededException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Messages\MessageService;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Testkit\StagedAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

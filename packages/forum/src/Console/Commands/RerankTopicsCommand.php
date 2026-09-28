@@ -8,7 +8,7 @@ use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Ranking\ForumRankingReadRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Ranking\RecomputeTopicScoresService;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

@@ -8,31 +8,6 @@ test('the Laravel comments example uses only documented public seams', function 
         new RecursiveDirectoryIterator($root.'/examples/laravel-comments', FilesystemIterator::SKIP_DOTS),
     );
 
-    $forbidden = [
-        'Chatom\\Support\\',
-        'Chatom\\Pipeline\\',
-        'Chatom\\Repositories\\',
-        'Chatom\\Schema\\',
-        'Chatom\\Configuration\\',
-        'Chatom\\Http\\',
-        'Chatom\\Diagnostics\\',
-        'Chatom\\Jobs\\',
-        'Chatom\\Console\\',
-        'Chatom\\Repair\\',
-    ];
-
-    $allowedRoots = [
-        'Chatom\\Contracts\\',
-        'Chatom\\Facades\\',
-        'Chatom\\Data\\',
-        'Chatom\\Enums\\',
-        'Chatom\\Panels\\',
-        'Chatom\\Exceptions\\',
-        'Chatom\\Models\\',
-        'Chatom\\Policies\\',
-        'Chatom\\ChatManager',
-    ];
-
     $scanned = 0;
     $chatomImports = 0;
 
@@ -54,23 +29,11 @@ test('the Laravel comments example uses only documented public seams', function 
 
             $chatomImports++;
 
-            foreach ($forbidden as $prefix) {
-                if (str_starts_with($import, $prefix)) {
-                    throw new RuntimeException("forbidden chatom import [{$import}] in {$file->getPathname()}");
-                }
-            }
-
-            $ok = false;
-            foreach ($allowedRoots as $prefix) {
-                if ($import === $prefix || str_starts_with($import, $prefix)) {
-                    $ok = true;
-
-                    break;
-                }
-            }
+            // D21: everything outside a module's Internal namespace is a public seam.
+            $ok = ! str_contains($import, '\\Internal\\');
 
             if (! $ok) {
-                throw new RuntimeException("unexpected chatom import [{$import}] in {$file->getPathname()}");
+                throw new RuntimeException("internal chatom import [{$import}] in {$file->getPathname()}");
             }
         }
     }

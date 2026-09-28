@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Contracts;
 
-use Chatom\Outbox\OutboxEvent;
+use Chatom\Outbox\Enums\OutboxEvent;
 
 /** Stages one domain event atomically inside the panel transaction. */
 interface OutboundEventSink

@@ -9,7 +9,7 @@ use Chatom\Forum\Models\Subscriptions\ForumSubscription;
 use Chatom\Forum\Repositories\Subscriptions\ForumSubscriptionStoreRepository;
 use Chatom\Forum\Services\Panels\ForumCompanionContext;
 use Chatom\Forum\Services\Subscriptions\ForumSubscriptionTargetValidator;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelTransaction;
 
 /**
  * Creates or updates a subscriber's watch on a forum target (topic|category|tag) to a

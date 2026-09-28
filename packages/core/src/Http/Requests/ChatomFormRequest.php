@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Requests;
 
-use Chatom\Enums\Errors\ErrorCode;
-use Chatom\Http\Contract\HttpError;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Http\Internal\Contract\HttpError;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Http\Controllers\ReadState;
 
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
 use Chatom\Forum\Actions\ReadState\MarkTopicReadAction;
 use Chatom\Forum\Data\ReadState\MarkTopicReadCommand;
 use Chatom\Forum\Http\Concerns\ResolvesForumPanel;
@@ -16,7 +17,6 @@ use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
 use Chatom\Forum\Services\ReadState\ForumReadStateAuthorization;
 use Chatom\Http\Controllers\Controller;
-use Chatom\Models\Channels\Channel;
 use Illuminate\Http\JsonResponse;
 
 /**

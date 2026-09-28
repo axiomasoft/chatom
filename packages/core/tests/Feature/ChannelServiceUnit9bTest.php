@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Data\Channels\QueryChannelsData;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Events\Channels\ChannelCreated;
-use Chatom\Exceptions\Channels\DirectChannelsUnsupportedException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Data\QueryChannelsData;
+use Chatom\Channels\Events\ChannelCreated;
+use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

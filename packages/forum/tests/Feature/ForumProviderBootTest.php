@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\ForumServiceProvider;
-use Chatom\Support\ChannelTypeDefinition;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Members\Enums\MemberRole;
 
 /**
  * Pins the forum scaffold (Slice forum-0-scaffold, criterion 1): ForumServiceProvider

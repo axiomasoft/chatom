@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Services;
 
+use Chatom\Actors\ActorIdentity;
 use Chatom\Audit\Audits;
-use Chatom\Enums\Audit\AuditAction;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Operations\ActorIdentity;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Telemetry\Signals;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;

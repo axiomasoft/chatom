@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\ReadState;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Channels\Channel;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
 
 /**
  * Command describing a read-watermark advance on a topic: the topic channel, the

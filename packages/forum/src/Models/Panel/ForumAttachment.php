@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Models\Panel;
 
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 /**
  * Per-panel attachment model for the forum panel (D13).

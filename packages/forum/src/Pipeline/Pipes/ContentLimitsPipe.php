@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Pipeline\Pipes;
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Documents\ChatomDocument;
 use Chatom\Forum\Pipeline\Concerns\GatesForumPosts;
 use Chatom\Forum\Services\Moderation\ForumDocumentInventory;
 use Chatom\Forum\Services\Moderation\ForumTrust;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Closure;
 
 /**

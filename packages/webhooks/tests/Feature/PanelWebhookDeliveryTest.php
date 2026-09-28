@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Enums\DeliveryScope;

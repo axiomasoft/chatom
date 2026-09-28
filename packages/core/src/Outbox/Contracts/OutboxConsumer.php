@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Contracts;
 
-use Chatom\Outbox\OutboxRecord;
-use Chatom\Panels\Panel;
+use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Spaces\Panel;
 
 /** Records durable work inside the panel transaction; side effects run after commit. */
 interface OutboxConsumer

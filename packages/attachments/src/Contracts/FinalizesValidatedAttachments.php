@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Contracts;
 
+use Chatom\Actors\Contracts\Chatable;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Contracts\Chatable;
 
 /** Finalize only server-validated uploads owned by the sending actor and channel. */
 interface FinalizesValidatedAttachments extends AttachmentStoreRepository

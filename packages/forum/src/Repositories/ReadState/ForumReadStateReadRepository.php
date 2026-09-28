@@ -8,8 +8,8 @@ use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionLevel;
 use Chatom\Forum\Enums\Subscriptions\ForumSubscriptionTarget;
 use Chatom\Forum\Models\ReadState\ForumTopicUserState;
 use Chatom\Forum\Models\Subscriptions\ForumSubscription;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Connection;
 
 /**

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Pins\PinRepository;
-use Chatom\Contracts\Reactions\ReactionRepository;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Data\Search\ForumSearchQuery;
 use Chatom\Forum\Enums\Search\ForumSearchSort;
 use Chatom\Forum\Repositories\Search\ForumSearchReadRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Models\Messages\Message;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Models\Message;
+use Chatom\Messages\ViewerProjection;
+use Chatom\Pins\Contracts\PinRepository;
 use Chatom\Poll\Handlers\PollHandler;
+use Chatom\Reactions\Contracts\ReactionRepository;
 use Chatom\Search\Services\SearchService;
-use Chatom\Services\Viewer\ViewerProjection;
 use Chatom\Testkit\Performance\QueryProbe;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Support\Performance\EnvironmentManifest;

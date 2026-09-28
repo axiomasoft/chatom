@@ -7,12 +7,12 @@ namespace Chatom\Attachments\Legacy;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\Panel;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Eloquent\Collection;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Presence;
 
 use Chatom\ChatManager;
-use Chatom\Contracts\Presence\PresenceStore;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Realtime\Contracts\PresenceStore;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;

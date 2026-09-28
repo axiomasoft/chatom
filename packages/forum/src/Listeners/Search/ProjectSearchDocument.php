@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Listeners\Search;
 
-use Chatom\Events\Messages\MessageDeleted;
-use Chatom\Events\Messages\MessageEdited;
-use Chatom\Events\Messages\MessageSent;
 use Chatom\Forum\Repositories\Search\ForumSearchStoreRepository;
 use Chatom\Forum\Repositories\Topics\ForumTopicReadRepository;
-use Chatom\Models\Messages\Message;
+use Chatom\Messages\Events\MessageDeleted;
+use Chatom\Messages\Events\MessageEdited;
+use Chatom\Messages\Events\MessageSent;
+use Chatom\Messages\Models\Message;
 use Illuminate\Support\Carbon;
 
 /**

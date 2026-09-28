@@ -54,13 +54,13 @@ it('scaffolds a per-panel model for every base entity extending the right base',
 
     // Each generated model imports the full class name of its owning package.
     $cases = [
-        'CrmChannel' => ['Channel', 'Chatom\\Models\\Channels\\Channel'],
-        'CrmMember' => ['ChannelMember', 'Chatom\\Models\\Members\\ChannelMember'],
-        'CrmMessage' => ['Message', 'Chatom\\Models\\Messages\\Message'],
-        'CrmReaction' => ['Reaction', 'Chatom\\Models\\Reactions\\Reaction'],
+        'CrmChannel' => ['Channel', 'Chatom\\Channels\\Models\\Channel'],
+        'CrmMember' => ['ChannelMember', 'Chatom\\Members\\Models\\ChannelMember'],
+        'CrmMessage' => ['Message', 'Chatom\\Messages\\Models\\Message'],
+        'CrmReaction' => ['Reaction', 'Chatom\\Reactions\\Models\\Reaction'],
         'CrmAttachment' => ['Attachment', 'Chatom\\Attachments\\Models\\Attachment'],
-        'CrmPin' => ['Pin', 'Chatom\\Models\\Pins\\Pin'],
-        'CrmMention' => ['Mention', 'Chatom\\Models\\Mentions\\Mention'],
+        'CrmPin' => ['Pin', 'Chatom\\Pins\\Models\\Pin'],
+        'CrmMention' => ['Mention', 'Chatom\\Mentions\\Models\\Mention'],
     ];
 
     foreach ($cases as $class => [$base, $import]) {
@@ -71,7 +71,7 @@ it('scaffolds a per-panel model for every base entity extending the right base',
         $model = File::get($path);
 
         expect($model)->toContain('namespace App\\Chatom\\Models;')
-            ->toContain('use Chatom\\Models\\Concerns\\HasChatomPanel;')
+            ->toContain('use Chatom\\Spaces\\Models\\Concerns\\HasChatomPanel;')
             ->toContain("use {$import};")
             ->toContain("final class {$class} extends {$base}")
             ->toContain('use HasChatomPanel;')
@@ -88,7 +88,7 @@ it('maps the members model onto the ChannelMember base with the members entity k
     $member = File::get(app_path('Chatom/Models/CrmMember.php'));
 
     expect($member)->toContain('final class CrmMember extends ChannelMember')
-        ->toContain('use Chatom\\Models\\Members\\ChannelMember;')
+        ->toContain('use Chatom\\Members\\Models\\ChannelMember;')
         ->toContain("protected string \$chatomEntity = 'members';");
 });
 

@@ -14,7 +14,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 | Layer | Allowed to know | Not allowed to know |
 | --- | --- | --- |
-| **Core** | Laravel (`illuminate/*`) and its own contracts (`src/Contracts/**`) | Nothing about feature-package namespaces; nothing about a specific host application |
+| **Core** | Laravel (`illuminate/*`) and its own public module types (outside `\Internal\`) | Nothing about feature-package namespaces; nothing about a specific host application |
 | **Feature package** (forum, poll, voice, webhooks, broadcasting, attachments, presence, search) | The core's public surface — contracts, facade, declared extension points | Internal (unpublished) core classes; the internals of another feature package |
 | **Consumer** | The public surface of *every installed package* — contracts, facades, config, resources | The internal implementation of any package, beyond what that package declares public |
 | **Host application** | Is the source of `auth`/entities (a `Chatable`, a `UserResolver`) that packages consume through a contract | — the host is not a chatom package; the direction is reversed: packages read the host through a declared contract, never the other way around |
@@ -31,7 +31,7 @@ These are the checkable rules the layering above reduces to. Treat them as the m
 | --- | --- | --- |
 | L1 | The core contains not a single `use` from a feature-package namespace | `tests/Arch/ArchitectureGatesTest.php` (scanner + core-companion mutation fixture) |
 | L2 | The core's composer requirements do not include any of chatom's own feature packages | Reading the core's `composer.json` `require` section → expect `0` self-referential entries |
-| L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | `tests/Arch/ArchitectureGatesTest.php` internal-core prefixes; allowlist is ADR-0004 |
+| L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | `tests/Arch/ArchitectureGatesTest.php` checks the `\Internal\` segment and an internal-core mutation fixture |
 | L4 | No package writes into another package's tables | `tests/Arch/ArchitectureGatesTest.php` foreign-table scanner + mutation fixture |
 | L5 | Pipeline order and pipe positions are declared and do not depend on which packages happen to be installed | An architecture test asserting deterministic pipe order with two companion packages installed simultaneously |
 | L6 | The core boots and passes its own test suite with zero feature packages installed | A dedicated "core alone" Testbench bootstrap, run as its own CI job; its failure blocks release |
@@ -55,7 +55,7 @@ Every legitimate way a feature package reaches into the core is one of these; an
 
 | Form | Why it's forbidden |
 | --- | --- |
-| **Reaching an unpublished core class** (outside `Contracts/**`, the facade, or a declared extension point) | Breaks L3 — a feature package becomes dependent on an internal detail the core is free to change without regard for semantic versioning |
+| **Reaching an unpublished core class** (any type under a module's `\Internal\` namespace) | Breaks L3 — a feature package becomes dependent on an internal detail the core is free to change without regard for semantic versioning |
 | **Writing into another package's tables** | Breaks L4 — the table's owner loses control over its own invariants (who writes, and how) |
 | **A cross-package foreign key added by another package's migration** (an `ALTER TABLE` against a table it doesn't own) | Breaks the "zero `ALTER`s on core tables" guarantee that lets a consumer upgrade a layer without a schema surprise |
 | **Inheriting from a core class that isn't a declared extension point** — overriding a `protected` method instead of composing through a declared contract | Silently bypasses "reach the core only through its public surface" — inheriting from an internal class breaks on any core refactor without warning |
@@ -69,7 +69,7 @@ A silent exception to any invariant above is not permitted. An exception is only
 2. **A decision record** cross-referencing the ADR.
 3. **An explicit allowlist entry in the architecture test** — the test keeps catching every *other* violation of the same invariant; it is never simply disabled.
 
-P09.4 records those three for the Reactions directory (ADR-0003 / D24) and for implementer-public prefixes (ADR-0004). Missing any of the three means the layering rule has been violated, not exempted.
+D21/D22 replace the Reactions pilot bridges and implementer-public prefix lists with feature modules and the `\Internal\` boundary. The architecture suite checks module placement, duplicate short type names (except the root/facade `Chatom` pair), and L3 imports with negative controls. Missing any of the three requirements above means a new exception violates the layering rule.
 
 ## See also
 

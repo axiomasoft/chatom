@@ -65,16 +65,16 @@ There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *
 
 ```php
 // A minimal header-based resolver
-final class HeaderActorResolver implements \Chatom\Contracts\UserResolver
+final class HeaderActorResolver implements \Chatom\Actors\Contracts\UserResolver
 {
-    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Contracts\Chatable
+    public function resolveFromRequest(\Illuminate\Http\Request $request): ?\Chatom\Actors\Contracts\Chatable
     {
         $id = $request->header('X-Chatom-Actor');
 
         return $id ? \App\Models\User::find($id) : null;
     }
 
-    public function resolveById(string|int $id): ?\Chatom\Contracts\Chatable
+    public function resolveById(string|int $id): ?\Chatom\Actors\Contracts\Chatable
     {
         return \App\Models\User::find($id);
     }

@@ -340,7 +340,7 @@ function chatomDocsAssertErrorSchema(string $root, string $id): array
  */
 function chatomDocsAssertWebhookKey(string $root, string $id, array $claim): array
 {
-    $path = $root.'/packages/core/src/Outbox/OutboxEvent.php';
+    $path = $root.'/packages/core/src/Outbox/Enums/OutboxEvent.php';
     $src = (string) file_get_contents($path);
     $key = (string) ($claim['wire_key'] ?? '');
 
@@ -377,7 +377,7 @@ function chatomDocsAssertCommand(string $id, array $claim, array $snapshot): arr
  */
 function chatomDocsAssertRepairDryRun(string $root, string $id): array
 {
-    $src = (string) file_get_contents($root.'/packages/core/src/Console/Commands/RepairCommand.php');
+    $src = (string) file_get_contents($root.'/packages/core/src/Repair/Internal/Console/RepairCommand.php');
 
     if (! str_contains($src, '{--apply :') || ! str_contains($src, 'omit for dry-run')) {
         return ["{$id}: chatom:repair is no longer dry-run by default"];
@@ -447,7 +447,7 @@ function chatomDocsCheckFences(string $root, array $manifest, array $fences, arr
         $inputs['php']['contracts'] ?? [],
         $inputs['php']['exceptions'] ?? [],
         $inputs['php']['providers'] ?? [],
-        ['Chatom\\Facades\\Chatom', 'Chatom\\Outbox\\OutboxEvent'],
+        ['Chatom\\Facades\\Chatom', 'Chatom\\Outbox\\Enums\\OutboxEvent'],
     );
     $commandAllow = $inputs['php']['commands'] ?? [];
     $currentIds = [];

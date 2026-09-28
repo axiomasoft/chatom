@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Data\Channels\CreateChannelData;
-use Chatom\Models\Channels\Channel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Data\CreateChannelData;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;

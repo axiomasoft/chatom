@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Actions\Messages\BackfillMessagePositions;
-use Chatom\Panels\Panel;
+use Chatom\Messages\Internal\Actions\BackfillMessagePositions;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

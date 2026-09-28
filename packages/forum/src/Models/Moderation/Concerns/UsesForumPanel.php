@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Models\Moderation\Concerns;
 
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 
 trait UsesForumPanel
 {

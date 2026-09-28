@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Schema;
 
-use Chatom\Contracts\IdStrategy;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
-use Chatom\Panels\Panel;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Schema\Blueprint;
 
 /**

@@ -30,11 +30,11 @@ There are exactly **five driver types**, each tied to one contract:
 
 | Type key   | Contract                                          | Config key                | Default      |
 | ---------- | ------------------------------------------------- | ------------------------- | ------------ |
-| `broadcast`| `Chatom\Contracts\Drivers\BroadcastDriver`        | `chatom.drivers.broadcast`| `null`       |
-| `storage`  | `Chatom\Contracts\Drivers\StorageDriver`          | `chatom.drivers.storage`  | `flysystem`  |
-| `push`     | `Chatom\Contracts\Drivers\PushDriver`             | `chatom.drivers.push`     | `null`       |
-| `search`   | `Chatom\Contracts\Drivers\SearchDriver`           | `chatom.drivers.search`   | `database`   |
-| `presence` | `Chatom\Contracts\Presence\PresenceStore`         | `chatom.drivers.presence` | `cache`      |
+| `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast`| `null`       |
+| `storage`  | `Chatom\Storage\Contracts\StorageDriver`          | `chatom.drivers.storage`  | `flysystem`  |
+| `push`     | `Chatom\Notifications\Contracts\PushDriver`             | `chatom.drivers.push`     | `null`       |
+| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search`   | `database`   |
+| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` | `cache`      |
 
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 
@@ -71,7 +71,7 @@ Every contract is transport-agnostic and works on **scalar identifiers**, never 
 
 ### BroadcastDriver
 
-`Chatom\Contracts\Drivers\BroadcastDriver` — realtime fan-out to a private channel, a single user, or a presence channel.
+`Chatom\Realtime\Contracts\BroadcastDriver` — realtime fan-out to a private channel, a single user, or a presence channel.
 
 ```php
 interface BroadcastDriver
@@ -91,7 +91,7 @@ Broadcasting is **best-effort by design** — dropping an event must never break
 
 ### StorageDriver
 
-`Chatom\Contracts\Drivers\StorageDriver` — stores attachment binaries; only the returned URL/locator is persisted by the domain, the bytes stay behind the driver.
+`Chatom\Storage\Contracts\StorageDriver` — stores attachment binaries; only the returned URL/locator is persisted by the domain, the bytes stay behind the driver.
 
 ```php
 use Illuminate\Http\UploadedFile;
@@ -112,7 +112,7 @@ Unlike broadcast/search/push, faking a storage locator would persist a reference
 
 ### SearchDriver
 
-`Chatom\Contracts\Drivers\SearchDriver` — full-text indexing and search over message bodies. Works on scalar IDs; `search()` returns a `Collection` of either `Message` models or scalar identifiers, depending on the implementation.
+`Chatom\Messages\Contracts\SearchDriver` — full-text indexing and search over message bodies. Works on scalar IDs; `search()` returns a `Collection` of either `Message` models or scalar identifiers, depending on the implementation.
 
 ```php
 use Illuminate\Support\Collection;
@@ -133,10 +133,10 @@ See [Attachments & search](/features/attachments-and-search) for how `SearchServ
 
 ### PushDriver
 
-`Chatom\Contracts\Drivers\PushDriver` — push notifications to offline recipients, carrying a `PushNotificationData` payload (`title`, `body`, provider-agnostic `data`).
+`Chatom\Notifications\Contracts\PushDriver` — push notifications to offline recipients, carrying a `PushNotificationData` payload (`title`, `body`, provider-agnostic `data`).
 
 ```php
-use Chatom\Data\Messages\PushNotificationData;
+use Chatom\Notifications\Data\PushNotificationData;
 
 interface PushDriver
 {
@@ -151,7 +151,7 @@ Push is an optional best-effort channel; dropping it must never break a flow, so
 
 ### PresenceStore
 
-`Chatom\Contracts\Presence\PresenceStore` — an **ephemeral, TTL-based** store for online and typing state. Backed by Redis / Cache / Array — never the database. Keys are bare logical strings; each store maps them to its own namespace internally.
+`Chatom\Realtime\Contracts\PresenceStore` — an **ephemeral, TTL-based** store for online and typing state. Backed by Redis / Cache / Array — never the database. Keys are bare logical strings; each store maps them to its own namespace internally.
 
 ```php
 use Carbon\CarbonInterface;
@@ -183,7 +183,7 @@ Every contract ships with a zero-dependency default and, where it makes sense, r
 
 | Name    | Class                                                | Behaviour |
 | ------- | ---------------------------------------------------- | --------- |
-| `null`  | `Chatom\Drivers\Broadcast\NullBroadcastDriver`       | No-op — swallows every event. Tests, CI, "no realtime" deployments. **Default.** |
+| `null`  | `Chatom\Realtime\Internal\Drivers\NullBroadcastDriver`       | No-op — swallows every event. Tests, CI, "no realtime" deployments. **Default.** |
 | `echo`  | `Chatom\Broadcasting\Drivers\LaravelEchoBroadcastDriver`| Fans out over Laravel's broadcasting stack (Echo + Reverb/Pusher/Ably) via anonymous events. The connection (reverb/pusher/redis-via-Echo) is *your* `config/broadcasting.php`. |
 | `redis` | `Chatom\Broadcasting\Drivers\RedisBroadcastDriver`      | Publishes a `{ event, data }` JSON envelope to Redis pub/sub, mirroring Laravel's `RedisBroadcaster` format so an existing Echo + redis subscriber understands it. |
 
@@ -194,14 +194,14 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 | Name        | Class                                          | Behaviour |
 | ----------- | ---------------------------------------------- | --------- |
 | `flysystem` | `Chatom\Attachments\Drivers\FlysystemStorageDriver`| Writes to the configured `chatom-attachments.disk` (any Flysystem adapter: local, S3, …) and returns its public URL. `temporaryUrl()` degrades to the plain URL on disks that can't sign one. **Default.** |
-| `null`      | `Chatom\Drivers\Storage\NullStorageDriver`     | Fail-fast: `store()` throws `StorageDriverUnavailableException`; `delete()` returns `false`; `temporaryUrl()` is an identity pass-through. |
+| `null`      | `Chatom\Storage\Internal\Drivers\NullStorageDriver`     | Fail-fast: `store()` throws `StorageDriverUnavailableException`; `delete()` returns `false`; `temporaryUrl()` is an identity pass-through. |
 
 ### Search
 
 | Name       | Class                                         | Behaviour |
 | ---------- | --------------------------------------------- | --------- |
 | `database` | `Chatom\Search\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
-| `null`     | `Chatom\Drivers\Search\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
+| `null`     | `Chatom\Messages\Internal\Drivers\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
 
 The `database` driver is built with a `PanelRegistry` so it resolves the default panel's `Message` model — a per-panel `Message` subclass on its own table is searched correctly.
 
@@ -209,14 +209,14 @@ The `database` driver is built with a `PanelRegistry` so it resolves the default
 
 | Name   | Class                                  | Behaviour |
 | ------ | -------------------------------------- | --------- |
-| `null` | `Chatom\Drivers\Push\NullPushDriver`   | No-op: drops notifications silently. FCM/APNs drivers are add-ons you register yourself. **Default and only built-in.** |
+| `null` | `Chatom\Notifications\Internal\Drivers\NullPushDriver`   | No-op: drops notifications silently. FCM/APNs drivers are add-ons you register yourself. **Default and only built-in.** |
 
 ### Presence
 
 | Name    | Class                                     | Behaviour |
 | ------- | ----------------------------------------- | --------- |
 | `cache` | `Chatom\Presence\CachePresenceStore`      | TTL delegated to the cache store; keeps an auxiliary index so `keys()` can enumerate. Works on any cache backend. **Default.** |
-| `array` | `Chatom\Drivers\Presence\ArrayPresenceStore`      | In-memory, single-process; state lives only for the instance lifetime. Tests / single-process use. |
+| `array` | `Chatom\Realtime\Internal\Drivers\ArrayPresenceStore`      | In-memory, single-process; state lives only for the instance lifetime. Tests / single-process use. |
 | `redis` | `Chatom\Presence\RedisPresenceStore`      | Each key is a Redis string with `SET … EX` self-expiry; connection resolved lazily per command. Multi-process / multi-server deployments. |
 
 ## Config keys
@@ -267,8 +267,8 @@ Wire it up in a service provider's `boot()`, *after* `ChatManager` is bound (it'
 
 ```php
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\PushDriver;
-use Chatom\Data\Messages\PushNotificationData;
+use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Notifications\Data\PushNotificationData;
 use Illuminate\Contracts\Container\Container;
 
 final class FcmPushDriver implements PushDriver
@@ -319,7 +319,7 @@ A [panel](/concepts/panels) can override a driver for its own embedding without 
 Set overrides fluently when configuring the panel:
 
 ```php
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 
 public function panel(Panel $panel): Panel
 {
@@ -378,7 +378,7 @@ No chatom [broadcast] driver configured. Set chatom.drivers.broadcast to one of:
 Unknown chatom driver type [sms]. Available: broadcast, storage, push, search, presence.
 ```
 
-All three throw `InvalidArgumentException`. Separately, the **`null` storage driver throws** `Chatom\Exceptions\Drivers\StorageDriverUnavailableException` on `store()` — storing an attachment with no real storage backend is a data-integrity error, not a no-op, so it surfaces as a clear failure rather than a phantom URL:
+All three throw `InvalidArgumentException`. Separately, the **`null` storage driver throws** `Chatom\Storage\Exceptions\StorageDriverUnavailableException` on `store()` — storing an attachment with no real storage backend is a data-integrity error, not a no-op, so it surfaces as a clear failure rather than a phantom URL:
 
 ```
 Cannot store attachment: chatom storage driver is [null].

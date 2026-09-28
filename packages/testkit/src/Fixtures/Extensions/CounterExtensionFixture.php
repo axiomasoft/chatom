@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Fixtures\Extensions;
 
-use Chatom\Panels\Panel;
+use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\ExtensionRegistry;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Support\ExtensionRegistry;
-use Chatom\Support\ExtensionTypeDefinition;
+use Chatom\Spaces\Panel;
 use Illuminate\Support\Facades\Schema;
 
 /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema;
 
-use Chatom\Contracts\IdStrategy;
-use Chatom\Panels\Panel;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\PanelTransaction;
+use Chatom\Schema\Contracts\IdStrategy;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Support\Facades\Schema;

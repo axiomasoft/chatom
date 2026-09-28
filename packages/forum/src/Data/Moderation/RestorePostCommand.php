@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Data\Moderation;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Messages\Message;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Messages\Models\Message;
 
 /**
  * Command describing a moderator RESTORE of a hidden forum post: the post and the

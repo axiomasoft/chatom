@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Exceptions\Panels\UnknownPanelException;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Panels\PanelTableResolver;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Internal\Services\PanelTableResolver;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 
 /*
 |--------------------------------------------------------------------------

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumCategoryTagRule;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
@@ -12,7 +12,7 @@ use Chatom\Forum\Models\Taxonomy\ForumTagGroup;
 use Chatom\Forum\Models\Taxonomy\ForumTagGroupMember;
 use Chatom\Forum\Models\Taxonomy\ForumTopicTag;
 use Chatom\Forum\Models\Topics\ForumTopic;
-use Chatom\Models\Channels\Channel;
+use Chatom\Members\Enums\MemberRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

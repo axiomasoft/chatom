@@ -22,17 +22,17 @@ ships in `config('chatom.pipeline.send_message')`:
 ```php
 'pipeline' => [
     'send_message' => [
-        \Chatom\Pipeline\Pipes\NormalizeContent::class,
-        \Chatom\Pipeline\Pipes\ParseMentions::class,
-        \Chatom\Pipeline\Pipes\AuthorizeSender::class,
+        \Chatom\Messages\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Pipeline\ParseMentions::class,
+        \Chatom\Messages\Pipeline\AuthorizeSender::class,
         \Chatom\Attachments\Pipeline\ValidateAttachments::class,
-        \Chatom\Pipeline\Pipes\ApplyContentFilters::class,
-        \Chatom\Pipeline\Pipes\EnforceRateLimit::class,
-        \Chatom\Pipeline\Pipes\PersistMessage::class,    // ← the boundary
-        \Chatom\Pipeline\Pipes\PersistMentions::class,
-        \Chatom\Pipeline\Pipes\BroadcastMessage::class,
-        \Chatom\Pipeline\Pipes\RecordOutboxEvent::class,
-        \Chatom\Pipeline\Pipes\NotifyOfflineMembers::class,
+        \Chatom\Messages\Pipeline\ApplyContentFilters::class,
+        \Chatom\Messages\Pipeline\EnforceRateLimit::class,
+        \Chatom\Messages\Pipeline\PersistMessage::class,    // ← the boundary
+        \Chatom\Messages\Pipeline\PersistMentions::class,
+        \Chatom\Messages\Pipeline\BroadcastMessage::class,
+        \Chatom\Messages\Pipeline\RecordOutboxEvent::class,
+        \Chatom\Messages\Pipeline\NotifyOfflineMembers::class,
     ],
 ],
 ```
@@ -50,7 +50,7 @@ throw `MessageRejectedException` to abort the send before persistence.
 ```php
 namespace Chatom\Contracts\Messages;
 
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Messages\Data\SendMessageData;
 use Closure;
 
 interface MessagePipe
@@ -83,9 +83,9 @@ boundary:
 namespace App\Chat\Pipes;
 
 use App\Services\SpamScorer;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Closure;
 
 final readonly class RejectSpam implements MessagePipe
@@ -133,18 +133,18 @@ base list (panel pipeline override ?? config chatom.pipeline.send_message)
 // Inserting before EnforceRateLimit keeps the gate pre-boundary.
 'pipeline' => [
     'send_message' => [
-        \Chatom\Pipeline\Pipes\NormalizeContent::class,
-        \Chatom\Pipeline\Pipes\ParseMentions::class,
-        \Chatom\Pipeline\Pipes\AuthorizeSender::class,
+        \Chatom\Messages\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Pipeline\ParseMentions::class,
+        \Chatom\Messages\Pipeline\AuthorizeSender::class,
         \Chatom\Attachments\Pipeline\ValidateAttachments::class,
-        \Chatom\Pipeline\Pipes\ApplyContentFilters::class,
+        \Chatom\Messages\Pipeline\ApplyContentFilters::class,
         \App\Chat\Pipes\RejectSpam::class,               // ← added
-        \Chatom\Pipeline\Pipes\EnforceRateLimit::class,
-        \Chatom\Pipeline\Pipes\PersistMessage::class,
-        \Chatom\Pipeline\Pipes\PersistMentions::class,
-        \Chatom\Pipeline\Pipes\BroadcastMessage::class,
-        \Chatom\Pipeline\Pipes\RecordOutboxEvent::class,
-        \Chatom\Pipeline\Pipes\NotifyOfflineMembers::class,
+        \Chatom\Messages\Pipeline\EnforceRateLimit::class,
+        \Chatom\Messages\Pipeline\PersistMessage::class,
+        \Chatom\Messages\Pipeline\PersistMentions::class,
+        \Chatom\Messages\Pipeline\BroadcastMessage::class,
+        \Chatom\Messages\Pipeline\RecordOutboxEvent::class,
+        \Chatom\Messages\Pipeline\NotifyOfflineMembers::class,
     ],
 ],
 ```
@@ -182,10 +182,10 @@ public function panel(Panel $panel): Panel
 public function panel(Panel $panel): Panel
 {
     return $panel->pipeline([
-        \Chatom\Pipeline\Pipes\NormalizeContent::class,
+        \Chatom\Messages\Pipeline\NormalizeContent::class,
         \App\Chat\Pipes\RejectSpam::class,
-        \Chatom\Pipeline\Pipes\PersistMessage::class,
-        \Chatom\Pipeline\Pipes\BroadcastMessage::class,
+        \Chatom\Messages\Pipeline\PersistMessage::class,
+        \Chatom\Messages\Pipeline\BroadcastMessage::class,
     ]);
 }
 ```
@@ -228,7 +228,7 @@ Meilisearch-backed search driver:
 ```php
 namespace App\Chat\Search;
 
-use Chatom\Contracts\Drivers\SearchDriver;
+use Chatom\Messages\Contracts\SearchDriver;
 use Illuminate\Support\Collection;
 use Meilisearch\Client;
 
@@ -395,8 +395,8 @@ config:
 ```php
 namespace App\Chat;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Illuminate\Http\Request;
 
 final readonly class ApiTokenUserResolver implements UserResolver

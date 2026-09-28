@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Policies\Channels\ChannelPolicy;
-use Chatom\Policies\Messages\MessagePolicy;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Models\Message;
 
 final readonly class AlwaysDenyChannelPolicy extends ChannelPolicy
 {

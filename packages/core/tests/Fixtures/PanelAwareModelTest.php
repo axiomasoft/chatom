@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Messages\Message;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 class DemoChannel extends Channel
 {

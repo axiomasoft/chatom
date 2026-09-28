@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Enums\Members\MemberRole;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Services\Channels\ChannelService;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Tests\Golden\Support\GoldenFiles;
 use Chatom\Tests\Golden\Support\GoldenWorld;
 use Chatom\Webhooks\Jobs\DeliverWebhook;

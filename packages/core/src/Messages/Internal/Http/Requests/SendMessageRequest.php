@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Internal\Http\Requests;
+
+use Chatom\Configuration\Config;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Http\Requests\ChatomFormRequest;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Plugins\LegacyRegistration;
+use Closure;
+use Illuminate\Validation\Rules\Enum;
+
+/**
+ * Validates a send-message payload before it reaches MessageController. The
+ * channel and the sender are resolved from the route and the request attribute,
+ * not the body — the body only carries message content.
+ *
+ * Content is sent one of two ways: a structured `content` document (the
+ * canonical JSON body, validated deeply by the ValidateContent pipe) or a plain
+ * `body` string (back-compat, wrapped into a single-paragraph document). At
+ * least one content channel — content, body or a registered contribution — must be present.
+ */
+final class SendMessageRequest extends ChatomFormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $keys = [];
+        $contributed = [];
+        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+            $keys[] = $contribution->contentKey();
+            $contributed = array_merge($contributed, $contribution->sendRules());
+        }
+
+        if ($this->filled('attachments') && ! in_array('attachments', $keys, true)) {
+            throw new MessageRejectedException(reason: 'attachments_disabled');
+        }
+
+        return array_merge([
+            'content' => ['required_without_all:'.implode(',', ['body', ...$keys]), 'nullable', 'array', $this->contentSizeRule()],
+            'body' => ['required_without_all:'.implode(',', ['content', ...$keys]), 'nullable', 'string'],
+            'type' => ['sometimes', new Enum(MessageType::class)],
+            'reply_to_id' => ['sometimes', 'nullable', 'string'],
+            'parent_id' => ['sometimes', 'nullable', 'string'],
+            'client_message_id' => ['sometimes', 'nullable', 'string'],
+            'silent' => ['sometimes', 'boolean'],
+            'mentions' => ['sometimes', 'array'],
+            'mentions.*' => ['string'],
+            'extra_data' => ['sometimes', 'array'],
+        ], $contributed);
+    }
+
+    /**
+     * Bound the serialized (JSON-encoded) size of the `content` payload at the
+     * HTTP edge so an oversized body is turned away before it reaches the pipeline
+     * (the ValidateContent/DocumentValidator byte bound is the authoritative
+     * server-side guard; this is the early, cheap rejection). 0 disables.
+     */
+    private function contentSizeRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            $max = Config::messagesMaxContentBytes();
+
+            if ($max <= 0 || ! is_array($value)) {
+                return;
+            }
+
+            $encoded = json_encode($value);
+
+            if ($encoded !== false && strlen($encoded) > $max) {
+                $fail("The message content may not exceed {$max} bytes.");
+            }
+        };
+    }
+
+    /**
+     * The canonical document hydrated from the structured `content` payload, or
+     * null when the caller sent only a plain `body` (the pipeline wraps that into
+     * a single-paragraph document). Deep validation is the ValidateContent pipe's
+     * job — here the envelope is only structurally coerced.
+     */
+    public function contentDocument(): ?ChatomDocument
+    {
+        $content = $this->validated('content');
+
+        if (! is_array($content) || $content === []) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $content */
+        return ChatomDocument::fromArray($content);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function mentionIds(): array
+    {
+        /** @var array<int, string> $mentions */
+        $mentions = $this->validated('mentions', []);
+
+        return array_values($mentions);
+    }
+
+    /** @return array<string,list<object>> */
+    public function contributionPayloads(): array
+    {
+        $payloads = [];
+        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+            $payloads[$contribution->key()] = $contribution->fromValidated($this->validated());
+        }
+
+        return $payloads;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function extraDataPayload(): array
+    {
+        /** @var array<string, mixed> $extra */
+        $extra = $this->validated('extra_data', []);
+
+        return $extra;
+    }
+}

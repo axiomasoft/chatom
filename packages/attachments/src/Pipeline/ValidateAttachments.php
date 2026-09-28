@@ -7,13 +7,13 @@ namespace Chatom\Attachments\Pipeline;
 use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Capabilities\Capability;
 use Chatom\Capabilities\CapabilityRegistry;
-use Chatom\Contracts\Messages\MessagePipe;
-use Chatom\Data\Messages\SendMessageData;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Closure;
 
 /**

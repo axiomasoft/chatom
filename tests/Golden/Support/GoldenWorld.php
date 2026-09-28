@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Golden\Support;
 
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Content\ChatomDocument;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Contracts\UserResolver;
-use Chatom\Data\Messages\SendMessageData;
+use Chatom\Documents\ChatomDocument;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Forum\Models\Taxonomy\ForumCategory;
 use Chatom\Forum\Models\Taxonomy\ForumTag;
-use Chatom\Models\Channels\Channel;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Tests\TestCase;
 use Chatom\Webhooks\Contracts\DnsResolver;
 use Chatom\Webhooks\Models\WebhookEndpoint;

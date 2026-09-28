@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Config;
 use Chatom\Forum\Http\Controllers\Moderation\ForumModerationController;
 use Chatom\Forum\Http\Controllers\ReadState\ForumReadStateController;
 use Chatom\Forum\Http\Controllers\Search\ForumSearchController;
@@ -9,7 +10,6 @@ use Chatom\Forum\Http\Controllers\Subscriptions\ForumSubscriptionController;
 use Chatom\Forum\Http\Controllers\Taxonomy\ForumTaxonomyController;
 use Chatom\Forum\Http\Controllers\Topics\ForumTopicController;
 use Chatom\Forum\Http\Controllers\Votes\ForumVoteController;
-use Chatom\Support\Config;
 use Illuminate\Support\Facades\Route;
 
 /*

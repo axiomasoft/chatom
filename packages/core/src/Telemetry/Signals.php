@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry;
 
-use Chatom\Contracts\Telemetry\SignalRecorder;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Enums\Telemetry\SignalName;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\ProjectionCode;
+use Chatom\Telemetry\Enums\SignalName;
 
 /**
  * Thin helper around the optional recorder. Callers never pass deny labels.

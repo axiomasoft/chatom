@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Services\Topics;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Enums\ChannelTypes\ChannelAction;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Models\Channels\Channel;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
-use Chatom\Support\ChannelTypeRegistry;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
 
 /**
  * Read-only evaluator for the forum topic gates. Two decision shapes live here:

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Content\PlainTextRenderer;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Documents\Internal\Services\PlainTextRenderer;
 
 /**
  * Unit-level proof of the plaintext projection (slice 1, Q5: never index or

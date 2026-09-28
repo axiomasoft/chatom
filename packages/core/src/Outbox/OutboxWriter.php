@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Outbox;
 
 use Chatom\Outbox\Contracts\OutboundEventSink;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Outbox\Data\OutboxStageResult;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Support\Str;
 use RuntimeException;
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\RuntimeDefinitions;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\ChannelTypeRegistry;
-use Chatom\Support\ExtensionRegistry;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Spaces\PanelRegistry;
 
 it('resolves the same compiled digest after forgetting container singletons', function (): void {
     $first = app(RuntimeDefinitions::class);

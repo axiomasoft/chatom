@@ -36,12 +36,12 @@ parameters:
         # guard is still required for the no-property case. Suppressed for this file.
         -
             identifier: function.alreadyNarrowedType
-            path: packages/core/src/Models/Concerns/HasChatomPanel.php
+            path: packages/core/src/Spaces/Models/Concerns/HasChatomPanel.php
 
         # Companion registers this relation through Message::resolveRelationUsing;
         # Larastan checks declared methods and cannot see dynamic resolvers.
         -
-            message: "#Relation 'attachments' is not found in Chatom\\\\Models\\\\Messages\\\\Message model\\.#"
+            message: "#Relation 'attachments' is not found in Chatom\\\\Messages\\\\Models\\\\Message model\\.#"
             paths:
                 - packages/attachments/src/Legacy/AttachmentPurgeParticipant.php
                 - packages/attachments/src/Pipeline/PersistAttachments.php

@@ -104,12 +104,12 @@ chatom calls `loadMigrationsFrom(...)` on its own migration directory in `boot()
 
 ## Step 3 — Make your user Chatable (headless identity)
 
-chatom does not own authentication or a users table. Any model that should send or receive messages implements the `Chatom\Contracts\Chatable` contract:
+chatom does not own authentication or a users table. Any model that should send or receive messages implements the `Chatom\Actors\Contracts\Chatable` contract:
 
 ```php chatom-claim=EXT-CHATABLE-SNIPPET class=illustrative
 namespace App\Models;
 
-use Chatom\Contracts\Chatable;
+use Chatom\Actors\Contracts\Chatable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 final class User extends Authenticatable implements Chatable
@@ -149,8 +149,8 @@ If you use chatom's bundled REST API, every protected route runs the `chatom.use
 ```php [Custom — bind a UserResolver]
 namespace App\Chat;
 
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\UserResolver;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
 use Illuminate\Http\Request;
 
 final class TokenUserResolver implements UserResolver

@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Pipeline\PersistAttachments;
 use Chatom\Attachments\Pipeline\ValidateAttachments;
-use Chatom\Exceptions\Pipeline\InvalidPipelineException;
-use Chatom\Pipeline\Pipes\ApplyContentFilters;
-use Chatom\Pipeline\Pipes\AttachExtensions;
-use Chatom\Pipeline\Pipes\AuthorizeSender;
-use Chatom\Pipeline\Pipes\BroadcastMessage;
-use Chatom\Pipeline\Pipes\EnforceRateLimit;
-use Chatom\Pipeline\Pipes\NormalizeContent;
-use Chatom\Pipeline\Pipes\NotifyOfflineMembers;
-use Chatom\Pipeline\Pipes\ParseMentions;
-use Chatom\Pipeline\Pipes\PersistMentions;
-use Chatom\Pipeline\Pipes\PersistMessage;
-use Chatom\Pipeline\Pipes\RecordOutboxEvent;
-use Chatom\Pipeline\Pipes\ValidateContent;
+use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Messages\Pipeline\ApplyContentFilters;
+use Chatom\Messages\Pipeline\AttachExtensions;
+use Chatom\Messages\Pipeline\AuthorizeSender;
+use Chatom\Messages\Pipeline\BroadcastMessage;
+use Chatom\Messages\Pipeline\EnforceRateLimit;
+use Chatom\Messages\Pipeline\NormalizeContent;
+use Chatom\Messages\Pipeline\NotifyOfflineMembers;
+use Chatom\Messages\Pipeline\ParseMentions;
+use Chatom\Messages\Pipeline\PersistMentions;
+use Chatom\Messages\Pipeline\PersistMessage;
+use Chatom\Messages\Pipeline\RecordOutboxEvent;
+use Chatom\Messages\Pipeline\ValidateContent;
 use Chatom\Plugins\LegacyRegistration;
 
 it('keeps the send pipeline order when attachments are installed', function (): void {

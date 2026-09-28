@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Content\ChatomDocument;
-use Chatom\Exceptions\Messages\MessageRejectedException;
+use Chatom\Documents\ChatomDocument;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
  * Unit-level proof of the canonical message document VO (slice 1, Q5/Q6a).

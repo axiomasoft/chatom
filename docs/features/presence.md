@@ -80,7 +80,7 @@ A non-member's unread count is `0`. `totalUnread()` simply sums each channel's c
 `readBy()` answers "who has read this message" by reading member cursors — not a reads table:
 
 ```php
-use Chatom\Models\Members\ChannelMember;
+use Chatom\Members\Models\ChannelMember;
 
 $readers = Chatom::readReceipts()->readBy($message); // Collection<int, ChannelMember>
 ```
@@ -244,7 +244,7 @@ GET /api/v1/chatom/channels/01J.../online
 
 ## The PresenceStore contract
 
-Typing and presence both go through one small, swappable interface — `Chatom\Contracts\Presence\PresenceStore`. It is **TTL-based and ephemeral**, backed by Redis / Cache / Array, **never the database**:
+Typing and presence both go through one small, swappable interface — `Chatom\Realtime\Contracts\PresenceStore`. It is **TTL-based and ephemeral**, backed by Redis / Cache / Array, **never the database**:
 
 ```php
 namespace Chatom\Contracts\Presence;
@@ -272,7 +272,7 @@ The services speak **bare logical keys** (`online:{id}`, `typing:{channelId}:{us
 
 | Name | Class | Backing | Use it for |
 | --- | --- | --- | --- |
-| `array` | `Chatom\Drivers\Presence\ArrayPresenceStore` | In-process array | Tests and single-process use |
+| `array` | `Chatom\Realtime\Internal\Drivers\ArrayPresenceStore` | In-process array | Tests and single-process use |
 | `cache` | `Chatom\Presence\CachePresenceStore` | Laravel cache repository | Default; any single cache store |
 | `redis` | `Chatom\Presence\RedisPresenceStore` | Redis (lazy connection) | Multi-process / multi-server |
 
@@ -311,7 +311,7 @@ Register your own implementation via the driver manager — implement `PresenceS
 
 ```php
 use Chatom\ChatManager;
-use Chatom\Contracts\Presence\PresenceStore;
+use Chatom\Realtime\Contracts\PresenceStore;
 
 app(ChatManager::class)->extend('presence', 'my-store', function (): PresenceStore {
     return new MyPresenceStore(/* ... */);

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Services;
 
+use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Contracts\Messages\MessageRepository;
-use Chatom\Models\Channels\Channel;
-use Chatom\Models\Messages\Message;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
+use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Support\Collection;
 
 /**

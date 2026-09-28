@@ -36,7 +36,7 @@ it('scaffolds a panel provider and per-panel models', function (): void {
 
     $model = File::get(app_path('Chatom/Models/DemoMessage.php'));
 
-    expect($model)->toContain('use Chatom\\Models\\Messages\\Message;')
+    expect($model)->toContain('use Chatom\\Messages\\Models\\Message;')
         ->toContain('extends Message')
         ->toContain("protected string \$chatomPanel = 'demo';")
         ->toContain("protected string \$chatomEntity = 'messages';");

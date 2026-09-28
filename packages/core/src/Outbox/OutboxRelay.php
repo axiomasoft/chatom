@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox;
 
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 
 /**
  * Wakes delivery rows that the domain transaction already fanned out, and

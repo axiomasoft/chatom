@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Enums\Errors\ErrorCode;
-use Chatom\Enums\Messages\MessageTransitionCode;
-use Chatom\Enums\Operations\ReceiptCode;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\ChannelTypes\InvalidChannelTypeException;
-use Chatom\Exceptions\ChatomException;
-use Chatom\Exceptions\Messages\MessageNotFoundException;
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Exceptions\Messages\MessageTransitionException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Exceptions\Operations\ReceiptConflictException;
-use Chatom\Exceptions\Panels\UnknownPanelException;
-use Chatom\Exceptions\RateLimitExceededException;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Exceptions\InvalidChannelTypeException;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Messages\Enums\MessageTransitionCode;
+use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Spaces\Exceptions\UnknownPanelException;
 
 it('exposes the machine-readable reason on MessageRejectedException', function (): void {
     $exception = new MessageRejectedException(reason: 'blocked_by_pipe');

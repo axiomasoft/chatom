@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Contracts\Chatable;
-use Chatom\Operations\ActorIdentity;
+use Chatom\Actors\ActorIdentity;
+use Chatom\Actors\Contracts\Chatable;
 
 function identityActor(): Chatable
 {

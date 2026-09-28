@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Exceptions\Messages\MessageRejectedException;
-use Chatom\Http\Requests\SendMessageRequest;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Messages\Internal\Http\Requests\SendMessageRequest;
 use Chatom\Plugins\LegacyRegistration;
 
 it('rejects media-only input before content validation when the companion is absent', function (): void {

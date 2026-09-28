@@ -2,18 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Events\Reactions\ReactionAdded;
-use Chatom\Http\Controllers\ReactionController;
-use Chatom\Http\Requests\AddReactionRequest;
-use Chatom\Http\Resources\ReactionResource;
-use Chatom\Models\Reactions\Reaction;
-use Chatom\Reactions\EloquentReactionRepository;
-use Chatom\Reactions\Http\ReactionController as ReactionsController;
-use Chatom\Reactions\Reaction as ReactionsReaction;
-use Chatom\Reactions\ReactionAdded as ReactionsReactionAdded;
-use Chatom\Reactions\ReactionService as ReactionsReactionService;
-use Chatom\Repositories\Reactions\EloquentReactionRepository as LegacyEloquentReactionRepository;
-use Chatom\Services\Reactions\ReactionService;
 use Chatom\Tests\Arch\Support\ArchitectureGateScanner;
 
 function p09ArchitectureRepo(): string
@@ -89,7 +77,7 @@ test('L3: companions do not import internal core prefixes', function (): void {
     $coreSrc = p09ArchitectureCoreSrc();
     $hits = [];
 
-    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search', 'push'] as $package) {
+    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::internalCoreImports($repo.'/packages/'.$package.'/src', $coreSrc));
     }
 
@@ -136,7 +124,7 @@ test('providers keep I/O out of register()', function (): void {
     $repo = p09ArchitectureRepo();
     $hits = ArchitectureGateScanner::invalidRegister($repo.'/packages/core/src');
 
-    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search', 'push'] as $package) {
+    foreach (['forum', 'poll', 'voice', 'webhooks', 'broadcasting', 'attachments', 'presence', 'search'] as $package) {
         $hits = array_merge($hits, ArchitectureGateScanner::invalidRegister($repo.'/packages/'.$package.'/src'));
     }
 
@@ -148,27 +136,14 @@ test('invalid-provider mutation is detected, then live providers stay clean', fu
         ->and(ArchitectureGateScanner::invalidRegister(p09ArchitectureRepo().'/packages/core/src'))->toBe([]);
 });
 
-test('D24 public reaction FQCNs stay loadable as real classes over the new implementation', function (): void {
-    expect(class_exists(Reaction::class))->toBeTrue()
-        ->and(is_subclass_of(Reaction::class, ReactionsReaction::class))->toBeTrue()
-        ->and(class_exists(ReactionService::class))->toBeTrue()
-        ->and(is_subclass_of(ReactionService::class, ReactionsReactionService::class))->toBeTrue()
-        ->and(class_exists(ReactionAdded::class))->toBeTrue()
-        ->and(is_subclass_of(ReactionAdded::class, ReactionsReactionAdded::class))->toBeTrue()
-        ->and(class_exists(ReactionController::class))->toBeTrue()
-        ->and(is_subclass_of(ReactionController::class, ReactionsController::class))->toBeTrue()
-        ->and(class_exists(AddReactionRequest::class))->toBeTrue()
-        ->and(class_exists(ReactionResource::class))->toBeTrue()
-        ->and(class_exists(LegacyEloquentReactionRepository::class))->toBeTrue()
-        ->and(is_subclass_of(LegacyEloquentReactionRepository::class, EloquentReactionRepository::class))->toBeTrue();
+test('D21: every core file lives in a declared module and no type is declared twice', function (): void {
+    expect(ArchitectureGateScanner::moduleLayout(p09ArchitectureCoreSrc(), ArchitectureGateScanner::CORE_MODULES, ArchitectureGateScanner::CORE_ROOT_FILES))->toBe([]);
 });
 
-test('the pilot moved only Reactions; Memberships and Messages stay technical-first', function (): void {
-    $coreSrc = p09ArchitectureCoreSrc();
-
-    expect(is_dir($coreSrc.'/Reactions'))->toBeTrue()
-        ->and(is_dir($coreSrc.'/Members'))->toBeFalse()
-        ->and(is_dir($coreSrc.'/Messages'))->toBeFalse()
-        ->and(class_exists('Chatom\\Models\\Members\\ChannelMember'))->toBeTrue()
-        ->and(class_exists('Chatom\\Models\\Messages\\Message'))->toBeTrue();
+test('D21 mutation: a stray top-level namespace and a duplicate short name are detected', function (): void {
+    expect(ArchitectureGateScanner::moduleLayout(p09ArchitectureFixtures().'/module-layout', ['Messages', 'Reactions'], []))
+        ->toBe([
+            'Stray/Thing.php is outside the declared modules',
+            'Reaction is declared twice: Messages/Reaction.php, Reactions/Reaction.php',
+        ]);
 });

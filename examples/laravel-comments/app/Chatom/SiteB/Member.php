@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Chatom\SiteB;
 
-use Chatom\Models\Concerns\HasChatomPanel;
-use Chatom\Models\Members\ChannelMember;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\Models\Concerns\HasChatomPanel;
 
 final class Member extends ChannelMember
 {

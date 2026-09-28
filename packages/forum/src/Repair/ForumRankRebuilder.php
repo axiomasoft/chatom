@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Repair;
 
-use Chatom\Contracts\Repair\ProjectionRebuilder;
-use Chatom\Data\Repair\RepairManifest;
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Exceptions\RepairRefusedException;
 use Chatom\Forum\Models\Topics\ForumTopic;
 use Chatom\Forum\Services\Ranking\ForumRankKey;
-use Chatom\Panels\Panel;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Data\RepairManifest;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Panel;
+use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-RANK: recompute rank keys from stored scores. Does not invent scores.

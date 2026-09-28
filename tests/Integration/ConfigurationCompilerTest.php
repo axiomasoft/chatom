@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\ConfigurationCompiler;
-use Chatom\Configuration\RuntimeDefinitions;
-use Chatom\Exceptions\Configuration\FrozenDefinitionException;
-use Chatom\Exceptions\Configuration\InvalidConfigurationException;
-use Chatom\Exceptions\Configuration\SharedStorageException;
-use Chatom\Panels\ChatPanelProvider;
-use Chatom\Panels\DefaultChatPanel;
-use Chatom\Panels\Panel;
-use Chatom\Pipeline\Pipes\ValidateContent;
+use Chatom\Configuration\Exceptions\FrozenDefinitionException;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Messages\Pipeline\ValidateContent;
+use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\Exceptions\SharedStorageException;
+use Chatom\Spaces\Panel;
 use Illuminate\Support\Facades\DB;
 
 function compilerConfig(array $overlay = []): array

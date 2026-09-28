@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Services;
 
-use Chatom\Outbox\OutboxEvent;
+use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Illuminate\Support\Str;
 
 /**

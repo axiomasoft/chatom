@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Channels\Channel;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Services\Messages\MessageService;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
 use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
 use Chatom\Testkit\Concurrency\ProcessWorker;
 use Chatom\Testkit\Database\IsolatedPanelDatabase;

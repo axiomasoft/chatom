@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
-use Chatom\Contracts\Drivers\BroadcastDriver;
-use Chatom\Outbox\OutboxMessage;
+use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Outbox\OutboxRelay;
+use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Webhooks\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;

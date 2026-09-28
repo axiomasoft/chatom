@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Console;
 
 use Chatom\Outbox\OutboxRelay;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Webhooks\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Services\WebhookStorage;

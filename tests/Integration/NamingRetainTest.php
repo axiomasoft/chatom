@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Panels\Panel;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Spaces\Panel;
 
 it('keeps the D24 retain spellings loadable', function (): void {
     expect(class_exists(ChannelMember::class))->toBeTrue()

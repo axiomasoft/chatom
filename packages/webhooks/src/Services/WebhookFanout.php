@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Services;
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
-use Chatom\Outbox\OutboxRecord;
-use Chatom\Panels\Panel;
-use Chatom\Support\PanelTransaction;
+use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Webhooks\Jobs\DeliverWebhook;
 use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Database\QueryException;

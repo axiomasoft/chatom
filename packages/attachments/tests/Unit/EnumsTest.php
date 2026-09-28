@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Enums\AttachmentType;
-use Chatom\Enums\Members\MemberRole;
-use Chatom\Enums\Messages\DeleteScope;
-use Chatom\Enums\Messages\MessageStatus;
-use Chatom\Enums\Messages\MessageType;
-use Chatom\Outbox\OutboxEvent;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Enums\DeleteScope;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Outbox\Enums\OutboxEvent;
 
 it('backs every MemberRole case with its wire value', function (): void {
     expect(MemberRole::Owner->value)->toBe('owner')

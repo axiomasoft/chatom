@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Http\Resources\ChannelResource;
-use Chatom\Models\Channels\Channel;
+use Chatom\Channels\Internal\Http\Resources\ChannelResource;
+use Chatom\Channels\Models\Channel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

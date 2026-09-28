@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Schema;
 
-use Chatom\Panels\Panel;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 

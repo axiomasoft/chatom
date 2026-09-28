@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Panels\PanelRegistry;
 use Chatom\Schema\PanelTablesBuilder;
+use Chatom\Spaces\PanelRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**

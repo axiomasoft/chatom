@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Legacy;
 
 use Carbon\CarbonInterface;
-use Chatom\Panels\Panel;
-use Chatom\Panels\PanelRegistry;
 use Chatom\Plugins\Legacy\Pruner;
-use Chatom\Support\PanelTransaction;
+use Chatom\Spaces\Panel;
+use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\PanelTransaction;
 use Chatom\Webhooks\WebhooksConfig;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

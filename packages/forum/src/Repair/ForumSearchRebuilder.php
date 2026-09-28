@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Repair;
 
-use Chatom\Contracts\Repair\ProjectionRebuilder;
-use Chatom\Data\Repair\RepairManifest;
-use Chatom\Data\Repair\RepairScope;
-use Chatom\Enums\Repair\RepairOutcome;
-use Chatom\Enums\Telemetry\ProjectionCode;
-use Chatom\Events\Messages\MessageEdited;
-use Chatom\Exceptions\RepairRefusedException;
 use Chatom\Forum\Listeners\Search\ProjectSearchDocument;
 use Chatom\Forum\Models\Panel\ForumMessage;
 use Chatom\Forum\Models\Search\ForumSearchDocument;
 use Chatom\Forum\Repositories\Search\ForumSearchStoreRepository;
-use Chatom\Panels\Panel;
+use Chatom\Messages\Events\MessageEdited;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Data\RepairManifest;
+use Chatom\Repair\Data\RepairScope;
+use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Panel;
+use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-SEARCH: rebuild the document from the post. Missing posts drop the doc.

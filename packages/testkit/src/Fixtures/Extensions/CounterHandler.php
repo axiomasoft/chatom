@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Fixtures\Extensions;
 
-use Chatom\Contracts\Channels\ChannelRepository;
-use Chatom\Contracts\Chatable;
-use Chatom\Contracts\Extensions\ExtensionHandler;
-use Chatom\Contracts\Extensions\ProjectsActionState;
-use Chatom\Exceptions\ActionNotAllowedException;
-use Chatom\Exceptions\Channels\ChannelNotFoundException;
-use Chatom\Exceptions\NotAMemberException;
-use Chatom\Models\Members\ChannelMember;
-use Chatom\Services\ChannelTypes\SenderAuthorization;
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\SenderAuthorization;
+use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\ProjectsActionState;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
 use Illuminate\Database\Eloquent\Model;
 
 /**

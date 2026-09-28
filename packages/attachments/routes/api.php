@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Http\Controllers\AttachmentController;
-use Chatom\Support\Config;
+use Chatom\Configuration\Config;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(Config::routePrefix())

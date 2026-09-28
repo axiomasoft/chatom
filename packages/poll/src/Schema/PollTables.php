@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Schema;
 
-use Chatom\Contracts\IdStrategy;
-use Chatom\Panels\Panel;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Poll\Models\PollVote;
+use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Panel;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
