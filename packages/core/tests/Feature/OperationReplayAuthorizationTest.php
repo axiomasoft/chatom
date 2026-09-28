@@ -1,0 +1,290 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Content\ChatomDocument;
+use Chatom\Contracts\Chatable;
+use Chatom\Data\Messages\SendMessageData;
+use Chatom\Enums\Members\MemberRole;
+use Chatom\Enums\Messages\DeleteScope;
+use Chatom\Exceptions\ActionNotAllowedException;
+use Chatom\Exceptions\Extensions\ExtensionInstanceNotFoundException;
+use Chatom\Exceptions\Messages\MessageNotFoundException;
+use Chatom\Exceptions\NotAMemberException;
+use Chatom\Models\Channels\Channel;
+use Chatom\Models\Members\ChannelMember;
+use Chatom\Models\Messages\Message;
+use Chatom\Models\Operations\OperationReceipt;
+use Chatom\Services\Extensions\ExtensionActionService;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Testkit\Fixtures\Extensions\CounterExtension;
+use Chatom\Testkit\Fixtures\Extensions\CounterExtensionFixture;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+    CounterExtensionFixture::install();
+});
+
+afterEach(function (): void {
+    CounterExtensionFixture::uninstall();
+});
+
+it('returns the same message when the sender may still see it', function (): void {
+    $sender = replayActor('a16304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'visible-body', 'replay-visible');
+
+    $first = app(MessageService::class)->send($payload);
+    $second = app(MessageService::class)->send($payload);
+
+    expect((string) $second->getKey())->toBe((string) $first->getKey())
+        ->and($second->body)->toBe('visible-body')
+        ->and(Message::query()->count())->toBe(1)
+        ->and(OperationReceipt::query()->count())->toBe(1);
+});
+
+it('does not return the body after membership is revoked and does not write again', function (): void {
+    $sender = replayActor('a26304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'secret-body', 'replay-revoked');
+    $first = app(MessageService::class)->send($payload);
+
+    ChannelMember::query()->where('user_id', $sender->getChatomId())->update(['left_at' => now()]);
+
+    try {
+        app(MessageService::class)->send($payload);
+        expect(false)->toBeTrue();
+    } catch (NotAMemberException $exception) {
+        expect($exception->getMessage())->not->toContain('secret-body');
+    }
+
+    expect(Message::query()->count())->toBe(1)
+        ->and(Message::query()->value('body'))->toBe('secret-body')
+        ->and((string) Message::query()->value('id'))->toBe((string) $first->getKey())
+        ->and(OperationReceipt::query()->count())->toBe(1);
+});
+
+it('does not disclose a soft-deleted message and does not restore it', function (): void {
+    $sender = replayActor('a36304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'soft-body', 'replay-soft');
+    $first = app(MessageService::class)->send($payload);
+
+    $first->delete();
+
+    $replay = app(MessageService::class)->send($payload);
+
+    expect((string) $replay->getKey())->toBe((string) $first->getKey())
+        ->and($replay->body)->toBeNull()
+        ->and($replay->content)->toBeNull()
+        ->and(Message::withTrashed()->whereKey($first->getKey())->value('body'))->toBe('soft-body')
+        ->and(Message::query()->count())->toBe(0)
+        ->and(OperationReceipt::query()->count())->toBe(1);
+});
+
+it('withholds the body after delete-for-self and delete-for-everyone', function (DeleteScope $scope): void {
+    $sender = replayActor($scope === DeleteScope::SelfOnly
+        ? 'a46304e6-b54e-47f0-ba31-897fcb5d783a'
+        : 'a56304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'deleted-body', 'replay-'.$scope->value);
+    $first = app(MessageService::class)->send($payload);
+
+    app(MessageService::class)->delete($first, $sender, $scope, (int) $first->revision);
+
+    $replay = app(MessageService::class)->send($payload);
+    $stored = Message::withTrashed()->whereKey($first->getKey())->first();
+
+    expect((string) $replay->getKey())->toBe((string) $first->getKey())
+        ->and($replay->body)->toBeNull()
+        ->and($replay->content)->toBeNull()
+        ->and($stored)->not->toBeNull()
+        ->and($stored->body)->toBeNull()
+        ->and($stored->deleted_at)->not->toBeNull()
+        ->and(OperationReceipt::query()->value('retention'))->toBe('resource_deleted')
+        ->and(Message::withTrashed()->count())->toBe(1);
+})->with([
+    DeleteScope::SelfOnly,
+    DeleteScope::Everyone,
+]);
+
+it('answers not_found after purge and does not create another message', function (): void {
+    $sender = replayActor('a66304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $payload = replaySend($channel, $sender, 'purged-body', 'replay-purge');
+    $first = app(MessageService::class)->send($payload);
+
+    app(MessageService::class)->purge($first);
+
+    try {
+        app(MessageService::class)->send($payload);
+        expect(false)->toBeTrue();
+    } catch (MessageNotFoundException $exception) {
+        expect($exception->getMessage())->not->toContain('purged-body');
+    }
+
+    expect(Message::withTrashed()->count())->toBe(0)
+        ->and(OperationReceipt::query()->count())->toBe(1)
+        ->and(OperationReceipt::query()->value('retention'))->toBe('resource_purged')
+        ->and(OperationReceipt::query()->value('state'))->toBe('committed');
+});
+
+it('does not return another actor\'s message for the same client key', function (): void {
+    $sender = replayActor('a76304e6-b54e-47f0-ba31-897fcb5d783a');
+    $other = replayActor('a86304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $other->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    $first = app(MessageService::class)->send(replaySend($channel, $sender, 'actor-a', 'shared-client'));
+    $second = app(MessageService::class)->send(replaySend($channel, $other, 'actor-b', 'shared-client'));
+
+    expect((string) $second->getKey())->not->toBe((string) $first->getKey())
+        ->and($second->body)->toBe('actor-b')
+        ->and(Message::query()->count())->toBe(2)
+        ->and(OperationReceipt::query()->count())->toBe(2);
+});
+
+it('does not project an extension action after the actor loses membership', function (): void {
+    $sender = replayActor('a96304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $message = replayExtensionMessage($channel, $sender, 'cnt-revoke');
+    $service = app(ExtensionActionService::class);
+
+    $service->act(
+        message: $message,
+        instanceId: 'cnt-revoke',
+        actionId: 'increment',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'ext-revoke',
+        panel: 'default',
+    );
+
+    ChannelMember::query()->where('user_id', $sender->getChatomId())->update(['left_at' => now()]);
+
+    expect(fn () => $service->act(
+        message: $message,
+        instanceId: 'cnt-revoke',
+        actionId: 'increment',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'ext-revoke',
+        panel: 'default',
+    ))->toThrow(ActionNotAllowedException::class);
+
+    expect(CounterExtension::query()->where('instance_id', 'cnt-revoke')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
+        ->and(OperationReceipt::query()->count())->toBe(1);
+});
+
+it('does not project an extension action after the message is deleted', function (): void {
+    $sender = replayActor('aa6304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = replayChannel($sender);
+    $message = replayExtensionMessage($channel, $sender, 'cnt-deleted');
+    $service = app(ExtensionActionService::class);
+
+    $service->act(
+        message: $message,
+        instanceId: 'cnt-deleted',
+        actionId: 'increment',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'ext-deleted',
+        panel: 'default',
+    );
+
+    app(MessageService::class)->delete($message, $sender, DeleteScope::Everyone, (int) $message->revision);
+
+    expect(fn () => $service->act(
+        message: $message,
+        instanceId: 'cnt-deleted',
+        actionId: 'increment',
+        value: null,
+        actor: $sender,
+        idempotencyKey: 'ext-deleted',
+        panel: 'default',
+    ))->toThrow(ExtensionInstanceNotFoundException::class);
+
+    expect(CounterExtension::query()->where('instance_id', 'cnt-deleted')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
+});
+
+function replayActor(string $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Replay';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+function replayChannel(Chatable $sender): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+function replaySend(Channel $channel, Chatable $sender, string $body, string $key): SendMessageData
+{
+    return new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: $body,
+        clientMessageId: $key,
+    );
+}
+
+function replayExtensionMessage(Channel $channel, Chatable $sender, string $instanceId): Message
+{
+    return app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: ChatomDocument::fromArray([
+            'type' => 'doc',
+            'content' => [[
+                'type' => 'extension',
+                'attrs' => [
+                    'ext' => CounterExtensionFixture::SLUG,
+                    'instanceId' => $instanceId,
+                    'version' => 1,
+                    'fallbackText' => '[counter]',
+                    'data' => ['label' => 'Votes', 'count' => 0],
+                ],
+            ]],
+        ]),
+    ));
+}

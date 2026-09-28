@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\ChatomServiceProvider;
+use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Data\Messages\EditMessageData;
+use Chatom\Enums\Messages\MessageTransitionCode;
+use Chatom\Exceptions\Messages\MessageTransitionException;
+use Chatom\Http\UserResolution\IdChatable;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Messages\MessageService;
+use Chatom\Support\PanelTransaction;
+use Chatom\Testkit\Concurrency\MessageRaceHoldPipe;
+use Chatom\Testkit\PackageTestCase;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\DB;
+
+require getcwd().'/vendor/autoload.php';
+
+if ($argc < 2 || ! is_file($argv[1])) {
+    fwrite(STDERR, "message edit race actor payload is required\n");
+    exit(2);
+}
+
+/** @var array<string, mixed> $payload */
+$payload = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+
+$case = new class('message-edit-race-actor') extends PackageTestCase
+{
+    protected function chatomProviders(): array
+    {
+        return [ChatomServiceProvider::class];
+    }
+
+    public function boot(): Application
+    {
+        return $this->createApplication();
+    }
+};
+
+$app = $case->boot();
+$app->instance('message-race-payload', $payload);
+
+try {
+    fwrite(STDOUT, json_encode(runMessageEditRaceActor($payload), JSON_THROW_ON_ERROR)."\n");
+    exit(0);
+} catch (Throwable $exception) {
+    fwrite(STDOUT, json_encode([
+        'status' => 'failed',
+        'code' => $exception instanceof MessageTransitionException ? $exception->outcome->value : null,
+        'message' => $exception->getMessage(),
+    ], JSON_THROW_ON_ERROR)."\n");
+    exit(1);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, mixed>
+ */
+function runMessageEditRaceActor(array $payload): array
+{
+    /** @var array<string, mixed> $connection */
+    $connection = $payload['connection'];
+    config()->set('database.connections.testing', $connection);
+    config()->set('database.default', 'testing');
+    config()->set('chatom.drivers.broadcast', 'null');
+    DB::purge('testing');
+    DB::reconnect('testing');
+    DB::statement("set lock_timeout = '15s'");
+    DB::statement("set statement_timeout = '20s'");
+
+    $role = (string) $payload['role'];
+    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
+    $panel = app(PanelRegistry::class)->get('default');
+    $messages = app(MessageRepository::class);
+    $channelId = (string) $payload['channel_id'];
+    $messageId = (string) $payload['message_id'];
+    $expectedRevision = (int) $payload['expected_revision'];
+    $body = 'edited-by-'.$role;
+
+    if ($role === 'B') {
+        MessageRaceHoldPipe::waitForGate($pdo);
+    }
+
+    try {
+        if ($role === 'A') {
+            $result = PanelTransaction::run($panel, function () use (
+                $messages,
+                $channelId,
+                $messageId,
+                $expectedRevision,
+                $body,
+                $panel,
+                $payload,
+            ) {
+                $context = $messages->lockMessageTransition(
+                    channelId: $channelId,
+                    messageId: $messageId,
+                    panel: $panel->getId(),
+                );
+                MessageRaceHoldPipe::signalAndWait($payload);
+
+                return $messages->transitionMessageUpdate(
+                    context: $context,
+                    attributes: ['body' => $body, 'edited_at' => now()],
+                    expectedRevision: $expectedRevision,
+                );
+            });
+
+            return [
+                'status' => 'ok',
+                'code' => $result->code->value,
+                'backend_pid' => $backend,
+                'revision' => $result->message?->revision,
+            ];
+        }
+
+        $current = $messages->find(id: $messageId, panel: $panel->getId());
+        $message = app(MessageService::class)->edit(
+            message: $current,
+            data: new EditMessageData(body: $body, expectedRevision: $expectedRevision),
+            actor: new IdChatable((string) $current->sender_id),
+        );
+
+        return [
+            'status' => 'ok',
+            'code' => MessageTransitionCode::Created->value,
+            'backend_pid' => $backend,
+            'revision' => (int) $message->revision,
+        ];
+    } catch (MessageTransitionException $exception) {
+        return [
+            'status' => 'ok',
+            'code' => $exception->outcome->value,
+            'backend_pid' => $backend,
+            'revision' => null,
+        ];
+    }
+}

@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit;
+
+use Chatom\Testkit\Database\TestDatabaseGuard;
+use Orchestra\Testbench\TestCase as Orchestra;
+
+abstract class PackageTestCase extends Orchestra
+{
+    /** @return list<class-string> */
+    abstract protected function chatomProviders(): array;
+
+    protected function getPackageProviders($app): array
+    {
+        return $this->chatomProviders();
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+        $app['config']->set('database.default', 'testing');
+        $app['config']->set('database.connections.testing', $this->databaseConnection());
+    }
+
+    public static function supportFile(string $file): string
+    {
+        return __DIR__.'/'.$file;
+    }
+
+    /**
+     * The `testing` connection config: a real Postgres connection from the DB_*
+     * environment when DB_CONNECTION=pgsql, otherwise SQLite in-memory.
+     *
+     * @return array<string, mixed>
+     */
+    protected function databaseConnection(): array
+    {
+        $config = TestDatabaseGuard::connectionConfigFromEnvironment();
+
+        if (in_array($config['driver'] ?? '', ['pgsql', 'mysql'], true)) {
+            TestDatabaseGuard::assertSafeForDestructiveWork($config);
+        }
+
+        return $config;
+    }
+}

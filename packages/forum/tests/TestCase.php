@@ -4,22 +4,37 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Tests;
 
-use Orchestra\Testbench\Concerns\WithWorkbench;
-use Orchestra\Testbench\TestCase as Orchestra;
+use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\ChatomServiceProvider;
+use Chatom\Forum\ForumServiceProvider;
+use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\PackageTestCase;
 
-abstract class TestCase extends Orchestra
+abstract class TestCase extends PackageTestCase
 {
-    use WithWorkbench;
+    protected function chatomProviders(): array
+    {
+        return [
+            ChatomServiceProvider::class,
+            AttachmentsServiceProvider::class,
+            ForumServiceProvider::class,
+        ];
+    }
 
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
-        $app['config']->set('database.default', 'testing');
-        $app['config']->set('database.connections.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]);
+        parent::defineEnvironment($app);
+
+        if (getenv('CHATOM_TEST_FORUM_CONNECTION') === 'forum_testing') {
+            $connection = $this->databaseConnection();
+            $database = getenv('CHATOM_TEST_FORUM_DATABASE');
+
+            if (is_string($database) && $database !== '') {
+                $connection['database'] = $database;
+            }
+            TestDatabaseGuard::assertSafeForDestructiveWork($connection);
+            $app['config']->set('database.connections.forum_testing', $connection);
+            $app['config']->set('chatom-forum.connection', 'forum_testing');
+        }
     }
 }

@@ -12,7 +12,13 @@ for dir in "$ROOT"/packages/*/; do
     (
         cd "$dir"
         composer install --no-interaction --no-progress -q
-        composer test
+        if [ -d tests ]; then
+            if [ -z "${CHATOM_TEST_SUITE:-}" ]; then
+                composer test
+            elif [ -d "tests/$CHATOM_TEST_SUITE" ]; then
+                composer test -- --testsuite="$CHATOM_TEST_SUITE"
+            fi
+        fi
         composer deps
     )
 done

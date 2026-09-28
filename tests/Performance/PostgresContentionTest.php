@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Chatom\Testkit\Concurrency\PhysicalConnection;
+use Chatom\Testkit\Database\TestDatabaseGuard;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
-use Chatom\Tests\Support\Concurrency\PhysicalConnection;
-use Chatom\Tests\Support\Database\TestDatabaseGuard;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 

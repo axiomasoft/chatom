@@ -1,0 +1,9 @@
+{"php":"8.4.26","drivers":["mysql","pgsql","sqlite"],"driver":"pgsql","host":"127.0.0.1","port":"55462","configured_database":"chatom_p026_forum_test","actual_database":"chatom_p026_forum_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\ForumNamedPostgresTest
+  ✓ it keeps forum writes, lock contention and populated upgrades on it… 2.00s
+
+  Tests:    1 passed (38 assertions)
+  Duration: 2.04s
+  Random Order Seed: 1790581918
+

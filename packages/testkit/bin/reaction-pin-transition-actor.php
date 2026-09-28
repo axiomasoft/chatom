@@ -1,0 +1,253 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\ChatomServiceProvider;
+use Chatom\Contracts\Channels\ChannelRepository;
+use Chatom\Contracts\Chatable;
+use Chatom\Enums\Pins\PinTransitionCode;
+use Chatom\Enums\Reactions\ReactionTransitionCode;
+use Chatom\Events\Pins\MessagePinned;
+use Chatom\Events\Reactions\ReactionAdded;
+use Chatom\Exceptions\Pins\PinTransitionException;
+use Chatom\Exceptions\Reactions\ReactionTransitionException;
+use Chatom\Models\Messages\Message;
+use Chatom\Panels\PanelRegistry;
+use Chatom\Services\Pins\PinService;
+use Chatom\Services\Reactions\ReactionService;
+use Chatom\Support\PanelTransaction;
+use Chatom\Testkit\PackageTestCase;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+
+require getcwd().'/vendor/autoload.php';
+
+if ($argc < 2 || ! is_file($argv[1])) {
+    fwrite(STDERR, "reaction pin transition actor payload is required\n");
+    exit(2);
+}
+
+/** @var array<string, mixed> $payload */
+$payload = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+
+$case = new class('reaction-pin-transition-actor') extends PackageTestCase
+{
+    protected function chatomProviders(): array
+    {
+        return [ChatomServiceProvider::class];
+    }
+
+    public function boot(): Application
+    {
+        return $this->createApplication();
+    }
+};
+
+$app = $case->boot();
+$app->instance('reaction-pin-race-payload', $payload);
+
+try {
+    fwrite(STDOUT, json_encode(runReactionPinTransitionActor($payload), JSON_THROW_ON_ERROR)."\n");
+    exit(0);
+} catch (Throwable $exception) {
+    $code = match (true) {
+        $exception instanceof ReactionTransitionException => $exception->outcome->value,
+        $exception instanceof PinTransitionException => $exception->outcome->value,
+        default => 'failed',
+    };
+
+    fwrite(STDOUT, json_encode([
+        'status' => 'ok',
+        'code' => $code,
+        'message' => $exception->getMessage(),
+        'backend_pid' => (int) DB::selectOne('select pg_backend_pid() as pid')->pid,
+    ], JSON_THROW_ON_ERROR)."\n");
+    exit(0);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, mixed>
+ */
+function runReactionPinTransitionActor(array $payload): array
+{
+    /** @var array<string, mixed> $connection */
+    $connection = $payload['connection'];
+    config()->set('database.connections.testing', $connection);
+    config()->set('database.default', 'testing');
+    DB::purge('testing');
+    DB::reconnect('testing');
+    DB::statement("set lock_timeout = '15s'");
+    DB::statement("set statement_timeout = '20s'");
+
+    $backendPid = (int) DB::selectOne('select pg_backend_pid() as pid')->pid;
+    $role = (string) $payload['role'];
+    $scenario = (string) $payload['scenario'];
+    $messageId = (string) $payload['message_id'];
+    $actorId = (string) $payload['actor_id'];
+
+    if ($role === 'B') {
+        waitForReactionPinGate($connection);
+    }
+
+    $message = Message::query()->find($messageId) ?? throw new RuntimeException('message missing for race');
+    $actor = actorStub($actorId);
+
+    $perform = static fn (): string => match ($scenario) {
+        'reaction_add_add' => runReactionAdd($message, $actor, hold: false),
+        'reaction_add_remove' => $role === 'A'
+            ? runReactionRemove($message, $actor, hold: false)
+            : runReactionAdd($message, $actor, hold: false),
+        'pin_pin' => runPin($message, $actor, hold: false),
+        'pin_unpin' => $role === 'A'
+            ? runUnpin($message, $actor, hold: false)
+            : runPin($message, $actor, hold: false),
+        default => throw new RuntimeException("unknown scenario [{$scenario}]"),
+    };
+
+    $code = $role === 'A'
+        ? PanelTransaction::run(app(PanelRegistry::class)->get('default'), static function () use ($message, $payload, $perform): string {
+            app(ChannelRepository::class)->lockChannelForSend(channelId: (string) $message->getAttribute('channel_id'));
+            signalReactionPinGate($payload);
+
+            return $perform();
+        })
+        : $perform();
+
+    return [
+        'status' => 'ok',
+        'code' => $code,
+        'backend_pid' => $backendPid,
+    ];
+}
+
+function runReactionAdd(Message $message, Chatable $actor, bool $hold): string
+{
+    if ($hold) {
+        signalReactionPinGate(app('reaction-pin-race-payload'));
+    }
+
+    $created = false;
+    Event::listen(ReactionAdded::class, static function () use (&$created): void {
+        $created = true;
+    });
+
+    app(ReactionService::class)->add($message, $actor, '👍');
+
+    return $created ? ReactionTransitionCode::Created->value : ReactionTransitionCode::Unchanged->value;
+}
+
+function runReactionRemove(Message $message, Chatable $actor, bool $hold): string
+{
+    if ($hold) {
+        signalReactionPinGate(app('reaction-pin-race-payload'));
+    }
+
+    app(ReactionService::class)->remove($message, $actor, '👍');
+
+    return ReactionTransitionCode::Created->value;
+}
+
+function runPin(Message $message, Chatable $actor, bool $hold): string
+{
+    if ($hold) {
+        signalReactionPinGate(app('reaction-pin-race-payload'));
+    }
+
+    $created = false;
+    Event::listen(MessagePinned::class, static function () use (&$created): void {
+        $created = true;
+    });
+
+    app(PinService::class)->pin($message, $actor);
+
+    return $created ? PinTransitionCode::Created->value : PinTransitionCode::Unchanged->value;
+}
+
+function runUnpin(Message $message, Chatable $actor, bool $hold): string
+{
+    if ($hold) {
+        signalReactionPinGate(app('reaction-pin-race-payload'));
+    }
+
+    app(PinService::class)->unpin($message, $actor);
+
+    return PinTransitionCode::Created->value;
+}
+
+function actorStub(string $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Race';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+/**
+ * @param  array<string, mixed>  $connection
+ */
+function waitForReactionPinGate(array $connection): void
+{
+    $pdo = reactionPinGatePdo($connection);
+    $deadline = microtime(true) + 15;
+
+    while (microtime(true) < $deadline) {
+        if ($pdo->query('select id from reaction_pin_race_gate')->fetchColumn() !== false) {
+            return;
+        }
+
+        usleep(20_000);
+    }
+
+    throw new RuntimeException('reaction pin gate was not signaled');
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ */
+function signalReactionPinGate(array $payload): void
+{
+    /** @var array<string, mixed> $connection */
+    $connection = $payload['connection'];
+    $pdo = reactionPinGatePdo($connection);
+    $pdo->exec('insert into reaction_pin_race_gate (id) values (1)');
+    $statement = $pdo->prepare('select pg_advisory_lock(?)');
+    $statement->execute([(int) $payload['lock_key']]);
+    $statement->fetch();
+}
+
+/**
+ * @param  array<string, mixed>  $connection
+ */
+function reactionPinGatePdo(array $connection): PDO
+{
+    $pdo = new PDO(
+        sprintf('pgsql:host=%s;port=%d;dbname=%s', $connection['host'], (int) $connection['port'], $connection['database']),
+        (string) $connection['username'],
+        (string) $connection['password'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    );
+    $searchPath = $connection['search_path'] ?? null;
+
+    if (is_string($searchPath) && $searchPath !== '') {
+        $pdo->exec('set search_path to '.$pdo->quote($searchPath));
+    }
+
+    return $pdo;
+}

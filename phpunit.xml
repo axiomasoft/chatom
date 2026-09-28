@@ -10,12 +10,7 @@
          beStrictAboutOutputDuringTests="true"
 >
     <testsuites>
-        <testsuite name="Unit">
-            <directory>tests/Unit</directory>
-        </testsuite>
-        <testsuite name="Feature">
-            <directory>tests/Feature</directory>
-        </testsuite>
+        <testsuite name="Integration"><directory>tests/Integration</directory></testsuite>
         <testsuite name="Performance">
             <directory>tests/Performance</directory>
         </testsuite>
@@ -24,9 +19,6 @@
         </testsuite>
         <testsuite name="Consumers">
             <directory>tests/Consumers</directory>
-        </testsuite>
-        <testsuite name="Receipts">
-            <directory>tests/Receipts</directory>
         </testsuite>
         <testsuite name="Golden">
             <directory>tests/Golden</directory>

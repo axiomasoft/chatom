@@ -13,11 +13,11 @@ use Chatom\Models\Messages\Message;
 use Chatom\Outbox\OutboxMessage;
 use Chatom\Services\Extensions\ExtensionActionService;
 use Chatom\Services\Messages\MessageService;
-use Chatom\Tests\Fixtures\Extensions\CounterExtension;
-use Chatom\Tests\Fixtures\Extensions\CounterExtensionFixture;
-use Chatom\Tests\Fixtures\Extensions\CounterHandler;
-use Chatom\Tests\Support\Concurrency\ConcurrencyScenario;
-use Chatom\Tests\Support\Database\TestDatabaseGuard;
+use Chatom\Testkit\Concurrency\ConcurrencyScenario;
+use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Fixtures\Extensions\CounterExtension;
+use Chatom\Testkit\Fixtures\Extensions\CounterExtensionFixture;
+use Chatom\Testkit\Fixtures\Extensions\CounterHandler;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

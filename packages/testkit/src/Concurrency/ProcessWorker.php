@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit\Concurrency;
+
+use JsonException;
+use Symfony\Component\Process\Process;
+
+/**
+ * One concurrent actor in its own OS process and physical PostgreSQL session.
+ */
+final class ProcessWorker
+{
+    private ?Process $process = null;
+
+    private ?int $backendPid = null;
+
+    /**
+     * @param  array<string, mixed>  $config
+     * @param  list<array<string, mixed>>  $steps
+     */
+    public function __construct(
+        public readonly string $actor,
+        public readonly string $runId,
+        private readonly array $config,
+        private readonly array $steps,
+        private readonly string $isolation,
+        private readonly int $statementTimeoutMs,
+        private readonly int $lockTimeoutMs,
+        private readonly string $payloadDirectory,
+    ) {}
+
+    public function start(): void
+    {
+        $payloadPath = $this->payloadDirectory.'/actor-'.$this->actor.'.json';
+        $payload = [
+            'run_id' => $this->runId,
+            'actor' => $this->actor,
+            'connection' => [
+                'host' => $this->config['host'],
+                'port' => (int) $this->config['port'],
+                'database' => $this->config['database'],
+                'username' => $this->config['username'],
+                'password' => $this->config['password'],
+            ],
+            'isolation' => $this->isolation,
+            'statement_timeout_ms' => $this->statementTimeoutMs,
+            'lock_timeout_ms' => $this->lockTimeoutMs,
+            'steps' => $this->steps,
+        ];
+        file_put_contents($payloadPath, json_encode($payload, JSON_THROW_ON_ERROR));
+
+        $this->process = new Process(
+            command: [PHP_BINARY, $this->actorScript(), $payloadPath],
+            cwd: getcwd(),
+            timeout: null,
+        );
+        $this->process->start();
+    }
+
+    public function osPid(): ?int
+    {
+        return $this->process?->getPid();
+    }
+
+    public function backendPid(): ?int
+    {
+        $this->ingestOutput();
+
+        return $this->backendPid;
+    }
+
+    public function isRunning(): bool
+    {
+        return $this->process !== null && $this->process->isRunning();
+    }
+
+    public function wait(float $timeoutSeconds): ActorOutcome
+    {
+        if ($this->process === null) {
+            return $this->failedOutcome('worker was never started');
+        }
+
+        $startedPid = $this->process->getPid();
+        $deadline = microtime(true) + $timeoutSeconds;
+        while ($this->process->isRunning() && microtime(true) < $deadline) {
+            $this->ingestOutput();
+            usleep(20_000);
+        }
+
+        if ($this->process->isRunning()) {
+            $this->kill();
+
+            return new ActorOutcome(
+                actor: $this->actor,
+                status: 'timeout',
+                backendPid: $this->backendPid,
+                osPid: $startedPid,
+                sqlstate: null,
+                message: 'worker exceeded wait timeout',
+            );
+        }
+
+        $this->ingestOutput();
+        $outcome = $this->parseFinalOutcome();
+
+        return new ActorOutcome(
+            actor: $outcome->actor,
+            status: $outcome->status,
+            backendPid: $outcome->backendPid,
+            osPid: $startedPid,
+            sqlstate: $outcome->sqlstate,
+            message: $outcome->message,
+        );
+    }
+
+    public function terminate(): void
+    {
+        $this->process?->stop(0.2, SIGTERM);
+    }
+
+    public function kill(): void
+    {
+        if ($this->process === null) {
+            return;
+        }
+
+        $this->process->stop(0.0, SIGKILL);
+        $deadline = microtime(true) + 2;
+        while ($this->process->isRunning() && microtime(true) < $deadline) {
+            usleep(20_000);
+        }
+    }
+
+    public static function bin(string $file): string
+    {
+        return dirname(__DIR__, 2).'/bin/'.$file;
+    }
+
+    private function actorScript(): string
+    {
+        return self::bin('actor.php');
+    }
+
+    private function ingestOutput(): void
+    {
+        if ($this->process === null) {
+            return;
+        }
+
+        $chunk = $this->process->getIncrementalOutput().$this->process->getIncrementalErrorOutput();
+        foreach (preg_split("/\r\n|\n|\r/", $chunk) ?: [] as $line) {
+            $line = trim($line);
+
+            if (! str_starts_with($line, 'HARNESS ')) {
+                continue;
+            }
+
+            try {
+                $event = json_decode(substr($line, 8), true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                continue;
+            }
+
+            if (! is_array($event)) {
+                continue;
+            }
+
+            if (isset($event['backend_pid'])) {
+                $this->backendPid = (int) $event['backend_pid'];
+            }
+        }
+    }
+
+    private function parseFinalOutcome(): ActorOutcome
+    {
+        $output = ($this->process?->getOutput() ?? '').($this->process?->getErrorOutput() ?? '');
+        $status = 'failed';
+        $sqlstate = null;
+        $message = 'worker exited without a result event';
+
+        foreach (preg_split("/\r\n|\n|\r/", $output) ?: [] as $line) {
+            $line = trim($line);
+
+            if (! str_starts_with($line, 'HARNESS ')) {
+                continue;
+            }
+
+            try {
+                $event = json_decode(substr($line, 8), true, flags: JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                continue;
+            }
+
+            if (! is_array($event) || ($event['event'] ?? '') !== 'result') {
+                continue;
+            }
+
+            $status = (string) ($event['status'] ?? 'failed');
+            $sqlstate = isset($event['sqlstate']) ? (string) $event['sqlstate'] : null;
+            $message = isset($event['message']) ? (string) $event['message'] : null;
+
+            if (isset($event['backend_pid'])) {
+                $this->backendPid = (int) $event['backend_pid'];
+            }
+        }
+
+        if ($this->process !== null && ! $this->process->isSuccessful() && $status === 'failed') {
+            $message = trim($this->process->getErrorOutput().' '.$message);
+        }
+
+        return new ActorOutcome(
+            actor: $this->actor,
+            status: $status,
+            backendPid: $this->backendPid,
+            osPid: $this->process?->getPid(),
+            sqlstate: $sqlstate,
+            message: $message,
+        );
+    }
+
+    private function failedOutcome(string $message): ActorOutcome
+    {
+        return new ActorOutcome(
+            actor: $this->actor,
+            status: 'failed',
+            backendPid: $this->backendPid,
+            osPid: $this->osPid(),
+            sqlstate: null,
+            message: $message,
+        );
+    }
+}

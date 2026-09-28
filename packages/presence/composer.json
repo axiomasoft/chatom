@@ -39,7 +39,9 @@
         "orchestra/testbench": "^10.12|^11.3",
         "orchestra/testbench-core": "^10.12|^11.3",
         "pestphp/pest": "^5.0",
-        "shipmonk/composer-dependency-analyser": "^1.8"
+        "shipmonk/composer-dependency-analyser": "^1.8",
+        "axiomasoft/chatom-testkit": "self.version",
+        "mockery/mockery": "^1.6"
     },
     "autoload-dev": {
         "psr-4": {
@@ -62,7 +64,8 @@
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
+                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }
         }

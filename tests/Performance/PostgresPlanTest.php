@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Contracts\Channels\ChannelRepository;
 use Chatom\Contracts\Messages\MessageRepository;
+use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\Performance\QueryProbe;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
-use Chatom\Tests\Support\Database\TestDatabaseGuard;
-use Chatom\Tests\Support\Performance\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

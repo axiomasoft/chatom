@@ -1,0 +1,81 @@
+{
+    "name": "axiomasoft/chatom-testkit",
+    "description": "Shared isolated test harness and fixtures for Chatom packages.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "self.version",
+        "orchestra/testbench": "^10.12|^11.3",
+        "pestphp/pest": "^5.0",
+        "symfony/process": "^7.0|^8.0",
+        "opis/json-schema": "2.3.0",
+        "orchestra/testbench-core": "^10.12|^11.3",
+        "ext-pdo": "*",
+        "ext-pcntl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chatom\\Testkit\\": "src/"
+        },
+        "files": [
+            "src/functions.php",
+            "src/global.php"
+        ]
+    },
+    "extra": {
+        "chatom": {
+            "owns": {
+                "namespaces": [
+                    "Chatom\\Testkit\\"
+                ],
+                "tables": [],
+                "config": [],
+                "publish-tags": [],
+                "commands": [],
+                "routes": [],
+                "event-types": [],
+                "npm": []
+            }
+        }
+    },
+    "require-dev": {
+        "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "axiomasoft/chatom": "1.0.0-rc.1",
+                    "axiomasoft/chatom-full": "1.0.0-rc.1",
+                    "axiomasoft/chatom-attachments": "1.0.0-rc.1",
+                    "axiomasoft/chatom-presence": "1.0.0-rc.1",
+                    "axiomasoft/chatom-search": "1.0.0-rc.1",
+                    "axiomasoft/chatom-forum": "1.0.0-rc.1",
+                    "axiomasoft/chatom-poll": "1.0.0-rc.1",
+                    "axiomasoft/chatom-voice": "1.0.0-rc.1",
+                    "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
+                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+                }
+            }
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "deps": "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+    },
+    "suggest": {
+        "axiomasoft/chatom-attachments": "Required when using StagedAttachment fixtures.",
+        "axiomasoft/chatom-poll": "Required when using the poll viewer projection fixtures."
+    }
+}

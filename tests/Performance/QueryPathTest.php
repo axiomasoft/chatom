@@ -16,10 +16,10 @@ use Chatom\Models\Messages\Message;
 use Chatom\Poll\Handlers\PollHandler;
 use Chatom\Search\Services\SearchService;
 use Chatom\Services\Viewer\ViewerProjection;
+use Chatom\Testkit\Performance\QueryProbe;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Support\Performance\EnvironmentManifest;
 use Chatom\Tests\Support\Performance\QueryBudget;
-use Chatom\Tests\Support\Performance\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 

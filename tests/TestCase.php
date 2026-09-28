@@ -12,14 +12,14 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Search\SearchServiceProvider;
-use Chatom\Tests\Support\Database\TestDatabaseGuard;
+use Chatom\Testkit\Database\TestDatabaseGuard;
+use Chatom\Testkit\PackageTestCase;
 use Chatom\Voice\Testing\FakeAttachmentProbe;
 use Chatom\Voice\VoiceServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Foundation\Application;
-use Orchestra\Testbench\TestCase as Orchestra;
 
-abstract class TestCase extends Orchestra
+abstract class TestCase extends PackageTestCase
 {
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
@@ -53,7 +53,7 @@ abstract class TestCase extends Orchestra
      * @param  Application  $app
      * @return array<int, class-string>
      */
-    protected function getPackageProviders($app): array
+    protected function chatomProviders(): array
     {
         return [
             ChatomServiceProvider::class,
@@ -102,22 +102,5 @@ abstract class TestCase extends Orchestra
         // gets a canned duration_ms and any other type passes through untouched —
         // keeping the whole suite (including the core attachment path) hermetic.
         $app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
-    }
-
-    /**
-     * The `testing` connection config: a real Postgres connection from the DB_*
-     * environment when DB_CONNECTION=pgsql, otherwise SQLite in-memory.
-     *
-     * @return array<string, mixed>
-     */
-    private function databaseConnection(): array
-    {
-        $config = TestDatabaseGuard::connectionConfigFromEnvironment();
-
-        if (in_array($config['driver'] ?? '', ['pgsql', 'mysql'], true)) {
-            TestDatabaseGuard::assertSafeForDestructiveWork($config);
-        }
-
-        return $config;
     }
 }

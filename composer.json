@@ -31,12 +31,12 @@
         "larastan/larastan": "^3.12",
         "opis/json-schema": "2.3.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
-        "nette/neon": "^3.4"
+        "nette/neon": "^3.4",
+        "axiomasoft/chatom-testkit": "1.0.0-rc.1"
     },
     "autoload-dev": {
         "psr-4": {
-            "Chatom\\Tests\\": "tests/",
-            "Chatom\\Database\\Factories\\": "packages/core/database/factories/"
+            "Chatom\\Tests\\": "tests/"
         }
     },
     "repositories": [
@@ -54,7 +54,8 @@
                     "axiomasoft/chatom-poll": "1.0.0-rc.1",
                     "axiomasoft/chatom-voice": "1.0.0-rc.1",
                     "axiomasoft/chatom-webhooks": "1.0.0-rc.1",
-                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1"
+                    "axiomasoft/chatom-broadcasting": "1.0.0-rc.1",
+                    "axiomasoft/chatom-testkit": "1.0.0-rc.1"
                 }
             }
         }
@@ -68,8 +69,8 @@
     },
     "scripts": {
         "test": "@php -d memory_limit=1G vendor/bin/pest",
-        "test:unit": "vendor/bin/pest --testsuite=Unit",
-        "test:feature": "vendor/bin/pest --testsuite=Feature",
+        "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
+        "test:feature": "CHATOM_TEST_SUITE=Feature bash scripts/test-packages.sh",
         "test:arch": "vendor/bin/pest --testsuite=Arch",
         "test:docs-claims": "php scripts/docs-claim-gate.php",
         "generate:api-reference": "php scripts/generate-api-reference.php",
@@ -78,7 +79,7 @@
         "test:performance": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Performance",
         "test:api-snapshot": "vendor/bin/pest tests/Arch/PublicApiSnapshotTest.php",
         "test:api-snapshot:update": "bash scripts/update-api-snapshot.sh",
-        "test:contract-fixtures": "vendor/bin/pest tests/Feature/ContractFixtureParityTest.php",
+        "test:contract-fixtures": "vendor/bin/pest tests/Integration/ContractFixtureParityTest.php",
         "test:regression-baseline": "bash scripts/test-regression-baseline.sh",
         "test:types": "vendor/bin/pest --type-coverage --min=98",
         "lint": "vendor/bin/pint",

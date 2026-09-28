@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Tests\Support\Concurrency\ConcurrencyScenario;
-use Chatom\Tests\Support\Database\TestDatabaseGuard;
+use Chatom\Testkit\Concurrency\ConcurrencyScenario;
+use Chatom\Testkit\Database\TestDatabaseGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\Process\Process;
 

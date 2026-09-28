@@ -80,7 +80,7 @@ fi
 log "GATE-SNAPSHOT controlled symbol drift diff bytes=$(diff -u "$copy/golden.php" "$copy/mutated.php" | wc -c)"
 
 # GATE-FIXTURE — parity negative control in manifest self-test
-if vendor/bin/pest "$ROOT/tests/Feature/ContractFixtureParityTest.php" --filter "negative control" >/dev/null; then
+if vendor/bin/pest "$ROOT/tests/Integration/ContractFixtureParityTest.php" --filter "negative control" >/dev/null; then
   log "GATE-FIXTURE negative control passes"
 else
   fail "GATE-FIXTURE negative control missing"

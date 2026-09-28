@@ -1,0 +1,21 @@
+{
+  "before_root": 1862,
+  "before_packages": 25,
+  "before_total": 1887,
+  "after": {
+    "root": 610,
+    "attachments": 188,
+    "broadcasting": 10,
+    "core": 618,
+    "forum": 228,
+    "poll": 8,
+    "presence": 73,
+    "search": 23,
+    "voice": 48,
+    "webhooks": 81
+  },
+  "after_total": 1887,
+  "missing_cases": {},
+  "extra_cases": {},
+  "name_normalization": "Ignore owning class/file and the Pest list terminal full stop."
+}
