@@ -1,0 +1,254 @@
+{
+  "design_gate": {
+    "allowed": true,
+    "code": "PLAN_DESIGN_AUDIT_GREEN",
+    "fingerprint": "f97d470fae18637321a6633439ee9e91414a3bd474b211ca971526e46bf15753",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "execution_target": "PASS",
+  "recovery": {
+    "schema_version": "plan-recovery/v1",
+    "allowed": true,
+    "code": "START_ITEM",
+    "requested_item": "P04.3",
+    "active_item": "P04.3",
+    "mode": "start",
+    "run_id": null,
+    "attempt": 1,
+    "reason": "P04.3: закрепить старт до первой product write"
+  },
+  "batch_admission": {
+    "verdict": "ALLOW",
+    "batch": {
+      "batch_id": "solo",
+      "items": [
+        "P04.3"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "light",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "3fd1282dc5b9feeafe49dde9605ac13e3f2a4603b47604ef115466f822c1d3d1",
+      "handoff_digest": "2c7a73ba98940f8408bfd1b86ffb668590b331fbf2b6495b6d2ee1c9fd0d904b",
+      "recommended": false
+    },
+    "requested": [
+      "P04.3"
+    ],
+    "canonical": [
+      "P04.3"
+    ]
+  },
+  "producer_readiness": [],
+  "evidence_graph": {
+    "schema_version": "evidence-graph/v1",
+    "item_id": "P04.3",
+    "product_paths": [
+      "MessageTransitionCode",
+      "docs/features/attachments-and-search.md",
+      "docs/reference/{rest-wire,rest-api}.md",
+      "packages/*/resources/contracts/php-api.json",
+      "packages/*/src/**/Exceptions/*.php",
+      "packages/attachments/src/**/ValidateAttachments.php",
+      "packages/attachments/src/Enums/AttachmentsErrorCode.php",
+      "packages/core/js/src/types.ts",
+      "packages/core/src/*/Enums/*TransitionCode.php",
+      "packages/core/src/ChatomServiceProvider.php",
+      "packages/core/src/Errors/**",
+      "packages/core/src/Http/Internal/Contract/{ErrorStatus,HttpError}.php",
+      "packages/core/src/Plugins/Legacy/ProvidesErrorCode.php",
+      "packages/forum/src/Enums/ForumErrorCode.php",
+      "packages/voice-message/src/Enums/VoiceMessageErrorCode.php",
+      "tests/Arch/ErrorCodesTest.php",
+      "tests/Arch/api-classification-baseline.json",
+      "tests/Golden/rename-map.json",
+      "…/Internal/Enums"
+    ],
+    "digest_inputs": [
+      "packages/core/src/ChatomServiceProvider.php",
+      "packages/core/src/Errors/Internal/Services/ErrorRegistry.php",
+      "packages/core/src/Http/Internal/Contract/ErrorStatus.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P03-design/scripts/relayout.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/classification-p04.tsv",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Errors/Enums/ErrorCategory.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Errors/Enums/ErrorCode.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Errors/Exceptions/ChatomException.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Errors/Exceptions/InvalidCommandException.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/examples.md",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/facts/kernel-worked-example.out",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/facts/kernel-worked-example.php",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P04/P04.1.state.md",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design-rag.md",
+      "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P04-design.md",
+      "scripts/golden.php"
+    ],
+    "collisions": [
+      "packages/core/src/ChatomServiceProvider.php"
+    ],
+    "nodes": [
+      {
+        "id": "spec",
+        "kind": "item-spec",
+        "path": "phases/P04/P04.3.md",
+        "sha256": "3fd1282dc5b9feeafe49dde9605ac13e3f2a4603b47604ef115466f822c1d3d1"
+      },
+      {
+        "id": "bundle",
+        "kind": "bundle",
+        "sha256": "cf64bb78e0db94bd4076334f0d6441006a82905df0c92f458c0ba4cefc66a5c0",
+        "declaration_sha256": "bc134ad1c14bc287aab9c8971b91125e53033e9f04a6763a54c48e9317a51f91"
+      },
+      {
+        "id": "product",
+        "kind": "declared-files",
+        "anchor": {
+          "paths": [
+            {
+              "path": "MessageTransitionCode",
+              "state": "missing"
+            },
+            {
+              "path": "docs/features/attachments-and-search.md",
+              "state": "file",
+              "sha256": "de24ec852eefb5021256db374f1a2d992173e2452401701d6501cb36f7dd3e31"
+            },
+            {
+              "path": "docs/reference/{rest-wire,rest-api}.md",
+              "state": "missing"
+            },
+            {
+              "path": "packages/*/resources/contracts/php-api.json",
+              "state": "missing"
+            },
+            {
+              "path": "packages/*/src/**/Exceptions/*.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/attachments/src/**/ValidateAttachments.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/attachments/src/Enums/AttachmentsErrorCode.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/core/js/src/types.ts",
+              "state": "missing"
+            },
+            {
+              "path": "packages/core/src/*/Enums/*TransitionCode.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/core/src/ChatomServiceProvider.php",
+              "state": "file",
+              "sha256": "0ed43303f4ddc1f2c807e2d2824f68fa30d2af1951c1b0717536117418a4cfd1"
+            },
+            {
+              "path": "packages/core/src/Errors/**",
+              "state": "missing"
+            },
+            {
+              "path": "packages/core/src/Http/Internal/Contract/{ErrorStatus,HttpError}.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/core/src/Plugins/Legacy/ProvidesErrorCode.php",
+              "state": "file",
+              "sha256": "a167220ccad97517b86679d0e3fdc371041529083b85a86eeff128b58859c430"
+            },
+            {
+              "path": "packages/forum/src/Enums/ForumErrorCode.php",
+              "state": "missing"
+            },
+            {
+              "path": "packages/voice-message/src/Enums/VoiceMessageErrorCode.php",
+              "state": "missing"
+            },
+            {
+              "path": "tests/Arch/ErrorCodesTest.php",
+              "state": "missing"
+            },
+            {
+              "path": "tests/Arch/api-classification-baseline.json",
+              "state": "file",
+              "sha256": "a8e1f09467c99f7be4118ccb931ac86c7d8361c52dcc200e9ff47499f247f8e5"
+            },
+            {
+              "path": "tests/Golden/rename-map.json",
+              "state": "file",
+              "sha256": "d11d21767f99996c6b4af6b17e2fe23df2cc6fd13c2bfd1b9c08d94afa3396b3"
+            },
+            {
+              "path": "…/Internal/Enums",
+              "state": "missing"
+            }
+          ],
+          "sha256": "b5c6b8d23eef4233652907ff3726dcf5ee41a7b194c139f0b479bfd2b699df85"
+        }
+      },
+      {
+        "id": "closure",
+        "kind": "closure-projections",
+        "paths": []
+      }
+    ],
+    "edges": [
+      {
+        "from": "spec",
+        "to": "product",
+        "kind": "precedes"
+      },
+      {
+        "from": "bundle",
+        "to": "product",
+        "kind": "digest-input"
+      },
+      {
+        "from": "product",
+        "to": "closure",
+        "kind": "byte-identity"
+      }
+    ],
+    "sha256": "529fab1335ea53e5ab4429e1820ebed077fd597884a1a4015a25348690b1d989"
+  },
+  "validation_admission": {
+    "schema_version": "validation-admission/v1",
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "item_id": "P04.3",
+    "disposition": "allow",
+    "checks": []
+  },
+  "routing": {
+    "item_id": "P04.3",
+    "batch": "solo",
+    "batch_key": "solo:P04.3",
+    "route": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "exec": "manual",
+    "declared_exec": "manual",
+    "review": "light",
+    "line": 214,
+    "recommended": false
+  },
+  "durable_start_created": false,
+  "product_work_started": false,
+  "next": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3",
+  "then": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2"
+}

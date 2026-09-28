@@ -5,7 +5,7 @@
     "package": "task",
     "version": "0.25.2"
   },
-  "commit_sha": "83efff81be77f81b50a9dfe6cbb06d3e03acc734",
+  "commit_sha": "bbed3b3ab60938e0eab2072b3e6f8d1d21f84890",
   "continuity": {
     "evidence": [
       "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -14,13 +14,13 @@
       "checkpoint:artifacts/P04.1-execution/checkpoint.md"
     ],
     "outcome": "cold-start-root",
-    "reason": "capability-missing",
+    "reason": "owner-requested-new-session",
     "runnable": true,
     "schema_version": "session-continuity-decision/v1"
   },
   "digests": {
     "closure": null,
-    "handoff": "sha256:45fe4bcd1fbacbd64a7cbd1a651f9be03aa449f60a7258b5512c52a811f3909a",
+    "handoff": "sha256:2c7a73ba98940f8408bfd1b86ffb668590b331fbf2b6495b6d2ee1c9fd0d904b",
     "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
     "state": "sha256:5947ac531e033cfff0cc6f9170cb1788277b65bbd337381ac635eba0c4c32d37"
   },
@@ -31,17 +31,17 @@
     "run_id": "aa3864b16e462be6e3c5c84521957cc0847676ddfb4b42f8389182761a2c09ce",
     "sha256": "sha256:1610390574292ae6833605424f01437de421c0456d565ebaccca3cbeb58d3110"
   },
-  "next_exact": "design-finish: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish",
+  "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3",
   "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
   "rationale": {
     "open_risks": "Existing plan-lint findings: two historical P01 completion notes lack write-site codes; the read-budget-v1 root contract was already absent before this item. Driver-specific skips are recorded. Baseline intentionally retains R2=281 and R6=453 until later P04 classification items.",
-    "remaining": "Authorized P04.1 scope complete. Archived-input and formal-dependency spec repairs changed the design fingerprint: PLAN_DESIGN_FINISH_MISSING. Finish and independent GREEN design audit must bind the repaired specifications before P04.3. Design requires frontier/high; this attested implementation/high route cannot admit it. Existing finish/audit events are unchanged. P04.3 remains the normative execution successor after the gate; P04.2 depends on completed P04.3 per D-P04-01."
+    "remaining": "P04.1 complete. D44 rebinds the existing GREEN design evidence to the proven two-file technical delta; no new independent design audit is claimed. Design gate GREEN. The next implementation item is P04.3 per D-P04-01, followed by P04.2; InvalidCommandException and the typed-error hierarchy from P04.3 are required for P04.2. The owner requested the next execution in a new session."
   },
-  "recommendation": "**Next:** design-finish: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Context | cold-start-root: capability-missing |\n| Суть | Обновить design finish и GREEN design audit перед P04.3. |\n\n**Native Codex command:**\n```bash\ncodex -C /home/vostrikov/projects/packages/chatom -m gpt-6-astra -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish'\n```\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"checkpoint:artifacts/P04.1-execution/checkpoint.md\"], \"outcome\": \"cold-start-root\", \"reason\": \"capability-missing\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "recommendation": "**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | solo |\n| Model | implementation |\n| Thinking | high |\n| Context | cold-start-root: owner-requested-new-session |\n| Суть | Выполнить P04.3 — исключения и ErrorCode; затем P04.2 — Application API. |\n\n**Native Codex command:**\n```bash\ncodex -C /home/vostrikov/projects/packages/chatom -m gpt-6-sol -c 'model_reasoning_effort=\"high\"' -a never -s danger-full-access '$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3'\n```\n\n```session-continuity-decision/v1\n{\"evidence\": [\"batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"checkpoint:artifacts/P04.1-execution/checkpoint.md\"], \"outcome\": \"cold-start-root\", \"reason\": \"owner-requested-new-session\", \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
   "route": {
     "batch": "solo",
     "command": null,
-    "context": "cold-start-root: capability-missing",
+    "context": "cold-start-root: owner-requested-new-session",
     "continuity": {
       "evidence": [
         "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -50,11 +50,11 @@
         "checkpoint:artifacts/P04.1-execution/checkpoint.md"
       ],
       "outcome": "cold-start-root",
-      "reason": "capability-missing",
+      "reason": "owner-requested-new-session",
       "runnable": true,
       "schema_version": "session-continuity-decision/v1"
     },
-    "model": "frontier",
+    "model": "implementation",
     "thinking": "high"
   },
   "schema_version": "terminal-delivery-receipt/v1",

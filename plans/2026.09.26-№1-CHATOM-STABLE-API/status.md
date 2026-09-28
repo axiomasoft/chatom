@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 659434ba3458826689619a9f0d0d536567501f661e91ff37eeb3ccbb9661564c
+inputs_sha256: c0bd981f20df31e5d74d35a2efa84bf47ad5eed095a15ca096c21af968c6bcdc
 generated_by: task plan-views status
 -->
 
@@ -285,6 +285,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-run · in-progress · — |
 | 2026-09-28 | codex | plan-run · closed-green · P04.1 GREEN; 9 manifests; checks passed; review: cursor/grok-4.7/high GREEN. Details: artifacts/P04.1-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-design · no-op · D44: rebind finished design to two owner-approved technical spec repairs; original scope and decisions unchanged. |
+| 2026-09-28 | codex | plan-audit · audit-green · D44: rebind existing GREEN design evidence; no new independent audit. Exact two-file delta proof: artifacts/P04.1-execution/acceptance-bookkeeping-rebind.json |
 
 ## Owner Gates
 
