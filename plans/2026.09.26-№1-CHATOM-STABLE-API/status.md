@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-28
-inputs_sha256: 1269cb0bb9854168a3b68d88657bdc8e6af6975d1d51e971fa2b4e7092d21337
+inputs_sha256: 2830934ccd87cf6c003b1f255ae8f8d8522d466dd0073e88bbe4947e1265714c
 generated_by: task plan-views status
 -->
 
@@ -26,7 +26,7 @@ generated_by: task plan-views status
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
-| P03 | Глоссарий, переименования и модульная раскладка | 2/6 | 🟡 In progress |
+| P03 | Глоссарий, переименования и модульная раскладка | 3/6 | 🟡 In progress |
 | P04 | Application API и Extension SPI: классификация и гейт | 0/6 | ⬜ Not started |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
@@ -71,7 +71,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P03.1 | Модульная раскладка core (карта модулей + relayout) + удаление bridge-классов | 🟢 Done | 2026-09-28 |
 | P03.2 | Модульная раскладка companions + voice → voice-message | 🟢 Done | 2026-09-28 |
-| P03.3 | Термин Space: panel → space во всех поверхностях (PHP, схема, wire, config, TS/CSS, docs) | ⬜ Not started | — |
+| P03.3 | Термин Space: panel → space во всех поверхностях (PHP, схема, wire, config, TS/CSS, docs) | 🟢 Done | 2026-09-28 |
 | P03.4 | Прочие термины D23/D31 и glossary v1 во всех поверхностях | ⬜ Not started | — |
 | P03.5 | Glossary-гейт (tests/Arch/GlossaryTest.php) с негативным контролем | ⬜ Not started | — |
 | P03.6 | Reconciliation: полнота переименований, финальные FQCN, покрытие rename-map | ⬜ Not started | — |
@@ -259,6 +259,13 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-design · no-op · D39 accepted under continuing owner delegation; measurement and Golden harness imports only. Product scope unchanged; no new independent review. artifacts/P03.2-execution/acceptance-bookkeeping-rebind.json |
 | 2026-09-28 | codex | plan-audit · audit-green · D39 accepted under continuing owner delegation; measurement and Golden harness imports only. Product scope unchanged; no new independent review. artifacts/P03.2-execution/acceptance-bookkeeping-rebind.json |
 | 2026-09-28 | codex | plan-exec · closed-green · 205 companion moves and voice-message rename; PHP/JS/gates GREEN. D39 delegated approval; Golden data unchanged. artifacts/P03.2-execution/README.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-28 | codex | plan-run · in-progress · — |
+| 2026-09-28 | codex | plan-design · no-op · D40 accepted under continuing owner delegation: mechanical gate/harness and phase-base measurement corrections. Original product intent unchanged; no fresh independent plan audit. P03.3 full review remains mandatory. |
+| 2026-09-28 | codex | plan-audit · audit-green · D40 accepted under continuing owner delegation: mechanical gate/harness and phase-base measurement corrections. Original product intent unchanged; no fresh independent plan audit. P03.3 full review remains mandatory. |
+| 2026-09-28 | codex | plan-design · no-op · Final D40 acceptance carrier formatting and closed-producer evidence corrected; product scope unchanged. Original plan audit bookkeeping only; fresh P03.3 product review is separate. |
+| 2026-09-28 | codex | plan-audit · audit-green · Final D40 acceptance carrier formatting and closed-producer evidence corrected; product scope unchanged. Original plan audit bookkeeping only; fresh P03.3 product review is separate. |
+| 2026-09-28 | codex | plan-run · closed-green · D23 Panel→Space; PHP/PG/JS/docs gates GREEN. rename-map entries: 16. review: cursor/grok-4.6 GREEN (high, fresh). D40 accepted. artifacts/P03.3-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

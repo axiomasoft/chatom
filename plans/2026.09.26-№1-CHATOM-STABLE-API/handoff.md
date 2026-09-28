@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-28 — after P03.2
+# HANDOFF — 2026-09-28 — after P03.3
 
-**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.3
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4
 
 | Параметр | Значение |
 | --- | --- |
@@ -10,18 +10,18 @@
 | Context | continue-root |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.2-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.3-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P03.2 closed GREEN: companions module layout and voice-message across PHP/JS/docs. All Composer/package/Golden and JS checks pass; Golden data unchanged. D39 accepted under continuing owner delegation.
+**Done:** P03.3 closed GREEN: Space across PHP/schema/wire/JS/CSS/docs, 16-entry Golden map, updated snapshots/reference, all affected checks and fresh Cursor/Grok 4.6 high full review GREEN. Product commit 2f70fe1. D40 accepted under continuing owner delegation.
 
-**Remaining:** Authorized P03.2 scope complete. P03.3 is a recommendation outside this invocation.
+**Remaining:** Authorized P03.3 scope complete. P03.4 is the normative recommendation outside this invocation.
 
-**Open risks:** Four unchanged foreign plan-lint errors (P01 completion notes, missing read-budget contract, P03.3 terminal P01.5 Input reference). Existing default-main baseline failure is recorded; phase-base guard with accumulated renames GREEN. PostgreSQL-only tests were skipped in isolated SQLite runs.
+**Open risks:** Three unchanged foreign plan-lint findings (two P01 Completion Notes and the absent read-budget contract). Existing default-main baseline RED retained; accepted phase-base shrink-only check GREEN. PostgreSQL Golden suite passed against an isolated temporary DB.
 
-**Checkpoint:** artifacts/P03.2-execution/checkpoint.md
+**Checkpoint:** artifacts/P03.3-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P03/P03.2.state.md; decisions/D39-p032-acceptance-correction.md; artifacts/P03.2-execution/README.md.
+**Sources of truth:** journal.jsonl; phases/P03/P03.3.state.md; decisions/D40-p033-acceptance-correction.md; artifacts/P03.3-execution/README.md and review-round1.md.
 
 ## Запрошенный владельцем follow-up — до P03.1
 
