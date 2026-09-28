@@ -34,12 +34,12 @@ A module's address is decided by three tests, applied together:
 
 ## Module map
 
-Core owns conversation tables (channels, members, messages, reactions, mentions and pins), plus receipts, audit records, revisions and the outbox. Attachments owns its table; webhooks owns endpoint and delivery tables. Space-specific schemas use the same ownership boundary through registered schema contributors.
+Core owns channel tables (channels, members, messages, reactions, mentions and pins), plus receipts, audit records, revisions and the outbox. Attachments owns its table; webhooks owns endpoint and delivery tables. Space-specific schemas use the same ownership boundary through registered schema contributors.
 
 | Module | Address | Why |
 | --- | --- | --- |
-| Conversation (channels, membership, messages) | Core | Deletion test fails at step one — delete this and you've deleted the subject. No external infrastructure; there is no seam between this module and the core, because this module *is* the core |
-| Read-state | Core | "Read" is state of a member in a conversation, not external I/O; it adds columns to the members table rather than a table of its own. A comments-only consumer simply never touches the cursor — the cost is opt-out via a space feature flag, not an extraction |
+| channel (channels, membership, messages) | Core | Deletion test fails at step one — delete this and you've deleted the subject. No external infrastructure; there is no seam between this module and the core, because this module *is* the core |
+| Read-state | Core | "Read" is state of a member in a channel, not external I/O; it adds columns to the members table rather than a table of its own. A comments-only consumer simply never touches the cursor — the cost is opt-out via a space feature flag, not an extraction |
 | Reactions | Core | Present in essentially every comparable system; extracting it would produce a package everyone installs anyway. Its denormalized aggregate lives on the message row, so extraction would mean cross-package writes into someone else's table |
 | Mentions | Core | No external dependency (database only); a mention is parsed out of message content by the same pipeline that processes the text itself — there's no seam between the two |
 | Pins | Core | No external infrastructure; extracting it for one table's worth of behaviour isn't worth a whole package. Peripherality is handled by a space feature flag, not by address |

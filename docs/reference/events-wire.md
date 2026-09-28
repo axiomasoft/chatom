@@ -28,7 +28,7 @@ Every broadcast and webhook delivery shares one envelope. Consumers should treat
 | `data` | `object` | Event-specific fields. See the per-event tables below. |
 
 ::: warning All identifiers are strings on the wire
-Every id in `data` (message id, channel id, user id, …) is serialized as a **string**, regardless of the server's configured id strategy (`uuid7` / `ulid` / `bigint`). A numeric id in JSON risks silent precision loss in JavaScript; chatom avoids that class of bug by never emitting a bare numeric id.
+Every id in `data` (message id, channel id, actor identifier, …) is serialized as a **string**, regardless of the server's configured id strategy (`uuid7` / `ulid` / `bigint`). A numeric id in JSON risks silent precision loss in JavaScript; chatom avoids that class of bug by never emitting a bare numeric id.
 :::
 
 ## Event names
@@ -57,7 +57,7 @@ Field lists below are the frozen `data` object for each wire key. Fields not lis
 | `member.role_changed` | `channel_id: string` · `user_id: string` · `role: string` · `previous_role: string` |
 | `message.read` | `channel_id: string` · `reader_id: string` · `last_read_message_id: string` · `unread_count: int` |
 
-`message.read` announces that a member's read cursor **advanced** to a message — it is not "message was read" for a specific message. See [Delivery receipt vs. read receipt](#delivery-receipt-vs-read-receipt).
+`message.read` announces that a member's watermark **advanced** to a message — it is not "message was read" for a specific message. See [Delivery receipt vs. read-state](#delivery-receipt-vs-read-receipt).
 
 ### Messages
 
@@ -150,13 +150,13 @@ A consumer building an automated responder (e.g. an AI reply bot) that reacts to
 
 Skipping any one of these three checks in a consumer that auto-replies risks an infinite agent-to-agent loop.
 
-## Delivery receipt vs. read receipt
+## Delivery receipt vs. read-state
 
 These are two different facts on the wire and must not be conflated:
 
-| | Read receipt | Delivery receipt |
+| | read-state | Delivery receipt |
 | --- | --- | --- |
-| Asserts | a member's read cursor advanced to message X | the server delivered a message to a recipient/device |
+| Asserts | a member's watermark advanced to message X | the server delivered a message to a recipient/device |
 | Wire event | `message.read` / `viewer.read` | reserved key `message.delivered` — **not emitted** |
 | Loss tolerance | never — the cursor is monotonic | best-effort by design, once it exists |
 

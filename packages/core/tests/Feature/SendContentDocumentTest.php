@@ -119,7 +119,7 @@ function contentService(): MessageService
 // happy path — a content doc persists content + derived body
 // ---------------------------------------------------------------------------
 
-it('persists the content document and its derived plaintext body', function (): void {
+it('persists the message-document and its derived plaintext body', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 
@@ -155,7 +155,7 @@ it('persists the content document and its derived plaintext body', function (): 
         ->and(Message::query()->count())->toBe(1);
 });
 
-it('persists mention rows extracted from the content document', function (): void {
+it('persists mention rows extracted from the message-document', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 
@@ -220,7 +220,7 @@ it('wraps a plain-string body into a document and persists content + body', func
 // invalid doc — rolls back the WHOLE send (no message row)
 // ---------------------------------------------------------------------------
 
-it('rolls back the whole send when the content document is invalid', function (): void {
+it('rolls back the whole send when the message-document is invalid', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 
@@ -241,7 +241,7 @@ it('rolls back the whole send when the content document is invalid', function ()
             body: '',
             content: $document,
         ));
-        $this->fail('Expected MessageRejectedException for an invalid content document.');
+        $this->fail('Expected MessageRejectedException for an invalid message-document.');
     } catch (MessageRejectedException $e) {
         expect($e->reason())->toBe('content_invalid:link_protocol_not_allowed:javascript')
             // nothing persisted — the reject fires before the PersistMessage boundary
@@ -278,7 +278,7 @@ it('rejects an unknown node type before persisting anything', function (): void 
 // empty doc with no attachments — rejected as empty_message
 // ---------------------------------------------------------------------------
 
-it('rejects an empty content document with no attachments as empty_message', function (): void {
+it('rejects an empty message-document with no attachments as empty_message', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 
@@ -377,7 +377,7 @@ it('persists a content doc carrying a registered built-in extension node', funct
 // read surface — MessageResource emits `content`
 // ---------------------------------------------------------------------------
 
-it('emits the content document in the MessageResource payload', function (): void {
+it('emits the message-document in the MessageResource payload', function (): void {
     $sender = contentSender();
     $channel = contentChannel($sender);
 

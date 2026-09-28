@@ -115,7 +115,7 @@ describe("createTopic", () => {
     expect(result).toEqual(created);
   });
 
-  it("accepts a structured content document as the first post", async () => {
+  it("accepts a structured message-document as the first post", async () => {
     const { forum, fake } = client([{ status: 201, json: { slug: "x" } }]);
     const content = { schemaVersion: 1, type: "doc", content: [] };
 

@@ -27,7 +27,7 @@ it('exposes exactly the three built-in types as ChannelTypeDefinition instances'
         ->and($definitions['support'])->toBeInstanceOf(ChannelTypeDefinition::class);
 });
 
-it('marks the messaging preset as a flat, reaction-friendly room', function (): void {
+it('marks the messaging preset as a flat, reaction-friendly channel', function (): void {
     $messaging = ChannelTypePresets::definitions()['messaging'];
 
     expect($messaging->reactions)->toBeTrue()

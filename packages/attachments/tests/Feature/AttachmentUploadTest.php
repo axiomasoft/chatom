@@ -34,7 +34,7 @@ use Illuminate\Support\Str;
  * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
  * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
  * / PinHttpTest: a header-driven ActorProvider bound via config reads the acting
- * Actor id from X-Chatom-Actor, so each request acts as a distinct subject.
+ * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.
  *
  *   POST channels/{channel}/attachments   (chatom.channels.attachments -> 201 AttachmentResource)
  *

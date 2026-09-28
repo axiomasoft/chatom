@@ -118,7 +118,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.ExtensionActionReviewFixesTest::it does not treat a cache entry as a completed extension action",
+            "test": "Tests.Feature.ExtensionActionReviewFixesTest::it does not treat a cache entry as a completed action",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -273,7 +273,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.HttpAccessLayerTest::it accepts a structured content document and returns it on the MessageResource",
+            "test": "Tests.Feature.HttpAccessLayerTest::it accepts a structured message-document and returns it on the MessageResource",
             "reason": "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.",
             "owner": "P07.6"
         },
@@ -303,12 +303,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReplayAuthorizationTest::it does not project an extension action after the actor loses membership",
+            "test": "Tests.Feature.OperationReplayAuthorizationTest::it does not project an action after the actor loses membership",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.OperationReplayAuthorizationTest::it does not project an extension action after the message is deleted",
+            "test": "Tests.Feature.OperationReplayAuthorizationTest::it does not project an action after the message is deleted",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -478,12 +478,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SendContentDocumentTest::it emits the content document in the MessageResource payload",
+            "test": "Tests.Feature.SendContentDocumentTest::it emits the message-document in the MessageResource payload",
             "reason": "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.SendContentDocumentTest::it persists the content document and its derived plaintext body",
+            "test": "Tests.Feature.SendContentDocumentTest::it persists the message-document and its derived plaintext body",
             "reason": "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.",
             "owner": "P07.6"
         },
@@ -574,12 +574,12 @@
         },
         {
             "test": "Tests.Feature.ViewerProjectionReadPathTest::it nests the acting viewer poll voted/option_ids on GET forum topic posts (OQ#4 on the forum read path)",
-            "reason": "Forum poll fixture inserts extension linked to forum message into default chat message foreign key.",
+            "reason": "Forum poll fixture inserts extension linked to forum message into default message foreign key.",
             "owner": "P07.6"
         },
         {
             "test": "Tests.Feature.ViewerProjectionReadPathTest::it shows a forum reader NO foreign viewer_state (per-distinct-viewer on the forum path)",
-            "reason": "Forum poll fixture inserts extension linked to forum message into default chat message foreign key.",
+            "reason": "Forum poll fixture inserts extension linked to forum message into default message foreign key.",
             "owner": "P07.6"
         },
         {

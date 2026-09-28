@@ -6,16 +6,16 @@ outline: [2, 3]
 
 # Design philosophy
 
-chatom is a **generic thread-and-message engine** for Laravel applications: a server-side core that stores a conversation, serves its history and announces its changes. It is not a product and not a ready-made chat UI — it is the foundation a product is assembled on top of, in layers.
+chatom is a **generic thread-and-message engine** for Laravel applications: a server-side core that stores a channel, serves its history and announces its changes. It is not a product and not a ready-made chat UI — it is the foundation a product is assembled on top of, in layers.
 
 ::: tip Three applications, one engine
-Comments on an arbitrary record, a forum, and a full messenger are not three different engines — they are three depths of use of the *same* one. The base conversation tables are required to support all three without a rewrite; the difference between "comments" and "messenger" is the number of layers stacked on top, not a difference in the foundation's shape.
+Comments on an arbitrary record, a forum, and a full messenger are not three different engines — they are three depths of use of the *same* one. The base channel tables are required to support all three without a rewrite; the difference between "comments" and "messenger" is the number of layers stacked on top, not a difference in the foundation's shape.
 :::
 
 | Application | What it means | What it adds on top of the core |
 | --- | --- | --- |
-| Comments on an arbitrary entity | A conversation attached to a host-application record (article, task, product); low load, infrequent writes | Nothing, or almost nothing — the core alone serves this case |
-| Forum | Sections, topics, moderation, reputation — a self-contained domain built on the conversation | A separate feature package |
+| Comments on an arbitrary entity | A channel attached to a host-application record (article, task, product); low load, infrequent writes | Nothing, or almost nothing — the core alone serves this case |
+| Forum | Sections, topics, moderation, reputation — a self-contained domain built on the channel | A separate feature package |
 | Full messenger | UI plus thin overlays on the core's base tables | A client layer and optional delivery/search/presence packages |
 
 ## The scale pyramid
@@ -44,7 +44,7 @@ Extensibility is not a promise that "it can be extended" — it is the existence
 
 ### Reliability
 
-"Maximum testing" here does not mean "tests exist" — it means maturity gates: architecture tests that guard the contract, type-coverage and mutation-testing thresholds, an executable snapshot of the public surface, and bootstrap variants. Reliability of a conversation engine is first and foremost behaviour under races and retries, because that is exactly where counters, delivery and idempotency diverge from happy-path expectations.
+"Maximum testing" here does not mean "tests exist" — it means maturity gates: architecture tests that guard the contract, type-coverage and mutation-testing thresholds, an executable snapshot of the public surface, and bootstrap variants. Reliability of a channel engine is first and foremost behaviour under races and retries, because that is exactly where counters, delivery and idempotency diverge from happy-path expectations.
 
 **Checkable criterion:** every denormalized field and every asynchronous delivery path names a single owner of the write (who writes it, what happens on deletion, how to recompute it) and has a test for the concurrent scenario, not only the sequential one; the package's set of machine gates is no softer than the reference packages in the ecosystem (version-matrix tests, static analysis, style, type coverage, mutation threshold, public-surface snapshot).
 
@@ -54,7 +54,7 @@ Extensibility is not a promise that "it can be extended" — it is the existence
 
 Configurability is the consumer's right to choose the solution that fits their specific case, without forking the package.
 
-**Checkable criterion:** any behaviour declared configurable changes **without touching package code** — via configuration, a driver, or a space; configuration survives caching (no closures in a publishable config file, swappable classes referenced by fully-qualified class name string); every such behaviour has a test that boots the application with a changed value. Attaching a conversation to a host entity works for **any** entity, not for a predetermined list.
+**Checkable criterion:** any behaviour declared configurable changes **without touching package code** — via configuration, a driver, or a space; configuration survives caching (no closures in a publishable config file, swappable classes referenced by fully-qualified class name string); every such behaviour has a test that boots the application with a changed value. Attaching a channel to a host entity works for **any** entity, not for a predetermined list.
 
 **A violation looks like this:** to change behaviour, a consumer publishes a package class and patches the copy — or a config key exists but nothing reads it, and it lives for years as an unfulfilled promise.
 
@@ -76,16 +76,16 @@ If a decision can differ between consumers, the core does not choose for them �
 | Axis | What the consumer chooses | Mechanism class |
 | --- | --- | --- |
 | Id strategy | The shape of message/channel primary keys (time-ordered vs. coordinated generators) | Config-swappable implementation |
-| Realtime delivery transport | What and where conversation changes are announced to | Contract seam + config-swappable |
+| Realtime delivery transport | What and where channel changes are announced to | Contract seam + config-swappable |
 | Outgoing delivery log | Whether guaranteed delivery exists and who owns the retry | Contract seam (optional package) |
 | Message search | The search engine, or its absence | Contract seam (optional package) |
 | Presence and typing | Whether ephemeral state is stored, and where | Contract seam (optional package) |
 | Attachment storage | The disk driver and file policy | Config-swappable + contract seam |
 | Notifications and push | Who and how to notify outside the session | Contract seam (optional package) |
 | Message content representation | A structured document or plain text at the bottom of the pyramid | Config-swappable implementation |
-| Conversation projection for the viewer | Exactly what a given member sees | Open pipeline |
+| channel projection for the viewer | Exactly what a given member sees | Open pipeline |
 | Inbound/outbound message processing | Extra steps (mention parsing, filters, enrichment) | Open pipeline |
-| Attaching the conversation to a host entity | Which entity, and with which tables, a set of channels is attached to | A space, registered by fully-qualified class name in configuration |
+| Attaching the channel to a host entity | Which entity, and with which tables, a set of channels is attached to | A space, registered by fully-qualified class name in configuration |
 | Permission model | How "can this member do X" is decided | Config-swappable implementation |
 | Domain models | Which model classes the package uses | Config-swappable implementation |
 
@@ -93,7 +93,7 @@ If a decision can differ between consumers, the core does not choose for them �
 
 The architecture reads in one direction only: **core → feature packages → consumer**.
 
-- **The core** knows the conversation domain and knows nothing about any layer above it. It is aware of optional packages only through declared contract seams and a non-binding installation recommendation.
+- **The core** knows the channel domain and knows nothing about any layer above it. It is aware of optional packages only through declared contract seams and a non-binding installation recommendation.
 - **Feature packages** depend on the core and do not depend on each other without a declared seam. They add a domain (forum, polls, voice-message) or infrastructure (delivery, search, presence) — and are the main proof of extensibility: if a layer cannot be built from the core's public surface, extensibility does not actually work.
 - **The consumer** is the application assembling whatever combination it needs. It is not obliged to install what it doesn't need, and is not obliged to fork what it needs to change.
 

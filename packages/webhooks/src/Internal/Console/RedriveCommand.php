@@ -15,7 +15,7 @@ final class RedriveCommand extends Command
 {
     protected $signature = 'chatom:redrive
         {--identity=* : event_id|destination_revision}
-        {--actor=operator : Operator actor id}
+        {--actor=operator : Operator actor identifier}
         {--apply : Transition dead attempts; omit for dry-run}';
 
     protected $description = 'Dry-run or redrive named dead delivery attempts';

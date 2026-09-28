@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * A pinned message within a channel.
+ * A pin within a channel.
  *
  * @property Carbon $pinned_at
  *

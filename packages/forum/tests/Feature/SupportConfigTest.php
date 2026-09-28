@@ -55,11 +55,11 @@ it('returns an empty pipeline for an unconfigured action', function (): void {
     expect(Config::pipeline('send'))->toBe([]);
 });
 
-it('reads the default content document node ceiling', function (): void {
+it('reads the default message-document node ceiling', function (): void {
     expect(Config::messagesMaxNodes())->toBe(5000);
 });
 
-it('reads the default content document byte ceiling', function (): void {
+it('reads the default message-document byte ceiling', function (): void {
     expect(Config::messagesMaxContentBytes())->toBe(65536);
 });
 

@@ -20,14 +20,14 @@ composer require axiomasoft/chatom-voice-message
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:
 
-1. **Registers the `chatom.voice-message` extension kind** by pushing its definition onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.voice-message` node. A host app that pre-declares `chatom.voice-message` in its own config **wins**.
+1. **Registers the `chatom.voice-message` extension-node** by pushing its definition onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.voice-message` node. A host app that pre-declares `chatom.voice-message` in its own config **wins**.
 2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.
 
 ::: tip ffmpeg / ffprobe on the host
 The probe shells out to `ffprobe` and `ffmpeg`. They must be on the server's `PATH` for the probe to measure a duration — see the [failure split](#required-vs-best-effort) below for exactly what happens when they are missing.
 :::
 
-## The `chatom.voice-message` extension kind
+## The `chatom.voice-message` extension-node
 
 The kind is declared in `VoiceMessageServiceProvider::definition()` — scalars and FQCN strings only:
 
@@ -47,7 +47,7 @@ This is the same block as `chatom.image`, but for audio. See [the extension fram
 `VoiceMessageData` is a hand-rolled `final readonly` DTO — the package stays `illuminate/*`-only. The node holds only the index into the message's `attachments[]`:
 
 ```json
-// a voice_message node in a message content document
+// a voice_message node in a message message-document
 { "type": "extension", "attrs": { "ext": "chatom.voice-message", "instanceId": "v1", "version": 1, "data": { "attachmentIndex": 0 } } }
 ```
 

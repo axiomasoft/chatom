@@ -6,7 +6,7 @@ namespace Chatom\Documents\Contracts;
 
 /**
  * The typed input contract for an extension node's `data` payload (ADR, Part A1).
- * Every extension kind ships a `final readonly` payload implementing this — the
+ * Every extension-node ships a `final readonly` payload implementing this — the
  * declarative JSON node is always the storage/wire shape (Q2), and this object is
  * how the write boundary hydrates and validates that shape.
  *

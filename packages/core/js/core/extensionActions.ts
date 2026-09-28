@@ -63,7 +63,7 @@ export interface ExtensionActionOptions {
   space?: string;
 }
 
-/** Result handle of an optimistic extension action. */
+/** Result handle of an optimistic action. */
 export interface ExtensionActionDispatch {
   /** The idempotency key used (recorded on the store for own-echo dedup). */
   idempotencyKey: string;
@@ -72,7 +72,7 @@ export interface ExtensionActionDispatch {
 }
 
 /**
- * Dispatch an extension action optimistically against the store, then POST and
+ * Dispatch an action optimistically against the store, then POST and
  * reconcile from the server's projected state; revert on failure. Framework-
  * agnostic — the Vue `useExtensionAction` composable wraps this, it does not
  * re-implement it.

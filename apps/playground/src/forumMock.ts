@@ -419,7 +419,7 @@ interface TopicRow {
 
 class ForumDb {
   readonly rows: TopicRow[] = [];
-  /** instanceId ↔ the chat message it lives on (poll plumbing). */
+  /** instanceId ↔ the message it lives on (poll plumbing). */
   pollMessageId: string | null = null;
   pollChannelId: string | null = null;
 

@@ -67,7 +67,7 @@ export interface NormalizedState {
   messages: Record<ChannelId, Record<MessageId, StoredMessage>>;
   /** Ordered message ids per channel, newest-first. */
   messageIds: Record<ChannelId, MessageId[]>;
-  /** Members by channel then user id. */
+  /** Members by channel then actor identifier. */
   members: Record<ChannelId, Record<UserId, ChannelMember>>;
   /** Ephemeral typing user ids per channel. */
   typing: Record<ChannelId, UserId[]>;
@@ -767,7 +767,7 @@ export class ChatomStore {
   }
 
   /**
-   * Record an extension action's `idempotencyKey` as locally-initiated, so the
+   * Record an action's `idempotencyKey` as locally-initiated, so the
    * realtime bridge can skip the actor's OWN actor-tagged `extension.updated`
    * echo. Bounded — the oldest keys are evicted past a cap so the set never grows
    * without limit on a long-lived session.
@@ -797,7 +797,7 @@ export class ChatomStore {
 
   // -- members ---------------------------------------------------------------
 
-  /** Insert/replace members of a channel (idempotent by user id). */
+  /** Insert/replace members of a channel (idempotent by actor identifier). */
   upsertMembers(channelId: ChannelId, members: ChannelMember[]): void {
     if (members.length === 0) {
       return;

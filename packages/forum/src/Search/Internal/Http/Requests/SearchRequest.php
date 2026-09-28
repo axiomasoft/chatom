@@ -68,7 +68,7 @@ final class SearchRequest extends FormRequest
     }
 
     /**
-     * The ?author=<id> facet selector (an actor id), or null when absent. Matched
+     * The ?author=<id> facet selector (an actor identifier), or null when absent. Matched
      * directly against the denormalised author_id, so no slug resolution is needed.
      */
     public function authorId(): ?string

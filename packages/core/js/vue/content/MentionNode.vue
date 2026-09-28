@@ -17,14 +17,14 @@ import { computed } from "vue";
 import type { UserId } from "@axiomasoft/chatom";
 
 const props = defineProps<{
-  /** The mentioned actor id (the document's `attrs.userId`; may be an int on the wire). */
+  /** The mentioned actor identifier (the document's `attrs.userId`; may be an int on the wire). */
   userId: UserId | number;
   /** Optional display label; an absent or empty value falls back to `@` + userId. */
   label?: string | undefined;
 }>();
 
 const emit = defineEmits<{
-  /** Fired when the mention chip is clicked, with the actor id (stringified). */
+  /** Fired when the mention chip is clicked, with the actor identifier (stringified). */
   (event: "mention-click", userId: UserId): void;
 }>();
 

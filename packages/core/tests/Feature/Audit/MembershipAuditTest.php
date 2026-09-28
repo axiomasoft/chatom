@@ -45,7 +45,7 @@ it('audits role change and remove without bodies or secrets', function (): void 
     $channel = $service->create(new CreateChannelData(
         type: 'messaging',
         createdBy: $ownerId,
-        name: 'Audit Room',
+        name: 'Audit channel',
         memberIds: [$memberId],
     ));
 
@@ -70,7 +70,7 @@ it('audits role change and remove without bodies or secrets', function (): void 
 
     $payload = json_encode($rows->all());
 
-    expect($payload)->not->toContain('Audit Room')
+    expect($payload)->not->toContain('Audit channel')
         ->and($payload)->not->toContain('signing_secret')
         ->and($payload)->toContain($memberId);
 

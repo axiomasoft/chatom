@@ -787,7 +787,7 @@ it('binds a staged token to the uploader and channel', function (): void {
         expect(fn () => attachService()->send(new SendMessageData(
             channelId: (string) $target->getKey(),
             sender: $sender,
-            body: 'wrong owner or room',
+            body: 'wrong owner or channel',
             contributions: ['attachments' => [$staged]],
         )))->toThrow(MessageRejectedException::class);
     }

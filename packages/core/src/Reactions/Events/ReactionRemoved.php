@@ -7,9 +7,9 @@ namespace Chatom\Reactions\Events;
 use Chatom\Messages\Models\Message;
 
 /**
- * The fact that an actor removed their emoji reaction from a message. The
+ * The fact that an actor removed their reaction from a message. The
  * reaction row is gone, so this carries the message (with refreshed
- * reaction_summary), the actor id and the emoji that was removed.
+ * reaction_summary), the actor identifier and the emoji that was removed.
  */
 readonly class ReactionRemoved
 {

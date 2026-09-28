@@ -80,7 +80,7 @@ final class ForumServiceProvider extends ServiceProvider
     /**
      * Feed the forum search projection (chatom_forum_search_document) from the core
      * message lifecycle: MessageSent upserts a doc from the new post (forum space only —
-     * a chat message never creates a forum search doc), MessageEdited re-projects the
+     * a message never creates a forum search doc), MessageEdited re-projects the
      * edited body, MessageDeleted drops the doc. The projection is a fast, out-of-band
      * index rebuild; it never mutates the post that triggered it.
      */
@@ -121,7 +121,7 @@ final class ForumServiceProvider extends ServiceProvider
      * only, hydrated by ChannelTypeDefinition::fromArray. A threaded, moderated
      * topic: threads on, reactions on, a slow-mode floor to curb floods, and a
      * moderation-leaning grant matrix where only owners and moderators delete any
-     * message or lock the room (UpdateChannel).
+     * message or lock the channel (UpdateChannel).
      *
      * The forum pre-publish gate pipe (ContentLimitsPipe, a REJECT gate) is appended as
      * this type's extra_pipes, so it runs on the send pipeline ONLY for forum posts

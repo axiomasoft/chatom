@@ -7,8 +7,8 @@ V05,exact,packages/voice,packages/voice-message,php|js|docs,,D23,package directo
 V06,literal,Chatom\\Voice\\,Chatom\\VoiceMessage\\,php|docs,,D23,namespace-prefix strings (double-escaped); P03.2 after relayout
 V07,literal,Chatom\Voice\,Chatom\VoiceMessage\,php|docs,,D23,namespace-prefix strings; P03.2 after relayout
 V08,exact,VoiceRenderer,VoiceMessageRenderer,js|docs,,D23,public Vue renderer; P03.2
-V09,exact,VoiceServiceProvider,VoiceMessageServiceProvider,docs,,D23,docs short names (PHP via relayout); P03.2
-V10,exact,VoiceData,VoiceMessageData,docs,,D23,docs short names (PHP via relayout); P03.2
+V09,exact,VoiceServiceProvider,VoiceMessageServiceProvider,php|docs,,D23,docs short names (PHP via relayout); P03.2
+V10,exact,VoiceData,VoiceMessageData,php|docs,,D23,docs short names (PHP via relayout); P03.2
 V11,exact,features/voice,features/voice-message,js|docs,,D23,docs page path + links; P03.2
 C01,literal,--chatom-space-,--chatom-spacing-,js|docs,,D-P03-09,theme spacing tokens freed from the Space term; P03.3; applied before S01/S02
 S01,exact,panel_id,space,php|js|docs,,D23,column/key: panel_id -> space (one name); before S02; P03.3
@@ -19,4 +19,4 @@ A03,term,UserResolver,ActorProvider,php|js|docs,,D31,rename only; registry by ty
 M01,term,Participant,Member,php|js|docs,,D23,feature flag participants -> members and all forms; P03.4
 O01,term,OperationReceipt,IdempotencyReceipt,php|js|docs,,D23,P03.4
 X01,regex,chatom\.extensions(?!\.actions),chatom.nodes,php|docs,,D23,config key path only; route name chatom.extensions.actions is not config (glossary decides); P03.4
-X02,literal,'extensions',"'nodes'",php,packages/core/config/chatom.php;packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php;packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php,D23,top-level config section only (wire field extensions untouched); P03.4
+X02,literal,'extensions','nodes',php,packages/core/config/chatom.php;packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php;packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php,D23,top-level config section only (wire field extensions untouched); P03.4

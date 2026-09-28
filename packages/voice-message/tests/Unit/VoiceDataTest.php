@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Validator;
 
 /*
 |--------------------------------------------------------------------------
-| VoiceData — hand-rolled illuminate-only round-trip + rules()
+| VoiceMessageData — hand-rolled illuminate-only round-trip + rules()
 |--------------------------------------------------------------------------
 |
-| VoiceData is the render-only payload for the chatom.voice-message extension (voice
+| VoiceMessageData is the render-only payload for the chatom.voice-extension-node (voice-message
 | slice 1), the audio analogue of the in-core ImageData minus `alt`: it holds
 | only the `attachmentIndex` into the message's attachments[]. Like ImageData it
 | is `final readonly`, hand-rolled (no spatie/laravel-data), so this mirrors
@@ -37,7 +37,7 @@ function voicePayloadFails(VoiceMessageData $payload, array $data): bool
 // round-trip — fromArray()->toArray() preserves the index
 // ===========================================================================
 
-it('round-trips VoiceData through fromArray()->toArray()', function (): void {
+it('round-trips VoiceMessageData through fromArray()->toArray()', function (): void {
     $data = ['attachmentIndex' => 2];
 
     $voice = VoiceMessageData::fromArray($data);
@@ -50,7 +50,7 @@ it('round-trips VoiceData through fromArray()->toArray()', function (): void {
 // defaults — a missing or non-int attachmentIndex collapses to 0 (mirror ImageData)
 // ===========================================================================
 
-it('defaults VoiceData attachmentIndex to 0 when absent', function (): void {
+it('defaults VoiceMessageData attachmentIndex to 0 when absent', function (): void {
     $voice = VoiceMessageData::fromArray([]);
 
     expect($voice->attachmentIndex)->toBe(0)
@@ -73,7 +73,7 @@ it('coerces a non-integer attachmentIndex to 0 on fromArray()', function (mixed 
 // rules() — attachmentIndex required|integer|min:0
 // ===========================================================================
 
-it('requires a non-negative integer attachmentIndex on VoiceData', function (mixed $index, bool $shouldFail): void {
+it('requires a non-negative integer attachmentIndex on VoiceMessageData', function (mixed $index, bool $shouldFail): void {
     $data = ['attachmentIndex' => $index];
 
     expect(voicePayloadFails(VoiceMessageData::fromArray($data), $data))->toBe($shouldFail);

@@ -3,7 +3,7 @@
  *
  * A thin, reactive wrapper over `ChannelHandle` that the `MessageActions` menu
  * and edit-in-place mode drive: edit, delete (with scope), pin/unpin. Ownership
- * (`isOwn`) is derived from the acting user id so the UI can gate "edit"/"delete
+ * (`isOwn`) is derived from the acting actor identifier so the UI can gate "edit"/"delete
  * for everyone" — but the AUTHORITATIVE permission lives on the server: the UI
  * simply issues the call and surfaces the error if the core rejects it (e.g. a
  * delete-for-everyone without the grant).

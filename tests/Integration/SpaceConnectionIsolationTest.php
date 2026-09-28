@@ -231,7 +231,7 @@ it('fails closed when the named connection is not declared', function (): void {
         ->toThrow(UnknownSpaceConnectionException::class, 'Unknown space database connection [missing_tenant].');
 });
 
-it('lets an explicit alias share the named connection and conversation rows', function (): void {
+it('lets an explicit alias share the named connection and channel rows', function (): void {
     IsolatedSpaceDatabase::register('space_alpha');
 
     $alpha = (new Space)

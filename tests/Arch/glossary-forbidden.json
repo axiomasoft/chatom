@@ -1,0 +1,1130 @@
+{
+    "preserve": [
+        {
+            "rule": "G06",
+            "path": ".github/workflows/ci.yml",
+            "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3",
+            "term": "extensions"
+        },
+        {
+            "rule": "G06",
+            "path": ".github/workflows/ci.yml",
+            "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3, pcov",
+            "term": "extensions"
+        },
+        {
+            "rule": "G06",
+            "path": ".github/workflows/ci.yml",
+            "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pdo_mysql",
+            "term": "extensions"
+        },
+        {
+            "rule": "G06",
+            "path": ".github/workflows/ci.yml",
+            "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3, pdo_pgsql, pgsql, pdo_mysql",
+            "term": "extensions"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/VoiceDemo.vue",
+            "contains": "*  - The renderer resolves `attachments[attachmentIndex]` (a `voice` attachment),",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/VoiceDemo.vue",
+            "contains": "*  - The seeded voice message's document (a single `chatom.voice-message` node referencing",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/VoiceDemo.vue",
+            "contains": "/** The seeded voice message (its document + attachments), read from the mock db. */",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/VoiceDemo.vue",
+            "contains": "// Register the published voice renderer under `chatom.voice-message`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "* A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "* Locate the seeded voice message by scanning message documents for a",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "* The node references `attachments[0]` (the voice clip) via `attachmentIndex`; the",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "* The voice attachment backing the seeded `chatom.voice-message` node (Slice 2c). `url`",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "* `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "// Slice 2c: a voice message. Its document carries a single `chatom.voice-message`",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "// without the renderer falls through to the `[voice message]` fallbackText.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "body: \"[voice message]\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "fallbackText: \"[voice message]\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "apps/playground/src/mock.ts",
+            "contains": "type: \"voice\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/architecture/core-boundary.md",
+            "contains": "Companion packages that add a **domain** rather than infrastructure (a forum, polls, voice messages) are the proof that extensibility actually works: they are built entirely from the core's public surface — its contracts, its facade and its declared extension points (spaces, channel types, the pipeline, the nodes framework, id strategies) — never from its internals.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/architecture/core-boundary.md",
+            "contains": "| Extensions framework | Core | Optional document nodes (polls, voice notes) are built on this framework; extracting the mechanism itself would leave the core without the very thing it's extended through |",
+            "term": "voice"
+        },
+        {
+            "rule": "G06",
+            "path": "docs/architecture/structure.md",
+            "contains": "`axiomasoft/chatom` is the engine. `axiomasoft/chatom-full` has type `metapackage`, no source or autoloader, and installs core, attachments, webhooks, broadcasting and presence. Search, forum, poll, voice-message and testkit are separate installs. The engine requires no companion package. Its other runtime requirements are PHP extensions, Laravel, Illuminate components, Carbon, Ramsey UUID and Symfony HttpFoundation, as declared in its manifest.",
+            "term": "extensions"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/attachments-and-search.md",
+            "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/attachments-and-search.md",
+            "contains": "| `audio/*` | `voice` |",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "- **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "- [Attachments & search](/features/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "::: warning Synchronous extraction — size-cap your voice notes",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/features/voice-message.md",
+            "contains": "`axiomasoft/chatom-voice-message` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/config-schema.md",
+            "contains": "| `voice.waveform.max_seconds` | int (seconds) | `300` | no | Decoding ceiling that bounds memory use on a long clip. |",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/config-schema.md",
+            "contains": "| `voice.waveform.peaks` | int | `64` | no | Number of envelope buckets computed for a voice attachment's waveform metadata. |",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/extension-points.md",
+            "contains": "Some attachment kinds carry facts a client must never be trusted for — a voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/extension-points.md",
+            "contains": "text — a poll, a badge, a voice clip. Nodes are declared in `chatom.nodes`",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/rest-api.md",
+            "contains": "| `attachments.*.type` | `required, string` | `AttachmentType`: `image` · `document` · `voice` · `video`. |",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/src/Contracts/AttachmentProbe.php",
+            "contains": "* kinds carry facts the client must never be trusted for — a voice message's",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/src/Enums/AttachmentType.php",
+            "contains": "case Voice = 'voice';",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+            "contains": "it('keeps a failed voice probe off the public response', function (): void {",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/tests/Unit/DataTest.php",
+            "contains": "'type' => 'voice',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/tests/Unit/EnumsTest.php",
+            "contains": "->and(AttachmentType::Voice->value)->toBe('voice')",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/js/core/types.ts",
+            "contains": "export type AttachmentType = \"image\" | \"document\" | \"voice\" | \"video\";",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "contains": "*  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/js/vue/components/MessageAttachments.vue",
+            "contains": "case \"voice\":",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/js/vue/composables/useAttachments.ts",
+            "contains": "return \"voice\";",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/src/ChatomServiceProvider.php",
+            "contains": "// client for facts like a voice message's duration). The default is an",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/core/src/Messages/Enums/MessageType.php",
+            "contains": "* Media classification (image/video/voice/document) lives on companion metadata; a single message may carry several media values",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/composer-dependency-analyser.php",
+            "contains": "// The voice probe extends the attachment pipeline via a core contract; no attachment class is imported.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/config/chatom-voice-message.php",
+            "contains": "| How many peak buckets the voice probe distils a clip into for the",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "*     `attachments` prop. The voice attachment = `attachments[attachmentIndex]`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "*   - A voice `Attachment.meta` (UNKNOWN-typed on the wire) carries:",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "* The message's `attachments[]`, threaded by ChatomContent. The voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "* The resolved voice attachment, or `null` when out of range / not a voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "* extension node. A RENDER-ONLY WhatsApp-style voice bubble: play/pause, a",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "/** The number of bars a peak-less voice message renders as a flat placeholder. */",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "/** Which attachment this voice node points at (default 0, non-negative integer). */",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+            "contains": "if (found.type !== \"voice\") {",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/__tests__/VoiceMessageRenderer.test.ts",
+            "contains": "* The renderer is RENDER-ONLY: it resolves the voice attachment from the message",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "contains": "/** A voice `Attachment` with narrowable meta; override what a test needs. */",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "contains": "type: \"voice\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/__tests__/helpers.ts",
+            "contains": "url: \"https://cdn.test/voice/clip.ogg\",",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/index.ts",
+            "contains": "* over the `@axiomasoft/chatom/vue` SDK: it makes NO server calls — it resolves the voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/js/vue/vite.config.ts",
+            "contains": "* The voice player's component styles are scoped to its SFC `<style>` and consume",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "contains": "'Cannot probe voice attachment duration: the `ffprobe` binary was not found. '",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "contains": "* Raised when the server cannot HONESTLY measure a voice message's duration: the",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "contains": "* ffprobe (or bind a different AttachmentProbe) to enable voice uploads.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Exceptions/MediaProbeUnavailableException.php",
+            "contains": "Cannot probe voice attachment duration: ffprobe failed ({$reason}). ",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
+            "contains": "* Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
+            "contains": "* short, size-capped voice notes. Research §4 prefers async/queued extraction; that",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/Testing/FakeAttachmentProbe.php",
+            "contains": "* the voice slice WITHOUT ffprobe/ffmpeg binaries. The test harness binds this over",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/src/VoiceMessageServiceProvider.php",
+            "contains": "* voice upload gains a server-authoritative duration_ms. A host app that binds",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+            "contains": "* Drives the AttachmentProbe seam (voice slice 1, core enrichment) end-to-end through",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "contains": "'fallbackText' => '[voice message]',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "contains": "* Pins the config-path registration of the chatom.voice-message definition (voice slice 1):",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "contains": "// A registered, well-formed voice node validates cleanly (no throw).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "contains": "// the voice node rides inline in content (storage:attachment — no child row)",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+            "contains": "it('pushes the voice definition into chatom.nodes config without clobbering presets', function (): void {",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "contains": "'fallbackText' => '[voice]',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "contains": "// The voice node carries attachmentIndex 0...",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+            "contains": "expect($referenced['type'])->toBe('voice')",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/FfprobeAttachmentProbeTest.php",
+            "contains": "* Direct unit coverage of the REAL FfprobeAttachmentProbe (voice slice 1), WITHOUT",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "contains": "* Direct unit coverage of the REAL FfprobeAttachmentProbe waveform path (voice slice",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "contains": "// config — voice.waveform.peaks is merged and defaults to 64",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+            "contains": "it('merges voice.waveform.peaks config defaulting to 64', function (): void {",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "$voice = VoiceMessageData::fromArray($data);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "$voice = VoiceMessageData::fromArray(['attachmentIndex' => $index]);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "$voice = VoiceMessageData::fromArray([]);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "->and($voice->toArray())->toBe($data);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "->and($voice->toArray())->toBe(['attachmentIndex' => 0]);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "expect($voice->attachmentIndex)->toBe(0)",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "expect($voice->attachmentIndex)->toBe(0);",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "expect($voice->attachmentIndex)->toBe(2)",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/tests/Unit/VoiceDataTest.php",
+            "contains": "| VoiceMessageData is the render-only payload for the chatom.voice-extension-node (voice",
+            "term": "voice"
+        },
+        {
+            "rule": "G01",
+            "path": "tests/Arch/CoreCompanionResidueTest.php",
+            "contains": "$terms = ['AttachExtensions' => 'PersistExtensionNodeState'];",
+            "term": "AttachExtensions"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Arch/__snapshots__/api-surface.snapshot.php",
+            "contains": "2 => 'voice',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "'fallbackText' => '[voice]',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "'type' => 'voice',",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "//    persisted attachment on read-back, and its meta rides along (voice:",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "// The voice extension node carries attachmentIndex 0.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "expect($referenced['type'])->toBe('voice')",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/Integration/SendMessageAttachmentsTest.php",
+            "contains": "it('resolves a chatom.voice-message node attachmentIndex to the persisted voice attachment on read-back', function (): void {",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "tests/TestCase.php",
+            "contains": "* ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no",
+            "term": "voice"
+        }
+    ],
+    "schema": "chatom-glossary-gate/v1",
+    "source": "PLAN2 root/glossary.md (chatom-glossary-v1) + P03 rename rules; regenerate with the plan script, do not edit by hand",
+    "forbidden": [
+        {
+            "id": "A01",
+            "regex": [
+                "/CHATABLE/",
+                "/Chatable/",
+                "/chatable/"
+            ],
+            "use": "Actor"
+        },
+        {
+            "id": "A02",
+            "regex": [
+                "/CHAT_AGENT/",
+                "/Chat agent/",
+                "/chat agent/",
+                "/chat\\-agent/",
+                "/chat_agent/",
+                "/ChatAgent/",
+                "/chatAgent/"
+            ],
+            "use": "Agent"
+        },
+        {
+            "id": "A03",
+            "regex": [
+                "/USER_RESOLVER/",
+                "/User resolver/",
+                "/user resolver/",
+                "/user\\-resolver/",
+                "/user_resolver/",
+                "/UserResolver/",
+                "/userResolver/"
+            ],
+            "use": "ActorProvider"
+        },
+        {
+            "id": "C01",
+            "regex": [
+                "/\\-\\-chatom\\-space\\-/"
+            ],
+            "use": "--chatom-spacing-"
+        },
+        {
+            "id": "G01",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])AttachExtensions(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "PersistExtensionNodeState"
+        },
+        {
+            "id": "G02",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])ChatomDocument(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "MessageDocument"
+        },
+        {
+            "id": "G03",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])DefaultChatSpace(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "DefaultSpaceProvider"
+        },
+        {
+            "id": "G04",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])DeliveryAttempt(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "WebhookDeliveryAttempt"
+        },
+        {
+            "id": "G05",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])ExtensionPayload(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "MessageNodePayload"
+        },
+        {
+            "id": "G06",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])extensions(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "nodes"
+        },
+        {
+            "id": "G07",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])PanelRegistry(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "SpaceRegistry"
+        },
+        {
+            "id": "G08",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])participants(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "members"
+        },
+        {
+            "id": "G09",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])voice(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "voice-message"
+        },
+        {
+            "id": "G10",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])room(?![A-Za-z0-9_])/"
+            ],
+            "use": "channel"
+        },
+        {
+            "id": "G11",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])conversation(?![A-Za-z0-9_])/"
+            ],
+            "use": "channel"
+        },
+        {
+            "id": "G12",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])channel\\ kind(?![A-Za-z0-9_])/"
+            ],
+            "use": "channel-type"
+        },
+        {
+            "id": "G13",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])actor\\ id(?![A-Za-z0-9_])/"
+            ],
+            "use": "actor-ref"
+        },
+        {
+            "id": "G14",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])user\\ id(?![A-Za-z0-9_])/"
+            ],
+            "use": "actor-ref"
+        },
+        {
+            "id": "G15",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])chat\\ message(?![A-Za-z0-9_])/"
+            ],
+            "use": "message"
+        },
+        {
+            "id": "G16",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])content\\ document(?![A-Za-z0-9_])/"
+            ],
+            "use": "message-document"
+        },
+        {
+            "id": "G17",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])message\\ extension(?![A-Za-z0-9_])/"
+            ],
+            "use": "extension-node"
+        },
+        {
+            "id": "G18",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])extension\\ kind(?![A-Za-z0-9_])/"
+            ],
+            "use": "extension-node"
+        },
+        {
+            "id": "G19",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])extension\\ action(?![A-Za-z0-9_])/"
+            ],
+            "use": "action"
+        },
+        {
+            "id": "G20",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])read\\ receipt(?![A-Za-z0-9_])/"
+            ],
+            "use": "read-state"
+        },
+        {
+            "id": "G21",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])last\\ read(?![A-Za-z0-9_])/"
+            ],
+            "use": "read-state"
+        },
+        {
+            "id": "G22",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])read\\ cursor(?![A-Za-z0-9_])/"
+            ],
+            "use": "watermark"
+        },
+        {
+            "id": "G23",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])emoji\\ reaction(?![A-Za-z0-9_])/"
+            ],
+            "use": "reaction"
+        },
+        {
+            "id": "G24",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])pinned\\ message(?![A-Za-z0-9_])/"
+            ],
+            "use": "pin"
+        },
+        {
+            "id": "G25",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])extension\\ package(?![A-Za-z0-9_])/"
+            ],
+            "use": "plugin"
+        },
+        {
+            "id": "G26",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])addon(?![A-Za-z0-9_])/"
+            ],
+            "use": "plugin"
+        },
+        {
+            "id": "G27",
+            "regex": [
+                "/(?i)(?<![A-Za-z0-9_])pipe\\ list(?![A-Za-z0-9_])/"
+            ],
+            "use": "pipeline"
+        },
+        {
+            "id": "GL01",
+            "regex": [
+                "/(?<![A-Za-z0-9_])chat\\ actor(?![A-Za-z0-9_])/i"
+            ],
+            "use": "actor"
+        },
+        {
+            "id": "GL02",
+            "regex": [
+                "/(?<![A-Za-z0-9_])morph\\ type(?![A-Za-z0-9_])/i"
+            ],
+            "use": "actor-type"
+        },
+        {
+            "id": "GL03",
+            "regex": [
+                "/(?<![A-Za-z0-9_])model\\ type(?![A-Za-z0-9_])/i"
+            ],
+            "use": "actor-type"
+        },
+        {
+            "id": "GL04",
+            "regex": [
+                "/(?<![A-Za-z0-9_])user\\ type(?![A-Za-z0-9_])/i"
+            ],
+            "use": "actor-kind"
+        },
+        {
+            "id": "GL05",
+            "regex": [
+                "/(?<![A-Za-z0-9_])content\\ block(?![A-Za-z0-9_])/i"
+            ],
+            "use": "node"
+        },
+        {
+            "id": "GL06",
+            "regex": [
+                "/(?<![A-Za-z0-9_])actionable\\ extension(?![A-Za-z0-9_])/i"
+            ],
+            "use": "interactive-node"
+        },
+        {
+            "id": "GL07",
+            "regex": [
+                "/(?<![A-Za-z0-9_])chat\\ bot(?![A-Za-z0-9_])/i"
+            ],
+            "use": "agent"
+        },
+        {
+            "id": "GL08",
+            "regex": [
+                "/(?<![A-Za-z0-9_])bot\\ handler(?![A-Za-z0-9_])/i"
+            ],
+            "use": "agent-handler"
+        },
+        {
+            "id": "GL09",
+            "regex": [
+                "/(?<![A-Za-z0-9_])bot\\ trigger(?![A-Za-z0-9_])/i"
+            ],
+            "use": "trigger-policy"
+        },
+        {
+            "id": "GL10",
+            "regex": [
+                "/(?<![A-Za-z0-9_])machine\\ origin(?![A-Za-z0-9_])/i"
+            ],
+            "use": "origin"
+        },
+        {
+            "id": "GL11",
+            "regex": [
+                "/(?<![A-Za-z0-9_])service\\ action(?![A-Za-z0-9_])/i"
+            ],
+            "use": "operation"
+        },
+        {
+            "id": "GL12",
+            "regex": [
+                "/(?<![A-Za-z0-9_])event\\ queue(?![A-Za-z0-9_])/i"
+            ],
+            "use": "outbox"
+        },
+        {
+            "id": "GL13",
+            "regex": [
+                "/(?<![A-Za-z0-9_])event\\ group(?![A-Za-z0-9_])/i"
+            ],
+            "use": "event-family"
+        },
+        {
+            "id": "GL14",
+            "regex": [
+                "/(?<![A-Za-z0-9_])webhook\\ target(?![A-Za-z0-9_])/i"
+            ],
+            "use": "webhook-endpoint"
+        },
+        {
+            "id": "GL15",
+            "regex": [
+                "/(?<![A-Za-z0-9_])online\\ status(?![A-Za-z0-9_])/i"
+            ],
+            "use": "presence"
+        },
+        {
+            "id": "GL16",
+            "regex": [
+                "/(?<![A-Za-z0-9_])typing\\ status(?![A-Za-z0-9_])/i"
+            ],
+            "use": "typing"
+        },
+        {
+            "id": "GL17",
+            "regex": [
+                "/(?<![A-Za-z0-9_])tagged\\ user(?![A-Za-z0-9_])/i"
+            ],
+            "use": "mention"
+        },
+        {
+            "id": "GL18",
+            "regex": [
+                "/(?<![A-Za-z0-9_])package\\ feature(?![A-Za-z0-9_])/i"
+            ],
+            "use": "feature"
+        },
+        {
+            "id": "GL19",
+            "regex": [
+                "/(?<![A-Za-z0-9_])module\\ package(?![A-Za-z0-9_])/i"
+            ],
+            "use": "package"
+        },
+        {
+            "id": "GL20",
+            "regex": [
+                "/(?<![A-Za-z0-9_])middleware\\ stage(?![A-Za-z0-9_])/i"
+            ],
+            "use": "stage"
+        },
+        {
+            "id": "GL21",
+            "regex": [
+                "/(?<![A-Za-z0-9_])middleware\\ pipeline(?![A-Za-z0-9_])/i"
+            ],
+            "use": "pipeline"
+        },
+        {
+            "id": "GL22",
+            "regex": [
+                "/(?<![A-Za-z0-9_])ChatSchemaInstaller(?![A-Za-z0-9_])/i"
+            ],
+            "use": "schema-component"
+        },
+        {
+            "id": "GL23",
+            "regex": [
+                "/(?<![A-Za-z0-9_])schema\\ installer(?![A-Za-z0-9_])/i"
+            ],
+            "use": "schema-component"
+        },
+        {
+            "id": "GL24",
+            "regex": [
+                "/(?<![A-Za-z0-9_])fix\\ command(?![A-Za-z0-9_])/i"
+            ],
+            "use": "repair"
+        },
+        {
+            "id": "M01",
+            "regex": [
+                "/PARTICIPANT/",
+                "/Participant/",
+                "/participant/"
+            ],
+            "use": "Member"
+        },
+        {
+            "id": "O01",
+            "regex": [
+                "/OPERATION_RECEIPT/",
+                "/Operation receipt/",
+                "/operation receipt/",
+                "/operation\\-receipt/",
+                "/operation_receipt/",
+                "/OperationReceipt/",
+                "/operationReceipt/"
+            ],
+            "use": "IdempotencyReceipt"
+        },
+        {
+            "id": "S01",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])panel_id(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "space"
+        },
+        {
+            "id": "S02",
+            "regex": [
+                "/PANEL/",
+                "/Panel/",
+                "/panel/"
+            ],
+            "use": "Space"
+        },
+        {
+            "id": "V01",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])chatom\\.voice(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "chatom.voice-message"
+        },
+        {
+            "id": "V02",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])chatom\\-voice(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "chatom-voice-message"
+        },
+        {
+            "id": "V03",
+            "regex": [
+                "/chatom\\-voice__/"
+            ],
+            "use": "chatom-voice-message__"
+        },
+        {
+            "id": "V04",
+            "regex": [
+                "/chatom\\-voice\\-\\-/"
+            ],
+            "use": "chatom-voice-message--"
+        },
+        {
+            "id": "V05",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])packages\\/voice(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "packages/voice-message"
+        },
+        {
+            "id": "V06",
+            "regex": [
+                "/Chatom\\\\\\\\Voice\\\\\\\\/"
+            ],
+            "use": "Chatom\\\\VoiceMessage\\\\"
+        },
+        {
+            "id": "V07",
+            "regex": [
+                "/Chatom\\\\Voice\\\\/"
+            ],
+            "use": "Chatom\\VoiceMessage\\"
+        },
+        {
+            "id": "V08",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])VoiceRenderer(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "VoiceMessageRenderer"
+        },
+        {
+            "id": "V09",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])VoiceServiceProvider(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "VoiceMessageServiceProvider"
+        },
+        {
+            "id": "V10",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])VoiceData(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "VoiceMessageData"
+        },
+        {
+            "id": "V11",
+            "regex": [
+                "/(?<![A-Za-z0-9_\\-])features\\/voice(?![A-Za-z0-9_]|-(?!>))/"
+            ],
+            "use": "features/voice-message"
+        },
+        {
+            "id": "X01",
+            "regex": [
+                "/chatom\\.extensions(?!\\.actions)/"
+            ],
+            "use": "chatom.nodes"
+        }
+    ],
+    "allow": []
+}

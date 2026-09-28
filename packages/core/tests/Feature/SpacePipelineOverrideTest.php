@@ -22,7 +22,7 @@ use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Proves SendMessagePipeline composes the per-send pipe list as
+ * Proves SendMessagePipeline composes the per-send pipeline as
  *   [ ...(space.pipelineOverride ?? global), ...type.extraPipes, ...space.extraPipes ]
  *
  * Observability over privacy (the pipes() method is private): each marker pipe

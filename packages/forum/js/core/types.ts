@@ -151,7 +151,7 @@ export interface ForumPostExtra {
 /**
  * A forum POST — a core {@link Message} narrowed so its forum-specific `extra`
  * (shared vote aggregate + `is_accepted`) and `viewer_state` (the viewer's own ballot)
- * are typed. Everything else (id, body, content document, reactions, …) is the core
+ * are typed. Everything else (id, body, message-document, reactions, …) is the core
  * message shape, unchanged.
  */
 export type ForumPost = Omit<Message, "extra"> & {

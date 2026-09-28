@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Participation of an actor in a channel: their role, read cursor and the
+ * Participation of an actor in a channel: their role, watermark and the
  * denormalised unread counter.
  *
  * @property MemberRole $channel_role

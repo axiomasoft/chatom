@@ -140,7 +140,7 @@ Content-Type: application/json
 
 ## Data on the wire
 
-**Every id is a string, unconditionally.** Regardless of the configured id strategy — including auto-increment bigint — every entity and actor id is serialized as a string. The reason is external and non-negotiable: JavaScript's safe integer ceiling is 2⁵³−1, and a numeric id overflows the first JS consumer that touches it. (Same convention as Discord snowflakes: "always returned as strings in the HTTP API to prevent integer overflows.")
+**Every id is a string, unconditionally.** Regardless of the configured id strategy — including auto-increment bigint — every entity and actor identifier is serialized as a string. The reason is external and non-negotiable: JavaScript's safe integer ceiling is 2⁵³−1, and a numeric id overflows the first JS consumer that touches it. (Same convention as Discord snowflakes: "always returned as strings in the HTTP API to prevent integer overflows.")
 
 **Timestamps are ISO-8601 with an explicit offset, serialized in UTC.** A missing value is `null` — never an empty string or `0`. Switching to unix timestamps, or to a string without an offset, is breaking.
 

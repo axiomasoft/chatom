@@ -20,7 +20,7 @@ deliberately separate from [spaces](/concepts/spaces) (the *storage* axis).
 ## Membership
 
 Membership is the `ChannelMember` model (`Chatom\Members\Models\ChannelMember`) — one row per
-actor per channel, recording the actor's role, mute state, read cursor and a denormalised
+actor per channel, recording the actor's role, mute state, watermark and a denormalised
 unread counter.
 
 ### The member row
@@ -29,14 +29,14 @@ The columns (from the `chatom_members` table) and their casts:
 
 | Column                  | Type             | Meaning |
 | ----------------------- | ---------------- | ------- |
-| `user_id`               | actor id         | The `Actor` (see [`getChatomId()`](/concepts/members-and-grants)). |
+| `user_id`               | actor identifier         | The `Actor` (see [`getChatomId()`](/concepts/members-and-grants)). |
 | `channel_id`            | reference        | The channel this seat belongs to. |
 | `channel_role`          | `MemberRole`     | `owner` · `moderator` · `member` · `guest` — cast to the enum. |
 | `joined_at`             | datetime         | When the seat was created. |
 | `left_at`               | datetime, null   | **Soft-leave** marker; `null` = active member. |
 | `muted_until`           | datetime, null   | Mute expiry; a future value means muted (see [Mute](#mute)). |
-| `last_read_message_id`  | reference, null  | The read cursor — last message the member has seen. |
-| `last_read_at`          | datetime, null   | Timestamp of the read cursor. |
+| `last_read_message_id`  | reference, null  | The watermark — last message the member has seen. |
+| `last_read_at`          | datetime, null   | Timestamp of the watermark. |
 | `unread_count`          | unsigned int     | Denormalised unread tally (refreshed on write, default `0`). |
 | `notifications`         | bool             | Per-member notification preference (default `true`). |
 
@@ -102,7 +102,7 @@ Each of these emits a domain event: `MemberAdded`, `MemberRoleChanged` (carrying
 ### Soft-leave
 
 `removeMember()` does **not** delete the row — it stamps `left_at`, leaving the historical seat
-intact. This keeps the read cursor, role and join time recoverable, and lets messages the
+intact. This keeps the watermark, role and join time recoverable, and lets messages the
 member authored keep a valid back-reference.
 
 Because the `(channel_id, user_id)` seat is unique, re-adding a previously-departed actor
@@ -136,7 +136,7 @@ A member counts as muted when `muted_until` is set **and in the future**
 `SendMessage` and reaction checks regardless of their role (see
 [How authorization resolves](#how-authorization-resolves)).
 
-### Read cursor & unread
+### watermark & unread
 
 Reading is modelled as a **cursor** that advances forward, not as a per-message read flag. The
 member row holds `last_read_message_id` / `last_read_at`, and a denormalised `unread_count`.
@@ -237,10 +237,10 @@ stay as config — no enum would be appropriate there.)
 | `attachments`      | on          | on     | on        |
 | `slowModeSeconds`  | 0           | 0      | **5**     |
 
-- **`messaging`** — open social room: everyone talks, moderators police the room.
+- **`messaging`** — open social channel: everyone talks, moderators police the channel.
 - **`team`** — like messaging, but members may also *invite* teammates, moderators get the full
   management surface, and threads are enabled.
-- **`support`** — helpdesk: moderators (agents) can remove any message and throttle the room;
+- **`support`** — helpdesk: moderators (agents) can remove any message and throttle the channel;
   reactions are off and a 5-second slow-mode floor curbs floods.
 
 ### Grant matrices
@@ -463,7 +463,7 @@ worth being precise about which is which:
 
 | | Channel type (`ChannelTypeDefinition`) | Space (`Space`) |
 | --- | --- | --- |
-| **Axis** | *Behaviour* — what the room does | *Storage* — where data lives |
+| **Axis** | *Behaviour* — what the channel does | *Storage* — where data lives |
 | **Decides** | grant matrix, reactions/threads/slow-mode, extra pipes | table/model map, id strategy, drivers, allowed types, features |
 | **Shape** | config entity (typed presets + config override) | fluent builder / `ChatSpaceProvider` |
 | **Scope** | app-global, config-cacheable | per embedding/tenant |
@@ -485,4 +485,4 @@ storage axis and [Channel types](/concepts/channels-and-messages#the-type-discri
 - [Spaces](/concepts/spaces) — the storage axis.
 - [Events](/reference/events-and-commands) — `MemberAdded` / `MemberRemoved` / `MemberRoleChanged` /
   `MessagesRead`.
-- [Read receipts & presence](/features/presence) — the read cursor and unread mechanics.
+- [Read receipts & presence](/features/presence) — the watermark and unread mechanics.

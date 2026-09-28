@@ -281,7 +281,7 @@ class ChannelsApi extends BaseApi {
     );
   }
 
-  /** `DELETE channels/{id}/members/{member}` — `member` is the actor id (`204`). */
+  /** `DELETE channels/{id}/members/{member}` — `member` is the actor identifier (`204`). */
   async removeMember(
     channelId: ChannelId,
     memberId: string,
@@ -562,7 +562,7 @@ class AttachmentsApi extends BaseApi {
 // ---------------------------------------------------------------------------
 
 class ReadsApi extends BaseApi {
-  /** `POST channels/{id}/read` — advance the read cursor; returns unread state. */
+  /** `POST channels/{id}/read` — advance the watermark; returns unread state. */
   mark(
     channelId: ChannelId,
     input: MarkReadInput = {},

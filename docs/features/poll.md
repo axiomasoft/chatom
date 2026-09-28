@@ -8,7 +8,7 @@ outline: [2, 3]
 
 `axiomasoft/chatom-poll` adds an **interactive poll** to chatom: an `extension` node of kind `chatom.poll` that carries a question and its options, collects one ballot per voter through a **server-authoritative** action round-trip, and keeps a live per-option tally. It is the **interactive worked dogfood** of the [extension framework](/features/per-viewer-projection#the-extension-framework) — where `chatom.voice-message` is the render-only, zero-state end of that axis, `chatom.poll` is the stateful, `interactive` end: it owns a handler, a child table and a per-viewer projection.
 
-It adds **no new engine**: a poll *is* a node in a message document, a vote *is* an [extension action](/features/per-viewer-projection), the gate is the `InteractWithExtension` [grant](/concepts/members-and-grants) on the channel, and the live tally rides the message's shared canonical `data`. The one genuinely new thing is the **vote transition** — who may vote, what a re-vote means, and where the per-viewer `voted` bit lives.
+It adds **no new engine**: a poll *is* a node in a message document, a vote *is* an [action](/features/per-viewer-projection), the gate is the `InteractWithExtension` [grant](/concepts/members-and-grants) on the channel, and the live tally rides the message's shared canonical `data`. The one genuinely new thing is the **vote transition** — who may vote, what a re-vote means, and where the per-viewer `voted` bit lives.
 
 [[toc]]
 
@@ -20,12 +20,12 @@ composer require axiomasoft/chatom-poll
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered. It:
 
-1. **Registers the `chatom.poll` extension kind** in `register()` by pushing its scalar/FQCN definition block onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.poll` node, `PersistExtensionNodeState` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`. A host app that pre-declares `chatom.poll` in its own config **wins** (an explicit override is never clobbered).
+1. **Registers the `chatom.poll` extension-node** in `register()` by pushing its scalar/FQCN definition block onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.poll` node, `PersistExtensionNodeState` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`. A host app that pre-declares `chatom.poll` in its own config **wins** (an explicit override is never clobbered).
 2. **Loads the two migrations** in `boot()` (`loadMigrationsFrom`) — the instance child table and the per-ballot votes table.
 
 The package depends on `chatom/core`; core never depends back.
 
-## The `chatom.poll` extension kind
+## The `chatom.poll` extension-node
 
 The kind is declared in `PollServiceProvider::definition()` — scalars and FQCN strings only, hydrated through `ExtensionTypeDefinition::fromArray`:
 
@@ -47,7 +47,7 @@ See [the extension framework](/features/per-viewer-projection#the-extension-fram
 `PollData` is a hand-rolled `final readonly` DTO (the package stays `illuminate/*`-only, like core). It is the **immutable configuration** frozen into the document node when the poll is sent — the question, its options and whether more than one may be picked:
 
 ```json
-// a chatom.poll node in a message content document
+// a chatom.poll node in a message message-document
 {
   "type": "extension",
   "attrs": {
@@ -237,6 +237,6 @@ This slice ships the vote round-trip and the live tally. Deliberately **out of s
 ## See also
 
 - [Per-viewer projection](/features/per-viewer-projection) — the `viewer_state.poll.<instanceId>` overlay and the extension framework `chatom.poll` plugs into (the stateful, `interactive`, `storage:child_table` end of the axis).
-- [Voice messages](/features/voice-message) — the render-only `storage:attachment` extension kind at the other end of the same axis.
+- [Voice messages](/features/voice-message) — the render-only `storage:attachment` extension-node at the other end of the same axis.
 - [Members, roles & grants](/concepts/members-and-grants) — the `InteractWithExtension` grant a vote is gated on.
 - [Realtime broadcasting](/realtime/broadcasting#viewer-scoped-events) — `extension.updated` (shared tally) and the viewer-scoped `viewer.extension_state` (the actor's own `voted` bit).

@@ -271,7 +271,7 @@ it('rolls back the whole send when a link-card imageUrl is a javascript: uri', f
 // over-depth doc — the whole send rolls back
 // ===========================================================================
 
-it('rolls back the whole send when the content document is nested past max_depth', function (): void {
+it('rolls back the whole send when the message-document is nested past max_depth', function (): void {
     $sender = extSender();
     $channel = extChannel($sender);
 

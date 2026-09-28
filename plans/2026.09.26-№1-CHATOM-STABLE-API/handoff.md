@@ -1,6 +1,6 @@
-# HANDOFF — 2026-09-28 — after P03.4
+# HANDOFF — 2026-09-28 — after P03.5
 
-**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6
+**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.6
 
 | Параметр | Значение |
 | --- | --- |
@@ -10,18 +10,18 @@
 | Context | continue-root |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.4-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:920422c2ed0f89762b823c5b71eb2d2cdfd261793f7af8ae6315bc2c1d9870a8", "loaded-inputs:reusable", "cold-start-cost:0"], "outcome": "continue-root", "reason": "compatible-active-work", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P03.4 closed GREEN: D23/D31 + glossary v1 across PHP, clients, config, wire, Golden and docs. All affected checks and fresh Cursor/Grok 4.6 high full review GREEN. Product commit d3689ea. D41 accepted under continuing owner delegation.
+**Done:** P03.5 GREEN: generated glossary gate, precise D41 non-domain predicates, known fixture/negative controls, live terminology repairs, complete Composer and client checks.
 
-**Remaining:** Authorized P03.4 scope complete. B03-D (P03.5/P03.6) is the normative recommendation outside this invocation. Consume the generated rules, precise G-exception table and repaired generator; glossary-gate/reconciliation implementation belongs to that admission.
+**Remaining:** Continue P03.6 in this authorized invocation. Reconcile all rules, FQCN and P00 coverage; validate complete phase and direct-close GREEN P03.
 
-**Open risks:** The three unchanged foreign plan-lint findings and the previously accepted default-main baseline RED remain recorded. The phase-base shrink-only guard is GREEN; no suppression added. PostgreSQL Golden passed on an isolated temporary DB and its owned resources were removed.
+**Open risks:** Three unchanged foreign plan-lint findings and default-main baseline RED remain recorded. No new public shapes/identifiers or suppression.
 
-**Checkpoint:** artifacts/P03.4-execution/checkpoint.md
+**Checkpoint:** artifacts/P03.5-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P03/P03.4.state.md; decisions/D41-p034-acceptance-correction.md; artifacts/P03.4-execution/README.md, validation-receipts.json and review-round2.md.
+**Sources of truth:** journal.jsonl; phases/P03/P03.5.state.md; decisions/D42-p035-glossary-gate-correction.md; artifacts/P03.5-execution/README.md and validation-receipts.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

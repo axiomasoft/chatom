@@ -13,9 +13,9 @@ Public language follows CH-201 (D04). The live PHP class `ChannelMember` remains
 | **Space** | Named, compiled chat configuration with its own table map, connection and feature flags. | A tenant row or a runtime morph discriminator. |
 | **Actor** | Host-resolved subject `(namespace, id)`. | Membership. Viewer. |
 | **Member** | The Actor while a Membership exists. | A table or identity model. |
-| **Membership** | One Actor's seat in one Channel `(channel id, actor id)`. | The Actor. The Viewer. |
+| **Membership** | One Actor's seat in one Channel `(channel id, actor identifier)`. | The Actor. The Viewer. |
 | **Viewer** | The Actor a projection is rendered for (authorization at read time). | A stored identity. |
-| **Channel** | Conversation container addressed by id. | A forum topic (forum topic *is* a channel). |
+| **Channel** | Container for messages addressed by id. | A forum topic (forum topic *is* a channel). |
 | **Message** | Persistable chat body in a Channel. Forum **Post** is public language for a Message. | A second forum-post table. |
 | **Engine** | Composer package `axiomasoft/chatom`. | `axiomasoft/chatom-core` (rejected, D24). |
 | **Batteries** | Metapackage `axiomasoft/chatom-full` (engine + delivery + attachments + presence). | Search or push. |

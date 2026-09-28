@@ -1,0 +1,4 @@
+[
+    "packages\/core\/src\/Repair\/Internal\/Console\/RepairCommand.php",
+    "packages\/webhooks\/src\/Internal\/Console\/RedriveCommand.php"
+]

@@ -121,7 +121,7 @@ final readonly class PinService
     /**
      * Unpin a message from its channel (idempotent: a missing pin is a no-op),
      * then fire MessageUnpinned after commit ONLY on a real transition — when a row
-     * was actually deleted. Unpinning a non-pinned message succeeds without firing
+     * was actually deleted. Unpinning a non-pin succeeds without firing
      * the event (event = state transition, not request). Requires the actor to be a
      * member granted ChannelAction::PinMessage.
      *

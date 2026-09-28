@@ -115,7 +115,7 @@ function persistMentionsDocument(array $userIds): MessageDocument
 }
 
 // ---------------------------------------------------------------------------
-// happy path — mention NODES in the content document become mention rows
+// happy path — mention NODES in the message-document become mention rows
 // ---------------------------------------------------------------------------
 
 it('persists a mention row per mention node when a message is sent', function (): void {

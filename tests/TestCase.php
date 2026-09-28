@@ -44,7 +44,7 @@ abstract class TestCase extends PackageTestCase
      * group. It is inert for the core suites: it only adds the forum_topic type (no
      * core test asserts an exact channel-type count) and no tables yet.
      *
-     * VoiceServiceProvider joins on the extension axis like PollServiceProvider: its
+     * VoiceMessageServiceProvider joins on the extension axis like PollServiceProvider: its
      * register() PUSHES the chatom.voice-message definition onto chatom.nodes and binds
      * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
      * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
@@ -96,7 +96,7 @@ abstract class TestCase extends PackageTestCase
             }
         });
 
-        // VoiceServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
+        // VoiceMessageServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
         // would need an ffprobe binary (and real audio bytes) to run. The suite has
         // neither, so swap in the deterministic FakeAttachmentProbe: a Voice upload
         // gets a canned duration_ms and any other type passes through untouched —

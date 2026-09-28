@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
  * Drives the chatom mentions-inbox HTTP slice (Unit F2) end-to-end against the
  * real registered route on SQLite + Null drivers, mirroring HttpAccessLayerTest /
  * PinHttpTest: a header-driven ActorProvider bound via config reads the acting
- * Actor id from X-Chatom-Actor, so each request acts as a distinct subject
+ * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject
  * (absent header => null => 401).
  *
  *   - GET mentions  (chatom.mentions.index -> 200 cursor-paginated collection)

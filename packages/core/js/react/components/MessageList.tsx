@@ -7,7 +7,7 @@
  *
  * Display affordances are computed here (not in the store): per-day date
  * dividers, author grouping (consecutive messages from the same sender), and an
- * `own`/other split derived from the acting user id on the chat facade.
+ * `own`/other split derived from the acting actor identifier on the chat facade.
  *
  * The message row is a registry override point (`Message`). A `renderMessage`
  * prop overrides the row at THIS call site (the React analog of Vue's `#message`
@@ -53,7 +53,7 @@ export interface MessageListProps {
   resolveMention?: MentionResolver | undefined;
   /** Called with the local id when a failed message's retry is invoked. */
   onRetry?: ((localId: string) => void) | undefined;
-  /** Called when a mention chip is clicked, with the actor id. */
+  /** Called when a mention chip is clicked, with the actor identifier. */
   onMentionClick?: ((userId: string) => void) | undefined;
   /** Override a single row at this call site (wins over the registry). */
   renderMessage?: ((props: MessageRowRenderProps) => ReactNode) | undefined;

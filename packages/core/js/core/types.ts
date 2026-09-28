@@ -15,7 +15,7 @@
 export type ChannelId = string;
 /** A message id (ULID string on the wire). */
 export type MessageId = string;
-/** An actor id. Always a string on the wire, even when the host uses ints. */
+/** An actor identifier. Always a string on the wire, even when the host uses ints. */
 export type UserId = string;
 
 // ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ export type AttachmentType = "image" | "document" | "voice" | "video";
 export type DeleteScope = "self" | "everyone";
 
 // ---------------------------------------------------------------------------
-// Message content document (the canonical JSON body, plan §0.1)
+// Message document (the canonical JSON body, plan §0.1)
 // ---------------------------------------------------------------------------
 
 /**

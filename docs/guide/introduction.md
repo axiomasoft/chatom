@@ -13,7 +13,7 @@ chatom owns the **chat domain** and nothing more. It models the things every cha
 
 - **Channels** — create / update / archive, deterministic direct (1:1) channels, soft-delete, with denormalised `last_message_at` and `member_count` for cheap list views.
 - **Channel types as config** — `messaging` / `team` / `support` presets carrying a typed role → action grant matrix (built from the `MemberRole` and `ChannelAction` enums); overridable and extendable from config, not hard-coded.
-- **Members** — roles (owner / moderator / member / guest), grant-based authorization, mute, soft-leave, a read cursor and a notification toggle.
+- **Members** — roles (owner / moderator / member / guest), grant-based authorization, mute, soft-leave, a watermark and a notification toggle.
 - **Messages** — a single send entry point through an ordered pipeline (normalize → parse mentions → authorize → validate attachments → content filter → rate-limit → **persist** → broadcast → webhooks → notify), plus edit, soft-delete (self / everyone), cursor-only history, client idempotency (`client_message_id`) and thread columns.
 - **Reactions, pins & mentions** — idempotent emoji reactions with a denormalised summary, pin / unpin / list, and parsed-and-persisted mentions with a per-actor inbox.
 - **Attachments & search** — an upload endpoint behind a `StorageDriver`, and channel-scoped full-text search over message bodies behind a swappable `SearchDriver` (Database driver by default).

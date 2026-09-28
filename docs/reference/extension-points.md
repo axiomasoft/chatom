@@ -30,7 +30,7 @@ extendable until they land with a contract and a test.
 | [Infrastructure drivers](#infrastructure-drivers) | Manager/driver | Broadcast, storage, push, search transport |
 | [Presence store](#presence-store) | Manager/driver | Typing/online state backend |
 | [Spaces](#spaces) | Abstract provider | Storage isolation and per-embedding behaviour |
-| [Channel types](#channel-types) | Registry + config | Grant matrix and feature flags per channel kind |
+| [Channel types](#channel-types) | Registry + config | Grant matrix and feature flags per channel-type |
 | [Extension nodes](#extension-nodes) | Registry + config | Custom message-content node kinds (polls, badges, …) |
 | [Send-pipeline pipes](#send-pipeline-pipes) | Registry + config | Steps run on every message send |
 | [Id strategies](#id-strategies) | Config-swappable FQCN | Primary-key shape (uuid7 / ulid / bigint / your own) |
@@ -39,7 +39,7 @@ extendable until they land with a contract and a test.
 | [Models and table names](#models-and-table-names) | Config-swappable FQCN | Eloquent model classes and physical table names |
 | [Authorization policies](#authorization-policies) | Config-swappable FQCN, per space | Channel/message authorization rules |
 | [Viewer projection](#viewer-projection) | Capability interface | Per-viewer state on a stateful extension node |
-| [Schema reuse for extension packages](#schema-reuse-for-extension-packages) | Public helper | Building a child table for a stateful extension kind |
+| [Schema reuse for extension packages](#schema-reuse-for-extension-packages) | Public helper | Building a child table for a stateful extension-node |
 | [Compiled capability map](#compiled-capability-map) | `RuntimeDefinitions` snapshot | Optional read/write slots (attachments, reactions, pins, extension child storage) |
 
 ## Infrastructure drivers
@@ -380,7 +380,7 @@ read-time only and is never written back to canonical storage.
 
 ## Schema reuse for extension packages
 
-A `storage: child_table` extension kind needs its own migration, but the table
+A `storage: child_table` extension-node needs its own migration, but the table
 name, key form and space-prefix conventions belong to the space, not to the
 package writing the migration. `SpaceTablesBuilder` exposes the same helper
 core uses for its own tables:

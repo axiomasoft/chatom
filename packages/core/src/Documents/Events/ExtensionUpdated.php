@@ -14,8 +14,8 @@ use Chatom\Messages\Models\Message;
  *
  * Carries the message (whose channel/space route the broadcast), the node's
  * identity (instanceId/type/version), the extension's resolved post-transition
- * `data`, the acting user id and the action's idempotency_key so the broadcast can
- * be ACTOR-TAGGED: the optimistic actor recognises its own echo (by actor id +
+ * `data`, the acting actor identifier and the action's idempotency_key so the broadcast can
+ * be ACTOR-TAGGED: the optimistic actor recognises its own echo (by actor identifier +
  * idempotency key) and reconciles instead of double-applying.
  *
  * Optionally carries the ACTOR's own per-viewer projection ($viewerState, Slice

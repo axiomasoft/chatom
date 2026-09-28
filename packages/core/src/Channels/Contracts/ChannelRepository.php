@@ -236,7 +236,7 @@ interface ChannelRepository
     public function membershipsOf(string|int $userId, ?string $space = null): Collection;
 
     /**
-     * Advance a member's read cursor to a message and reset their unread counter.
+     * Advance a member's watermark to a message and reset their unread counter.
      * Stamps last_read_at; stays inside the caller's transaction.
      */
     public function markMemberRead(

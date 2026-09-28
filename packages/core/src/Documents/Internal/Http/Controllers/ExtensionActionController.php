@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Thin HTTP entry for the interactive-extension action round-trip (Slice 6a),
+ * Thin HTTP entry for the interactive-action round-trip (Slice 6a),
  * symmetric with ReactionController: resolve the message space-aware through the
  * read repository, delegate the whole transition to ExtensionActionService (which
  * routes to the kind's handler — the handler owns authorization AND the idempotent

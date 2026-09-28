@@ -1,0 +1,70 @@
+[gate-sensitivity] commit=fe753626ff0d72c666d46430bc6b38df0def5aee
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects grown baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects new baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE accepts reduced count
+[gate-sensitivity] GATE-OWNERSHIP rejects foreign npm/namespace, overlapping tables, orphan commands and unresolved facts
+[gate-sensitivity] GATE-RESIDUE rejects unlisted
+[gate-sensitivity] GATE-RESIDUE rejects grown
+[gate-sensitivity] GATE-RESIDUE rejects new-entry
+[gate-sensitivity] GATE-RESIDUE rejects stale
+[gate-sensitivity] GATE-RESIDUE rejects excess-count
+[gate-sensitivity] GATE-LEGACY rejects undocumented seams and missing removal owners
+[gate-sensitivity] GATE-SNAPSHOT controlled symbol drift diff bytes=33302
+[gate-sensitivity] GATE-FIXTURE negative control passes
+keys.channel_id applied=98
+values.Actor [<id:1>] may not interact with extensions in channel [<id:2>]. applied=1
+values.api/v1/chatom/messages/{message}/extensions/{instance}/actions applied=2
+values.chatom.extensions.actions applied=2
+values.chatom_channels_panel_index applied=2
+values.chatom_channels_panel_last_message_at_index applied=2
+values.chatom_channels_panel_type_index applied=2
+values.chatom_messages_panel_index applied=2
+values.chatom_outbox_panel_index applied=2
+values.chatom_poll_extensions_panel_index applied=2
+values.chatom_poll_extensions_panel_message_id_instance_id_unique applied=3
+values.extensions applied=1
+values.forum_channels_panel_index applied=2
+values.forum_channels_panel_last_message_at_index applied=2
+values.forum_channels_panel_type_index applied=2
+values.forum_messages_panel_index applied=2
+values.panel,message_id,instance_id applied=1
+values.panel_id,actor_namespace,actor_id,operation,target_key,client_key applied=2
+columns.panel applied=25
+columns.panel_id applied=25
+routes.chatom.extensions.actions applied=4
+GOLDEN-MAP apply-map green
+keys.channel_id applied=49
+values.Actor [<id:1>] may not interact with extensions in channel [<id:2>]. applied=1
+values.api/v1/chatom/messages/{message}/extensions/{instance}/actions applied=2
+values.chatom.extensions.actions applied=2
+values.chatom_channels_panel_index applied=2
+values.chatom_channels_panel_last_message_at_index applied=2
+values.chatom_channels_panel_type_index applied=2
+values.chatom_messages_panel_index applied=2
+values.chatom_outbox_panel_index applied=2
+values.chatom_poll_extensions_panel_index applied=2
+values.chatom_poll_extensions_panel_message_id_instance_id_unique applied=3
+values.extensions applied=1
+values.forum_channels_panel_index applied=2
+values.forum_channels_panel_last_message_at_index applied=2
+values.forum_channels_panel_type_index applied=2
+values.forum_messages_panel_index applied=2
+values.panel,message_id,instance_id applied=1
+values.panel_id,actor_namespace,actor_id,operation,target_key,client_key applied=2
+columns.panel applied=25
+columns.panel_id applied=25
+routes.chatom.extensions.actions applied=4
+GOLDEN-MAP check-map green
+GATE-GOLDEN: field drift, missing coverage, dead map, applied map and CI writing rejected
+{
+    "ok": true,
+    "errors": []
+}
+GATE-DB-KNOWN-RED rejects new failure, fixed entry, empty and skipped-only suites
+[gate-sensitivity] GATE-REGRESSION self-check reddens mutated ledger
+[gate-sensitivity] GATE-CONSUMER unknown row produces zero install targets
+[gate-sensitivity] GATE-GLOSSARY rejects injected retired vocabulary
+[gate-sensitivity] GATE-BOUNDARY core→companion import scan green
+[gate-sensitivity] GATE-DB-GUARD skipped (TestDatabaseGuardTest absent or env blocked)
+[gate-sensitivity] GATE-DOCS negative controls redden on purpose
+[gate-sensitivity] artifact=/app/var/gate-sensitivity receipt written to plans finding gate-sensitivity.md

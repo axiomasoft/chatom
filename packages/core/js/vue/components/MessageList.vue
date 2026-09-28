@@ -8,7 +8,7 @@
  *
  * U4a enriches the rendered rows with chat affordances computed here (not in the
  * store): per-day date dividers, author grouping (consecutive messages from the
- * same sender), and an `own`/other split derived from the acting user id on the
+ * same sender), and an `own`/other split derived from the acting actor identifier on the
  * chat facade. None of this changes the public store/composable contract.
  *
  * Customization: `#message` slot overrides a row (receives `{ message, retry }`);

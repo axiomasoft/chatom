@@ -101,7 +101,7 @@ Every contract is transport-agnostic and, wherever it addresses a chat entity, w
 | `Drivers\PushDriver` | Push notification delivery, single and bulk (`send`, `sendBulk`). | core (contract) / chatom-push |
 | `Drivers\SearchDriver` | Full-text indexing and search over messages; `search()` returns message identifiers, not hydrated models — hydration is the caller's job so the contract works for both DB-backed and external search engines. | core (contract) / chatom-search |
 | `Drivers\StorageDriver` | File storage: `store()` returns an opaque locator (not necessarily a public URL), `delete()` and `temporaryUrl()` take that locator. | core (contract) / chatom-attachments |
-| `Extensions\ExtensionHandler` | Handles an interactive extension action against an extension instance and an acting `Actor`, returning an array payload. | core |
+| `Extensions\ExtensionHandler` | Handles an interactive action against an extension instance and an acting `Actor`, returning an array payload. | core |
 | `Extensions\MessageNodePayload` | The data-object contract an extension payload implements: static `rules()` (available before hydration), static `fromArray()`, instance `toArray()`. | core |
 | `Extensions\ProvidesViewerProjection` | Batched per-viewer projection of extension instances on a page — one call per page render, not one call per instance. | core |
 | `Mentions\MentionRepository` | Mention storage: paginated mentions for a user, storing mentions for a sent message. | core |

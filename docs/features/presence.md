@@ -328,7 +328,7 @@ All three features emit transition-only domain facts. Hang listeners off these t
 
 | Event | Namespace | Fires when | Carries |
 | --- | --- | --- | --- |
-| `MessagesRead` | `Chatom\Events\Members` | The read cursor moves **forward** | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` |
+| `MessagesRead` | `Chatom\Events\Members` | The watermark moves **forward** | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` |
 | `TypingStarted` | `Chatom\Events\Presence` | `typing()->start()` | `Channel $channel`, `Actor $actor` |
 | `TypingStopped` | `Chatom\Events\Presence` | `typing()->stop()` | `Channel $channel`, `Actor $actor` |
 | `PresenceChanged` | `Chatom\Events\Presence` | Online state **transitions** | `Actor $actor`, `bool $online` |

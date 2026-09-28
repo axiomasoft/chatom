@@ -153,7 +153,7 @@ it('does not return another actor\'s message for the same client key', function 
         ->and(IdempotencyReceipt::query()->count())->toBe(2);
 });
 
-it('does not project an extension action after the actor loses membership', function (): void {
+it('does not project an action after the actor loses membership', function (): void {
     $sender = replayActor('a96304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = replayChannel($sender);
     $message = replayExtensionMessage($channel, $sender, 'cnt-revoke');
@@ -185,7 +185,7 @@ it('does not project an extension action after the actor loses membership', func
         ->and(IdempotencyReceipt::query()->count())->toBe(1);
 });
 
-it('does not project an extension action after the message is deleted', function (): void {
+it('does not project an action after the message is deleted', function (): void {
     $sender = replayActor('aa6304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = replayChannel($sender);
     $message = replayExtensionMessage($channel, $sender, 'cnt-deleted');

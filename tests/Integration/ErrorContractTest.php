@@ -32,7 +32,7 @@ use Illuminate\Http\Request;
  *    succeeds, proving the 403 is about the missing grant and not a blanket denial.
  *
  * Actor wiring mirrors HttpAccessLayerTest: a header-driven ActorProvider bound via
- * config('chatom.user.resolver') reads the acting Actor id from X-Chatom-Actor,
+ * config('chatom.user.resolver') reads the acting actor identifier from X-Chatom-Actor,
  * so each request can act as a different subject (absent header => null => 401).
  */
 uses(RefreshDatabase::class);

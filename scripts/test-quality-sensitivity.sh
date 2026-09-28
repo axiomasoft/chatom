@@ -142,6 +142,17 @@ else
   fail "GATE-CONSUMER unknown row unexpectedly resolved"
 fi
 
+# GATE-GLOSSARY — retired vocabulary must redden the live gate
+copy="$TMP/glossary"
+mkdir -p "$copy"
+vendor/bin/pest "$ROOT/tests/Arch/GlossaryTest.php" > "$ARTIFACT/glossary-positive.log" 2>&1
+printf '<?php\n// %s%sRegistry\n' 'Pan' 'el' > "$copy/Injected.php"
+if CHATOM_GLOSSARY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/GlossaryTest.php" --filter='retired glossary names' > "$ARTIFACT/glossary-negative.log" 2>&1; then
+  fail "GATE-GLOSSARY accepted a retired name"
+fi
+grep -q 'Injected.php:2 S02' "$ARTIFACT/glossary-negative.log" || fail "GATE-GLOSSARY failed for another reason"
+log "GATE-GLOSSARY rejects injected retired vocabulary"
+
 # GATE-BOUNDARY — architecture direction
 vendor/bin/pest "$ROOT/tests/Arch/PackageBoundaryTest.php" >/dev/null
 log "GATE-BOUNDARY core→companion import scan green"

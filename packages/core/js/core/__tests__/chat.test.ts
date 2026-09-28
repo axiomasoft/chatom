@@ -128,11 +128,11 @@ describe("ChatomChat — optimistic send + broadcast dedup", () => {
     expect(list[0]?._local).toBeUndefined();
   });
 
-  it("throws on send without a user id", () => {
+  it("throws on send without a actor identifier", () => {
     const fake = makeFetch([]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const chat = createChatomChat({ client, transport: new FakeTransport() });
-    expect(() => chat.channel("c").send("x")).toThrow(/user id/);
+    expect(() => chat.channel("c").send("x")).toThrow(/actor identifier/);
   });
 });
 

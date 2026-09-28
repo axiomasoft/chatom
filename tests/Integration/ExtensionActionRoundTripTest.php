@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Drives the INTERACTIVE extension action round-trip end-to-end (Slice 6a,
+ * Drives the INTERACTIVE action round-trip end-to-end (Slice 6a,
  * Part A5) through the in-tests `test.counter` fixture kind — the ReactionService
  * discipline applied to extension nodes: resolve the node by instanceId, run the
  * kind's handler inside a transaction, advance the typed child row, and fan
@@ -114,7 +114,7 @@ function actionActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): A
 }
 
 /**
- * A persisted channel plus an active membership for each given user id (Member
+ * A persisted channel plus an active membership for each given actor identifier (Member
  * role on the messaging preset, which grants InteractWithExtension).
  *
  * @param  array<int, string>  $memberIds

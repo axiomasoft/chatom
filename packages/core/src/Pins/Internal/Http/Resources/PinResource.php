@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The API shape of a single pin row. Read-only transformation of an already-loaded
- * Pin. The pinned message is included as a nested MessageResource only when it has
+ * Pin. The pin is included as a nested MessageResource only when it has
  * been eager-loaded (list reads), so a bare pin write response stays cheap.
  *
  * @mixin Pin

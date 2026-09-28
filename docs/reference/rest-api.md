@@ -185,7 +185,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | `name` | `sometimes, nullable, string, max:255` |
 | `settings` | `sometimes, array` |
 | `extra_data` | `sometimes, array` |
-| `revision` | `required, integer, min:1` — the channel revision returned by the last read. |
+| `revision` | `required, integer, min:1` — the channel revision returned by the read-state. |
 
 **Response** `200` — the updated [Channel resource](#channel-resource).
 
@@ -223,7 +223,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 
 | Field | Rules | Notes |
 | --- | --- | --- |
-| `user_id` | `required, string` | The target actor id (identified purely by id). |
+| `user_id` | `required, string` | The target actor identifier (identified purely by id). |
 | `role` | `sometimes`, `MemberRole` enum | `owner` · `moderator` · `member` · `guest`. Defaults to `member`. |
 
 **Response** `201` — a [Member resource](#member-resource).
@@ -236,7 +236,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.members.destroy` |
 | **Auth** | `removeMember` grant → `403 action_not_allowed` on denial |
 
-`{member}` is the target actor id. **Response** `204 No Content`.
+`{member}` is the target actor identifier. **Response** `204 No Content`.
 
 ## Messages
 
@@ -308,7 +308,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 | --- | --- | --- |
 | `body` | `required, string` | |
 | `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
-| `revision` | `required, integer, min:1` | The message revision returned by the last read. |
+| `revision` | `required, integer, min:1` | The message revision returned by the read-state. |
 
 **Response** `200` — the [Message resource](#message-resource), with `edited_at` stamped. Unknown id → `404 message_not_found`.
 

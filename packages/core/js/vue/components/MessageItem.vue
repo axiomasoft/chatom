@@ -54,7 +54,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** Fired with the local id when a failed message's retry is invoked. */
   (event: "retry", localId: string): void;
-  /** Fired when a resolved mention chip is clicked, with the actor id. */
+  /** Fired when a resolved mention chip is clicked, with the actor identifier. */
   (event: "mention-click", userId: string): void;
   /** Fired when the user asks to reply to / quote this message. */
   (event: "reply", message: StoredMessage): void;

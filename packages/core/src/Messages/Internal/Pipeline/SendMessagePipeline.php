@@ -40,7 +40,7 @@ use Throwable;
 
 /**
  * Runs a SendMessageData command through the configured send pipeline and
- * returns the persisted message with an explicit receipt outcome. The pipe list is composed per send:
+ * returns the persisted message with an explicit receipt outcome. The pipeline is composed per send:
  *   base pipes (space pipeline override ?? config chatom.pipeline.send_message)
  *   + the channel type's extraPipes
  *   + the space's extraPipes

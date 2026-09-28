@@ -50,7 +50,7 @@ export type WidgetCorner =
 export interface WidgetConfig {
   /** REST base URL incl. prefix, e.g. `https://api.example.com/api/v1/chatom`. */
   baseUrl?: string;
-  /** Acting user id — authors optimistic sends and marks "me". */
+  /** Acting actor identifier — authors optimistic sends and marks "me". */
   actorId?: string;
   /** Bearer token; shorthand for `auth: { Authorization: "Bearer <token>" }`. */
   authToken?: string;

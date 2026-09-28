@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Event;
  * Drives the chatom Pins HTTP slice (Unit F1) end-to-end against the real
  * registered routes on SQLite + Null drivers, mirroring HttpAccessLayerTest and
  * ErrorContractTest: a header-driven ActorProvider bound via config reads the
- * acting Actor id from X-Chatom-Actor, so each request acts as a distinct
+ * acting actor identifier from X-Chatom-Actor, so each request acts as a distinct
  * subject. The three endpoints under test are:
  *
  *   - POST   messages/{message}/pin   (chatom.pins.store    -> 201 PinResource)
@@ -278,7 +278,7 @@ it('is idempotent: a repeated pin of the same message keeps a single row', funct
 // 6. unpin happy — a grant holder unpins -> 204 + the row is gone
 // ===========================================================================
 
-it('lets an owner unpin a pinned message: 204 and the pin row is removed', function (): void {
+it('lets an owner unpin a pin: 204 and the pin row is removed', function (): void {
     $channel = pinChannelWithMember('25f2b827-1f7f-fa7e-5a33-96421f54155f', type: 'messaging', role: MemberRole::Owner);
     $message = pinMessage($channel);
 
@@ -299,7 +299,7 @@ it('lets an owner unpin a pinned message: 204 and the pin row is removed', funct
 });
 
 // ===========================================================================
-// 7. unpin no-op — unpinning a non-pinned message -> 204, no side effects
+// 7. unpin no-op — unpinning a non-pin -> 204, no side effects
 // ===========================================================================
 
 it('unpins an unpinned message as a no-op: 204, no rows touched, no event', function (): void {

@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The API shape of a channel membership: role, read cursor and the denormalised
+ * The API shape of a channel membership: role, watermark and the denormalised
  * unread counter. Read-only transformation of an already-loaded ChannelMember.
  *
  * @mixin ChannelMember

@@ -21,7 +21,7 @@ final class RepairCommand extends Command
         {--id=* : Finite channel or message ids}
         {--from= : Resume after this id}
         {--digest= : Manifest digest from dry-run}
-        {--actor=operator : Operator actor id}
+        {--actor=operator : Operator actor identifier}
         {--apply : Write the projection; omit for dry-run}';
 
     protected $description = 'Dry-run or apply a scoped projection repair';

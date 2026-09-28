@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Route;
  *
  * Acting Actor: the package owns no users table, so a test ActorProvider
  * (HeaderActorProvider) is bound through config('chatom.user.resolver'). It reads
- * the actor id from the X-Chatom-Actor header, so each request can act as a
+ * the actor identifier from the X-Chatom-Actor header, so each request can act as a
  * different Actor; absence of the header yields a null actor -> a hard 401.
  */
 uses(RefreshDatabase::class);
@@ -101,7 +101,7 @@ beforeEach(function (): void {
 // ---------------------------------------------------------------------------
 
 /**
- * The JSON request headers for acting as a given actor id.
+ * The JSON request headers for acting as a given actor identifier.
  *
  * @return array<string, string>
  */
@@ -231,7 +231,7 @@ it('lets a member post a message: 201 with the MessageResource shape', function 
     expect(Message::query()->count())->toBe(1);
 });
 
-it('accepts a structured content document and returns it on the MessageResource', function (): void {
+it('accepts a structured message-document and returns it on the MessageResource', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     // NOTE: each request string passes through Laravel's global TrimStrings
@@ -267,7 +267,7 @@ it('accepts a structured content document and returns it on the MessageResource'
     expect($stored->content['content'])->toBe($content['content']);
 });
 
-it('422s a content document that fails the write-boundary node allowlist', function (): void {
+it('422s a message-document that fails the write-boundary node allowlist', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(
@@ -406,12 +406,12 @@ it('indexes only the channels the actor belongs to', function (): void {
 });
 
 it('shows a single channel for a member: 200', function (): void {
-    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'Room');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'channel');
 
     $this->getJson(chatomUrl('channels.show', ['channel' => $channel->getKey()]), actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))
         ->assertOk()
         ->assertJsonPath('data.id', (string) $channel->getKey())
-        ->assertJsonPath('data.name', 'Room');
+        ->assertJsonPath('data.name', 'channel');
 });
 
 it('403s show for a non-member', function (): void {
@@ -736,7 +736,7 @@ it('403s (NotAMember) marking read in a channel the actor is not in', function (
 // ===========================================================================
 
 it('does not leak internal columns in the ChannelResource', function (): void {
-    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'Room');
+    $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148', name: 'channel');
 
     $payload = $this->getJson(
         chatomUrl('channels.show', ['channel' => $channel->getKey()]),

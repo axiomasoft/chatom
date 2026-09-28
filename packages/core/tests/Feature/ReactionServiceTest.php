@@ -59,7 +59,7 @@ function reactionService(): ReactionService
 }
 
 /**
- * A channel of the given type plus an active membership for each user id so
+ * A channel of the given type plus an active membership for each actor identifier so
  * canReact (membership + flag + grant) resolves. The 'messaging' preset enables
  * reactions and grants member add_reaction; 'support' disables reactions.
  */

@@ -357,7 +357,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Interactive-extension action idempotency (Slice 6a, Part A5)
+    | Interactive-action idempotency (Slice 6a, Part A5)
     |--------------------------------------------------------------------------
     | The action round-trip dedups a retried POST with a space receipt. The client
     | key is the caller's idempotency key. The receipt target is the message,

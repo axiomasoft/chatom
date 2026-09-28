@@ -260,7 +260,7 @@ Post-hoc moderation — community flags, moderator hide/restore, and the flag qu
 Hide and restore require a JSON `revision` field containing the revision the moderator read. A competing edit or moderation action makes that revision stale, so the post and its audit trail stay unchanged.
 
 ::: warning Pre-publish gating is default-off; approval-hold is deferred
-The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a chat message. A gate only activates when a host raises a threshold in `config('chatom-forum.moderation.*')`.
+The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a message. A gate only activates when a host raises a threshold in `config('chatom-forum.moderation.*')`.
 
 Holding a post as *Pending* for moderator approval is **not** provided and does not work today: core `BroadcastMessage` / `TriggerWebhooks` run *before* any `extra_pipes`, so a post re-statused to Pending after persist is already broadcast and outbox-published. A working approval-hold needs a core "held-send" enhancement first.
 :::
@@ -414,7 +414,7 @@ Full-text search over forum posts, fed out-of-band by the `ProjectSearchDocument
 | --- | --- |
 | `q` | The free-text term (empty allowed — a facet-only search is valid). |
 | `category`, `tag` | Facet **slugs**; an unknown slug narrows to an empty page (no-match sentinel). |
-| `author` | An actor id, matched against the denormalised `author_id`. |
+| `author` | An actor identifier, matched against the denormalised `author_id`. |
 | `solved` | The accepted-answer facet: `true` (solved) / `false` (unsolved) / absent (both). |
 | `sort` | `recent` (default) or `relevance`. |
 | `cursor`, `limit` | Cursor pagination on the `recent` path. |

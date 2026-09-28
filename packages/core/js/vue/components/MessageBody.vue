@@ -12,7 +12,7 @@
  * an optimistic local message that only has `body`), we fall back to the original
  * plaintext renderer — `body` parsed into text/mention SEGMENTS, each rendered
  * with text interpolation (still no `v-html`). Both paths emit `mention-click`
- * with the actor id.
+ * with the actor identifier.
  *
  * A deleted message (`type === "deleted"`) renders a muted placeholder instead of
  * its (now-empty) body. Override the whole renderer via the `MessageBody` key.
@@ -30,7 +30,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  /** Fired when a mention chip is clicked, with the actor id. */
+  /** Fired when a mention chip is clicked, with the actor identifier. */
   (event: "mention-click", userId: string): void;
 }>();
 

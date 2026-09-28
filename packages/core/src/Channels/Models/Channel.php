@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * A conversation container on the default space: its type, settings and the
+ * A channel container on the default space: its type, settings and the
  * denormalised last-message pointer used for list ordering. Soft-deleted (a
  * deleted_at tombstone) so delete() is reversible and consistent with messages.
  *

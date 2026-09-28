@@ -83,7 +83,7 @@ beforeEach(function (): void {
 });
 
 /**
- * The JSON request headers for acting as a given actor id.
+ * The JSON request headers for acting as a given actor identifier.
  *
  * @return array<string, string>
  */
@@ -122,7 +122,7 @@ function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'name' => 'Room',
+        'name' => 'channel',
         'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
         'space' => $space,
     ]);

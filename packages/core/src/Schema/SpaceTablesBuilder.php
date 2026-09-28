@@ -148,7 +148,7 @@ final class SpaceTablesBuilder
     /**
      * Create a per-kind typed stateful-extension child table for this space
      * (Slice 4, Part A3) under the given physical table name. This is the GENERIC
-     * mechanism a stateful extension kind's own package/migration calls —
+     * mechanism a stateful extension-node's own package/migration calls —
      * `chatom.poll` (Slice 7) creates its `chatom_poll_extensions` table by handing
      * this builder its space and the table name its space table map / prefix
      * resolves. Mirrors createTable(): the builder owns the Schema::create + column

@@ -30,7 +30,7 @@ class ReactionController extends Controller
     ) {}
 
     /**
-     * Add an emoji reaction to a message (write). The reaction rule is enforced by
+     * Add an reaction to a message (write). The reaction rule is enforced by
      * the service (ReactionNotAllowedException -> 403/422 mapping).
      */
     public function store(AddReactionRequest $request, string $message): JsonResponse
@@ -49,7 +49,7 @@ class ReactionController extends Controller
     }
 
     /**
-     * Remove an emoji reaction from a message (write, idempotent).
+     * Remove an reaction from a message (write, idempotent).
      */
     public function destroy(AddReactionRequest $request, string $message): Response
     {

@@ -5,7 +5,7 @@ type // error contract
   ChatomErrorCode from ./types.js
 type // identifiers
   ChannelId from ./types.js
-type // message content document (plan §0.1)
+type // message message-document (plan §0.1)
   MessageDocument from ./types.js
 type // pagination
   CursorPage from ./types.js

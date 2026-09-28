@@ -214,7 +214,7 @@ public function handleMessagesRead(MessagesRead $event): void
 ```
 
 ::: tip Idempotent sources
-The mutation events themselves are emitted idempotently by the services: `ReactionAdded`/`MessagePinned` fire only on create, `ReactionRemoved` only on real delete, `MessagesRead` only when the read cursor actually advances. So a duplicate API call does not produce a duplicate broadcast.
+The mutation events themselves are emitted idempotently by the services: `ReactionAdded`/`MessagePinned` fire only on create, `ReactionRemoved` only on real delete, `MessagesRead` only when the watermark actually advances. So a duplicate API call does not produce a duplicate broadcast.
 :::
 
 ## Broadcast event names & payloads

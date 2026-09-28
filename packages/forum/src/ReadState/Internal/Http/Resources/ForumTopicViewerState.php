@@ -16,7 +16,7 @@ namespace Chatom\Forum\ReadState\Internal\Http\Resources;
  *   - latest <= watermark              → fully read → NO block (sparse: viewer_state
  *                                        stays null when there is nothing unread)
  *   - watermark == 0 (never opened)    → status 'new-since' (the whole topic is new)
- *   - 0 < watermark < latest           → status 'unread' (new posts since last read)
+ *   - 0 < watermark < latest           → status 'unread' (new posts since read-state)
  *   - a MUTED topic subscription       → suppress the indicator entirely (NO block),
  *                                        regardless of unread count
  *

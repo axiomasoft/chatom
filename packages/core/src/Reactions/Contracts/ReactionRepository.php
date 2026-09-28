@@ -28,12 +28,12 @@ interface ReactionRepository
     ): ReactionTransitionContext;
 
     /**
-     * Add the emoji reaction when absent; idempotent when already present.
+     * Add the reaction when absent; idempotent when already present.
      */
     public function transitionReactionAdd(ReactionTransitionContext $context): ReactionTransitionResult;
 
     /**
-     * Remove the emoji reaction when present; idempotent when absent.
+     * Remove the reaction when present; idempotent when absent.
      */
     public function transitionReactionRemove(ReactionTransitionContext $context): ReactionTransitionResult;
 

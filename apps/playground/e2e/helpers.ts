@@ -15,7 +15,7 @@ export async function selectLayout(
   await page.getByTestId(`pg-layout-${layout}`).click();
 }
 
-/** All visible message rows in the active conversation. */
+/** All visible message rows in the active channel. */
 export function messages(page: Page): Locator {
   return page.getByTestId("message");
 }
@@ -26,7 +26,7 @@ export function lastMessage(page: Page): Locator {
 }
 
 /**
- * Open the playground in embedded mode and wait for the seeded conversation to
+ * Open the playground in embedded mode and wait for the seeded channel to
  * paint (the first channel is auto-opened on mount).
  */
 export async function gotoEmbedded(page: Page): Promise<void> {

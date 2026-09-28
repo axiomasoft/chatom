@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 require getcwd().'/vendor/autoload.php';
 
 if ($argc < 2 || ! is_file($argv[1])) {
-    fwrite(STDERR, "extension action actor payload is required\n");
+    fwrite(STDERR, "action actor payload is required\n");
     exit(2);
 }
 

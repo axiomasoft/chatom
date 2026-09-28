@@ -7,8 +7,8 @@ V05,exact,packages/voice,packages/voice-message,php|js|docs,,D23,package directo
 V06,literal,Chatom\\Voice\\,Chatom\\VoiceMessage\\,php|docs,,D23,namespace-prefix strings (double-escaped); P03.2 after relayout
 V07,literal,Chatom\Voice\,Chatom\VoiceMessage\,php|docs,,D23,namespace-prefix strings; P03.2 after relayout
 V08,exact,VoiceRenderer,VoiceMessageRenderer,js|docs,,D23,public Vue renderer; P03.2
-V09,exact,VoiceServiceProvider,VoiceMessageServiceProvider,docs,,D23,docs short names (PHP via relayout); P03.2
-V10,exact,VoiceData,VoiceMessageData,docs,,D23,docs short names (PHP via relayout); P03.2
+V09,exact,VoiceServiceProvider,VoiceMessageServiceProvider,php|docs,,D23,docs short names (PHP via relayout); P03.2
+V10,exact,VoiceData,VoiceMessageData,php|docs,,D23,docs short names (PHP via relayout); P03.2
 V11,exact,features/voice,features/voice-message,js|docs,,D23,docs page path + links; P03.2
 C01,literal,--chatom-space-,--chatom-spacing-,js|docs,,D-P03-09,theme spacing tokens freed from the Space term; P03.3; applied before S01/S02
 S01,exact,panel_id,space,php|js|docs,,D23,column/key: panel_id -> space (one name); before S02; P03.3
@@ -19,7 +19,7 @@ A03,term,UserResolver,ActorProvider,php|js|docs,,D31,rename only; registry by ty
 M01,term,Participant,Member,php|js|docs,,D23,feature flag participants -> members and all forms; P03.4
 O01,term,OperationReceipt,IdempotencyReceipt,php|js|docs,,D23,P03.4
 X01,regex,chatom\.extensions(?!\.actions),chatom.nodes,php|docs,,D23,config key path only; route name chatom.extensions.actions is not config (glossary decides); P03.4
-X02,literal,'extensions',"'nodes'",php,packages/core/config/chatom.php;packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php;packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php,D23,top-level config section only (wire field extensions untouched); P03.4
+X02,literal,'extensions','nodes',php,packages/core/config/chatom.php;packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php;packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php,D23,top-level config section only (wire field extensions untouched); P03.4
 G01,exact,AttachExtensions,PersistExtensionNodeState,docs|php,,D35,from P00.5 rename-map
 G02,exact,ChatomDocument,MessageDocument,docs|js|php,,D35,from P00.5 rename-map
 G03,exact,DefaultChatSpace,DefaultSpaceProvider,docs|php,,D35,from P00.5 rename-map
@@ -29,3 +29,21 @@ G06,exact,extensions,nodes,docs|js|php,,D23,from P00.5 rename-map
 G07,exact,PanelRegistry,SpaceRegistry,docs|php,,D23,from P00.5 rename-map
 G08,exact,participants,members,docs|js|php,,D23,from P00.5 rename-map
 G09,exact,voice,voice-message,docs|js|php,,D23,from P00.5 rename-map
+G10,regex,(?i)(?<![A-Za-z0-9_])room(?![A-Za-z0-9_]),channel,php|js|docs,,D-P03-20,glossary synonym GL01; P03.5
+G11,regex,(?i)(?<![A-Za-z0-9_])conversation(?![A-Za-z0-9_]),channel,php|js|docs,,D-P03-20,glossary synonym GL02; P03.5
+G12,regex,(?i)(?<![A-Za-z0-9_])channel\ kind(?![A-Za-z0-9_]),channel-type,php|js|docs,,D-P03-20,glossary synonym GL03; P03.5
+G13,regex,(?i)(?<![A-Za-z0-9_])actor\ id(?![A-Za-z0-9_]),actor-ref,php|js|docs,,D-P03-20,glossary synonym GL05; P03.5
+G14,regex,(?i)(?<![A-Za-z0-9_])user\ id(?![A-Za-z0-9_]),actor-ref,php|js|docs,,D-P03-20,glossary synonym GL06; P03.5
+G15,regex,(?i)(?<![A-Za-z0-9_])chat\ message(?![A-Za-z0-9_]),message,php|js|docs,,D-P03-20,glossary synonym GL10; P03.5
+G16,regex,(?i)(?<![A-Za-z0-9_])content\ document(?![A-Za-z0-9_]),message-document,php|js|docs,,D-P03-20,glossary synonym GL11; P03.5
+G17,regex,(?i)(?<![A-Za-z0-9_])message\ extension(?![A-Za-z0-9_]),extension-node,php|js|docs,,D-P03-20,glossary synonym GL13; P03.5
+G18,regex,(?i)(?<![A-Za-z0-9_])extension\ kind(?![A-Za-z0-9_]),extension-node,php|js|docs,,D-P03-20,glossary synonym GL14; P03.5
+G19,regex,(?i)(?<![A-Za-z0-9_])extension\ action(?![A-Za-z0-9_]),action,php|js|docs,,D-P03-20,glossary synonym GL17; P03.5
+G20,regex,(?i)(?<![A-Za-z0-9_])read\ receipt(?![A-Za-z0-9_]),read-state,php|js|docs,,D-P03-20,glossary synonym GL28; P03.5
+G21,regex,(?i)(?<![A-Za-z0-9_])last\ read(?![A-Za-z0-9_]),read-state,php|js|docs,,D-P03-20,glossary synonym GL29; P03.5
+G22,regex,(?i)(?<![A-Za-z0-9_])read\ cursor(?![A-Za-z0-9_]),watermark,php|js|docs,,D-P03-20,glossary synonym GL30; P03.5
+G23,regex,(?i)(?<![A-Za-z0-9_])emoji\ reaction(?![A-Za-z0-9_]),reaction,php|js|docs,,D-P03-20,glossary synonym GL32; P03.5
+G24,regex,(?i)(?<![A-Za-z0-9_])pinned\ message(?![A-Za-z0-9_]),pin,php|js|docs,,D-P03-20,glossary synonym GL33; P03.5
+G25,regex,(?i)(?<![A-Za-z0-9_])extension\ package(?![A-Za-z0-9_]),plugin,php|js|docs,,D-P03-20,glossary synonym GL37; P03.5
+G26,regex,(?i)(?<![A-Za-z0-9_])addon(?![A-Za-z0-9_]),plugin,php|js|docs,,D-P03-20,glossary synonym GL38; P03.5
+G27,regex,(?i)(?<![A-Za-z0-9_])pipe\ list(?![A-Za-z0-9_]),pipeline,php|js|docs,,D-P03-20,glossary synonym GL40; P03.5

@@ -43,7 +43,7 @@ final class ChannelTypePresets
     }
 
     /**
-     * Open social messaging: everyone talks, moderators police the room.
+     * Open social messaging: everyone talks, moderators police the channel.
      */
     private static function messaging(): ChannelTypeDefinition
     {
@@ -77,7 +77,7 @@ final class ChannelTypePresets
 
     /**
      * Support / helpdesk: moderators (agents) can remove any message and
-     * throttle the room; reactions are off and a slow-mode floor curbs floods.
+     * throttle the channel; reactions are off and a slow-mode floor curbs floods.
      */
     private static function support(): ChannelTypeDefinition
     {

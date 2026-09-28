@@ -40,7 +40,7 @@ it('resolves the forum_topic channel type from the registry via the config path'
 it('encodes a moderation-leaning grant matrix on forum_topic', function (): void {
     $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
 
-    // Owners and moderators may delete any message and lock the room; members and
+    // Owners and moderators may delete any message and lock the channel; members and
     // guests may not — the moderation gate the channel-type axis enforces.
     expect($definition->allows(MemberRole::Owner, ChannelAction::DeleteAnyMessage))->toBeTrue()
         ->and($definition->allows(MemberRole::Owner, ChannelAction::UpdateChannel))->toBeTrue()

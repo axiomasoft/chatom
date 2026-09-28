@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  * this subscriber fans each fact out over the space's BroadcastDriver so the UI
  * stays in sync without re-querying. message.created is NOT handled here — the
  * send pipeline's BroadcastMessage pipe owns it; this covers only the mutations
- * (edit/delete, reaction add/remove, member add/remove, read cursor).
+ * (edit/delete, reaction add/remove, member add/remove, watermark).
  *
  * Space resolution uses ScopeResolver: the model's `space` discriminator
  * selects the space; an unknown name fails closed and never defaults (P03.4).
@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\DB;
  * surrounding transaction later rolls back. With the Null driver this is silent
  * (tests/CI).
  *
- * A read cursor advance ADDITIONALLY fans a viewer-scoped `viewer.read` out via
+ * A watermark advance ADDITIONALLY fans a viewer-scoped `viewer.read` out via
  * BroadcastDriver::toUser(readerId), alongside the unchanged channel `message.read`
  * fan-out — so the reader's OTHER sessions (including ones not subscribed to that
  * channel, e.g. a channel-list / global unread badge) reconcile without a refetch.

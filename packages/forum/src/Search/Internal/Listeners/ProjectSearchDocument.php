@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * Feeds the forum search projection (chatom_forum_search_document) from the core message
  * lifecycle (plan §notif_search_seo: "materialized search_document fed async"). It
  * mirrors Listeners/Ranking/MarkTopicNeedsRerank: a listener on core message events,
- * scoped to the FORUM space — a chat message on any other space NEVER creates a forum
+ * scoped to the FORUM space — a message on any other space NEVER creates a forum
  * search doc.
  *
  * Three handlers, one per lifecycle edge:

@@ -4,7 +4,7 @@ title: Channels & messages
 
 # Channels & messages
 
-Channels are the conversation containers and messages are what flows through them. This page describes both entities exactly as they exist in the schema and models, the ten-step pipeline every message passes through on its way in, how cursor-only history is read back, and how edits, deletes and deterministic 1:1 direct channels work.
+Channels are the channel containers and messages are what flows through them. This page describes both entities exactly as they exist in the schema and models, the ten-step pipeline every message passes through on its way in, how cursor-only history is read back, and how edits, deletes and deterministic 1:1 direct channels work.
 
 [[toc]]
 
@@ -25,7 +25,7 @@ The services orchestrate; the repositories own the queries; the models own only 
 
 ## The Channel entity
 
-`Chatom\Channels\Models\Channel` is a conversation container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the space-aware config layer (`Config::table('channels')`).
+`Chatom\Channels\Models\Channel` is a channel container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the space-aware config layer (`Config::table('channels')`).
 
 ### Columns
 
@@ -37,7 +37,7 @@ The services orchestrate; the repositories own the queries; the models own only 
 | `name` | string, nullable | Display name. Direct channels leave it null. |
 | `description` | text, nullable | |
 | `avatar_url` | string, nullable | |
-| `created_by` | actor id | The creator's `Actor` id (seated as `Owner`). |
+| `created_by` | actor identifier | The creator's `Actor` id (seated as `Owner`). |
 | `settings` | JSON, nullable | Per-channel overrides on top of the channel-type definition. Cast to `array`. |
 | `extra_data` | JSONB, nullable | Consumer escape hatch. Cast to a mutable `ArrayObject`. |
 | `frozen` | boolean, default `false` | When true the membership roster is locked. Direct channels are always frozen. |
@@ -98,7 +98,7 @@ If a space restricts the channel types it accepts (`allowedChannelTypes()` retur
 
 ## Direct (1:1) channels
 
-A direct channel is the one canonical conversation between exactly two members. `direct()` is an **idempotent get-or-create**: call it any number of times, from any number of processes, with the pair in any order, and you converge on the same single frozen channel.
+A direct channel is the one canonical channel between exactly two members. `direct()` is an **idempotent get-or-create**: call it any number of times, from any number of processes, with the pair in any order, and you converge on the same single frozen channel.
 
 ```php
 $dm = Chatom::channels()->direct($alice, $bob);
@@ -134,7 +134,7 @@ Because the id is a UUIDv5 hash, the target space **must** use a uuid id strateg
 | `id` | uuid7 / ulid / bigint | Primary key (per-space strategy). |
 | `space` | string | Space discriminator. |
 | `channel_id` | reference | Owning channel. Cascade-deletes with the channel. Indexed with `created_at`. |
-| `sender_id` | actor id | The author's `Actor` id. |
+| `sender_id` | actor identifier | The author's `Actor` id. |
 | `type` | string → `MessageType` | Cast enum. `regular`, `system`, `ephemeral`, `error`, `deleted`. The genus of the message, **not** its media. |
 | `body` | text, nullable | Message text. Nullable so an attachment-only message is valid. |
 | `status` | string → `MessageStatus` | Cast enum. `sending`, `sent`, `delivered`, `read`. Server-acceptance status; per-recipient read state is derived from member cursors, not this column. |
@@ -153,7 +153,7 @@ Because the id is a UUIDv5 hash, the target space **must** use a uuid id strateg
 
 ### Reply, parent and thread columns
 
-Three nullable self-references model conversation structure independently:
+Three nullable self-references model channel structure independently:
 
 - **`reply_to_id`** — a flat reply pointer ("in reply to that message").
 - **`parent_id`** — the immediate parent in a threaded view.
@@ -231,7 +231,7 @@ The DTO is immutable. Pipes that enrich it (normalising the body, parsing mentio
 
 ### The ten pipes
 
-The pipe list is composed per send: the **base pipeline** (a space's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the space's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
+The pipeline is composed per send: the **base pipeline** (a space's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the space's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
 
 ```
                  SendMessageData (immutable command)

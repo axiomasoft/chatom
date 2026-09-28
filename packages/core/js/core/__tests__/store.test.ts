@@ -184,7 +184,7 @@ describe("ChatomStore — members & read cursors", () => {
     expect(store.members("c")).toHaveLength(0);
   });
 
-  it("advances a member's read cursor on message.read", () => {
+  it("advances a member's watermark on message.read", () => {
     const store = new ChatomStore();
     store.upsertMembers("c", [member({ channel_id: "c", user_id: "7", unread_count: 5 })]);
 

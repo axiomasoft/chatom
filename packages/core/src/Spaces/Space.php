@@ -439,7 +439,7 @@ final class Space
     }
 
     /**
-     * Compiled connection + conversation tables. Aliases must match this
+     * Compiled connection + channel tables. Aliases must match this
      * identity; independent spaces may not.
      */
     public function storage(): SpaceStorage

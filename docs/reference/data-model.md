@@ -9,7 +9,7 @@ outline: [2, 3]
 This page documents the **actual, current schema** of chatom's core tables — six tables plus the generic extension child-table shape — as implemented after the schema-freeze. It is a REFERENCE page: precise column-by-column facts, not a narrative of how the schema got here. For the storage/behaviour split, see [Spaces](/concepts/spaces); for the decision record behind the layout and the partitioning strategy, see the [package structure ADR](/reference/adr/0001-package-structure-canon) and the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path).
 
 ::: tip Scope
-chatom's core is exactly **six tables**: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`. A seventh *shape* — the generic extension child-table (`TBL-EXT`) — belongs to the core column-for-column, but the physical table itself is created by an extension package, not the core. Attachments and delivery (outbox/webhooks) live in separate packages and are referenced here only where the core defines an integration seam for them.
+chatom's core is exactly **six tables**: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`. A seventh *shape* — the generic extension child-table (`TBL-EXT`) — belongs to the core column-for-column, but the physical table itself is created by an plugin, not the core. Attachments and delivery (outbox/webhooks) live in separate packages and are referenced here only where the core defines an integration seam for them.
 :::
 
 ## Naming and physical tables
@@ -59,7 +59,7 @@ No `space` discriminator column — a membership row is only ever reached throug
 | `joined_at` | timestamp | no | — | Set on join; a re-join after leaving **reuses** the same row rather than inserting a new one, so history (courser, notification setting) is preserved. |
 | `left_at` | timestamp | yes | — | Soft leave — filtered by `whereNull('left_at')` throughout the repository. |
 | `muted_until` | timestamp | yes | — | Mute expiry, read at send-authorization time. |
-| `last_read_message_id` | reference | yes | — | Read cursor — the single source of truth for "unread" (no FK: it must survive partitioning of `messages`, where a cascade would wipe the cursor along with the message). |
+| `last_read_message_id` | reference | yes | — | watermark — the single source of truth for "unread" (no FK: it must survive partitioning of `messages`, where a cascade would wipe the cursor along with the message). |
 | `last_read_at` | timestamp | yes | — | Convenience timestamp derived from the cursor; not a source of truth. |
 | `notifications` | bool | no | `true` | Per-member, per-channel notification toggle. |
 | `created_at` | timestamp | **no** | — | `NOT NULL`. |
@@ -78,7 +78,7 @@ The only write-heavy core table and the sole partitioning candidate — see the 
 | `channel_id` | reference | no | — | FK to `channels`, cascade on delete. Leading column of every history query. |
 | `sender_id` | actor | no | — | Author. No FK. |
 | `type` | string | no | — | `MessageType` discriminator (regular / system / ephemeral). Preserved even on a deleted message so the tombstone keeps its original nature. |
-| `content` | json | yes | — | The content document — a tree of nodes validated against the registered extension-node types. Carrier of the extension mechanism. |
+| `content` | json | yes | — | The message-document — a tree of nodes validated against the registered extension-node types. Carrier of the extension mechanism. |
 | `body` | text | yes | — | Derived plain-text projection of `content`, read by search, notifications and fallback rendering. Not a source of truth — recomputed from `content`. |
 | `status` | string | no | — | Visibility axis (`sent`, `hidden`, `pending`) — moderation state, distinct from any per-recipient delivery/read concept. |
 | `silent` | bool | no | `false` | Send-without-notification flag for this particular message. |
@@ -117,7 +117,7 @@ No `timestamps()` — `pinned_at` plays that role.
 | --- | --- | --- | --- | --- |
 | `id` | key | no | — | Surrogate PK; `(channel_id, message_id)` is unique. |
 | `channel_id` | reference | no | — | The pinning channel. |
-| `message_id` | reference | no | — | The pinned message; FK cascade. A pin is its own row rather than a flag on the message — a flag would make every pin a write to the hot `messages` table. |
+| `message_id` | reference | no | — | The pin; FK cascade. A pin is its own row rather than a flag on the message — a flag would make every pin a write to the hot `messages` table. |
 | `pinned_by` | actor | no | — | Who pinned it. |
 | `pinned_at` | timestamp | no | — | Moment of pinning — also the pin-list order key. |
 
@@ -132,13 +132,13 @@ No `timestamps()` — `pinned_at` plays that role.
 
 ### Extension child-table shape — `TBL-EXT`
 
-The generic, typed child-table an extension package creates via `createExtensionTable()`. The physical table is owned by the extension package; the **column shape** below is owned by the core and frozen alongside the six tables above.
+The generic, typed child-table an plugin creates via `createExtensionTable()`. The physical table is owned by the plugin; the **column shape** below is owned by the core and frozen alongside the six tables above.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | key | no | — | Primary key, using the same ID strategy as the owning space. |
 | `space` | string | no | `default` | Self-description, read by the extension resolver and writer. |
-| `instance_id` | string | no | — | Address of one node occurrence inside a message's content document — distinguishes two nodes of the same extension type in one message. |
+| `instance_id` | string | no | — | Address of one node occurrence inside a message's message-document — distinguishes two nodes of the same extension type in one message. |
 | `message_id` | reference | no | — | Typed FK to the space's `messages` table (cascade) — deliberately a mono-FK, not a polymorphic relation. |
 | `version` | smallint | no | `1` | Schema version of the node at write time, so the extension can evolve its stored shape without guessing. |
 | `data` | json | yes | — | Mutable, denormalized extension-instance state (e.g. a poll's vote tally). |
@@ -228,7 +228,7 @@ Three levels, each answering a different question with a different mechanism and
 | Level | Question | Mechanism | Cost |
 | --- | --- | --- | --- |
 | Badge | "is there anything unread in this channel" | comparison `channels.last_message_id > members.last_read_message_id` over rows the channel list already loaded | zero extra queries |
-| Exact count, one channel | "how many, exactly, here" | range count over the channel feed from the read cursor | one indexed count, on explicit client request |
+| Exact count, one channel | "how many, exactly, here" | range count over the channel feed from the watermark | one indexed count, on explicit client request |
 | Total across all channels | "how many, everywhere" | not answered by the core | — |
 
 The read **cursor** (`members.last_read_message_id`) is the only source of truth; any stored counter is a cache at best, and the core does not maintain one because the only cheap write form (per-member increment on every message) is a forbidden fan-out.
@@ -248,7 +248,7 @@ Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_k
 | Pin / unpin | natural key of the row | `(channel_id, message_id)` | Naturally idempotent. |
 | Join channel | natural key of the row | `(channel_id, actor_id)` | Naturally idempotent — rejoin reuses the row. |
 | Mark as read | monotonic predicate on `id` | — | Naturally idempotent; a stale ack never moves the cursor backwards. |
-| Extension action | client-supplied `idempotency_key` | space receipt key: space, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
+| action | client-supplied `idempotency_key` | space receipt key: space, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
 | Create direct channel | `members_hash` | `(members_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
 | Resolve channel for host record | `(host_type, host_id)` + channel type | `(host_type, host_id, type)` | Returns the existing channel. |
 

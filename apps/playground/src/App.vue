@@ -117,7 +117,7 @@ function simulateIncoming(): void {
 }
 
 onMounted(() => {
-  // Open the first channel so the demo shows a populated conversation at once.
+  // Open the first channel so the demo shows a populated channel at once.
   const first = mock.db.channelIds()[0];
   if (first) {
     onSelect(mock.db.row(first)!.channel);
@@ -236,7 +236,7 @@ onMounted(() => {
               bumps it.
             </p>
             <p class="pg-host-hint">
-              Open it, pick a conversation, use “Back” to return to the list, press
+              Open it, pick a channel, use “Back” to return to the list, press
               <kbd>Esc</kbd> to close (focus returns to the launcher), and
               <kbd>Tab</kbd> stays trapped inside the dialog.
             </p>

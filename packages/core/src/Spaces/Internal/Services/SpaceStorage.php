@@ -6,7 +6,7 @@ namespace Chatom\Spaces\Internal\Services;
 
 /**
  * Compiled physical storage identity for one space (D06). Connection plus the
- * conversation tables is one boundary; an alias must match this exactly.
+ * channel tables is one boundary; an alias must match this exactly.
  */
 final readonly class SpaceStorage
 {

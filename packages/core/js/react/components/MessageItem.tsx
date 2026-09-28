@@ -38,7 +38,7 @@ export interface MessageItemProps {
   resolveMention?: MentionResolver | undefined;
   /** Called with the local id when a failed message's retry is invoked. */
   onRetry?: ((localId: string) => void) | undefined;
-  /** Called when a resolved mention chip is clicked, with the actor id. */
+  /** Called when a resolved mention chip is clicked, with the actor identifier. */
   onMentionClick?: ((userId: string) => void) | undefined;
 }
 

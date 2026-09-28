@@ -7,7 +7,7 @@ namespace Chatom\Reactions\Internal\Http\Requests;
 use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
- * Validates an emoji reaction payload. The actor and the message come from the
+ * Validates an reaction payload. The actor and the message come from the
  * resolved request attribute and the route; only the emoji travels in the body.
  */
 class AddReactionRequest extends ChatomFormRequest

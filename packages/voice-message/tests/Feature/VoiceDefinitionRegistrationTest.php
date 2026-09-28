@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
 
 /**
  * Pins the config-path registration of the chatom.voice-message definition (voice slice 1):
- * VoiceServiceProvider PUSHES its scalar/FQCN config block into chatom.nodes in
+ * VoiceMessageServiceProvider PUSHES its scalar/FQCN config block into chatom.nodes in
  * register(), and the lazily-built ExtensionRegistry hydrates it via
  * ExtensionTypeDefinition::fromArray — so the slug resolves from the registry EXACTLY
  * like the built-in chatom.image (render-only, storage:attachment, no child table),

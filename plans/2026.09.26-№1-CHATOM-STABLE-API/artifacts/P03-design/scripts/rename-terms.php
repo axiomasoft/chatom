@@ -134,7 +134,7 @@ function channelFiles(string $root, string $channel): array
 {
     exec('cd '.escapeshellarg($root).' && git ls-files', $all);
     // tests/Golden/** changes only through tests/Golden/rename-map.json (golden-map.php + golden.php apply-map).
-    $excluded = '#^(plans|audits|planning|\.claude|art|storage|tests/Golden)/|(^|/)(CHANGELOG\.md|composer\.lock|pnpm-lock\.yaml|package-lock\.json)$|\.(png|jpg|jpeg|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar)$#';
+    $excluded = '#^(plans|audits|planning|\.claude|art|storage|tests/Golden|tests/Arch/fixtures/glossary)/|^tests/Arch/glossary-forbidden\.json$|(^|/)(CHANGELOG\.md|composer\.lock|pnpm-lock\.yaml|package-lock\.json)$|\.(png|jpg|jpeg|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar)$#';
     $js = '#\.(ts|tsx|vue|css|mjs|cjs|js)$|(^|/)package\.json$|(^|/)tsconfig[^/]*\.json$|^tests/Arch/__snapshots__/client-surface\.snapshot\.txt$|^(packages/[^/]+/js|apps)/#';
     $docs = '#\.md$#';
     $out = [];
@@ -288,6 +288,12 @@ switch ($cmd) {
                 $out[] = implode(',', [$id, $match, $p['old'], $p['new'], implode('|', $channels), '', $p['source'] ?: 'glossary v1', 'from P00.5 rename-map']);
             }
         }
+        $extra = $plan.'/artifacts/P03/glossary-synonym-rules.csv';
+        if (is_file($extra)) {
+            foreach (array_slice(file($extra, FILE_IGNORE_NEW_LINES), 1) as $line) {
+                $out[] = $line;
+            }
+        }
         if ($conflicts > 0) {
             exit(1);
         }
@@ -322,6 +328,29 @@ switch ($cmd) {
         if ($cmd === 'verify') {
             exit($bad === 0 ? 0 : 1);
         }
+        break;
+
+    case 'preservations':
+        $rules = loadRules($rulesFile, null);
+        $entries = loadExceptions($plan.'/artifacts/P03/term-exceptions-extra.tsv');
+        $out = [];
+        foreach ($entries as $entry) {
+            if ($entry['from'] !== $entry['to']) {
+                continue;
+            }
+            $needle = $entry['contains'];
+            foreach ($rules as $rule) {
+                if ($rule['id'] === $entry['rule'] || ! inScope($entry['path'], $rule['scope'])) {
+                    continue;
+                }
+                foreach (patterns($rule) as $regex => $to) {
+                    $needle = (string) preg_replace($regex, $rule['match'] === 'regex' ? $to : addcslashes($to, '\\$'), $needle);
+                }
+            }
+            $out[] = ['rule' => $entry['rule'], 'path' => $entry['path'], 'contains' => $needle, 'term' => $entry['from']];
+        }
+        usort($out, static fn (array $a, array $b): int => [$a['path'], $a['rule'], $a['contains']] <=> [$b['path'], $b['rule'], $b['contains']]);
+        echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";
         break;
 
     case 'patterns':

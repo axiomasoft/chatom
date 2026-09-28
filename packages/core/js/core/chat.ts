@@ -133,7 +133,7 @@ export class ChatomChat {
     };
   }
 
-  /** Set/replace the acting user id (e.g. after async auth resolution). */
+  /** Set/replace the acting actor identifier (e.g. after async auth resolution). */
   setUser(userId: UserId): void {
     this.userId = userId;
   }
@@ -411,13 +411,13 @@ export class ChannelHandle {
 
   /**
    * Send a message optimistically. Accepts a plain string (becomes `{ body }`)
-   * or a full {@link SendMessageInput}. Requires a known user id.
+   * or a full {@link SendMessageInput}. Requires a known actor identifier.
    */
   send(input: string | SendMessageInput): OptimisticSend {
     const userId = this.chat.effectiveUserId;
     if (userId === undefined) {
       throw new Error(
-        "ChatomChat.send requires a user id. Pass `userId` to the options or call setUser().",
+        "ChatomChat.send requires a actor identifier. Pass `userId` to the options or call setUser().",
       );
     }
     const payload: SendMessageInput =
@@ -434,7 +434,7 @@ export class ChannelHandle {
   retry(localId: string): OptimisticSend | undefined {
     const userId = this.chat.effectiveUserId;
     if (userId === undefined) {
-      throw new Error("ChatomChat.retry requires a user id.");
+      throw new Error("ChatomChat.retry requires a actor identifier.");
     }
     return retryOptimistic(this.chat.client, this.chat.store, this.id, localId, {
       senderId: userId,
@@ -466,7 +466,7 @@ export class ChannelHandle {
   }
 
   /**
-   * Dispatch an interactive extension action (Slice 6b). Applies optimistically
+   * Dispatch an interactive action (Slice 6b). Applies optimistically
    * to the message's resolved `nodes[]` entry, POSTs to the action endpoint,
    * reconciles from the actor's projected state, and reverts on failure. The
    * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns
@@ -526,7 +526,7 @@ export class ChannelHandle {
     return revision;
   }
 
-  /** Advance the read cursor (REST; store reflects the `message.read` broadcast). */
+  /** Advance the watermark (REST; store reflects the `message.read` broadcast). */
   async markRead(upTo?: MessageId): Promise<void> {
     await this.chat.client.reads.mark(
       this.id,

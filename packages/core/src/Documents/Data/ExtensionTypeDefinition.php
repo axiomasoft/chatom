@@ -10,7 +10,7 @@ use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Behaviour-and-policy value object for one extension kind (ADR, Part A1),
+ * Behaviour-and-policy value object for one extension-node (ADR, Part A1),
  * mirroring ChannelTypeDefinition: a `final readonly` VO holding only cheap,
  * synchronous, app-global facts about a node type — its slug, version, payload
  * contract, where its state is stored, how a shared source is referenced, and

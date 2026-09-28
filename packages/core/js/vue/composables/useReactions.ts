@@ -21,9 +21,9 @@ import { useChatom } from "./useChatom.js";
 
 /** What {@link useReactions} returns. */
 export interface UseReactions {
-  /** Add an emoji reaction to the message (idempotent on the core). */
+  /** Add an reaction to the message (idempotent on the core). */
   add(emoji: string): Promise<void>;
-  /** Remove an emoji reaction from the message (idempotent on the core). */
+  /** Remove an reaction from the message (idempotent on the core). */
   remove(emoji: string): Promise<void>;
   /**
    * Toggle the acting user's own reaction: add it when not yet mine, remove it

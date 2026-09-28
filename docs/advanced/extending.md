@@ -319,7 +319,7 @@ public function space(Space $space): Space
 ```
 
 At resolution time the pipeline reads `driverOverride($kind) ?? global`, the space's
-`pipelineOverride()` (when set) replaces the base pipe list, `extraPipes()` always
+`pipelineOverride()` (when set) replaces the base pipeline, `extraPipes()` always
 appends, and `settingValue()` is consulted by core pipes — e.g. `EnforceRateLimit`
 prefers the space's `slow_mode` setting over the channel type's `slowModeSeconds`. Space
 isolation is strict: repositories scope by the space discriminator, so there are no

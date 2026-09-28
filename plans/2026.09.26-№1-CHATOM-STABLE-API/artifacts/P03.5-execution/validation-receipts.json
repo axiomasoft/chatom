@@ -1,0 +1,43 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "654c736bc989fa0ca5453f5e5caae2dfdcbc8f15bc407b8d7413353c158caccb",
+    "head": "fe753626ff0d72c666d46430bc6b38df0def5aee",
+    "tree": "8c764183c81ce54590b703d37d7e906abe43c2bc8819d12958dd7ed6d3662313",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `python3 $D/scripts/glossary-gate-data.py --check` → exit 0.\n- `$PHP84 vendor/bin/pest tests/Arch/GlossaryTest.php` → 2 passed (live `[]`; мутация — ожидаемый список).\n- `bash scripts/test-quality-sensitivity.sh` → зелёный, секция `GATE-GLOSSARY` присутствует (гейт краснеет на внедрённом `PanelRegistry`).\n- `$PHP84 composer check` → зелёный.",
+      "contract_sha256": "3e24bbfb11a8f66fa2c1b6e3818fe4c316ca8c8cc8688a10db12dd3f70f2a18f",
+      "spec_sha256": "654c736bc989fa0ca5453f5e5caae2dfdcbc8f15bc407b8d7413353c158caccb",
+      "head": "fe753626ff0d72c666d46430bc6b38df0def5aee",
+      "tree": "8c764183c81ce54590b703d37d7e906abe43c2bc8819d12958dd7ed6d3662313",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-28T15:19:13Z"
+    }
+  ],
+  "write_sites": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "3e24bbfb11a8f66fa2c1b6e3818fe4c316ca8c8cc8688a10db12dd3f70f2a18f"
+  },
+  "effective_acceptance": "D42; D41 non-domain predicates; no general allowlist",
+  "logs": {
+    "build.log": "2fb2faed050ad7d8b6127426b12f6611b0091e9e9870e1b61281be21f940bace",
+    "glossary.log": "995d662e728ffdced3f75938db8a2226f3312464260b30b82fff8c6ab1444861",
+    "check-final.log": "e4a9273d01c7367ae049565c39490a5f5ed89700669a49baa85dd9b613624783",
+    "client-tests.log": "3f9be9d856edea10357fdb9545c613f87b3c0f71cb106874511a37e39cf42632",
+    "typecheck.log": "570855b39b856bafdf134feece181f3131779d345724ad0499b0ef44871be01b",
+    "sensitivity.log": "284dd12b25771c0ed801003a62219e861b6af220b9b6aabc511b483dca7a7b0c",
+    "semantic-check.log": "023b15fc9de2f7e88dc1cf676b79c329bc2cfc184dd757bac6ea93f0337e23e6",
+    "plan-lint.log": "b7166a196d11c7cc0fbe5652012e2f4a6062d017c32bf1a31d1634f5cae189e5"
+  }
+}

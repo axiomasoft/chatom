@@ -470,7 +470,7 @@
   }
 
   /* ====================================================================== *
-   * Content document (Slice 2) — the node→component renderer.               *
+   * message-document (Slice 2) — the node→component renderer.               *
    * ====================================================================== */
   .chatom-content {
     white-space: pre-wrap;

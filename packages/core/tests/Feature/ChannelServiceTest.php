@@ -181,7 +181,7 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
         $channel = channelService()->create(new CreateChannelData(
             type: 'messaging',
             createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149',
-            name: "Room {$i}",
+            name: "channel {$i}",
         ));
 
         // The list orders by last_message_at; stamp it so freshly-created rooms

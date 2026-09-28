@@ -48,7 +48,7 @@ final class VoiceMessageServiceProvider extends ServiceProvider
      * The config-cache-safe definition block for chatom.voice-message — scalars and FQCN
      * strings only, hydrated by ExtensionTypeDefinition::fromArray. A render-only,
      * storage:attachment, snapshot-policy block, identical in shape to chatom.image
-     * but for audio: VoiceData validates the node's attachmentIndex, the referenced
+     * but for audio: VoiceMessageData validates the node's attachmentIndex, the referenced
      * attachment carries the binary and its probed duration. No handler, no model.
      *
      * @return array<string, mixed>

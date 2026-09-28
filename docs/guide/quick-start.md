@@ -350,7 +350,7 @@ A non-member throws `NotAMemberException` (`403 not_a_member`); a member without
 
 ## Bonus: direct (1:1) channels {#bonus-direct-1-1-channels}
 
-For a one-to-one conversation, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
+For a one-to-one channel, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
 
 ```php
 $dm = Chatom::channels()->direct($alice, $bob);

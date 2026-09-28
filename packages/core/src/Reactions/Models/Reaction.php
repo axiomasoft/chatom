@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * An emoji reaction left by an actor on a message.
+ * An reaction left by an actor on a message.
  *
  * Config and caller-public FQCN remain {@see Reaction} (ADR-0003).
  *

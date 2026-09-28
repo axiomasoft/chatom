@@ -25,7 +25,7 @@ Several facts fire **only when state actually changed**, so listeners never see 
 
 | Event | Fires only when |
 | --- | --- |
-| `MessagesRead` | the read cursor actually advanced (re-reading the same position stays silent) |
+| `MessagesRead` | the watermark actually advanced (re-reading the same position stays silent) |
 | `ReactionAdded` | a new reaction row was created (re-adding the same emoji returns the existing row, no event) |
 | `ReactionRemoved` | a reaction row was actually deleted |
 | `MessagePinned` | a new pin row was created (re-pinning returns the existing pin, no event) |
@@ -104,7 +104,7 @@ Full namespace: `Chatom\Events\Members\*`.
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
 | `ReactionAdded` | Fact | `Message $message`, `Reaction $reaction` | Only when a **new** reaction row was created (idempotent re-add is silent). The `$message` carries its refreshed denormalised `reaction_summary`. |
-| `ReactionRemoved` | Fact | `Message $message`, `string\|int $userId`, `string $emoji` | Only when a reaction was actually deleted. The reaction row is gone, so this carries the message (refreshed `reaction_summary`), the actor id and the removed emoji. |
+| `ReactionRemoved` | Fact | `Message $message`, `string\|int $userId`, `string $emoji` | Only when a reaction was actually deleted. The reaction row is gone, so this carries the message (refreshed `reaction_summary`), the actor identifier and the removed emoji. |
 
 Full namespace: `Chatom\Events\Reactions\*`.
 
@@ -113,7 +113,7 @@ Full namespace: `Chatom\Events\Reactions\*`.
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
 | `MessagePinned` | Fact | `Channel $channel`, `Message $message`, `Pin $pin` | Only when a **new** pin row committed (idempotent re-pin is silent). |
-| `MessageUnpinned` | Fact | `Channel $channel`, `Message $message`, `string\|int $userId` | Only when a pin row was actually deleted. The pin row is gone, so this carries the channel, the message and the actor id. |
+| `MessageUnpinned` | Fact | `Channel $channel`, `Message $message`, `string\|int $userId` | Only when a pin row was actually deleted. The pin row is gone, so this carries the channel, the message and the actor identifier. |
 
 Full namespace: `Chatom\Events\Pins\*`.
 

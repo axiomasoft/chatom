@@ -114,7 +114,7 @@ function fixActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Acto
 }
 
 /**
- * A persisted channel plus an active Member membership for each given user id (the
+ * A persisted channel plus an active Member membership for each given actor identifier (the
  * messaging preset grants Member the InteractWithExtension action).
  *
  * @param  array<int, string>  $memberIds
@@ -454,7 +454,7 @@ it('keeps dedup on the receipt when the configured cache store is a process-loca
         ->and(fixCallsFor($spy, 'extension.updated'))->toHaveCount(1);
 });
 
-it('does not treat a cache entry as a completed extension action', function (): void {
+it('does not treat a cache entry as a completed action', function (): void {
     $store = 'chatom_idem_warn_'.uniqid();
     config()->set("cache.stores.{$store}", ['driver' => 'array', 'serialize' => false]);
     config()->set('chatom.idempotency.store', $store);

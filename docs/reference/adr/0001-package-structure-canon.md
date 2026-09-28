@@ -85,7 +85,7 @@ A subsystem earns a **nested** mirror of the layer structure (its own `Contracts
 
 ### Namespace = path from `src/`
 
-Root namespace is declared via PSR-4 in the package's `composer.json` and points at `src/`. The nested namespace is **identical** to the path from `src/` — a mismatch is a defect, not a style choice. Namespace segments are PascalCase; the domain segment comes from the glossary (plural); the technical segment comes from the closed directory list. Terms the glossary forbids (`room`, `conversation`, `plugin`, `addon`) never appear as a namespace segment or directory name.
+Root namespace is declared via PSR-4 in the package's `composer.json` and points at `src/`. The nested namespace is **identical** to the path from `src/` — a mismatch is a defect, not a style choice. Namespace segments are PascalCase; the domain segment comes from the glossary (plural); the technical segment comes from the closed directory list. Terms the glossary forbids (`channel`, `channel`, `plugin`, `plugin`) never appear as a namespace segment or directory name.
 
 ### Uniformity across packages
 

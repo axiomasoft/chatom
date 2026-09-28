@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Event;
  * and the after-commit dispatch of MessagePinned / MessageUnpinned. Authorization
  * tells a non-member (NotAMemberException) apart from a seated member lacking the
  * grant (ActionNotAllowedException). Pinning is idempotent on channel+message; an
- * unpin of a non-pinned message is a no-op. The actor is a Actor stub.
+ * unpin of a non-pin is a no-op. The actor is a Actor stub.
  */
 uses(RefreshDatabase::class);
 
@@ -213,7 +213,7 @@ it('throws ChannelNotFoundException when the message channel is gone', function 
 // unpin — removes the row, no-op when absent, after-commit MessageUnpinned
 // ---------------------------------------------------------------------------
 
-it('unpins a pinned message and dispatches MessageUnpinned after the transaction closes', function (): void {
+it('unpins a pin and dispatches MessageUnpinned after the transaction closes', function (): void {
     $channel = pinServiceChannel(members: ['72122ce9-6bfe-c66e-2396-d2e25225d70a' => MemberRole::Owner]);
     $message = pinServiceMessage($channel);
 
@@ -237,7 +237,7 @@ it('unpins a pinned message and dispatches MessageUnpinned after the transaction
         ->and(Pin::query()->where('message_id', $message->getKey())->count())->toBe(0);
 });
 
-it('treats an unpin of a non-pinned message as a no-op: succeeds but fires NO event', function (): void {
+it('treats an unpin of a non-pin as a no-op: succeeds but fires NO event', function (): void {
     Event::fake([MessageUnpinned::class]);
 
     $channel = pinServiceChannel(members: ['72122ce9-6bfe-c66e-2396-d2e25225d70a' => MemberRole::Owner]);

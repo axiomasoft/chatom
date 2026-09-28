@@ -13,7 +13,7 @@ Three small, message-level features that share one discipline: **an event is a s
 
 This is the contract that ties the three features together, so it is worth stating once up front.
 
-Each write is **idempotent** on a natural unique key, and the domain event is dispatched **only when the row was actually created or deleted** — never on a no-op repeat. Re-adding a reaction you already have, re-pinning a pinned message, or unpinning something that was never pinned all **succeed**, but they do **not** re-fire `ReactionAdded` / `MessagePinned` / `MessageUnpinned`. Subscribers (broadcast, webhooks, push) therefore see one event per real change, not one per request.
+Each write is **idempotent** on a natural unique key, and the domain event is dispatched **only when the row was actually created or deleted** — never on a no-op repeat. Re-adding a reaction you already have, re-pinning a pin, or unpinning something that was never pinned all **succeed**, but they do **not** re-fire `ReactionAdded` / `MessagePinned` / `MessageUnpinned`. Subscribers (broadcast, webhooks, push) therefore see one event per real change, not one per request.
 
 ::: tip Why this matters
 Clients can retry safely, double-tap without consequence, and your realtime/webhook fan-out never floods downstream consumers with spurious duplicates. The decision lives in one place: the service checks `wasRecentlyCreated` (Eloquent's `firstOrCreate` flag) on create, and a `bool` "rows deleted" result on delete, before dispatching.
@@ -46,7 +46,7 @@ All REST routes below sit under the configured prefix (`api/v1/chatom` by defaul
 
 ## Reactions
 
-An emoji reaction is one row keyed by `(message_id, user_id, emoji)`. Adding or removing a reaction recomputes a **denormalised `reaction_summary`** (`emoji => count`) on the message itself, so reads never aggregate the rows.
+An reaction is one row keyed by `(message_id, user_id, emoji)`. Adding or removing a reaction recomputes a **denormalised `reaction_summary`** (`emoji => count`) on the message itself, so reads never aggregate the rows.
 
 ### Authorization — `add_reaction` grant
 
@@ -185,7 +185,7 @@ $pin = Chatom::pins()->pin(message: $message, actor: $user);
 ```
 
 ```php [Unpin]
-// Idempotent: unpinning a non-pinned message is a no-op (no MessageUnpinned).
+// Idempotent: unpinning a non-pin is a no-op (no MessageUnpinned).
 Chatom::pins()->unpin(message: $message, actor: $user);
 ```
 

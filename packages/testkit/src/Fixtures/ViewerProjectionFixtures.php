@@ -40,7 +40,7 @@ function vpActor(string|int $id): Actor
 }
 
 /**
- * A messaging channel with an active Member membership for every given user id.
+ * A messaging channel with an active Member membership for every given actor identifier.
  *
  * @param  array<int, string>  $memberIds
  */
@@ -123,7 +123,7 @@ function vpPollMessage(
 }
 
 /**
- * Cast a vote for the actor on the poll instance via the real extension action
+ * Cast a vote for the actor on the poll instance via the real action
  * endpoint (the only write path; viewer_state must then surface on READ).
  *
  * @param  string|array<int, string>  $value
@@ -155,7 +155,7 @@ function vpHistory(Channel $channel, string $actor, string $query = ''): TestRes
 }
 
 /**
- * Plant a member's read cursor deterministically for a given moment. The overlay
+ * Plant a member's watermark deterministically for a given moment. The overlay
  * derives `read` from last_read_position (countUnread's reference), so we resolve the
  * cursor the way a real markRead would: the latest channel message at or before
  * $readAt sets both last_read_message_id and last_read_position. Null $readAt clears

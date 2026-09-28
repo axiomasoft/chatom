@@ -289,7 +289,7 @@ it('lets team members invite teammates while messaging members cannot', function
         ->and($registry->get('messaging')->allows(MemberRole::Member, ChannelAction::AddMembers))->toBeFalse();
 });
 
-it('shapes the support preset as a throttled, reaction-free room', function (): void {
+it('shapes the support preset as a throttled, reaction-free channel', function (): void {
     $support = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'))->get('support');
 
     expect($support->reactions)->toBeFalse()

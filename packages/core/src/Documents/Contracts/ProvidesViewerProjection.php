@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 /**
- * OPTIONAL per-viewer projection capability for a stateful extension kind (Part A,
+ * OPTIONAL per-viewer projection capability for a stateful extension-node (Part A,
  * plan OQ#4). An extension handler MAY implement this to contribute viewer-scoped
  * state onto the message READ path — the bit a shared aggregate cannot carry (a
  * poll's `voted`, a future map's own-pin) — WITHOUT a per-recipient fan-out write.

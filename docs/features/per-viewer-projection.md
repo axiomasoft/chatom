@@ -39,7 +39,7 @@ The projection is bound by five invariants:
 - **Sparse.** A message with no viewer state is **omitted** from the map, and each sub-key is present only when it has a value. A viewer who has not reacted, voted or is not a member contributes an empty (`null`) `viewer_state`.
 - **Read-time only.** It augments the resource on the way out; it is **never** written to canonical storage. A re-read for a *different* viewer yields that viewer's own projection.
 - **No leak between viewers.** Because the overlay is per-request and the merged page is never globally cached, viewer A's `own_reactions` / `vote` / `read` bit never reaches viewer B.
-- **O(k), not O(n·k).** Every concern is a **single batched query over the whole page's id set** — never a per-message lazy load. A 50-message page costs one reaction query, plus one query per distinct stateful extension kind on the page, plus at most one shared membership lookup — never one query per message or per node.
+- **O(k), not O(n·k).** Every concern is a **single batched query over the whole page's id set** — never a per-message lazy load. A 50-message page costs one reaction query, plus one query per distinct stateful extension-node on the page, plus at most one shared membership lookup — never one query per message or per node.
 - **Enforcement parity.** The `capabilities` bits mirror the policy **exactly** — the projection is never more liberal than what the write path enforces.
 
 ## What `viewer_state` carries
@@ -63,7 +63,7 @@ The emoji the acting viewer has placed on this message — **one query** (`WHERE
 
 ### `read` — the read overlay
 
-A per-message boolean: **is this message at or before the viewer's read cursor?** It is derived from the viewer's **one** membership cursor (`last_read_message_id`) resolved once for the page — the channel is fixed per history request, so a single `memberOf()` lookup feeds the whole page.
+A per-message boolean: **is this message at or before the viewer's watermark?** It is derived from the viewer's **one** membership cursor (`last_read_message_id`) resolved once for the page — the channel is fixed per history request, so a single `memberOf()` lookup feeds the whole page.
 
 A message is `read` when its `created_at` is `<=` the cursor **message's** `created_at` — the **same reference `countUnread` uses**, so the per-message `read` bit and the channel's `unread_count` partition the page identically.
 
@@ -88,7 +88,7 @@ Drift is prevented structurally: the projection calls the **same evaluator** the
 
 ### Per-extension state
 
-For every **stateful** extension kind present on the page, the projection calls the kind's handler once with all the page's instances and nests the result under the kind's local group name, keyed by instance id:
+For every **stateful** extension-node present on the page, the projection calls the kind's handler once with all the page's instances and nests the result under the kind's local group name, keyed by instance id:
 
 ```json
 "poll": { "poll-1": { "voted": true, "option_ids": ["opt-a"] } }
@@ -102,7 +102,7 @@ The forum extends the shared `capabilities` block with its own `can_accept` bit 
 
 ## The `ProvidesViewerProjection` contract
 
-A stateful extension kind opts into the overlay by having its handler implement `Chatom\Documents\Contracts\ProvidesViewerProjection`:
+A stateful extension-node opts into the overlay by having its handler implement `Chatom\Documents\Contracts\ProvidesViewerProjection`:
 
 ```php
 interface ProvidesViewerProjection
@@ -174,6 +174,6 @@ The projection runs on the read paths that nest `viewer_state`:
 ## See also
 
 - [Channels & messages](/concepts/channels-and-messages) — the `MessageResource` that carries `viewer_state` and the `MessagePolicy` the capabilities mirror.
-- [Voice messages](/features/voice-message) — a render-only `storage:attachment` extension kind.
+- [Voice messages](/features/voice-message) — a render-only `storage:attachment` extension-node.
 - [Forum (Q&A)](/features/forum) — the forum's `vote` and `can_accept` additions to the overlay.
 - [Realtime broadcasting](/realtime/broadcasting#viewer-scoped-events) — the `viewer.read` and `viewer.extension_state` events that push overlay transitions to a viewer's other sessions.

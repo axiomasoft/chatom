@@ -458,7 +458,7 @@ it('does not cap when a cap is null even for a below-threshold member', function
 // AC4 — SCOPE: the content-limits gate never affects CHAT (non-forum-space) messages.
 // ===========================================================================
 
-it('never caps a low-trust chat message with many links (gate is forum-space only)', function (): void {
+it('never caps a low-trust message with many links (gate is forum-space only)', function (): void {
     // Content-limit caps engaged as if the forum wanted new users gated.
     config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
     config()->set('chatom-forum.moderation.content_limits.max_links', 1);

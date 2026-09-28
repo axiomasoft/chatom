@@ -17,7 +17,7 @@ use Chatom\Channels\Models\Channel;
  * here (the chatom.user middleware 401s first).
  *
  * Only membership is required — no extra grant: reading is the baseline capability of a
- * member, and a read receipt writes only the reader's own per-viewer watermark (never
+ * member, and a read-state writes only the reader's own per-viewer watermark (never
  * anyone else's state). No persistence, no Request — a pure evaluator (canon: *Service
  * read-only).
  */

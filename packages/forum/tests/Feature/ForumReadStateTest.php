@@ -757,7 +757,7 @@ it('writes a SINGLE watermark row per topic — never a row per post', function 
     markRead($slug, ['post_number' => 4], '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     // Four reads across four posts still leave ONE watermark row — read-tracking is a
-    // single high-watermark per (member, topic), not a per-post read receipt.
+    // single high-watermark per (member, topic), not a per-post read-state.
     expect(ForumTopicUserState::query()->count())->toBe(1)
         ->and((int) ForumTopicUserState::query()->value('last_seen_post_number'))->toBe(4);
 });

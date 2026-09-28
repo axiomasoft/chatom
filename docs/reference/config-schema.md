@@ -101,7 +101,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 | `messages.max_length` | int (characters) | `4000` | yes — `Space::settings()` | Max derived plaintext body length (`0` disables). |
 | `messages.max_nodes` | int | `5000` | no | DoS ceiling on document node count during content-document validation. |
 | `messages.max_content_bytes` | int (bytes) | `65536` | no | DoS ceiling on serialized document size. |
-| `messages.max_depth` | int | `64` | no | Max nesting depth of a content document; mirrors the client-side ceiling. |
+| `messages.max_depth` | int | `64` | no | Max nesting depth of a message-document; mirrors the client-side ceiling. |
 
 ### `content_filters` — cheap synchronous filtering
 
@@ -147,7 +147,7 @@ Attachment storage limits, webhook delivery, and presence backends each ship the
 | `forum.creator_role` | string | `member` | no | Seat role granted to a new topic's author — the create gate is pure grant logic against this role. |
 | `forum.forum_mode` | string | `flat` | no | Default mode for a newly created topic. |
 | `forum.forum_modes` | `array<int, string>` | `['flat', 'flat_with_reply_refs']` | no | Closed set of allowed `forum_mode` values; an unknown value is rejected (`422`). |
-| `forum.moderation.default_trust_level` | int | `100` | no | Base trust level assigned to an unseeded member; permissive by default so a forum post behaves like an ordinary chat message until a host raises a threshold. |
+| `forum.moderation.default_trust_level` | int | `100` | no | Base trust level assigned to an unseeded member; permissive by default so a forum post behaves like an ordinary message until a host raises a threshold. |
 | `forum.moderation.content_limits.below_trust_level` | int | `10` | no | Trust-level threshold below which the post-content caps below activate; above it the gate never fires. |
 | `forum.moderation.content_limits.max_links` | `?int` | `null` (cap off) | no | Max links allowed in a post from a member below the threshold. |
 | `forum.moderation.content_limits.max_mentions` | `?int` | `null` (cap off) | no | Max mentions allowed in a post from a member below the threshold. |

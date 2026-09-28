@@ -9,7 +9,7 @@ use Chatom\Members\Enums\MemberRole;
 use Illuminate\Validation\Rules\Enum;
 
 /**
- * Validates adding a member to a channel: the target actor id and their initial
+ * Validates adding a member to a channel: the target actor identifier and their initial
  * role.
  */
 final class AddMemberRequest extends ChatomFormRequest

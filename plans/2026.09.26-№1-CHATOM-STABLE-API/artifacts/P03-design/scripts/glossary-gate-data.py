@@ -73,7 +73,12 @@ def build():
             if line.strip():
                 path, regex, reason = line.split("\t")
                 allow.append({"path": path, "regex": regex, "reason": reason})
+    preserved = json.loads(subprocess.run(
+        ["php", str(PLAN / "artifacts/P03-design/scripts/rename-terms.php"), "preservations"],
+        check=True, capture_output=True, text=True, cwd=ROOT,
+    ).stdout)
     return {
+        "preserve": preserved,
         "schema": "chatom-glossary-gate/v1",
         "source": "PLAN2 root/glossary.md (chatom-glossary-v1) + P03 rename rules; regenerate with the plan script, do not edit by hand",
         "forbidden": sorted(forbidden, key=lambda f: f["id"]),

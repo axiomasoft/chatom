@@ -21,7 +21,7 @@ use Illuminate\Contracts\Container\Container;
  * The per-viewer projection READ-path hook (Part A, plan OQ#4). Given a page of
  * messages and the acting viewer, it builds the viewer-scoped `viewer_state` block
  * the MessageResource nests — the bits a SHARED aggregate cannot carry: the
- * viewer's own reactions and, per stateful extension kind, the viewer's own
+ * viewer's own reactions and, per stateful extension-node, the viewer's own
  * interaction state (a poll's `voted`/`option_ids`).
  *
  * It is a read-only Service-layer evaluator: it persists NOTHING and accepts no

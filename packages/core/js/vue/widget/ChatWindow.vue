@@ -91,7 +91,7 @@ const heading = computed(() => {
 // A polite live region announces a freshly-arrived message without stealing
 // focus (plan §5.3 `aria-live="polite"`). We surface only the LATEST incoming
 // (not-own) message so a burst does not spam the buffer, and reset on channel
-// switch so the announcement always belongs to the open conversation.
+// switch so the announcement always belongs to the open channel.
 const liveMessage = ref("");
 const messages = useSelector(chat.store.state, (s) => {
   const id = props.activeChannelId;

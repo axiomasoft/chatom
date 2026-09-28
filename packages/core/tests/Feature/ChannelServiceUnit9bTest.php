@@ -153,7 +153,7 @@ it('cursor-paginates message-less channels created via the service without an il
         unit9bService()->create(new CreateChannelData(
             type: 'messaging',
             createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149',
-            name: "Room {$i}",
+            name: "channel {$i}",
         ));
     }
 

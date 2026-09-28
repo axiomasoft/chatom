@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Read-only actor projection for a committed extension action.
+ * Read-only actor projection for a committed action.
  *
  * Replay calls this instead of {@see ExtensionHandler::handle()} so a retry
  * cannot mutate the child row again. The result is the actor's own view, not

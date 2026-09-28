@@ -44,7 +44,7 @@ readonly class ReactionService
     ) {}
 
     /**
-     * Add an actor's emoji reaction to a message (idempotent on
+     * Add an actor's reaction to a message (idempotent on
      * message+user+emoji), refresh the message's reaction_summary, and fire
      * ReactionAdded ONLY on a real transition — when the row was created. The same
      * actor re-adding the same emoji returns the existing row without re-firing the
@@ -116,7 +116,7 @@ readonly class ReactionService
     }
 
     /**
-     * Remove an actor's emoji reaction (idempotent), refresh the message's
+     * Remove an actor's reaction (idempotent), refresh the message's
      * reaction_summary, and fire ReactionRemoved ONLY on a real transition — when a
      * row was actually deleted. Removing a reaction that was never there succeeds
      * without firing the event (event = state transition, not request).

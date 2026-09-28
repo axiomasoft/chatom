@@ -330,11 +330,11 @@ it('does NOT project a search document for a chat (default-space) message', func
         'notifications' => true,
     ]);
 
-    // Post a chat message through the same core store path but on the DEFAULT space
+    // Post a message through the same core store path but on the DEFAULT space
     // (no space param) — the forum-scoped listener must ignore it.
     $response = test()->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
-        ['body' => 'a plain chat message'],
+        ['body' => 'a plain message'],
         fsearchHeaders('e703445c-3aee-58c3-a7c3-034b500d742a'),
     )->assertCreated();
 
