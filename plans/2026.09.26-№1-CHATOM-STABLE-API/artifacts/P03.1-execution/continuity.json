@@ -1,11 +1,13 @@
 {
-  "outcome": "waiting-owner",
-  "reason": "owner-wait",
+  "outcome": "continue-root",
+  "reason": "authorized-scope-complete",
   "evidence": [
-    "batch:098a72f8e29c1f2d319185364234e124b6e7bb2faf00034c62064895f1253037",
+    "batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "loaded-inputs:reusable",
-    "cold-start-cost:0"
+    "cold-start-cost:0",
+    "lifecycle:scope-complete",
+    "checkpoint:artifacts/P03.1-execution/checkpoint.md"
   ],
-  "runnable": false,
+  "runnable": true,
   "schema_version": "session-continuity-decision/v1"
 }

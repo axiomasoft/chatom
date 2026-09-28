@@ -1,7 +1,5 @@
-# P03.1 owner gate checkpoint
+# P03.1 scope complete
 
-Implementation is preserved in the worktree and its scoped commit. Required reads and item spec were not amended. Owner answer to D38 is pending; do not treat elapsed time as consent.
+D38 accepted under owner delegation; P03.1 closed GREEN. Product implementation d9eacef is unchanged by the acceptance correction. Evidence and current receipts are in this directory.
 
-After explicit approval: record authorization, apply the two exact acceptance amendments, rebind changed contract/design bookkeeping using existing evidence (no new product changes), resume P03.1, run the final structural delta, pre_final allow, terminal GREEN event, inline finalize and scoped commit. Existing product evidence remains current until its inputs change. Do not execute P03.2 without a new invocation.
-
-Logs and before/after proof are in this directory; full raw execution logs remain in var/p03. Temporary PHP container is chatom-p031-01a0e7c8 (PHP 8.4.25, SQLite :memory:, ripgrep installed); stop it after the checkpoint. Restart or recreate it for a required verification delta.
+Next recommendation: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.2, implementation/medium, continue-root. Successor is outside the completed authorization.

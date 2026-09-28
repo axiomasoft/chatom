@@ -1,27 +1,27 @@
 # HANDOFF — 2026-09-28 — after P03.1
 
-**Next:** waiting: owner accepts D38 acceptance correction → exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1
+**Next:** exec-items: task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.2
 
 | Параметр | Значение |
 | --- | --- |
-| Batch | B03-A (P03.1 only) |
+| Batch | B03-A |
 | Model | implementation |
 | Thinking | medium |
-| Context | waiting-owner |
+| Context | continue-root |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:098a72f8e29c1f2d319185364234e124b6e7bb2faf00034c62064895f1253037", "loaded-inputs:reusable", "cold-start-cost:0"], "outcome": "waiting-owner", "reason": "owner-wait", "runnable": false, "schema_version": "session-continuity-decision/v1"}
+{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P03.1-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** 295 core moves, 8 bridge removals, D21/L3 gates and mutations, snapshot/reference/docs regenerated; composer check (606 passed), all package suites/deps, Golden (82 passed), sensitivity and docs checks GREEN.
+**Done:** P03.1 closed GREEN after owner-delegated acceptance of D38. 295 core moves, 8 bridge removals; all affected Composer checks and negative controls GREEN. All eight target types exported, lost=[]; Golden data unchanged.
 
-**Remaining:** Owner decision D38 is required before acceptance amendment and P03.1 GREEN closure. P03.2 is not authorized by this invocation.
+**Remaining:** No work remains in the authorized P03.1 scope. P03.2 is recommended and requires a new owner invocation.
 
-**Open risks:** Six newly visible snapshot types plus two already exported Outbox contracts; three Golden PHP harness import changes required. Golden data unchanged. Default baseline guard RED predates this item; phase-base comparison GREEN. Two historical P01 completion-note lint errors remain non-gating.
+**Open risks:** Unchanged default-main baseline failure and two historical P01 completion-note errors remain recorded. Selecting P03.2 exposes pre-existing successor-preflight debt: missing read-budget contract and P03.3 references a terminal P01 item instead of its closure. No new P03.1 failures.
 
 **Checkpoint:** artifacts/P03.1-execution/checkpoint.md
 
-**Sources of truth:** decisions/D38-p031-acceptance-correction.md; artifacts/P03.1-execution/README.md; phases/P03/P03.1.state.md; journal.jsonl.
+**Sources of truth:** journal.jsonl; phases/P03/P03.1.state.md; decisions/D38-p031-acceptance-correction.md; artifacts/P03.1-execution/README.md.
 
 ## Запрошенный владельцем follow-up — до P03.1
 
