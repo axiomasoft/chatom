@@ -6,7 +6,7 @@ namespace Chatom\Repair\Contracts;
 
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -24,7 +24,7 @@ interface ProjectionRebuilder
      */
     public function catchUp(): bool;
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest;
+    public function inspect(Space $space, RepairScope $scope): RepairManifest;
 
-    public function applyOne(Panel $panel, string $id): void;
+    public function applyOne(Space $space, string $id): void;
 }

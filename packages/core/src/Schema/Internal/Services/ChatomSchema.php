@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 /**
  * Static migration helper over IdStrategyResolver. Migrations call these helpers
  * instead of hardcoding column types, so "uuid7 vs ulid vs bigint" stays driven
- * by config('chatom.ids.default') (or a per-panel override later). Mirrors the
+ * by config('chatom.ids.default') (or a per-space override later). Mirrors the
  * DocVaultSchema pattern: conditional column shape without regeneration.
  */
 final class ChatomSchema
@@ -43,11 +43,11 @@ final class ChatomSchema
     }
 
     /**
-     * Add the default-panel discriminator column.
+     * Add the default-space discriminator column.
      */
-    public static function panel(Blueprint $table): void
+    public static function space(Blueprint $table): void
     {
-        $table->string(column: 'panel')->default(value: 'default')->index();
+        $table->string(column: 'space')->default(value: 'default')->index();
     }
 
     /**

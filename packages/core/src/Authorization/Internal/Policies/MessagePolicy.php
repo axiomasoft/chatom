@@ -21,7 +21,7 @@ use Chatom\Messages\Models\Message;
  * The acting subject is a Chatable (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.
  *
- * Not final: a panel may swap in its own policy via Panel::policies(['message' =>
+ * Not final: a space may swap in its own policy via Space::policies(['message' =>
  * CustomMessagePolicy::class]) and reuse the grant logic through parent::. The
  * subclass must itself be `readonly` (PHP only lets a readonly class be extended
  * by another readonly class).
@@ -68,10 +68,10 @@ readonly class MessagePolicy
      */
     private function grantHolds(Chatable $actor, Message $message, ChannelAction $action): bool
     {
-        $panel = $this->panelOf($message);
+        $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
+        $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             return false;
@@ -80,7 +80,7 @@ readonly class MessagePolicy
         $member = $this->authorization->memberOf(
             channelId: $channelId,
             userId: $actor->getChatomId(),
-            panel: $panel,
+            space: $space,
         );
 
         if (! $member instanceof ChannelMember) {
@@ -94,10 +94,10 @@ readonly class MessagePolicy
         );
     }
 
-    private function panelOf(Message $message): ?string
+    private function spaceOf(Message $message): ?string
     {
-        $panel = $message->getAttribute('panel');
+        $space = $message->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

@@ -21,7 +21,7 @@ export interface UseChannels {
   loading: Readonly<Ref<boolean>>;
   /** The error thrown by the initial load, if any. */
   error: Readonly<Ref<unknown>>;
-  /** Re-run the channel-list load (e.g. after an auth/panel change). */
+  /** Re-run the channel-list load (e.g. after an auth/space change). */
   reload(): Promise<void>;
 }
 

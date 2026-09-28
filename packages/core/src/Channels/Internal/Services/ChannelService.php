@@ -10,7 +10,7 @@ use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Data\ChannelTransitionResult;
 use Chatom\Channels\Data\CreateChannelData;
@@ -33,9 +33,9 @@ use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -46,7 +46,7 @@ use RuntimeException;
 
 /**
  * The thin orchestration point for channel and membership lifecycle. All
- * persistence runs through the panel-aware ChannelRepository (D3/D13); this
+ * persistence runs through the space-aware ChannelRepository (D3/D13); this
  * service only sequences the row work inside a transaction and dispatches the
  * domain events. No queries or where-chains live here — those are the
  * repository's job.
@@ -72,10 +72,10 @@ final readonly class ChannelService
 
     public function __construct(
         private ChannelRepository $channels,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private Dispatcher $events,
         private ChannelPolicy $channelPolicy,
-        private PanelPolicyResolver $policies,
+        private SpacePolicyResolver $policies,
         private Audits $audits,
     ) {}
 
@@ -87,10 +87,10 @@ final readonly class ChannelService
      */
     public function create(CreateChannelData $data): Channel
     {
-        $this->assertChannelTypeAllowed($data->type, $data->panel);
+        $this->assertChannelTypeAllowed($data->type, $data->space);
 
         /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
-        $result = PanelTransaction::run($this->panels->get($data->panel ?? 'default'), function () use ($data): array {
+        $result = SpaceTransaction::run($this->spaces->get($data->space ?? 'default'), function () use ($data): array {
             $channel = $this->channels->create(
                 attributes: [
                     'type' => $data->type,
@@ -100,20 +100,20 @@ final readonly class ChannelService
                     'settings' => $data->settings === [] ? null : $data->settings,
                     'extra_data' => $data->extraData === [] ? null : $data->extraData,
                 ],
-                panel: $data->panel,
+                space: $data->space,
             );
 
             $seated = [
-                $this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, panel: $data->panel),
+                $this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, space: $data->space),
             ];
 
             foreach ($this->memberIdsExcept($data->memberIds, $data->createdBy) as $userId) {
-                $seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, panel: $data->panel);
+                $seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, space: $data->space);
             }
 
-            $panelModel = $this->panels->get($data->panel ?? 'default');
+            $spaceModel = $this->spaces->get($data->space ?? 'default');
             OutboundIntent::stage(
-                panel: $panelModel,
+                space: $spaceModel,
                 event: OutboxEvent::ChannelCreated,
                 eventId: 'channel.created:'.$channel->getKey(),
                 payload: ['channel_id' => (string) $channel->getKey()],
@@ -123,7 +123,7 @@ final readonly class ChannelService
 
             foreach ($seated as $member) {
                 OutboundIntent::stage(
-                    panel: $panelModel,
+                    space: $spaceModel,
                     event: OutboxEvent::MemberAdded,
                     eventId: 'member.added:'.$member->getKey(),
                     payload: [
@@ -155,23 +155,23 @@ final readonly class ChannelService
      * repeated calls converge on one frozen channel. Both actors are seated.
      *
      * D15 constraint — uuid-only: the deterministic id is a UUIDv5 hash, which
-     * needs a uuid key column. On a panel whose id strategy is bigint or ulid this
+     * needs a uuid key column. On a space whose id strategy is bigint or ulid this
      * is impossible (the hash would collide to id=0 or fail the ulid format), so
      * direct() fails fast with DirectChannelsUnsupportedException. The default
-     * panel is uuid7, so direct() works out of the box there.
+     * space is uuid7, so direct() works out of the box there.
      *
      * Persistence runs in one transaction; ChannelCreated and MemberAdded fire
      * AFTER it commits (F10) — a failing listener can never roll back the channel.
      *
-     * @throws DirectChannelsUnsupportedException when the panel is not uuid-keyed
+     * @throws DirectChannelsUnsupportedException when the space is not uuid-keyed
      */
-    public function direct(Chatable $a, Chatable $b, ?string $panel = null): Channel
+    public function direct(Chatable $a, Chatable $b, ?string $space = null): Channel
     {
-        $this->assertSupportsDirectChannels($panel);
+        $this->assertSupportsDirectChannels($space);
 
         $channelId = $this->directChannelId(a: $a, b: $b);
 
-        $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
+        $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
         if ($existing instanceof Channel) {
             return $existing;
@@ -179,8 +179,8 @@ final readonly class ChannelService
 
         try {
             /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
-            $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use ($channelId, $a, $b, $panel): ?array {
-                $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
+            $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use ($channelId, $a, $b, $space): ?array {
+                $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
                 if ($existing instanceof Channel) {
                     return null;
@@ -193,12 +193,12 @@ final readonly class ChannelService
                         'created_by' => $a->getChatomId(),
                         'frozen' => true,
                     ],
-                    panel: $panel,
+                    space: $space,
                 );
 
                 $seated = [
-                    $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, panel: $panel),
-                    $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, panel: $panel),
+                    $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, space: $space),
+                    $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, space: $space),
                 ];
 
                 return [$channel, $seated];
@@ -206,7 +206,7 @@ final readonly class ChannelService
         } catch (UniqueConstraintViolationException $exception) {
             // A concurrent creator may have committed the deterministic id while
             // this transaction waited on its unique key. Read only after rollback.
-            $existing = $this->channels->findDirectChannel(channelId: $channelId, panel: $panel);
+            $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
             if (! $existing instanceof Channel) {
                 throw $exception;
@@ -218,7 +218,7 @@ final readonly class ChannelService
         // Another writer won the race inside the transaction: return the existing
         // channel without re-firing creation events.
         if ($result === null) {
-            return $this->channels->findDirectChannel(channelId: $channelId, panel: $panel)
+            return $this->channels->findDirectChannel(channelId: $channelId, space: $space)
                 ?? throw new RuntimeException("Direct channel [{$channelId}] vanished after creation.");
         }
 
@@ -234,16 +234,16 @@ final readonly class ChannelService
     }
 
     /**
-     * A channel by key within a panel, or null when absent.
+     * A channel by key within a space, or null when absent.
      */
-    public function find(string $id, ?string $panel = null): ?Channel
+    public function find(string $id, ?string $space = null): ?Channel
     {
-        return $this->channels->find(id: $id, panel: $panel);
+        return $this->channels->find(id: $id, space: $space);
     }
 
     /**
      * Cursor-paginated channels the actor belongs to (cursor-only, ADR-003),
-     * newest-activity first and panel-aware.
+     * newest-activity first and space-aware.
      *
      * @return CursorPaginator<int, Channel>
      */
@@ -255,7 +255,7 @@ final readonly class ChannelService
             includeArchived: $criteria->includeArchived,
             cursor: $criteria->cursor,
             limit: $criteria->limit,
-            panel: $criteria->panel,
+            space: $criteria->space,
         );
     }
 
@@ -293,16 +293,16 @@ final readonly class ChannelService
         MemberRole $role = MemberRole::Member,
         ?Chatable $caller = null,
     ): ChannelMember {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $role, $panel, $caller, $actor): MembershipTransitionResult {
+        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $role, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
-                panel: $panel,
+                space: $space,
             );
 
             if (! $this->channelPolicy->addMember(caller: $caller, channel: $context->channel, target: $actor)) {
@@ -310,7 +310,7 @@ final readonly class ChannelService
             }
 
             return $this->stageMembership(
-                panel: $this->panel($panel),
+                space: $this->space($space),
                 channelId: $channelId,
                 result: $this->channels->transitionMembershipAdd(context: $context, role: $role),
                 event: OutboxEvent::MemberAdded,
@@ -332,16 +332,16 @@ final readonly class ChannelService
      */
     public function removeMember(Channel $channel, Chatable $actor, ?Chatable $caller = null): void
     {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $panel, $caller, $actor): MembershipTransitionResult {
+        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
-                panel: $panel,
+                space: $space,
             );
 
             if (! $this->channelPolicy->removeMember(caller: $caller, channel: $context->channel, target: $actor)) {
@@ -349,7 +349,7 @@ final readonly class ChannelService
             }
 
             return $this->stageMembership(
-                panel: $this->panel($panel),
+                space: $this->space($space),
                 channelId: $channelId,
                 result: $this->channels->transitionMembershipRemove(context: $context),
                 event: OutboxEvent::MemberRemoved,
@@ -388,16 +388,16 @@ final readonly class ChannelService
         ?int $expectedRevision = null,
         ?Chatable $caller = null,
     ): ChannelMember {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $role, $expectedRevision, $panel, $caller, $actor): MembershipTransitionResult {
+        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $role, $expectedRevision, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
-                panel: $panel,
+                space: $space,
             );
 
             if (! $this->channelPolicy->changeMemberRole(caller: $caller, channel: $context->channel, target: $actor)) {
@@ -409,7 +409,7 @@ final readonly class ChannelService
             }
 
             return $this->stageMembership(
-                panel: $this->panel($panel),
+                space: $this->space($space),
                 channelId: $channelId,
                 result: $this->channels->transitionMembershipRole(
                     context: $context,
@@ -457,16 +457,16 @@ final readonly class ChannelService
         ?DateTimeInterface $until = null,
         ?Chatable $caller = null,
     ): ChannelMember {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = PanelTransaction::run($this->panel($panel), function () use ($channelId, $userId, $until, $panel, $caller, $actor): MembershipTransitionResult {
+        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $until, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
-                panel: $panel,
+                space: $space,
             );
 
             if (! $this->channelPolicy->muteMember(caller: $caller, channel: $context->channel, target: $actor)) {
@@ -550,11 +550,11 @@ final readonly class ChannelService
         string $operation,
         array $attributes = [],
     ): ChannelTransitionResult {
-        $panel = $this->panel($this->panelOf($channel));
+        $space = $this->space($this->spaceOf($channel));
         $channelId = (string) $channel->getKey();
 
-        return PanelTransaction::run($panel, function () use ($panel, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
-            $locked = $this->channels->lockChannelTransition(channelId: $channelId, panel: $panel->getId());
+        return SpaceTransaction::run($space, function () use ($space, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
+            $locked = $this->channels->lockChannelTransition(channelId: $channelId, space: $space->getId());
             $policy = $this->policies->forChannel($locked);
             $allowed = $operation === 'update'
                 ? $policy->update($actor, $locked)
@@ -569,7 +569,7 @@ final readonly class ChannelService
 
                 if ($deleted->code === ChannelTransitionCode::Created) {
                     OutboundIntent::stage(
-                        panel: $panel,
+                        space: $space,
                         event: OutboxEvent::ChannelArchived,
                         eventId: 'channel.archived:'.$channelId.':'.$expectedRevision,
                         payload: ['channel_id' => $channelId, 'archived' => true],
@@ -594,7 +594,7 @@ final readonly class ChannelService
             if ($updated->code === ChannelTransitionCode::Created) {
                 $event = $operation === 'update' ? OutboxEvent::ChannelUpdated : OutboxEvent::ChannelArchived;
                 OutboundIntent::stage(
-                    panel: $panel,
+                    space: $space,
                     event: $event,
                     eventId: $event->value.':'.$channelId.':'.$expectedRevision,
                     payload: ['channel_id' => $channelId],
@@ -608,7 +608,7 @@ final readonly class ChannelService
     }
 
     private function stageMembership(
-        Panel $panel,
+        Space $space,
         string $channelId,
         MembershipTransitionResult $result,
         OutboxEvent $event,
@@ -616,7 +616,7 @@ final readonly class ChannelService
     ): MembershipTransitionResult {
         if ($result->code === MembershipTransitionCode::Created) {
             OutboundIntent::stage(
-                panel: $panel,
+                space: $space,
                 event: $event,
                 eventId: $eventId,
                 payload: ['channel_id' => $channelId],
@@ -646,13 +646,13 @@ final readonly class ChannelService
      * when to fire MemberAdded so creation events can be deferred until after the
      * transaction commits (F10).
      */
-    private function seat(Channel $channel, string|int $userId, MemberRole $role, ?string $panel): ChannelMember
+    private function seat(Channel $channel, string|int $userId, MemberRole $role, ?string $space): ChannelMember
     {
         $channelId = (string) $channel->getKey();
         $context = $this->channels->lockMembershipTransition(
             channelId: $channelId,
             userId: $userId,
-            panel: $panel,
+            space: $space,
         );
         $result = $this->channels->transitionMembershipAdd(context: $context, role: $role, bootstrap: true);
 
@@ -699,24 +699,24 @@ final readonly class ChannelService
         return $result->member;
     }
 
-    private function panel(?string $panelId): Panel
+    private function space(?string $spaceId): Space
     {
-        return $this->panels->get($panelId ?? 'default');
+        return $this->spaces->get($spaceId ?? 'default');
     }
 
     /**
-     * Enforce the panel's channel-type scope: when the panel restricts the types
+     * Enforce the space's channel-type scope: when the space restricts the types
      * it accepts (allowedChannelTypes is not null), a create() of any other type
      * fails fast before the transaction opens. An unset scope (null) allows every
-     * registered type, so behaviour is identical to before (panel-override ??
+     * registered type, so behaviour is identical to before (space-override ??
      * global). This is an extra restriction on top of the channel-type existence
      * check; direct() bypasses it (the internal 'direct' type is a dedicated API).
      *
      * @throws InvalidChannelTypeException
      */
-    private function assertChannelTypeAllowed(string $type, ?string $panel): void
+    private function assertChannelTypeAllowed(string $type, ?string $space): void
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
         $allowed = $resolved->allowedChannelTypes();
 
         if ($allowed === null || in_array($type, $allowed, true)) {
@@ -724,27 +724,27 @@ final readonly class ChannelService
         }
 
         throw new InvalidChannelTypeException(
-            "Channel type [{$type}] is not allowed on panel [{$resolved->getId()}].",
+            "Channel type [{$type}] is not allowed on space [{$resolved->getId()}].",
         );
     }
 
     /**
      * Guard the D15 uuid-only constraint: a deterministic DM id is a UUIDv5 hash,
-     * so the target panel must use a uuid id strategy. A bigint or ulid key cannot
+     * so the target space must use a uuid id strategy. A bigint or ulid key cannot
      * hold the hash, so we fail fast before touching the database.
      *
      * @throws DirectChannelsUnsupportedException
      */
-    private function assertSupportsDirectChannels(?string $panel): void
+    private function assertSupportsDirectChannels(?string $space): void
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
         $strategy = $resolved->idStrategyKey();
 
         if (in_array($strategy, self::DIRECT_ID_STRATEGIES, true)) {
             return;
         }
 
-        throw DirectChannelsUnsupportedException::forPanel(panel: $resolved->getId(), strategy: $strategy);
+        throw DirectChannelsUnsupportedException::forSpace(space: $resolved->getId(), strategy: $strategy);
     }
 
     /**
@@ -779,13 +779,13 @@ final readonly class ChannelService
     }
 
     /**
-     * The panel a channel lives on, read from its discriminator column (null for
-     * the default panel, matching the repository's null-resolves-default rule).
+     * The space a channel lives on, read from its discriminator column (null for
+     * the default space, matching the repository's null-resolves-default rule).
      */
-    private function panelOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): ?string
     {
-        $panel = $channel->getAttribute('panel');
+        $space = $channel->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

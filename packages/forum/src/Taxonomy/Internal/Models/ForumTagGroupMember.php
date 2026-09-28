@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ForumTagGroupMember extends Model
 {
-    use UsesForumPanel;
+    use UsesForumSpace;
 
     public const TABLE = 'chatom_forum_tag_group_members';
 

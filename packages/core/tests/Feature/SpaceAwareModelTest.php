@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Models\Message;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Proves the D13 space-aware mechanic: a CONCRETE per-space model (a thin
+ * subclass of a Chatom\Models\* base that declares $chatomSpace) resolves its
+ * table and key strategy through the SpaceRegistry instead of the shared
+ * default-space config — without a runtime $table footgun.
+ *
+ * A prefixed space ('demo' -> demo_chat_*) is registered into the container
+ * registry and its tables are built via SpaceTablesBuilder; the per-space models
+ * then read/write that prefixed schema. RefreshDatabase is intentionally absent:
+ * the space tables are created directly so they coexist with the shipped
+ * chatom_* schema and prove physical isolation between spaces.
+ */
+beforeEach(function (): void {
+    $this->space = (new Space)->id('demo')->tablePrefix('demo_chat');
+
+    $registry = new SpaceRegistry;
+    $registry->register($this->space);
+    app()->instance(SpaceRegistry::class, $registry);
+
+    (new SpaceTablesBuilder)->createAll($this->space);
+});
+
+afterEach(function (): void {
+    (new SpaceTablesBuilder)->dropAll($this->space);
+});
+
+it('resolves getTable() through the space for a per-space model', function (): void {
+    expect((new DemoChannel)->getTable())->toBe('demo_chat_channels')
+        ->and((new DemoMessage)->getTable())->toBe('demo_chat_messages');
+});
+
+it('leaves the base default-space models on the shared schema', function (): void {
+    // The base models do NOT use HasChatomSpace, so the registered demo definition
+    // must not change where they write — physical isolation between spaces.
+    expect((new Channel)->getTable())->toBe(config('chatom.table_names.channels'))
+        ->and((new Message)->getTable())->toBe(config('chatom.table_names.messages'));
+});
+
+it('persists a per-space model into the prefixed table', function (): void {
+    $channel = DemoChannel::query()->create([
+        'type' => 'group',
+        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+    ]);
+
+    expect($channel->getKey())->toBeString()->not->toBeEmpty()
+        ->and(Schema::hasTable('demo_chat_channels'))->toBeTrue();
+
+    $message = DemoMessage::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'type' => MessageType::Regular,
+        'status' => 'sent',
+    ]);
+
+    // The row physically lives in the prefixed table, queried via the per-space
+    // model — the binding the registry resolved is real, not just a string.
+    expect(DemoMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
+        ->and(DemoMessage::query()->getQuery()->from)->toBe('demo_chat_messages');
+});
+
+it('follows an explicit per-space id strategy regardless of the global default', function (): void {
+    config()->set('chatom.ids.default', 'bigint');
+
+    $space = (new Space)->id('ulidspace')->tablePrefix('ulidspace_chat')->idStrategy('ulid');
+
+    $registry = new SpaceRegistry;
+    $registry->register($space);
+    app()->instance(SpaceRegistry::class, $registry);
+
+    expect((new UlidSpaceChannel)->getKeyType())->toBe('string')
+        ->and((new UlidSpaceChannel)->getIncrementing())->toBeFalse();
+});
+
+/**
+ * Thin per-space models for the test, exactly what chatom:make-space scaffolds:
+ * a base-model subclass with HasChatomSpace plus the space and entity it belongs
+ * to. getTable() and the key strategy resolve through the registry.
+ */

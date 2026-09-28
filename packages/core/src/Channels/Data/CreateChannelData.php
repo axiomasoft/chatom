@@ -18,7 +18,7 @@ final readonly class CreateChannelData
     public function __construct(
         public string $type,
         public string|int $createdBy,
-        public ?string $panel = null,
+        public ?string $space = null,
         public ?string $name = null,
         public ?string $title = null,
         public array $memberIds = [],

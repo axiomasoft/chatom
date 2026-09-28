@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives ChannelService end-to-end on the default panel against the real SQLite
+ * Drives ChannelService end-to-end on the default space against the real SQLite
  * schema: channel + roster creation with the ChannelCreated/MemberAdded fan-out,
  * the deterministic idempotent direct() get-or-create (D15), cursor-paginated
  * listing, and the membership lifecycle (add/remove/role/mute/archive/delete).

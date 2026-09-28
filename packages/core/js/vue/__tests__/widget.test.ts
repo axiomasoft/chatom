@@ -207,7 +207,7 @@ describe("ChatomWidget — Escape closes and restores focus to the launcher", ()
 });
 
 describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
-  it("wrapping Tab off the last focusable returns to the first; the panel is the dialog", async () => {
+  it("wrapping Tab off the last focusable returns to the first; the window is the dialog", async () => {
     const { fetch } = makeFetch([
       { json: channelPage([channelRecord("a", "Alpha")]) },
     ]);

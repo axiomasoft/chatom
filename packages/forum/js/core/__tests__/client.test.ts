@@ -4,7 +4,7 @@ import {
   ChatomApiError,
   ForumClient,
   createForumClient,
-  DEFAULT_FORUM_PANEL,
+  DEFAULT_FORUM_SPACE,
 } from "../index.js";
 import { makeFetch } from "./helpers.js";
 
@@ -157,8 +157,8 @@ describe("getTopic", () => {
   });
 });
 
-describe("reply (core message send with the forum panel)", () => {
-  it("POSTs /channels/{id}/messages threading the default forum panel", async () => {
+describe("reply (core message send with the forum space)", () => {
+  it("POSTs /channels/{id}/messages threading the default forum space", async () => {
     const message = { id: "01M", channel_id: "01C", body: "A reply" };
     const { forum, fake } = client([{ status: 201, json: message }]);
 
@@ -171,19 +171,19 @@ describe("reply (core message send with the forum panel)", () => {
     expect(req.method).toBe("POST");
     const url = new URL(req.url);
     expect(url.pathname).toBe("/api/v1/chatom/channels/01C/messages");
-    expect(url.searchParams.get("panel")).toBe(DEFAULT_FORUM_PANEL);
+    expect(url.searchParams.get("space")).toBe(DEFAULT_FORUM_SPACE);
     expect(req.body).toEqual({ body: "A reply", client_message_id: "c-1" });
     expect(result).toEqual(message);
   });
 
-  it("honours a custom forum panel from client options", async () => {
+  it("honours a custom forum space from client options", async () => {
     const { forum, fake } = client([{ status: 201, json: { id: "01M" } }], {
-      panel: "community",
+      space: "community",
     });
 
     await forum.reply("01C", { body: "hi" });
 
-    expect(new URL(fake.last().url).searchParams.get("panel")).toBe(
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe(
       "community",
     );
   });

@@ -11,33 +11,33 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Eloquent\Collection;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class AttachmentPurgeParticipant implements MessagePurgeParticipant
 {
-    public function blocksPurge(Panel $panel, string $messageId): bool
+    public function blocksPurge(Space $space, string $messageId): bool
     {
         return false;
     }
 
-    public function purge(Panel $panel, Message $message): void
+    public function purge(Space $space, Message $message): void
     {
         foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
-            if ($participant->blocksPurge($panel, (string) $message->getKey())) {
+            if ($participant->blocksPurge($space, (string) $message->getKey())) {
                 throw new MessageRejectedException(reason: 'attachment_purge_blocked');
             }
         }
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('attachments');
+        $connection = SpaceTransaction::connection($space);
+        $table = $space->table('attachments');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return;
         }
 
-        $attachmentModel = $panel->model('attachment');
+        $attachmentModel = $space->model('attachment');
 
         if (! class_exists($attachmentModel)) {
             // A core-only install has no attachment model or storage driver. A
@@ -59,7 +59,7 @@ final class AttachmentPurgeParticipant implements MessagePurgeParticipant
                 $locator = $attachment->storage_key ?: $attachment->url;
 
                 if ($locator !== '') {
-                    $name = $attachment->storage_driver ?: $panel->driverOverride('storage');
+                    $name = $attachment->storage_driver ?: $space->driverOverride('storage');
                     $driver = app(ChatManager::class)->storageDriver($name);
 
                     if (! $driver->delete($locator)) {

@@ -35,9 +35,9 @@ use Illuminate\Support\Carbon;
  */
 final class ForumModerationAction extends Model
 {
-    use \Chatom\Forum\Moderation\Internal\Models\UsesForumPanel, HasChatomKey {
-        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+    use HasChatomKey, UsesForumSpace {
+        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_moderation';

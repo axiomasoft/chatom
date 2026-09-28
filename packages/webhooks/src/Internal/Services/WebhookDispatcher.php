@@ -6,8 +6,8 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Str;
 
 /**
@@ -30,21 +30,21 @@ final class WebhookDispatcher
      *
      * @param  array<string, mixed>  $payload
      */
-    public function dispatch(OutboxEvent $event, array $payload, ?string $panel = null): FanoutOutcome
+    public function dispatch(OutboxEvent $event, array $payload, ?string $space = null): FanoutOutcome
     {
         $eventId = $this->eventId(event: $event, payload: $payload);
-        $panelId = $panel ?? 'default';
-        $resolved = app(PanelRegistry::class)->get($panelId);
+        $spaceId = $space ?? 'default';
+        $resolved = app(SpaceRegistry::class)->get($spaceId);
         $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
 
         $result = app(OutboxWriter::class)->stage(
-            panel: $resolved,
+            space: $resolved,
             event: $event->value,
             eventId: $eventId,
             payload: $payload,
             topic: $topic,
         );
-        $ids = PanelTransaction::connection($resolved)->table($resolved->table('webhook_deliveries'))
+        $ids = SpaceTransaction::connection($resolved)->table($resolved->table('webhook_deliveries'))
             ->where('event_id', $eventId)->pluck('id')->map(static fn ($id): string => (string) $id)->all();
 
         return new FanoutOutcome(

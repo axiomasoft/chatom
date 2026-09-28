@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Console;
 
 use Chatom\Messages\Internal\Actions\BackfillMessagePositions;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Console\Command;
 
 /**
@@ -13,15 +13,15 @@ use Illuminate\Console\Command;
  */
 final class BackfillMessagePositionsCommand extends Command
 {
-    protected $signature = 'chatom:backfill-message-positions {panel=default : Panel id}';
+    protected $signature = 'chatom:backfill-message-positions {space=default : Space id}';
 
     protected $description = 'Backfill message positions for rows missing a position';
 
-    public function handle(BackfillMessagePositions $backfill, PanelRegistry $panels): int
+    public function handle(BackfillMessagePositions $backfill, SpaceRegistry $spaces): int
     {
-        $panel = $panels->get((string) $this->argument('panel'));
-        $backfill->execute(panel: $panel);
-        $this->components->info("Backfilled message positions for panel [{$panel->getId()}].");
+        $space = $spaces->get((string) $this->argument('space'));
+        $backfill->execute(space: $space);
+        $this->components->info("Backfilled message positions for space [{$space->getId()}].");
 
         return self::SUCCESS;
     }

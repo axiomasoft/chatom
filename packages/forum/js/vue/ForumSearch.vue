@@ -93,19 +93,19 @@ function submit(): void {
 .chatom-forum-search {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
   color: var(--chatom-color-text, #111);
   font-family: var(--chatom-font-sans, system-ui, sans-serif);
 }
 
 .chatom-forum-search__form {
   display: flex;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-search__input {
   flex: 1;
-  padding: var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -115,7 +115,7 @@ function submit(): void {
 
 .chatom-forum-search__submit,
 .chatom-forum-search__more {
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -136,15 +136,15 @@ function submit(): void {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-search__result-button {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
   inline-size: 100%;
-  padding: var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);

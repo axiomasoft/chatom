@@ -11,14 +11,14 @@ use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\ReadReceiptService;
 use Chatom\Realtime\Internal\Services\PresenceService;
 use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Spaces\ChatPanelProvider;
-use Chatom\Spaces\Exceptions\UnknownPanelException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 
 /**
  * The public entry point and façade target for the whole chat domain (Appendix C):
- * one object that hands out the six orchestration services and the panel registry,
+ * one object that hands out the six orchestration services and the space registry,
  * so consumers reach every capability through `Chatom::messages()->send(...)` etc.
  * without wiring each service by hand. It is a thin accessor — all behaviour lives
  * in the injected services; this only exposes them.
@@ -33,7 +33,7 @@ final readonly class Chatom
         private ReadReceiptService $readReceipts,
         private TypingService $typing,
         private PresenceService $presence,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     public function channels(): ChannelService
@@ -72,35 +72,35 @@ final readonly class Chatom
     }
 
     /**
-     * A registered panel by name (F6); the default panel resolves under 'default'.
+     * A registered space by name (F6); the default space resolves under 'default'.
      *
-     * @throws UnknownPanelException when the panel is unknown
+     * @throws UnknownSpaceException when the space is unknown
      */
-    public function panel(string $name = 'default'): Panel
+    public function space(string $name = 'default'): Space
     {
-        return $this->panels->get($name);
+        return $this->spaces->get($name);
     }
 
     /**
-     * The central panel registry (F6).
+     * The central space registry (F6).
      */
-    public function panels(): PanelRegistry
+    public function spaces(): SpaceRegistry
     {
-        return $this->panels;
+        return $this->spaces;
     }
 
     /**
-     * Register a panel into the registry at runtime, either from a configured
-     * provider or a ready-built panel value object.
+     * Register a space into the registry at runtime, either from a configured
+     * provider or a ready-built space value object.
      */
-    public function registerPanel(ChatPanelProvider|Panel $panel): void
+    public function registerSpace(ChatSpaceProvider|Space $space): void
     {
-        if ($panel instanceof ChatPanelProvider) {
-            $this->panels->registerProvider($panel);
+        if ($space instanceof ChatSpaceProvider) {
+            $this->spaces->registerProvider($space);
 
             return;
         }
 
-        $this->panels->register($panel);
+        $this->spaces->register($space);
     }
 }

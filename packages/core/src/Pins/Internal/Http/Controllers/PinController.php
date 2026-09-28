@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
@@ -31,7 +31,7 @@ final class PinController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -87,12 +87,12 @@ final class PinController extends Controller
     }
 
     /**
-     * Resolve a route-bound message through the read repository (panel-aware), 404
+     * Resolve a route-bound message through the read repository (space-aware), 404
      * on absence.
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");
@@ -102,12 +102,12 @@ final class PinController extends Controller
     }
 
     /**
-     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence.
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

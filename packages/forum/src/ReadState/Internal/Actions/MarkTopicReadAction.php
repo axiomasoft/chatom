@@ -9,7 +9,7 @@ use Chatom\Forum\ReadState\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateStoreRepository;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  * returns the resulting state row.
  *
  * The target position is EITHER an explicit post_number OR a message_id resolved to
- * its ordinal within the topic (panel-aware). A message_id that does not belong to the
+ * its ordinal within the topic (space-aware). A message_id that does not belong to the
  * topic is a 422 (a client cannot mark a foreign post read on this topic). The
  * resolved ordinal is clamped to the topic's current latest post so a client cannot
  * push the watermark past the last real post.
@@ -45,7 +45,7 @@ final readonly class MarkTopicReadAction
 
         $now = Carbon::now();
 
-        return PanelTransaction::run($this->context->panel(), fn (): ForumTopicUserState => $this->store->advanceWatermark(
+        return SpaceTransaction::run($this->context->space(), fn (): ForumTopicUserState => $this->store->advanceWatermark(
             memberId: $memberId,
             channelId: $channelId,
             postNumber: $postNumber,

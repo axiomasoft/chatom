@@ -13,7 +13,7 @@ use Chatom\Members\Enums\MemberRole;
  * role->action grant matrix (F4 config-flag honesty). Infra-dependent features
  * (push, search, automod) are NOT modelled here — they live as driver bindings.
  *
- * Strictly orthogonal to a Panel (ADR-006/F1): a panel references a type, it
+ * Strictly orthogonal to a Space (ADR-006/F1): a space references a type, it
  * does not absorb this configuration.
  */
 final readonly class ChannelTypeDefinition

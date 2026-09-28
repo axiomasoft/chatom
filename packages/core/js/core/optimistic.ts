@@ -53,8 +53,8 @@ export interface SendOptimisticOptions {
   senderId: string;
   /** Override the id factory (tests). */
   generateId?: ClientMessageIdFactory;
-  /** Panel override threaded into the REST call. */
-  panel?: string;
+  /** Space override threaded into the REST call. */
+  space?: string;
 }
 
 /**
@@ -84,7 +84,7 @@ export function sendOptimistic(
   store.insertOptimistic(placeholder);
 
   const body: SendMessageInput = { ...input, client_message_id: clientMessageId };
-  const sendOptions = options.panel !== undefined ? { panel: options.panel } : {};
+  const sendOptions = options.space !== undefined ? { space: options.space } : {};
 
   const result = client.messages
     .send(channelId, body, sendOptions)
@@ -140,7 +140,7 @@ export function retryOptimistic(
     ...(existing.body !== null ? { body: existing.body } : {}),
     type: existing.type,
   };
-  const sendOptions = options.panel !== undefined ? { panel: options.panel } : {};
+  const sendOptions = options.space !== undefined ? { space: options.space } : {};
 
   const result = client.messages
     .send(channelId, body, sendOptions)
@@ -256,11 +256,11 @@ export async function reconcileChannelAfterReconnect(
   client: ChatomClient,
   store: ChatomStore,
   channelId: ChannelId,
-  options: { limit?: number; panel?: string } = {},
+  options: { limit?: number; space?: string } = {},
 ): Promise<void> {
   const page = await client.messages.list(channelId, {
     ...(options.limit !== undefined ? { limit: options.limit } : {}),
-    ...(options.panel !== undefined ? { panel: options.panel } : {}),
+    ...(options.space !== undefined ? { space: options.space } : {}),
   });
   // upsertMessages merges by id, so already-present rows are untouched and
   // anything missed during the gap is filled in.

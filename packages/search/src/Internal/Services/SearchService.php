@@ -9,7 +9,7 @@ use Chatom\ChatManager;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,22 +28,22 @@ final readonly class SearchService
     public function __construct(
         private ChatManager $manager,
         private MessageRepository $messages,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
      * Search a channel's message bodies, newest first, capped at the configured
      * limit. Results from a scalar-id driver are hydrated through the read
-     * repository (panel-aware); results that are already Message models (the
+     * repository (space-aware); results that are already Message models (the
      * DatabaseSearchDriver) pass through untouched.
      *
      * @return Collection<int, Message>
      */
     public function search(Channel $channel, string $query, ?int $limit = null): Collection
     {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
 
-        $driver = $this->panels->get($panel ?? 'default')->driverOverride('search');
+        $driver = $this->spaces->get($space ?? 'default')->driverOverride('search');
 
         $results = $this->manager->searchDriver($driver)->search(
             channelId: (string) $channel->getKey(),
@@ -51,28 +51,28 @@ final readonly class SearchService
             limit: $this->limit($limit),
         );
 
-        return $this->hydrate(results: $results, panel: $panel);
+        return $this->hydrate(results: $results, space: $space);
     }
 
     /**
      * Normalise a driver's results to Message models: a Message passes through, a
-     * scalar id is resolved through the read repository (panel-aware) and dropped
+     * scalar id is resolved through the read repository (space-aware) and dropped
      * when the row no longer exists, so a stale external index never surfaces a
      * phantom hit.
      *
      * @param  Collection<int, mixed>  $results
      * @return Collection<int, Message>
      */
-    private function hydrate(Collection $results, ?string $panel): Collection
+    private function hydrate(Collection $results, ?string $space): Collection
     {
         return $results
-            ->map(function (mixed $result) use ($panel): ?Message {
+            ->map(function (mixed $result) use ($space): ?Message {
                 if ($result instanceof Message) {
                     return $result;
                 }
 
                 if (is_string($result) || is_int($result)) {
-                    return $this->messages->find(id: (string) $result, panel: $panel);
+                    return $this->messages->find(id: (string) $result, space: $space);
                 }
 
                 return null;
@@ -91,13 +91,13 @@ final readonly class SearchService
     }
 
     /**
-     * The panel a channel lives on, read from its discriminator attribute (null
-     * for the default panel).
+     * The space a channel lives on, read from its discriminator attribute (null
+     * for the default space).
      */
-    private function panelOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): ?string
     {
-        $panel = $channel->getAttribute('panel');
+        $space = $channel->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

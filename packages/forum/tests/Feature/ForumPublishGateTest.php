@@ -24,7 +24,7 @@ use Illuminate\Testing\TestResponse;
 /**
  * Slice forum-7b (the pre-publish PIPELINE gate) end-to-end against the real
  * registered routes (chatom.forum.topics.store, chatom.messages.store on the forum
- * panel, chatom.forum.topics.show) on SQLite + Null/spy drivers.
+ * space, chatom.forum.topics.show) on SQLite + Null/spy drivers.
  *
  * The moderation model's stored TRUST BAND + the send pipeline's CONTENT-LIMITS
  * REJECT gate (ContentLimitsPipe) live here, registered on the forum_topic type's
@@ -42,13 +42,13 @@ use Illuminate\Testing\TestResponse;
  *      else the config default (100); isAtLeast works.
  *   3. CONTENT-LIMITS — a below-threshold member over a links/mentions cap gets 422 and
  *      NOTHING persists; a trusted / default-trust member posting the same is unaffected.
- *   4. SCOPE — the content-limits gate never touches CHAT (non-forum-panel) messages.
+ *   4. SCOPE — the content-limits gate never touches CHAT (non-forum-space) messages.
  *
  * Actor wiring mirrors ForumModerationTest / ForumVoteTest: a header-driven
  * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
  * from X-Chatom-Actor. openGateTopic() seats its author as Owner (default trust 100,
  * so a topic's own first post is never gated); extra actors are seated explicitly in
- * the forum panel roster with the role their scenario needs.
+ * the forum space roster with the role their scenario needs.
  */
 uses(RefreshDatabase::class);
 
@@ -151,7 +151,7 @@ function openGateTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f541
 }
 
 /**
- * Seat an actor on a channel with the given role in the forum panel roster so the
+ * Seat an actor on a channel with the given role in the forum space roster so the
  * send gate (membership + SendMessage grant) admits them.
  */
 function seatGateMember(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
@@ -189,7 +189,7 @@ function postGateReply(
 ): TestResponse {
     Carbon::setTestNow(now()->addSeconds(10));
 
-    $payload = ['panel' => 'forum'];
+    $payload = ['space' => 'forum'];
 
     if ($content !== null) {
         $payload['content'] = $content;
@@ -455,15 +455,15 @@ it('does not cap when a cap is null even for a below-threshold member', function
 });
 
 // ===========================================================================
-// AC4 — SCOPE: the content-limits gate never affects CHAT (non-forum-panel) messages.
+// AC4 — SCOPE: the content-limits gate never affects CHAT (non-forum-space) messages.
 // ===========================================================================
 
-it('never caps a low-trust chat message with many links (gate is forum-panel only)', function (): void {
+it('never caps a low-trust chat message with many links (gate is forum-space only)', function (): void {
     // Content-limit caps engaged as if the forum wanted new users gated.
     config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
     config()->set('chatom-forum.moderation.content_limits.max_links', 1);
 
-    // A DEFAULT-panel (chat) channel + membership; a stored trust of 0 for the sender.
+    // A DEFAULT-space (chat) channel + membership; a stored trust of 0 for the sender.
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
@@ -475,7 +475,7 @@ it('never caps a low-trust chat message with many links (gate is forum-panel onl
     setGateTrust('bef9cf35-0a01-92ad-b592-78b4335b0ad3', 0);
 
     // A chat send over the many-links cap posts fine — the pipe early-returns for a
-    // non-forum panel, so the forum gate never touches chat.
+    // non-forum space, so the forum gate never touches chat.
     test()->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
         ['content' => gateDocWithLinks(20)],

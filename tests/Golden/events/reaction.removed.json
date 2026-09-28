@@ -11,6 +11,6 @@
     "event_id": "reaction.removed:<id:3>:<id:1>:👍",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

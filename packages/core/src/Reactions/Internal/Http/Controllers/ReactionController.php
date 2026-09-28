@@ -66,7 +66,7 @@ class ReactionController extends Controller
 
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");

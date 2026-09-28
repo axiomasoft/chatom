@@ -46,7 +46,7 @@ const props = withDefaults(
     corner?: "bottom-right" | "bottom-left" | "top-right" | "top-left" | undefined;
     /** Drawer edge (drawer variant only). */
     side?: "right" | "left" | undefined;
-    /** Panel heading / dialog accessible name. */
+    /** Window heading / dialog accessible name. */
     title?: string | undefined;
     /** Launcher accessible label. */
     launcherLabel?: string | undefined;
@@ -74,7 +74,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  /** Emitted whenever the panel opens/closes. */
+  /** Emitted whenever the window opens/closes. */
   (event: "toggle", open: boolean): void;
   /** Emitted when a channel is opened in the widget. */
   (event: "open-channel", channel: Channel): void;

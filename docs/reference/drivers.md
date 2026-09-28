@@ -1,11 +1,11 @@
 ---
 title: Drivers reference
-description: The Manager + Driver pattern behind chatom's swappable infrastructure — broadcast, storage, search, push and presence — with every contract, built-in driver, custom registration and per-panel override.
+description: The Manager + Driver pattern behind chatom's swappable infrastructure — broadcast, storage, search, push and presence — with every contract, built-in driver, custom registration and per-space override.
 ---
 
 # Drivers reference
 
-chatom keeps its domain core free of infrastructure by routing every transport-level concern — realtime fan-out, attachment storage, full-text search, push notifications and ephemeral presence — through a small set of **driver contracts** resolved by a single **`ChatManager`** registry (the Laravel Manager pattern, ADR-004). You pick a driver by name in config, swap it per environment, override it per [panel](/concepts/panels), or register your own — and an unknown name **fails fast** instead of silently degrading.
+chatom keeps its domain core free of infrastructure by routing every transport-level concern — realtime fan-out, attachment storage, full-text search, push notifications and ephemeral presence — through a small set of **driver contracts** resolved by a single **`ChatManager`** registry (the Laravel Manager pattern, ADR-004). You pick a driver by name in config, swap it per environment, override it per [space](/concepts/spaces), or register your own — and an unknown name **fails fast** instead of silently degrading.
 
 [[toc]]
 
@@ -200,10 +200,10 @@ Both real drivers use private channels `chatom.channel.{id}` / `chatom.user.{id}
 
 | Name       | Class                                         | Behaviour |
 | ---------- | --------------------------------------------- | --------- |
-| `database` | `Chatom\Search\Internal\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, panel-aware on read. **Default.** |
+| `database` | `Chatom\Search\Internal\Drivers\DatabaseSearchDriver`  | Zero-infrastructure: the messages table *is* the index. `indexMessage`/`deleteMessage` are no-ops; `search()` runs a portable, case-insensitive `LIKE` over message bodies, scoped to the channel, space-aware on read. **Default.** |
 | `null`     | `Chatom\Messages\Internal\Drivers\NullSearchDriver`      | No-op: indexing is dropped, every query returns an empty collection. Degrades gracefully (no hits, never an error). |
 
-The `database` driver is built with a `PanelRegistry` so it resolves the default panel's `Message` model — a per-panel `Message` subclass on its own table is searched correctly.
+The `database` driver is built with a `SpaceRegistry` so it resolves the default space's `Message` model — a per-space `Message` subclass on its own table is searched correctly.
 
 ### Push
 
@@ -310,20 +310,20 @@ The same shape works for `broadcast`, `storage`, `search` and `presence` — ret
 `extend()` validates the type against the five known keys (`broadcast`, `storage`, `push`, `search`, `presence`). An unknown type throws `InvalidArgumentException` with the list of valid types — there is no sixth driver category to invent.
 :::
 
-See [Extending chatom](/advanced/extending) for the broader extension surface (pipes, panels, channel types).
+See [Extending chatom](/advanced/extending) for the broader extension surface (pipes, spaces, channel types).
 
-## Per-panel driver override
+## Per-space driver override
 
-A [panel](/concepts/panels) can override a driver for its own embedding without touching global config. The rule is **panel-override ?? global**: the panel names a driver and that is used instead of the configured default; if the panel sets nothing, the global `chatom.drivers.*` applies.
+A [space](/concepts/spaces) can override a driver for its own embedding without touching global config. The rule is **space-override ?? global**: the space names a driver and that is used instead of the configured default; if the space sets nothing, the global `chatom.drivers.*` applies.
 
-Set overrides fluently when configuring the panel:
+Set overrides fluently when configuring the space:
 
 ```php
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
-public function panel(Panel $panel): Panel
+public function space(Space $space): Space
 {
-    return $panel
+    return $space
         ->id('support')
         ->driver('broadcast', 'redis')        // one kind
         ->drivers([                            // or several at once
@@ -333,11 +333,11 @@ public function panel(Panel $panel): Panel
 }
 ```
 
-The override is read back via `Panel::driverOverride(string $kind): ?string`, which returns the panel's name for that kind or `null`. Consumers pass it straight to the manager, where `null` falls back to the configured default — the two-line pattern you'll see throughout the core:
+The override is read back via `Space::driverOverride(string $kind): ?string`, which returns the space's name for that kind or `null`. Consumers pass it straight to the manager, where `null` falls back to the configured default — the two-line pattern you'll see throughout the core:
 
 ```php
 // e.g. BroadcastMessage pipe
-$driver = $this->panels->get($data->panel ?? 'default')->driverOverride('broadcast');
+$driver = $this->spaces->get($data->space ?? 'default')->driverOverride('broadcast');
 
 $this->manager->broadcastDriver($driver)->toChannel(/* … */);
 ```
@@ -351,8 +351,8 @@ Which kinds are actually wired to a consumer today:
 | `storage`   | `AttachmentService`                                                 |
 | `search`    | `SearchService` (inert while the `null` search driver is active)    |
 
-::: warning `presence` has no per-panel override
-Presence/typing state has no panel context at the point it is touched, so `Panel::driverOverride('presence')` is not consulted — the global `chatom.drivers.presence` always applies. You can still *store* a `presence` override on a panel, but nothing reads it today.
+::: warning `presence` has no per-space override
+Presence/typing state has no space context at the point it is touched, so `Space::driverOverride('presence')` is not consulted — the global `chatom.drivers.presence` always applies. You can still *store* a `presence` override on a space, but nothing reads it today.
 :::
 
 ## Fail-fast on an unknown driver
@@ -391,9 +391,9 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 
 ## See also
 
-- [Panels (embeddable modules)](/concepts/panels) — per-panel overrides, table/model/feature isolation
+- [Spaces (embeddable modules)](/concepts/spaces) — per-space overrides, table/model/feature isolation
 - [Realtime broadcasting](/realtime/broadcasting) — channel naming, authorization, the broadcast pipeline
 - [Attachments & search](/features/attachments-and-search) — storage and search drivers in context
 - [Read receipts, typing & presence](/features/presence) — the presence store in context
-- [Extending chatom](/advanced/extending) — pipes, panels and channel-type extension points
+- [Extending chatom](/advanced/extending) — pipes, spaces and channel-type extension points
 - [Configuration](/guide/configuration) — every config key

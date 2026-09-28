@@ -1,7 +1,7 @@
 # Roadmap
 
 What the chatom **core** ships today — the chat domain, swappable drivers,
-panels, REST API, realtime broadcast and webhooks — is described in the
+spaces, REST API, realtime broadcast and webhooks — is described in the
 [CHANGELOG](CHANGELOG.md). This file tracks what is **not done yet**: the work
 that remains.
 
@@ -39,7 +39,7 @@ that remains.
   `Chatable` participants. The core already exposes the backend-agnostic seam
   (`ChatAgent` / `AgentHandler` / agent registry); the bridge depends on both
   chatom and botkit (core never depends on botkit).
-- **chatom/filament** — admin / dashboard panel (separate package).
+- **chatom/filament** — admin / dashboard console (separate package).
 
 ## Core enhancements — later
 
@@ -59,9 +59,9 @@ that remains.
   rejection response — do it as a deliberate, versioned contract change.
 - Re-scope search hydration by channel id for future external scalar-id drivers
   (Manticore / Meilisearch).
-- Build the attachment storage path from the resolved panel rather than the raw
-  panel string.
-- Add tests for per-panel `storage` / `search` driver overrides.
+- Build the attachment storage path from the resolved space rather than the raw
+  space string.
+- Add tests for per-space `storage` / `search` driver overrides.
 - **(UI-driven)** Add `client_message_id` to the `message.created` broadcast
   payload (and consider `toOthers`) so the SDK's optimistic send reconciles with
   zero flicker even when the broadcast wins the race against the REST response.

@@ -60,8 +60,8 @@ export interface WidgetConfig {
   auth?: AuthHeaders;
   /** Extra static headers on every request. */
   headers?: HeaderRecord;
-  /** Default panel selector threaded into every panel-aware request. */
-  panel?: string;
+  /** Default space selector threaded into every space-aware request. */
+  space?: string;
 
   /** Which shell frames the window. */
   variant?: WidgetVariant;
@@ -69,7 +69,7 @@ export interface WidgetConfig {
   corner?: WidgetCorner;
   /** Drawer edge (drawer variant only). */
   side?: "right" | "left";
-  /** Panel heading / dialog accessible name. */
+  /** Window heading / dialog accessible name. */
   title?: string;
   /** Launcher accessible label. */
   launcherLabel?: string;
@@ -95,7 +95,7 @@ export const OBSERVED_ATTRIBUTES = [
   "actor-id",
   "auth-token",
   "actor-header",
-  "panel",
+  "space",
   "variant",
   "corner",
   "side",
@@ -120,8 +120,8 @@ export function configFromAttributes(el: Element): WidgetConfig {
   if (authToken !== undefined) config.authToken = authToken;
   const actorHeader = read("actor-header");
   if (actorHeader !== undefined) config.actorHeader = actorHeader;
-  const panel = read("panel");
-  if (panel !== undefined) config.panel = panel;
+  const space = read("space");
+  if (space !== undefined) config.space = space;
   const variant = read("variant");
   if (variant === "popup" || variant === "drawer") config.variant = variant;
   const corner = read("corner");

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Models;
 
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  */
 final class ForumMessageVoteStat extends Model
 {
-    use UsesForumPanel;
+    use UsesForumSpace;
 
     public const TABLE = 'chatom_forum_message_vote_stats';
 

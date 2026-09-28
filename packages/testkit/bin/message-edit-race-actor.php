@@ -9,8 +9,8 @@ use Chatom\Messages\Data\EditMessageData;
 use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
@@ -73,7 +73,7 @@ function runMessageEditRaceActor(array $payload): array
     $role = (string) $payload['role'];
     $pdo = MessageRaceHoldPipe::pdo($connection);
     $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
     $messages = app(MessageRepository::class);
     $channelId = (string) $payload['channel_id'];
     $messageId = (string) $payload['message_id'];
@@ -86,19 +86,19 @@ function runMessageEditRaceActor(array $payload): array
 
     try {
         if ($role === 'A') {
-            $result = PanelTransaction::run($panel, function () use (
+            $result = SpaceTransaction::run($space, function () use (
                 $messages,
                 $channelId,
                 $messageId,
                 $expectedRevision,
                 $body,
-                $panel,
+                $space,
                 $payload,
             ) {
                 $context = $messages->lockMessageTransition(
                     channelId: $channelId,
                     messageId: $messageId,
-                    panel: $panel->getId(),
+                    space: $space->getId(),
                 );
                 MessageRaceHoldPipe::signalAndWait($payload);
 
@@ -117,7 +117,7 @@ function runMessageEditRaceActor(array $payload): array
             ];
         }
 
-        $current = $messages->find(id: $messageId, panel: $panel->getId());
+        $current = $messages->find(id: $messageId, space: $space->getId());
         $message = app(MessageService::class)->edit(
             message: $current,
             data: new EditMessageData(body: $body, expectedRevision: $expectedRevision),

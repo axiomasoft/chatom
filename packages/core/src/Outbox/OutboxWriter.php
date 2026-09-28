@@ -9,58 +9,58 @@ use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-/** Stages and consumes events atomically on the panel connection. */
+/** Stages and consumes events atomically on the space connection. */
 final readonly class OutboxWriter implements OutboundEventSink
 {
-    public function __construct(private PanelRegistry $panels) {}
+    public function __construct(private SpaceRegistry $spaces) {}
 
     /** @param array<string, mixed> $payload */
-    public function dispatch(OutboxEvent $event, array $payload, ?string $panel = null): void
+    public function dispatch(OutboxEvent $event, array $payload, ?string $space = null): void
     {
         $eventId = is_string($payload['event_id'] ?? null) && $payload['event_id'] !== ''
             ? $payload['event_id'] : (string) Str::uuid7();
         $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
-        $this->stage($this->panels->get($panel ?? 'default'), $event->value, $eventId, $payload, $topic);
+        $this->stage($this->spaces->get($space ?? 'default'), $event->value, $eventId, $payload, $topic);
     }
 
     /** @param array<string, mixed> $payload */
-    public function stage(Panel $panel, string $event, string $eventId, array $payload, ?string $topic = null): OutboxStageResult
+    public function stage(Space $space, string $event, string $eventId, array $payload, ?string $topic = null): OutboxStageResult
     {
-        $connection = PanelTransaction::connection($panel);
-        $run = fn (): OutboxStageResult => $this->expand($panel, $event, $eventId, $payload, $topic);
+        $connection = SpaceTransaction::connection($space);
+        $run = fn (): OutboxStageResult => $this->expand($space, $event, $eventId, $payload, $topic);
 
         return $connection->transactionLevel() === 0 ? $connection->transaction($run) : $run();
     }
 
     /** @param array<string, mixed> $row */
-    public function completeLocked(Panel $panel, array $row): OutboxStageResult
+    public function completeLocked(Space $space, array $row): OutboxStageResult
     {
         $stored = $row['payload'] ?? [];
         $payload = is_string($stored) ? json_decode($stored, true, flags: JSON_THROW_ON_ERROR) : $stored;
 
         return $this->expand(
-            $panel, (string) $row['event'], (string) $row['event_id'],
+            $space, (string) $row['event'], (string) $row['event_id'],
             is_array($payload) ? $payload : [], isset($row['topic']) ? (string) $row['topic'] : null,
         );
     }
 
     /** @param array<string, mixed> $payload */
-    private function expand(Panel $panel, string $event, string $eventId, array $payload, ?string $topic): OutboxStageResult
+    private function expand(Space $space, string $event, string $eventId, array $payload, ?string $topic): OutboxStageResult
     {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('outbox');
+        $connection = SpaceTransaction::connection($space);
+        $table = $space->table('outbox');
         // Laravel's insertOrIgnore uses ON CONFLICT DO NOTHING on PostgreSQL;
         // a duplicate does not poison the enclosing domain transaction.
         $connection->table($table)->insertOrIgnore([
             'id' => (string) Str::uuid7(),
             'event_id' => $eventId,
-            'panel' => $panel->getId(),
+            'space' => $space->getId(),
             'topic' => $topic,
             'event' => $event,
             'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
@@ -84,7 +84,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         $worked = [];
 
         foreach (LegacyRegistration::outboxConsumers(app()) as $consumer) {
-            if ($consumer->consume($panel, $record)) {
+            if ($consumer->consume($space, $record)) {
                 $worked[] = $consumer->key();
             }
         }

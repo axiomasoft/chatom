@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
 /**
- * Drives the panel-aware Eloquent repositories directly against the default-panel
+ * Drives the space-aware Eloquent repositories directly against the default-space
  * SQLite schema: create/find/idempotency-lookup/update/softDelete/getHistory on
  * messages, and the membership lookups the send pipeline relies on (memberOf /
  * isMember / roleOf / notifiableMemberIds) on channels.

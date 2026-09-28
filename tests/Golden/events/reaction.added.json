@@ -11,6 +11,6 @@
     "event_id": "reaction.added:<id:4>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

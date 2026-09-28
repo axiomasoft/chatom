@@ -16,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * Reloads a serialized scope on a worker. Compares the definition digest, then
- * resolves panel and actor from authoritative registries — never from Request
+ * resolves space and actor from authoritative registries — never from Request
  * or leftover container bindings (P03.4).
  */
 final readonly class ScopeRehydrator
@@ -34,18 +34,18 @@ final readonly class ScopeRehydrator
             );
         }
 
-        $panel = $this->scopes->panel($scope->panelId);
+        $space = $this->scopes->space($scope->spaceId);
         $actor = $this->actor($scope->actorId);
 
         return new RestoredScope(
             identity: new ScopeIdentity(
-                panelId: $panel->getId(),
+                spaceId: $space->getId(),
                 actorId: (string) $actor->getChatomId(),
                 definitionDigest: $this->scopes->digest(),
                 channelId: $scope->channelId,
                 objectId: $scope->objectId,
             ),
-            panel: $panel,
+            space: $space,
             actor: $actor,
         );
     }

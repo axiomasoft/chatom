@@ -14,9 +14,9 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -29,51 +29,51 @@ use LogicException;
  */
 final readonly class EloquentRecoveryReader implements RecoveryReader
 {
-    public function __construct(private PanelRegistry $panels) {}
+    public function __construct(private SpaceRegistry $spaces) {}
 
-    public function read(string $panelId, string $channelId, string $actorId, int $messageLimit): array
+    public function read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array
     {
-        if (! $this->panels->has($panelId)) {
-            return $this->emptyRead($panelId);
+        if (! $this->spaces->has($spaceId)) {
+            return $this->emptyRead($spaceId);
         }
 
-        $panel = $this->panels->get($panelId);
+        $space = $this->spaces->get($spaceId);
 
-        return PanelTransaction::connection($panel)->transaction(
-            fn (): array => $this->readPanel($panel, $channelId, $actorId, $messageLimit),
+        return SpaceTransaction::connection($space)->transaction(
+            fn (): array => $this->readSpace($space, $channelId, $actorId, $messageLimit),
         );
     }
 
     /** @return array<string, mixed> */
-    private function readPanel(Panel $panel, string $channelId, string $actorId, int $messageLimit): array
+    private function readSpace(Space $space, string $channelId, string $actorId, int $messageLimit): array
     {
-        $panelId = $panel->getId();
-        $empty = $this->emptyRead($panelId);
-        $channelModel = $this->model($panel, 'channel', 'channels');
-        $memberModel = $this->model($panel, 'member', 'members');
-        $messageModel = $this->model($panel, 'message', 'messages');
-        $reactionModel = $this->model($panel, 'reaction', 'reactions');
-        $pinModel = $this->model($panel, 'pin', 'pins');
+        $spaceId = $space->getId();
+        $empty = $this->emptyRead($spaceId);
+        $channelModel = $this->model($space, 'channel', 'channels');
+        $memberModel = $this->model($space, 'member', 'members');
+        $messageModel = $this->model($space, 'message', 'messages');
+        $reactionModel = $this->model($space, 'reaction', 'reactions');
+        $pinModel = $this->model($space, 'pin', 'pins');
 
         if (! $channelModel instanceof Channel || ! $memberModel instanceof ChannelMember
             || ! $messageModel instanceof Message || ! $reactionModel instanceof Reaction
             || ! $pinModel instanceof Pin) {
-            throw new LogicException("Invalid recovery model map for panel [{$panelId}].");
+            throw new LogicException("Invalid recovery model map for space [{$spaceId}].");
         }
 
-        $connection = PanelTransaction::connection($panel);
-        $channelRow = $connection->table($panel->table('channels'))->where('id', $channelId)->first();
+        $connection = SpaceTransaction::connection($space);
+        $channelRow = $connection->table($space->table('channels'))->where('id', $channelId)->first();
 
         /** @var Channel|null $channel */
-        $channel = $channelRow === null ? null : $channelModel->newFromBuilder((array) $channelRow, $panel->connectionName());
+        $channel = $channelRow === null ? null : $channelModel->newFromBuilder((array) $channelRow, $space->connectionName());
 
         if ($channel === null || $channel->trashed()) {
             return $empty;
         }
 
-        $members = $panel->featureEnabled('participants')
-            ? $connection->table($panel->table('members'))->where('channel_id', $channelId)->get()->map(
-                fn (object $row): ChannelMember => $memberModel->newFromBuilder((array) $row, $panel->connectionName()),
+        $members = $space->featureEnabled('participants')
+            ? $connection->table($space->table('members'))->where('channel_id', $channelId)->get()->map(
+                fn (object $row): ChannelMember => $memberModel->newFromBuilder((array) $row, $space->connectionName()),
             )
             : new Collection;
         $actor = $members->first(
@@ -85,12 +85,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         }
 
         $limit = max(1, min($messageLimit, Config::paginationMax()));
-        $messages = $connection->table($panel->table('messages'))
+        $messages = $connection->table($space->table('messages'))
             ->where('channel_id', $channelId)
             ->orderByDesc('position')
             ->limit($limit + 1)
             ->get()->map(
-                fn (object $row): Message => $messageModel->newFromBuilder((array) $row, $panel->connectionName()),
+                fn (object $row): Message => $messageModel->newFromBuilder((array) $row, $space->connectionName()),
             );
 
         $continuation = null;
@@ -114,9 +114,9 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             }
         }
 
-        $reactions = $visibleIds === [] || ! $panel->featureEnabled('reactions')
+        $reactions = $visibleIds === [] || ! $space->featureEnabled('reactions')
             ? []
-            : $connection->table($panel->table('reactions'))->whereIn('message_id', $visibleIds)->get()->map(
+            : $connection->table($space->table('reactions'))->whereIn('message_id', $visibleIds)->get()->map(
                 fn (object $row): array => [
                     'id' => (string) $row->id,
                     'message_id' => (string) $row->message_id,
@@ -125,8 +125,8 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 ],
             )->values()->all();
 
-        $pins = $panel->featureEnabled('pins')
-            ? $connection->table($panel->table('pins'))->where('channel_id', $channelId)->get()->map(
+        $pins = $space->featureEnabled('pins')
+            ? $connection->table($space->table('pins'))->where('channel_id', $channelId)->get()->map(
                 fn (object $row): array => [
                     'id' => (string) $row->id,
                     'message_id' => (string) $row->message_id,
@@ -177,7 +177,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         return [
             'found' => true,
-            'panel_id' => $panelId,
+            'space' => $spaceId,
             'active_member' => true,
             'channel' => [
                 'id' => (string) $channel->getKey(),
@@ -205,12 +205,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         ];
     }
 
-    private function model(Panel $panel, string $entity, string $table): Model
+    private function model(Space $space, string $entity, string $table): Model
     {
-        $class = $panel->model($entity);
+        $class = $space->model($entity);
         $model = new $class;
-        $model->setConnection($panel->connectionName());
-        $model->setTable($panel->table($table));
+        $model->setConnection($space->connectionName());
+        $model->setTable($space->table($table));
 
         return $model;
     }
@@ -260,11 +260,11 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     /**
      * @return array<string, mixed>
      */
-    private function emptyRead(string $panelId): array
+    private function emptyRead(string $spaceId): array
     {
         return [
             'found' => false,
-            'panel_id' => $panelId,
+            'space' => $spaceId,
             'active_member' => false,
             'channel' => null,
             'members' => [],

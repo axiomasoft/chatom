@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 
 /**
  * Thin HTTP entry for channel-scoped message search (F2): resolves the channel
- * through the panel-aware channel service, requires the actor to be able to view
+ * through the space-aware channel service, requires the actor to be able to view
  * it (membership — a non-member gets 403 not_a_member), runs the query through
  * SearchService and returns the hits through MessageResource. No Eloquent calls
  * and no re-implemented authorization here; an empty query just yields an empty
@@ -27,7 +27,7 @@ final class SearchController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly SearchService $search,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -61,12 +61,12 @@ final class SearchController extends Controller
     }
 
     /**
-     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence.
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

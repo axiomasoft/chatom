@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Documents\ChatomDocument;
@@ -33,9 +33,9 @@ use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -57,9 +57,9 @@ final readonly class MessageService
         private DocumentValidator $documentValidator,
         private PlainTextRenderer $plainTextRenderer,
         private ExtensionChildWriter $extensionChildWriter,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ReceiptRetention $retention,
-        private PanelPolicyResolver $policies,
+        private SpacePolicyResolver $policies,
         private Signals $signals,
     ) {}
 
@@ -153,23 +153,23 @@ final readonly class MessageService
             $attributes['extra_data'] = $data->extraData;
         }
 
-        $panel = $this->panels->get($this->panelOf($message));
+        $space = $this->spaces->get($this->spaceOf($message));
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = PanelTransaction::run($panel, function () use (
+        $result = SpaceTransaction::run($space, function () use (
             $channelId,
             $messageId,
             $attributes,
             $document,
             $data,
-            $panel,
+            $space,
             $actor,
         ): MessageTransitionResult {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
-                panel: $panel->getId(),
+                space: $space->getId(),
             );
 
             if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->update($actor, $context->message)) {
@@ -185,10 +185,10 @@ final readonly class MessageService
                 $this->extensionChildWriter->reconcile(
                     document: $document,
                     messageId: $messageId,
-                    panel: $panel->getId(),
+                    space: $space->getId(),
                 );
                 OutboundIntent::stage(
-                    panel: $panel,
+                    space: $space,
                     event: OutboxEvent::MessageUpdated,
                     eventId: 'message.updated:'.$messageId.':'.$outcome->message->revision,
                     payload: [
@@ -224,16 +224,16 @@ final readonly class MessageService
     {
         // Core does not store a per-viewer hide. Both scopes leave a content-free
         // tombstone and keep the receipt so a retry cannot restore the body.
-        $panel = $this->panels->get($this->panelOf($message));
+        $space = $this->spaces->get($this->spaceOf($message));
 
         $messageId = (string) $message->getKey();
         $channelId = (string) $message->getAttribute('channel_id');
 
-        $result = PanelTransaction::run($panel, function () use ($messageId, $channelId, $panel, $actor, $expectedRevision): MessageTransitionResult {
+        $result = SpaceTransaction::run($space, function () use ($messageId, $channelId, $space, $actor, $expectedRevision): MessageTransitionResult {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
-                panel: $panel->getId(),
+                space: $space->getId(),
             );
 
             if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->delete($actor, $context->message)) {
@@ -244,13 +244,13 @@ final readonly class MessageService
 
             if ($result->code === MessageTransitionCode::Created) {
                 $this->retention->mark(
-                    panel: $panel,
+                    space: $space,
                     resourceType: 'message',
                     resourceId: $messageId,
                     retention: 'resource_deleted',
                 );
                 OutboundIntent::stage(
-                    panel: $panel,
+                    space: $space,
                     event: OutboxEvent::MessageDeleted,
                     eventId: 'message.deleted:'.$messageId.':'.$expectedRevision,
                     payload: [
@@ -280,16 +280,16 @@ final readonly class MessageService
      */
     public function purge(Message $message): void
     {
-        $panel = $this->panels->get($this->panelOf($message));
+        $space = $this->spaces->get($this->spaceOf($message));
 
         $messageId = (string) $message->getKey();
 
-        PanelTransaction::run($panel, function () use ($message, $panel, $messageId): void {
+        SpaceTransaction::run($space, function () use ($message, $space, $messageId): void {
             foreach (LegacyRegistration::purgeParticipants(app()) as $participant) {
-                $participant->purge($panel, $message);
+                $participant->purge($space, $message);
             }
             $this->retention->mark(
-                panel: $panel,
+                space: $space,
                 resourceType: 'message',
                 resourceId: $messageId,
                 retention: 'resource_purged',
@@ -310,20 +310,20 @@ final readonly class MessageService
             channelId: (string) $channel->getKey(),
             cursor: $cursor,
             limit: $limit ?? Config::paginationDefault(),
-            panel: $channel->getAttribute('panel'),
+            space: $channel->getAttribute('space'),
         );
     }
 
     /**
-     * The panel a message lives on, read from its discriminator column — the
-     * 'default' panel name when the column is null (the child-row write keys on the
-     * concrete panel name, mirroring AttachExtensions).
+     * The space a message lives on, read from its discriminator column — the
+     * 'default' space name when the column is null (the child-row write keys on the
+     * concrete space name, mirroring AttachExtensions).
      */
-    private function panelOf(Message $message): string
+    private function spaceOf(Message $message): string
     {
-        $panel = $message->getAttribute('panel');
+        $space = $message->getAttribute('space');
 
-        return is_string($panel) && $panel !== '' ? $panel : 'default';
+        return is_string($space) && $space !== '' ? $space : 'default';
     }
 
     private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message

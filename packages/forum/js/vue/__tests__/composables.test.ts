@@ -121,7 +121,7 @@ describe("useForumTopic", () => {
 
     const send = calls.find((c) => c.method === "POST");
     expect(send!.url).toContain("/channels/01C/messages");
-    expect(send!.url).toContain("panel=forum");
+    expect(send!.url).toContain("space=forum");
     expect(send!.body.body).toBe("my reply");
     stop();
   });

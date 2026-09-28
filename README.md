@@ -1,6 +1,6 @@
 # chatom
 
-Embeddable, transport-agnostic Laravel chat **engine** — panels, channels, members and messages. MIT, self-hosted, headless.
+Embeddable, transport-agnostic Laravel chat **engine** — spaces, channels, members and messages. MIT, self-hosted, headless.
 
 Current Composer names: `axiomasoft/chatom` (engine), `axiomasoft/chatom-full` (engine + delivery + attachments + presence). Forum/poll/voice stay `axiomasoft/chatom-forum`, `axiomasoft/chatom-poll`, `axiomasoft/chatom-voice-message`. `axiomasoft/chatom-core` is not an install name.
 

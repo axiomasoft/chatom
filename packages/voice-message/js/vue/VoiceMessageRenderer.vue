@@ -425,8 +425,8 @@ onBeforeUnmount(() => {
 .chatom-voice-message {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-pill, 999px);
   background: var(--chatom-color-surface, #fff);
@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
 
 .chatom-voice-message__speed {
   flex: none;
-  padding: var(--chatom-space-1, 0.25rem) var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-1, 0.25rem) var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 4px);
   background: var(--chatom-color-surface, #fff);

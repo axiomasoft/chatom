@@ -7,6 +7,6 @@
     "event_id": "member.removed:<id:1>:<id:2>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

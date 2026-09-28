@@ -83,10 +83,10 @@ final readonly class PresenceService
      */
     public function onlineInChannel(Channel $channel): Collection
     {
-        $panel = $channel->getAttribute('panel');
-        $panel = is_string($panel) ? $panel : null;
+        $space = $channel->getAttribute('space');
+        $space = is_string($space) ? $space : null;
 
-        return $this->channels->activeMembers(channelId: (string) $channel->getKey(), panel: $panel)
+        return $this->channels->activeMembers(channelId: (string) $channel->getKey(), space: $space)
             ->map(fn (ChannelMember $member): string => (string) $member->getAttribute('user_id'))
             ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
             ->values();

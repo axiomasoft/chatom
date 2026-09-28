@@ -67,8 +67,8 @@ export interface ChatomChatOptions {
    * Required for `send()`; can be set later via {@link ChatomChat.setUser}.
    */
   userId?: UserId;
-  /** Default panel threaded into every REST call and not into channel names. */
-  panel?: string;
+  /** Default space threaded into every REST call and not into channel names. */
+  space?: string;
   /** Reconnect backoff configuration. */
   backoff?: BackoffOptions;
   /** Pre-seeded store (tests / SSR hydration). */
@@ -104,7 +104,7 @@ export class ChatomChat {
 
   readonly channels: ChannelsFacade;
 
-  private readonly panel: string | undefined;
+  private readonly space: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
   private readonly backoff: BackoffScheduler;
@@ -121,7 +121,7 @@ export class ChatomChat {
     this.client = options.client;
     this.store = options.store ?? new ChatomStore();
     this.transport = options.transport ?? new NullTransport();
-    this.panel = options.panel;
+    this.space = options.space;
     this.pageSize = options.pageSize ?? 50;
     this.generateId = options.generateId;
     this.userId = options.userId;
@@ -180,8 +180,8 @@ export class ChatomChat {
   // -- internals (used by ChannelHandle) ------------------------------------
 
   /** @internal */
-  get effectivePanel(): string | undefined {
-    return this.panel;
+  get effectiveSpace(): string | undefined {
+    return this.space;
   }
 
   /** @internal */
@@ -240,7 +240,7 @@ export class ChatomChat {
     unsubscribe: Unsubscribe;
   }> {
     const page = await this.client.channels.list({
-      ...(this.panel !== undefined ? { panel: this.panel } : {}),
+      ...(this.space !== undefined ? { space: this.space } : {}),
     });
     this.store.upsertChannels(page.data);
     return {
@@ -271,7 +271,7 @@ export class ChatomChat {
     const request = (async () => {
       const snapshot = await this.client.channels.recover(channelId, {
         limit: this.pageSize,
-        ...(this.panel !== undefined ? { panel: this.panel } : {}),
+        ...(this.space !== undefined ? { space: this.space } : {}),
         ...(this.checkpoints.has(channelId) ? { checkpoint: this.checkpoints.get(channelId)! } : {}),
       });
       this.checkpoints.set(channelId, snapshot.checkpoint);
@@ -372,8 +372,8 @@ export class ChannelHandle {
   async loadFirstPage(): Promise<void> {
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
-      ...(this.chat.effectivePanel !== undefined
-        ? { panel: this.chat.effectivePanel }
+      ...(this.chat.effectiveSpace !== undefined
+        ? { space: this.chat.effectiveSpace }
         : {}),
     });
     this.chat.store.upsertMessages(this.id, page.data);
@@ -396,8 +396,8 @@ export class ChannelHandle {
     const page = await this.chat.client.messages.list(this.id, {
       limit: this.chat.effectivePageSize,
       ...(current.nextCursor !== null ? { cursor: current.nextCursor } : {}),
-      ...(this.chat.effectivePanel !== undefined
-        ? { panel: this.chat.effectivePanel }
+      ...(this.chat.effectiveSpace !== undefined
+        ? { space: this.chat.effectiveSpace }
         : {}),
     });
     this.chat.store.upsertMessages(this.id, page.data);
@@ -426,7 +426,7 @@ export class ChannelHandle {
     return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
       senderId: userId,
       ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
-      ...(this.chat.effectivePanel !== undefined ? { panel: this.chat.effectivePanel } : {}),
+      ...(this.chat.effectiveSpace !== undefined ? { space: this.chat.effectiveSpace } : {}),
     });
   }
 
@@ -439,7 +439,7 @@ export class ChannelHandle {
     return retryOptimistic(this.chat.client, this.chat.store, this.id, localId, {
       senderId: userId,
       ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
-      ...(this.chat.effectivePanel !== undefined ? { panel: this.chat.effectivePanel } : {}),
+      ...(this.chat.effectiveSpace !== undefined ? { space: this.chat.effectiveSpace } : {}),
     });
   }
 
@@ -452,7 +452,7 @@ export class ChannelHandle {
     await this.chat.client.reactions.add(
       messageId,
       { emoji },
-      this.panelOpts(),
+      this.spaceOpts(),
     );
   }
 
@@ -461,7 +461,7 @@ export class ChannelHandle {
     await this.chat.client.reactions.remove(
       messageId,
       { emoji },
-      this.panelOpts(),
+      this.spaceOpts(),
     );
   }
 
@@ -485,8 +485,8 @@ export class ChannelHandle {
       instanceId,
       {
         ...options,
-        ...(this.chat.effectivePanel !== undefined && options.panel === undefined
-          ? { panel: this.chat.effectivePanel }
+        ...(this.chat.effectiveSpace !== undefined && options.space === undefined
+          ? { space: this.chat.effectiveSpace }
           : {}),
       },
     );
@@ -494,17 +494,17 @@ export class ChannelHandle {
 
   /** Pin a message (REST). */
   async pin(messageId: MessageId): Promise<void> {
-    await this.chat.client.pins.pin(messageId, this.panelOpts());
+    await this.chat.client.pins.pin(messageId, this.spaceOpts());
   }
 
   /** Unpin a message (REST). */
   async unpin(messageId: MessageId): Promise<void> {
-    await this.chat.client.pins.unpin(messageId, this.panelOpts());
+    await this.chat.client.pins.unpin(messageId, this.spaceOpts());
   }
 
   /** Edit a message (REST; store reflects the `message.updated` broadcast). */
   async edit(messageId: MessageId, body: string): Promise<Message> {
-    return this.chat.client.messages.edit(messageId, { body, revision: this.messageRevision(messageId) }, this.panelOpts());
+    return this.chat.client.messages.edit(messageId, { body, revision: this.messageRevision(messageId) }, this.spaceOpts());
   }
 
   /** Delete a message (REST; store reflects the `message.deleted` broadcast). */
@@ -514,7 +514,7 @@ export class ChannelHandle {
   ): Promise<void> {
     await this.chat.client.messages.delete(
       messageId,
-      { revision: this.messageRevision(messageId), ...(scope !== undefined ? { scope } : {}), ...this.panelOpts() },
+      { revision: this.messageRevision(messageId), ...(scope !== undefined ? { scope } : {}), ...this.spaceOpts() },
     );
   }
 
@@ -531,18 +531,18 @@ export class ChannelHandle {
     await this.chat.client.reads.mark(
       this.id,
       upTo !== undefined ? { up_to: upTo } : {},
-      this.panelOpts(),
+      this.spaceOpts(),
     );
   }
 
   /** Signal typing start (REST → presence broadcast). */
   async startTyping(): Promise<void> {
-    await this.chat.client.typing.start(this.id, this.panelOpts());
+    await this.chat.client.typing.start(this.id, this.spaceOpts());
   }
 
   /** Signal typing stop (REST → presence broadcast). */
   async stopTyping(): Promise<void> {
-    await this.chat.client.typing.stop(this.id, this.panelOpts());
+    await this.chat.client.typing.stop(this.id, this.spaceOpts());
   }
 
   /** Apply a single raw broadcast event to the store (escape hatch / tests). */
@@ -555,9 +555,9 @@ export class ChannelHandle {
     return channelName(this.id);
   }
 
-  private panelOpts(): { panel?: string } {
-    return this.chat.effectivePanel !== undefined
-      ? { panel: this.chat.effectivePanel }
+  private spaceOpts(): { space?: string } {
+    return this.chat.effectiveSpace !== undefined
+      ? { space: this.chat.effectiveSpace }
       : {};
   }
 }

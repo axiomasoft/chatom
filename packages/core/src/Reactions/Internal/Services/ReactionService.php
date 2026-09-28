@@ -19,8 +19,8 @@ use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -40,7 +40,7 @@ readonly class ReactionService
         private ReactionRepository $reactions,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -55,23 +55,23 @@ readonly class ReactionService
      */
     public function add(Message $message, Chatable $actor, string $emoji): Reaction
     {
-        $panelId = $this->panelOf($message);
+        $spaceId = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = PanelTransaction::run($this->panels->get($panelId ?? 'default'), function () use (
+        $result = SpaceTransaction::run($this->spaces->get($spaceId ?? 'default'), function () use (
             $channelId,
             $messageId,
             $actor,
             $emoji,
-            $panelId,
+            $spaceId,
         ): ReactionTransitionResult {
             $context = $this->reactions->lockReactionTransition(
                 channelId: $channelId,
                 messageId: $messageId,
                 userId: $actor->getChatomId(),
                 emoji: $emoji,
-                panel: $panelId,
+                space: $spaceId,
             );
 
             $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
@@ -88,7 +88,7 @@ readonly class ReactionService
 
             if ($result->code === ReactionTransitionCode::Created && $result->reaction instanceof Reaction) {
                 OutboundIntent::stage(
-                    panel: $this->panels->get($panelId ?? 'default'),
+                    space: $this->spaces->get($spaceId ?? 'default'),
                     event: OutboxEvent::ReactionAdded,
                     eventId: 'reaction.added:'.$result->reaction->getKey(),
                     payload: [
@@ -123,23 +123,23 @@ readonly class ReactionService
      */
     public function remove(Message $message, Chatable $actor, string $emoji): void
     {
-        $panelId = $this->panelOf($message);
+        $spaceId = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = PanelTransaction::run($this->panels->get($panelId ?? 'default'), function () use (
+        $result = SpaceTransaction::run($this->spaces->get($spaceId ?? 'default'), function () use (
             $channelId,
             $messageId,
             $actor,
             $emoji,
-            $panelId,
+            $spaceId,
         ): ReactionTransitionResult {
             $context = $this->reactions->lockReactionTransition(
                 channelId: $channelId,
                 messageId: $messageId,
                 userId: $actor->getChatomId(),
                 emoji: $emoji,
-                panel: $panelId,
+                space: $spaceId,
             );
 
             $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
@@ -156,7 +156,7 @@ readonly class ReactionService
 
             if ($result->code === ReactionTransitionCode::Created) {
                 OutboundIntent::stage(
-                    panel: $this->panels->get($panelId ?? 'default'),
+                    space: $this->spaces->get($spaceId ?? 'default'),
                     event: OutboxEvent::ReactionRemoved,
                     eventId: 'reaction.removed:'.$messageId.':'.$actor->getChatomId().':'.$emoji,
                     payload: [
@@ -193,13 +193,13 @@ readonly class ReactionService
      */
     public function summary(Message $message, ?Chatable $for = null): Collection
     {
-        $panel = $this->panelOf($message);
+        $space = $this->spaceOf($message);
         $messageId = (string) $message->getKey();
 
-        $counts = $this->reactions->summaryFor(messageId: $messageId, panel: $panel);
+        $counts = $this->reactions->summaryFor(messageId: $messageId, space: $space);
 
         $mine = $for instanceof Chatable
-            ? $this->reactions->forMessage(messageId: $messageId, panel: $panel)
+            ? $this->reactions->forMessage(messageId: $messageId, space: $space)
                 ->where('user_id', $for->getChatomId())
                 ->pluck('emoji')
                 ->all()
@@ -303,13 +303,13 @@ readonly class ReactionService
     }
 
     /**
-     * The panel a message lives on, read from its discriminator column (null for
-     * the default panel).
+     * The space a message lives on, read from its discriminator column (null for
+     * the default space).
      */
-    private function panelOf(Message $message): ?string
+    private function spaceOf(Message $message): ?string
     {
-        $panel = $message->getAttribute('panel');
+        $space = $message->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

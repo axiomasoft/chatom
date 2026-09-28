@@ -99,10 +99,10 @@ Content-Type: application/json
 
 ### Authorization (grants)
 
-Once authenticated, each endpoint applies its own authorization, expressed through the panel's channel/message policies (`PanelPolicyResolver`) and, for writes that pass through services, the channel-type grant matrix:
+Once authenticated, each endpoint applies its own authorization, expressed through the space's channel/message policies (`SpacePolicyResolver`) and, for writes that pass through services, the channel-type grant matrix:
 
 - **`view` (membership).** Most channel-scoped reads and ephemeral writes only require the actor to be able to *view* the channel — i.e. to be a member. A non-member gets `403 not_a_member`.
-- **Action grants.** Mutations check a specific grant (update/delete channel, add/remove member, edit/delete message, pin, react). A member lacking the grant gets `403 action_not_allowed` (or `403 reaction_not_allowed` for reactions). The grant matrix is defined per [channel type](/concepts/channels-and-messages); a [panel](/concepts/panels) may override policies.
+- **Action grants.** Mutations check a specific grant (update/delete channel, add/remove member, edit/delete message, pin, react). A member lacking the grant gets `403 action_not_allowed` (or `403 reaction_not_allowed` for reactions). The grant matrix is defined per [channel type](/concepts/channels-and-messages); a [space](/concepts/spaces) may override policies.
 
 The per-endpoint **Auth** column below names the check the access layer performs.
 
@@ -123,7 +123,7 @@ Cursor-paginated channels the actor belongs to.
 | Param | Type | Notes |
 | --- | --- | --- |
 | `type` | string | Filter by channel type. |
-| `panel` | string | Panel selector (default panel when omitted). |
+| `space` | string | Space selector (default space when omitted). |
 | `include_archived` | bool | Include archived channels (default `false`). |
 | `cursor` | string | Cursor pagination — see [Pagination](#cursor-pagination). |
 | `limit` | int | Page size, capped at `chatom.pagination.max_limit` (100); default `chatom.pagination.default_limit` (50). |
@@ -144,7 +144,7 @@ Cursor-paginated channels the actor belongs to.
 | --- | --- | --- |
 | `type` | `required, string` | Key into the channel-type registry. Unknown type → `422 invalid_channel_type`. |
 | `name` | `sometimes, nullable, string, max:255` | |
-| `panel` | `sometimes, nullable, string` | |
+| `space` | `sometimes, nullable, string` | |
 | `member_ids` | `sometimes, array` of `string` | Initial members besides the creator. |
 | `settings` | `sometimes, array` | Overrides on the channel-type definition. |
 | `extra_data` | `sometimes, array` | JSONB escape hatch. |
@@ -405,7 +405,7 @@ The acting actor's own mentions across channels, newest-first.
 | **Route name** | `chatom.mentions.index` |
 | **Auth** | authenticated actor (the inbox is scoped to the actor — no extra grant) |
 
-**Query parameters** — `panel`, `cursor`, `limit`.
+**Query parameters** — `space`, `cursor`, `limit`.
 
 **Response** `200` — a cursor-paginated collection of [Mention resources](#mention-resource), each with the mentioning `message` eager-loaded.
 
@@ -419,7 +419,7 @@ Upload a binary, then reference the returned metadata inside `attachments[]` whe
 | --- | --- |
 | **Method / path** | `POST channels/{channel}/attachments` |
 | **Route name** | `chatom.channels.attachments` |
-| **Auth** | `view` (membership) → `403 not_a_member`; the panel's `attachments` feature must be on |
+| **Auth** | `view` (membership) → `403 not_a_member`; the space's `attachments` feature must be on |
 
 **Body** — `multipart/form-data` (`UploadAttachmentRequest`)
 
@@ -427,7 +427,7 @@ Upload a binary, then reference the returned metadata inside `attachments[]` whe
 | --- | --- | --- |
 | `file` | `required, file` | A `max:` kilobyte rule is derived from `chatom-attachments.max_size.default` (a cheap ceiling). |
 
-The authoritative, panel-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachment_too_large`; when the panel has attachments turned off → `422 attachments_disabled`.
+The authoritative, space-aware and per-type type/size check runs in `AttachmentService` after upload: a disallowed type or an oversized file → `413 attachment_too_large`; when the space has attachments turned off → `422 attachments_disabled`.
 
 **Response** `201` — an [Attachment resource](#attachment-resource). Echo its shape into `attachments[]` to attach it to a message.
 
@@ -630,7 +630,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
 }
 ```
 
-`extra` is `null` unless the active [panel](/concepts/panels) enriches the representation via its `presentMessage()` hook. `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/features/per-viewer-projection).
+`extra` is `null` unless the active [space](/concepts/spaces) enriches the representation via its `presentMessage()` hook. `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/features/per-viewer-projection).
 
 ### Reaction resource
 
@@ -702,7 +702,7 @@ The exceptions stay status-agnostic; the mapping lives in the service provider. 
 | `RateLimitExceededException` | `429` | `rate_limit_exceeded` | Slow-mode / rate cap. Adds a `Retry-After` header (seconds). |
 | `AttachmentTooLargeException` | `413` | `attachment_too_large` | File exceeds the per-type size limit. |
 | `MessageRejectedException` | `422` | `message_rejected` | Vetoed or content-filtered in the send pipeline. |
-| `AttachmentsDisabledException` | `422` | `attachments_disabled` | Panel has attachments turned off. |
+| `AttachmentsDisabledException` | `422` | `attachments_disabled` | Space has attachments turned off. |
 | `InvalidChannelTypeException` | `422` | `invalid_channel_type` | Unknown channel type on create. |
 | `DirectChannelsUnsupportedException` | `422` | `direct_channels_unsupported` | Direct channels not supported here. |
 | any other `ChatomException` | `400` | snake_case of the class name | Fallback for unmapped domain errors. |
@@ -762,6 +762,6 @@ To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor
 
 - [Channels & messages](/concepts/channels-and-messages) — the domain model and the send pipeline behind these endpoints.
 - [Members, roles & grants](/concepts/members-and-grants) — `Chatable`, roles and the grant matrix the **Auth** columns reference.
-- [Panels](/concepts/panels) — per-panel tables, features, policies and drivers selected via the `panel` parameter.
+- [Spaces](/concepts/spaces) — per-space tables, features, policies and drivers selected via the `space` parameter.
 - [Drivers reference](/reference/drivers) — the search, storage and presence drivers behind search/attachments/presence.
 - [Events & console commands](/reference/events-and-commands) — the domain events these mutations emit.

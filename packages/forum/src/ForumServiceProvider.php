@@ -18,7 +18,7 @@ use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,7 +37,7 @@ final class ForumServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
 
         $this->registerChannelType();
-        $this->registerPanel();
+        $this->registerSpace();
         $this->app->tag([
             ForumVoteRebuilder::class,
             ForumRankRebuilder::class,
@@ -48,12 +48,12 @@ final class ForumServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->booted(function (): void {
-            if (! $this->app->bound(PanelRegistry::class)) {
+            if (! $this->app->bound(SpaceRegistry::class)) {
                 return;
             }
 
             app(ForumCompanionContext::class)->assertSingleContext(
-                app(PanelRegistry::class)->all(),
+                app(SpaceRegistry::class)->all(),
             );
         });
 
@@ -67,7 +67,7 @@ final class ForumServiceProvider extends ServiceProvider
 
     /**
      * Dirty-flag a forum topic when a new post lands in it: a listener on core's
-     * MessageSent, scoped to the forum panel, flips forum_topics.needs_rerank so the
+     * MessageSent, scoped to the forum space, flips forum_topics.needs_rerank so the
      * out-of-band reranker recomputes. It NEVER computes hot_score inline — only marks
      * the topic — and correctness never depends on it (the command also sweeps
      * activity-changed topics).
@@ -79,7 +79,7 @@ final class ForumServiceProvider extends ServiceProvider
 
     /**
      * Feed the forum search projection (chatom_forum_search_document) from the core
-     * message lifecycle: MessageSent upserts a doc from the new post (forum panel only —
+     * message lifecycle: MessageSent upserts a doc from the new post (forum space only —
      * a chat message never creates a forum search doc), MessageEdited re-projects the
      * edited body, MessageDeleted drops the doc. The projection is a fast, out-of-band
      * index rebuild; it never mutates the post that triggered it.
@@ -111,9 +111,9 @@ final class ForumServiceProvider extends ServiceProvider
     }
 
     /** Preserve an explicit host declaration. */
-    private function registerPanel(): void
+    private function registerSpace(): void
     {
-        LegacyRegistration::panel($this->app, ForumPanelProvider::class);
+        LegacyRegistration::space($this->app, ForumSpaceProvider::class);
     }
 
     /**

@@ -1,7 +1,7 @@
 /**
  * `useFocusTrap` (U4c, plan §5.3) — a tiny, dependency-free focus trap for the
  * widget dialog. Keeps Tab/Shift+Tab cycling inside `container` while `active`
- * and moves focus into the panel when it opens.
+ * and moves focus into the window when it opens.
  *
  * Why our own and not `focus-trap`: the surface we need is small — collect the
  * tabbable elements and wrap at the ends — and a crossing-the-window trap is
@@ -13,7 +13,7 @@
  *    the trap tracks a changing subtree instead of a stale snapshot.
  *  - Esc is NOT handled here — the dialog owns Esc-to-close so the trap stays a
  *    single-responsibility "keep focus inside" helper.
- *  - Focus RETURN on close is NOT handled here either: the panel (and this trap)
+ *  - Focus RETURN on close is NOT handled here either: the window (and this trap)
  *    unmount when the dialog closes, so the owning, still-mounted widget restores
  *    focus to the launcher instead. The trap only guards focus while open.
  *  - All work is guarded on a real DOM (`document`), so SSR import is inert.
@@ -75,7 +75,7 @@ export function useFocusTrap(
     }
     const items = tabbablesIn(root);
     if (items.length === 0) {
-      // Nothing tabbable inside → keep focus on the panel itself.
+      // Nothing tabbable inside → keep focus on the window itself.
       event.preventDefault();
       root.focus();
       return;
@@ -105,7 +105,7 @@ export function useFocusTrap(
       return;
     }
     const items = tabbablesIn(root);
-    // Prefer the first interactive control; otherwise the panel itself (it is
+    // Prefer the first interactive control; otherwise the window itself (it is
     // `tabindex="-1"`), so the dialog is announced and Esc/Tab have a home.
     (items[0] ?? root).focus();
   }
@@ -115,14 +115,14 @@ export function useFocusTrap(
     (isActive) => {
       if (isActive) {
         document.addEventListener("keydown", onKeydown, true);
-        // Defer until the panel has rendered its first focusable child.
+        // Defer until the window has rendered its first focusable child.
         queueMicrotask(focusFirst);
         return;
       }
       document.removeEventListener("keydown", onKeydown, true);
     },
     // `immediate` so a dialog that mounts already-open (e.g. the page variant or
-    // a test) still arms the trap; `flush: post` so the panel DOM exists first.
+    // a test) still arms the trap; `flush: post` so the window DOM exists first.
     { immediate: true, flush: "post" },
   );
 

@@ -6,9 +6,9 @@ namespace Chatom\Webhooks\Legacy;
 
 use Carbon\CarbonInterface;
 use Chatom\Plugins\Legacy\Pruner;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\WebhooksConfig;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
@@ -19,27 +19,27 @@ final class WebhookDeliveryPruner implements Pruner
         return WebhooksConfig::retentionDays();
     }
 
-    public function prune(PanelRegistry $panels, CarbonInterface $cutoff): string
+    public function prune(SpaceRegistry $spaces, CarbonInterface $cutoff): string
     {
         $count = 0;
         $visited = [];
-        foreach ($panels->all() as $panel) {
-            $storage = $panel->connectionName().':'.$panel->table('webhook_deliveries');
+        foreach ($spaces->all() as $space) {
+            $storage = $space->connectionName().':'.$space->table('webhook_deliveries');
 
             if (isset($visited[$storage])) {
                 continue;
             }
             $visited[$storage] = true;
-            $count += $this->pruneDeliveries($panel, $cutoff);
+            $count += $this->pruneDeliveries($space, $cutoff);
         }
 
         return "Pruned {$count} webhook delivery(ies).";
     }
 
-    private function pruneDeliveries(Panel $panel, CarbonInterface $cutoff): int
+    private function pruneDeliveries(Space $space, CarbonInterface $cutoff): int
     {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('webhook_deliveries');
+        $connection = SpaceTransaction::connection($space);
+        $table = $space->table('webhook_deliveries');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return 0;

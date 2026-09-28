@@ -212,19 +212,19 @@ const hasTopics = computed(() => topics.value.length > 0);
 .chatom-forum-list {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   color: var(--chatom-color-text, #111);
   font-family: var(--chatom-font-sans, system-ui, sans-serif);
 }
 
 .chatom-forum-list__tabs {
   display: flex;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
   border-bottom: 1px solid var(--chatom-color-border, #ccc);
 }
 
 .chatom-forum-list__tab {
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -245,20 +245,20 @@ const hasTopics = computed(() => topics.value.length > 0);
 
 .chatom-forum-list__filters {
   display: flex;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   flex-wrap: wrap;
 }
 
 .chatom-forum-list__filter {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
   font-size: var(--chatom-font-size-xs, 0.75rem);
   color: var(--chatom-color-text-muted, #666);
 }
 
 .chatom-forum-list__select {
-  padding: var(--chatom-space-1, 0.25rem) var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-1, 0.25rem) var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -272,7 +272,7 @@ const hasTopics = computed(() => topics.value.length > 0);
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-list__row {
@@ -288,9 +288,9 @@ const hasTopics = computed(() => topics.value.length > 0);
 .chatom-forum-list__row-button {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
   inline-size: 100%;
-  padding: var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: none;
   background: transparent;
   color: inherit;
@@ -306,7 +306,7 @@ const hasTopics = computed(() => topics.value.length > 0);
 .chatom-forum-list__row-main {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
   justify-content: space-between;
 }
 
@@ -316,11 +316,11 @@ const hasTopics = computed(() => topics.value.length > 0);
 
 .chatom-forum-list__badges {
   display: inline-flex;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-list__badge {
-  padding: 0 var(--chatom-space-2, 0.5rem);
+  padding: 0 var(--chatom-spacing-2, 0.5rem);
   border-radius: var(--chatom-radius-full, 9999px);
   font-size: var(--chatom-font-size-xs, 0.75rem);
   line-height: 1.6;
@@ -339,18 +339,18 @@ const hasTopics = computed(() => topics.value.length > 0);
 .chatom-forum-list__meta {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   color: var(--chatom-color-text-muted, #666);
   font-size: var(--chatom-font-size-xs, 0.75rem);
 }
 
 .chatom-forum-list__tags {
   display: inline-flex;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-list__tag {
-  padding: 0 var(--chatom-space-2, 0.5rem);
+  padding: 0 var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
 }
@@ -368,7 +368,7 @@ const hasTopics = computed(() => topics.value.length > 0);
 
 .chatom-forum-list__more {
   align-self: center;
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-4, 1rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-4, 1rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);

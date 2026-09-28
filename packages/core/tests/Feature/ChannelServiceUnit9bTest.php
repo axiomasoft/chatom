@@ -11,8 +11,8 @@ use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -24,13 +24,13 @@ use Illuminate\Support\Facades\Event;
  * create so message-less channels are still addressable by the cursor (no
  * "Illegal operator and value combination" on a NULL key), ChannelCreated /
  * MemberAdded fire AFTER the create transaction commits (a throwing listener can
- * no longer roll the channel back), direct() fails fast on a non-uuid panel
- * (DirectChannelsUnsupportedException) yet works on the default uuid7 panel, and
+ * no longer roll the channel back), direct() fails fast on a non-uuid space
+ * (DirectChannelsUnsupportedException) yet works on the default uuid7 space, and
  * the denormalised channels.member_count tracks active membership (clamped ≥ 0).
  *
  * Complements ChannelServiceTest (the broad lifecycle): this file isolates the
  * 9b guarantees with the real create() path (no hand-stamped last_message_at) and
- * a panel registered for the uuid-guard. The actor is a Chatable stub — no real
+ * a space registered for the uuid-guard. The actor is a Chatable stub — no real
  * users table.
  */
 uses(RefreshDatabase::class);
@@ -75,17 +75,17 @@ function unit9bService(): ChannelService
 }
 
 /**
- * Register a panel with a non-uuid id strategy into the live PanelRegistry
+ * Register a space with a non-uuid id strategy into the live SpaceRegistry
  * singleton so ChannelService::assertSupportsDirectChannels() can resolve it.
- * The guard only reads idStrategyKey() (it never touches the DB), so no per-panel
+ * The guard only reads idStrategyKey() (it never touches the DB), so no per-space
  * tables are needed to exercise the uuid-only constraint.
  */
-function registerBigintPanel(string $id = 'bigint-panel', string $strategy = 'bigint'): void
+function registerBigintSpace(string $id = 'bigint-space', string $strategy = 'bigint'): void
 {
-    /** @var PanelRegistry $registry */
-    $registry = app(PanelRegistry::class);
+    /** @var SpaceRegistry $registry */
+    $registry = app(SpaceRegistry::class);
 
-    $registry->register((new Panel)->id($id)->idStrategy($strategy));
+    $registry->register((new Space)->id($id)->idStrategy($strategy));
 }
 
 // ---------------------------------------------------------------------------
@@ -215,34 +215,34 @@ it('persists the channel even when a ChannelCreated listener throws (event fires
 })->note('after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER DB::transaction() returns, so the row survives');
 
 // ---------------------------------------------------------------------------
-// direct() uuid-guard — on a non-uuid panel (bigint) direct() fails fast with
-// DirectChannelsUnsupportedException; on the default uuid7 panel it works and
+// direct() uuid-guard — on a non-uuid space (bigint) direct() fails fast with
+// DirectChannelsUnsupportedException; on the default uuid7 space it works and
 // yields exactly one channel.
 // ---------------------------------------------------------------------------
 
-it('rejects direct() on a bigint-keyed panel with DirectChannelsUnsupportedException', function (): void {
-    registerBigintPanel('bigint-panel', 'bigint');
+it('rejects direct() on a bigint-keyed space with DirectChannelsUnsupportedException', function (): void {
+    registerBigintSpace('bigint-space', 'bigint');
 
     $a = unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
     $b = unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390');
 
-    expect(fn () => unit9bService()->direct($a, $b, 'bigint-panel'))
+    expect(fn () => unit9bService()->direct($a, $b, 'bigint-space'))
         ->toThrow(DirectChannelsUnsupportedException::class);
 
     // Failed fast: no channel touched the database.
     expect(Channel::query()->count())->toBe(0);
 });
 
-it('rejects direct() on a ulid-keyed panel with DirectChannelsUnsupportedException', function (): void {
-    registerBigintPanel('ulid-panel', 'ulid');
+it('rejects direct() on a ulid-keyed space with DirectChannelsUnsupportedException', function (): void {
+    registerBigintSpace('ulid-space', 'ulid');
 
-    expect(fn () => unit9bService()->direct(unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5'), unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390'), 'ulid-panel'))
+    expect(fn () => unit9bService()->direct(unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5'), unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390'), 'ulid-space'))
         ->toThrow(DirectChannelsUnsupportedException::class);
 
     expect(Channel::query()->count())->toBe(0);
 });
 
-it('allows direct() on the default uuid7 panel and yields exactly one channel', function (): void {
+it('allows direct() on the default uuid7 space and yields exactly one channel', function (): void {
     $a = unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
     $b = unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390');
 

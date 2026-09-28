@@ -10,7 +10,7 @@
  * Swapping `PopupShell` for `DrawerShell` therefore changes the chrome and never
  * the behaviour, which is the whole point of the Shell pattern (plan §5.1).
  *
- * Rendering is gated on `open` so the (lazy-mountable) panel leaves no layout or
+ * Rendering is gated on `open` so the (lazy-mountable) window leaves no layout or
  * focus residue when closed.
  */
 withDefaults(

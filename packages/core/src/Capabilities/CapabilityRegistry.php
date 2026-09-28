@@ -6,42 +6,42 @@ namespace Chatom\Capabilities;
 
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
-use Chatom\Capabilities\Internal\Services\PanelCapabilities;
+use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 
 /**
- * Compiled capability posture for every panel in the current generation (D05).
+ * Compiled capability posture for every space in the current generation (D05).
  */
 final readonly class CapabilityRegistry
 {
     /**
-     * @param  array<string, PanelCapabilities>  $panels
+     * @param  array<string, SpaceCapabilities>  $spaces
      */
     public function __construct(
-        private array $panels,
+        private array $spaces,
     ) {}
 
-    public function forPanel(?string $panelId): PanelCapabilities
+    public function forSpace(?string $spaceId): SpaceCapabilities
     {
-        $id = $panelId ?? 'default';
+        $id = $spaceId ?? 'default';
 
-        if (array_key_exists($id, $this->panels)) {
-            return $this->panels[$id];
+        if (array_key_exists($id, $this->spaces)) {
+            return $this->spaces[$id];
         }
 
-        if (array_key_exists('default', $this->panels)) {
-            return $this->panels['default'];
+        if (array_key_exists('default', $this->spaces)) {
+            return $this->spaces['default'];
         }
 
-        throw new InvalidConfigurationException("Unknown panel [{$id}] for capability lookup.");
+        throw new InvalidConfigurationException("Unknown space [{$id}] for capability lookup.");
     }
 
     /**
-     * @return array<string, PanelCapabilities>
+     * @return array<string, SpaceCapabilities>
      */
     public function all(): array
     {
-        return $this->panels;
+        return $this->spaces;
     }
 
     /**
@@ -50,9 +50,9 @@ final readonly class CapabilityRegistry
      * owning service; Absent/Misconfigured never become a missing-class or
      * accidental query failure.
      */
-    public function requireEnabled(string $panelId, Capability $capability): void
+    public function requireEnabled(string $spaceId, Capability $capability): void
     {
-        $state = $this->forPanel($panelId)->state($capability);
+        $state = $this->forSpace($spaceId)->state($capability);
 
         if ($state->allowsWrite()) {
             return;

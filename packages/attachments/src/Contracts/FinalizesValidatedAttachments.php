@@ -16,6 +16,6 @@ interface FinalizesValidatedAttachments extends AttachmentStoreRepository
         array $attachments,
         Chatable $actor,
         string $channelId,
-        ?string $panel = null,
+        ?string $space = null,
     ): void;
 }

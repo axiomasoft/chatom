@@ -40,15 +40,15 @@ use Illuminate\Testing\TestResponse;
  * exact broadcast event/payload — and its ABSENCE on a no-op / idempotent retry —
  * is asserted.
  *
- * The fixture's child table lives outside the default-panel schema RefreshDatabase
+ * The fixture's child table lives outside the default-space schema RefreshDatabase
  * owns, so install()/uninstall() create and drop it by hand — the
- * StatefulExtensionStorageTest discipline. Runs on the default-panel SQLite schema
+ * StatefulExtensionStorageTest discipline. Runs on the default-space SQLite schema
  * with the spy broadcast driver.
  */
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Route the default panel's broadcast fan-out into the spy registered per test.
+    // Route the default space's broadcast fan-out into the spy registered per test.
     config()->set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements UserResolver
@@ -429,7 +429,7 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
         ->and($payload['idempotency_key'])->toBe('broadcast-key')
         ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
         ->and($payload['data'])->not->toHaveKey('voted')
-        ->and($calls[0]['payload']['panel'])->toBe('default')
+        ->and($calls[0]['payload']['space'])->toBe('default')
         ->and($calls[0]['payload']['event'])->toBe('extension.updated');
 });
 
@@ -585,7 +585,7 @@ it('short-circuits a retried key directly through the service without re-running
         value: null,
         actor: $sender,
         idempotencyKey: 'svc-k1',
-        panel: 'default',
+        space: 'default',
     );
 
     expect($first['count'])->toBe(1)
@@ -600,7 +600,7 @@ it('short-circuits a retried key directly through the service without re-running
         value: null,
         actor: $sender,
         idempotencyKey: 'svc-k1',
-        panel: 'default',
+        space: 'default',
     );
 
     expect($retry['count'])->toBe(1)
@@ -621,7 +621,7 @@ it('conflicts when the same key carries a different action and writes nothing ne
         value: null,
         actor: $sender,
         idempotencyKey: 'svc-conflict',
-        panel: 'default',
+        space: 'default',
     );
 
     expect(fn () => $service->act(
@@ -631,7 +631,7 @@ it('conflicts when the same key carries a different action and writes nothing ne
         value: null,
         actor: $sender,
         idempotencyKey: 'svc-conflict',
-        panel: 'default',
+        space: 'default',
     ))->toThrow(ReceiptConflictException::class);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1);

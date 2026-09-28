@@ -7,8 +7,8 @@ namespace Chatom\Attachments\Internal\Console;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -19,7 +19,7 @@ final class SweepAttachmentsCommand extends Command
 
     protected $description = 'Delete abandoned attachment blobs and mark their staging rows deleted';
 
-    public function handle(PanelRegistry $panels, ChatManager $manager): int
+    public function handle(SpaceRegistry $spaces, ChatManager $manager): int
     {
         $minutes = filter_var($this->option('minutes'), FILTER_VALIDATE_INT);
 
@@ -44,22 +44,22 @@ final class SweepAttachmentsCommand extends Command
         $cleaned = 0;
         $failed = 0;
 
-        foreach ($panels->all() as $panel) {
-            $location = $panel->connectionName().'|'.$panel->table('attachments');
+        foreach ($spaces->all() as $space) {
+            $location = $space->connectionName().'|'.$space->table('attachments');
 
             if (isset($visited[$location])) {
                 continue;
             }
 
             $visited[$location] = true;
-            $connection = PanelTransaction::connection($panel);
+            $connection = SpaceTransaction::connection($space);
 
-            if (! $connection->getSchemaBuilder()->hasTable($panel->table('attachments'))) {
+            if (! $connection->getSchemaBuilder()->hasTable($space->table('attachments'))) {
                 continue;
             }
 
             /** @var class-string<Attachment> $class */
-            $class = $panel->model('attachment');
+            $class = $space->model('attachment');
 
             foreach ($class::query()
                 ->whereNull('message_id')
@@ -78,7 +78,7 @@ final class SweepAttachmentsCommand extends Command
                 })
                 ->get() as $row) {
                 try {
-                    $outcome = PanelTransaction::run($panel, function () use ($class, $row, $panel, $manager, $cutoff, $validatedCutoff): string {
+                    $outcome = SpaceTransaction::run($space, function () use ($class, $row, $space, $manager, $cutoff, $validatedCutoff): string {
                         $locked = $class::query()->whereKey($row->getKey())->lockForUpdate()->first();
 
                         if (! $locked instanceof Attachment
@@ -97,7 +97,7 @@ final class SweepAttachmentsCommand extends Command
                             return 'skipped';
                         }
 
-                        $name = $locked->storage_driver ?: ($panel->driverOverride('storage') ?? (string) config('chatom.drivers.storage'));
+                        $name = $locked->storage_driver ?: ($space->driverOverride('storage') ?? (string) config('chatom.drivers.storage'));
                         $driver = $manager->storageDriver($name);
 
                         if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {

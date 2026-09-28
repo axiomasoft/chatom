@@ -18,10 +18,10 @@ hero:
 
 features:
   - icon: 🧩
-    title: Panels — isolated chat modules
-    details: Embed many independent chats in one app. Each panel has its own table map, model map, id strategy, feature flags, channel type and per-panel overrides for policy, pipeline and drivers.
-    link: /concepts/panels
-    linkText: Learn about panels
+    title: Spaces — isolated chat modules
+    details: Embed many independent chats in one app. Each space has its own table map, model map, id strategy, feature flags, channel type and per-space overrides for policy, pipeline and drivers.
+    link: /concepts/spaces
+    linkText: Learn about spaces
   - icon: 🔌
     title: Swappable drivers
     details: Broadcast, Storage, Search, Push and Presence are all interfaces. Run on the bundled defaults or swap in your own implementation — no core patching required.
@@ -29,7 +29,7 @@ features:
     linkText: Drivers reference
   - icon: ⚡
     title: Realtime broadcasting
-    details: Message creation and every mutation — edits, deletes, reactions, membership and read state — broadcast after-commit and panel-aware over a swappable BroadcastDriver.
+    details: Message creation and every mutation — edits, deletes, reactions, membership and read state — broadcast after-commit and space-aware over a swappable BroadcastDriver.
     link: /realtime/broadcasting
     linkText: Broadcasting guide
   - icon: 📡

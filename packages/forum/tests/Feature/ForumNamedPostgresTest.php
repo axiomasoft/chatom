@@ -24,7 +24,7 @@ use Chatom\Forum\Votes\Internal\Actions\CastVoteAction;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +39,8 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     Schema::connection('testing')->dropAllTables();
     expect(Artisan::call('migrate', ['--database' => 'testing', '--force' => true]))->toBe(0);
 
-    $panel = app(PanelRegistry::class)->get('forum');
-    expect($panel->connectionName())->toBe('forum_testing')
+    $space = app(SpaceRegistry::class)->get('forum');
+    expect($space->connectionName())->toBe('forum_testing')
         ->and(Schema::connection('forum_testing')->hasTable(ForumTopic::TABLE))->toBeTrue()
         ->and(Schema::connection('testing')->hasTable(ForumTopic::TABLE))->toBeFalse();
 
@@ -218,10 +218,10 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ->and(ForumMessage::query()->findOrFail($message->getKey())->getRawOriginal('status'))->toBe('hidden');
 
     $integrity = new ForumIntegritySchema;
-    $integrity->revert($panel);
+    $integrity->revert($space);
     expect(Schema::connection('forum_testing')->hasColumn(ForumTopic::TABLE, 'hot_rank_key'))->toBeFalse();
 
-    $integrity->apply($panel);
+    $integrity->apply($space);
     $topic = ForumTopic::query()->findOrFail($channel->getKey());
     expect($topic->hot_rank_key)->toBe(ForumRankKey::fromFloat(12.5))
         ->and($topic->top_rank_key)->toBe(ForumRankKey::fromFloat(3.25))

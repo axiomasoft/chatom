@@ -55,11 +55,11 @@ php artisan chatom:install
 `chatom:install` is the friendly first-run command. It performs four steps, in order:
 
 1. **Publishes the config** — the `chatom-config` tag copies `config/chatom.php` into your app.
-2. **Publishes the base migrations** — the `chatom-migrations` tag copies the **engine** default-panel migrations into `database/migrations/`.
+2. **Publishes the base migrations** — the `chatom-migrations` tag copies the **engine** default-space migrations into `database/migrations/`.
 3. **Asks for the primary-key strategy** — `uuid7`, `ulid`, or `bigint` (see [Primary-key strategy](#primary-key-strategy)). The choice is written to your `.env` as `CHATOM_ID_STRATEGY=...` (idempotently — an existing line is replaced in place, otherwise appended; if `.env` is missing it just tells you the line to add).
 4. **Runs the migrations** — prompts `Run migrations now?` (default **yes**). Decline to defer, and run `php artisan migrate` yourself when ready.
 
-It then prints the next-step hints for embedding a domain chat via [panels](/concepts/panels).
+It then prints the next-step hints for embedding a domain chat via [spaces](/concepts/spaces).
 
 ### `--force`
 
@@ -94,8 +94,8 @@ Overwrites already-published files (config and migrations). Without it, existing
    INFO  chatom installed.
 
   Next steps:
-    - Embed a domain chat: php artisan chatom:make-panel <name> --host=App\Models\YourModel
-    - Then register the panel and run php artisan chatom:panel:migrations <name>
+    - Embed a domain chat: php artisan chatom:make-space <name> --host=App\Models\YourModel
+    - Then register the space and run php artisan chatom:space:migrations <name>
 ```
 
 ::: tip Migrations are also loaded from the package
@@ -194,7 +194,7 @@ If you call the domain services directly (e.g. `Chatom::messages()->send(...)`) 
 | Tag | Publishes | Destination |
 | --- | --- | --- |
 | `chatom-config` | `config/chatom.php` | `config/chatom.php` |
-| `chatom-migrations` | engine default-panel migrations | `database/migrations/` |
+| `chatom-migrations` | engine default-space migrations | `database/migrations/` |
 
 ```sh
 # Config only
@@ -207,13 +207,13 @@ php artisan vendor:publish --tag=chatom-migrations
 php artisan vendor:publish --tag=chatom-config --force
 ```
 
-The published **engine** migrations create the default-panel core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
+The published **engine** migrations create the default-space core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
 
 `chatom_outbox` belongs to core and is present in a core-only install. `chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
 
 ## Primary-key strategy
 
-chatom does not hardcode a key type — it is chosen at runtime from config, so each [panel](/concepts/panels) can use its own. The installer asks for the **default** strategy and writes it to `CHATOM_ID_STRATEGY`:
+chatom does not hardcode a key type — it is chosen at runtime from config, so each [space](/concepts/spaces) can use its own. The installer asks for the **default** strategy and writes it to `CHATOM_ID_STRATEGY`:
 
 | Strategy | Key type | Notes |
 | --- | --- | --- |
@@ -244,7 +244,7 @@ php artisan migrate:status
 
 - [Configuration](./configuration) — routes, drivers, presence, pagination, webhooks and the full config reference.
 - [Quick start](./quick-start) — create a channel and send your first message.
-- [Glossary](./glossary) — Panel, Actor, Membership, Viewer.
+- [Glossary](./glossary) — Space, Actor, Membership, Viewer.
 - [Diagnosis](./diagnosis) / [Recovery](./recovery) — `chatom:doctor` and dry-run repair.
-- [Panels](/concepts/panels) — embed isolated chat modules with `php artisan chatom:make-panel` and `php artisan chatom:panel:migrations`.
+- [Spaces](/concepts/spaces) — embed isolated chat modules with `php artisan chatom:make-space` and `php artisan chatom:space:migrations`.
 - [REST API reference](/reference/rest-api) — the bundled HTTP surface and the `chatom.user` middleware.

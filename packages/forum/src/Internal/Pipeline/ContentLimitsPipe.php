@@ -24,7 +24,7 @@ use Closure;
  * CONFIG-HONESTY (F4) — DEFAULT-OFF: every cap is null by default, so the gate is a
  * no-op out of the box and forum posting is unchanged. It also passes through, without
  * any config read mattering, for:
- *   - non-forum-panel or non-regular sends (GatesForumPosts::gatesThisSend);
+ *   - non-forum-space or non-regular sends (GatesForumPosts::gatesThisSend);
  *   - a member AT OR ABOVE content_limits.below_trust_level (trusted enough — never
  *     capped), so a trusted member is unaffected even when caps are set.
  * Only a member BELOW the threshold, with a cap configured and exceeded, is rejected.

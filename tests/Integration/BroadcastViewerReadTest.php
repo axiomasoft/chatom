@@ -34,7 +34,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Route the default panel's broadcast fan-out into the spy registered below.
+    // Route the default space's broadcast fan-out into the spy registered below.
     config()->set('chatom.drivers.broadcast', 'spy');
 });
 

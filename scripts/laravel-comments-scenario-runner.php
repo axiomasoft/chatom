@@ -18,7 +18,7 @@ use App\Chatom\SiteB\Message as SiteBMessage;
 use App\Policies\CommentsChannelPolicy;
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\ChatManager;
@@ -81,21 +81,21 @@ $assert($actor instanceof Chatable, 'identity resolver must return Chatable');
 $comments = Chatom::channels()->create(new CreateChannelData(
     type: 'messaging',
     createdBy: $actor->getChatomId(),
-    panel: 'comments',
+    space: 'comments',
     name: 'post-42',
 ));
 $comment = Chatom::messages()->send(new SendMessageData(
     channelId: (string) $comments->getKey(),
     sender: $actor,
     body: 'First comment on the post',
-    panel: 'comments',
+    space: 'comments',
 ));
 $history = Chatom::messages()->history($comments);
 $assert(count($history->items()) === 1, 'UX01 history must contain the comment');
 $assert((string) $history->items()[0]->getKey() === (string) $comment->getKey(), 'UX01 history key mismatch');
 
 $httpSend = Request::create(
-    uri: '/api/v1/chatom/channels/'.$comments->getKey().'/messages?panel=comments',
+    uri: '/api/v1/chatom/channels/'.$comments->getKey().'/messages?space=comments',
     method: 'POST',
     parameters: [],
     cookies: [],
@@ -120,9 +120,9 @@ $report['ux01'] = [
 
 $sharedId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
 
-$seat = static function (string $panel, Chatable $sender, string $channelId): void {
-    $channelClass = $panel === 'site_a' ? SiteAChannel::class : SiteBChannel::class;
-    $memberClass = $panel === 'site_a' ? SiteAMember::class : SiteBMember::class;
+$seat = static function (string $space, Chatable $sender, string $channelId): void {
+    $channelClass = $space === 'site_a' ? SiteAChannel::class : SiteBChannel::class;
+    $memberClass = $space === 'site_a' ? SiteAMember::class : SiteBMember::class;
     $channelClass::query()->create([
         'id' => $channelId,
         'type' => 'messaging',
@@ -145,19 +145,19 @@ $alphaMessage = Chatom::messages()->send(new SendMessageData(
     channelId: $sharedId,
     sender: $actor,
     body: 'alpha only',
-    panel: 'site_a',
-    clientMessageId: 'shared-panel-key',
+    space: 'site_a',
+    clientMessageId: 'shared-space-key',
 ));
 $betaMessage = Chatom::messages()->send(new SendMessageData(
     channelId: $sharedId,
     sender: $actor,
     body: 'beta only',
-    panel: 'site_b',
-    clientMessageId: 'shared-panel-key',
+    space: 'site_b',
+    clientMessageId: 'shared-space-key',
 ));
 
-$assert($alphaMessage instanceof SiteAMessage, 'UX03 site_a must persist the panel model');
-$assert($betaMessage instanceof SiteBMessage, 'UX03 site_b must persist the panel model');
+$assert($alphaMessage instanceof SiteAMessage, 'UX03 site_a must persist the space model');
+$assert($betaMessage instanceof SiteBMessage, 'UX03 site_b must persist the space model');
 $assert(SiteAMessage::query()->whereKey($alphaMessage->getKey())->exists(), 'UX03 alpha row missing');
 $assert(! SiteBMessage::query()->whereKey($alphaMessage->getKey())->exists(), 'UX03 alpha leaked into site_b');
 $assert(DB::connection('site_a')->table('site_a_messages')->count() === 1, 'UX03 site_a message count');
@@ -166,24 +166,24 @@ $assert(DB::connection('site_b')->table('site_b_messages')->count() === 1, 'UX03
 $scopes = $app->make(ScopeResolver::class);
 $alphaKey = $scopes->cacheKey('comments', 'site_a', $sharedId);
 $betaKey = $scopes->cacheKey('comments', 'site_b', $sharedId);
-$assert($alphaKey !== $betaKey, 'UX03 cache keys must include panel');
+$assert($alphaKey !== $betaKey, 'UX03 cache keys must include space');
 Cache::put($alphaKey, 'a', 60);
 Cache::put($betaKey, 'b', 60);
 $assert(Cache::get($alphaKey) === 'a' && Cache::get($betaKey) === 'b', 'UX03 cache values crossed');
 
 $restored = (new ReauthorizeScopedWork($scopes->identity(
-    panelId: 'site_a',
+    spaceId: 'site_a',
     actorId: (string) $actor->getChatomId(),
     channelId: $sharedId,
 )->toArray()))->handle(
     $app->make(ScopeRehydrator::class),
     $app->make(ChannelRepository::class),
-    $app->make(PanelPolicyResolver::class),
+    $app->make(SpacePolicyResolver::class),
 );
-$assert($restored->identity->panelId === 'site_a', 'UX03 job restored the wrong panel');
+$assert($restored->identity->spaceId === 'site_a', 'UX03 job restored the wrong space');
 
 $httpAlpha = Request::create(
-    uri: '/api/v1/chatom/channels/'.$sharedId.'/messages?panel=site_a',
+    uri: '/api/v1/chatom/channels/'.$sharedId.'/messages?space=site_a',
     method: 'GET',
     server: [
         'HTTP_ACCEPT' => 'application/json',
@@ -199,7 +199,7 @@ $assert(in_array('alpha only', $bodies, true), 'UX03 HTTP site_a missing alpha b
 $assert(! in_array('beta only', $bodies, true), 'UX03 HTTP site_a leaked beta body');
 
 $httpBeta = Request::create(
-    uri: '/api/v1/chatom/channels/'.$sharedId.'/messages?panel=site_b',
+    uri: '/api/v1/chatom/channels/'.$sharedId.'/messages?space=site_b',
     method: 'GET',
     server: [
         'HTTP_ACCEPT' => 'application/json',
@@ -220,13 +220,13 @@ $report['ux03'] = [
     'site_a_connection' => $alphaMessage->getConnectionName(),
     'site_b_connection' => $betaMessage->getConnectionName(),
     'cache_keys_distinct' => true,
-    'job_panel' => $restored->identity->panelId,
+    'job_space' => $restored->identity->spaceId,
     'http_isolated' => true,
 ];
 
 $channel = SiteAChannel::query()->find($sharedId);
 $assert($channel instanceof SiteAChannel, 'UX05 channel model');
-$resolvedPolicy = $app->make(PanelPolicyResolver::class)->forChannel($channel);
+$resolvedPolicy = $app->make(SpacePolicyResolver::class)->forChannel($channel);
 $assert($resolvedPolicy instanceof CommentsChannelPolicy, 'UX05 policy was not swapped');
 $assert($resolvedPolicy->update($actor, $channel) === false, 'UX05 policy must deny update');
 
@@ -237,7 +237,7 @@ try {
         channelId: $sharedId,
         sender: $actor,
         body: 'BLOCKED',
-        panel: 'site_a',
+        space: 'site_a',
     ));
 } catch (MessageRejectedException $exception) {
     $blocked = $exception->reason() === 'blocked_comment';

@@ -95,13 +95,13 @@ function vpPollMessage(
         ['id' => 'A', 'label' => 'Apple'],
         ['id' => 'B', 'label' => 'Banana'],
     ],
-    ?string $panel = null,
+    ?string $space = null,
 ): Message {
     return vpService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: '',
-        panel: $panel,
+        space: $space,
         content: ChatomDocument::fromArray([
             'type' => 'doc',
             'content' => [[
@@ -128,12 +128,12 @@ function vpPollMessage(
  *
  * @param  string|array<int, string>  $value
  */
-function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $panel = null): TestResponse
+function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $space = null): TestResponse
 {
     $payload = ['action_id' => 'vote', 'value' => $value, 'idempotency_key' => $key];
 
-    if ($panel !== null) {
-        $payload['panel'] = $panel;
+    if ($space !== null) {
+        $payload['space'] = $space;
     }
 
     return test()->postJson(

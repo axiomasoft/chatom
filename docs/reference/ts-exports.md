@@ -92,7 +92,6 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `OptimisticSend`
 - `OutgoingStatus`
 - `PageOptions`
-- `PanelOptions`
 - `Pin`
 - `QueryParams`
 - `QueryValue`
@@ -107,6 +106,7 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `Signal`
 - `SignalListener`
 - `SignalReader`
+- `SpaceOptions`
 - `StoredMessage`
 - `TransportEventHandler`
 - `UnreadState`

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * `ChatLauncher` (U4c, plan §5.1/§5.3) — the floating bubble that opens/closes
- * the widget panel (the VK/Intercom/Crisp pattern).
+ * the widget window (the VK/Intercom/Crisp pattern).
  *
  * A11y: it is a real `<button aria-haspopup="dialog" aria-expanded>` so screen
  * readers announce that it opens a dialog and whether it is open; Enter/Space
@@ -20,7 +20,7 @@ type Corner = "bottom-right" | "bottom-left" | "top-right" | "top-left";
 
 const props = withDefaults(
   defineProps<{
-    /** Whether the panel this launcher controls is open. */
+    /** Whether the window this launcher controls is open. */
     open?: boolean | undefined;
     /** Summary unread count shown in the badge (0 → no badge). */
     unread?: number | undefined;

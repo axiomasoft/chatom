@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Artisan;
 
 /**
  * Proves the config-driven key (D6/D13): under chatom.ids.default = 'bigint' the
- * default-panel models keep Eloquent's auto-increment integer key instead of the
- * uuid7 string key exercised by DefaultPanelModelsTest.
+ * default-space models keep Eloquent's auto-increment integer key instead of the
+ * uuid7 string key exercised by DefaultSpaceModelsTest.
  *
  * RefreshDatabase is intentionally absent (mirrors AltIdStrategyMigrationsTest):
  * the override must land BEFORE the migration builds the integer-typed key
@@ -49,7 +49,7 @@ it('keeps an auto-incrementing integer key on the models under bigint', function
 });
 
 it('assigns an auto-increment integer key on create under bigint', function (): void {
-    // actor_id columns follow the panel's own id strategy too (bigint here), so
+    // actor_id columns follow the space's own id strategy too (bigint here), so
     // the fixture must itself be a plain integer — a uuid string does not fit.
     $channel = Channel::query()->create([
         'type' => 'group',

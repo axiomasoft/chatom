@@ -267,13 +267,6 @@
             "table_name": "chatom_channels"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_channels"
-        },
-        {
             "column_default": "1",
             "column_name": "revision",
             "data_type": "integer",
@@ -285,6 +278,13 @@
             "column_name": "settings",
             "data_type": "json",
             "is_nullable": "YES",
+            "table_name": "chatom_channels"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
             "table_name": "chatom_channels"
         },
         {
@@ -1324,13 +1324,6 @@
             "table_name": "chatom_messages"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_messages"
-        },
-        {
             "column_default": "",
             "column_name": "parent_id",
             "data_type": "uuid",
@@ -1397,6 +1390,13 @@
             "column_default": "false",
             "column_name": "silent",
             "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "chatom_messages"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_messages"
         },
@@ -1478,16 +1478,16 @@
             "table_name": "chatom_outbox"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
+            "column_default": "",
+            "column_name": "payload",
+            "data_type": "json",
             "is_nullable": "NO",
             "table_name": "chatom_outbox"
         },
         {
-            "column_default": "",
-            "column_name": "payload",
-            "data_type": "json",
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_outbox"
         },
@@ -1583,13 +1583,6 @@
             "table_name": "chatom_poll_extensions"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
             "column_default": "",
             "column_name": "source_id",
             "data_type": "character varying",
@@ -1601,6 +1594,13 @@
             "column_name": "source_type",
             "data_type": "character varying",
             "is_nullable": "YES",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
             "table_name": "chatom_poll_extensions"
         },
         {
@@ -1759,13 +1759,6 @@
         },
         {
             "column_default": "",
-            "column_name": "panel_id",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_receipts"
-        },
-        {
-            "column_default": "",
             "column_name": "resource_id",
             "data_type": "character varying",
             "is_nullable": "YES",
@@ -1781,6 +1774,13 @@
         {
             "column_default": "",
             "column_name": "retention",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "space",
             "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_receipts"
@@ -1982,13 +1982,6 @@
             "table_name": "chatom_webhook_endpoints"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_webhook_endpoints"
-        },
-        {
             "column_default": "",
             "column_name": "previous_secret_expires_at",
             "data_type": "timestamp without time zone",
@@ -2041,6 +2034,13 @@
             "column_default": "",
             "column_name": "signing_secret",
             "data_type": "text",
+            "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_webhook_endpoints"
         },
@@ -2276,13 +2276,6 @@
             "table_name": "forum_channels"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "forum_channels"
-        },
-        {
             "column_default": "1",
             "column_name": "revision",
             "data_type": "integer",
@@ -2294,6 +2287,13 @@
             "column_name": "settings",
             "data_type": "json",
             "is_nullable": "YES",
+            "table_name": "forum_channels"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
+            "is_nullable": "NO",
             "table_name": "forum_channels"
         },
         {
@@ -2514,13 +2514,6 @@
             "table_name": "forum_messages"
         },
         {
-            "column_default": "'default'::character varying",
-            "column_name": "panel",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "forum_messages"
-        },
-        {
             "column_default": "",
             "column_name": "parent_id",
             "data_type": "uuid",
@@ -2587,6 +2580,13 @@
             "column_default": "false",
             "column_name": "silent",
             "data_type": "boolean",
+            "is_nullable": "NO",
+            "table_name": "forum_messages"
+        },
+        {
+            "column_default": "'default'::character varying",
+            "column_name": "space",
+            "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "forum_messages"
         },
@@ -2725,13 +2725,6 @@
         },
         {
             "column_default": "",
-            "column_name": "panel_id",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "forum_receipts"
-        },
-        {
-            "column_default": "",
             "column_name": "resource_id",
             "data_type": "character varying",
             "is_nullable": "YES",
@@ -2747,6 +2740,13 @@
         {
             "column_default": "",
             "column_name": "retention",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "forum_receipts"
+        },
+        {
+            "column_default": "",
+            "column_name": "space",
             "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "forum_receipts"
@@ -3909,15 +3909,15 @@
             "table_name": "chatom_poll_extensions"
         },
         {
-            "columns": "panel,message_id,instance_id",
-            "constraint_name": "chatom_poll_extensions_panel_message_id_instance_id_unique",
-            "constraint_type": "UNIQUE",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
             "columns": "id",
             "constraint_name": "chatom_poll_extensions_pkey",
             "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_poll_extensions"
+        },
+        {
+            "columns": "space,message_id,instance_id",
+            "constraint_name": "chatom_poll_extensions_space_message_id_instance_id_unique",
+            "constraint_type": "UNIQUE",
             "table_name": "chatom_poll_extensions"
         },
         {
@@ -4083,7 +4083,7 @@
             "table_name": "chatom_receipts"
         },
         {
-            "columns": "panel_id,actor_namespace,actor_id,operation,target_key,client_key",
+            "columns": "space,actor_namespace,actor_id,operation,target_key,client_key",
             "constraint_name": "chatom_receipts_receipt_key",
             "constraint_type": "UNIQUE",
             "table_name": "chatom_receipts"
@@ -4635,7 +4635,7 @@
             "table_name": "forum_receipts"
         },
         {
-            "columns": "panel_id,actor_namespace,actor_id,operation,target_key,client_key",
+            "columns": "space,actor_namespace,actor_id,operation,target_key,client_key",
             "constraint_name": "forum_receipts_receipt_key",
             "constraint_type": "UNIQUE",
             "table_name": "forum_receipts"
@@ -4685,23 +4685,23 @@
             "tablename": "chatom_channels"
         },
         {
-            "indexdef": "CREATE INDEX chatom_channels_panel_index ON public.chatom_channels USING btree (panel)",
-            "indexname": "chatom_channels_panel_index",
-            "tablename": "chatom_channels"
-        },
-        {
-            "indexdef": "CREATE INDEX chatom_channels_panel_last_message_at_index ON public.chatom_channels USING btree (panel, last_message_at)",
-            "indexname": "chatom_channels_panel_last_message_at_index",
-            "tablename": "chatom_channels"
-        },
-        {
-            "indexdef": "CREATE INDEX chatom_channels_panel_type_index ON public.chatom_channels USING btree (panel, type)",
-            "indexname": "chatom_channels_panel_type_index",
-            "tablename": "chatom_channels"
-        },
-        {
             "indexdef": "CREATE UNIQUE INDEX chatom_channels_pkey ON public.chatom_channels USING btree (id)",
             "indexname": "chatom_channels_pkey",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_space_index ON public.chatom_channels USING btree (space)",
+            "indexname": "chatom_channels_space_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_space_last_message_at_index ON public.chatom_channels USING btree (space, last_message_at)",
+            "indexname": "chatom_channels_space_last_message_at_index",
+            "tablename": "chatom_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_channels_space_type_index ON public.chatom_channels USING btree (space, type)",
+            "indexname": "chatom_channels_space_type_index",
             "tablename": "chatom_channels"
         },
         {
@@ -5055,11 +5055,6 @@
             "tablename": "chatom_messages"
         },
         {
-            "indexdef": "CREATE INDEX chatom_messages_panel_index ON public.chatom_messages USING btree (panel)",
-            "indexname": "chatom_messages_panel_index",
-            "tablename": "chatom_messages"
-        },
-        {
             "indexdef": "CREATE INDEX chatom_messages_parent_id_index ON public.chatom_messages USING btree (parent_id)",
             "indexname": "chatom_messages_parent_id_index",
             "tablename": "chatom_messages"
@@ -5080,6 +5075,11 @@
             "tablename": "chatom_messages"
         },
         {
+            "indexdef": "CREATE INDEX chatom_messages_space_index ON public.chatom_messages USING btree (space)",
+            "indexname": "chatom_messages_space_index",
+            "tablename": "chatom_messages"
+        },
+        {
             "indexdef": "CREATE INDEX chatom_messages_thread_root_id_index ON public.chatom_messages USING btree (thread_root_id)",
             "indexname": "chatom_messages_thread_root_id_index",
             "tablename": "chatom_messages"
@@ -5090,13 +5090,13 @@
             "tablename": "chatom_outbox"
         },
         {
-            "indexdef": "CREATE INDEX chatom_outbox_panel_index ON public.chatom_outbox USING btree (panel)",
-            "indexname": "chatom_outbox_panel_index",
+            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_pkey ON public.chatom_outbox USING btree (id)",
+            "indexname": "chatom_outbox_pkey",
             "tablename": "chatom_outbox"
         },
         {
-            "indexdef": "CREATE UNIQUE INDEX chatom_outbox_pkey ON public.chatom_outbox USING btree (id)",
-            "indexname": "chatom_outbox_pkey",
+            "indexdef": "CREATE INDEX chatom_outbox_space_index ON public.chatom_outbox USING btree (space)",
+            "indexname": "chatom_outbox_space_index",
             "tablename": "chatom_outbox"
         },
         {
@@ -5135,16 +5135,6 @@
             "tablename": "chatom_poll_extensions"
         },
         {
-            "indexdef": "CREATE INDEX chatom_poll_extensions_panel_index ON public.chatom_poll_extensions USING btree (panel)",
-            "indexname": "chatom_poll_extensions_panel_index",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_panel_message_id_instance_id_unique ON public.chatom_poll_extensions USING btree (panel, message_id, instance_id)",
-            "indexname": "chatom_poll_extensions_panel_message_id_instance_id_unique",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
             "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_pkey ON public.chatom_poll_extensions USING btree (id)",
             "indexname": "chatom_poll_extensions_pkey",
             "tablename": "chatom_poll_extensions"
@@ -5152,6 +5142,16 @@
         {
             "indexdef": "CREATE INDEX chatom_poll_extensions_source_type_source_id_index ON public.chatom_poll_extensions USING btree (source_type, source_id)",
             "indexname": "chatom_poll_extensions_source_type_source_id_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_poll_extensions_space_index ON public.chatom_poll_extensions USING btree (space)",
+            "indexname": "chatom_poll_extensions_space_index",
+            "tablename": "chatom_poll_extensions"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_space_message_id_instance_id_unique ON public.chatom_poll_extensions USING btree (space, message_id, instance_id)",
+            "indexname": "chatom_poll_extensions_space_message_id_instance_id_unique",
             "tablename": "chatom_poll_extensions"
         },
         {
@@ -5195,7 +5195,7 @@
             "tablename": "chatom_reactions"
         },
         {
-            "indexdef": "CREATE UNIQUE INDEX chatom_receipts_receipt_key ON public.chatom_receipts USING btree (panel_id, actor_namespace, actor_id, operation, target_key, client_key)",
+            "indexdef": "CREATE UNIQUE INDEX chatom_receipts_receipt_key ON public.chatom_receipts USING btree (space, actor_namespace, actor_id, operation, target_key, client_key)",
             "indexname": "chatom_receipts_receipt_key",
             "tablename": "chatom_receipts"
         },
@@ -5255,23 +5255,23 @@
             "tablename": "forum_channels"
         },
         {
-            "indexdef": "CREATE INDEX forum_channels_panel_index ON public.forum_channels USING btree (panel)",
-            "indexname": "forum_channels_panel_index",
-            "tablename": "forum_channels"
-        },
-        {
-            "indexdef": "CREATE INDEX forum_channels_panel_last_message_at_index ON public.forum_channels USING btree (panel, last_message_at)",
-            "indexname": "forum_channels_panel_last_message_at_index",
-            "tablename": "forum_channels"
-        },
-        {
-            "indexdef": "CREATE INDEX forum_channels_panel_type_index ON public.forum_channels USING btree (panel, type)",
-            "indexname": "forum_channels_panel_type_index",
-            "tablename": "forum_channels"
-        },
-        {
             "indexdef": "CREATE UNIQUE INDEX forum_channels_pkey ON public.forum_channels USING btree (id)",
             "indexname": "forum_channels_pkey",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_space_index ON public.forum_channels USING btree (space)",
+            "indexname": "forum_channels_space_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_space_last_message_at_index ON public.forum_channels USING btree (space, last_message_at)",
+            "indexname": "forum_channels_space_last_message_at_index",
+            "tablename": "forum_channels"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_channels_space_type_index ON public.forum_channels USING btree (space, type)",
+            "indexname": "forum_channels_space_type_index",
             "tablename": "forum_channels"
         },
         {
@@ -5350,11 +5350,6 @@
             "tablename": "forum_messages"
         },
         {
-            "indexdef": "CREATE INDEX forum_messages_panel_index ON public.forum_messages USING btree (panel)",
-            "indexname": "forum_messages_panel_index",
-            "tablename": "forum_messages"
-        },
-        {
             "indexdef": "CREATE INDEX forum_messages_parent_id_index ON public.forum_messages USING btree (parent_id)",
             "indexname": "forum_messages_parent_id_index",
             "tablename": "forum_messages"
@@ -5372,6 +5367,11 @@
         {
             "indexdef": "CREATE INDEX forum_messages_reply_to_id_index ON public.forum_messages USING btree (reply_to_id)",
             "indexname": "forum_messages_reply_to_id_index",
+            "tablename": "forum_messages"
+        },
+        {
+            "indexdef": "CREATE INDEX forum_messages_space_index ON public.forum_messages USING btree (space)",
+            "indexname": "forum_messages_space_index",
             "tablename": "forum_messages"
         },
         {
@@ -5395,7 +5395,7 @@
             "tablename": "forum_reactions"
         },
         {
-            "indexdef": "CREATE UNIQUE INDEX forum_receipts_receipt_key ON public.forum_receipts USING btree (panel_id, actor_namespace, actor_id, operation, target_key, client_key)",
+            "indexdef": "CREATE UNIQUE INDEX forum_receipts_receipt_key ON public.forum_receipts USING btree (space, actor_namespace, actor_id, operation, target_key, client_key)",
             "indexname": "forum_receipts_receipt_key",
             "tablename": "forum_receipts"
         }

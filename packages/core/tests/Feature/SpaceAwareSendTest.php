@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Proves MessageService::send honours a space: a SendMessageData carrying
+ * space:'crm' drives the whole pipeline through the space's per-space (prefixed)
+ * schema — the channel/membership lookups, the AuthorizeSender grant evaluation
+ * and PersistMessage all land in crm_chat_* via the space model map (D3/D13),
+ * while the row never appears in the shared default chatom_messages.
+ *
+ * RefreshDatabase still builds the default chatom_* schema; the prefixed space
+ * tables, including its durable outbox, are created on top.
+ */
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    config()->set('chatom.drivers.broadcast', 'null');
+
+    $this->space = (new Space)
+        ->id('crm')
+        ->tablePrefix('crm_chat')
+        ->channelType('messaging')
+        ->models([
+            'channel' => CrmSpaceChannel::class,
+            'member' => CrmSpaceMember::class,
+            'message' => CrmSpaceMessage::class,
+        ]);
+
+    $registry = new SpaceRegistry;
+    $registry->register((new Space)->id('default')->channelType('messaging'));
+    $registry->register($this->space);
+    app()->instance(SpaceRegistry::class, $registry);
+
+    (new SpaceTablesBuilder)->createAll($this->space);
+});
+
+afterEach(function (): void {
+    (new SpaceTablesBuilder)->dropAll($this->space);
+});
+
+function crmSender(): Chatable
+{
+    return new class implements Chatable
+    {
+        public function getChatomId(): string|int
+        {
+            return 'eb7dd81b-c817-047f-0a97-6e6b3b1db5ff';
+        }
+
+        public function getChatomName(): string
+        {
+            return 'CRM User';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+it('sends a message into the space-prefixed messages table, not the default one', function (): void {
+    $sender = crmSender();
+
+    $channel = CrmSpaceChannel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    CrmSpaceMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    $message = app(MessageService::class)->send(new SendMessageData(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: 'space routed',
+        space: 'crm',
+    ));
+
+    expect($message)->toBeInstanceOf(CrmSpaceMessage::class)
+        ->and($message->getTable())->toBe('crm_chat_messages')
+        ->and($message->status)->toBe(MessageStatus::Sent)
+        ->and($message->body)->toBe('space routed');
+
+    // The row physically lives in the prefixed table...
+    expect(Schema::hasTable('crm_chat_messages'))->toBeTrue()
+        ->and(CrmSpaceMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
+        // ...and NOT in the shared default-space messages table.
+        ->and(Message::query()->where('channel_id', $channel->getKey())->exists())->toBeFalse();
+
+    // The webhook intent shares the space storage boundary with the message.
+    $outbox = DB::table($this->space->table('outbox'))->where('event', 'message.created')->first();
+
+    expect($outbox)->not->toBeNull()
+        ->and($outbox->space)->toBe('crm')
+        ->and($outbox->event_id)->toBe("message.created:{$message->getKey()}")
+        ->and(OutboxMessage::query()->where('event_id', $outbox->event_id)->exists())->toBeFalse();
+});
+
+/**
+ * Thin per-space models bound into the crm space's model map — exactly what
+ * chatom:make-space scaffolds: a base-model subclass with HasChatomSpace plus the
+ * space and entity it belongs to, so getTable() resolves to crm_chat_*.
+ */

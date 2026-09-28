@@ -27,8 +27,8 @@ class Mention extends Model
     protected $guarded = [];
 
     /**
-     * Base entity key for per-panel subclasses (D13). Unused on the default
-     * panel, where getTable() resolves through Support\Config.
+     * Base entity key for per-space subclasses (D13). Unused on the default
+     * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'mentions';
 

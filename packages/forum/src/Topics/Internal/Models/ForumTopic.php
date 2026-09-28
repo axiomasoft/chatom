@@ -6,7 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Models;
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
@@ -52,9 +52,9 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTopic extends Model
 {
-    use \Chatom\Forum\Moderation\Internal\Models\UsesForumPanel, HasChatomKey {
-        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+    use HasChatomKey, UsesForumSpace {
+        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_topics';

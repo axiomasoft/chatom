@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * D14 membership.role CAS column for the default panel (P05.2).
+ * D14 membership.role CAS column for the default space (P05.2).
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        $panel = $this->panel();
-        $table = $panel->table('members');
+        $space = $this->space();
+        $table = $space->table('members');
 
         if (! Schema::hasColumn($table, 'revision')) {
             Schema::table($table, function (Blueprint $blueprint): void {
@@ -26,7 +26,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $table = $this->panel()->table('members');
+        $table = $this->space()->table('members');
 
         if (Schema::hasColumn($table, 'revision')) {
             Schema::table($table, function (Blueprint $blueprint): void {
@@ -35,8 +35,8 @@ return new class extends Migration
         }
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 };

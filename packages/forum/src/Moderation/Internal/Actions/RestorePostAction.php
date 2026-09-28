@@ -18,8 +18,8 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -34,7 +34,7 @@ use Illuminate\Validation\ValidationException;
  * Idempotence / guard: restoring a post that is NOT hidden is a 422 (there is nothing to
  * restore). The restore does NOT re-open the flags the hide resolved — a resolved report
  * stays resolved; a fresh flag is a fresh report. The whole sequence runs in the
- * panel transaction so status + audit move together.
+ * space transaction so status + audit move together.
  */
 final readonly class RestorePostAction
 {
@@ -43,7 +43,7 @@ final readonly class RestorePostAction
         private ForumModerationStoreRepository $audit,
         private ForumModerationReadRepository $auditReads,
         private ForumModerationAuthorization $authorization,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private AuditRecorder $recorder,
     ) {}
 
@@ -52,14 +52,14 @@ final readonly class RestorePostAction
         $messageId = (string) $command->message->getKey();
         $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
-        $panelValue = $command->message->getAttribute('panel');
-        $panel = $this->panels->get(is_string($panelValue) && $panelValue !== '' ? $panelValue : 'default');
+        $spaceValue = $command->message->getAttribute('space');
+        $space = $this->spaces->get(is_string($spaceValue) && $spaceValue !== '' ? $spaceValue : 'default');
 
-        $message = PanelTransaction::run($panel, function () use ($command, $messageId, $channelId, $actorId, $panel): Message {
+        $message = SpaceTransaction::run($space, function () use ($command, $messageId, $channelId, $actorId, $space): Message {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
-                panel: $panel->getId(),
+                space: $space->getId(),
             );
 
             if ($context->message === null) {

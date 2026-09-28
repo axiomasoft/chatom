@@ -21,6 +21,6 @@ final readonly class ReactionTransitionContext
         public ?Reaction $reaction,
         public string|int $userId,
         public string $emoji,
-        public ?string $panel,
+        public ?string $space,
     ) {}
 }

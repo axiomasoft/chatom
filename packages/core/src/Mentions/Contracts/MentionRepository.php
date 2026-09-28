@@ -9,8 +9,8 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
  * Read/store access to an actor's mentions (F2 mentions-inbox), resolved
- * panel-aware (D3/D13): the concrete model and physical table come from the
- * panel's model/table map. It opens no transactions and dispatches no events —
+ * space-aware (D3/D13): the concrete model and physical table come from the
+ * space's model/table map. It opens no transactions and dispatches no events —
  * the write runs inside the send pipeline's surrounding transaction, so the
  * mention rows commit together with their message.
  */
@@ -27,7 +27,7 @@ interface MentionRepository
         string|int $userId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator;
 
     /**
@@ -38,5 +38,5 @@ interface MentionRepository
      *
      * @param  array<int, string|int>  $userIds
      */
-    public function storeForMessage(string $messageId, array $userIds, ?string $panel = null): void;
+    public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void;
 }

@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 
-/** Resolve webhook models against the panel that owns their ledger. */
+/** Resolve webhook models against the space that owns their ledger. */
 final class WebhookStorage
 {
-    public static function delivery(Panel $panel): WebhookDelivery
+    public static function delivery(Space $space): WebhookDelivery
     {
         /** @var class-string<WebhookDelivery> $class */
-        $class = $panel->model('webhook_delivery');
+        $class = $space->model('webhook_delivery');
         $model = new $class;
-        $model->setConnection($panel->connectionName());
-        $model->setTable($panel->table('webhook_deliveries'));
+        $model->setConnection($space->connectionName());
+        $model->setTable($space->table('webhook_deliveries'));
 
         return $model;
     }
 
-    public static function endpoint(Panel $panel): WebhookEndpoint
+    public static function endpoint(Space $space): WebhookEndpoint
     {
         /** @var class-string<WebhookEndpoint> $class */
-        $class = $panel->model('webhook_endpoint');
+        $class = $space->model('webhook_endpoint');
         $model = new $class;
-        $model->setConnection($panel->connectionName());
-        $model->setTable($panel->table('webhook_endpoints'));
+        $model->setConnection($space->connectionName());
+        $model->setTable($space->table('webhook_endpoints'));
 
         return $model;
     }

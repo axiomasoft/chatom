@@ -19,11 +19,11 @@ use Illuminate\Support\Collection;
 /**
  * Typing indicators, EPHEMERAL by design (F10): state is a short-TTL key in the
  * PresenceStore (Redis/Cache/Array), never the database. start/stop touch/forget
- * the key and broadcast over the channel's panel BroadcastDriver (Null = silent),
+ * the key and broadcast over the channel's space BroadcastDriver (Null = silent),
  * so typing never persists and never fans out through the message tables.
  *
- * Key shape: "typing:{digest}:{panelId}:{channelId}:{userId}". Overlapping
- * channel ids on two panels never share a live typing key (P03.4).
+ * Key shape: "typing:{digest}:{spaceId}:{channelId}:{userId}". Overlapping
+ * channel ids on two spaces never share a live typing key (P03.4).
  */
 final readonly class TypingService
 {
@@ -79,12 +79,12 @@ final readonly class TypingService
     }
 
     /**
-     * Broadcast a typing event on the channel's presence channel over the panel's
-     * broadcast driver (panel-override ?? configured).
+     * Broadcast a typing event on the channel's presence channel over the space's
+     * broadcast driver (space-override ?? configured).
      */
     private function broadcast(Channel $channel, Chatable $actor, string $event): void
     {
-        $panel = $this->scopes->panelFromModel($channel);
+        $space = $this->scopes->spaceFromModel($channel);
 
         $channelId = (string) $channel->getKey();
         $userId = (string) $actor->getChatomId();
@@ -97,14 +97,14 @@ final readonly class TypingService
             $data['ttl_seconds'] = Config::presenceTtl('typing');
         }
 
-        $this->manager->broadcastDriver($panel->driverOverride('broadcast'))->toPresence(
+        $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(
             channelId: $channelId,
             event: $event,
             payload: EventEnvelope::wrap(
                 wireKey: $event,
                 eventId: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
                 data: $data,
-                panel: $panel->getId(),
+                space: $space->getId(),
                 actorId: $userId,
             ),
         );
@@ -117,8 +117,8 @@ final readonly class TypingService
 
     private function prefix(Channel $channel): string
     {
-        $panelId = $this->scopes->panelIdFromModel($channel);
+        $spaceId = $this->scopes->spaceIdFromModel($channel);
 
-        return "typing:{$this->scopes->digest()}:{$panelId}:{$channel->getKey()}:";
+        return "typing:{$this->scopes->digest()}:{$spaceId}:{$channel->getKey()}:";
     }
 }

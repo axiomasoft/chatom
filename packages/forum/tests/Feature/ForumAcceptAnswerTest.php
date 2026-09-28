@@ -28,7 +28,7 @@ use Illuminate\Testing\TestResponse;
  * Actor wiring mirrors ForumVoteTest: a header-driven UserResolver bound via
  * config('chatom.user.resolver') resolves the acting Chatable from X-Chatom-Actor.
  * openAnswerTopic() seats its author as Owner (the store path seats the creator);
- * extra accepters are seated explicitly in the forum panel roster.
+ * extra accepters are seated explicitly in the forum space roster.
  */
 uses(RefreshDatabase::class);
 
@@ -128,7 +128,7 @@ function openAnswerTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f5
 }
 
 /**
- * Seat an actor on a channel with the given role in the forum panel roster so the
+ * Seat an actor on a channel with the given role in the forum space roster so the
  * accept gate (membership + AcceptAnswer grant) reads it.
  */
 function seatAccepter(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
@@ -153,7 +153,7 @@ function postAnswerReply(string $channelId, string $body, string|int $actorId): 
 
     $reply = test()->postJson(
         route('chatom.messages.store', ['channel' => $channelId]),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         acceptHeaders($actorId),
     )->assertCreated();
 

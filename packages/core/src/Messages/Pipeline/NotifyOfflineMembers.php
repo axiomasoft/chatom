@@ -10,7 +10,7 @@ use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Realtime\Contracts\PresenceStore;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +33,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         private PresenceStore $presence,
         private ChannelRepository $channels,
         private SendContext $context,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -46,7 +46,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
 
         if ($recipients !== []) {
             $notification = $this->notification(data: $data);
-            $pushDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('push');
+            $pushDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('push');
 
             DB::connection($this->context->operation->connection)->afterCommit(fn () => $this->manager->pushDriver($pushDriver)->sendBulk(
                 userIds: $recipients,
@@ -68,7 +68,7 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         return $this->channels->notifiableMemberIds(
             channelId: $data->channelId,
             exceptUserId: $data->sender->getChatomId(),
-            panel: $data->panel,
+            space: $data->space,
         )
             ->reject(fn (string|int $userId): bool => $this->isOnline((string) $userId))
             ->values()

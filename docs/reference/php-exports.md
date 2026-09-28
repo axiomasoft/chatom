@@ -35,25 +35,25 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `chatom:forum:rerank`
 - `chatom:install`
 - `chatom:make-extension`
-- `chatom:make-panel`
-- `chatom:panel:migrations`
+- `chatom:make-space`
 - `chatom:prune`
 - `chatom:redrive`
 - `chatom:relay`
 - `chatom:repair`
 - `chatom:restore-rehearse`
+- `chatom:space:migrations`
 
 ## Facade methods (`Chatom\Facades\Chatom`)
 
 - `channels`
 - `messages`
-- `panel`
-- `panels`
 - `pins`
 - `presence`
 - `reactions`
 - `readReceipts`
-- `registerPanel`
+- `registerSpace`
+- `space`
+- `spaces`
 - `typing`
 
 ## Contracts
@@ -127,8 +127,8 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Spaces\Exceptions\MixedConnectionException`
 - `Chatom\Spaces\Exceptions\SharedStorageException`
 - `Chatom\Spaces\Exceptions\StaleScopeException`
-- `Chatom\Spaces\Exceptions\UnknownPanelConnectionException`
-- `Chatom\Spaces\Exceptions\UnknownPanelException`
+- `Chatom\Spaces\Exceptions\UnknownSpaceConnectionException`
+- `Chatom\Spaces\Exceptions\UnknownSpaceException`
 - `Chatom\Storage\Exceptions\StorageDriverUnavailableException`
 
 ## Providers

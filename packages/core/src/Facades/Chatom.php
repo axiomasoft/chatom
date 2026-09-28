@@ -11,9 +11,9 @@ use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\ReadReceiptService;
 use Chatom\Realtime\Internal\Services\PresenceService;
 use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Spaces\ChatPanelProvider;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -28,9 +28,9 @@ use Illuminate\Support\Facades\Facade;
  * @method static ReadReceiptService readReceipts()
  * @method static TypingService typing()
  * @method static PresenceService presence()
- * @method static Panel panel(string $name = 'default')
- * @method static PanelRegistry panels()
- * @method static void registerPanel(ChatPanelProvider|Panel $panel)
+ * @method static Space space(string $name = 'default')
+ * @method static SpaceRegistry spaces()
+ * @method static void registerSpace(ChatSpaceProvider|Space $space)
  *
  * @see \Chatom\Chatom
  */

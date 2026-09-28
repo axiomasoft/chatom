@@ -11,7 +11,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -34,10 +34,10 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
-            return $this->wrongPanel($panel, $scope);
+        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+            return $this->wrongSpace($space, $scope);
         }
 
         $ids = $scope->remainingIds();
@@ -62,7 +62,7 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::ForumRank,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: $drifted,
@@ -71,10 +71,10 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        if ($panel->getId() !== (string) config('chatom-forum.panel', 'forum')) {
-            throw new RepairRefusedException('wrong_panel');
+        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+            throw new RepairRefusedException('wrong_space');
         }
 
         $topic = ForumTopic::query()->whereKey($id)->lockForUpdate()->first();
@@ -89,19 +89,19 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
         ])->save();
     }
 
-    private function wrongPanel(Panel $panel, RepairScope $scope): RepairManifest
+    private function wrongSpace(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
 
         return new RepairManifest(
             projection: $this->projection(),
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: 0,
             digest: RepairManifest::digestForScope($scope),
             outcome: RepairOutcome::DryRun,
-            reason: 'wrong_panel',
+            reason: 'wrong_space',
         );
     }
 }

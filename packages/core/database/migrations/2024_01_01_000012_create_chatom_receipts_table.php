@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * Additive D19 receipt table for the default panel. down() drops this table
+ * Additive D19 receipt table for the default space. down() drops this table
  * only. The live message unique key is untouched.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'receipts');
+        (new SpaceTablesBuilder)->createTable(space: $this->space(), entity: 'receipts');
     }
 
     public function down(): void
     {
-        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'receipts');
+        (new SpaceTablesBuilder)->dropTable(space: $this->space(), entity: 'receipts');
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 };

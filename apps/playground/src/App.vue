@@ -294,8 +294,8 @@ body,
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-3);
-  padding: var(--chatom-space-3) var(--chatom-space-4);
+  gap: var(--chatom-spacing-3);
+  padding: var(--chatom-spacing-3) var(--chatom-spacing-4);
   background: var(--chatom-color-surface);
   border-bottom: 1px solid var(--chatom-color-divider);
 }
@@ -312,7 +312,7 @@ body,
 .pg-actions {
   margin-left: auto;
   display: flex;
-  gap: var(--chatom-space-2);
+  gap: var(--chatom-spacing-2);
 }
 
 /* Layout switcher — a small segmented control. */
@@ -326,7 +326,7 @@ body,
 }
 
 .pg-seg {
-  padding: var(--chatom-space-1) var(--chatom-space-3);
+  padding: var(--chatom-spacing-1) var(--chatom-spacing-3);
   border: none;
   border-radius: var(--chatom-radius-sm);
   background: transparent;
@@ -357,7 +357,7 @@ body,
 
 .pg-counter-demo {
   flex: 0 0 auto;
-  margin: var(--chatom-space-3);
+  margin: var(--chatom-spacing-3);
 }
 
 /* The "host page" backdrop the widget floats over. */
@@ -366,7 +366,7 @@ body,
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: var(--chatom-space-6);
+  padding: var(--chatom-spacing-6);
   background:
     radial-gradient(60rem 60rem at 80% -10%, var(--chatom-color-surface-hover), transparent),
     var(--chatom-color-bg);
@@ -377,7 +377,7 @@ body,
 }
 
 .pg-host-copy h1 {
-  margin-block: 0 var(--chatom-space-3);
+  margin-block: 0 var(--chatom-spacing-3);
   font-size: 1.75rem;
 }
 
@@ -413,7 +413,7 @@ body,
 }
 
 .pg-btn {
-  padding: var(--chatom-space-2) var(--chatom-space-3);
+  padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
   border: 1px solid var(--chatom-color-border);
   border-radius: var(--chatom-radius-md);
   background: var(--chatom-color-surface);

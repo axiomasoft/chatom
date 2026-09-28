@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  *
  * The individual ballots live in the sibling `chatom_poll_votes` table (PollVote);
  * PollHandler recomputes this aggregate from those rows on every vote. The table is
- * created by this package's migration through PanelTablesBuilder::createExtensionTable,
+ * created by this package's migration through SpaceTablesBuilder::createExtensionTable,
  * so the column shape never drifts from the shared stateful-extension schema.
  *
  * @property string $instance_id
@@ -45,9 +45,9 @@ final class PollExtension extends Model
     use HasChatomKey;
 
     /**
-     * The default-panel poll instance table. A multi-panel deployment resolves its
-     * physical name through that panel's table map / prefix instead; a single-panel
-     * package pins one default-panel name here, like CounterExtension.
+     * The default-space poll instance table. A multi-space deployment resolves its
+     * physical name through that space's table map / prefix instead; a single-space
+     * package pins one default-space name here, like CounterExtension.
      */
     public const TABLE = 'chatom_poll_extensions';
 

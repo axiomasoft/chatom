@@ -8,17 +8,17 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\PollExtension;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * The single source of truth for the poll package's OWN sibling table — the
  * per-ballot `chatom_poll_votes` (the poll INSTANCE table, chatom_poll_extensions,
- * is built by core's PanelTablesBuilder::createExtensionTable). It mirrors core's
- * PanelTablesBuilder: the migration stays a one-liner and the column shape lives
- * here, parameterised by the panel's IdStrategy so the keys match the rest of the
- * panel schema (uuid7 | ulid | bigint).
+ * is built by core's SpaceTablesBuilder::createExtensionTable). It mirrors core's
+ * SpaceTablesBuilder: the migration stays a one-liner and the column shape lives
+ * here, parameterised by the space's IdStrategy so the keys match the rest of the
+ * space schema (uuid7 | ulid | bigint).
  *
  * The votes table is the source the aggregate tally is recomputed from — modeled
  * on chatom_reactions: a hard FK to the instance row + cascade, an actor key, and a
@@ -28,12 +28,12 @@ use Illuminate\Support\Facades\Schema;
 final class PollTables
 {
     /**
-     * Create the per-ballot votes table for this panel.
+     * Create the per-ballot votes table for this space.
      */
-    public function createVotesTable(Panel $panel): void
+    public function createVotesTable(Space $space): void
     {
-        Schema::create(PollVote::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineVotes(table: $table, panel: $panel);
+        Schema::create(PollVote::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineVotes(table: $table, space: $space);
         });
     }
 
@@ -47,7 +47,7 @@ final class PollTables
 
     /**
      * Columns of chatom_poll_votes:
-     *   - key()                            per-panel id strategy primary key
+     *   - key()                            per-space id strategy primary key
      *   - poll_instance_id (reference, FK) the instance row this ballot belongs to,
      *                                      cascadeOnDelete — ballots die with the poll
      *   - user_id (actor)                  the voter (Chatable key)
@@ -59,9 +59,9 @@ final class PollTables
      *                                      poll; single-select is enforced in PollHandler
      *   - index(poll_instance_id, option_id)  the GROUP BY option_id tally recompute
      */
-    public function defineVotes(Blueprint $table, Panel $panel): void
+    public function defineVotes(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->key(table: $table);
         $ids->reference(table: $table, column: 'poll_instance_id');
@@ -79,8 +79,8 @@ final class PollTables
             ->cascadeOnDelete();
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

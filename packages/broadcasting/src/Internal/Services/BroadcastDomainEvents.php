@@ -16,8 +16,8 @@ use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\ReadReceiptService;
-use Chatom\Spaces\Panel;
 use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Space;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -25,13 +25,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * The bridge from chatom domain events to the realtime transport (F4): the
  * services already dispatch one fact per mutation AFTER the row work commits, and
- * this subscriber fans each fact out over the panel's BroadcastDriver so the UI
+ * this subscriber fans each fact out over the space's BroadcastDriver so the UI
  * stays in sync without re-querying. message.created is NOT handled here — the
  * send pipeline's BroadcastMessage pipe owns it; this covers only the mutations
  * (edit/delete, reaction add/remove, member add/remove, read cursor).
  *
- * Panel resolution uses ScopeResolver: the model's `panel` discriminator
- * selects the panel; an unknown name fails closed and never defaults (P03.4).
+ * Space resolution uses ScopeResolver: the model's `space` discriminator
+ * selects the space; an unknown name fails closed and never defaults (P03.4).
  *
  * The fan-out is wrapped in DB::afterCommit for safety (F10 parity with
  * BroadcastMessage): every dispatch already happens after the service's
@@ -189,7 +189,7 @@ final readonly class BroadcastDomainEvents
      * than double-applying. The payload carries the shared resolved instance `data`
      * (the tally), NOT a per-viewer `voted` bit — that projection rides the REST
      * response. Dispatched only on a real transition (ExtensionActionService gates
-     * it), after-commit, panel-aware (the fanOut wrapper).
+     * it), after-commit, space-aware (the fanOut wrapper).
      *
      * ADDITIONALLY fans a viewer-scoped `viewer.extension_state` out to the ACTOR's
      * private user channel (toUser) — Slice p3s5b — carrying the actor's OWN
@@ -349,7 +349,7 @@ final readonly class BroadcastDomainEvents
     }
 
     /**
-     * Resolve the panel's broadcast driver from the model's discriminator and fan
+     * Resolve the space's broadcast driver from the model's discriminator and fan
      * the payload out to the channel, deferred to after the surrounding commit.
      *
      * @param  array<string, mixed>  $payload
@@ -367,19 +367,19 @@ final readonly class BroadcastDomainEvents
         ?int $resourceRevision = null,
         ?int $channelPosition = null,
     ): void {
-        $panel = $this->panelOf($model);
-        $driver = $panel->driverOverride('broadcast');
+        $space = $this->spaceOf($model);
+        $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,
             eventId: $eventId,
             data: $payload,
-            panel: $panel->getId(),
+            space: $space->getId(),
             actorId: $actorId,
             resourceRevision: $resourceRevision,
             channelPosition: $channelPosition,
         );
 
-        DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
+        DB::connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
             channelId: $channelId,
             event: $event,
             payload: $envelope,
@@ -387,7 +387,7 @@ final readonly class BroadcastDomainEvents
     }
 
     /**
-     * Resolve the panel's broadcast driver from the model's discriminator and fan
+     * Resolve the space's broadcast driver from the model's discriminator and fan
      * the payload out to a single user's private channel (BroadcastDriver::toUser),
      * deferred to after the surrounding commit — mirrors fanOut(), but scoped to a
      * viewer instead of a channel. The HOST app is responsible for authorizing the
@@ -409,19 +409,19 @@ final readonly class BroadcastDomainEvents
         array $payload,
         ?int $resourceRevision = null,
     ): void {
-        $panel = $this->panelOf($model);
-        $driver = $panel->driverOverride('broadcast');
+        $space = $this->spaceOf($model);
+        $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,
             eventId: $eventId,
             data: $payload,
-            panel: $panel->getId(),
+            space: $space->getId(),
             actorId: $actorId,
             resourceRevision: $resourceRevision,
             shared: false,
         );
 
-        DB::connection($panel->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
+        DB::connection($space->connectionName())->afterCommit(fn () => $this->manager->broadcastDriver($driver)->toUser(
             userId: $userId,
             event: $event,
             payload: $envelope,
@@ -437,7 +437,7 @@ final readonly class BroadcastDomainEvents
 
     /**
      * Whether the channel type opts into read events. A missing/unknown type
-     * resolves to no read fan-out rather than throwing (mirrors the lenient panel
+     * resolves to no read fan-out rather than throwing (mirrors the lenient space
      * resolution).
      */
     private function readEventsEnabled(mixed $type): bool
@@ -450,11 +450,11 @@ final readonly class BroadcastDomainEvents
     }
 
     /**
-     * The panel that owns a model, by its `panel` discriminator. Unknown names
-     * never fall back to the default panel (P03.4).
+     * The space that owns a model, by its `space` discriminator. Unknown names
+     * never fall back to the default space (P03.4).
      */
-    private function panelOf(Model $model): Panel
+    private function spaceOf(Model $model): Space
     {
-        return $this->scopes->panelFromModel($model);
+        return $this->scopes->spaceFromModel($model);
     }
 }

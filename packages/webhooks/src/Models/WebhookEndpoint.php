@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * A subscriber endpoint receiving signed webhook deliveries for the events it
  * is subscribed to.
  *
- * @property string|null $panel
+ * @property string|null $space
  * @property string|null $storage_connection
  * @property string $url
  * @property array<int, string> $events

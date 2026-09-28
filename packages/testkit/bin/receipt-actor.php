@@ -9,7 +9,7 @@ use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +80,7 @@ function runReceiptActor(array $payload): array
     DB::statement("set statement_timeout = '20s'");
 
     $prefix = (string) $payload['prefix'];
-    $panel = (new Panel)->id('race')->connection('testing')->tablePrefix($prefix);
+    $space = (new Space)->id('race')->connection('testing')->tablePrefix($prefix);
     $intent = new ReceiptIntent(
         actorNamespace: 'user',
         actorId: 'actor-race',
@@ -102,7 +102,7 @@ function runReceiptActor(array $payload): array
 
     try {
         $result = $store->execute(
-            panel: $panel,
+            space: $space,
             intent: $intent,
             work: function () use ($role, $pdo, $prefix, $payload): ReceiptCompletion {
                 if ($role === 'B') {

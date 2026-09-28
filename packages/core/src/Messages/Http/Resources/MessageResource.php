@@ -17,9 +17,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The API shape of a message. Read-only transformation of an already-loaded
- * Message. A panel may enrich the representation via its presentMessage() hook;
+ * Message. A space may enrich the representation via its presentMessage() hook;
  * those extra attributes are merged under `extra` when the controller supplies
- * them through withPanelExtras(), so the package core stays panel-agnostic.
+ * them through withSpaceExtras(), so the package core stays space-agnostic.
  *
  * The unified extensions[] companion (Part A4) carries one resolved entry per
  * `extension` node in `content`, the child-row state merged onto each stateful
@@ -37,12 +37,12 @@ final class MessageResource extends JsonResource
     use SendsRevisionTag;
 
     /**
-     * Panel-hook extras (ChatPanelProvider::presentMessage), merged into the
+     * Space-hook extras (ChatSpaceProvider::presentMessage), merged into the
      * payload when present.
      *
      * @var array<string, mixed>
      */
-    private array $panelExtras = [];
+    private array $spaceExtras = [];
 
     /**
      * Pre-resolved extensions[] for this message, supplied by a list endpoint that
@@ -78,13 +78,13 @@ final class MessageResource extends JsonResource
     }
 
     /**
-     * Attach the panel's presentMessage() output to the representation.
+     * Attach the space's presentMessage() output to the representation.
      *
      * @param  array<string, mixed>  $extras
      */
-    public function withPanelExtras(array $extras): self
+    public function withSpaceExtras(array $extras): self
     {
-        $this->panelExtras = $extras;
+        $this->spaceExtras = $extras;
 
         return $this;
     }
@@ -130,7 +130,7 @@ final class MessageResource extends JsonResource
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),
             'viewer_state' => $this->viewerState === null || $this->viewerState === [] ? null : $this->viewerState,
-            'extra' => $this->panelExtras === [] ? null : $this->panelExtras,
+            'extra' => $this->spaceExtras === [] ? null : $this->spaceExtras,
         ];
     }
 
@@ -149,9 +149,9 @@ final class MessageResource extends JsonResource
      * The resolved extensions[] for this message: the batch-stashed entries when a
      * list endpoint pre-resolved them, else a single-message resolve through the
      * container-bound resolver (the graceful fallback for a standalone or nested
-     * resource). The fallback derives the panel from the message itself so the
-     * resolve is ALWAYS panel-scoped (FIX 3) — under a non-canonical shared-model
-     * layout a null panel would let the resolver match a cross-panel child row by
+     * resource). The fallback derives the space from the message itself so the
+     * resolve is ALWAYS space-scoped (FIX 3) — under a non-canonical shared-model
+     * layout a null space would let the resolver match a cross-space child row by
      * message_id alone.
      *
      * @return array<int, ResolvedExtension>
@@ -165,12 +165,12 @@ final class MessageResource extends JsonResource
         /** @var Message $message */
         $message = $this->resource;
 
-        /** @var string|null $panel */
-        $panel = $message->getAttribute('panel');
+        /** @var string|null $space */
+        $space = $message->getAttribute('space');
 
         return app(MessageExtensionResolver::class)->resolve(
             message: $message,
-            panel: $panel,
+            space: $space,
         );
     }
 }

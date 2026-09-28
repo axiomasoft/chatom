@@ -67,7 +67,7 @@ final readonly class ForumModerationAuthorization
     }
 
     /**
-     * The acting actor's ChannelMember seat on $channel, resolved on the RIGHT per-panel
+     * The acting actor's ChannelMember seat on $channel, resolved on the RIGHT per-space
      * roster, or null when they are not a member.
      */
     private function memberOf(Channel $channel, Chatable $actor): ?ChannelMember
@@ -75,19 +75,19 @@ final readonly class ForumModerationAuthorization
         return $this->sender->memberOf(
             channelId: (string) $channel->getKey(),
             userId: $actor->getChatomId(),
-            panel: $this->panelOf($channel),
+            space: $this->spaceOf($channel),
         );
     }
 
     /**
-     * The panel the channel lives on, read from its discriminator column, so the
-     * membership lookup hits the RIGHT per-panel roster (forum_members on the forum
-     * panel) rather than the default chatom_channel_members. Null = the default panel.
+     * The space the channel lives on, read from its discriminator column, so the
+     * membership lookup hits the RIGHT per-space roster (forum_members on the forum
+     * space) rather than the default chatom_channel_members. Null = the default space.
      */
-    private function panelOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): ?string
     {
-        $panel = $channel->getAttribute('panel');
+        $space = $channel->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
  * Drives the poll package's two migrations through a real SQLite build (Slice 7c-php,
  * criterion 9). PollServiceProvider::boot() loadMigrationsFrom() them, so
  * RefreshDatabase applies chatom_poll_extensions + chatom_poll_votes alongside core's
- * default-panel schema — every assertion reads the actual built schema.
+ * default-space schema — every assertion reads the actual built schema.
  *
  * The unique(poll_instance_id, user_id, option_id) constraint is the load-bearing
  * invariant: one ballot row per (poll, voter, option). We prove it by inserting a
@@ -28,7 +28,7 @@ uses(RefreshDatabase::class);
 it('applies the chatom_poll_extensions instance table on SQLite', function (): void {
     expect(Schema::hasTable(PollExtension::TABLE))->toBeTrue()
         ->and(Schema::hasColumns(PollExtension::TABLE, [
-            'panel',
+            'space',
             'instance_id',
             'message_id',
             'version',
@@ -60,7 +60,7 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
         'body' => 'poll schema fixture',
     ]);
     $instance = PollExtension::query()->create([
-        'panel' => 'default',
+        'space' => 'default',
         'instance_id' => 'poll-1',
         'message_id' => $message->getKey(),
         'version' => 1,

@@ -17,18 +17,18 @@ final readonly class DoctorReport
         public bool $ok,
         public array $findings,
         public array $slices,
-        public string $panel,
+        public string $space,
         public string $generatedAt,
     ) {}
 
     /**
-     * @return array{ok: bool, panel: string, generated_at: string, findings: list<array<string, string>>, slices: array<string, array<string, mixed>>}
+     * @return array{ok: bool, space: string, generated_at: string, findings: list<array<string, string>>, slices: array<string, array<string, mixed>>}
      */
     public function toArray(): array
     {
         return [
             'ok' => $this->ok,
-            'panel' => $this->panel,
+            'space' => $this->space,
             'generated_at' => $this->generatedAt,
             'findings' => array_map(
                 static fn (DoctorFinding $finding): array => $finding->toArray(),

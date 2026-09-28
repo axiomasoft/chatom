@@ -13,7 +13,7 @@ place.
 
 This page covers the membership model, the grant matrix per channel type, the three typed
 presets, how a decision is actually made, and why channel types (the *behaviour* axis) are
-deliberately separate from [panels](/concepts/panels) (the *storage* axis).
+deliberately separate from [spaces](/concepts/spaces) (the *storage* axis).
 
 [[toc]]
 
@@ -364,7 +364,7 @@ Authorization for a member-action is read-only and centralised. Two collaborator
 ```php
 final readonly class SenderAuthorization
 {
-    public function memberOf(string $channelId, string|int $userId, ?string $panel = null): ?ChannelMember;
+    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember;
     public function allows(ChannelMember $member, ChannelAction $action, string $channelType): bool;
     public function canReact(ChannelMember $member, string $channelType): bool;
     public function isMuted(ChannelMember $member): bool;
@@ -393,7 +393,7 @@ Sending a message goes through the pipeline's `AuthorizeSender` pipe (pipe 3, **
 
 ```php
 // Pipeline\Pipes\AuthorizeSender (essence)
-$member = $this->authorization->memberOf($data->channelId, $data->sender->getChatomId(), $data->panel);
+$member = $this->authorization->memberOf($data->channelId, $data->sender->getChatomId(), $data->space);
 if ($member === null) {
     throw new NotAMemberException(...);
 }
@@ -410,7 +410,7 @@ check.
 
 ### The HTTP policies
 
-`ChannelPolicy` and `MessagePolicy` are `readonly` (not `final`) so a panel can subclass them.
+`ChannelPolicy` and `MessagePolicy` are `readonly` (not `final`) so a space can subclass them.
 They delegate every decision to the shared evaluator:
 
 | Policy method                  | Grant required (via `SenderAuthorization::allows`) |
@@ -427,13 +427,13 @@ They delegate every decision to the shared evaluator:
 "any" branch is the moderation path — a moderator removing a message they did not write needs
 `DeleteAnyMessage`.
 
-::: tip Per-panel policy override
-`PanelPolicyResolver` selects the policy class for a model from its `panel` discriminator: a
-panel may swap in its own policy via `Panel::policies(['channel' => CustomChannelPolicy::class])`
+::: tip Per-space policy override
+`SpacePolicyResolver` selects the policy class for a model from its `space` discriminator: a
+space may swap in its own policy via `Space::policies(['channel' => CustomChannelPolicy::class])`
 and reuse the grant logic through `parent::`. The override **must extend** the matching default
 policy (and be `readonly`), or resolution throws an `InvalidArgumentException` loudly rather
-than at the eventual method call. An unknown/missing panel falls back to the default. This is
-the *panel-override ?? global* rule applied to authorization.
+than at the eventual method call. An unknown/missing space falls back to the default. This is
+the *space-override ?? global* rule applied to authorization.
 :::
 
 ### Reactions need BOTH the flag AND the grant
@@ -456,33 +456,33 @@ Checking only the grant would let reactions through on a type that disabled them
 `support`); checking only the flag would ignore the role matrix. `ReactionService` reuses this
 exact method, so the rule is not duplicated on the reaction path.
 
-## Channel types vs. panels: two orthogonal axes
+## Channel types vs. spaces: two orthogonal axes
 
-Channel types and [panels](/concepts/panels) are **deliberately separate concerns**, and it is
+Channel types and [spaces](/concepts/spaces) are **deliberately separate concerns**, and it is
 worth being precise about which is which:
 
-| | Channel type (`ChannelTypeDefinition`) | Panel (`Panel`) |
+| | Channel type (`ChannelTypeDefinition`) | Space (`Space`) |
 | --- | --- | --- |
 | **Axis** | *Behaviour* — what the room does | *Storage* — where data lives |
 | **Decides** | grant matrix, reactions/threads/slow-mode, extra pipes | table/model map, id strategy, drivers, allowed types, features |
-| **Shape** | config entity (typed presets + config override) | fluent builder / `ChatPanelProvider` |
+| **Shape** | config entity (typed presets + config override) | fluent builder / `ChatSpaceProvider` |
 | **Scope** | app-global, config-cacheable | per embedding/tenant |
 
-A panel **references** a channel type; it does not absorb the type's configuration. The same
-`team` type behaves identically whether it is created on the default panel or on a custom
-per-tenant panel — only the storage backing changes. Conversely a panel can *restrict* which
-types it will create (`Panel::channelTypes([...])` → `allowedChannelTypes()`), enforced at
+A space **references** a channel type; it does not absorb the type's configuration. The same
+`team` type behaves identically whether it is created on the default space or on a custom
+per-tenant space — only the storage backing changes. Conversely a space can *restrict* which
+types it will create (`Space::channelTypes([...])` → `allowedChannelTypes()`), enforced at
 `create()` time by `assertChannelTypeAllowed()`, but it never alters what those types *mean*.
 
 This orthogonality is what lets you reuse a behaviour preset across many storage layouts, and
-swap storage layouts without touching authorization. See [Panels](/concepts/panels) for the
+swap storage layouts without touching authorization. See [Spaces](/concepts/spaces) for the
 storage axis and [Channel types](/concepts/channels-and-messages#the-type-discriminator) if you are designing a new type.
 
 ## See also
 
 - [Channels & messages](/concepts/channels-and-messages) — the send pipeline that calls
   `AuthorizeSender`.
-- [Panels](/concepts/panels) — the storage axis.
+- [Spaces](/concepts/spaces) — the storage axis.
 - [Events](/reference/events-and-commands) — `MemberAdded` / `MemberRemoved` / `MemberRoleChanged` /
   `MessagesRead`.
 - [Read receipts & presence](/features/presence) — the read cursor and unread mechanics.

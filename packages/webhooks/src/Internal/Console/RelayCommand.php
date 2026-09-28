@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Console;
 
 use Chatom\Outbox\OutboxRelay;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Models\WebhookDelivery;
@@ -34,7 +34,7 @@ final class RelayCommand extends Command
 
     protected $description = 'Relay pending outbox events to webhook endpoints and re-dispatch due retries';
 
-    public function handle(OutboxRelay $relay, PanelRegistry $panels): int
+    public function handle(OutboxRelay $relay, SpaceRegistry $spaces): int
     {
         // Re-arm due retries FIRST so this sweep only sees deliveries that were
         // already due at tick start; deliveries the relay creates below are
@@ -43,15 +43,15 @@ final class RelayCommand extends Command
         $retried = 0;
         $visited = [];
 
-        foreach ($panels->all() as $panel) {
-            $storage = $panel->connectionName().':'.$panel->table('webhook_deliveries');
+        foreach ($spaces->all() as $space) {
+            $storage = $space->connectionName().':'.$space->table('webhook_deliveries');
 
             if (isset($visited[$storage])) {
                 continue;
             }
 
             $visited[$storage] = true;
-            $retried += $this->redispatchDueRetries($panel);
+            $retried += $this->redispatchDueRetries($space);
         }
         $relayed = $relay->process(limit: $this->limit());
 
@@ -65,15 +65,15 @@ final class RelayCommand extends Command
      * window has elapsed (next_retry_at <= now). Terminal deliveries
      * (delivered|dead) are skipped; the job itself is idempotent on re-entry.
      */
-    private function redispatchDueRetries(Panel $panel): int
+    private function redispatchDueRetries(Space $space): int
     {
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
 
-        if (! $connection->getSchemaBuilder()->hasTable($panel->table('webhook_deliveries'))) {
+        if (! $connection->getSchemaBuilder()->hasTable($space->table('webhook_deliveries'))) {
             return 0;
         }
 
-        $due = WebhookStorage::delivery($panel)->newQuery()
+        $due = WebhookStorage::delivery($space)->newQuery()
             ->where(function ($query): void {
                 $query->where(function ($ready): void {
                     $ready->whereIn('status', ['pending', 'retryable', 'failed'])
@@ -85,9 +85,9 @@ final class RelayCommand extends Command
             })
             ->get();
 
-        $panelId = $panel->getId();
-        $due->each(static function (WebhookDelivery $delivery) use ($panelId): void {
-            Bus::dispatch(new DeliverWebhook(deliveryId: (string) $delivery->getKey(), panelId: $panelId));
+        $spaceId = $space->getId();
+        $due->each(static function (WebhookDelivery $delivery) use ($spaceId): void {
+            Bus::dispatch(new DeliverWebhook(deliveryId: (string) $delivery->getKey(), spaceId: $spaceId));
         });
 
         return $due->count();

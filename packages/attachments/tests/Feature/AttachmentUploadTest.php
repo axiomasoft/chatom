@@ -18,9 +18,9 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultChatPanel;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
@@ -39,9 +39,9 @@ use Illuminate\Support\Str;
  *   POST channels/{channel}/attachments   (chatom.channels.attachments -> 201 AttachmentResource)
  *
  * The pipeline under test: UploadAttachmentRequest (required|file|max) -> membership
- * (forChannel->view; not_a_member 403, channel_not_found 404) -> the panel's
+ * (forChannel->view; not_a_member 403, channel_not_found 404) -> the space's
  * 'attachments' feature flag (attachments_disabled 422) -> AttachmentService::upload
- * (MIME->type, panel-aware type/size validation, store via the StorageDriver) ->
+ * (MIME->type, space-aware type/size validation, store via the StorageDriver) ->
  * 201 AttachmentResource (type/url/size_bytes/name/meta).
  *
  * The default storage driver is 'flysystem', so each test fakes the configured
@@ -107,12 +107,12 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     // DatabaseMigrations runs the package rollback after this hook. Restore the
-    // configured forum panel if a test narrowed the registry to default only.
-    app()->forgetInstance(PanelRegistry::class);
+    // configured forum space if a test narrowed the registry to default only.
+    app()->forgetInstance(SpaceRegistry::class);
 });
 
 // ---------------------------------------------------------------------------
-// Helpers — request headers, routes, channel/member fixtures, panel registry
+// Helpers — request headers, routes, channel/member fixtures, space registry
 // ---------------------------------------------------------------------------
 
 /**
@@ -129,7 +129,7 @@ function attachmentUrl(string $name, array $parameters = []): string
 }
 
 /**
- * A persisted channel on the default-panel schema with the actor seated at the
+ * A persisted channel on the default-space schema with the actor seated at the
  * given role.
  */
 function attachmentChannelWithMember(
@@ -155,22 +155,22 @@ function attachmentChannelWithMember(
 }
 
 /**
- * Swap in a fresh PanelRegistry whose default panel applies the given mutation
- * (e.g. turning the 'attachments' feature off), so the controller's panel-aware
+ * Swap in a fresh SpaceRegistry whose default space applies the given mutation
+ * (e.g. turning the 'attachments' feature off), so the controller's space-aware
  * feature check reads it. The channel still lives on the default schema.
  *
- * @param  callable(Panel):Panel  $mutate
+ * @param  callable(Space):Space  $mutate
  */
-function attachmentRegisterDefaultPanel(callable $mutate): void
+function attachmentRegisterDefaultSpace(callable $mutate): void
 {
-    $registry = new PanelRegistry;
-    $registry->register($mutate((new DefaultChatPanel)->resolve()));
+    $registry = new SpaceRegistry;
+    $registry->register($mutate((new DefaultChatSpace)->resolve()));
 
-    app()->instance(PanelRegistry::class, $registry);
+    app()->instance(SpaceRegistry::class, $registry);
     app()->instance(
         CapabilityRegistry::class,
         CapabilityCompiler::compile(
-            panels: $registry,
+            spaces: $registry,
             extensions: app(ExtensionRegistry::class),
             config: config('chatom', []),
         ),
@@ -209,7 +209,7 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
     expect(Message::query()->count())->toBe(0);
 });
 
-it('stores the binary under a panel- and channel-namespaced prefix', function (): void {
+it('stores the binary under a space- and channel-namespaced prefix', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $id = $this->postJson(
@@ -221,7 +221,7 @@ it('stores the binary under a panel- and channel-namespaced prefix', function ()
     $stored = Attachment::query()->findOrFail($id);
     $path = Str::after((string) $stored->storage_key, rtrim($this->disk->url(''), '/').'/');
 
-    // pathFor(): chatom/{panel}/{channel}/{uuid.ext} — default panel, this channel.
+    // pathFor(): chatom/{space}/{channel}/{uuid.ext} — default space, this channel.
     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
 });
 
@@ -291,7 +291,7 @@ it('infers the AttachmentType from server-identified bytes', function (callable 
 })->with('attachment_mime_to_type');
 
 // ===========================================================================
-// 3. type-not-allowed — a type outside the panel allow-list is rejected (422)
+// 3. type-not-allowed — a type outside the space allow-list is rejected (422)
 // ===========================================================================
 
 it('422s a type outside the configured allow-list and stores nothing', function (): void {
@@ -397,12 +397,12 @@ it('404s channel_not_found when uploading to an unknown channel', function (): v
 });
 
 // ===========================================================================
-// 6. panel feature flag — attachments off -> 422 attachments_disabled
+// 6. space feature flag — attachments off -> 422 attachments_disabled
 // ===========================================================================
 
-it('422s attachments_disabled when the panel has attachments turned off', function (): void {
-    // Default panel with the 'attachments' feature explicitly disabled.
-    attachmentRegisterDefaultPanel(fn (Panel $panel): Panel => $panel->feature('attachments', false));
+it('422s attachments_disabled when the space has attachments turned off', function (): void {
+    // Default space with the 'attachments' feature explicitly disabled.
+    attachmentRegisterDefaultSpace(fn (Space $space): Space => $space->feature('attachments', false));
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -416,8 +416,8 @@ it('422s attachments_disabled when the panel has attachments turned off', functi
     expect($this->disk->allFiles())->toBe([]);
 });
 
-it('uploads on the default panel where attachments are enabled (control)', function (): void {
-    // No panel override: the built-in default panel enables attachments out of the box.
+it('uploads on the default space where attachments are enabled (control)', function (): void {
+    // No space override: the built-in default space enables attachments out of the box.
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
     $this->postJson(

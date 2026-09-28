@@ -69,7 +69,7 @@ final class DocumentValidator
      * Upper bound for an extension node's `instanceId`, kept well under the
      * instance_id VARCHAR(255) column so an over-long id is turned away at the
      * write boundary (invisible on SQLite, a hard error on MySQL/Postgres) rather
-     * than truncated, and the updateOrCreate(panel, message_id, instance_id) key
+     * than truncated, and the updateOrCreate(space, message_id, instance_id) key
      * surface stays tight (FIX 2).
      */
     private const int MAX_INSTANCE_ID_LENGTH = 128;
@@ -93,7 +93,7 @@ final class DocumentValidator
      * used as a set to reject a document carrying two extension nodes that share
      * one instanceId (FIX 1). A collision would silently collapse on write
      * (AttachExtensions' updateOrCreate is last-write-win on
-     * (panel, message_id, instance_id)) and desync the resolved read surface, so
+     * (space, message_id, instance_id)) and desync the resolved read surface, so
      * it is turned away at the write boundary. Reset per validate() call.
      *
      * @var array<string, true>
@@ -439,7 +439,7 @@ final class DocumentValidator
      * runs from validateExtensionNode which both the block and inline paths call —
      * so no separate full pass is needed. A collision would silently collapse on
      * write (AttachExtensions' updateOrCreate is last-write-win on
-     * (panel, message_id, instance_id)) and emit two ResolvedExtension entries
+     * (space, message_id, instance_id)) and emit two ResolvedExtension entries
      * carrying the same merged state on read — a real desync — so it is turned
      * away here at the write boundary, before persist.
      */

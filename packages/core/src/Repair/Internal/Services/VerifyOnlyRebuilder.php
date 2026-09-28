@@ -9,7 +9,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -36,13 +36,13 @@ final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
         return false;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
 
         return new RepairManifest(
             projection: $this->projection,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: 0,
@@ -52,7 +52,7 @@ final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
         throw new RepairRefusedException('verify_only');
     }

@@ -8,12 +8,12 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 
 /**
- * Exercises the default Database search driver against the real default-panel
+ * Exercises the default Database search driver against the real default-space
  * messages table on SQLite: a scoped LIKE over message bodies. It must return the
  * matching rows, exclude non-matching bodies AND other channels, escape LIKE
  * wildcards so a literal `%` does not match everything, and hand back an
@@ -24,7 +24,7 @@ uses(RefreshDatabase::class);
 function searchDriver(): DatabaseSearchDriver
 {
     return new DatabaseSearchDriver(
-        panels: app(PanelRegistry::class),
+        spaces: app(SpaceRegistry::class),
         capabilities: app(CapabilityRegistry::class),
     );
 }

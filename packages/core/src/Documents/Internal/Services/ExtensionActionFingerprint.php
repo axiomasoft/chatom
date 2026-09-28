@@ -18,7 +18,7 @@ use Chatom\Operations\Internal\Services\OperationFingerprint;
 final readonly class ExtensionActionFingerprint
 {
     public static function version1(
-        string $panelId,
+        string $spaceId,
         Chatable $actor,
         string $messageId,
         string $instanceId,
@@ -36,7 +36,7 @@ final readonly class ExtensionActionFingerprint
             'extension' => $extension,
             'instance_id' => $instanceId,
             'message_id' => $messageId,
-            'panel_id' => $panelId,
+            'space' => $spaceId,
             'value' => $value,
             'version' => $version,
         ]);

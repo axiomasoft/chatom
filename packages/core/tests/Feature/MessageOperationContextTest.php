@@ -14,9 +14,9 @@ use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\SendContext;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\DefaultChatPanel;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -48,12 +48,12 @@ function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Chata
     };
 }
 
-function opctx2Register(Panel $panel): void
+function opctx2Register(Space $space): void
 {
-    $registry = new PanelRegistry;
-    $registry->register((new DefaultChatPanel)->resolve());
-    $registry->register($panel);
-    app()->instance(PanelRegistry::class, $registry);
+    $registry = new SpaceRegistry;
+    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register($space);
+    app()->instance(SpaceRegistry::class, $registry);
 }
 
 function opctx2Channel(Chatable $sender): Channel
@@ -93,11 +93,11 @@ it('rejects omitting each mandatory stage before the transaction', function (str
         fn (string $stage): bool => $stage !== $missing,
     ));
 
-    $panel = (new Panel)
+    $space = (new Space)
         ->id('omit-stage')
         ->channelType('messaging')
         ->pipeline($stages);
-    opctx2Register($panel);
+    opctx2Register($space);
 
     $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000003');
     $channel = opctx2Channel($sender);
@@ -106,7 +106,7 @@ it('rejects omitting each mandatory stage before the transaction', function (str
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'must-not-write',
-        panel: 'omit-stage',
+        space: 'omit-stage',
     )))->toThrow(InvalidPipelineException::class);
 
     expect(Message::query()->count())->toBe(0);
@@ -117,7 +117,7 @@ it('rejects omitting each mandatory stage before the transaction', function (str
 ]);
 
 it('rejects reordering mandatory stages before the transaction', function (): void {
-    $panel = (new Panel)
+    $space = (new Space)
         ->id('reordered')
         ->channelType('messaging')
         ->pipeline([
@@ -125,7 +125,7 @@ it('rejects reordering mandatory stages before the transaction', function (): vo
             ValidateContent::class,
             AuthorizeSender::class,
         ]);
-    opctx2Register($panel);
+    opctx2Register($space);
 
     $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000004');
     $channel = opctx2Channel($sender);
@@ -134,7 +134,7 @@ it('rejects reordering mandatory stages before the transaction', function (): vo
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'reordered-must-not-write',
-        panel: 'reordered',
+        space: 'reordered',
     )))->toThrow(InvalidPipelineException::class);
 
     expect(Message::query()->count())->toBe(0);

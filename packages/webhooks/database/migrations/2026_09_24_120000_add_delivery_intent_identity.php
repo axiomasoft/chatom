@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::table($this->endpoints(), function (Blueprint $table): void {
             $table->unsignedInteger('revision')->default(1);
-            $table->string('panel')->default('default');
+            $table->string('space')->default('default');
             $table->string('storage_connection')->nullable();
             $table->boolean('allow_cross_scope')->default(false);
         });
@@ -37,7 +37,7 @@ return new class extends Migration
         });
 
         Schema::table($this->endpoints(), function (Blueprint $table): void {
-            $table->dropColumn(['revision', 'panel', 'storage_connection', 'allow_cross_scope']);
+            $table->dropColumn(['revision', 'space', 'storage_connection', 'allow_cross_scope']);
         });
     }
 

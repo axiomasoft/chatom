@@ -41,7 +41,7 @@ export function launcher(page: Page): Locator {
   return page.getByTestId("widget-launcher");
 }
 
-/** The widget dialog (role=dialog), present only while the panel is open. */
+/** The widget dialog (role=dialog), present only while the window is open. */
 export function dialog(page: Page): Locator {
   return page.getByRole("dialog");
 }

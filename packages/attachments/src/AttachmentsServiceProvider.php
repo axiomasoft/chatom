@@ -13,9 +13,9 @@ use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Legacy\AttachmentMessageContribution;
-use Chatom\Attachments\Legacy\AttachmentPanelSchema;
 use Chatom\Attachments\Legacy\AttachmentPurgeParticipant;
 use Chatom\Attachments\Legacy\AttachmentsCapabilityEvaluator;
+use Chatom\Attachments\Legacy\AttachmentSpaceSchema;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
@@ -33,12 +33,12 @@ final class AttachmentsServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
         LegacyRegistration::provideFeature($this->app, 'attachments');
-        LegacyRegistration::panelTables($this->app, config('chatom-attachments.table_names', []));
-        LegacyRegistration::panelModels($this->app, config('chatom-attachments.models', []));
-        LegacyRegistration::panelEntity($this->app, 'attachments', 'Attachment', Attachment::class);
+        LegacyRegistration::spaceTables($this->app, config('chatom-attachments.table_names', []));
+        LegacyRegistration::spaceModels($this->app, config('chatom-attachments.models', []));
+        LegacyRegistration::spaceEntity($this->app, 'attachments', 'Attachment', Attachment::class);
         LegacyRegistration::messageContribution($this->app, AttachmentMessageContribution::class);
         LegacyRegistration::purgeParticipant($this->app, AttachmentPurgeParticipant::class);
-        LegacyRegistration::panelSchema($this->app, AttachmentPanelSchema::class);
+        LegacyRegistration::spaceSchema($this->app, AttachmentSpaceSchema::class);
         LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
         LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: AuthorizeSender::class);
         LegacyRegistration::insertSendPipe($this->app, PersistAttachments::class, after: PersistMentions::class);

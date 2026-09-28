@@ -11,7 +11,7 @@ Cookbook only. No new retention SLA.
 | Limit | What is true | What is not |
 | --- | --- | --- |
 | Webhook audience | Rechecked before HTTP. Later rights do not unsend bytes (P06) | `delivered` means the current viewer may see the body |
-| Recovery snapshot | `replace` or `clear`. Omits revoked / foreign-panel content (P06.5) | The snapshot is an incremental event log |
+| Recovery snapshot | `replace` or `clear`. Omits revoked / foreign-space content (P06.5) | The snapshot is an incremental event log |
 | Doctor / repair audit | Closed enums and allow-listed A24 keys. No bodies, secrets, actor ids, URLs with userinfo (P10) | Metrics may carry payload text |
 | Message retention | Core does not promise `DROP PARTITION` or a retention window ([Data model](/reference/data-model)) | `chatom:prune` deletes chat history |
 | Prune | Settled outbox / terminal deliveries past `webhooks.retention_days` on the **delivery** tables | Engine-only install has no delivery tables |

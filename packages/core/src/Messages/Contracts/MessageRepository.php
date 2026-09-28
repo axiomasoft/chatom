@@ -10,11 +10,11 @@ use Chatom\Operations\Data\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to messages, resolved panel-aware (D3/D13): the concrete
- * model and physical table come from the panel's model/table map, so the same
- * contract serves the shared default schema and any per-panel schema. The
- * optional $panel argument selects the panel; null resolves the default panel
- * through the central PanelRegistry.
+ * Read/store access to messages, resolved space-aware (D3/D13): the concrete
+ * model and physical table come from the space's model/table map, so the same
+ * contract serves the shared default schema and any per-space schema. The
+ * optional $space argument selects the space; null resolves the default space
+ * through the central SpaceRegistry.
  *
  * This is the swap seam for extreme scale (a ScyllaDB store on the SaaS) — the
  * core never touches Eloquent for messages except through here.
@@ -29,17 +29,17 @@ interface MessageRepository
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function create(array $attributes, ?string $panel = null): Message;
+    public function create(array $attributes, ?string $space = null): Message;
 
     /**
-     * Look up a message by its key within a panel, or null when absent.
+     * Look up a message by its key within a space, or null when absent.
      */
-    public function find(string $id, ?string $panel = null): ?Message;
+    public function find(string $id, ?string $space = null): ?Message;
 
     /**
      * Look up a message including a soft-deleted row, or null when it was purged.
      */
-    public function findWithTrashed(string $id, ?string $panel = null): ?Message;
+    public function findWithTrashed(string $id, ?string $space = null): ?Message;
 
     /**
      * The message for a channel and client key, optionally limited to one sender.
@@ -48,7 +48,7 @@ interface MessageRepository
     public function findByClientMessageId(
         string $channelId,
         string $clientMessageId,
-        ?string $panel = null,
+        ?string $space = null,
         string|int|null $senderId = null,
     ): ?Message;
 
@@ -70,7 +70,7 @@ interface MessageRepository
     public function lockMessageTransition(
         string $channelId,
         string $messageId,
-        ?string $panel = null,
+        ?string $space = null,
     ): MessageTransitionContext;
 
     /**
@@ -92,14 +92,14 @@ interface MessageRepository
      *
      * @return CursorPaginator<int, Message>
      */
-    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): CursorPaginator;
+    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator;
 
     /**
      * The most recent non-deleted message in a channel, or null when empty. Used
      * by read receipts to resolve "mark everything read" without an explicit
      * upper bound.
      */
-    public function latestInChannel(string $channelId, ?string $panel = null): ?Message;
+    public function latestInChannel(string $channelId, ?string $space = null): ?Message;
 
     /**
      * Count of unread messages for a reader: commit positions after the reader's
@@ -110,6 +110,6 @@ interface MessageRepository
         string $channelId,
         string|int $readerId,
         ?int $afterPosition,
-        ?string $panel = null,
+        ?string $space = null,
     ): int;
 }

@@ -5,9 +5,9 @@ title: Extending chatom
 # Extending chatom
 
 chatom is built to be extended without ever patching the package: the send flow is a
-configurable pipeline, infrastructure sits behind driver interfaces, panels override
+configurable pipeline, infrastructure sits behind driver interfaces, spaces override
 behaviour per embedding, and the agent/bot layer is a backend-agnostic seam. This page
-walks the extension points — custom pipes, custom drivers, per-panel overrides, the
+walks the extension points — custom pipes, custom drivers, per-space overrides, the
 agent seam, id strategies and how to test against the package — and ends with the
 scaling levers and the SaaS boundary that stay out of core.
 
@@ -115,15 +115,15 @@ For a pre-persist gate, register it among the pre-boundary pipes — typically j
 already-normalized body.
 :::
 
-### Registering a pipe — global, type or panel level
+### Registering a pipe — global, type or space level
 
 There are three places to add pipes, in increasing specificity. The final ordered list
 for a send is composed as:
 
 ```
-base list (panel pipeline override ?? config chatom.pipeline.send_message)
+base list (space pipeline override ?? config chatom.pipeline.send_message)
   + the channel type's extra pipes
-  + the panel's extra pipes
+  + the space's extra pipes
 ```
 
 ::: code-group
@@ -162,26 +162,26 @@ base list (panel pipeline override ?? config chatom.pipeline.send_message)
 ],
 ```
 
-```php [Panel level — append]
-// In your ChatPanelProvider: append extra pipes for this panel only.
-public function panel(Panel $panel): Panel
+```php [Space level — append]
+// In your ChatSpaceProvider: append extra pipes for this space only.
+public function space(Space $space): Space
 {
-    return $panel
+    return $space
         ->host(\App\Models\Workspace::class)
         ->pipes([
             \App\Chat\Pipes\RejectSpam::class,
         ]);
 }
 
-// (equivalent: override ChatPanelProvider::pipes() to return the array)
+// (equivalent: override ChatSpaceProvider::pipes() to return the array)
 ```
 
-```php [Panel level — full replace]
-// Replace the base list entirely for this panel. Channel-type and panel
+```php [Space level — full replace]
+// Replace the base list entirely for this space. Channel-type and space
 // extra pipes still append after your replacement.
-public function panel(Panel $panel): Panel
+public function space(Space $space): Space
 {
-    return $panel->pipeline([
+    return $space->pipeline([
         \Chatom\Messages\Pipeline\NormalizeContent::class,
         \App\Chat\Pipes\RejectSpam::class,
         \Chatom\Messages\Pipeline\PersistMessage::class,
@@ -192,17 +192,17 @@ public function panel(Panel $panel): Panel
 
 :::
 
-The two panel knobs are distinct: `pipes()` **appends** extra pipes, while `pipeline()`
-**replaces** the base list (extra pipes from the type and the panel still append after
+The two space knobs are distinct: `pipes()` **appends** extra pipes, while `pipeline()`
+**replaces** the base list (extra pipes from the type and the space still append after
 it). Use `pipes()` to extend the core steps; reach for `pipeline()` only when you need a
 fundamentally different flow.
 
 | Level | Where | Effect on the list |
 | --- | --- | --- |
-| Global | `config('chatom.pipeline.send_message')` | The base list for every panel without an override |
+| Global | `config('chatom.pipeline.send_message')` | The base list for every space without an override |
 | Channel type | type definition `extra_pipes` | Appended for sends in channels of that type |
-| Panel append | `Panel::pipes()` / `ChatPanelProvider::pipes()` | Appended for sends in that panel |
-| Panel replace | `Panel::pipeline()` | Replaces the base list for that panel |
+| Space append | `Space::pipes()` / `ChatSpaceProvider::pipes()` | Appended for sends in that space |
+| Space replace | `Space::pipeline()` | Replaces the base list for that space |
 
 ## Custom drivers
 
@@ -262,7 +262,7 @@ final readonly class MeilisearchSearchDriver implements SearchDriver
 ### Register it with the ChatManager
 
 Register the driver under its type and name from a service provider's `boot()`, then
-point config (or a panel override) at the name:
+point config (or a space override) at the name:
 
 ```php
 use Chatom\ChatManager;
@@ -296,17 +296,17 @@ back. If you set `chatom.drivers.search = 'meilisearch'` but never called `exten
 the first search throws — register the driver first.
 :::
 
-## Per-panel overrides (recap)
+## Per-space overrides (recap)
 
-A [panel](/concepts/panels) carries per-embedding overrides; anything left unset falls
+A [space](/concepts/spaces) carries per-embedding overrides; anything left unset falls
 back to global config. The extension-relevant knobs:
 
 ```php
-public function panel(Panel $panel): Panel
+public function space(Space $space): Space
 {
-    return $panel
+    return $space
         ->host(\App\Models\Workspace::class)        // embedding host model
-        ->idStrategy('ulid')                         // per-panel key type
+        ->idStrategy('ulid')                         // per-space key type
         ->tablePrefix('crm_chat')                    // own physical tables
         ->driver('search', 'meilisearch')            // broadcast|push|search|storage
         ->driver('broadcast', 'redis')
@@ -314,17 +314,17 @@ public function panel(Panel $panel): Panel
         ->channelTypes(['support', 'direct'])        // restrict allowed types
         ->feature('attachments', false)              // toggle a feature flag
         ->pipes([\App\Chat\Pipes\RejectSpam::class]) // append a pipe
-        ->setting('slow_mode', 10);                  // per-panel setting
+        ->setting('slow_mode', 10);                  // per-space setting
 }
 ```
 
-At resolution time the pipeline reads `driverOverride($kind) ?? global`, the panel's
+At resolution time the pipeline reads `driverOverride($kind) ?? global`, the space's
 `pipelineOverride()` (when set) replaces the base pipe list, `extraPipes()` always
 appends, and `settingValue()` is consulted by core pipes — e.g. `EnforceRateLimit`
-prefers the panel's `slow_mode` setting over the channel type's `slowModeSeconds`. Panel
-isolation is strict: repositories scope by the panel discriminator, so there are no
-cross-panel reads. See [Panels](/concepts/panels) for the complete builder surface and
-the `chatom:make-panel` / `chatom:panel:migrations` workflow.
+prefers the space's `slow_mode` setting over the channel type's `slowModeSeconds`. Space
+isolation is strict: repositories scope by the space discriminator, so there are no
+cross-space reads. See [Spaces](/concepts/spaces) for the complete builder surface and
+the `chatom:make-space` / `chatom:space:migrations` workflow.
 
 ## The agent / bot seam
 
@@ -427,8 +427,8 @@ unresolved actor is a hard `401`.
 ### Id strategies
 
 Primary keys are pluggable per the `IdStrategy` contract, so "uuid7 vs ulid vs bigint"
-is decided by config (`chatom.ids.default`, env `CHATOM_ID_STRATEGY`) — or per panel via
-`Panel::idStrategy()` — rather than hardcoded in migrations:
+is decided by config (`chatom.ids.default`, env `CHATOM_ID_STRATEGY`) — or per space via
+`Space::idStrategy()` — rather than hardcoded in migrations:
 
 ```php
 namespace Chatom\Contracts;
@@ -456,7 +456,7 @@ Three strategies ship out of the box:
 | `bigint` | `Schema\AutoIncrementIds` | `id()` auto-increment; `foreignId()` references | none |
 
 Migrations never hardcode column types — they call the static `ChatomSchema` helpers
-(`key()`, `reference()`, `actor()`, `panel()`, `extraData()`), which delegate to the
+(`key()`, `reference()`, `actor()`, `space()`, `extraData()`), which delegate to the
 resolved strategy. `actor()` columns carry **no DB-level foreign key**, because the
 consuming application owns the users table.
 
@@ -587,7 +587,7 @@ swapped implementation — never a core patch:
 - **Opt-in scale levers** (core enhancements, later): PostgreSQL declarative
   partitioning of `messages`; broadcast / announcement channels without per-member rows.
 - **A real push driver** (FCM / APNs) — today the bundled `PushDriver` is Null.
-- **Per-panel isolation** already lets a high-traffic embedding scale independently with
+- **Per-space isolation** already lets a high-traffic embedding scale independently with
   its own tables and drivers.
 
 ### The ChatomIo SaaS boundary
@@ -608,7 +608,7 @@ scale levers above — see the
 
 ## See also
 
-- [Panels (embeddable modules)](/concepts/panels) — the full per-panel override surface
+- [Spaces (embeddable modules)](/concepts/spaces) — the full per-space override surface
 - [Drivers reference](/reference/drivers) — every driver contract and built-in
 - [Webhooks & the outbox](/realtime/webhooks) — at-least-once delivery internals
 - [REST API reference](/reference/rest-api) — DTOs, endpoints and error contract

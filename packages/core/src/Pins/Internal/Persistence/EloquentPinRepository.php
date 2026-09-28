@@ -13,21 +13,21 @@ use Chatom\Pins\Data\PinTransitionContext;
 use Chatom\Pins\Data\PinTransitionResult;
 use Chatom\Pins\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed pin store/read, resolved panel-aware (D3/D13). The model class
- * comes from the panel's model map, so rows always land in the right schema. Opens
+ * Eloquent-backed pin store/read, resolved space-aware (D3/D13). The model class
+ * comes from the space's model map, so rows always land in the right schema. Opens
  * no transactions and dispatches no events.
  */
 final readonly class EloquentPinRepository implements PinRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ChannelRepository $channels,
     ) {}
 
@@ -35,23 +35,23 @@ final readonly class EloquentPinRepository implements PinRepository
         string $channelId,
         string $messageId,
         string|int $pinnedBy,
-        ?string $panel = null,
+        ?string $space = null,
     ): PinTransitionContext {
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, panel: $panel);
+        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
-        $member = $this->member(panel: $panel)->newQuery()
+        $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('user_id', $pinnedBy)
             ->lockForUpdate()
             ->first();
 
-        $message = $this->message(panel: $panel)->newQuery()
+        $message = $this->message(space: $space)->newQuery()
             ->whereKey($messageId)
             ->where('channel_id', $channelId)
             ->lockForUpdate()
             ->first();
 
-        $pin = $this->query(panel: $panel)->newQuery()
+        $pin = $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('message_id', $messageId)
             ->lockForUpdate()
@@ -63,7 +63,7 @@ final readonly class EloquentPinRepository implements PinRepository
             message: $message,
             pin: $pin,
             pinnedBy: $pinnedBy,
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -81,7 +81,7 @@ final readonly class EloquentPinRepository implements PinRepository
             return PinTransitionResult::unchanged($context->pin);
         }
 
-        $pin = $this->query(panel: $context->panel);
+        $pin = $this->query(space: $context->space);
         $pin->fill([
             'channel_id' => (string) $context->channel->getKey(),
             'message_id' => (string) $context->message->getKey(),
@@ -96,7 +96,7 @@ final readonly class EloquentPinRepository implements PinRepository
                 throw $exception;
             }
 
-            $existing = $this->query(panel: $context->panel)->newQuery()
+            $existing = $this->query(space: $context->space)->newQuery()
                 ->where('channel_id', (string) $context->channel->getKey())
                 ->where('message_id', (string) $context->message->getKey())
                 ->first();
@@ -122,9 +122,9 @@ final readonly class EloquentPinRepository implements PinRepository
         return PinTransitionResult::created($context->pin);
     }
 
-    public function pin(string $channelId, string $messageId, string|int $pinnedBy, ?string $panel = null): Pin
+    public function pin(string $channelId, string $messageId, string|int $pinnedBy, ?string $space = null): Pin
     {
-        return $this->query(panel: $panel)->newQuery()->firstOrCreate(
+        return $this->query(space: $space)->newQuery()->firstOrCreate(
             attributes: [
                 'channel_id' => $channelId,
                 'message_id' => $messageId,
@@ -136,9 +136,9 @@ final readonly class EloquentPinRepository implements PinRepository
         );
     }
 
-    public function unpin(string $channelId, string $messageId, ?string $panel = null): bool
+    public function unpin(string $channelId, string $messageId, ?string $space = null): bool
     {
-        $deleted = $this->query(panel: $panel)->newQuery()
+        $deleted = $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('message_id', $messageId)
             ->delete();
@@ -150,11 +150,11 @@ final readonly class EloquentPinRepository implements PinRepository
         string $channelId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
         $limit = min($limit, Config::paginationMax());
 
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
@@ -204,42 +204,42 @@ final readonly class EloquentPinRepository implements PinRepository
     }
 
     /**
-     * A fresh model instance of the panel's bound pin class. Resolving the class
-     * through the panel registry (not a hardcoded ::class) is what makes every
-     * operation honour the per-panel table/model map (D3/D13).
+     * A fresh model instance of the space's bound pin class. Resolving the class
+     * through the space registry (not a hardcoded ::class) is what makes every
+     * operation honour the per-space table/model map (D3/D13).
      */
-    private function query(?string $panel): Pin
+    private function query(?string $space): Pin
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Pin> $class */
         $class = $resolved->model('pin');
         $pin = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $pin);
+        SpaceTransaction::assertSame(space: $resolved, model: $pin);
 
         return $pin;
     }
 
-    private function member(?string $panel): ChannelMember
+    private function member(?string $space): ChannelMember
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $member);
+        SpaceTransaction::assertSame(space: $resolved, model: $member);
 
         return $member;
     }
 
-    private function message(?string $panel): Message
+    private function message(?string $space): Message
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $message);
+        SpaceTransaction::assertSame(space: $resolved, model: $message);
 
         return $message;
     }

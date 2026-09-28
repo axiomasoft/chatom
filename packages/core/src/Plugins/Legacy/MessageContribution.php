@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Legacy;
 
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
@@ -25,7 +25,7 @@ interface MessageContribution
     public function fromValidated(array $validated): array;
 
     /** @return list<string> */
-    public function eagerLoads(Panel $panel): array;
+    public function eagerLoads(Space $space): array;
 
     /** @return array<string, mixed> */
     public function resourceFields(Message $message, Request $request): array;

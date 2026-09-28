@@ -8,15 +8,15 @@ use Chatom\ChatManager;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Internal\Services\PanelTableResolver;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Internal\Services\SpaceTableResolver;
+use Chatom\Spaces\SpaceRegistry;
 
 /*
 |--------------------------------------------------------------------------
 | Singletons — one shared instance per app
 |--------------------------------------------------------------------------
 | The provider binds ChatManager / ChannelTypeRegistry / IdStrategyResolver /
-| PanelRegistry as singletons, so repeated resolution must return the very
+| SpaceRegistry as singletons, so repeated resolution must return the very
 | same object (cached driver registry, hydrated read-only registries).
 */
 
@@ -32,12 +32,12 @@ it('resolves IdStrategyResolver as a singleton', function (): void {
     expect(app(IdStrategyResolver::class))->toBe(app(IdStrategyResolver::class));
 });
 
-it('resolves PanelRegistry as a singleton', function (): void {
-    expect(app(PanelRegistry::class))->toBe(app(PanelRegistry::class));
+it('resolves SpaceRegistry as a singleton', function (): void {
+    expect(app(SpaceRegistry::class))->toBe(app(SpaceRegistry::class));
 });
 
-it('resolves PanelTableResolver from the container', function (): void {
-    expect(app(PanelTableResolver::class))->toBeInstanceOf(PanelTableResolver::class);
+it('resolves SpaceTableResolver from the container', function (): void {
+    expect(app(SpaceTableResolver::class))->toBeInstanceOf(SpaceTableResolver::class);
 });
 
 /*

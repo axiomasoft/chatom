@@ -15,7 +15,7 @@ php artisan vendor:publish --tag=chatom-config
 You then edit `config/chatom.php` (or set the documented environment variables). Typed accessors over this tree live in `Chatom\Configuration\Config` — the package never reads raw `config('chatom.*')` strings ad hoc, so the file below is the single source of truth for key names.
 
 ::: tip Config-cache safety
-The whole file is **config-cache safe**: every value is a scalar, a string, an array, or a class-string (FQCN) — never a closure or object. You can run `php artisan config:cache` in production without losing any chatom behaviour. The one rule that keeps it that way: where chatom needs *behaviour* (channel-type presets, drivers, panels), the config holds **class names and arrays**, and the package hydrates them at runtime.
+The whole file is **config-cache safe**: every value is a scalar, a string, an array, or a class-string (FQCN) — never a closure or object. You can run `php artisan config:cache` in production without losing any chatom behaviour. The one rule that keeps it that way: where chatom needs *behaviour* (channel-type presets, drivers, spaces), the config holds **class names and arrays**, and the package hydrates them at runtime.
 :::
 
 [[toc]]
@@ -93,7 +93,7 @@ Your actor model must implement `Chatom\Actors\Contracts\Chatable`. Custom resol
 
 ## `models` — swappable Eloquent models
 
-Every default-panel entity resolves its class through this map (D3). Relations resolve the *related* class through the same map, so you can extend or replace a model without forking the package.
+Every default-space entity resolves its class through this map (D3). Relations resolve the *related* class through the same map, so you can extend or replace a model without forking the package.
 
 ```php
 'models' => [
@@ -136,9 +136,9 @@ To override, extend the model and swap the binding:
 Extend the bundled model (`class Message extends \Chatom\Messages\Models\Message`) so casts, relations and key-strategy behaviour carry over. Resolve a model in code with `Chatom\Configuration\Config::model('message')`.
 :::
 
-## `table_names` — default-panel table names
+## `table_names` — default-space table names
 
-Migrations and models read these at runtime (D12). They name the **default panel's** shared schema. Custom [panels](/concepts/panels) override table names per entity via their own map.
+Migrations and models read these at runtime (D12). They name the **default space's** shared schema. Custom [spaces](/concepts/spaces) override table names per entity via their own map.
 
 ```php
 'table_names' => [
@@ -174,7 +174,7 @@ These are read by the migrations themselves. Rename them **before** running `php
 
 ## `ids` — primary-key strategy
 
-chatom keys are issued by a pluggable strategy. The default applies to the default panel; each custom panel can pick its own strategy at generation time.
+chatom keys are issued by a pluggable strategy. The default applies to the default space; each custom space can pick its own strategy at generation time.
 
 ```php
 'ids' => [
@@ -216,36 +216,36 @@ chatom keys are issued by a pluggable strategy. The default applies to the defau
 The id strategy decides the column type of every primary and foreign key. `php artisan chatom:install` prompts for it and stamps `ids.default`. Changing it after tables exist requires a fresh migration.
 :::
 
-## `user`-model vs `panels` — quick map
+## `user`-model vs `spaces` — quick map
 
-`models`/`table_names`/`ids.default` configure the **default panel**. To embed multiple isolated chats — each with its own tables, models, id strategy, feature flags and driver overrides — register a panel instead. See `panels` / `default_panel` below and the [Panels concept](/concepts/panels).
+`models`/`table_names`/`ids.default` configure the **default space**. To embed multiple isolated chats — each with its own tables, models, id strategy, feature flags and driver overrides — register a space instead. See `spaces` / `default_space` below and the [Spaces concept](/concepts/spaces).
 
-## `panels` + `default_panel` — registered modules
+## `spaces` + `default_space` — registered modules
 
 ```php
-'panels' => [],
-'default_panel' => DefaultChatPanel::class,
+'spaces' => [],
+'default_space' => DefaultChatSpace::class,
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `panels` | `[]` | List of `ChatPanelProvider` FQCNs to register (config-cache safe — class-strings only). |
-| `default_panel` | `Chatom\Spaces\DefaultChatPanel` | The provider used when a call omits a panel. Ships pre-registered so the core works out of the box. |
+| `spaces` | `[]` | List of `ChatSpaceProvider` FQCNs to register (config-cache safe — class-strings only). |
+| `default_space` | `Chatom\Spaces\DefaultChatSpace` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
 
-The `DefaultChatPanel` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
+The `DefaultChatSpace` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
 
-Register custom panels by listing their providers:
+Register custom spaces by listing their providers:
 
 ```php
-'panels' => [
-    \App\Chat\SupportPanel::class,
-    \App\Chat\CommunityPanel::class,
+'spaces' => [
+    \App\Chat\SupportSpace::class,
+    \App\Chat\CommunitySpace::class,
 ],
 ```
 
-Each provider's `panel(Panel $panel)` method overrides tables, models, id strategy, [channel types](#channel-types-typed-presets-override-surface), drivers, policies, features and the pipeline for that embedding — anything left unset falls back to the global config here. Scaffold a panel with `php artisan chatom:make-panel`. See [Panels](/concepts/panels) and `migrations.path` below.
+Each provider's `space(Space $space)` method overrides tables, models, id strategy, [channel types](#channel-types-typed-presets-override-surface), drivers, policies, features and the pipeline for that embedding — anything left unset falls back to the global config here. Scaffold a space with `php artisan chatom:make-space`. See [Spaces](/concepts/spaces) and `migrations.path` below.
 
-## `migrations` — generated per-panel migration output
+## `migrations` — generated per-space migration output
 
 ```php
 'migrations' => [
@@ -255,9 +255,9 @@ Each provider's `panel(Panel $panel)` method overrides tables, models, id strate
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `migrations.path` | `null` → `database_path('migrations')` | Output directory for `PanelMigrationGenerator` (`chatom:panel:migrations`). `null` writes to your app's `database/migrations`. |
+| `migrations.path` | `null` → `database_path('migrations')` | Output directory for `SpaceMigrationGenerator` (`chatom:space:migrations`). `null` writes to your app's `database/migrations`. |
 
-Only relevant when you generate per-panel tables. Point it elsewhere to keep generated migrations in a dedicated folder:
+Only relevant when you generate per-space tables. Point it elsewhere to keep generated migrations in a dedicated folder:
 
 ```php
 'migrations' => [
@@ -267,7 +267,7 @@ Only relevant when you generate per-panel tables. Point it elsewhere to keep gen
 
 ## `channel_types` — typed presets (override surface) {#channel-types-typed-presets-override-surface}
 
-A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *panel* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
+A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *space* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
 
 ```php
 'channel_types' => [],
@@ -369,7 +369,7 @@ The ordered stages `MessageService::send` runs on a `SendMessageData` (ADR-004).
 | 10 | `TriggerWebhooks` | Stage an outbox row for webhook delivery. |
 | 11 | `NotifyOfflineMembers` | Push notifications to offline recipients. |
 
-You can replace this list wholesale here, but the **additive** path is preferred: a channel type can append `extra_pipes`, and a panel can append `extraPipes()` or fully replace the base list via `pipeline()` — all without patching the package.
+You can replace this list wholesale here, but the **additive** path is preferred: a channel type can append `extra_pipes`, and a space can append `extraPipes()` or fully replace the base list via `pipeline()` — all without patching the package.
 
 ```php
 'pipeline' => [
@@ -424,7 +424,7 @@ $this->app->make(\Chatom\ChatManager::class)
 CHATOM_SEARCH=meilisearch
 ```
 
-Panels can override any driver per embedding (`panel-override ?? global`). Full contracts and built-ins in the [Drivers reference](/reference/drivers).
+Spaces can override any driver per embedding (`space-override ?? global`). Full contracts and built-ins in the [Drivers reference](/reference/drivers).
 
 ## `presence` — ephemeral presence & typing TTL
 
@@ -553,7 +553,7 @@ A global toggle for the `extra_data` JSONB column added to chatom tables — a p
 | `extra_data.enabled` | `true` | When `false`, migrations skip the `extra_data` column. |
 
 ::: warning Decide at migration time
-`ChatomSchema` only adds the column when this is enabled, so it's effectively a **migration-time** decision for the default panel. Panels can toggle the `extra_data` feature independently (it defaults to enabled per panel via `Panel::featureEnabled('extra_data')`).
+`ChatomSchema` only adds the column when this is enabled, so it's effectively a **migration-time** decision for the default space. Spaces can toggle the `extra_data` feature independently (it defaults to enabled per space via `Space::featureEnabled('extra_data')`).
 :::
 
 ## `messages` — message body normalisation
@@ -568,7 +568,7 @@ A global toggle for the `extra_data` JSONB column added to chatom tables — a p
 | --- | --- | --- |
 | `messages.max_length` | `4000` | Max body length (characters, `mb_strlen`) enforced by `NormalizeContent`. `0` disables the limit. |
 
-`NormalizeContent` reads this through the panel: `$panel->settingValue('messages.max_length', 4000)`, which resolves a panel-level `setting('messages.max_length', …)` first and otherwise falls back to this global config key. So a panel can tighten or relax the limit, but this value is the application-wide default.
+`NormalizeContent` reads this through the space: `$space->settingValue('messages.max_length', 4000)`, which resolves a space-level `setting('messages.max_length', …)` first and otherwise falls back to this global config key. So a space can tighten or relax the limit, but this value is the application-wide default.
 
 ```php
 'messages' => [
@@ -629,7 +629,7 @@ Always read chatom config through `Chatom\Configuration\Config` (`Config::routeP
 
 - [Installation](./installation) — publishing config & migrations, `chatom:install`
 - [Quick start](./quick-start) — first channel and message
-- [Panels](/concepts/panels) — per-embedding overrides of these settings
+- [Spaces](/concepts/spaces) — per-embedding overrides of these settings
 - [Drivers reference](/reference/drivers) — broadcast / storage / search / push / presence contracts
 - [Webhooks & the outbox](/realtime/webhooks) — the `webhooks` block in action
 - [Events & console commands](/reference/events-and-commands) — `chatom:install`, `chatom:relay`, `chatom:prune`

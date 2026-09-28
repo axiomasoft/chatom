@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Internal\Schema\ForumIntegritySchema;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**
@@ -15,16 +15,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (new ForumIntegritySchema)->apply(panel: $this->panel());
+        (new ForumIntegritySchema)->apply(space: $this->space());
     }
 
     public function down(): void
     {
-        (new ForumIntegritySchema)->revert(panel: $this->panel());
+        (new ForumIntegritySchema)->revert(space: $this->space());
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        return app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
     }
 };

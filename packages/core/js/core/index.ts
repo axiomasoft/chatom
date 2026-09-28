@@ -16,7 +16,7 @@ export type {
   ChatomClientOptions,
   ListChannelsOptions,
   PageOptions,
-  PanelOptions,
+  SpaceOptions,
   DeleteMessageOptions,
   SearchOptions,
   UploadAttachmentOptions,

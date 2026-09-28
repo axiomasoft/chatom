@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
  * Drives the document write path end-to-end (slice 1, Part 0): the new first
  * pipe ValidateContent validates the canonical `content` document against the v1
  * node allowlist, derives the plaintext `body`, and PersistMessage stores BOTH
- * the document and the derived body. Runs on the default-panel SQLite schema
+ * the document and the derived body. Runs on the default-space SQLite schema
  * with the Null broadcast driver, exactly like MessagePipelineTest.
  *
  * Proves:

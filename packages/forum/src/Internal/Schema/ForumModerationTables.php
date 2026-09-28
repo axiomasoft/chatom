@@ -8,16 +8,16 @@ use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum post-moderation tables — the community
  * flags (`chatom_forum_flags`) and the append-only moderator audit
- * (`chatom_forum_moderation`). Mirrors core's PanelTablesBuilder, poll's PollTables
+ * (`chatom_forum_moderation`). Mirrors core's SpaceTablesBuilder, poll's PollTables
  * and the forum's ForumVoteTables / ForumReadStateTables: the migration stays a
- * one-liner and the column shape lives here, parameterised by the panel's IdStrategy
+ * one-liner and the column shape lives here, parameterised by the space's IdStrategy
  * so message_id / member_id / actor_id match the messages / actor key type
  * (uuid7 | ulid | bigint).
  *
@@ -28,22 +28,22 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumModerationTables
 {
-    public function createModerationTables(Panel $panel): void
+    public function createModerationTables(Space $space): void
     {
-        $this->createFlagsTable(panel: $panel);
-        $this->createModerationTable(panel: $panel);
+        $this->createFlagsTable(space: $space);
+        $this->createModerationTable(space: $space);
     }
 
-    public function dropModerationTables(Panel $panel): void
+    public function dropModerationTables(Space $space): void
     {
-        $schema = PanelTransaction::schema($panel);
+        $schema = SpaceTransaction::schema($space);
         $schema->dropIfExists(ForumModerationAction::TABLE);
         $schema->dropIfExists(ForumFlag::TABLE);
     }
 
     /**
      * Columns of chatom_forum_flags — a community report on a post:
-     *   - id          (key)      panel IdStrategy surrogate key (uuid7 | ulid | bigint)
+     *   - id          (key)      space IdStrategy surrogate key (uuid7 | ulid | bigint)
      *   - message_id  (reference) the flagged post (Message key type)
      *   - flagger_member_id (actor) the member who reported it (Chatable key type)
      *   - reason      (string)   the free-text report reason
@@ -58,11 +58,11 @@ final class ForumModerationTables
      *                            queue read
      *
      * FK on message_id is added on a real RDBMS; SQLite cannot reference the
-     * panel-bound messages table out of band, so the relation is app-enforced there.
+     * space-bound messages table out of band, so the relation is app-enforced there.
      */
-    public function defineFlags(Blueprint $table, Panel $panel): void
+    public function defineFlags(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->key(table: $table);
         $ids->reference(table: $table, column: 'message_id');
@@ -76,17 +76,17 @@ final class ForumModerationTables
         $table->unique(['message_id', 'flagger_member_id'], 'chatom_forum_flags_message_flagger_unique');
         $table->index(['message_id', 'resolved_at'], 'chatom_forum_flags_message_resolved_idx');
 
-        if (PanelTransaction::connection($panel)->getDriverName() !== 'sqlite') {
+        if (SpaceTransaction::connection($space)->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on($panel->table('messages'))
+                ->on($space->table('messages'))
                 ->cascadeOnDelete();
         }
     }
 
     /**
      * Columns of chatom_forum_moderation — the append-only moderator audit:
-     *   - id          (key)      panel IdStrategy surrogate key
+     *   - id          (key)      space IdStrategy surrogate key
      *   - message_id  (reference) the moderated post
      *   - action      (string)   hide | restore | resolve_flag
      *   - reason_code (string, nullable) an optional coded reason
@@ -98,11 +98,11 @@ final class ForumModerationTables
      *   - index (message_id, created_at) the per-post audit trail read
      *
      * FK on message_id is added on a real RDBMS; SQLite cannot reference the
-     * panel-bound messages table out of band, so the relation is app-enforced there.
+     * space-bound messages table out of band, so the relation is app-enforced there.
      */
-    public function defineModeration(Blueprint $table, Panel $panel): void
+    public function defineModeration(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->key(table: $table);
         $ids->reference(table: $table, column: 'message_id');
@@ -117,30 +117,30 @@ final class ForumModerationTables
 
         $table->index(['message_id', 'created_at'], 'chatom_forum_moderation_message_created_idx');
 
-        if (PanelTransaction::connection($panel)->getDriverName() !== 'sqlite') {
+        if (SpaceTransaction::connection($space)->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on($panel->table('messages'))
+                ->on($space->table('messages'))
                 ->cascadeOnDelete();
         }
     }
 
-    private function createFlagsTable(Panel $panel): void
+    private function createFlagsTable(Space $space): void
     {
-        PanelTransaction::schema($panel)->create(ForumFlag::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineFlags(table: $table, panel: $panel);
+        SpaceTransaction::schema($space)->create(ForumFlag::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineFlags(table: $table, space: $space);
         });
     }
 
-    private function createModerationTable(Panel $panel): void
+    private function createModerationTable(Space $space): void
     {
-        PanelTransaction::schema($panel)->create(ForumModerationAction::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineModeration(table: $table, panel: $panel);
+        SpaceTransaction::schema($space)->create(ForumModerationAction::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineModeration(table: $table, space: $space);
         });
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

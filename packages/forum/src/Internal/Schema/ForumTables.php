@@ -13,14 +13,14 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum package's OWN table, the 1:1 topic
- * sidecar `chatom_forum_topics`. Mirrors core's PanelTablesBuilder and poll's
+ * sidecar `chatom_forum_topics`. Mirrors core's SpaceTablesBuilder and poll's
  * PollTables: the migration stays a one-liner and the column shape lives here,
- * parameterised by the panel's IdStrategy so channel_id matches the channels key
+ * parameterised by the space's IdStrategy so channel_id matches the channels key
  * type (uuid7 | ulid | bigint).
  *
  * channel_id is the PRIMARY key AND a cascade FK to channels.id — a topic is the
@@ -29,10 +29,10 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumTables
 {
-    public function createTopicsTable(Panel $panel): void
+    public function createTopicsTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumTopic::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineTopics(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTopic::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineTopics(table: $table, space: $space);
         });
     }
 
@@ -45,9 +45,9 @@ final class ForumTables
      * Columns of chatom_forum_topics. channel_id is the shared PK/FK; the rest is
      * the forum overlay (slug, pointers, ranking, moderation timestamps).
      */
-    public function defineTopics(Blueprint $table, Panel $panel): void
+    public function defineTopics(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         // channel_id: same key type as channels, set primary below.
         $ids->reference(table: $table, column: 'channel_id');
@@ -86,31 +86,31 @@ final class ForumTables
         $table->index(['top_score', 'channel_id'], 'chatom_forum_topics_top_idx');
         $table->index('needs_rerank', 'chatom_forum_topics_needs_rerank_idx');
 
-        // FK to the FORUM panel's channels table (forum_channels), resolved from the
-        // panel — never the default-panel Config::table('channels') (chatom_channels).
-        // The shared key type matches because the panel's IdStrategy drives both.
+        // FK to the FORUM space's channels table (forum_channels), resolved from the
+        // space — never the default-space Config::table('channels') (chatom_channels).
+        // The shared key type matches because the space's IdStrategy drives both.
         $table->foreign('channel_id')
             ->references('id')
-            ->on($panel->table('channels'))
+            ->on($space->table('channels'))
             ->cascadeOnDelete();
     }
 
     /**
-     * Create the whole taxonomy table set for this panel, in FK-dependency order:
+     * Create the whole taxonomy table set for this space, in FK-dependency order:
      * categories and tags first (referenced), then groups, group members, the
      * applied-tags pivot and the category↔tag-group rules. Finally wire
      * forum_topics.category_id to forum_categories (the column already exists from
      * the topics migration; here it gains its cascade-null FK).
      */
-    public function createTaxonomyTables(Panel $panel): void
+    public function createTaxonomyTables(Space $space): void
     {
-        $this->createCategoriesTable(panel: $panel);
-        $this->createTagsTable(panel: $panel);
-        $this->createTagGroupsTable(panel: $panel);
-        $this->createTagGroupMembersTable(panel: $panel);
-        $this->createTopicTagsTable(panel: $panel);
-        $this->createCategoryTagRulesTable(panel: $panel);
-        $this->wireTopicCategoryForeignKey(panel: $panel);
+        $this->createCategoriesTable(space: $space);
+        $this->createTagsTable(space: $space);
+        $this->createTagGroupsTable(space: $space);
+        $this->createTagGroupMembersTable(space: $space);
+        $this->createTopicTagsTable(space: $space);
+        $this->createCategoryTagRulesTable(space: $space);
+        $this->wireTopicCategoryForeignKey(space: $space);
     }
 
     /**
@@ -128,12 +128,12 @@ final class ForumTables
         ForumSchemaConnection::schema()->dropIfExists(ForumCategory::TABLE);
     }
 
-    public function createCategoriesTable(Panel $panel): void
+    public function createCategoriesTable(Space $space): void
     {
         $deferSelfReference = $this->needsDeferredSelfReference();
 
-        ForumSchemaConnection::schema()->create(ForumCategory::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumCategory::TABLE, function (Blueprint $table) use ($space, $deferSelfReference): void {
+            $ids = $this->ids(space: $space);
 
             $ids->key(table: $table);
             $ids->reference(table: $table, column: 'parent_id', nullable: true);
@@ -162,12 +162,12 @@ final class ForumTables
         }
     }
 
-    public function createTagsTable(Panel $panel): void
+    public function createTagsTable(Space $space): void
     {
         $deferSelfReference = $this->needsDeferredSelfReference();
 
-        ForumSchemaConnection::schema()->create(ForumTag::TABLE, function (Blueprint $table) use ($panel, $deferSelfReference): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTag::TABLE, function (Blueprint $table) use ($space, $deferSelfReference): void {
+            $ids = $this->ids(space: $space);
 
             $ids->key(table: $table);
             $ids->reference(table: $table, column: 'parent_id', nullable: true);
@@ -211,10 +211,10 @@ final class ForumTables
         return ForumSchemaConnection::schema()->getConnection()->getDriverName() === 'pgsql';
     }
 
-    public function createTagGroupsTable(Panel $panel): void
+    public function createTagGroupsTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumTagGroup::TABLE, function (Blueprint $table) use ($panel): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTagGroup::TABLE, function (Blueprint $table) use ($space): void {
+            $ids = $this->ids(space: $space);
 
             $ids->key(table: $table);
             $table->string('name');
@@ -228,10 +228,10 @@ final class ForumTables
         });
     }
 
-    public function createTagGroupMembersTable(Panel $panel): void
+    public function createTagGroupMembersTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumTagGroupMember::TABLE, function (Blueprint $table) use ($panel): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTagGroupMember::TABLE, function (Blueprint $table) use ($space): void {
+            $ids = $this->ids(space: $space);
 
             $ids->reference(table: $table, column: 'tag_group_id');
             $ids->reference(table: $table, column: 'tag_id');
@@ -250,10 +250,10 @@ final class ForumTables
         });
     }
 
-    public function createTopicTagsTable(Panel $panel): void
+    public function createTopicTagsTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumTopicTag::TABLE, function (Blueprint $table) use ($panel): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTopicTag::TABLE, function (Blueprint $table) use ($space): void {
+            $ids = $this->ids(space: $space);
 
             $ids->reference(table: $table, column: 'channel_id');
             $ids->reference(table: $table, column: 'tag_id');
@@ -272,10 +272,10 @@ final class ForumTables
         });
     }
 
-    public function createCategoryTagRulesTable(Panel $panel): void
+    public function createCategoryTagRulesTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumCategoryTagRule::TABLE, function (Blueprint $table) use ($panel): void {
-            $ids = $this->ids(panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumCategoryTagRule::TABLE, function (Blueprint $table) use ($space): void {
+            $ids = $this->ids(space: $space);
 
             $ids->key(table: $table);
             $ids->reference(table: $table, column: 'category_id');
@@ -305,7 +305,7 @@ final class ForumTables
      * The column was created by the topics migration without a constraint (the
      * categories table did not exist yet); this binds it now the table is present.
      */
-    public function wireTopicCategoryForeignKey(Panel $panel): void
+    public function wireTopicCategoryForeignKey(Space $space): void
     {
         // SQLite cannot add a FK to an existing table out of band (no ALTER TABLE
         // ADD CONSTRAINT). The relation is enforced at the application layer there;
@@ -337,8 +337,8 @@ final class ForumTables
         });
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

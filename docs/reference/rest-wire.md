@@ -113,14 +113,14 @@ The sort key backing a cursor must be `NOT NULL`, monotonic, and unique within t
 | `action_not_allowed` | 403 | actor's role lacks the grant | yes |
 | `reaction_not_allowed` | 403 | reaction denied by channel/type rule | yes |
 | `rate_limit_exceeded` | 429 | rate cap hit; carries `Retry-After` | yes |
-| `attachment_too_large` | 413 | attachment over the panel's per-type ceiling | yes |
+| `attachment_too_large` | 413 | attachment over the space's per-type ceiling | yes |
 | `message_rejected` | 422 | send pipeline vetoed/filtered; see `reason` | yes |
-| `attachments_disabled` | 422 | panel has attachments turned off | yes |
+| `attachments_disabled` | 422 | space has attachments turned off | yes |
 | `invalid_channel_type` | 422 | unregistered channel type on create | yes |
 | `extension_not_interactive` | 422 | action addressed a non-interactive extension | yes |
 | `direct_channels_unsupported` | 422 | direct channel unsupported by the current key form | yes |
 | `unknown_extension` | 422 | content references an unregistered extension type | yes |
-| `unknown_panel` | 422 | `panel` query param not in the panel registry | yes |
+| `unknown_space` | 422 | `space` query param not in the space registry | yes |
 | `duplicate_extension` | 409 | duplicate extension `instanceId` on one message | yes |
 | `storage_driver_unavailable` | 503 | storage driver down | yes |
 | `invalid_extension_definition` | 500 | broken extension config — an install-time error, not a request error | yes |

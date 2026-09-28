@@ -10,8 +10,8 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -22,14 +22,14 @@ final class CapabilityCompiler
     /**
      * @param  array<string, mixed>  $config
      */
-    public static function compile(PanelRegistry $panels, ExtensionRegistry $extensions, array $config): CapabilityRegistry
+    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $extensions, array $config): CapabilityRegistry
     {
         $compiled = [];
 
-        foreach ($panels->all() as $id => $panel) {
-            $compiled[$id] = self::forPanel(
-                panelId: $id,
-                panel: $panel,
+        foreach ($spaces->all() as $id => $space) {
+            $compiled[$id] = self::forSpace(
+                spaceId: $id,
+                space: $space,
                 extensions: $extensions,
                 config: $config,
             );
@@ -44,24 +44,24 @@ final class CapabilityCompiler
     /**
      * @param  array<string, mixed>  $config
      */
-    public static function forPanel(
-        string $panelId,
-        Panel $panel,
+    public static function forSpace(
+        string $spaceId,
+        Space $space,
         ExtensionRegistry $extensions,
         array $config,
-    ): PanelCapabilities {
-        return new PanelCapabilities(
-            panelId: $panelId,
+    ): SpaceCapabilities {
+        return new SpaceCapabilities(
+            spaceId: $spaceId,
             states: [
-                Capability::Attachments->value => self::evaluated(Capability::Attachments, $panel, $config),
+                Capability::Attachments->value => self::evaluated(Capability::Attachments, $space, $config),
                 Capability::Reactions->value => self::featureBacked(
-                    panel: $panel,
+                    space: $space,
                     feature: 'reactions',
                     modelKey: 'reaction',
                     config: $config,
                 ),
                 Capability::Pins->value => self::featureBacked(
-                    panel: $panel,
+                    space: $space,
                     feature: 'pins',
                     modelKey: 'pin',
                     config: $config,
@@ -72,20 +72,20 @@ final class CapabilityCompiler
     }
 
     /** @param array<string, mixed> $config */
-    private static function evaluated(Capability $capability, Panel $panel, array $config): CapabilityState
+    private static function evaluated(Capability $capability, Space $space, array $config): CapabilityState
     {
         $evaluator = LegacyRegistration::capabilityEvaluatorFor(app(), $capability);
 
-        return $evaluator?->state($panel, $config) ?? ($panel->featureEnabled($capability->value) ? CapabilityState::Absent : CapabilityState::Disabled);
+        return $evaluator?->state($space, $config) ?? ($space->featureEnabled($capability->value) ? CapabilityState::Absent : CapabilityState::Disabled);
     }
 
     public static function assertNoMisconfigured(CapabilityRegistry $registry): void
     {
-        foreach ($registry->all() as $panelId => $capabilities) {
+        foreach ($registry->all() as $spaceId => $capabilities) {
             foreach ($capabilities->all() as $name => $state) {
                 if ($state === CapabilityState::Misconfigured) {
                     throw new InvalidConfigurationException(
-                        "Panel [{$panelId}] capability [{$name}] is misconfigured for this generation.",
+                        "Space [{$spaceId}] capability [{$name}] is misconfigured for this generation.",
                     );
                 }
             }
@@ -99,12 +99,12 @@ final class CapabilityCompiler
      * @param  array<string, mixed>  $config
      */
     private static function featureBacked(
-        Panel $panel,
+        Space $space,
         string $feature,
         string $modelKey,
         array $config,
     ): CapabilityState {
-        if (! $panel->featureEnabled($feature)) {
+        if (! $space->featureEnabled($feature)) {
             return CapabilityState::Disabled;
         }
 

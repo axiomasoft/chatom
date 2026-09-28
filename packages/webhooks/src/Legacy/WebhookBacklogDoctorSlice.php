@@ -6,8 +6,8 @@ namespace Chatom\Webhooks\Legacy;
 
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Signals;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
@@ -20,12 +20,12 @@ final readonly class WebhookBacklogDoctorSlice implements DoctorSliceContributor
         return 'DOC-BACKLOG';
     }
 
-    public function slice(Panel $panel): array
+    public function slice(Space $space): array
     {
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
         $schema = $connection->getSchemaBuilder();
-        $deliveries = $panel->table('webhook_deliveries');
-        $outbox = $panel->table('outbox');
+        $deliveries = $space->table('webhook_deliveries');
+        $outbox = $space->table('outbox');
 
         if (! $schema->hasTable($deliveries)) {
             return [[new DoctorFinding(

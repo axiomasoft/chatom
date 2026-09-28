@@ -32,7 +32,7 @@ final class MentionController extends Controller
             actor: $this->actor($request),
             cursor: $this->cursor($request, $this->listScope($request, 'mentions', (string) $this->actor($request)->getChatomId())),
             limit: $this->paginationLimit($request),
-            panel: $this->panel($request),
+            space: $this->space($request),
         );
 
         return MentionResource::collection($mentions);

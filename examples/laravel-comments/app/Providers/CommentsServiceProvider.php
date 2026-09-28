@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Chatom\CommentsPanelProvider;
+use App\Chatom\CommentsSpaceProvider;
 use App\Chatom\HeaderUserResolver;
 use App\Chatom\RecordingBroadcastDriver;
-use App\Chatom\SiteAPanelProvider;
-use App\Chatom\SiteBPanelProvider;
+use App\Chatom\SiteASpaceProvider;
+use App\Chatom\SiteBSpaceProvider;
 use App\Models\User;
 use Chatom\ChatManager;
 use Illuminate\Support\ServiceProvider;
@@ -18,7 +18,7 @@ final class CommentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RecordingBroadcastDriver::class);
-        $this->registerPanelConnections();
+        $this->registerSpaceConnections();
         $this->registerChatomConfig();
     }
 
@@ -31,7 +31,7 @@ final class CommentsServiceProvider extends ServiceProvider
         );
     }
 
-    private function registerPanelConnections(): void
+    private function registerSpaceConnections(): void
     {
         config([
             'database.connections.site_a' => [
@@ -51,15 +51,15 @@ final class CommentsServiceProvider extends ServiceProvider
 
     private function registerChatomConfig(): void
     {
-        $panels = config('chatom.panels', []);
-        $panels = is_array($panels) ? $panels : [];
+        $spaces = config('chatom.spaces', []);
+        $spaces = is_array($spaces) ? $spaces : [];
 
         config([
-            'chatom.panels' => array_values(array_unique([
-                ...$panels,
-                CommentsPanelProvider::class,
-                SiteAPanelProvider::class,
-                SiteBPanelProvider::class,
+            'chatom.spaces' => array_values(array_unique([
+                ...$spaces,
+                CommentsSpaceProvider::class,
+                SiteASpaceProvider::class,
+                SiteBSpaceProvider::class,
             ])),
             'chatom.user.resolver' => HeaderUserResolver::class,
             'chatom.user.model' => User::class,

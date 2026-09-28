@@ -14,8 +14,8 @@ use Chatom\Messages\Enums\MessageType;
  * type — but a gate must still EARLY-RETURN for anything it should not touch, so it
  * never changes behaviour outside its remit.
  *
- * A gate acts on a send ONLY when it is a regular post on the FORUM panel. A send on
- * any other panel (chat), or a non-regular (system/ephemeral/deleted) message, passes
+ * A gate acts on a send ONLY when it is a regular post on the FORUM space. A send on
+ * any other space (chat), or a non-regular (system/ephemeral/deleted) message, passes
  * straight through untouched — the config-honesty guarantee that the forum gates never
  * affect chat.
  */
@@ -23,7 +23,7 @@ trait GatesForumPosts
 {
     /**
      * Whether this send is a gate-relevant forum post: a regular message on the
-     * configured forum panel. Everything else (chat panels, system messages) is out of
+     * configured forum space. Everything else (chat spaces, system messages) is out of
      * scope and the gate passes it through.
      */
     protected function gatesThisSend(SendMessageData $data): bool
@@ -32,7 +32,7 @@ trait GatesForumPosts
             return false;
         }
 
-        return $data->panel === $this->forumPanel();
+        return $data->space === $this->forumSpace();
     }
 
     /**
@@ -46,10 +46,10 @@ trait GatesForumPosts
     }
 
     /**
-     * The configured forum panel name — the single source every forum reference reads.
+     * The configured forum space name — the single source every forum reference reads.
      */
-    protected function forumPanel(): string
+    protected function forumSpace(): string
     {
-        return (string) config('chatom-forum.panel', 'forum');
+        return (string) config('chatom-forum.space', 'forum');
     }
 }

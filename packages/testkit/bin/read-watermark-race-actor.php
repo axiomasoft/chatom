@@ -10,8 +10,8 @@ use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Enums\ReadMarkTransitionCode;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\ReadReceiptService;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
@@ -106,7 +106,7 @@ function runReadWatermarkRaceActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? PanelTransaction::run(app(PanelRegistry::class)->get('default'), static function () use ($channelId, $readerId, $payload, $perform): string {
+        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($channelId, $readerId, $payload, $perform): string {
             app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: $readerId);
             signalReadWatermarkGate($payload);
 

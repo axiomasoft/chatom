@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Schema;
 
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Builder;
 
@@ -14,9 +14,9 @@ final class ForumSchemaConnection
 {
     public static function connection(): Connection
     {
-        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
 
-        return PanelTransaction::connection($panel);
+        return SpaceTransaction::connection($space);
     }
 
     public static function schema(): Builder

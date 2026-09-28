@@ -115,8 +115,8 @@ function forumUrl(string $name, array $parameters = []): string
 
 /**
  * The core messages.store URL for posting a reply into the topic's channel. The
- * topic's channel lives on the forum panel, so a reply must target that panel too;
- * the panel selector rides on the request body (panel=forum) in the caller.
+ * topic's channel lives on the forum space, so a reply must target that space too;
+ * the space selector rides on the request body (space=forum) in the caller.
  */
 function chatomMessageUrl(string $channelId): string
 {
@@ -124,14 +124,14 @@ function chatomMessageUrl(string $channelId): string
 }
 
 /**
- * Post a reply into the topic's channel on the FORUM panel (the channel + posts live
+ * Post a reply into the topic's channel on the FORUM space (the channel + posts live
  * in forum_channels / forum_messages, never the default tables).
  */
 function postForumReply(string $channelId, string $body, string|int $actorId): TestResponse
 {
     return test()->postJson(
         chatomMessageUrl($channelId),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         forumHeaders($actorId),
     );
 }
@@ -206,12 +206,12 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
     $channelId = $response->json('data.channel_id');
     $messageId = $response->json('data.first_message_id');
 
-    // The channel exists in the FORUM panel tables (forum_channels), is a forum_topic
+    // The channel exists in the FORUM space tables (forum_channels), is a forum_topic
     // and carries the title — NOT in the default chatom_channels.
     $channel = ForumChannel::query()->findOrFail($channelId);
     expect($channel->type)->toBe('forum_topic')
         ->and($channel->title)->toBe('Atomic Topic')
-        ->and($channel->getAttribute('panel'))->toBe('forum');
+        ->and($channel->getAttribute('space'))->toBe('forum');
 
     // The sidecar topic row exists, shares the channel key and points at the post.
     $topic = ForumTopic::query()->findOrFail($channelId);
@@ -219,7 +219,7 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
         ->and($topic->slug)->toBe('atomic-topic')
         ->and((string) $topic->first_message_id)->toBe((string) $messageId);
 
-    // The first post exists in the FORUM panel messages (forum_messages), sent by the
+    // The first post exists in the FORUM space messages (forum_messages), sent by the
     // author — and NOT in the default chatom_messages.
     $message = ForumMessage::query()->findOrFail($messageId);
     expect((string) $message->channel_id)->toBe((string) $channelId)
@@ -227,7 +227,7 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
         ->and($message->type)->toBe(MessageType::Regular)
         ->and($message->body)->toBe('Hello forum');
 
-    // Isolation: the rows live in the forum panel, NOT the default chatom_* tables.
+    // Isolation: the rows live in the forum space, NOT the default chatom_* tables.
     expect(ForumMessage::query()->count())->toBe(1)
         ->and(Message::query()->count())->toBe(0)
         ->and(Channel::query()->count())->toBe(0);

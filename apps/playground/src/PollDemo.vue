@@ -186,8 +186,8 @@ function otherVoterMulti(): void {
 .poll-demo {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: 1px dashed var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 8px);
 }
@@ -206,13 +206,13 @@ function otherVoterMulti(): void {
 .poll-demo__grid {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
 }
 
 .poll-demo__col {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .poll-demo__col-title {

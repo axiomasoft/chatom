@@ -8,10 +8,10 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
@@ -28,16 +28,16 @@ use Throwable;
 final readonly class DoctorReportBuilder
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private RuntimeDefinitions $definitions,
-        private PanelTablesBuilder $tables,
+        private SpaceTablesBuilder $tables,
         private Signals $signals,
         private Repository $config,
     ) {}
 
-    public function build(?string $panelId = null): DoctorReport
+    public function build(?string $spaceId = null): DoctorReport
     {
-        $panel = $this->panels->get($panelId ?? 'default');
+        $space = $this->spaces->get($spaceId ?? 'default');
         $findings = [];
         $slices = [];
 
@@ -45,7 +45,7 @@ final readonly class DoctorReportBuilder
             'DOC-CONFIG' => $this->configSlice(...),
             'DOC-CONNECT' => $this->connectSlice(...),
         ] as $code => $slice) {
-            [$sliceFindings, $payload] = $slice($panel);
+            [$sliceFindings, $payload] = $slice($space);
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
         }
@@ -72,7 +72,7 @@ final readonly class DoctorReportBuilder
 
                 continue;
             }
-            [$sliceFindings, $payload] = $slice($panel);
+            [$sliceFindings, $payload] = $slice($space);
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
         }
@@ -82,7 +82,7 @@ final readonly class DoctorReportBuilder
             if ($connectionFailed && $code !== 'DOC-WORKER') {
                 continue;
             }
-            [$extraFindings, $payload] = $contributor->slice($panel);
+            [$extraFindings, $payload] = $contributor->slice($space);
 
             if ($code === 'DOC-BACKLOG') {
                 $findings = array_values(array_filter($findings, fn (DoctorFinding $f): bool => $f->code !== 'DOC-BACKLOG-010'));
@@ -96,7 +96,7 @@ final readonly class DoctorReportBuilder
             ok: $ok,
             findings: $findings,
             slices: $slices,
-            panel: $panel->getId(),
+            space: $space->getId(),
             generatedAt: (new DateTimeImmutable)->format('c'),
         );
     }
@@ -104,7 +104,7 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function configSlice(Panel $panel): array
+    private function configSlice(Space $space): array
     {
         $findings = array_map(
             DoctorFinding::fromCapability(...),
@@ -134,16 +134,16 @@ final readonly class DoctorReportBuilder
             );
         }
 
-        return [$findings, ['capability_rows' => count($findings), 'panel' => $panel->getId()]];
+        return [$findings, ['capability_rows' => count($findings), 'space' => $space->getId()]];
     }
 
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function connectSlice(Panel $panel): array
+    private function connectSlice(Space $space): array
     {
         $findings = [];
-        $name = $panel->connectionName();
+        $name = $space->connectionName();
         $default = (string) $this->config->get('database.default');
 
         if ($name === $default) {
@@ -151,20 +151,20 @@ final readonly class DoctorReportBuilder
                 code: 'DOC-CONNECT-010',
                 severity: 'info',
                 slice: 'DOC-CONNECT',
-                message: "Panel [{$panel->getId()}] uses the application default connection.",
-                remediation: 'Declare a dedicated connection when isolating panel storage (STORE-001).',
+                message: "Space [{$space->getId()}] uses the application default connection.",
+                remediation: 'Declare a dedicated connection when isolating space storage (STORE-001).',
             );
         }
 
         try {
-            PanelTransaction::assertDeclared($name);
-            PanelTransaction::connection($panel)->select('select 1 as ok');
+            SpaceTransaction::assertDeclared($name);
+            SpaceTransaction::connection($space)->select('select 1 as ok');
         } catch (Throwable) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-CONNECT-001',
                 severity: 'error',
                 slice: 'DOC-CONNECT',
-                message: "Panel [{$panel->getId()}] connection probe failed.",
+                message: "Space [{$space->getId()}] connection probe failed.",
                 remediation: 'Declare the compiled connection and confirm the database is reachable.',
             );
         }
@@ -175,10 +175,10 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function schemaSlice(Panel $panel): array
+    private function schemaSlice(Space $space): array
     {
-        $schema = PanelTransaction::schema($panel);
-        $expected = $this->tables->expectedTables($panel);
+        $schema = SpaceTransaction::schema($space);
+        $expected = $this->tables->expectedTables($space);
         $missing = [];
 
         foreach ($expected as $table) {
@@ -193,7 +193,7 @@ final readonly class DoctorReportBuilder
                 severity: 'error',
                 slice: 'DOC-SCHEMA',
                 message: "Expected table [{$table}] is missing.",
-                remediation: 'Run panel migrations for the compiled feature set.',
+                remediation: 'Run space migrations for the compiled feature set.',
             ),
             $missing,
         );
@@ -204,13 +204,13 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function indexSlice(Panel $panel): array
+    private function indexSlice(Space $space): array
     {
-        $schema = PanelTransaction::schema($panel);
+        $schema = SpaceTransaction::schema($space);
         $findings = [];
         $missing = [];
 
-        foreach ($this->tables->operationalIndexes($panel) as $index) {
+        foreach ($this->tables->operationalIndexes($space) as $index) {
             if (! $schema->hasTable($index['table'])) {
                 $findings[] = new DoctorFinding(
                     code: 'DOC-INDEX-010',
@@ -233,7 +233,7 @@ final readonly class DoctorReportBuilder
                 severity: 'error',
                 slice: 'DOC-INDEX',
                 message: "Operational index for [{$index['query']}] is missing.",
-                remediation: 'Apply the panel schema (including members roster_idx) and companion indexes.',
+                remediation: 'Apply the space schema (including members roster_idx) and companion indexes.',
             );
         }
 
@@ -243,7 +243,7 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function backlogSlice(Panel $panel): array
+    private function backlogSlice(Space $space): array
     {
         return [[new DoctorFinding(
             code: 'DOC-BACKLOG-010', severity: 'info', slice: 'DOC-BACKLOG',
@@ -255,12 +255,12 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function driftSlice(Panel $panel): array
+    private function driftSlice(Space $space): array
     {
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
         $schema = $connection->getSchemaBuilder();
-        $channels = $panel->table('channels');
-        $members = $panel->table('members');
+        $channels = $space->table('channels');
+        $members = $space->table('members');
 
         if (! $schema->hasTable($channels) || ! $schema->hasTable($members)) {
             return [[], ['projection' => ProjectionCode::MemberCount->value, 'drifted_channels' => 0]];
@@ -279,7 +279,7 @@ final readonly class DoctorReportBuilder
                 severity: 'warning',
                 slice: 'DOC-DRIFT',
                 message: 'Member-count checksum could not be read.',
-                remediation: 'Confirm the members table matches the compiled panel schema.',
+                remediation: 'Confirm the members table matches the compiled space schema.',
             )], ['projection' => ProjectionCode::MemberCount->value, 'drifted_channels' => 0]];
         }
 
@@ -317,7 +317,7 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function workerSlice(Panel $panel): array
+    private function workerSlice(Space $space): array
     {
         $findings = [];
 
@@ -345,7 +345,7 @@ final readonly class DoctorReportBuilder
 
         return [$findings, [
             'scheduled' => array_values(array_unique($scheduled)),
-            'panel' => $panel->getId(),
+            'space' => $space->getId(),
         ]];
     }
 

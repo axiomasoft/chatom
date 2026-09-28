@@ -8,7 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Adds two nullable, additive columns to the default-panel channels table:
+ * Adds two nullable, additive columns to the default-space channels table:
  *   - title      a human display heading distinct from the slug-ish `name`
  *                (a forum topic carries a title; ordinary channels leave it null)
  *   - locked_at  a moderation tombstone: when set the channel is locked (e.g. a

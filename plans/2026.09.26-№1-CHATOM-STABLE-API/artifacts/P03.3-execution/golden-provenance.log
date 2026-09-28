@@ -1,0 +1,18 @@
+keys.panel applied=40
+values.chatom_channels_panel_index applied=4
+values.chatom_channels_panel_last_message_at_index applied=4
+values.chatom_channels_panel_type_index applied=4
+values.chatom_messages_panel_index applied=4
+values.chatom_outbox_panel_index applied=4
+values.chatom_poll_extensions_panel_index applied=4
+values.chatom_poll_extensions_panel_message_id_instance_id_unique applied=6
+values.forum_channels_panel_index applied=4
+values.forum_channels_panel_last_message_at_index applied=4
+values.forum_channels_panel_type_index applied=4
+values.forum_messages_panel_index applied=4
+values.panel,message_id,instance_id applied=2
+values.panel_id,actor_namespace,actor_id,operation,target_key,client_key applied=4
+columns.panel applied=43
+columns.panel_id applied=29
+GOLDEN-MAP apply-map green
+OK: one apply-map to original item input reproduces all 100 current Golden JSON bytes

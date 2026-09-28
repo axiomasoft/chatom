@@ -10,8 +10,8 @@ use Chatom\Pins\Models\Pin;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to channel pins, resolved panel-aware (D3/D13): the concrete
- * model and physical table come from the panel's model map. Opens no
+ * Read/store access to channel pins, resolved space-aware (D3/D13): the concrete
+ * model and physical table come from the space's model map. Opens no
  * transactions and dispatches no events — the PinService orchestrates.
  */
 interface PinRepository
@@ -23,7 +23,7 @@ interface PinRepository
         string $channelId,
         string $messageId,
         string|int $pinnedBy,
-        ?string $panel = null,
+        ?string $space = null,
     ): PinTransitionContext;
 
     public function transitionPin(PinTransitionContext $context): PinTransitionResult;
@@ -42,7 +42,7 @@ interface PinRepository
         string $channelId,
         string $messageId,
         string|int $pinnedBy,
-        ?string $panel = null,
+        ?string $space = null,
     ): Pin;
 
     /**
@@ -52,7 +52,7 @@ interface PinRepository
      *
      * @deprecated Prefer {@see transitionUnpin()} under {@see lockPinTransition()}.
      */
-    public function unpin(string $channelId, string $messageId, ?string $panel = null): bool;
+    public function unpin(string $channelId, string $messageId, ?string $space = null): bool;
 
     /**
      * Cursor-paginated pins of a channel, newest pin first, with each pin's message
@@ -64,6 +64,6 @@ interface PinRepository
         string $channelId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator;
 }

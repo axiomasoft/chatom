@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Plugins\Legacy;
 
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 interface MessagePurgeParticipant
 {
-    public function blocksPurge(Panel $panel, string $messageId): bool;
+    public function blocksPurge(Space $space, string $messageId): bool;
 
-    public function purge(Panel $panel, Message $message): void;
+    public function purge(Space $space, Message $message): void;
 }

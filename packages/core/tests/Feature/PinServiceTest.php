@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives PinService against the default-panel SQLite schema (Unit F1). The service
+ * Drives PinService against the default-space SQLite schema (Unit F1). The service
  * owns the membership + PinMessage grant rule (delegated to SenderAuthorization)
  * and the after-commit dispatch of MessagePinned / MessageUnpinned. Authorization
  * tells a non-member (NotAMemberException) apart from a seated member lacking the

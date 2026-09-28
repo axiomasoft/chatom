@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Internal\Schema\ForumTables;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**
  * The forum taxonomy: categories, tags, tag-groups + members, the applied-tags
  * pivot and the category↔tag-group rules. The column shape lives in the package's
- * ForumTables helper (parameterised by the panel's IdStrategy so the keys match the
- * rest of the panel schema), keeping this migration a one-liner.
+ * ForumTables helper (parameterised by the space's IdStrategy so the keys match the
+ * rest of the space schema), keeping this migration a one-liner.
  *
  * Runs AFTER the topics table migration: it also wires forum_topics.category_id to
  * forum_categories (the column already exists; here it gains its cascade-null FK on
@@ -24,7 +24,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (new ForumTables)->createTaxonomyTables(panel: $this->panel());
+        (new ForumTables)->createTaxonomyTables(space: $this->space());
     }
 
     public function down(): void
@@ -32,8 +32,8 @@ return new class extends Migration
         (new ForumTables)->dropTaxonomyTables();
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        return app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
     }
 };

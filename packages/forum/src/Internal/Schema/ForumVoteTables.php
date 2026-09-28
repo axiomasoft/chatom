@@ -8,15 +8,15 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum vote tables — the dedicated up/down vote
  * store (`chatom_forum_message_votes`) and its recomputed aggregate
- * (`chatom_forum_message_vote_stats`). Mirrors core's PanelTablesBuilder, poll's
+ * (`chatom_forum_message_vote_stats`). Mirrors core's SpaceTablesBuilder, poll's
  * PollTables and the forum's ForumTables: the migration stays a one-liner and the
- * column shape lives here, parameterised by the panel's IdStrategy so message_id /
+ * column shape lives here, parameterised by the space's IdStrategy so message_id /
  * member_id match the messages / actor key type (uuid7 | ulid | bigint).
  *
  * Votes are a DEDICATED table, NOT two reserved emoji reactions (plan: "Votes-as-
@@ -26,10 +26,10 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumVoteTables
 {
-    public function createVoteTables(Panel $panel): void
+    public function createVoteTables(Space $space): void
     {
-        $this->createVotesTable(panel: $panel);
-        $this->createVoteStatsTable(panel: $panel);
+        $this->createVotesTable(space: $space);
+        $this->createVoteStatsTable(space: $space);
     }
 
     public function dropVoteTables(): void
@@ -53,11 +53,11 @@ final class ForumVoteTables
      *                              (whereIn message_id × member_id = viewer)
      *
      * FK on message_id is added on a real RDBMS; SQLite cannot reference the
-     * panel-bound messages table out of band, so the relation is app-enforced there.
+     * space-bound messages table out of band, so the relation is app-enforced there.
      */
-    public function defineVotes(Blueprint $table, Panel $panel): void
+    public function defineVotes(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->reference(table: $table, column: 'message_id');
         $ids->actor(table: $table, column: 'member_id');
@@ -68,12 +68,12 @@ final class ForumVoteTables
         $table->primary(['message_id', 'member_id']);
         $table->index(['member_id', 'message_id']);
 
-        // FK to the FORUM panel's messages table (forum_messages), resolved from the
-        // panel — never the default-panel Config::table('messages') (chatom_messages).
+        // FK to the FORUM space's messages table (forum_messages), resolved from the
+        // space — never the default-space Config::table('messages') (chatom_messages).
         if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on($panel->table('messages'))
+                ->on($space->table('messages'))
                 ->cascadeOnDelete();
         }
     }
@@ -89,9 +89,9 @@ final class ForumVoteTables
      *   - last_vote_at the most recent ballot's timestamp
      *   - needs_rerank set true on every vote so a queued reranker can pick dirty rows
      */
-    public function defineVoteStats(Blueprint $table, Panel $panel): void
+    public function defineVoteStats(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->reference(table: $table, column: 'message_id');
 
@@ -107,32 +107,32 @@ final class ForumVoteTables
         $table->primary('message_id');
         $table->index('wilson');
 
-        // FK to the FORUM panel's messages table (forum_messages), resolved from the
-        // panel — never the default-panel Config::table('messages') (chatom_messages).
+        // FK to the FORUM space's messages table (forum_messages), resolved from the
+        // space — never the default-space Config::table('messages') (chatom_messages).
         if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on($panel->table('messages'))
+                ->on($space->table('messages'))
                 ->cascadeOnDelete();
         }
     }
 
-    private function createVotesTable(Panel $panel): void
+    private function createVotesTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumMessageVote::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineVotes(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumMessageVote::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineVotes(table: $table, space: $space);
         });
     }
 
-    private function createVoteStatsTable(Panel $panel): void
+    private function createVoteStatsTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumMessageVoteStat::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineVoteStats(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumMessageVoteStat::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineVoteStats(table: $table, space: $space);
         });
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

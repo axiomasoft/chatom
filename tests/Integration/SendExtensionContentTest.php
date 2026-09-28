@@ -26,7 +26,7 @@ use Illuminate\Http\Request;
  * we add the invalid-payload and over-depth rollbacks (domain + HTTP) and prove
  * the registry is genuinely bound and reaches the validator in the real app.
  *
- * Runs on the default-panel SQLite schema with the Null broadcast driver,
+ * Runs on the default-space SQLite schema with the Null broadcast driver,
  * exactly like SendContentDocumentTest / MessagePipelineTest.
  */
 uses(RefreshDatabase::class);

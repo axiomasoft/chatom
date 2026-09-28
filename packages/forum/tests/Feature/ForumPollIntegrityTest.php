@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
+use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroup;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 
@@ -63,13 +63,13 @@ it('rejects a tag parent cycle', function (): void {
         ->toThrow(ValidationException::class);
 });
 
-it('fails closed when two dedicated panels claim the forum topic table on one connection', function (): void {
-    $forum = (new Panel)->id('forum')->tables([
+it('fails closed when two dedicated spaces claim the forum topic table on one connection', function (): void {
+    $forum = (new Space)->id('forum')->tables([
         'channels' => 'forum_channels',
         'members' => 'forum_members',
         'messages' => 'forum_messages',
     ]);
-    $other = (new Panel)->id('board')->tables([
+    $other = (new Space)->id('board')->tables([
         'channels' => 'board_channels',
         'members' => 'board_members',
         'messages' => 'board_messages',
@@ -77,14 +77,14 @@ it('fails closed when two dedicated panels claim the forum topic table on one co
     ]);
 
     expect(fn () => (new ForumCompanionContext)->assertSingleContext([$forum, $other], 'forum'))
-        ->toThrow(ForumPanelMisconfiguredException::class);
+        ->toThrow(ForumSpaceMisconfiguredException::class);
 });
 
 it('allows the same companion table name on a distinct connection', function (): void {
-    $forum = (new Panel)->id('forum')->connection('sqlite')->tables([
+    $forum = (new Space)->id('forum')->connection('sqlite')->tables([
         'channels' => 'forum_channels',
     ]);
-    $other = (new Panel)->id('board')->connection('mysql')->tables([
+    $other = (new Space)->id('board')->connection('mysql')->tables([
         'forum_topics' => 'chatom_forum_topics',
     ]);
 

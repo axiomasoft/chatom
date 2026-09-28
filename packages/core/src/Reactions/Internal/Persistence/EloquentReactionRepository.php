@@ -12,20 +12,20 @@ use Chatom\Reactions\Data\ReactionTransitionContext;
 use Chatom\Reactions\Data\ReactionTransitionResult;
 use Chatom\Reactions\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 
 /**
- * Eloquent-backed reaction store/read, resolved panel-aware (D3/D13). The model
- * class comes from the panel's model map, so rows always land in the right
+ * Eloquent-backed reaction store/read, resolved space-aware (D3/D13). The model
+ * class comes from the space's model map, so rows always land in the right
  * schema. Opens no transactions and dispatches no events.
  */
 readonly class EloquentReactionRepository implements ReactionRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ChannelRepository $channels,
     ) {}
 
@@ -34,17 +34,17 @@ readonly class EloquentReactionRepository implements ReactionRepository
         string $messageId,
         string|int $userId,
         string $emoji,
-        ?string $panel = null,
+        ?string $space = null,
     ): ReactionTransitionContext {
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, panel: $panel);
+        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
-        $member = $this->member(panel: $panel)->newQuery()
+        $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('user_id', $userId)
             ->lockForUpdate()
             ->first();
 
-        $message = $this->message(panel: $panel)->newQuery()
+        $message = $this->message(space: $space)->newQuery()
             ->whereKey($messageId)
             ->where('channel_id', $channelId)
             ->lockForUpdate()
@@ -53,7 +53,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         $reaction = null;
 
         if ($message instanceof Message) {
-            $reaction = $this->query(panel: $panel)->newQuery()
+            $reaction = $this->query(space: $space)->newQuery()
                 ->where('message_id', $messageId)
                 ->where('user_id', $userId)
                 ->where('emoji', $emoji)
@@ -68,7 +68,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
             reaction: $reaction,
             userId: $userId,
             emoji: $emoji,
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -86,7 +86,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
             return ReactionTransitionResult::unchanged($context->reaction);
         }
 
-        $reaction = $this->query(panel: $context->panel);
+        $reaction = $this->query(space: $context->space);
         $reaction->fill([
             'message_id' => (string) $context->message->getKey(),
             'user_id' => $context->userId,
@@ -101,7 +101,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
                 throw $exception;
             }
 
-            $existing = $this->query(panel: $context->panel)->newQuery()
+            $existing = $this->query(space: $context->space)->newQuery()
                 ->where('message_id', (string) $context->message->getKey())
                 ->where('user_id', $context->userId)
                 ->where('emoji', $context->emoji)
@@ -135,16 +135,16 @@ readonly class EloquentReactionRepository implements ReactionRepository
         }
 
         $messageId = (string) $context->message->getKey();
-        $summary = $this->summaryFor(messageId: $messageId, panel: $context->panel);
+        $summary = $this->summaryFor(messageId: $messageId, space: $context->space);
 
         $context->message->forceFill([
             'reaction_summary' => $summary === [] ? null : $summary,
         ])->save();
     }
 
-    public function add(string $messageId, string|int $userId, string $emoji, ?string $panel = null): Reaction
+    public function add(string $messageId, string|int $userId, string $emoji, ?string $space = null): Reaction
     {
-        return $this->query(panel: $panel)->newQuery()->firstOrCreate(
+        return $this->query(space: $space)->newQuery()->firstOrCreate(
             attributes: [
                 'message_id' => $messageId,
                 'user_id' => $userId,
@@ -156,9 +156,9 @@ readonly class EloquentReactionRepository implements ReactionRepository
         );
     }
 
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): bool
+    public function remove(string $messageId, string|int $userId, string $emoji, ?string $space = null): bool
     {
-        $deleted = $this->query(panel: $panel)->newQuery()
+        $deleted = $this->query(space: $space)->newQuery()
             ->where('message_id', $messageId)
             ->where('user_id', $userId)
             ->where('emoji', $emoji)
@@ -167,16 +167,16 @@ readonly class EloquentReactionRepository implements ReactionRepository
         return $deleted > 0;
     }
 
-    public function forMessage(string $messageId, ?string $panel = null): Collection
+    public function forMessage(string $messageId, ?string $space = null): Collection
     {
-        return $this->query(panel: $panel)->newQuery()
+        return $this->query(space: $space)->newQuery()
             ->where('message_id', $messageId)
             ->get();
     }
 
-    public function summaryFor(string $messageId, ?string $panel = null): array
+    public function summaryFor(string $messageId, ?string $space = null): array
     {
-        return $this->query(panel: $panel)->newQuery()
+        return $this->query(space: $space)->newQuery()
             ->where('message_id', $messageId)
             ->selectRaw('emoji, count(*) as aggregate')
             ->groupBy('emoji')
@@ -185,7 +185,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
             ->all();
     }
 
-    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $panel = null): array
+    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $space = null): array
     {
         $messageIds = array_values(array_unique(array_filter(
             array_map(static fn (string $id): string => $id, $messageIds),
@@ -198,7 +198,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         $own = [];
 
-        $rows = $this->query(panel: $panel)->newQuery()
+        $rows = $this->query(space: $space)->newQuery()
             ->whereIn('message_id', $messageIds)
             ->where('user_id', $userId)
             ->get(['message_id', 'emoji']);
@@ -250,42 +250,42 @@ readonly class EloquentReactionRepository implements ReactionRepository
     }
 
     /**
-     * A fresh model instance of the panel's bound reaction class. Resolving the
-     * class through the panel registry (not a hardcoded ::class) is what makes
-     * every operation honour the per-panel table/model map (D3/D13).
+     * A fresh model instance of the space's bound reaction class. Resolving the
+     * class through the space registry (not a hardcoded ::class) is what makes
+     * every operation honour the per-space table/model map (D3/D13).
      */
-    private function query(?string $panel): Reaction
+    private function query(?string $space): Reaction
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Reaction> $class */
         $class = $resolved->model('reaction');
         $reaction = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $reaction);
+        SpaceTransaction::assertSame(space: $resolved, model: $reaction);
 
         return $reaction;
     }
 
-    private function member(?string $panel): ChannelMember
+    private function member(?string $space): ChannelMember
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $member);
+        SpaceTransaction::assertSame(space: $resolved, model: $member);
 
         return $member;
     }
 
-    private function message(?string $panel): Message
+    private function message(?string $space): Message
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $message);
+        SpaceTransaction::assertSame(space: $resolved, model: $message);
 
         return $message;
     }

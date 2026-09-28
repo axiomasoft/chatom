@@ -53,7 +53,7 @@ The fix: at the partitioning step, uniqueness moves into a dedicated, **unpartit
 
 A partitioned table at the entry-level deployment profile is a pure tax — the core is designed for that profile to stay cheap. So v1 proves partitioning is *possible*, without enabling it by default.
 
-Future partitions are created by an idempotent command belonging to the optional package, never by a database extension (which would require cluster-wide privileges an installed package doesn't have and shouldn't request). The command validates any consumer-configured table name against an allow-list of registered panels before using it in DDL, since physical table names are consumer-configurable and therefore a potential DDL-injection vector.
+Future partitions are created by an idempotent command belonging to the optional package, never by a database extension (which would require cluster-wide privileges an installed package doesn't have and shouldn't request). The command validates any consumer-configured table name against an allow-list of registered spaces before using it in DDL, since physical table names are consumer-configurable and therefore a potential DDL-injection vector.
 
 ### 5. Retention is not promised; sharding is out of scope beyond this
 
@@ -160,4 +160,4 @@ The `ulid` and `bigint` branches, partition pruning under a keyset cursor, and t
 
 - [Data model reference](/reference/data-model) — the full column/index reference for `chatom_messages` and the tables that reference it.
 - [ADR-0001: package structure canon](/reference/adr/0001-package-structure-canon)
-- [Panels (embeddable modules)](/concepts/panels)
+- [Spaces (embeddable modules)](/concepts/spaces)

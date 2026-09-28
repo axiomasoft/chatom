@@ -38,7 +38,7 @@ final readonly class AuthorizeSender implements MessagePipe
         $member = $this->authorization->memberOf(
             channelId: $data->channelId,
             userId: $data->sender->getChatomId(),
-            panel: $data->panel,
+            space: $data->space,
         );
 
         if (! $member instanceof ChannelMember) {
@@ -47,7 +47,7 @@ final readonly class AuthorizeSender implements MessagePipe
             );
         }
 
-        $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
+        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
 
         if ($this->authorization->isMuted($member)) {

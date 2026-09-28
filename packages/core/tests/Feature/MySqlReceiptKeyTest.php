@@ -7,14 +7,14 @@ use Chatom\Operations\Data\ReceiptCompletion;
 use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
 it('preserves full utf8 receipt keys and replays only the exact six-part identity', function (): void {
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
     $store = app(OperationReceiptStore::class);
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
@@ -27,17 +27,17 @@ it('preserves full utf8 receipt keys and replays only the exact six-part identit
         actorNamespace: $long, actorId: $actor ?? $long, operation: $long, targetKey: $long,
         clientKey: $clientKey, fingerprint: OperationFingerprint::version1(['body' => $body]),
     );
-    expect($store->execute($panel, $make($long), $work)->code)->toBe(ReceiptCode::Created);
-    $replayed = $store->execute($panel, $make($long), $work);
+    expect($store->execute($space, $make($long), $work)->code)->toBe(ReceiptCode::Created);
+    $replayed = $store->execute($space, $make($long), $work);
     expect($replayed->code)->toBe(ReceiptCode::Replayed)
         ->and($replayed->receipt?->actor_id)->toBe($long)
         ->and($replayed->receipt?->toArray())->not->toHaveKey('receipt_key_hash');
-    expect($store->execute($panel, $make($long, body: 'different'), $work)->code)->toBe(ReceiptCode::FingerprintMismatch);
+    expect($store->execute($space, $make($long, body: 'different'), $work)->code)->toBe(ReceiptCode::FingerprintMismatch);
     foreach (['Case', 'case', 'case ', 'é', 'e', 'a:1:b'] as $key) {
-        expect($store->execute($panel, $make($key), $work)->code)->toBe(ReceiptCode::Created)
-            ->and($store->execute($panel, $make($key), $work)->code)->toBe(ReceiptCode::Replayed);
+        expect($store->execute($space, $make($key), $work)->code)->toBe(ReceiptCode::Created)
+            ->and($store->execute($space, $make($key), $work)->code)->toBe(ReceiptCode::Replayed);
     }
-    expect($store->execute($panel, $make($long, actor: 'another-actor'), $work)->code)->toBe(ReceiptCode::Created)
+    expect($store->execute($space, $make($long, actor: 'another-actor'), $work)->code)->toBe(ReceiptCode::Created)
         ->and($calls)->toBe(8)
-        ->and(DB::table($panel->table('receipts'))->count())->toBe(8);
+        ->and(DB::table($space->table('receipts'))->count())->toBe(8);
 });

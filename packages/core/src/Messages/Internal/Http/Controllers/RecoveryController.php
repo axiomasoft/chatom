@@ -10,7 +10,7 @@ use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Messages\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;
@@ -20,12 +20,12 @@ final class RecoveryController extends Controller
 {
     public function __construct(
         private readonly RecoveryService $recovery,
-        private readonly PanelRegistry $panels,
+        private readonly SpaceRegistry $spaces,
     ) {}
 
     public function show(Request $request, string $channel): JsonResponse
     {
-        $panelId = $this->panel($request) ?? 'default';
+        $spaceId = $this->space($request) ?? 'default';
         $checkpoint = $request->input('checkpoint');
 
         if ($checkpoint !== null && ! is_string($checkpoint)) {
@@ -35,8 +35,8 @@ final class RecoveryController extends Controller
         $snapshot = $this->recovery->snapshot(
             new OperationContext(
                 operationId: 'recovery.snapshot',
-                panelId: $panelId,
-                connection: $this->panels->get($panelId)->connectionName(),
+                spaceId: $spaceId,
+                connection: $this->spaces->get($spaceId)->connectionName(),
                 actor: $this->actor($request),
                 channelId: $channel,
             ),
@@ -51,7 +51,7 @@ final class RecoveryController extends Controller
         $oldest = is_array($messages) ? end($messages) : false;
         $snapshot['history_cursor'] = $snapshot['history_continuation'] !== null && is_array($oldest)
             ? HistoryCursor::wrap(
-                'messages:'.$panelId.':'.$channel,
+                'messages:'.$spaceId.':'.$channel,
                 new Cursor(['position' => $oldest['position'], 'id' => $oldest['id']], true)->encode(),
             )
             : null;

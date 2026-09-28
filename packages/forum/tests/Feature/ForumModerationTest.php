@@ -44,7 +44,7 @@ use Illuminate\Testing\TestResponse;
  * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
  * from X-Chatom-Actor. openModTopic() seats its author as Owner (the store path seats
  * the creator, who therefore holds DeleteAnyMessage); extra actors are seated
- * explicitly in the forum panel roster with the role their scenario needs.
+ * explicitly in the forum space roster with the role their scenario needs.
  */
 uses(RefreshDatabase::class);
 
@@ -145,7 +145,7 @@ function openModTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f5415
 }
 
 /**
- * Seat an actor on a channel with the given role in the forum panel roster so the
+ * Seat an actor on a channel with the given role in the forum space roster so the
  * moderation gates (membership; membership + DeleteAnyMessage) read it.
  */
 function seatMember(string $channelId, string|int $actorId, MemberRole $role = MemberRole::Member): void
@@ -169,7 +169,7 @@ function postModReply(string $channelId, string $body, string|int $actorId): str
 
     $reply = test()->postJson(
         route('chatom.messages.store', ['channel' => $channelId]),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         modHeaders($actorId),
     )->assertCreated();
 
@@ -338,8 +338,8 @@ it('two distinct members flagging the same post record two separate rows', funct
 });
 
 it('422s flagging a message that does not belong to a forum topic', function (): void {
-    // A forum-panel post on a forum-panel channel that is NOT registered as a forum
-    // TOPIC (no forum_topics row). The controller resolves it fine on the forum panel
+    // A forum-space post on a forum-space channel that is NOT registered as a forum
+    // TOPIC (no forum_topics row). The controller resolves it fine on the forum space
     // (so it is not a 404), the flagger is a seated member (so it is not a 403), but the
     // Action's belonging guard (findByChannelId returns null) rejects it with a 422.
     $channel = ForumChannel::query()->create([
@@ -726,7 +726,7 @@ it('does not resurface a flag auto-resolved by a hide', function (): void {
 // Regression guard for commit 5898c3d. The per-topic flag queue used to be built from
 // the FIRST PAGE of the topic's post ids (chatom.messages()->history(limit)), so a flag
 // on an OLDER post — one that falls off that newest-first first page — was silently
-// MISSED. The fix scopes the queue by CHANNEL (JOIN forum_flags -> forum panel messages
+// MISSED. The fix scopes the queue by CHANNEL (JOIN forum_flags -> forum space messages
 // on channel_id), so an older post's flag surfaces regardless of how many posts precede
 // it. These tests pin exactly that.
 //

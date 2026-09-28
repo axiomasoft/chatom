@@ -7,6 +7,6 @@
     "event_id": "message.pinned:<id:3>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Chatom\Support\Models\Concerns;
 
 use Chatom\Configuration\Config;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Config-driven primary key for default-panel models.
+ * Config-driven primary key for default-space models.
  *
  * Deliberately NOT `use HasUuids` (D13 footgun): a static framework trait would
- * hardcode the key type at class-definition time, breaking the per-panel
+ * hardcode the key type at class-definition time, breaking the per-space
  * "uuid7 | ulid | bigint" choice that lives in config('chatom.ids.default').
  * Instead this concern reads the strategy at runtime — initialize* configures
  * the key type, boot* fills a fresh key on `creating` when one was not supplied.
@@ -78,9 +78,9 @@ trait HasChatomKey
     /**
      * The id strategy key (uuid7|ulid|bigint) that governs this model's key.
      *
-     * Default-panel models read the global default; the HasChatomPanel concern
-     * overrides this to read the per-panel strategy (D13). Kept as a seam so the
-     * key behaviour follows the same panel that owns getTable().
+     * Default-space models read the global default; the HasChatomSpace concern
+     * overrides this to read the per-space strategy (D13). Kept as a seam so the
+     * key behaviour follows the same space that owns getTable().
      */
     protected function chatomIdStrategyKey(): string
     {
@@ -88,35 +88,35 @@ trait HasChatomKey
     }
 
     /**
-     * Route Eloquent reads and writes through the compiled panel connection
-     * (CH-005). Default-panel models follow the `default` panel; per-panel
-     * subclasses declare `$chatomPanel`.
+     * Route Eloquent reads and writes through the compiled space connection
+     * (CH-005). Default-space models follow the `default` space; per-space
+     * subclasses declare `$chatomSpace`.
      */
     public function getConnectionName(): ?string
     {
-        if (! $this->usesPanelConnection()) {
+        if (! $this->usesSpaceConnection()) {
             return parent::getConnectionName();
         }
 
-        $panelId = $this->chatomConnectionPanelId();
+        $spaceId = $this->chatomConnectionSpaceId();
 
-        if (! app()->bound(PanelRegistry::class)) {
+        if (! app()->bound(SpaceRegistry::class)) {
             return parent::getConnectionName();
         }
 
-        $registry = app(PanelRegistry::class);
+        $registry = app(SpaceRegistry::class);
 
-        if (! $registry->has($panelId)) {
+        if (! $registry->has($spaceId)) {
             return parent::getConnectionName();
         }
 
-        return $registry->get($panelId)->connectionName();
+        return $registry->get($spaceId)->connectionName();
     }
 
-    private function usesPanelConnection(): bool
+    private function usesSpaceConnection(): bool
     {
-        if (property_exists($this, 'chatomPanel')) {
-            $declared = $this->chatomPanel;
+        if (property_exists($this, 'chatomSpace')) {
+            $declared = $this->chatomSpace;
 
             if (is_string($declared) && $declared !== '') {
                 return true;
@@ -128,35 +128,35 @@ trait HasChatomKey
             && $this->chatomEntity !== '';
     }
 
-    private function chatomConnectionPanelId(): string
+    private function chatomConnectionSpaceId(): string
     {
-        if (property_exists($this, 'chatomPanel')) {
-            $declared = $this->chatomPanel;
+        if (property_exists($this, 'chatomSpace')) {
+            $declared = $this->chatomSpace;
 
             if (is_string($declared) && $declared !== '') {
                 return $declared;
             }
         }
 
-        $panel = $this->attributes['panel'] ?? null;
+        $space = $this->attributes['space'] ?? null;
 
-        return is_string($panel) && $panel !== '' ? $panel : 'default';
+        return is_string($space) && $space !== '' ? $space : 'default';
     }
 
     /**
-     * Related model class for this instance's panel, so eager loads and
+     * Related model class for this instance's space, so eager loads and
      * relations stay on the same storage boundary as the parent row.
      *
      * @return class-string
      */
     protected function chatomRelatedModel(string $entity): string
     {
-        if ($this->usesPanelConnection() && app()->bound(PanelRegistry::class)) {
-            $registry = app(PanelRegistry::class);
-            $panelId = $this->chatomConnectionPanelId();
+        if ($this->usesSpaceConnection() && app()->bound(SpaceRegistry::class)) {
+            $registry = app(SpaceRegistry::class);
+            $spaceId = $this->chatomConnectionSpaceId();
 
-            if ($registry->has($panelId)) {
-                return $registry->get($panelId)->model($entity);
+            if ($registry->has($spaceId)) {
+                return $registry->get($spaceId)->model($entity);
             }
         }
 

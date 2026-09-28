@@ -39,7 +39,7 @@ function repairService(): RepairService
 function repairScope(ProjectionCode $projection, array $ids, ?string $digest = null, ?string $checkpoint = null): RepairScope
 {
     return new RepairScope(
-        panelId: 'default',
+        spaceId: 'default',
         projection: $projection,
         ids: $ids,
         actor: repairActor(),
@@ -249,7 +249,7 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
 it('prints a dry-run manifest from artisan and refuses an empty apply', function (): void {
     expect(Artisan::call('chatom:repair', [
         'projection' => ProjectionCode::MemberCount->value,
-        '--panel' => 'default',
+        '--space' => 'default',
         '--id' => [fakeId('missing-id')],
     ]))->toBe(0);
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Internal\Console;
 
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
@@ -23,38 +23,38 @@ final class PruneCommand extends Command
 
     protected $description = 'Prune settled outbox rows and terminal companion deliveries past the retention window';
 
-    public function handle(PanelRegistry $panels): int
+    public function handle(SpaceRegistry $spaces): int
     {
         $cutoff = now()->subDays($this->days());
 
         $outbox = 0;
         $visited = [];
 
-        foreach ($panels->all() as $panel) {
-            $storage = $panel->connectionName().':'.$panel->table('outbox');
+        foreach ($spaces->all() as $space) {
+            $storage = $space->connectionName().':'.$space->table('outbox');
 
             if (isset($visited[$storage])) {
                 continue;
             }
 
             $visited[$storage] = true;
-            $outbox += $this->pruneOutbox(panel: $panel, cutoff: $cutoff);
+            $outbox += $this->pruneOutbox(space: $space, cutoff: $cutoff);
         }
-        $protected = $this->protectedReceipts(panels: $panels);
+        $protected = $this->protectedReceipts(spaces: $spaces);
 
         $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} operation receipt(s).");
 
         foreach (LegacyRegistration::pruners(app()) as $pruner) {
-            $this->components->info($pruner->prune($panels, $cutoff));
+            $this->components->info($pruner->prune($spaces, $cutoff));
         }
 
         return self::SUCCESS;
     }
 
-    private function pruneOutbox(Panel $panel, Carbon $cutoff): int
+    private function pruneOutbox(Space $space, Carbon $cutoff): int
     {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('outbox');
+        $connection = SpaceTransaction::connection($space);
+        $table = $space->table('outbox');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return 0;
@@ -71,13 +71,13 @@ final class PruneCommand extends Command
      * `idempotency.ttl` is not this window. In-flight, rolled-back and
      * committed rows, including deleted and purged resources, stay.
      */
-    private function protectedReceipts(PanelRegistry $panels): int
+    private function protectedReceipts(SpaceRegistry $spaces): int
     {
         $protected = 0;
 
-        foreach ($panels->all() as $panel) {
-            $connection = PanelTransaction::connection($panel);
-            $table = $panel->table('receipts');
+        foreach ($spaces->all() as $space) {
+            $connection = SpaceTransaction::connection($space);
+            $table = $space->table('receipts');
 
             if (! $connection->getSchemaBuilder()->hasTable($table)) {
                 continue;

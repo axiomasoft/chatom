@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Chatom\SiteB;
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 final class Member extends ChannelMember
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'site_b';
+    protected string $chatomSpace = 'site_b';
 
     protected string $chatomEntity = 'members';
 }

@@ -166,7 +166,7 @@ it('does not project an extension action after the actor loses membership', func
         value: null,
         actor: $sender,
         idempotencyKey: 'ext-revoke',
-        panel: 'default',
+        space: 'default',
     );
 
     ChannelMember::query()->where('user_id', $sender->getChatomId())->update(['left_at' => now()]);
@@ -178,7 +178,7 @@ it('does not project an extension action after the actor loses membership', func
         value: null,
         actor: $sender,
         idempotencyKey: 'ext-revoke',
-        panel: 'default',
+        space: 'default',
     ))->toThrow(ActionNotAllowedException::class);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-revoke')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
@@ -198,7 +198,7 @@ it('does not project an extension action after the message is deleted', function
         value: null,
         actor: $sender,
         idempotencyKey: 'ext-deleted',
-        panel: 'default',
+        space: 'default',
     );
 
     app(MessageService::class)->delete($message, $sender, DeleteScope::Everyone, (int) $message->revision);
@@ -210,7 +210,7 @@ it('does not project an extension action after the message is deleted', function
         value: null,
         actor: $sender,
         idempotencyKey: 'ext-deleted',
-        panel: 'default',
+        space: 'default',
     ))->toThrow(ExtensionInstanceNotFoundException::class);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-deleted')->firstOrFail()->getAttribute('data')['count'])->toBe(1);

@@ -12,8 +12,8 @@ use Chatom\Members\Enums\MembershipTransitionCode;
 use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -109,7 +109,7 @@ function runMembershipTransitionActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? PanelTransaction::run(app(PanelRegistry::class)->get('default'), static function () use ($channelId, $payload, $perform): string {
+        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($channelId, $payload, $perform): string {
             app(ChannelRepository::class)->lockChannelForSend(channelId: $channelId);
             signalMembershipGate($payload);
 

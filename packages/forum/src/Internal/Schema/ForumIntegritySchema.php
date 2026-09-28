@@ -10,8 +10,8 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -22,9 +22,9 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumIntegritySchema
 {
-    public function apply(Panel $panel): void
+    public function apply(Space $space): void
     {
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
         $this->addRankKeys($connection);
 
         if ($connection->getDriverName() === 'sqlite') {
@@ -54,7 +54,7 @@ final class ForumIntegritySchema
         );
         $this->check($connection, ForumMessageVote::TABLE, 'chatom_forum_message_votes_value_check', 'vote IN (-1, 1)');
 
-        $messages = $panel->table('messages');
+        $messages = $space->table('messages');
         $this->foreign($connection, ForumTopic::TABLE, 'first_message_id', 'chatom_forum_topics_first_message_fk', $messages);
         $this->foreign($connection, ForumTopic::TABLE, 'accepted_message_id', 'chatom_forum_topics_accepted_message_fk', $messages);
 
@@ -64,9 +64,9 @@ final class ForumIntegritySchema
         }
     }
 
-    public function revert(Panel $panel): void
+    public function revert(Space $space): void
     {
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
         $schema = $connection->getSchemaBuilder();
 
         if ($schema->hasColumn(ForumTopic::TABLE, 'hot_rank_key')) {

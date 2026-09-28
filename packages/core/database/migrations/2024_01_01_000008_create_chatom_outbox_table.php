@@ -15,7 +15,7 @@ return new class extends Migration
             ChatomSchema::key(table: $table);
 
             $table->string('event_id')->unique();
-            ChatomSchema::panel(table: $table);
+            ChatomSchema::space(table: $table);
             $table->string('topic')->nullable();
             $table->string('event');
             $table->json('payload');

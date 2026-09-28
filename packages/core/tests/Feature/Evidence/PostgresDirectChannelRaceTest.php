@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
@@ -12,16 +12,16 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 it('converges on one direct channel after two concurrent inserts contend on its unique id', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('direct_race');
+    IsolatedSpaceDatabase::register('direct_race');
     $config = config('database.connections.direct_race');
-    $panel = (new Panel)->id('default')->connection('direct_race');
-    (new PanelTablesBuilder)->createAll($panel);
+    $space = (new Space)->id('default')->connection('direct_race');
+    (new SpaceTablesBuilder)->createAll($space);
 
     $race = DB::connection('direct_race');
     $race->statement('create table direct_race_gate (id integer primary key)');

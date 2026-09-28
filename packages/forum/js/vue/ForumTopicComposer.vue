@@ -127,7 +127,7 @@ async function submit(): Promise<void> {
 .chatom-forum-composer {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   color: var(--chatom-color-text, #111);
   font-family: var(--chatom-font-sans, system-ui, sans-serif);
 }
@@ -135,7 +135,7 @@ async function submit(): Promise<void> {
 .chatom-forum-composer__field {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-composer__label {
@@ -145,7 +145,7 @@ async function submit(): Promise<void> {
 
 .chatom-forum-composer__input {
   inline-size: 100%;
-  padding: var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -165,7 +165,7 @@ async function submit(): Promise<void> {
 
 .chatom-forum-composer__submit {
   align-self: flex-start;
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-4, 1rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-4, 1rem);
   border: none;
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-primary, #2563eb);

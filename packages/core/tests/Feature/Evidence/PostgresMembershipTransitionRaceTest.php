@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 it('linearizes concurrent rejoin so member_count matches the active roster', function (): void {
@@ -70,10 +70,10 @@ function assertMembershipRace(
 ): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('membership_race');
+    IsolatedSpaceDatabase::register('membership_race');
     $config = config('database.connections.membership_race');
-    $panel = (new Panel)->id('default')->connection('membership_race');
-    (new PanelTablesBuilder)->createAll($panel);
+    $space = (new Space)->id('default')->connection('membership_race');
+    (new SpaceTablesBuilder)->createAll($space);
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'f46304e6-b54e-47f0-ba31-897fcb5d783a';
     $ownerId = 'a46304e6-b54e-47f0-ba31-897fcb5d783a';

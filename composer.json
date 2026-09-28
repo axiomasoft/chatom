@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (panels, channels, members, messages).",
+    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [

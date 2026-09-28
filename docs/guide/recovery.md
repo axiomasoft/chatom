@@ -9,7 +9,7 @@ release_truth: mixed
 Cookbook for UX06. Proofs: P10.4 `findings/P10/repair-recovery-evidence.md` and [P10 downstream](https://github.com/axiomasoft/chatom) contract bans.
 
 ```sh chatom-claim=REC-REPAIR-DRY
-php artisan chatom:repair PRJ-MEMBER-COUNT --panel=default
+php artisan chatom:repair PRJ-MEMBER-COUNT --space=default
 ```
 
 Omit `--apply` for dry-run. The same default applies to `chatom:redrive` and `chatom:restore-rehearse`.
@@ -18,9 +18,9 @@ Omit `--apply` for dry-run. The same default applies to `chatom:redrive` and `ch
 
 | Command | Default result | Mutating path | Refused |
 | --- | --- | --- | --- |
-| `chatom:repair {PRJ-*}` | Manifest `chatom-repair-manifest/v1`. Projection tables unchanged | `--apply` with `--panel`, finite `--id`, dry-run `--digest` | `PRJ-POSITION` / `REVISION` / `RECEIPT` / `ATTEMPT` (`verify_only`) |
+| `chatom:repair {PRJ-*}` | Manifest `chatom-repair-manifest/v1`. Projection tables unchanged | `--apply` with `--space`, finite `--id`, dry-run `--digest` | `PRJ-POSITION` / `REVISION` / `RECEIPT` / `ATTEMPT` (`verify_only`) |
 | `chatom:redrive` | Dry-run identities `event_id\|destination_revision` | `--apply` CAS `dead→pending` or `dead→suppressed` | leased, already `suppressed`, not-dead, missing |
-| `chatom:restore-rehearse` | Inventory on a **disposable** `--database=` | none | Live panel connection. Never `migrate:down()` |
+| `chatom:restore-rehearse` | Inventory on a **disposable** `--database=` | none | Live space connection. Never `migrate:down()` |
 
 Rebuildable `PRJ-*` **catch up from the live source** under the row lock. Apply does not freeze dry-run counters.
 

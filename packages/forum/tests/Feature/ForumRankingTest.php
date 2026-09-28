@@ -165,7 +165,7 @@ function rankReply(string $channelId, string $body, string|int $actorId): string
 
     $reply = test()->postJson(
         route('chatom.messages.store', ['channel' => $channelId]),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         rankHeaders($actorId),
     )->assertCreated();
 

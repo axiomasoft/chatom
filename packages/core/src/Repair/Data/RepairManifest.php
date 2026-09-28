@@ -20,7 +20,7 @@ final readonly class RepairManifest
      */
     public function __construct(
         public ProjectionCode $projection,
-        public string $panelId,
+        public string $spaceId,
         public array $ids,
         public int $count,
         public int $drifted,
@@ -34,16 +34,16 @@ final readonly class RepairManifest
     /**
      * @param  list<string>  $ids
      */
-    public static function digestFor(string $panelId, ProjectionCode $projection, array $ids): string
+    public static function digestFor(string $spaceId, ProjectionCode $projection, array $ids): string
     {
-        $canonical = [$panelId, $projection->value, $ids];
+        $canonical = [$spaceId, $projection->value, $ids];
 
         return hash('sha256', json_encode($canonical, JSON_THROW_ON_ERROR));
     }
 
     public static function digestForScope(RepairScope $scope): string
     {
-        return self::digestFor($scope->panelId, $scope->projection, $scope->canonicalIds());
+        return self::digestFor($scope->spaceId, $scope->projection, $scope->canonicalIds());
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class RepairManifest
         return [
             'schema' => self::SCHEMA,
             'projection' => $this->projection->value,
-            'panel' => $this->panelId,
+            'space' => $this->spaceId,
             'count' => $this->count,
             'drifted' => $this->drifted,
             'digest' => $this->digest,

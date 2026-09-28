@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
@@ -25,7 +25,7 @@ use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -35,7 +35,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 /**
  * Thin HTTP entry for messages: history reads through MessageService, sends/edits/
  * deletes through MessageService, lookups through the MessageRepository (read
- * side), authorization through the panel's policies (PanelPolicyResolver),
+ * side), authorization through the space's policies (SpacePolicyResolver),
  * responses through MessageResource. No Eloquent calls live here.
  */
 final class MessageController extends Controller
@@ -43,7 +43,7 @@ final class MessageController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
         private readonly ViewerProjection $viewerProjection,
     ) {}
@@ -66,14 +66,14 @@ final class MessageController extends Controller
             limit: $this->paginationLimit($request),
         );
 
-        $panel = $this->panel($request);
+        $space = $this->space($request);
 
         // Batch-resolve the page's extensions[] once (one query per stateful kind,
         // no N+1) and stash each resolved set onto its message resource so the
         // collection never falls back to a per-message resolve.
         $resolved = $this->extensions->resolveMany(
             messages: $history->items(),
-            panel: $panel,
+            space: $space,
         );
 
         // Batch-compute the acting viewer's per-viewer projection (own_reactions +
@@ -82,7 +82,7 @@ final class MessageController extends Controller
         $viewerState = $this->viewerProjection->forPage(
             messages: $history->items(),
             viewer: $actor,
-            panel: $panel,
+            space: $space,
             channelId: (string) $model->getKey(),
         );
 
@@ -116,7 +116,7 @@ final class MessageController extends Controller
             body: (string) ($request->validated('body') ?? ''),
             content: $request->contentDocument(),
             type: $this->messageType($request),
-            panel: $this->panel($request),
+            space: $this->space($request),
             replyToId: $this->nullableString($request->validated('reply_to_id')),
             parentId: $this->nullableString($request->validated('parent_id')),
             contributions: $request->contributionPayloads(),
@@ -129,7 +129,7 @@ final class MessageController extends Controller
         return MessageResource::make($message)
             ->withResolvedExtensions($this->extensions->resolve(
                 message: $message,
-                panel: $this->panel($request),
+                space: $this->space($request),
             ))
             ->response()
             ->setStatusCode(HttpResponse::HTTP_CREATED);
@@ -153,12 +153,12 @@ final class MessageController extends Controller
             actor: $this->actor($request),
         );
 
-        $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(PanelRegistry::class)->get($this->panel($request) ?? 'default')));
+        $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
         return MessageResource::make($edited)
             ->withResolvedExtensions($this->extensions->resolve(
                 message: $edited,
-                panel: $this->panel($request),
+                space: $this->space($request),
             ));
     }
 
@@ -206,12 +206,12 @@ final class MessageController extends Controller
     }
 
     /**
-     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence.
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");
@@ -221,12 +221,12 @@ final class MessageController extends Controller
     }
 
     /**
-     * Resolve a route-bound message through the read repository (panel-aware), 404
+     * Resolve a route-bound message through the read repository (space-aware), 404
      * on absence.
      */
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");

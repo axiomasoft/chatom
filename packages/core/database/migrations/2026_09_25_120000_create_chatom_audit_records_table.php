@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Application-connection A24 trail (D25 E-AUDIT). Not a per-panel table.
+ * Application-connection A24 trail (D25 E-AUDIT). Not a per-space table.
  */
 return new class extends Migration
 {

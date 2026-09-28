@@ -11,7 +11,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -34,20 +34,20 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($panel->getId() !== 'default') {
+        if ($space->getId() !== 'default') {
             $ids = $scope->remainingIds();
 
             return new RepairManifest(
                 projection: ProjectionCode::PollTally,
-                panelId: $panel->getId(),
+                spaceId: $space->getId(),
                 ids: $ids,
                 count: count($ids),
                 drifted: 0,
                 digest: RepairManifest::digestForScope($scope),
                 outcome: RepairOutcome::DryRun,
-                reason: 'wrong_panel',
+                reason: 'wrong_space',
             );
         }
 
@@ -74,7 +74,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::PollTally,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: $drifted,
@@ -83,10 +83,10 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        if ($panel->getId() !== 'default') {
-            throw new RepairRefusedException('wrong_panel');
+        if ($space->getId() !== 'default') {
+            throw new RepairRefusedException('wrong_space');
         }
 
         $instance = PollExtension::query()->whereKey($id)->lockForUpdate()->first();

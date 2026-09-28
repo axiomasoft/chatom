@@ -123,8 +123,8 @@ const tileUrl = computed<string | null>(() => safeUrl(payload.value.tileUrl));
 .chatom-map {
   display: inline-flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 8px);
   background: var(--chatom-color-surface, #fff);

@@ -1,419 +1,419 @@
 {
-  "schema": "chatom-golden-manifest/v1",
-  "rest": {
-    "exempt": {},
-    "cases": [
-      {
-        "route": "chatom.channels.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.show",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.update",
-        "method": "PATCH",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.update",
-        "method": "PATCH",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.destroy",
-        "method": "DELETE",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.archive",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.archive",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.unarchive",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.unarchive",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.members.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.members.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.members.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.members.destroy",
-        "method": "DELETE",
-        "case": "error"
-      },
-      {
-        "route": "chatom.messages.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.recovery",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.messages.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.messages.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.messages.update",
-        "method": "PATCH",
-        "case": "success"
-      },
-      {
-        "route": "chatom.messages.update",
-        "method": "PATCH",
-        "case": "error"
-      },
-      {
-        "route": "chatom.messages.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.messages.destroy",
-        "method": "DELETE",
-        "case": "error"
-      },
-      {
-        "route": "chatom.mentions.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.reactions.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.reactions.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.reactions.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.reactions.destroy",
-        "method": "DELETE",
-        "case": "error"
-      },
-      {
-        "route": "chatom.extensions.actions",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.extensions.actions",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.pins.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.pins.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.pins.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.pins.destroy",
-        "method": "DELETE",
-        "case": "error"
-      },
-      {
-        "route": "chatom.channels.pins",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.reads.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.reads.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.reads.unread",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.attachments",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.attachments",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.presence.heartbeat",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.presence.heartbeat",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.typing.start",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.typing.start",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.typing.stop",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.typing.stop",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.presence.online",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.channels.search",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.categories.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.tags.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.topics.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.search",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.show",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.accept",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.accept",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.messages.vote",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.messages.vote",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.messages.flag",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.messages.flag",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.messages.hide",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.messages.hide",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.messages.restore",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.messages.restore",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.topics.flags",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.flags.resolve",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.flags.resolve",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.topics.read",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.topics.read",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.subscriptions.index",
-        "method": "GET",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.subscriptions.store",
-        "method": "POST",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.subscriptions.store",
-        "method": "POST",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.subscriptions.update",
-        "method": "PUT",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.subscriptions.update",
-        "method": "PUT",
-        "case": "error"
-      },
-      {
-        "route": "chatom.forum.subscriptions.destroy",
-        "method": "DELETE",
-        "case": "success"
-      },
-      {
-        "route": "chatom.forum.subscriptions.destroy",
-        "method": "DELETE",
-        "case": "error"
-      }
-    ]
-  },
-  "events": {
-    "exempt": {
-      "message.sending": "in_process: not a wire event"
+    "driver_coercions": [],
+    "events": {
+        "exempt": {
+            "message.sending": "in_process: not a wire event"
+        },
+        "synthetic": [
+            "viewer.read",
+            "viewer.extension_state",
+            "presence.changed",
+            "typing.started",
+            "typing.stopped"
+        ]
     },
-    "synthetic": [
-      "viewer.read",
-      "viewer.extension_state",
-      "presence.changed",
-      "typing.started",
-      "typing.stopped"
+    "rest": {
+        "cases": [
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.channels.index"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.channels.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.channels.store"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.channels.show"
+            },
+            {
+                "case": "success",
+                "method": "PATCH",
+                "route": "chatom.channels.update"
+            },
+            {
+                "case": "error",
+                "method": "PATCH",
+                "route": "chatom.channels.update"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.channels.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.channels.destroy"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.channels.archive"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.channels.archive"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.channels.unarchive"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.channels.unarchive"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.channels.members.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.channels.members.store"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.channels.members.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.channels.members.destroy"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.messages.index"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.channels.recovery"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.messages.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.messages.store"
+            },
+            {
+                "case": "success",
+                "method": "PATCH",
+                "route": "chatom.messages.update"
+            },
+            {
+                "case": "error",
+                "method": "PATCH",
+                "route": "chatom.messages.update"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.messages.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.messages.destroy"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.mentions.index"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.reactions.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.reactions.store"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.reactions.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.reactions.destroy"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.extensions.actions"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.extensions.actions"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.pins.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.pins.store"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.pins.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.pins.destroy"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.channels.pins"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.reads.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.reads.store"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.reads.unread"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.channels.attachments"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.channels.attachments"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.presence.heartbeat"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.presence.heartbeat"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.typing.start"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.typing.start"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.typing.stop"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.typing.stop"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.presence.online"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.channels.search"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.categories.index"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.tags.index"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.topics.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.topics.store"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.topics.index"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.search"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.topics.show"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.topics.accept"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.topics.accept"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.messages.vote"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.messages.vote"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.messages.flag"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.messages.flag"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.messages.hide"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.messages.hide"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.messages.restore"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.messages.restore"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.topics.flags"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.flags.resolve"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.flags.resolve"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.topics.read"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.topics.read"
+            },
+            {
+                "case": "success",
+                "method": "GET",
+                "route": "chatom.forum.subscriptions.index"
+            },
+            {
+                "case": "success",
+                "method": "POST",
+                "route": "chatom.forum.subscriptions.store"
+            },
+            {
+                "case": "error",
+                "method": "POST",
+                "route": "chatom.forum.subscriptions.store"
+            },
+            {
+                "case": "success",
+                "method": "PUT",
+                "route": "chatom.forum.subscriptions.update"
+            },
+            {
+                "case": "error",
+                "method": "PUT",
+                "route": "chatom.forum.subscriptions.update"
+            },
+            {
+                "case": "success",
+                "method": "DELETE",
+                "route": "chatom.forum.subscriptions.destroy"
+            },
+            {
+                "case": "error",
+                "method": "DELETE",
+                "route": "chatom.forum.subscriptions.destroy"
+            }
+        ],
+        "exempt": {}
+    },
+    "schema": "chatom-golden-manifest/v1",
+    "unordered_paths": [
+        {
+            "file": "rest/chatom.channels.recovery.success.json",
+            "key": "user_id",
+            "path": "body.members",
+            "reason": "EloquentRecoveryReader reads channel members without ORDER BY; recovery identifies memberships by user_id."
+        }
     ]
-  },
-  "unordered_paths": [
-    {
-      "file": "rest/chatom.channels.recovery.success.json",
-      "path": "body.members",
-      "key": "user_id",
-      "reason": "EloquentRecoveryReader reads channel members without ORDER BY; recovery identifies memberships by user_id."
-    }
-  ],
-  "driver_coercions": []
 }

@@ -1057,7 +1057,7 @@ export interface MockChat {
   pollTarget(instanceId: string): { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
    * The channel + message id carrying the seeded `chatom.voice-message` instance (Slice
-   * 2c) — the target for the voice-player demo panel. `instanceId` is `voice-1`.
+   * 2c) — the target for the voice-player demo pane. `instanceId` is `voice-1`.
    */
   voiceTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
   /**

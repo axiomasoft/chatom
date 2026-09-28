@@ -43,10 +43,10 @@ final readonly class ForumSubscriptionTargetValidator
         Chatable $subscriber,
         ForumSubscriptionTarget $targetType,
         string $targetId,
-        ?string $panel,
+        ?string $space,
     ): void {
         match ($targetType) {
-            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, panel: $panel),
+            ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space),
             ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) !== null),
             ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) !== null),
         };
@@ -58,7 +58,7 @@ final readonly class ForumSubscriptionTargetValidator
      *
      * @throws ValidationException
      */
-    private function assertTopic(Chatable $subscriber, string $channelId, ?string $panel): void
+    private function assertTopic(Chatable $subscriber, string $channelId, ?string $space): void
     {
         $topic = $this->topics->findByChannelId($channelId);
 
@@ -67,7 +67,7 @@ final readonly class ForumSubscriptionTargetValidator
         $member = $this->sender->memberOf(
             channelId: $channelId,
             userId: $subscriber->getChatomId(),
-            panel: $panel,
+            space: $space,
         );
 
         if ($member === null) {

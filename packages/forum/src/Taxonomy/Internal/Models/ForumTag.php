@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Enums\ForumTagType;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
 use Chatom\Support\Models\Concerns\HasChatomKey;
@@ -36,9 +36,9 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTag extends Model
 {
-    use \Chatom\Forum\Moderation\Internal\Models\UsesForumPanel, HasChatomKey {
-        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+    use HasChatomKey, UsesForumSpace {
+        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_tags';

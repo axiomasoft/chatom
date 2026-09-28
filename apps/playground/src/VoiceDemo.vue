@@ -14,7 +14,7 @@
  *    clip (`/voice-note.ogg`) locally through a single `HTMLAudioElement` — no
  *    server calls, plays offline.
  *
- * If the seeded message is somehow absent, the panel renders nothing.
+ * If the seeded message is somehow absent, the pane renders nothing.
  */
 import { computed } from "vue";
 import type { Attachment, ChatomDocument } from "@axiomasoft/chatom";
@@ -63,8 +63,8 @@ const attachments = computed<readonly Attachment[]>(() => message.value?.attachm
 .voice-demo {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: 1px dashed var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 8px);
 }

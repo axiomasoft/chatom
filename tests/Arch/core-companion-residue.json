@@ -15,12 +15,12 @@
     },
     {
       "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
-      "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-001',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-010',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'Set chatom\\.models\\.attachment to an existing model class or disable attachments on the panel\\.',|Capability\\:\\:Attachments\\-\\>value,)$~",
+      "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-001',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-010',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'Set chatom\\.models\\.attachment to an existing model class or disable attachments on the space\\.',|Capability\\:\\:Attachments\\-\\>value,)$~",
       "max": 4,
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Spaces/Panel.php",
+      "path": "packages/core/src/Spaces/Space.php",
       "pattern": "~^(?:'reactions', 'attachments', 'pins', 'reads', 'extra_data' \\=\\> true,)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
@@ -75,7 +75,7 @@
     },
     {
       "path": "packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php",
-      "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> self\\:\\:evaluated\\(Capability\\:\\:Attachments, \\$panel, \\$config\\),)$~",
+      "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> self\\:\\:evaluated\\(Capability\\:\\:Attachments, \\$space, \\$config\\),)$~",
       "max": 1,
       "owner": "PLAN3.P08.1"
     },

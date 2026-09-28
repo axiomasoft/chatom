@@ -13,8 +13,8 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Drives the panel-aware EloquentMentionRepository::forUser directly against the
- * default-panel SQLite schema (mirrors MessageRepositoriesTest): it must scope to
+ * Drives the space-aware EloquentMentionRepository::forUser directly against the
+ * default-space SQLite schema (mirrors MessageRepositoriesTest): it must scope to
  * the given user_id, order newest-first by created_at, eager-load the message, and
  * cursor-paginate with the limit clamped to the configured maximum.
  */

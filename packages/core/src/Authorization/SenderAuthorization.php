@@ -34,9 +34,9 @@ final readonly class SenderAuthorization
     /**
      * The active membership of the actor, or null when they are not a member.
      */
-    public function memberOf(string $channelId, string|int $userId, ?string $panel = null): ?ChannelMember
+    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember
     {
-        return $this->channels->memberOf(channelId: $channelId, userId: $userId, panel: $panel);
+        return $this->channels->memberOf(channelId: $channelId, userId: $userId, space: $space);
     }
 
     /**

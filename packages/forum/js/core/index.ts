@@ -13,7 +13,7 @@ import { ForumClient, type ForumClientOptions } from "./client.js";
 export {
   ForumClient,
   ChatomApiError,
-  DEFAULT_FORUM_PANEL,
+  DEFAULT_FORUM_SPACE,
 } from "./client.js";
 export type {
   ForumClientOptions,

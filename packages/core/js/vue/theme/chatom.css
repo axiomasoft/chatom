@@ -61,10 +61,10 @@
   .chatom-channel-list__items {
     list-style: none;
     margin: 0;
-    padding: var(--chatom-space-2);
+    padding: var(--chatom-spacing-2);
     display: flex;
     flex-direction: column;
-    gap: var(--chatom-space-1);
+    gap: var(--chatom-spacing-1);
   }
 
   .chatom-channel-list__item {
@@ -75,8 +75,8 @@
     inline-size: 100%;
     display: flex;
     align-items: center;
-    gap: var(--chatom-space-3);
-    padding: var(--chatom-space-2) var(--chatom-space-3);
+    gap: var(--chatom-spacing-3);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
     border: none;
     background: transparent;
     border-radius: var(--chatom-channel-item-radius);
@@ -106,7 +106,7 @@
   .chatom-channel-list__top {
     display: flex;
     align-items: baseline;
-    gap: var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
   }
 
   .chatom-channel-list__name {
@@ -136,7 +136,7 @@
   .chatom-channel-list__loading,
   .chatom-channel-list__error,
   .chatom-channel-list__empty {
-    padding: var(--chatom-space-4);
+    padding: var(--chatom-spacing-4);
     color: var(--chatom-color-text-muted);
     font-size: var(--chatom-font-size-sm);
   }
@@ -211,8 +211,8 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: var(--chatom-space-3);
-    padding: var(--chatom-space-3) var(--chatom-space-4);
+    gap: var(--chatom-spacing-3);
+    padding: var(--chatom-spacing-3) var(--chatom-spacing-4);
     background: var(--chatom-color-surface);
     border-block-end: 1px solid var(--chatom-color-divider);
     font-weight: var(--chatom-font-weight-semibold);
@@ -240,19 +240,19 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: var(--chatom-space-1);
-    padding: var(--chatom-space-4);
+    gap: var(--chatom-spacing-1);
+    padding: var(--chatom-spacing-4);
     scroll-behavior: smooth;
   }
 
   .chatom-message-list__load-more {
     display: flex;
     justify-content: center;
-    padding-block-end: var(--chatom-space-2);
+    padding-block-end: var(--chatom-spacing-2);
   }
 
   .chatom-message-list__load-more button {
-    padding: var(--chatom-space-1) var(--chatom-space-3);
+    padding: var(--chatom-spacing-1) var(--chatom-spacing-3);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-radius-full);
     background: var(--chatom-color-surface);
@@ -275,8 +275,8 @@
   /* Date divider between day-groups. */
   .chatom-date-divider {
     align-self: center;
-    margin-block: var(--chatom-space-3);
-    padding: var(--chatom-space-1) var(--chatom-space-3);
+    margin-block: var(--chatom-spacing-3);
+    padding: var(--chatom-spacing-1) var(--chatom-spacing-3);
     border-radius: var(--chatom-radius-full);
     background: var(--chatom-color-surface-active);
     color: var(--chatom-color-text-muted);
@@ -288,13 +288,13 @@
   .chatom-message {
     display: flex;
     align-items: flex-end;
-    gap: var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
     max-inline-size: 100%;
   }
 
   /* Grouped (same author as the previous row) → tighten the gap. */
   .chatom-message--grouped {
-    margin-block-start: calc(-1 * var(--chatom-space-1) + 1px);
+    margin-block-start: calc(-1 * var(--chatom-spacing-1) + 1px);
   }
 
   .chatom-message--own {
@@ -323,12 +323,12 @@
     font-size: var(--chatom-font-size-xs);
     font-weight: var(--chatom-font-weight-semibold);
     color: var(--chatom-color-text-muted);
-    padding-inline: var(--chatom-space-2);
+    padding-inline: var(--chatom-spacing-2);
   }
 
   .chatom-message__bubble {
     position: relative;
-    padding: var(--chatom-space-2) var(--chatom-space-3);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
     border-radius: var(--chatom-bubble-radius);
     background: var(--chatom-bubble-other-bg);
     color: var(--chatom-bubble-other-text);
@@ -352,8 +352,8 @@
   .chatom-message__meta {
     display: flex;
     align-items: center;
-    gap: var(--chatom-space-1);
-    padding-inline: var(--chatom-space-2);
+    gap: var(--chatom-spacing-1);
+    padding-inline: var(--chatom-spacing-2);
     font-size: var(--chatom-font-size-xs);
     color: var(--chatom-color-text-subtle);
   }
@@ -391,11 +391,11 @@
 
   .chatom-message__reactions {
     list-style: none;
-    margin: var(--chatom-space-1) 0 0;
+    margin: var(--chatom-spacing-1) 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--chatom-space-1);
+    gap: var(--chatom-spacing-1);
   }
 
   .chatom-message__reaction {
@@ -407,7 +407,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 1px var(--chatom-space-2);
+    padding: 1px var(--chatom-spacing-2);
     border: 1px solid transparent;
     border-radius: var(--chatom-radius-full);
     background: var(--chatom-reaction-bg);
@@ -466,7 +466,7 @@
   .chatom-message--deleted .chatom-message__bubble {
     background: transparent;
     box-shadow: none;
-    padding-inline: var(--chatom-space-2);
+    padding-inline: var(--chatom-spacing-2);
   }
 
   /* ====================================================================== *
@@ -482,7 +482,7 @@
   }
 
   .chatom-paragraph + .chatom-paragraph {
-    margin-block-start: var(--chatom-space-2);
+    margin-block-start: var(--chatom-spacing-2);
   }
 
   /* Inline text marks. */
@@ -543,7 +543,7 @@
     display: flex;
     flex-direction: column;
     max-inline-size: 20rem;
-    margin-block-start: var(--chatom-space-1);
+    margin-block-start: var(--chatom-spacing-1);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-radius-md);
     background: var(--chatom-color-surface);
@@ -571,8 +571,8 @@
   .chatom-link-card__body {
     display: flex;
     flex-direction: column;
-    gap: var(--chatom-space-1);
-    padding: var(--chatom-space-2) var(--chatom-space-3);
+    gap: var(--chatom-spacing-1);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
     min-inline-size: 0;
   }
 
@@ -594,7 +594,7 @@
   /* Image (chatom.image). */
   .chatom-image {
     display: inline-flex;
-    margin-block-start: var(--chatom-space-1);
+    margin-block-start: var(--chatom-spacing-1);
     border-radius: var(--chatom-radius-md);
     overflow: hidden;
     text-decoration: none;
@@ -619,8 +619,8 @@
   .chatom-attachments {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--chatom-space-2);
-    margin-block-start: var(--chatom-space-1);
+    gap: var(--chatom-spacing-2);
+    margin-block-start: var(--chatom-spacing-1);
   }
 
   .chatom-attachment {
@@ -644,8 +644,8 @@
 
   .chatom-attachment--file {
     align-items: center;
-    gap: var(--chatom-space-2);
-    padding: var(--chatom-space-2) var(--chatom-space-3);
+    gap: var(--chatom-spacing-2);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-3);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-radius-md);
     background: var(--chatom-color-surface);
@@ -684,8 +684,8 @@
    * ====================================================================== */
   .chatom-message__actions {
     position: absolute;
-    inset-block-start: calc(-1 * var(--chatom-space-3));
-    inset-inline-end: var(--chatom-space-2);
+    inset-block-start: calc(-1 * var(--chatom-spacing-3));
+    inset-inline-end: var(--chatom-spacing-2);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--chatom-transition-fast);
@@ -693,7 +693,7 @@
 
   .chatom-message--own .chatom-message__actions {
     inset-inline-end: auto;
-    inset-inline-start: var(--chatom-space-2);
+    inset-inline-start: var(--chatom-spacing-2);
   }
 
   /* Reveal on hover or when something inside has keyboard focus (a11y). */
@@ -756,7 +756,7 @@
   .chatom-reaction-picker {
     display: flex;
     gap: 2px;
-    padding: var(--chatom-space-1);
+    padding: var(--chatom-spacing-1);
     border-radius: var(--chatom-radius-lg);
     background: var(--chatom-surface-popover);
     box-shadow: var(--chatom-shadow-popover);
@@ -791,7 +791,7 @@
   .chatom-message__edit {
     display: flex;
     flex-direction: column;
-    gap: var(--chatom-space-1);
+    gap: var(--chatom-spacing-1);
     min-inline-size: 12rem;
   }
 
@@ -799,7 +799,7 @@
     inline-size: 100%;
     resize: none;
     min-block-size: 2.5rem;
-    padding: var(--chatom-space-1) var(--chatom-space-2);
+    padding: var(--chatom-spacing-1) var(--chatom-spacing-2);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-radius-sm);
     background: var(--chatom-color-surface-sunken);
@@ -815,12 +815,12 @@
 
   .chatom-message__edit-actions {
     display: flex;
-    gap: var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
   }
 
   .chatom-message__edit-save,
   .chatom-message__edit-cancel {
-    padding: 2px var(--chatom-space-3);
+    padding: 2px var(--chatom-spacing-3);
     border-radius: var(--chatom-radius-full);
     border: 1px solid var(--chatom-color-border);
     font: inherit;
@@ -854,7 +854,7 @@
    * ====================================================================== */
   .chatom-typing {
     flex: 0 0 auto;
-    padding: var(--chatom-space-1) var(--chatom-space-4);
+    padding: var(--chatom-spacing-1) var(--chatom-spacing-4);
     min-block-size: 1.5rem;
     color: var(--chatom-color-text-muted);
     font-size: var(--chatom-font-size-sm);
@@ -868,8 +868,8 @@
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: var(--chatom-space-2);
-    padding: var(--chatom-space-3) var(--chatom-space-4);
+    gap: var(--chatom-spacing-2);
+    padding: var(--chatom-spacing-3) var(--chatom-spacing-4);
     background: var(--chatom-color-surface);
     border-block-start: 1px solid var(--chatom-color-divider);
   }
@@ -877,21 +877,21 @@
   .chatom-message-input__row {
     display: flex;
     align-items: flex-end;
-    gap: var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
   }
 
   /* Staged-attachment preview strip above the composer row. */
   .chatom-message-input__attachments {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
   }
 
   .chatom-attachment-preview {
     display: inline-flex;
     align-items: center;
-    gap: var(--chatom-space-2);
-    padding: var(--chatom-space-1) var(--chatom-space-2);
+    gap: var(--chatom-spacing-2);
+    padding: var(--chatom-spacing-1) var(--chatom-spacing-2);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-radius-md);
     background: var(--chatom-color-surface-sunken);
@@ -976,7 +976,7 @@
     min-inline-size: 0;
     resize: none;
     max-block-size: 8rem;
-    padding: var(--chatom-space-2) var(--chatom-space-4);
+    padding: var(--chatom-spacing-2) var(--chatom-spacing-4);
     border: 1px solid var(--chatom-color-border);
     border-radius: var(--chatom-composer-radius);
     background: var(--chatom-color-surface-sunken);
@@ -999,7 +999,7 @@
   .chatom-message-input__send {
     flex: 0 0 auto;
     block-size: 2.5rem;
-    padding-inline: var(--chatom-space-4);
+    padding-inline: var(--chatom-spacing-4);
     border: none;
     border-radius: var(--chatom-radius-full);
     background: var(--chatom-color-primary);
@@ -1147,8 +1147,8 @@
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: var(--chatom-space-2);
-    padding: var(--chatom-space-3) var(--chatom-space-3);
+    gap: var(--chatom-spacing-2);
+    padding: var(--chatom-spacing-3) var(--chatom-spacing-3);
     background: var(--chatom-color-surface);
     border-block-end: 1px solid var(--chatom-color-divider);
   }

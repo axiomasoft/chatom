@@ -25,7 +25,7 @@ Every read splits into two layers:
 public function forPage(
     iterable $messages,
     Chatable $viewer,
-    ?string $panel = null,
+    ?string $space = null,
     ?string $channelId = null,
 ): array // message id => viewer_state, sparse
 ```

@@ -55,9 +55,9 @@ use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Internal\Console\MakePanelCommand;
-use Chatom\Spaces\Internal\Console\PanelMigrationsCommand;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
+use Chatom\Spaces\Internal\Console\SpaceMigrationsCommand;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\NullSignalRecorder;
@@ -76,7 +76,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Minimal bootstrap provider (scaffold baseline).
  *
  * NOTE: this is the thin substrate. The full provider (model/driver/registry
- * bindings, ChatManager singleton, panel + channel-type registries, routes,
+ * bindings, ChatManager singleton, space + channel-type registries, routes,
  * commands, gate/policies) is implemented in the dedicated provider phase.
  */
 final class ChatomServiceProvider extends ServiceProvider
@@ -94,8 +94,8 @@ final class ChatomServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(
-            PanelRegistry::class,
-            static fn (Application $app): PanelRegistry => $app->make(RuntimeDefinitions::class)->panels,
+            SpaceRegistry::class,
+            static fn (Application $app): SpaceRegistry => $app->make(RuntimeDefinitions::class)->spaces,
         );
 
         // The driver registry (ADR-004) is shared per app: it caches resolved
@@ -131,7 +131,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->singleton(IdStrategyResolver::class);
 
         // Read/store repositories (the swap seam for a non-Eloquent store at
-        // extreme scale): the default panel-aware Eloquent implementations.
+        // extreme scale): the default space-aware Eloquent implementations.
         $this->app->bind(MessageRepository::class, EloquentMessageRepository::class);
         $this->app->bind(ChannelRepository::class, EloquentChannelRepository::class);
         $this->app->bind(ReactionRepository::class, EloquentReactionRepository::class);
@@ -182,7 +182,7 @@ final class ChatomServiceProvider extends ServiceProvider
         );
 
         // The public root manager / façade target (Appendix C): one object handing
-        // out the orchestration services and the panel registry. Bound as a
+        // out the orchestration services and the space registry. Bound as a
         // singleton under both the FQCN and the 'chatom' alias the Facade resolves.
         $this->app->singleton(Chatom::class);
         $this->app->alias(Chatom::class, 'chatom');
@@ -215,8 +215,8 @@ final class ChatomServiceProvider extends ServiceProvider
             $this->commands([
                 InstallCommand::class,
                 MakeExtensionCommand::class,
-                MakePanelCommand::class,
-                PanelMigrationsCommand::class,
+                MakeSpaceCommand::class,
+                SpaceMigrationsCommand::class,
                 PruneCommand::class,
                 DoctorCommand::class,
                 BackfillMessagePositionsCommand::class,
@@ -276,8 +276,8 @@ final class ChatomServiceProvider extends ServiceProvider
     /**
      * Register the default channel/message policies on the Gate as a generic
      * fallback: it lets a consumer whose actor is also Authenticatable use
-     * Gate::authorize. The headless controller path resolves the policy per panel
-     * (PanelPolicyResolver), so a panel's policy override applies there, not on the
+     * Gate::authorize. The headless controller path resolves the policy per space
+     * (SpacePolicyResolver), so a space's policy override applies there, not on the
      * Gate binding — acceptable for v1.
      */
     private function registerPolicies(): void

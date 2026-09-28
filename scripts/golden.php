@@ -48,7 +48,7 @@ try {
             $counts[$group][$old] = 0;
         }
     }
-    $rename = function (mixed $value) use (&$rename, &$counts, $map, $groups): mixed {
+    $rename = function (mixed $value, ?string $field = null) use (&$rename, &$counts, $map, $groups): mixed {
         if (is_array($value)) {
             $out = [];
             foreach ($value as $key => $child) {
@@ -63,7 +63,7 @@ try {
                 if (array_key_exists($target, $out)) {
                     throw new RuntimeException('Rename key collision: '.$target);
                 }
-                $out[$target] = $rename($child);
+                $out[$target] = $rename($child, is_string($key) ? $key : null);
             }
 
             if (! array_is_list($out)) {
@@ -84,7 +84,7 @@ try {
             }
         }
         // SQL identifiers in index/default expressions and comma-separated constraint columns.
-        foreach (['tables', 'columns'] as $group) {
+        foreach (['tables', 'columns', ...($field === 'indexdef' ? ['values'] : [])] as $group) {
             if ($map[$group] === []) {
                 continue;
             }
@@ -98,16 +98,83 @@ try {
 
         return $value;
     };
+    // Verify the resulting spelling, including entries applied by earlier items.
+    $check = function (mixed $value, ?string $field = null) use (&$check, &$counts, $map, $groups): void {
+        if (is_array($value)) {
+            foreach ($value as $key => $child) {
+                foreach (['keys', 'routes', 'event_types'] as $group) {
+                    foreach ($map[$group] as $old => $new) {
+                        if ($key === $old) {
+                            throw new RuntimeException('Unapplied rename-map entry '.$group.'.'.$old);
+                        }
+
+                        if ($key === $new) {
+                            $counts[$group][$old]++;
+                        }
+                    }
+                }
+                $check($child, is_string($key) ? $key : null);
+            }
+
+            return;
+        }
+
+        if (! is_string($value)) {
+            return;
+        }
+        foreach (array_diff($groups, ['keys']) as $group) {
+            foreach ($map[$group] as $old => $new) {
+                $embedded = in_array($group, ['tables', 'columns'], true) || ($group === 'values' && $field === 'indexdef');
+                $matches = static fn (string $name): bool => $embedded
+                    ? preg_match('/(?<![A-Za-z0-9_])'.preg_quote($name, '/').'(?![A-Za-z0-9_])/', $value) === 1
+                    : $value === $name;
+
+                if ($matches($old)) {
+                    throw new RuntimeException('Unapplied rename-map entry '.$group.'.'.$old);
+                }
+
+                if ($matches($new)) {
+                    $counts[$group][$old]++;
+                }
+            }
+        }
+    };
     $writes = [];
     $targets = [];
     foreach ([$directory.'/manifest.json', ...glob($directory.'/rest/*.json'), ...glob($directory.'/events/*.json'), ...glob($directory.'/schema/*.json')] as $file) {
         $payload = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
-        $payload = $rename($payload);
+
+        if ($command === 'apply-map') {
+            $payload = $rename($payload);
+
+            // SQL queries order schema facts by identifiers, whose spelling changed.
+            if (dirname($file) === $directory.'/schema') {
+                $orders = [
+                    'columns' => ['table_name', 'column_name'],
+                    'indexes' => ['tablename', 'indexname'],
+                    'constraints' => ['table_name', 'constraint_name', 'constraint_type', 'columns'],
+                ];
+                foreach ($orders as $section => $fields) {
+                    if (isset($payload[$section]) && is_array($payload[$section])) {
+                        usort($payload[$section], static fn (array $left, array $right): int => array_map(static fn (string $key): mixed => $left[$key], $fields)
+                            <=> array_map(static fn (string $key): mixed => $right[$key], $fields));
+                    }
+                }
+            }
+        }
+        $check($payload);
         $target = $file;
         foreach (['routes', 'event_types'] as $group) {
             foreach ($map[$group] as $old => $new) {
                 if (str_starts_with(basename($file), $old.'.')) {
+                    if ($command === 'check-map') {
+                        throw new RuntimeException('Unapplied rename-map entry '.$group.'.'.$old);
+                    }
                     $target = dirname($file).'/'.$new.substr(basename($file), strlen($old));
+                    $counts[$group][$old]++;
+                }
+
+                if (str_starts_with(basename($target), $new.'.')) {
                     $counts[$group][$old]++;
                 }
             }

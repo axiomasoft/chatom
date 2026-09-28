@@ -11,8 +11,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -35,16 +35,16 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = PanelTransaction::connection($panel);
-        $channels = $panel->table('channels');
+        $connection = SpaceTransaction::connection($space);
+        $channels = $space->table('channels');
         $drifted = 0;
 
         foreach ($ids as $id) {
             $row = $connection->table($channels)->where('id', $id)->first();
-            $latest = $this->latest($panel, $id);
+            $latest = $this->latest($space, $id);
             $expectedId = $latest?->id;
             $stored = $row === null ? null : $row->last_message_id;
 
@@ -55,7 +55,7 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::Activity,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: $drifted,
@@ -64,17 +64,17 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        $connection = PanelTransaction::connection($panel);
-        $channels = $panel->table('channels');
+        $connection = SpaceTransaction::connection($space);
+        $channels = $space->table('channels');
         $locked = $connection->table($channels)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
             throw new RepairRefusedException('unknown_id');
         }
 
-        $latest = $this->latest($panel, $id);
+        $latest = $this->latest($space, $id);
 
         $connection->table($channels)->where('id', $id)->update([
             'last_message_id' => $latest?->id,
@@ -82,10 +82,10 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         ]);
     }
 
-    private function latest(Panel $panel, string $channelId): ?object
+    private function latest(Space $space, string $channelId): ?object
     {
-        $messages = $panel->table('messages');
-        $query = PanelTransaction::connection($panel)
+        $messages = $space->table('messages');
+        $query = SpaceTransaction::connection($space)
             ->table($messages)
             ->where('channel_id', $channelId)
             ->where('position_source', PositionSource::Commit->value)
@@ -93,7 +93,7 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
             ->orderByDesc('position')
             ->orderByDesc('id');
 
-        $schema = PanelTransaction::schema($panel);
+        $schema = SpaceTransaction::schema($space);
 
         if ($schema->hasColumn($messages, 'deleted_at')) {
             $query->whereNull('deleted_at');

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Spaces;
+
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Models\Message;
+
+/**
+ * Base class for a chat space provider (D2). A consumer subclasses this and
+ * configures the fluent Space in space(); the space is registered into the
+ * central SpaceRegistry by its id. Optional hooks let a space enrich the send
+ * pipeline and the message representation without forking the package.
+ */
+abstract class ChatSpaceProvider
+{
+    /**
+     * Configure the space for this provider. Implementations set the id via
+     * $space->id(...) and any per-space overrides.
+     */
+    abstract public function space(Space $space): Space;
+
+    /**
+     * Build the space value object from a fresh builder.
+     */
+    public function resolve(): Space
+    {
+        return $this->space(new Space);
+    }
+
+    /**
+     * Extra attributes to persist on an outgoing message (space hook, no-op by
+     * default).
+     *
+     * @return array<string, mixed>
+     */
+    public function fillMessage(SendMessageData $data): array
+    {
+        return [];
+    }
+
+    /**
+     * Extra attributes to expose when presenting a message (space hook, no-op by
+     * default).
+     *
+     * @return array<string, mixed>
+     */
+    public function presentMessage(Message $message): array
+    {
+        return [];
+    }
+
+    /**
+     * Extra MessagePipe classes to append to the send pipeline (space hook,
+     * no-op by default).
+     *
+     * @return array<int, class-string>
+     */
+    public function pipes(): array
+    {
+        return [];
+    }
+
+    /**
+     * Run after the space has been registered (space hook, no-op by default).
+     */
+    public function booted(Space $space): void {}
+}

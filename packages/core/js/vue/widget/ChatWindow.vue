@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatWindow` (U4c, plan §5.1/§5.3) — the panel shared by every Shell.
+ * `ChatWindow` (U4c, plan §5.1/§5.3) — the window shared by every Shell.
  *
  * It is the SAME content regardless of how it is framed (popup / drawer / page):
  * a two-mode screen that flips between the channel LIST (`ChannelList`) and a
@@ -13,7 +13,7 @@
  *  - a self-contained focus trap (Tab cycles inside, focus enters on open and
  *    returns to the launcher on close) via {@link useFocusTrap};
  *  - Esc closes (emitted as `close` so the owner restores its own state);
- *  - the panel root is `tabindex="-1"` so it can hold focus when empty.
+ *  - the window root is `tabindex="-1"` so it can hold focus when empty.
  *
  * State is OWNED BY THE WIDGET, threaded in as props (`activeChannelId`), so the
  * same window can be embedded under different Shells and stays a pure view. The
@@ -37,7 +37,7 @@ const props = withDefaults(
     open?: boolean | undefined;
     /** Stable id so the launcher's `aria-controls` can point at this dialog. */
     dialogId?: string | undefined;
-    /** Panel heading (and the dialog's accessible name). */
+    /** Window heading (and the dialog's accessible name). */
     title?: string | undefined;
     /** Author id → display name for message rows + headers. */
     nameFor?: ((userId: string) => string | undefined) | undefined;
@@ -73,9 +73,9 @@ const chat = useChatom();
 // the host provides still applies inside the widget — those resolve through the
 // registry one level down, in the list/view themselves.
 
-const panelRef = ref<HTMLElement | null>(null);
+const windowRef = ref<HTMLElement | null>(null);
 const openRef = computed(() => props.open);
-useFocusTrap(panelRef, openRef);
+useFocusTrap(windowRef, openRef);
 
 const inChannel = computed(() => props.activeChannelId != null);
 // Reactive channel map so the heading tracks a name that loads in after open.
@@ -136,7 +136,7 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <section
     :id="dialogId"
-    ref="panelRef"
+    ref="windowRef"
     class="chatom-window"
     :class="{ 'chatom-window--channel': inChannel }"
     role="dialog"

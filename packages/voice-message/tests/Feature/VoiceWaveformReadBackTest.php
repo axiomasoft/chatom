@@ -30,7 +30,7 @@ use Illuminate\Http\Request;
  *
  * This is the acceptance the slice-2b player depends on: peaks are readable off a
  * read-back message, not only off the live upload response. Mirrors
- * SendMessageAttachmentsTest's harness (SQLite default panel + Null broadcast; the
+ * SendMessageAttachmentsTest's harness (SQLite default space + Null broadcast; the
  * harness binds FakeAttachmentProbe app-wide).
  */
 uses(RefreshDatabase::class);

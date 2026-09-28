@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Repair\Internal\Services\RestoreRehearsal;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 it('inventories a disposable connection and never migrates down', function (): void {
-    IsolatedPanelDatabase::register('restore_rehearse');
+    IsolatedSpaceDatabase::register('restore_rehearse');
     $connection = DB::connection('restore_rehearse');
     Schema::connection('restore_rehearse')->create('chatom_restore_probe', function ($table): void {
         $table->string('id')->primary();
@@ -25,7 +25,7 @@ it('inventories a disposable connection and never migrates down', function (): v
 
     expect(Artisan::call('chatom:restore-rehearse', [
         '--database' => 'restore_rehearse',
-        '--panel' => 'default',
+        '--space' => 'default',
     ]))->toBe(0);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
@@ -35,15 +35,15 @@ it('inventories a disposable connection and never migrates down', function (): v
         ->and(Schema::connection('restore_rehearse')->hasTable('chatom_restore_probe'))->toBeTrue();
 });
 
-it('refuses the live panel connection', function (): void {
-    $panel = app(PanelRegistry::class)->get('default');
-    $live = DB::connection($panel->connectionName());
+it('refuses the live space connection', function (): void {
+    $space = app(SpaceRegistry::class)->get('default');
+    $live = DB::connection($space->connectionName());
 
-    expect(fn () => app(RestoreRehearsal::class)->assertDisposable($panel, $live))
+    expect(fn () => app(RestoreRehearsal::class)->assertDisposable($space, $live))
         ->toThrow(InvalidArgumentException::class, 'restore_not_disposable');
 
     expect(Artisan::call('chatom:restore-rehearse', [
-        '--database' => $panel->connectionName(),
-        '--panel' => 'default',
+        '--database' => $space->connectionName(),
+        '--space' => 'default',
     ]))->toBe(1);
 });

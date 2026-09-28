@@ -25,7 +25,7 @@ final class CreateChannelRequest extends ChatomFormRequest
         return [
             'type' => ['required', 'string'],
             'name' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'panel' => ['sometimes', 'nullable', 'string'],
+            'space' => ['sometimes', 'nullable', 'string'],
             'member_ids' => ['sometimes', 'array'],
             'member_ids.*' => ['string'],
             'settings' => ['sometimes', 'array'],

@@ -11,9 +11,9 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use Illuminate\Support\Str;
@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
 final readonly class RepairService
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ProjectionRepairRegistry $rebuilders,
         private Audits $audits,
         private Signals $signals,
@@ -32,9 +32,9 @@ final readonly class RepairService
 
     public function dryRun(RepairScope $scope): RepairManifest
     {
-        $panel = $this->panels->get($scope->panelId);
+        $space = $this->spaces->get($scope->spaceId);
         $rebuilder = $this->rebuilder($scope->projection);
-        $manifest = $this->inspect($panel, $scope, $rebuilder);
+        $manifest = $this->inspect($space, $scope, $rebuilder);
 
         if ($manifest->drifted > 0) {
             $this->signals->drift($scope->projection);
@@ -47,9 +47,9 @@ final readonly class RepairService
 
     public function apply(RepairScope $scope): RepairManifest
     {
-        $panel = $this->panels->get($scope->panelId);
+        $space = $this->spaces->get($scope->spaceId);
         $rebuilder = $this->rebuilder($scope->projection);
-        $preview = $this->inspect($panel, $scope, $rebuilder);
+        $preview = $this->inspect($space, $scope, $rebuilder);
 
         if (! $rebuilder->rebuildable()) {
             return $this->refuse($scope, $preview, 'verify_only');
@@ -71,8 +71,8 @@ final readonly class RepairService
             return $this->refuse($scope, $preview, 'unknown_checkpoint');
         }
 
-        if ($preview->reason === 'wrong_panel') {
-            return $this->refuse($scope, $preview, 'wrong_panel');
+        if ($preview->reason === 'wrong_space') {
+            return $this->refuse($scope, $preview, 'wrong_space');
         }
 
         $checkpoint = $preview->checkpoint;
@@ -80,8 +80,8 @@ final readonly class RepairService
 
         try {
             foreach ($preview->ids as $id) {
-                PanelTransaction::run($panel, function () use ($panel, $rebuilder, $id): void {
-                    $rebuilder->applyOne(panel: $panel, id: $id);
+                SpaceTransaction::run($space, function () use ($space, $rebuilder, $id): void {
+                    $rebuilder->applyOne(space: $space, id: $id);
                 });
                 $checkpoint = $id;
                 $applied++;
@@ -89,7 +89,7 @@ final readonly class RepairService
         } catch (RepairRefusedException $exception) {
             $manifest = new RepairManifest(
                 projection: $scope->projection,
-                panelId: $panel->getId(),
+                spaceId: $space->getId(),
                 ids: $preview->ids,
                 count: $preview->count,
                 drifted: $preview->drifted,
@@ -106,7 +106,7 @@ final readonly class RepairService
 
         $manifest = new RepairManifest(
             projection: $scope->projection,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $preview->ids,
             count: $preview->count,
             drifted: $preview->drifted,
@@ -120,13 +120,13 @@ final readonly class RepairService
         return $manifest;
     }
 
-    private function inspect(Panel $panel, RepairScope $scope, ProjectionRebuilder $rebuilder): RepairManifest
+    private function inspect(Space $space, RepairScope $scope, ProjectionRebuilder $rebuilder): RepairManifest
     {
-        if ($panel->getId() !== $scope->panelId) {
-            throw new RepairRefusedException('wrong_panel');
+        if ($space->getId() !== $scope->spaceId) {
+            throw new RepairRefusedException('wrong_space');
         }
 
-        return $rebuilder->inspect(panel: $panel, scope: $scope);
+        return $rebuilder->inspect(space: $space, scope: $scope);
     }
 
     private function rebuilder(ProjectionCode $projection): ProjectionRebuilder
@@ -144,7 +144,7 @@ final readonly class RepairService
     {
         $manifest = new RepairManifest(
             projection: $preview->projection,
-            panelId: $preview->panelId,
+            spaceId: $preview->spaceId,
             ids: $preview->ids,
             count: $preview->count,
             drifted: $preview->drifted,
@@ -166,7 +166,7 @@ final readonly class RepairService
             actor: $scope->actor,
             target: [
                 'projection' => $manifest->projection->value,
-                'panel_id' => $manifest->panelId,
+                'space' => $manifest->spaceId,
                 'range_digest' => $manifest->digest,
                 'checkpoint' => $manifest->checkpoint ?? '',
                 'reason_code' => (string) ($manifest->reason ?? $outcome->value),

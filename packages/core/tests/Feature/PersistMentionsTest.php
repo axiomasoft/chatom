@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * then writes one mention row per target — synchronously inside the send
  * transaction, right after PersistMessage. Without this pipe the mentions-inbox
  * (GET /mentions) would always be empty in production. Drives
- * MessageService::send end-to-end against the default-panel SQLite schema with
+ * MessageService::send end-to-end against the default-space SQLite schema with
  * Null drivers.
  *
  * Slice 1 changed the source of truth: mentions now come from structured

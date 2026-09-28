@@ -9,7 +9,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 /**
  * Builds the SHARED forum vote aggregate exposed on a post resource —
  * { score, up_count, down_count } from chatom_forum_message_vote_stats. It rides on
- * the MessageResource's panel-extras hook (withPanelExtras), so the forum adds its
+ * the MessageResource's space-extras hook (withSpaceExtras), so the forum adds its
  * aggregate to a post WITHOUT editing core's MessageResource: the block lands under
  * the resource's `extra.vote`. The per-viewer myVote is NOT here — that is the
  * viewer-scoped viewer_state.vote, merged separately so a cached shared resource never
@@ -21,7 +21,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 final class ForumPostVote
 {
     /**
-     * The panel-extras block for one post: { vote: { score, up_count, down_count } }
+     * The space-extras block for one post: { vote: { score, up_count, down_count } }
      * from the batch-loaded stats, all zero when the post carries no votes.
      *
      * @param  array<string, ForumMessageVoteStat>  $voteStats

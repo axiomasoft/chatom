@@ -19,7 +19,7 @@ use Chatom\Members\Models\ChannelMember;
  * The acting subject is a Chatable (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.
  *
- * Not final: a panel may swap in its own policy via Panel::policies(['channel' =>
+ * Not final: a space may swap in its own policy via Space::policies(['channel' =>
  * CustomChannelPolicy::class]) and reuse the grant logic through parent::. The
  * subclass must itself be `readonly` (PHP only lets a readonly class be extended
  * by another readonly class).
@@ -129,14 +129,14 @@ readonly class ChannelPolicy
         return $this->authorization->memberOf(
             channelId: (string) $channel->getKey(),
             userId: $actor->getChatomId(),
-            panel: $this->panelOf($channel),
+            space: $this->spaceOf($channel),
         );
     }
 
-    private function panelOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): ?string
     {
-        $panel = $channel->getAttribute('panel');
+        $space = $channel->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

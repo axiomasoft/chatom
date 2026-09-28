@@ -7,6 +7,6 @@
     "event_id": "message.unpinned:<id:2>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

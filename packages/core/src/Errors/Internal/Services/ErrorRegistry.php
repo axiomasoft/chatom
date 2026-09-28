@@ -40,8 +40,8 @@ use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Exceptions\MixedConnectionException;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Exceptions\StaleScopeException;
-use Chatom\Spaces\Exceptions\UnknownPanelConnectionException;
-use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
 use InvalidArgumentException;
 
@@ -101,8 +101,8 @@ final class ErrorRegistry
             $exception instanceof StorageDriverUnavailableException => ErrorCode::StorageDriverUnavailable,
             $exception instanceof UnknownExtensionException => ErrorCode::UnknownExtension,
             $exception instanceof UnknownFingerprintVersionException => ErrorCode::FingerprintVersion,
-            $exception instanceof UnknownPanelConnectionException => ErrorCode::UnknownPanelConnection,
-            $exception instanceof UnknownPanelException => ErrorCode::UnknownPanel,
+            $exception instanceof UnknownSpaceConnectionException => ErrorCode::UnknownSpaceConnection,
+            $exception instanceof UnknownSpaceException => ErrorCode::UnknownSpace,
             default => throw new InvalidArgumentException(
                 'Unregistered chatom exception ['.$exception::class.']. Add an ErrorCode row before throwing it.',
             ),

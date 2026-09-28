@@ -15,7 +15,7 @@
  *    the same props the default does — a stable contract, plan §4.1).
  *
  * Registries nest: a nested `provideComponents` shallow-merges over the parent's,
- * so a thread panel can swap just its composer while inheriting the rest.
+ * so a thread pane can swap just its composer while inheriting the rest.
  *
  * Type-safety: {@link ComponentOverrides} keys are a closed, documented set; each
  * value is a Vue {@link Component}. We keep the value type as `Component` (not a

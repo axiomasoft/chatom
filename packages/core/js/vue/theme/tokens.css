@@ -77,14 +77,14 @@
     --chatom-font-weight-semibold: 600;
 
     /* Spacing scale (4px base) */
-    --chatom-space-0: 0;
-    --chatom-space-1: 0.25rem; /* 4px */
-    --chatom-space-2: 0.5rem; /* 8px */
-    --chatom-space-3: 0.75rem; /* 12px */
-    --chatom-space-4: 1rem; /* 16px */
-    --chatom-space-5: 1.25rem; /* 20px */
-    --chatom-space-6: 1.5rem; /* 24px */
-    --chatom-space-8: 2rem; /* 32px */
+    --chatom-spacing-0: 0;
+    --chatom-spacing-1: 0.25rem; /* 4px */
+    --chatom-spacing-2: 0.5rem; /* 8px */
+    --chatom-spacing-3: 0.75rem; /* 12px */
+    --chatom-spacing-4: 1rem; /* 16px */
+    --chatom-spacing-5: 1.25rem; /* 20px */
+    --chatom-spacing-6: 1.5rem; /* 24px */
+    --chatom-spacing-8: 2rem; /* 32px */
 
     /* Radii */
     --chatom-radius-sm: 6px;
@@ -232,7 +232,7 @@
     /* Embeddable widget (U4c) */
     --chatom-z-widget: 2147483000;
     --chatom-launcher-size: 3.5rem;
-    --chatom-launcher-offset: var(--chatom-space-5);
+    --chatom-launcher-offset: var(--chatom-spacing-5);
     --chatom-launcher-bg: var(--chatom-color-primary);
     --chatom-launcher-bg-hover: var(--chatom-color-primary-hover);
     --chatom-launcher-fg: var(--chatom-color-on-primary);

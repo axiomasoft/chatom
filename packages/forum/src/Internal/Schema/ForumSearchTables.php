@@ -7,15 +7,15 @@ namespace Chatom\Forum\Internal\Schema;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum search projection table
  * (`chatom_forum_search_document`) — the DENORMALISED, one-row-per-post index the
- * forum search endpoint scans. Mirrors core's PanelTablesBuilder and the forum's
+ * forum search endpoint scans. Mirrors core's SpaceTablesBuilder and the forum's
  * ForumTables / ForumVoteTables: the migration stays a one-liner and the column shape
- * lives here, parameterised by the panel's IdStrategy so message_id / channel_id /
+ * lives here, parameterised by the space's IdStrategy so message_id / channel_id /
  * category_id / author_id match the messages / channels / actor key types
  * (uuid7 | ulid | bigint).
  *
@@ -37,15 +37,15 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumSearchTables
 {
-    public function createSearchTable(Panel $panel): void
+    public function createSearchTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumSearchDocument::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineSearchDocument(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumSearchDocument::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineSearchDocument(table: $table, space: $space);
         });
 
         // PostgreSQL-only: add the FTS column + GIN index on top of the portable
         // body_text baseline. Guarded so sqlite/mysql never see it (they use LIKE).
-        $this->addPostgresFullTextIndex(panel: $panel);
+        $this->addPostgresFullTextIndex(space: $space);
     }
 
     public function dropSearchTable(): void
@@ -56,7 +56,7 @@ final class ForumSearchTables
     /**
      * Columns of chatom_forum_search_document — one row per forum post:
      *   - message_id  (reference, PK) the indexed post; cascade FK to the forum
-     *                 panel's messages table so the doc dies with its post
+     *                 space's messages table so the doc dies with its post
      *   - channel_id  (reference) the topic channel — the forum-scope facet
      *   - category_id (reference, nullable) the topic's placement category (facet)
      *   - author_id   (actor) the post's sender (author facet)
@@ -71,9 +71,9 @@ final class ForumSearchTables
      * created_at (not timestamps()) is the sole time column: it is a real, non-null,
      * cursor-addressable key so the default recent sort paginates stably.
      */
-    public function defineSearchDocument(Blueprint $table, Panel $panel): void
+    public function defineSearchDocument(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->reference(table: $table, column: 'message_id');
         $ids->reference(table: $table, column: 'channel_id');
@@ -92,14 +92,14 @@ final class ForumSearchTables
         $table->index('category_id', 'chatom_forum_search_category_idx');
         $table->index('author_id', 'chatom_forum_search_author_idx');
 
-        // FK to the FORUM panel's messages table (forum_messages), resolved from the
-        // panel — never the default-panel Config::table('messages'). SQLite cannot
-        // reference the panel-bound table out of band, so the relation is app-enforced
+        // FK to the FORUM space's messages table (forum_messages), resolved from the
+        // space — never the default-space Config::table('messages'). SQLite cannot
+        // reference the space-bound table out of band, so the relation is app-enforced
         // there (the projection listener only ever writes for a real post).
         if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
-                ->on($panel->table('messages'))
+                ->on($space->table('messages'))
                 ->cascadeOnDelete();
         }
     }
@@ -115,7 +115,7 @@ final class ForumSearchTables
      * deterministic and language-agnostic for a mixed-locale forum; a host may swap it
      * for a language config in a later tuning pass.
      */
-    private function addPostgresFullTextIndex(Panel $panel): void
+    private function addPostgresFullTextIndex(Space $space): void
     {
         if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'pgsql') {
             return;
@@ -133,8 +133,8 @@ final class ForumSearchTables
         );
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

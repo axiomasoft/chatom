@@ -8,7 +8,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Votes\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Actions\CastVoteAction;
 use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
@@ -25,12 +25,12 @@ use Illuminate\Http\JsonResponse;
  * boundary); authorization flows through ForumVoteAuthorization (channel membership +
  * the InteractWithExtension grant on the topic's channel type) — a non-member gets a
  * 403 ActionNotAllowedException. No Eloquent calls live here: the message is resolved
- * through the panel-aware MessageRepository and the channel through the channel
+ * through the space-aware MessageRepository and the channel through the channel
  * service.
  */
 final class ForumVoteController extends Controller
 {
-    use ResolvesForumPanel;
+    use ResolvesForumSpace;
 
     public function __construct(
         private readonly Chatom $chatom,
@@ -66,12 +66,12 @@ final class ForumVoteController extends Controller
     }
 
     /**
-     * Resolve the route-bound message through the panel-aware repository, 404 on
+     * Resolve the route-bound message through the space-aware repository, 404 on
      * absence. The controller never queries Eloquent directly.
      */
     private function resolveMessage(CastVoteRequest $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if ($message === null) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");
@@ -81,12 +81,12 @@ final class ForumVoteController extends Controller
     }
 
     /**
-     * Resolve the post's channel through the channel service (panel-aware read), 404 on
+     * Resolve the post's channel through the channel service (space-aware read), 404 on
      * absence — the channel carries the membership + grant matrix the vote gate reads.
      */
     private function resolveChannel(CastVoteRequest $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

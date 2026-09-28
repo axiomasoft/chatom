@@ -32,7 +32,7 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
     $message = app(MessageService::class)->send($payload);
 
     OperationReceipt::query()->insert([
-        'panel_id' => 'default',
+        'space' => 'default',
         'actor_namespace' => 'user',
         'actor_id' => 'inflight-actor',
         'operation' => 'message.send',

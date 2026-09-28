@@ -7,7 +7,7 @@ namespace Chatom\Forum\Topics\Internal\Http\Resources;
 /**
  * Builds the accepted-answer flag exposed on a post resource — { is_accepted } — so the
  * client can highlight the post the topic marked as its answer. It rides on the
- * MessageResource's panel-extras hook (withPanelExtras), landing under the resource's
+ * MessageResource's space-extras hook (withSpaceExtras), landing under the resource's
  * `extra.is_accepted`, the same way ForumPostVote adds the vote aggregate WITHOUT
  * editing core's MessageResource.
  *
@@ -18,7 +18,7 @@ namespace Chatom\Forum\Topics\Internal\Http\Resources;
 final class ForumPostAccepted
 {
     /**
-     * The panel-extras block for one post: { is_accepted } — true only for the single
+     * The space-extras block for one post: { is_accepted } — true only for the single
      * post whose id equals the topic's accepted_message_id, false for every other post
      * (and for every post when the topic has no accepted answer yet).
      *

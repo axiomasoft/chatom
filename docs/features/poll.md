@@ -90,7 +90,7 @@ The poll **config** (question / options / `allowMultiselect`) lives only in the 
 POST {prefix}/messages/{message}/extensions/{instance}/actions   → chatom.extensions.actions
 ```
 
-The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message panel-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. A denied actor gets a **uniform `403`** raised *before* the instance is resolved (no info leak); an unknown node/child row is `404`; a non-interactive kind is `422`.
+The core interactive-extension endpoint (`ExtensionActionController`). It resolves the message space-aware, then delegates the whole transition to `ExtensionActionService`, which **gates the actor** (channel membership **plus the `InteractWithExtension` grant**) and routes a `vote` to `PollHandler` inside one `DB::transaction`. A denied actor gets a **uniform `403`** raised *before* the instance is resolved (no info leak); an unknown node/child row is `404`; a non-interactive kind is `422`.
 
 **Body** (`ExtensionActionRequest`):
 
@@ -98,7 +98,7 @@ The core interactive-extension endpoint (`ExtensionActionController`). It resolv
 | --- | --- | --- |
 | `action_id` | `required, string, max:64` | `vote` for a poll ballot. |
 | `value` | `nullable` | The chosen **option id** — a **string** (single-select) or an **array** of ids (multiselect). Never a positional index. |
-| `idempotency_key` | `required, string, max:128` | A client-supplied key so a retried action never double-applies. The retry is a panel receipt, not a cache TTL. It rechecks membership and does not run the handler again. |
+| `idempotency_key` | `required, string, max:128` | A client-supplied key so a retried action never double-applies. The retry is a space receipt, not a cache TTL. It rechecks membership and does not run the handler again. |
 
 ```json
 // single-select                       // multiselect
@@ -147,7 +147,7 @@ The response body **is** the source of truth for the actor's own view — the sh
 
 ## Live tally & broadcast
 
-After the ballot write, `PollHandler` recomputes the aggregate `{ tallies, totalVotes }` and writes it to the instance `data` **only when it actually changed** — the *transition-or-noop* seam `ExtensionActionService`'s `wasChanged()` gate reads. So a no-op re-vote leaves `data` untouched and **fires no event**; a real transition fans `extension.updated` out to the message's channel, **after-commit**, panel-aware:
+After the ballot write, `PollHandler` recomputes the aggregate `{ tallies, totalVotes }` and writes it to the instance `data` **only when it actually changed** — the *transition-or-noop* seam `ExtensionActionService`'s `wasChanged()` gate reads. So a no-op re-vote leaves `data` untouched and **fires no event**; a real transition fans `extension.updated` out to the message's channel, **after-commit**, space-aware:
 
 ```json
 {
@@ -190,11 +190,11 @@ The shared `tallies`/`totalVotes` ride the message's canonical `data`; the overl
 
 ## Schema
 
-Two tables, both keyed by the panel's [id strategy](/concepts/panels) so the keys match the rest of the panel schema (`uuid7` \| `ulid` \| `bigint`):
+Two tables, both keyed by the space's [id strategy](/concepts/spaces) so the keys match the rest of the space schema (`uuid7` \| `ulid` \| `bigint`):
 
 ### `chatom_poll_extensions` — the instance child row
 
-Built by **core's** `PanelTablesBuilder::createExtensionTable` (the migration is a one-liner), so the column shape never drifts from the shared stateful-extension schema: `instance_id`, a `message_id` FK (cascade), a smallint `version`, the aggregate `data` `json` (Laravel `$table->json()`, PostgreSQL `json` not `jsonb`), the cold `source_type`/`source_id` pointer, and the `(panel, message_id, instance_id)` idempotency unique. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
+Built by **core's** `SpaceTablesBuilder::createExtensionTable` (the migration is a one-liner), so the column shape never drifts from the shared stateful-extension schema: `instance_id`, a `message_id` FK (cascade), a smallint `version`, the aggregate `data` `json` (Laravel `$table->json()`, PostgreSQL `json` not `jsonb`), the cold `source_type`/`source_id` pointer, and the `(space, message_id, instance_id)` idempotency unique. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
 
 ### `chatom_poll_votes` — the per-ballot table
 
@@ -202,7 +202,7 @@ The source of truth the aggregate is recomputed from (modeled on `chatom_reactio
 
 | Column | Notes |
 | --- | --- |
-| `id` | per-panel id-strategy primary key |
+| `id` | per-space id-strategy primary key |
 | `poll_instance_id` | FK → `chatom_poll_extensions.id`, **`cascadeOnDelete`** — ballots die with the poll |
 | `user_id` | the voter (a `Chatable` key) |
 | `option_id` | the chosen `PollData` option id (the tally key), indexed |
@@ -221,8 +221,8 @@ php artisan migrate
 
 The instance-table migration must run **before** the votes-table migration (the file timestamps order them): `poll_instance_id` is a hard FK to `chatom_poll_extensions.id`, so a deleted poll takes its ballots with it.
 
-::: tip Single-panel by default
-Both migrations pin the **`default`** panel (`(new Panel)->id('default')`), and `PollExtension` / `PollVote` pin their physical table names. The package ships for a single-panel deployment; running the poll on a **non-default** panel is not wired in this slice (see [Known limitations](#known-limitations)).
+::: tip Single-space by default
+Both migrations pin the **`default`** space (`(new Space)->id('default')`), and `PollExtension` / `PollVote` pin their physical table names. The package ships for a single-space deployment; running the poll on a **non-default** space is not wired in this slice (see [Known limitations](#known-limitations)).
 :::
 
 ## Known limitations {#known-limitations}
@@ -231,7 +231,7 @@ This slice ships the vote round-trip and the live tally. Deliberately **out of s
 
 - **No poll closing / expiry.** A poll never locks — there is no "closed" state, no deadline, no result-freeze. Any member with the `InteractWithExtension` grant can vote (or re-vote) indefinitely.
 - **No anonymity.** Every ballot records the voter's `user_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
-- **Single-panel only.** The instance and votes tables are pinned to the `default` panel. A multi-panel deployment (a poll on a `forum_*` or other panel) is not wired — the model/table names and the migration panel are fixed, not resolved from the panel registry.
+- **Single-space only.** The instance and votes tables are pinned to the `default` space. A multi-space deployment (a poll on a `forum_*` or other space) is not wired — the model/table names and the migration space are fixed, not resolved from the space registry.
 - **No question edit.** The poll config is frozen into the document node at send; there is no endpoint to edit the question or the option set after the fact.
 
 ## See also

@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * N+1 avoidance: resolveMany() collects the stateful instanceIds across ALL the
  * visible messages, then loads the child rows in ONE query per child-model class
- * (a whereIn over message_id, panel-scoped), and groups them by
+ * (a whereIn over message_id, space-scoped), and groups them by
  * (message_id, instance_id) in memory — so a 50-message history page costs one
  * extra query per stateful kind, not one per node.
  */
@@ -40,9 +40,9 @@ final readonly class MessageExtensionResolver
      *
      * @return array<int, ResolvedExtension>
      */
-    public function resolve(Message $message, ?string $panel = null): array
+    public function resolve(Message $message, ?string $space = null): array
     {
-        return $this->resolveMany(messages: [$message], panel: $panel)[$this->key($message)] ?? [];
+        return $this->resolveMany(messages: [$message], space: $space)[$this->key($message)] ?? [];
     }
 
     /**
@@ -52,7 +52,7 @@ final readonly class MessageExtensionResolver
      * @param  iterable<int, Message>  $messages
      * @return array<string, array<int, ResolvedExtension>> message key => resolved extensions
      */
-    public function resolveMany(iterable $messages, ?string $panel = null): array
+    public function resolveMany(iterable $messages, ?string $space = null): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -60,7 +60,7 @@ final readonly class MessageExtensionResolver
             return [];
         }
 
-        $state = $this->loadChildState(messages: $messages, panel: $panel);
+        $state = $this->loadChildState(messages: $messages, space: $space);
 
         $resolved = [];
 
@@ -172,7 +172,7 @@ final readonly class MessageExtensionResolver
      * @param  array<string, Message>  $messages
      * @return array<string, array<string, array<string, mixed>>>
      */
-    private function loadChildState(array $messages, ?string $panel): array
+    private function loadChildState(array $messages, ?string $space): array
     {
         $messageIds = $this->messageIdMap(messages: $messages);
 
@@ -180,7 +180,7 @@ final readonly class MessageExtensionResolver
             return [];
         }
 
-        if (! $this->capabilities->forPanel($panel)->allowsRead(Capability::ExtensionChildStorage)) {
+        if (! $this->capabilities->forSpace($space)->allowsRead(Capability::ExtensionChildStorage)) {
             return [];
         }
 
@@ -191,7 +191,7 @@ final readonly class MessageExtensionResolver
                 modelClass: $modelClass,
                 messageIds: array_keys($messageIds),
                 idToKey: $messageIds,
-                panel: $panel,
+                space: $space,
             );
         }
 
@@ -204,12 +204,12 @@ final readonly class MessageExtensionResolver
      * @param  array<string, string>  $idToKey  message id => message key
      * @return array<string, array<string, mixed>> "{messageKey}\0{instanceId}" => data
      */
-    private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $panel): array
+    private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
         $query = (new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
 
-        if ($panel !== null && $panel !== '') {
-            $query->where('panel', $panel);
+        if ($space !== null && $space !== '') {
+            $query->where('space', $space);
         }
 
         $rows = [];

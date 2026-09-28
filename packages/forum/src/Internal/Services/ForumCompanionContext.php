@@ -5,64 +5,64 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Services;
 
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
-use Chatom\Forum\Exceptions\ForumPanelMisconfiguredException;
+use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 
 /**
  * Forum sidecar tables are one physical set per connection, bound to the
- * configured forum panel (D23 DATA-PANEL). A second dedicated panel that claims
+ * configured forum space (D23 DATA-SPACE). A second dedicated space that claims
  * the same companion table name on that connection fails before a write.
  * Distinct connections may reuse the name.
  */
 final class ForumCompanionContext
 {
-    public function __construct(private readonly ?PanelRegistry $registry = null) {}
+    public function __construct(private readonly ?SpaceRegistry $registry = null) {}
 
-    public function panel(): Panel
+    public function space(): Space
     {
-        return ($this->registry ?? app(PanelRegistry::class))->get((string) config('chatom-forum.panel', 'forum'));
+        return ($this->registry ?? app(SpaceRegistry::class))->get((string) config('chatom-forum.space', 'forum'));
     }
 
     /**
-     * @param  iterable<Panel>  $panels
+     * @param  iterable<Space>  $spaces
      */
-    public function assertSingleContext(iterable $panels, ?string $forumPanelId = null): void
+    public function assertSingleContext(iterable $spaces, ?string $forumSpaceId = null): void
     {
-        $forumPanelId ??= (string) config('chatom-forum.panel', 'forum');
+        $forumSpaceId ??= (string) config('chatom-forum.space', 'forum');
         $owners = [];
 
-        foreach ($panels as $panel) {
-            if ($panel->aliasOfId() !== null) {
+        foreach ($spaces as $space) {
+            if ($space->aliasOfId() !== null) {
                 continue;
             }
 
-            $ownsCompanion = $panel->getId() === $forumPanelId
-                || $this->claimsCompanionTable($panel);
+            $ownsCompanion = $space->getId() === $forumSpaceId
+                || $this->claimsCompanionTable($space);
 
             if (! $ownsCompanion) {
                 continue;
             }
 
-            $key = $panel->connectionName().'|'.ForumTopic::TABLE;
+            $key = $space->connectionName().'|'.ForumTopic::TABLE;
 
             if (isset($owners[$key])) {
-                throw ForumPanelMisconfiguredException::sharedCompanionTable(
-                    panelId: $panel->getId(),
+                throw ForumSpaceMisconfiguredException::sharedCompanionTable(
+                    spaceId: $space->getId(),
                     otherId: $owners[$key],
                     table: ForumTopic::TABLE,
                 );
             }
 
-            $owners[$key] = $panel->getId();
+            $owners[$key] = $space->getId();
         }
     }
 
-    private function claimsCompanionTable(Panel $panel): bool
+    private function claimsCompanionTable(Space $space): bool
     {
         try {
-            return $panel->table('forum_topics') === ForumTopic::TABLE;
+            return $space->table('forum_topics') === ForumTopic::TABLE;
         } catch (FrozenDefinitionException) {
             return false;
         }

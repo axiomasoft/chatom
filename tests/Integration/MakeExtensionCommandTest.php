@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Coverage of the chatom:make-extension generator command (Slice 7a). Mirrors
- * MakePanelCommandTest discipline: each test drives the artisan command in the
+ * MakeSpaceCommandTest discipline: each test drives the artisan command in the
  * Testbench app, asserts the per-flag set of files scaffolded into
  * app/Chatom/Extensions/<Studly>, reads their CONTENT (never relies on a file
  * being absent between runs), and the whole app/Chatom tree plus the temp
@@ -239,12 +239,12 @@ it('does NOT collapse a third-party vendor: acme.foo -> chatom_acme_foo_extensio
 
 // 3. Migration applies -------------------------------------------------------
 
-it('emits a child-table migration delegating to PanelTablesBuilder with the expected table name', function (): void {
+it('emits a child-table migration delegating to SpaceTablesBuilder with the expected table name', function (): void {
     Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
 
     $migration = File::get((string) generatedExtensionMigration($this->genDir));
 
-    expect($migration)->toContain('PanelTablesBuilder')
+    expect($migration)->toContain('SpaceTablesBuilder')
         ->toContain('createExtensionTable(')
         ->toContain('dropExtensionTable(')
         ->toContain('PollExtension::TABLE')
@@ -253,42 +253,42 @@ it('emits a child-table migration delegating to PanelTablesBuilder with the expe
 
 it('applies the generated child-table schema on SQLite via up()/down()', function (): void {
     // The generated migration delegates the column shape to
-    // PanelTablesBuilder::createExtensionTable(panel: default, tableName: TABLE).
+    // SpaceTablesBuilder::createExtensionTable(space: default, tableName: TABLE).
     // The app-namespace model class the file references is not autoloadable in
     // Testbench, so we exercise the SAME builder call the migration makes against
-    // the resolved table name, on a default-panel schema (the FK target messages
+    // the resolved table name, on a default-space schema (the FK target messages
     // table must exist first), then tear it down — proving the schema applies and
-    // reverses cleanly. Mirrors PanelMigrationGeneratorTest's up()/down() proof.
+    // reverses cleanly. Mirrors SpaceMigrationGeneratorTest's up()/down() proof.
     Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
 
     $tableName = 'chatom_acme_poll_extensions';
 
-    $panel = (new Panel)->id('default')->channelType('messaging');
+    $space = (new Space)->id('default')->channelType('messaging');
 
-    $registry = new PanelRegistry;
-    $registry->register($panel);
-    app()->instance(PanelRegistry::class, $registry);
+    $registry = new SpaceRegistry;
+    $registry->register($space);
+    app()->instance(SpaceRegistry::class, $registry);
 
-    $createdBase = ! Schema::hasTable($panel->table('channels'));
+    $createdBase = ! Schema::hasTable($space->table('channels'));
 
     if ($createdBase) {
-        (new PanelTablesBuilder)->createAll($panel);
+        (new SpaceTablesBuilder)->createAll($space);
     }
 
     try {
-        (new PanelTablesBuilder)->createExtensionTable(panel: $panel, tableName: $tableName);
+        (new SpaceTablesBuilder)->createExtensionTable(space: $space, tableName: $tableName);
 
         expect(Schema::hasTable($tableName))->toBeTrue()
             ->and(Schema::hasColumns($tableName, ['instance_id', 'message_id', 'version', 'data', 'source_type', 'source_id']))->toBeTrue();
 
-        (new PanelTablesBuilder)->dropExtensionTable($tableName);
+        (new SpaceTablesBuilder)->dropExtensionTable($tableName);
 
         expect(Schema::hasTable($tableName))->toBeFalse();
     } finally {
         Schema::dropIfExists($tableName);
 
         if ($createdBase) {
-            (new PanelTablesBuilder)->dropAll($panel);
+            (new SpaceTablesBuilder)->dropAll($space);
         }
     }
 });

@@ -5,29 +5,29 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Models;
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-panel member model for the forum panel (D13).
+ * Per-space member model for the forum space (D13).
  *
- * A thin CONCRETE subclass: HasChatomPanel resolves getTable() to the forum
- * panel's "members" table (forum_members) and the panel's id strategy, so the
+ * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
+ * space's "members" table (forum_members) and the space's id strategy, so the
  * core repositories rehydrate forum membership rows to the isolated table — never
  * a runtime $table footgun.
  */
 final class ForumMember extends ChannelMember
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
     protected string $chatomEntity = 'members';
 
     /**
-     * Read the panel name from config('chatom-forum.panel') — the single source the provider
-     * and side-table migrations also read — so renaming the forum panel re-points this
-     * concrete model to the right {panel}_* table. 'default' fails fast in the provider.
+     * Read the space name from config('chatom-forum.space') — the single source the provider
+     * and side-table migrations also read — so renaming the forum space re-points this
+     * concrete model to the right {space}_* table. 'default' fails fast in the provider.
      */
-    protected function chatomPanelName(): string
+    protected function chatomSpaceName(): string
     {
-        return (string) config('chatom-forum.panel', 'forum');
+        return (string) config('chatom-forum.space', 'forum');
     }
 }

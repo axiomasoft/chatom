@@ -9,6 +9,6 @@
     "event_id": "<id:3>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
+    "space": "default",
     "version": 1
 }

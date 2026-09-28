@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
 
-use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Subscriptions\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Actions\DeleteSubscriptionAction;
@@ -31,7 +31,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  */
 final class ForumSubscriptionController extends Controller
 {
-    use ResolvesForumPanel;
+    use ResolvesForumSpace;
 
     public function __construct(
         private readonly SetSubscriptionAction $setSubscription,
@@ -74,7 +74,7 @@ final class ForumSubscriptionController extends Controller
                 targetId: $request->targetId(),
                 level: $request->level(),
             ),
-            panel: $this->panel($request),
+            space: $this->space($request),
         );
 
         return ForumSubscriptionResource::make($subscription)

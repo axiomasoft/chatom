@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 
 /**
  * Thin HTTP entry for the interactive-extension action round-trip (Slice 6a),
- * symmetric with ReactionController: resolve the message panel-aware through the
+ * symmetric with ReactionController: resolve the message space-aware through the
  * read repository, delegate the whole transition to ExtensionActionService (which
  * routes to the kind's handler — the handler owns authorization AND the idempotent
  * state change), and return the actor's projected state. No Eloquent calls and no
@@ -50,7 +50,7 @@ final class ExtensionActionController extends Controller
             value: $request->value(),
             actor: $this->actor($request),
             idempotencyKey: $request->idempotencyKey(),
-            panel: $this->panel($request),
+            space: $this->space($request),
         );
 
         return new JsonResponse(data: ['data' => $state]);
@@ -58,7 +58,7 @@ final class ExtensionActionController extends Controller
 
     private function resolveMessage(Request $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if (! $message instanceof Message) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");

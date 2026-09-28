@@ -3,6 +3,21 @@
 declare(strict_types=1);
 use Symfony\Component\Process\Process;
 
+/** @return array<string, string> */
+function coreCompanionResidueTermRenames(): array
+{
+    // Golden owns the historical spellings of the accepted wire terminology.
+    $map = json_decode((string) file_get_contents(__DIR__.'/../Golden/rename-map.json'), true, flags: JSON_THROW_ON_ERROR);
+    $terms = [];
+    foreach ($map['keys'] as $old => $new) {
+        $terms[$old] = $new;
+        $terms[ucfirst($old)] = ucfirst($new);
+        $terms[strtoupper($old)] = strtoupper($new);
+    }
+
+    return $terms;
+}
+
 /** @return list<string> */
 function coreCompanionResidueProblems(string $root, string $manifest, ?string $base = null): array
 {
@@ -53,7 +68,9 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         $previous = json_decode($base, true, flags: JSON_THROW_ON_ERROR);
         $limits = [];
         foreach ($previous['entries'] as $entry) {
-            $limits[$entry['path']."\n".$entry['pattern']] = $entry['max'];
+            // D23 changes spelling only; the complete regex and limit remain binding.
+            $pattern = strtr($entry['pattern'], coreCompanionResidueTermRenames());
+            $limits[$entry['path']."\n".$pattern] = $entry['max'];
         }
         foreach ($entries as $entry) {
             $key = $entry['path']."\n".$entry['pattern'];
@@ -106,4 +123,32 @@ test('core companion residue matches the shrink-only inventory', function (): vo
         }
     }
     expect(coreCompanionResidueProblems($root, $manifest, $base))->toBe([]);
+});
+
+test('residue terminology renames preserve the inventory and reject larger limits or broader patterns', function (): void {
+    $root = dirname(__DIR__, 2);
+    $manifest = __DIR__.'/core-companion-residue.json';
+    $data = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR);
+    $previous = $data;
+    foreach ($previous['entries'] as &$entry) {
+        $entry['pattern'] = strtr($entry['pattern'], array_flip(coreCompanionResidueTermRenames()));
+    }
+    unset($entry);
+    $base = json_encode($previous, JSON_THROW_ON_ERROR);
+    expect(coreCompanionResidueProblems($root, $manifest, $base))->toBe([]);
+    $temporary = tempnam(sys_get_temp_dir(), 'chatom-residue-');
+
+    try {
+        $data['entries'][0]['max']++;
+        file_put_contents($temporary, json_encode($data, JSON_THROW_ON_ERROR));
+        expect(coreCompanionResidueProblems($root, $temporary, $base))
+            ->toContain('residue inventory growth: '.$data['entries'][0]['path']);
+        $data['entries'][0]['max']--;
+        $data['entries'][0]['pattern'] = '~attachment~i';
+        file_put_contents($temporary, json_encode($data, JSON_THROW_ON_ERROR));
+        expect(coreCompanionResidueProblems($root, $temporary, $base))
+            ->toContain('residue inventory growth: '.$data['entries'][0]['path']);
+    } finally {
+        unlink($temporary);
+    }
 });

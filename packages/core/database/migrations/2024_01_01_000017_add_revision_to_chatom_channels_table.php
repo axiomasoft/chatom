@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -11,9 +11,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $panel = (new Panel)->id('default');
-        $schema = PanelTransaction::schema($panel);
-        $table = $panel->table('channels');
+        $space = (new Space)->id('default');
+        $schema = SpaceTransaction::schema($space);
+        $table = $space->table('channels');
 
         if (! $schema->hasColumn($table, 'revision')) {
             $schema->table($table, static function (Blueprint $blueprint): void {
@@ -24,9 +24,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        $panel = (new Panel)->id('default');
-        $schema = PanelTransaction::schema($panel);
-        $table = $panel->table('channels');
+        $space = (new Space)->id('default');
+        $schema = SpaceTransaction::schema($space);
+        $table = $space->table('channels');
 
         if ($schema->hasColumn($table, 'revision')) {
             $schema->table($table, static function (Blueprint $blueprint): void {

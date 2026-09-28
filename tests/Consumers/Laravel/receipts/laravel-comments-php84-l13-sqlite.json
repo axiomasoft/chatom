@@ -39,7 +39,7 @@
             "site_a_connection": "site_a",
             "site_b_connection": "site_b",
             "cache_keys_distinct": true,
-            "job_panel": "site_a",
+            "job_space": "site_a",
             "http_isolated": true
         },
         "ux05": {

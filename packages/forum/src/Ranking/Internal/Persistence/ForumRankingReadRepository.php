@@ -7,8 +7,8 @@ namespace Chatom\Forum\Ranking\Internal\Persistence;
 use Chatom\Forum\Ranking\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Collection;
  * The two aggregates are batched by channel_id (one grouped query each, no per-topic
  * N+1). Vote score is the sum over a topic's posts of forum_message_vote_stats.score
  * (up − down); reply count is the topic's post count minus the OP. Both read the
- * FORUM panel's message table (forum_messages) via the per-panel ForumMessage model,
+ * FORUM space's message table (forum_messages) via the per-space ForumMessage model,
  * never the default messenger.
  */
 final readonly class ForumRankingReadRepository
@@ -44,7 +44,7 @@ final readonly class ForumRankingReadRepository
     public function lockDirtyChunk(int $limit): Collection
     {
         $topics = ForumTopic::TABLE;
-        $channels = $this->panelTable('channels');
+        $channels = $this->spaceTable('channels');
 
         $query = ForumTopic::query()
             ->select("{$topics}.*")
@@ -112,7 +112,7 @@ final readonly class ForumRankingReadRepository
      */
     private function voteScoreByChannel(array $channelIds): array
     {
-        $messages = $this->panelTable('messages');
+        $messages = $this->spaceTable('messages');
         $stats = ForumMessageVoteStat::TABLE;
 
         $rows = ForumMessageVoteStat::query()
@@ -141,7 +141,7 @@ final readonly class ForumRankingReadRepository
      */
     private function replyCountByChannel(array $channelIds): array
     {
-        $rows = $this->panelConnection()->table($this->panelTable('messages'))
+        $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
             ->whereIn('channel_id', $channelIds)
             ->groupBy('channel_id')
             ->selectRaw('channel_id, COUNT(*) as post_count')
@@ -157,21 +157,21 @@ final readonly class ForumRankingReadRepository
     }
 
     /**
-     * The physical name of a forum-panel table (channels|messages), resolved from the
-     * PanelRegistry — the SINGLE source shared with the provider, the per-panel models
-     * and the side-table migrations — so a renamed forum panel re-points every read.
+     * The physical name of a forum-space table (channels|messages), resolved from the
+     * SpaceRegistry — the SINGLE source shared with the provider, the per-space models
+     * and the side-table migrations — so a renamed forum space re-points every read.
      * Resolved lazily at call time (never at construction) so it binds after the
      * registry is built.
      */
-    private function panelTable(string $entity): string
+    private function spaceTable(string $entity): string
     {
-        return app(PanelRegistry::class)
-            ->get((string) config('chatom-forum.panel', 'forum'))
+        return app(SpaceRegistry::class)
+            ->get((string) config('chatom-forum.space', 'forum'))
             ->table($entity);
     }
 
-    private function panelConnection(): Connection
+    private function spaceConnection(): Connection
     {
-        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum')));
+        return SpaceTransaction::connection(app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum')));
     }
 }

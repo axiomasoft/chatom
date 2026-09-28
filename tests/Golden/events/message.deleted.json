@@ -9,7 +9,7 @@
     "event_id": "message.deleted:<id:2>:2",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
     "resource_revision": 2,
+    "space": "default",
     "version": 1
 }

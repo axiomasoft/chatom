@@ -19,7 +19,7 @@ use Chatom\Messages\Data\SendMessageData;
  */
 final readonly class MessageSendFingerprint
 {
-    public static function version1(SendMessageData $data, string $panelId): OperationFingerprint
+    public static function version1(SendMessageData $data, string $spaceId): OperationFingerprint
     {
         $actor = ActorIdentity::from($data->sender);
         $intent = [
@@ -27,7 +27,7 @@ final readonly class MessageSendFingerprint
             'actor_namespace' => $actor->namespace,
             'body' => $data->body,
             'channel_id' => $data->channelId,
-            'panel_id' => $panelId,
+            'space' => $spaceId,
             'silent' => $data->silent,
             'type' => $data->type->value,
         ];

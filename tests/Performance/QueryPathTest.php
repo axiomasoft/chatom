@@ -184,13 +184,13 @@ it('keeps QRY-EXT-VIEWER query count flat as the page grows (A15)', function ():
     $small = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
         messages: $messages->take(2),
         viewer: $viewer,
-        panel: 'default',
+        space: 'default',
         channelId: (string) $this->dataset->hotChannel->getKey(),
     ))->count();
     $large = QueryProbe::capture(fn () => app(ViewerProjection::class)->forPage(
         messages: $messages,
         viewer: $viewer,
-        panel: 'default',
+        space: 'default',
         channelId: (string) $this->dataset->hotChannel->getKey(),
     ))->count();
 

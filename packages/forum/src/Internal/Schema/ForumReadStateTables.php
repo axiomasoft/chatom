@@ -8,15 +8,15 @@ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum read-tracking + subscription tables — the
  * per-viewer topic watermark (`chatom_forum_topic_user_state`) and the explicit watch
- * subscriptions (`chatom_forum_subscriptions`). Mirrors core's PanelTablesBuilder,
+ * subscriptions (`chatom_forum_subscriptions`). Mirrors core's SpaceTablesBuilder,
  * poll's PollTables and the forum's ForumTables / ForumVoteTables: the migration stays
- * a one-liner and the column shape lives here, parameterised by the panel's IdStrategy
+ * a one-liner and the column shape lives here, parameterised by the space's IdStrategy
  * so member_id / channel_id / target_id match the actor / channels key type
  * (uuid7 | ulid | bigint).
  *
@@ -24,14 +24,14 @@ use Illuminate\Database\Schema\Blueprint;
  * last_read_at on channel_members): a forum uses a forward-only HIGH-WATERMARK
  * (last_seen_post_number) so "unread / new-since" derives from the topic's latest post
  * ordinal, not a single message cursor. It is a package side table keyed to the FORUM
- * panel, never a core column.
+ * space, never a core column.
  */
 final class ForumReadStateTables
 {
-    public function createReadStateTables(Panel $panel): void
+    public function createReadStateTables(Space $space): void
     {
-        $this->createTopicUserStateTable(panel: $panel);
-        $this->createSubscriptionsTable(panel: $panel);
+        $this->createTopicUserStateTable(space: $space);
+        $this->createSubscriptionsTable(space: $space);
     }
 
     public function dropReadStateTables(): void
@@ -58,11 +58,11 @@ final class ForumReadStateTables
      *                            batched read-path lookup (member_id=? AND channel_id IN)
      *
      * FK on channel_id is added on a real RDBMS; SQLite cannot reference the
-     * panel-bound channels table out of band, so the relation is app-enforced there.
+     * space-bound channels table out of band, so the relation is app-enforced there.
      */
-    public function defineTopicUserState(Blueprint $table, Panel $panel): void
+    public function defineTopicUserState(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->actor(table: $table, column: 'member_id');
         $ids->reference(table: $table, column: 'channel_id');
@@ -74,19 +74,19 @@ final class ForumReadStateTables
 
         $table->primary(['member_id', 'channel_id']);
 
-        // FK to the FORUM panel's channels table (forum_channels), resolved from the
-        // panel — never the default-panel Config::table('channels') (chatom_channels).
+        // FK to the FORUM space's channels table (forum_channels), resolved from the
+        // space — never the default-space Config::table('channels') (chatom_channels).
         if (ForumSchemaConnection::schema()->getConnection()->getDriverName() !== 'sqlite') {
             $table->foreign('channel_id')
                 ->references('id')
-                ->on($panel->table('channels'))
+                ->on($space->table('channels'))
                 ->cascadeOnDelete();
         }
     }
 
     /**
      * Columns of chatom_forum_subscriptions — an explicit watch subscription:
-     *   - id         (key)     panel IdStrategy surrogate key (uuid7 | ulid | bigint)
+     *   - id         (key)     space IdStrategy surrogate key (uuid7 | ulid | bigint)
      *   - member_id  (actor)   the subscriber
      *   - target_type (string) one of topic | category | tag — the kind of thing watched
      *   - target_id  (string)  the watched entity's id (a channel id for topic, a
@@ -99,9 +99,9 @@ final class ForumReadStateTables
      *   - index (target_type, target_id) the later notification fan-out's watcher scan
      *                          (deferred slice), and the batched muted-topic lookup here
      */
-    public function defineSubscriptions(Blueprint $table, Panel $panel): void
+    public function defineSubscriptions(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->key(table: $table);
         $ids->actor(table: $table, column: 'member_id');
@@ -115,22 +115,22 @@ final class ForumReadStateTables
         $table->index(['target_type', 'target_id'], 'chatom_forum_subscriptions_target_idx');
     }
 
-    private function createTopicUserStateTable(Panel $panel): void
+    private function createTopicUserStateTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumTopicUserState::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineTopicUserState(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumTopicUserState::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineTopicUserState(table: $table, space: $space);
         });
     }
 
-    private function createSubscriptionsTable(Panel $panel): void
+    private function createSubscriptionsTable(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumSubscription::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineSubscriptions(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumSubscription::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineSubscriptions(table: $table, space: $space);
         });
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

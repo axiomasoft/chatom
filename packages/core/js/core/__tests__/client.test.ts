@@ -154,10 +154,10 @@ describe("messages.list (cursor pagination)", () => {
 });
 
 describe("channels.list filters", () => {
-  it("threads type, include_archived and panel into the query", async () => {
+  it("threads type, include_archived and space into the query", async () => {
     const { chat, fake } = client(
       [{ json: { data: [], links: {}, meta: {} } }],
-      { panel: "crm" },
+      { space: "crm" },
     );
 
     await chat.channels.list({ type: "group", include_archived: true });
@@ -165,18 +165,18 @@ describe("channels.list filters", () => {
     const url = new URL(fake.last().url);
     expect(url.searchParams.get("type")).toBe("group");
     expect(url.searchParams.get("include_archived")).toBe("true");
-    expect(url.searchParams.get("panel")).toBe("crm");
+    expect(url.searchParams.get("space")).toBe("crm");
   });
 
-  it("lets a per-call panel override the client default", async () => {
+  it("lets a per-call space override the client default", async () => {
     const { chat, fake } = client(
       [{ json: { data: [], links: {}, meta: {} } }],
-      { panel: "crm" },
+      { space: "crm" },
     );
 
-    await chat.channels.list({ panel: "support" });
+    await chat.channels.list({ space: "support" });
 
-    expect(new URL(fake.last().url).searchParams.get("panel")).toBe("support");
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("support");
   });
 });
 

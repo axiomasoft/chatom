@@ -13,14 +13,14 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use finfo;
 use Illuminate\Http\UploadedFile;
@@ -32,7 +32,7 @@ use Throwable;
  * exposes its opaque row id as a send token; the storage locator stays private
  * until a same-actor, same-channel send finalizes the row.
  *
- * Validation here mirrors the ValidateAttachments send-pipe — same per-panel
+ * Validation here mirrors the ValidateAttachments send-pipe — same per-space
  * config keys (attachments.allowed_types / attachments.max_size) and the same
  * exceptions/codes — so an upload that succeeds cannot be rejected at send time
  * for type or size.
@@ -41,28 +41,28 @@ final readonly class AttachmentService
 {
     public function __construct(
         private ChatManager $manager,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private AttachmentProbe $probe,
-        private PanelPolicyResolver $policies,
+        private SpacePolicyResolver $policies,
     ) {}
 
     /**
-     * Validate the upload against the channel's panel settings, store the binary
-     * via the (panel-aware) StorageDriver and return its metadata. The type is
-     * inferred from the file's MIME; the stored path is namespaced per panel and
+     * Validate the upload against the channel's space settings, store the binary
+     * via the (space-aware) StorageDriver and return its metadata. The type is
+     * inferred from the file's MIME; the stored path is namespaced per space and
      * channel, with the staging row's opaque ID as its final segment.
      */
-    public function upload(Channel $channel, UploadedFile $file, ?string $panel = null, ?Chatable $actor = null): Attachment
+    public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Chatable $actor = null): Attachment
     {
         if (! $actor instanceof Chatable) {
             throw new MessageRejectedException(reason: 'attachment_owner_required');
         }
 
-        $resolved = $this->panels->get($panel ?? 'default');
-        PanelTransaction::assertSame(panel: $resolved, model: $channel);
+        $resolved = $this->spaces->get($space ?? 'default');
+        SpaceTransaction::assertSame(space: $resolved, model: $channel);
 
         if (! $resolved->featureEnabled('attachments')) {
-            throw new AttachmentsDisabledException('Attachments are disabled for this panel.');
+            throw new AttachmentsDisabledException('Attachments are disabled for this space.');
         }
 
         if (! $this->policies->forChannel($channel)->view($actor, $channel)) {
@@ -74,8 +74,8 @@ final readonly class AttachmentService
         $type = $this->typeFromMime(mime: $serverMime);
         $sizeBytes = (int) $file->getSize();
 
-        $this->assertTypeAllowed(type: $type, panel: $resolved);
-        $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, panel: $resolved);
+        $this->assertTypeAllowed(type: $type, space: $resolved);
+        $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, space: $resolved);
 
         $driverName = $resolved->driverOverride('storage') ?? (string) config('chatom.drivers.storage', 'null');
         $driver = $this->manager->storageDriver($driverName);
@@ -86,7 +86,7 @@ final readonly class AttachmentService
 
         // The staging row must commit before bytes are written. An enclosing
         // transaction could roll that row back after the driver persisted bytes.
-        if (PanelTransaction::connection($resolved)->transactionLevel() > 0) {
+        if (SpaceTransaction::connection($resolved)->transactionLevel() > 0) {
             throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
         }
 
@@ -95,7 +95,7 @@ final readonly class AttachmentService
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $row);
+        SpaceTransaction::assertSame(space: $resolved, model: $row);
 
         $row->fill([
             'message_id' => null,
@@ -113,12 +113,12 @@ final readonly class AttachmentService
         $row->save();
 
         $token = (string) $row->getKey();
-        $key = $this->pathFor(channel: $channel, panel: $resolved).'/'.$token;
+        $key = $this->pathFor(channel: $channel, space: $resolved).'/'.$token;
         $row->fill(['url' => $token, 'storage_key' => $driver->locator($key)]);
         $row->save();
 
         try {
-            return PanelTransaction::run($resolved, function () use ($row, $driver, $file, $key, $type): Attachment {
+            return SpaceTransaction::run($resolved, function () use ($row, $driver, $file, $key, $type): Attachment {
                 $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
@@ -143,7 +143,7 @@ final readonly class AttachmentService
             });
         } catch (Throwable $exception) {
             try {
-                PanelTransaction::run($resolved, function () use ($row, $driver): void {
+                SpaceTransaction::run($resolved, function () use ($row, $driver): void {
                     $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first();
 
                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
@@ -203,13 +203,13 @@ final readonly class AttachmentService
     }
 
     /**
-     * Reject a type outside the panel's allow-list (empty list = allow all). Same
+     * Reject a type outside the space's allow-list (empty list = allow all). Same
      * code (attachment_type_not_allowed) the send pipe raises.
      */
-    private function assertTypeAllowed(AttachmentType $type, Panel $panel): void
+    private function assertTypeAllowed(AttachmentType $type, Space $space): void
     {
         /** @var array<int, string> $allowed */
-        $allowed = AttachmentsConfig::setting($panel, 'allowed_types', []);
+        $allowed = AttachmentsConfig::setting($space, 'allowed_types', []);
 
         if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
@@ -220,9 +220,9 @@ final readonly class AttachmentService
      * Reject an oversized upload against the per-type ceiling (0/unset = unbounded).
      * Same exception the send pipe raises, carrying both limits for the 413 body.
      */
-    private function assertWithinSizeLimit(AttachmentType $type, int $sizeBytes, Panel $panel): void
+    private function assertWithinSizeLimit(AttachmentType $type, int $sizeBytes, Space $space): void
     {
-        $maxBytes = $this->maxBytes(type: $type->value, panel: $panel);
+        $maxBytes = $this->maxBytes(type: $type->value, space: $space);
 
         if ($maxBytes > 0 && $sizeBytes > $maxBytes) {
             throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $sizeBytes);
@@ -233,26 +233,26 @@ final readonly class AttachmentService
      * The per-type byte ceiling, falling back to the global default. A zero or
      * unset limit means "unbounded" (mirrors ValidateAttachments).
      */
-    private function maxBytes(string $type, Panel $panel): int
+    private function maxBytes(string $type, Space $space): int
     {
         /** @var array<string, int> $perType */
-        $perType = AttachmentsConfig::setting($panel, 'max_size', []);
+        $perType = AttachmentsConfig::setting($space, 'max_size', []);
 
         return (int) ($perType[$type] ?? $perType['default'] ?? 0);
     }
 
     /**
-     * The storage directory prefix for an upload: namespaced per panel and channel
+     * The storage directory prefix for an upload: namespaced per space and channel
      * so binaries stay separable. The caller appends the opaque staging row ID.
      */
-    private function pathFor(Channel $channel, Panel $panel): string
+    private function pathFor(Channel $channel, Space $space): string
     {
-        return "chatom/{$this->panelSegment($panel)}/{$channel->getKey()}";
+        return "chatom/{$this->spaceSegment($space)}/{$channel->getKey()}";
     }
 
-    private function panelSegment(Panel $panel): string
+    private function spaceSegment(Space $space): string
     {
-        $segment = Str::slug($panel->getId());
+        $segment = Str::slug($space->getId());
 
         return $segment === '' ? 'default' : $segment;
     }

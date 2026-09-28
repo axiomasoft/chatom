@@ -13,7 +13,7 @@ namespace Chatom\Configuration;
 final class Config
 {
     /**
-     * Resolve a default-panel table name by its config key.
+     * Resolve a default-space table name by its config key.
      */
     public static function table(string $key): string
     {
@@ -187,22 +187,22 @@ final class Config
     }
 
     /**
-     * The raw list of registered panel provider FQCN (config-cache safe).
+     * The raw list of registered space provider FQCN (config-cache safe).
      *
      * @return array<int, class-string>
      */
-    public static function panels(): array
+    public static function spaces(): array
     {
-        return config('chatom.panels', []);
+        return config('chatom.spaces', []);
     }
 
     /**
-     * The default-panel provider FQCN, or null when none is configured.
+     * The default-space provider FQCN, or null when none is configured.
      *
      * @return class-string|null
      */
-    public static function defaultPanel(): ?string
+    public static function defaultSpace(): ?string
     {
-        return config('chatom.default_panel');
+        return config('chatom.default_space');
     }
 }

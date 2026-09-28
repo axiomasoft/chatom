@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -24,19 +24,19 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     DB::purge('fanout_a');
     DB::purge('fanout_b');
 
-    $panel = (new Panel)->id('fanout')->connection('fanout_a')->tablePrefix($prefix);
-    (new PanelTablesBuilder)->createAll($panel);
+    $space = (new Space)->id('fanout')->connection('fanout_a')->tablePrefix($prefix);
+    (new SpaceTablesBuilder)->createAll($space);
 
     $left = DB::connection('fanout_a');
     $endpointId = (string) Str::uuid7();
-    $left->table($panel->table('webhook_endpoints'))->insert([
+    $left->table($space->table('webhook_endpoints'))->insert([
         'id' => $endpointId,
         'url' => 'https://hooks.test/pg',
         'events' => json_encode(['message.created']),
         'signing_secret' => 'topsecret',
         'is_active' => true,
         'revision' => 1,
-        'panel' => 'fanout',
+        'space' => 'fanout',
         'allow_cross_scope' => false,
         'failure_count' => 0,
         'created_at' => now(),
@@ -44,10 +44,10 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     ]);
 
     $stage = function (string $connection) use ($prefix): void {
-        $bound = (new Panel)->id('fanout')->connection($connection)->tablePrefix($prefix);
-        app(PanelRegistry::class)->register($bound);
+        $bound = (new Space)->id('fanout')->connection($connection)->tablePrefix($prefix);
+        app(SpaceRegistry::class)->register($bound);
         OutboundIntent::stage(
-            panel: $bound,
+            space: $bound,
             event: OutboxEvent::MessageCreated,
             eventId: 'message.created:pg',
             payload: ['channel_id' => 'c-1'],
@@ -58,11 +58,11 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     $stage('fanout_a');
     $stage('fanout_b');
 
-    expect($left->table($panel->table('outbox'))->where('event_id', 'message.created:pg')->count())->toBe(1)
-        ->and($left->table($panel->table('webhook_deliveries'))->where('event_id', 'message.created:pg')->count())->toBe(1);
+    expect($left->table($space->table('outbox'))->where('event_id', 'message.created:pg')->count())->toBe(1)
+        ->and($left->table($space->table('webhook_deliveries'))->where('event_id', 'message.created:pg')->count())->toBe(1);
 
-    PanelTransaction::connection($panel);
-    (new PanelTablesBuilder)->dropAll($panel);
+    SpaceTransaction::connection($space);
+    (new SpaceTablesBuilder)->dropAll($space);
     DB::purge('fanout_a');
     DB::purge('fanout_b');
 })->skip(

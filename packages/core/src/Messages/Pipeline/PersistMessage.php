@@ -46,7 +46,7 @@ final readonly class PersistMessage implements MessagePipe
                 'silent' => $data->silent,
                 'extra_data' => $data->extraData === [] ? null : $data->extraData,
             ],
-            panel: $data->panel,
+            space: $data->space,
         );
     }
 }

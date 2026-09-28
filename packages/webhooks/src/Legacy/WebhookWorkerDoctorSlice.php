@@ -6,7 +6,7 @@ namespace Chatom\Webhooks\Legacy;
 
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Contracts\Config\Repository;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
@@ -19,7 +19,7 @@ final readonly class WebhookWorkerDoctorSlice implements DoctorSliceContributor
         return 'DOC-WORKER';
     }
 
-    public function slice(Panel $panel): array
+    public function slice(Space $space): array
     {
         $timeout = (int) $this->config->get('chatom-webhooks.timeout', 10);
         $lease = (int) $this->config->get('chatom-webhooks.lease_seconds', 40);

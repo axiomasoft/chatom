@@ -14,7 +14,7 @@ use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -69,7 +69,7 @@ if ($kernel->call('migrate', ['--force' => true, '--no-interaction' => true]) !=
 // catch a core service still referring to a class moved to chatom-delivery.
 if (! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider'])) {
     OutboundIntent::stage(
-        panel: $app->make(PanelRegistry::class)->get('default'),
+        space: $app->make(SpaceRegistry::class)->get('default'),
         event: OutboxEvent::MessageCreated,
         eventId: 'consumer-smoke:event',
         payload: ['channel_id' => 'consumer-smoke'],

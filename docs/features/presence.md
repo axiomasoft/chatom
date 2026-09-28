@@ -47,7 +47,7 @@ Chatom::readReceipts()->markRead(channel: $channel, reader: $user, upTo: $messag
 
 What it does, in order:
 
-1. Resolves the reader's membership on the channel's panel. **If the reader is not an active member, it is a no-op.**
+1. Resolves the reader's membership on the channel's space. **If the reader is not an active member, it is a no-op.**
 2. Picks the target message — `$upTo` when given, otherwise the channel's latest message. **If the channel has no messages, it is a no-op.**
 3. Writes `last_read_message_id` / `last_read_at` and resets the unread counter.
 4. Compares the new cursor to the old one. `MessagesRead` is dispatched **only when the cursor actually moved forward** — re-marking the same position advances nothing and stays silent.
@@ -64,7 +64,7 @@ $count = Chatom::readReceipts()->unreadCount(channel: $channel, actor: $user); /
 
 // Unread across every channel the actor is an active member of.
 $badge = Chatom::readReceipts()->totalUnread(actor: $user);            // int
-$badge = Chatom::readReceipts()->totalUnread(actor: $user, panel: 'support'); // scoped to a panel
+$badge = Chatom::readReceipts()->totalUnread(actor: $user, space: 'support'); // scoped to a space
 ```
 
 The count is derived from the cursor: it counts messages **after** `last_read_message_id`, and deliberately **excludes**:
@@ -102,7 +102,7 @@ Body (all optional):
 | Field | Type | Notes |
 | --- | --- | --- |
 | `up_to` | string \| null | Message id to advance the cursor to. Absent / null → the channel's latest. |
-| `panel` | string | Panel selector; absent → default panel. |
+| `space` | string | Space selector; absent → default space. |
 
 ::: code-group
 ```http [Request]
@@ -162,7 +162,7 @@ $ids = Chatom::typing()->typingIn($channel); // Collection<int, string>
 | `stop()` | `TypingStopped` | `typing.stopped` | `{ channel_id, user_id }` |
 
 ::: warning Typing broadcast uses the default driver
-Unlike the message send pipeline, the typing broadcast resolves the broadcast driver **without a panel-level override**: the typing API carries no panel context, so there is no panel to read a `driverOverride('broadcast')` from. The default driver is used by design. A panel-aware typing broadcast is deferred until the typing API gains a panel selector.
+Unlike the message send pipeline, the typing broadcast resolves the broadcast driver **without a space-level override**: the typing API carries no space context, so there is no space to read a `driverOverride('broadcast')` from. The default driver is used by design. A space-aware typing broadcast is deferred until the typing API gains a space selector.
 :::
 
 ### REST — typing
@@ -343,4 +343,4 @@ See [Events & console commands](/reference/events-and-commands) for the full eve
 - The route prefix is configurable (`route.prefix`, default `api/v1/chatom`); paths above use that default.
 - Read state, typing and presence each broadcast / fan out independently of the message tables — see [Realtime broadcasting](/realtime/broadcasting).
 - For the full HTTP surface and error-code mapping, see the [REST API reference](/reference/rest-api).
-- For per-panel isolation of members, channels and drivers, see [Panels](/concepts/panels).
+- For per-space isolation of members, channels and drivers, see [Spaces](/concepts/spaces).

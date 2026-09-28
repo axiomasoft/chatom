@@ -14,7 +14,7 @@ Accepted. Applies to every chatom package (core plus feature packages such as `a
 
 chatom's `src/` layout was tried once as domain-first (`src/Channels/{Model,Service,Repository}`, `src/Messages/{...}`) and rolled back in favor of **technical layers at the root, with domain sub-folders inside them**. This ADR turns that decision into a checkable rule, because a layout convention that only lives in memory gets re-litigated by the next contributor at the first inconvenience.
 
-The cost of getting this wrong is higher than usual for chatom specifically, because its namespaces leak into consumer configuration: `chatom.panels`, `chatom.default_panel`, `chatom.extensions`, `chatom.ids.strategies`, `chatom.pipeline.send_message` and `chatom.models` all store fully-qualified class-name strings. Moving a namespace after release breaks not just every consumer `use` statement but their already-published config — and only the consumer can fix that.
+The cost of getting this wrong is higher than usual for chatom specifically, because its namespaces leak into consumer configuration: `chatom.spaces`, `chatom.default_space`, `chatom.extensions`, `chatom.ids.strategies`, `chatom.pipeline.send_message` and `chatom.models` all store fully-qualified class-name strings. Moving a namespace after release breaks not just every consumer `use` statement but their already-published config — and only the consumer can fix that.
 
 Once the package count grows past one, layout stops being a matter of taste: with ten packages, three of which are maintained by different people, an unwritten convention produces ten different trees and makes navigation — for humans and for agents alike — effectively impossible.
 
@@ -25,7 +25,7 @@ Two other packages in the same ecosystem (vaulter, azguard) already converged on
 ### Base rule: layer-first + domain sub-folder
 
 1. The top level of `src/` is **either a technical layer or a cross-layer domain subsystem, and nothing else**. The list of allowed names is closed (see below).
-2. Inside a layer, classes are grouped by a **domain sub-folder** named after a glossary term (PascalCase, plural): `Models/Channels/Channel.php`, `Services/Messages/MessageService.php`, `Contracts/Reactions/ReactionRepository.php`. A flat layer without sub-folders is fine as long as it holds fewer than two domains (e.g. `Facades/`, `Panels/`, `Schema/`).
+2. Inside a layer, classes are grouped by a **domain sub-folder** named after a glossary term (PascalCase, plural): `Models/Channels/Channel.php`, `Services/Messages/MessageService.php`, `Contracts/Reactions/ReactionRepository.php`. A flat layer without sub-folders is fine as long as it holds fewer than two domains (e.g. `Facades/`, `Spaces/`, `Schema/`).
 3. A domain that spans multiple layers may get its own **top-level domain folder**, but only under three simultaneous conditions (see [Top-level domain folders](#when-a-subsystem-earns-a-top-level-domain-folder)).
 4. The root of `src/` carries exactly two classes: the package manager and its service provider (plus, in the core package, the declared facade-manager entry point `Chatom`). A third loose file in the root is a signal that a class never got assigned a layer — it belongs in a layer, not the root.
 
@@ -46,13 +46,13 @@ The list below is **closed**: a name that isn't in it does not appear in `src/`.
 | `Repositories/` | Storage-contract implementations — the swap seam; domain sub-folder inside | Business rules, authorization, computation over results |
 | `Services/` | Domain evaluators/orchestrators, grouped by domain | A cross-layer subsystem in full (→ top-level domain folder); a single mutation with a command DTO (→ `Actions/`) |
 | `Actions/` | One mutation, one class, a command DTO input | Reads/projections; "can this happen" evaluators |
-| `Policies/` | Laravel policies and the panel policy resolver | The channel-type grant matrix — that's a `Services/ChannelTypes/` evaluator |
+| `Policies/` | Laravel policies and the space policy resolver | The channel-type grant matrix — that's a `Services/ChannelTypes/` evaluator |
 | `Jobs/` | Queued jobs | Anything in the **core** package — core must never require `illuminate/queue` |
 | `Listeners/` | Domain event listeners | Send-pipeline pipes — those have their own position and layer |
 | `Console/` | `Console/Commands/` (artisan commands), `Console/Concerns/` (shared traits) | Domain logic — a command parses input and calls a service, it doesn't decide |
 | `Facades/` | One facade per manager, with an `@method` docblock in parity with the proxy | Static "convenience" helpers with no manager behind them |
 | `Schema/` | Table-shape builders and `IdStrategy` implementations | The migration files themselves — those live in `database/migrations/` |
-| `Panels/` | The panel mechanism: value object, abstract provider, registry, resolvers | Consumer panel *models* — those are `Models/` |
+| `Spaces/` | The space mechanism: value object, abstract provider, registry, resolvers | Consumer space *models* — those are `Models/` |
 | `Pipeline/` | Send pipeline: pipeline + context at the layer root, `Pipeline/Pipes/`, `Pipeline/Concerns/` | Event listeners, queued jobs |
 | `Drivers/` | Implementations of a declared infrastructure seam (`chatom.drivers.*`) or a contract-bind seam; sub-folder = seam name | Domain services that *use* a driver; the seam's own contract (that's `Contracts/Drivers/`) |
 | `Handlers/` | Implementations of registered handler contracts (extension handlers, agent handlers) | Driver-seam implementations, domain services |
@@ -97,7 +97,7 @@ The same purpose gets the same directory name in every package: mutations are al
 | --- | --- |
 | A dump folder — a directory whose purpose is "everything else" | No criterion means the rule is unfalsifiable — a rule with no boundary is never violated and so guards nothing |
 | A domain name inside a **technical** top-level folder name (`ForumServices/`, `MessageModels/`) | The layer stops being a layer; domain has to be a sub-folder or the directory count grows as layers × domains |
-| A technical name inside a **domain** sub-folder (`Models/Panel/`, `Services/Helpers/`) | The sub-folder must name a domain from the glossary; a technical name inside a layer hides which domain the class belongs to |
+| A technical name inside a **domain** sub-folder (`Models/Space/`, `Services/Helpers/`) | The sub-folder must name a domain from the glossary; a technical name inside a layer hides which domain the class belongs to |
 | An enum or contract whose cases/methods belong to a **different** domain | Direct domain leakage into a frozen core element |
 | A class in the `src/` root that isn't the manager or the service provider | The root is the package's entry point; a third loose file there invites a fourth |
 | A namespace that doesn't match the path from `src/`, or a directory outside the closed list | Breaks PSR-4 autoloading and FQCN-based navigation |
@@ -112,7 +112,7 @@ Deviating from any rule above requires **all three** of: a new row in this ADR (
 
 **What becomes an ongoing obligation.** Moving a domain out into its own package must follow the three-phase namespace-move discipline (alias → replace `use` → hard rename anchored on FQCN) rather than a single rename commit. Every new architecture test implied by this canon needs an owner. Generators/stubs must place generated classes into an allowed directory — a generator that violates the canon is the worst kind of violation, because it's reproducible.
 
-**What this costs.** The closed directory list means every new directory costs a decision-log entry — a deliberate tax, because an open list ("and others as needed") makes the canon unfalsifiable. A few placement rules (DTO vs. value object, service vs. subsystem, the `Panel`-as-term-vs-technical-name ambiguity) remain review rules with no mechanical gate, and that is recorded rather than glossed over.
+**What this costs.** The closed directory list means every new directory costs a decision-log entry — a deliberate tax, because an open list ("and others as needed") makes the canon unfalsifiable. A few placement rules (DTO vs. value object, service vs. subsystem, the `Space`-as-term-vs-technical-name ambiguity) remain review rules with no mechanical gate, and that is recorded rather than glossed over.
 
 ## Alternatives considered
 
@@ -126,6 +126,6 @@ Deviating from any rule above requires **all three** of: a new row in this ADR (
 
 ## See also
 
-- [Panels (embeddable modules)](/concepts/panels) — the mechanism whose registry and provider classes this canon places.
+- [Spaces (embeddable modules)](/concepts/spaces) — the mechanism whose registry and provider classes this canon places.
 - [ADR-0002: partitioning and upgrade path](/reference/adr/0002-partitioning-and-upgrade-path)
 - [Data model reference](/reference/data-model)

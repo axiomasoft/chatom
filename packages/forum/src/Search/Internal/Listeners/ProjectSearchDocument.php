@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * Feeds the forum search projection (chatom_forum_search_document) from the core message
  * lifecycle (plan §notif_search_seo: "materialized search_document fed async"). It
  * mirrors Listeners/Ranking/MarkTopicNeedsRerank: a listener on core message events,
- * scoped to the FORUM panel — a chat message on any other panel NEVER creates a forum
+ * scoped to the FORUM space — a chat message on any other space NEVER creates a forum
  * search doc.
  *
  * Three handlers, one per lifecycle edge:
@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  *   - onDeleted (MessageDeleted) drop the doc (removal follows the post)
  *
  * The facet category_id is DENORMALISED from the post's topic: a doc is only written for
- * a message whose channel IS a forum topic (findByChannelId hits), so a forum-panel
+ * a message whose channel IS a forum topic (findByChannelId hits), so a forum-space
  * channel that somehow is not a topic is a harmless no-op. Backfill is not required
  * (greenfield).
  *
@@ -42,12 +42,12 @@ final readonly class ProjectSearchDocument
     ) {}
 
     /**
-     * A new forum post landed: upsert its search document. Scoped to the forum panel via
-     * the originating command's panel — a non-forum message is ignored.
+     * A new forum post landed: upsert its search document. Scoped to the forum space via
+     * the originating command's space — a non-forum message is ignored.
      */
     public function onSent(MessageSent $event): void
     {
-        if ($event->data->panel !== $this->forumPanel()) {
+        if ($event->data->space !== $this->forumSpace()) {
             return;
         }
 
@@ -56,7 +56,7 @@ final readonly class ProjectSearchDocument
 
     /**
      * A post's body was edited: re-upsert so the document's body_text trails the edit.
-     * The panel is not on the MessageEdited payload, so the scope is decided by whether
+     * The space is not on the MessageEdited payload, so the scope is decided by whether
      * the message's channel is a forum topic (project() no-ops otherwise) — a chat edit
      * touches no forum doc because its channel is not a topic.
      */
@@ -66,8 +66,8 @@ final readonly class ProjectSearchDocument
     }
 
     /**
-     * A post was deleted: drop its search document. Idempotent and panel-agnostic —
-     * deleting a doc that never existed (a non-forum message) is a no-op, so no panel
+     * A post was deleted: drop its search document. Idempotent and space-agnostic —
+     * deleting a doc that never existed (a non-forum message) is a no-op, so no space
      * guard is needed.
      */
     public function onDeleted(MessageDeleted $event): void
@@ -78,7 +78,7 @@ final readonly class ProjectSearchDocument
     /**
      * Upsert the denormalised document for a forum post, deriving category_id from its
      * topic. Only a message whose channel is a real forum topic yields a doc; anything
-     * else is a no-op, so a stray forum-panel non-topic channel never pollutes the index.
+     * else is a no-op, so a stray forum-space non-topic channel never pollutes the index.
      * The accepted/"solved" state is NOT written here — it is a query-time topic join.
      */
     private function project(Message $message): void
@@ -113,11 +113,11 @@ final readonly class ProjectSearchDocument
     }
 
     /**
-     * The forum panel name — the single source read by the provider, models and
-     * migrations. A message on any other panel is not a forum post.
+     * The forum space name — the single source read by the provider, models and
+     * migrations. A message on any other space is not a forum post.
      */
-    private function forumPanel(): string
+    private function forumSpace(): string
     {
-        return (string) config('chatom-forum.panel', 'forum');
+        return (string) config('chatom-forum.space', 'forum');
     }
 }

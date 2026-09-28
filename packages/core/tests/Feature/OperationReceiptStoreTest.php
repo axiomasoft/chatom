@@ -11,11 +11,11 @@ use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,13 +26,13 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
     Schema::dropIfExists('receipt_probe_side');
 });
 
-function receiptPanel(): Panel
+function receiptSpace(): Space
 {
-    return app(PanelRegistry::class)->get('default');
+    return app(SpaceRegistry::class)->get('default');
 }
 
 function receiptIntent(string $key = 'client-1', string $body = 'same', int $version = 1): ReceiptIntent
@@ -59,21 +59,21 @@ function receiptStore(): OperationReceiptStore
 /**
  * @param  Closure(OperationReceipt):ReceiptCompletion  $work
  */
-function receiptRun(ReceiptIntent $intent, Closure $work, ?Panel $panel = null): ReceiptResult
+function receiptRun(ReceiptIntent $intent, Closure $work, ?Space $space = null): ReceiptResult
 {
-    return receiptStore()->execute($panel ?? receiptPanel(), $intent, $work);
+    return receiptStore()->execute($space ?? receiptSpace(), $intent, $work);
 }
 
-it('stores the named receipt key on the panel connection', function (): void {
-    $panel = receiptPanel();
-    $name = (new PanelTablesBuilder)->receiptKeyConstraint($panel);
-    $table = $panel->table('receipts');
+it('stores the named receipt key on the space connection', function (): void {
+    $space = receiptSpace();
+    $name = (new SpaceTablesBuilder)->receiptKeyConstraint($space);
+    $table = $space->table('receipts');
 
     expect(Schema::hasTable($table))->toBeTrue()
         ->and(collect(Schema::getIndexes($table))->contains(
             fn (array $index): bool => ($index['name'] ?? null) === $name && ($index['unique'] ?? false) === true,
         ))->toBeTrue()
-        ->and($panel->connectionName())->toBe(PanelTransaction::connection($panel)->getName());
+        ->and($space->connectionName())->toBe(SpaceTransaction::connection($space)->getName());
 });
 
 it('commits the receipt and the business row together and replays without a second write', function (): void {
@@ -83,7 +83,7 @@ it('commits the receipt and the business row together and replays without a seco
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
         $calls++;
-        PanelTransaction::connection(receiptPanel())->table('receipt_probe_side')->insert(['id' => 'row-1']);
+        SpaceTransaction::connection(receiptSpace())->table('receipt_probe_side')->insert(['id' => 'row-1']);
 
         return new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -102,7 +102,7 @@ it('commits the receipt and the business row together and replays without a seco
         ->and($replayed->ranDomainWork())->toBeFalse()
         ->and($calls)->toBe(1)
         ->and(DB::table('receipt_probe_side')->count())->toBe(1)
-        ->and(DB::table(receiptPanel()->table('receipts'))->count())->toBe(1)
+        ->and(DB::table(receiptSpace()->table('receipts'))->count())->toBe(1)
         ->and($replayed->receipt?->delivery_intent_id)->toBe('intent-1')
         ->and($replayed->receipt?->state)->toBe('committed');
 });
@@ -111,7 +111,7 @@ it('reads the winner through the write PDO', function (): void {
     $selects = [];
     Event::listen(QueryExecuted::class, function (QueryExecuted $query) use (&$selects): void {
         if (str_starts_with(strtolower(ltrim($query->sql)), 'select')
-            && str_contains($query->sql, receiptPanel()->table('receipts'))) {
+            && str_contains($query->sql, receiptSpace()->table('receipts'))) {
             $selects[] = $query->readWriteType;
         }
     });
@@ -136,7 +136,7 @@ it('rejects an empty caller key before writing a row', function (): void {
         clientKey: '',
         fingerprint: OperationFingerprint::version1(['body' => 'x']),
     ))->toThrow(ReceiptIntentException::class)
-        ->and(DB::table(receiptPanel()->table('receipts'))->count())->toBe(0);
+        ->and(DB::table(receiptSpace()->table('receipts'))->count())->toBe(0);
 });
 
 it('does not write when the fingerprint or its version differs', function (): void {
@@ -155,8 +155,8 @@ it('does not write when the fingerprint or its version differs', function (): vo
         ->and($mismatch->code->conflicts())->toBeTrue()
         ->and($version->code)->toBe(ReceiptCode::FingerprintVersion)
         ->and($calls)->toBe(1)
-        ->and(DB::table(receiptPanel()->table('receipts'))->count())->toBe(1)
-        ->and(DB::table(receiptPanel()->table('receipts'))->value('resource_id'))->toBe('m-1');
+        ->and(DB::table(receiptSpace()->table('receipts'))->count())->toBe(1)
+        ->and(DB::table(receiptSpace()->table('receipts'))->value('resource_id'))->toBe('m-1');
 });
 
 it('rolls a domain failure back to one rolled_back row and allows a later attempt', function (): void {
@@ -166,7 +166,7 @@ it('rolls a domain failure back to one rolled_back row and allows a later attemp
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
         $calls++;
-        PanelTransaction::connection(receiptPanel())->table('receipt_probe_side')->insert(['id' => 'side-'.$calls]);
+        SpaceTransaction::connection(receiptSpace())->table('receipt_probe_side')->insert(['id' => 'side-'.$calls]);
 
         if ($calls === 1) {
             throw new RuntimeException('domain failed');
@@ -190,7 +190,7 @@ it('rolls a domain failure back to one rolled_back row and allows a later attemp
 });
 
 it('lets a fully rolled-back winner be claimed again', function (): void {
-    $connection = PanelTransaction::connection(receiptPanel());
+    $connection = SpaceTransaction::connection(receiptSpace());
     $connection->beginTransaction();
 
     try {
@@ -213,14 +213,14 @@ it('lets a fully rolled-back winner be claimed again', function (): void {
         fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'after'),
     );
 
-    expect(DB::table(receiptPanel()->table('receipts'))->count())->toBe(1)
+    expect(DB::table(receiptSpace()->table('receipts'))->count())->toBe(1)
         ->and($again->code)->toBe(ReceiptCode::Created)
         ->and($again->receipt?->attempt)->toBe(1)
         ->and($again->receipt?->resource_id)->toBe('after');
 });
 
 it('rethrows another unique, foreign-key or check failure', function (string $kind): void {
-    $panel = receiptPanel();
+    $space = receiptSpace();
 
     if ($kind === 'unique') {
         Schema::create('receipt_probe_side', function ($table): void {
@@ -229,9 +229,9 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
     }
 
     if ($kind === 'fk') {
-        IsolatedPanelDatabase::register('fk_probe');
-        $panel = (new Panel)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe');
-        (new PanelTablesBuilder)->createTable(panel: $panel, entity: 'receipts');
+        IsolatedSpaceDatabase::register('fk_probe');
+        $space = (new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe');
+        (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
         Schema::connection('fk_probe')->create('receipt_probe_parent', function ($table): void {
             $table->string('id')->primary();
         });
@@ -246,10 +246,10 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
 
     try {
         receiptStore()->execute(
-            panel: $panel,
+            space: $space,
             intent: receiptIntent('integrity-'.$kind),
-            work: function () use ($kind, $panel): ReceiptCompletion {
-                $connection = PanelTransaction::connection($panel);
+            work: function () use ($kind, $space): ReceiptCompletion {
+                $connection = SpaceTransaction::connection($space);
 
                 if ($kind === 'unique') {
                     $connection->table('receipt_probe_side')->insert(['id' => 'dup']);
@@ -264,7 +264,7 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
                 }
 
                 if ($kind === 'check') {
-                    $connection->table($panel->table('receipts'))
+                    $connection->table($space->table('receipts'))
                         ->where('client_key', 'integrity-check')
                         ->update(['state' => 'bogus']);
                 }
@@ -277,39 +277,39 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
     }
 
     expect($thrown)->toBeInstanceOf(QueryException::class)
-        ->and(PanelTransaction::connection($panel)->table($panel->table('receipts'))->where('client_key', 'integrity-'.$kind)->count())->toBe(0);
+        ->and(SpaceTransaction::connection($space)->table($space->table('receipts'))->where('client_key', 'integrity-'.$kind)->count())->toBe(0);
 })->with(['unique', 'fk', 'check']);
 
-it('keeps two panel ids and two connections from sharing a receipt', function (): void {
-    $connectionName = receiptPanel()->connectionName();
-    $alpha = (new Panel)->id('alpha')->connection($connectionName);
-    $beta = (new Panel)->id('beta')->connection($connectionName);
-    $intent = receiptIntent('panels');
+it('keeps two space ids and two connections from sharing a receipt', function (): void {
+    $connectionName = receiptSpace()->connectionName();
+    $alpha = (new Space)->id('alpha')->connection($connectionName);
+    $beta = (new Space)->id('beta')->connection($connectionName);
+    $intent = receiptIntent('spaces');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'row');
 
     expect(receiptStore()->execute($alpha, $intent, $ok)->code)->toBe(ReceiptCode::Created)
         ->and(receiptStore()->execute($beta, $intent, $ok)->code)->toBe(ReceiptCode::Created)
-        ->and(DB::table(receiptPanel()->table('receipts'))->count())->toBe(2);
+        ->and(DB::table(receiptSpace()->table('receipts'))->count())->toBe(2);
 
-    IsolatedPanelDatabase::register('left');
-    IsolatedPanelDatabase::register('right');
-    $left = (new Panel)->id('same')->connection('left')->tablePrefix('iso_left');
-    $right = (new Panel)->id('same')->connection('right')->tablePrefix('iso_right');
-    $builder = new PanelTablesBuilder;
-    $builder->createTable(panel: $left, entity: 'receipts');
-    $builder->createTable(panel: $right, entity: 'receipts');
+    IsolatedSpaceDatabase::register('left');
+    IsolatedSpaceDatabase::register('right');
+    $left = (new Space)->id('same')->connection('left')->tablePrefix('iso_left');
+    $right = (new Space)->id('same')->connection('right')->tablePrefix('iso_right');
+    $builder = new SpaceTablesBuilder;
+    $builder->createTable(space: $left, entity: 'receipts');
+    $builder->createTable(space: $right, entity: 'receipts');
     $intent = receiptIntent('overlap');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'one');
 
     expect(receiptStore()->execute($left, $intent, $ok)->code)->toBe(ReceiptCode::Created)
         ->and(receiptStore()->execute($right, $intent, $ok)->code)->toBe(ReceiptCode::Created)
-        ->and(PanelTransaction::connection($left)->table($left->table('receipts'))->count())->toBe(1)
-        ->and(PanelTransaction::connection($right)->table($right->table('receipts'))->count())->toBe(1);
+        ->and(SpaceTransaction::connection($left)->table($left->table('receipts'))->count())->toBe(1)
+        ->and(SpaceTransaction::connection($right)->table($right->table('receipts'))->count())->toBe(1);
 });
 
 it('states the sqlite isolation limit instead of claiming a postgres result', function (): void {
     expect(fn () => receiptStore()->execute(
-        receiptPanel(),
+        receiptSpace(),
         receiptIntent('iso'),
         fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created),
         'serializable',

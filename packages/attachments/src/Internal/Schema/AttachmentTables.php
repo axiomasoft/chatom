@@ -6,21 +6,21 @@ namespace Chatom\Attachments\Internal\Schema;
 
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 final class AttachmentTables
 {
-    public function create(Panel $panel): void
+    public function create(Space $space): void
     {
-        $ids = app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
-        PanelTransaction::schema($panel)->create($panel->table('attachments'), function (Blueprint $table) use ($panel, $ids): void {
-            $this->defineAttachments(table: $table, panel: $panel, ids: $ids);
+        $ids = app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
+        SpaceTransaction::schema($space)->create($space->table('attachments'), function (Blueprint $table) use ($space, $ids): void {
+            $this->defineAttachments(table: $table, space: $space, ids: $ids);
         });
     }
 
-    private function defineAttachments(Blueprint $table, Panel $panel, IdStrategy $ids): void
+    private function defineAttachments(Blueprint $table, Space $space, IdStrategy $ids): void
     {
         $ids->key(table: $table);
         $ids->reference(table: $table, column: 'message_id', nullable: true);
@@ -40,7 +40,7 @@ final class AttachmentTables
 
         $table->foreign('message_id')
             ->references('id')
-            ->on($panel->table('messages'))
+            ->on($space->table('messages'))
             ->cascadeOnDelete();
     }
 }

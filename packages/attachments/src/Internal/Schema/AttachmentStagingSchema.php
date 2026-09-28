@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Schema;
 
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Add durable upload ownership and driver identity to populated panel tables. */
+/** Add durable upload ownership and driver identity to populated space tables. */
 final class AttachmentStagingSchema
 {
-    public function apply(Panel $panel): void
+    public function apply(Space $space): void
     {
-        $schema = Schema::connection($panel->connectionName());
-        $table = $panel->table('attachments');
+        $schema = Schema::connection($space->connectionName());
+        $table = $space->table('attachments');
 
         if (! $schema->hasTable($table)) {
             return;

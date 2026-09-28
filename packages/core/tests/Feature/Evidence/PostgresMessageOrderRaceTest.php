@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -17,21 +17,21 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 it('orders concurrent sends by commit position even when the later-started id commits first', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('message_order_race');
+    IsolatedSpaceDatabase::register('message_order_race');
     $config = config('database.connections.message_order_race');
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'a56304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'b56304e6-b54e-47f0-ba31-897fcb5d783a';
 
-    $panel = (new Panel)->id('default')->connection('message_order_race');
-    (new PanelTablesBuilder)->createAll($panel);
-    app(PanelRegistry::class)->register($panel);
+    $space = (new Space)->id('default')->connection('message_order_race');
+    (new SpaceTablesBuilder)->createAll($space);
+    app(SpaceRegistry::class)->register($space);
     Schema::connection('message_order_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });

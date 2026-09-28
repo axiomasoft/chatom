@@ -8,7 +8,7 @@ use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,15 +26,15 @@ use Illuminate\Support\Collection;
  * typo-tolerance, but that is a per-engine optimisation, not the portable
  * baseline here.
  *
- * Panel-aware on read: the message model is resolved through the default panel's
- * model map, so a per-panel Message subclass on its own table is searched
- * correctly. Per-panel search (a $panel argument) is not in the SearchDriver
- * contract — it would resolve the matching panel here once added.
+ * Space-aware on read: the message model is resolved through the default space's
+ * model map, so a per-space Message subclass on its own table is searched
+ * correctly. Per-space search (a $space argument) is not in the SearchDriver
+ * contract — it would resolve the matching space here once added.
  */
 final readonly class DatabaseSearchDriver implements SearchDriver
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private CapabilityRegistry $capabilities,
     ) {}
 
@@ -79,7 +79,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
             ->orderByDesc($model->getKeyName())
             ->limit($limit);
 
-        if ($this->capabilities->forPanel('default')->allowsRead(Capability::Attachments)) {
+        if ($this->capabilities->forSpace('default')->allowsRead(Capability::Attachments)) {
             $query->with('attachments');
         }
 
@@ -90,13 +90,13 @@ final readonly class DatabaseSearchDriver implements SearchDriver
     }
 
     /**
-     * A fresh model instance of the default panel's bound message class, so the
+     * A fresh model instance of the default space's bound message class, so the
      * query lands in the right table/schema (D3/D13).
      */
     private function message(): Message
     {
         /** @var class-string<Message> $class */
-        $class = $this->panels->default()->model('message');
+        $class = $this->spaces->default()->model('message');
 
         return new $class;
     }

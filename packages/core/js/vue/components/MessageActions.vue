@@ -72,7 +72,7 @@ async function onDelete(): Promise<void> {
   }
 }
 
-// Whether this message is currently pinned is panel state the core does not put
+// Whether this message is currently pinned is view state the core does not put
 // on the message; we keep a local toggle so the button label flips immediately
 // and issue the matching pin/unpin call.
 const localPinned = ref(false);

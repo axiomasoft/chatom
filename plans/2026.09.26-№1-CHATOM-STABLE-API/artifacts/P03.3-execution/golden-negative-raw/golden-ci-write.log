@@ -1,0 +1,26 @@
+
+   FAIL  Tests\Golden\EventGoldenTest
+  ⨯ it preserves all registered wire event contracts                     0.34s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Golden\EventGoldenTest > it preserves all…  RuntimeException   
+  Golden writing is forbidden in CI
+
+  at tests/Golden/Support/GoldenFiles.php:29
+     25▕         $actual = GoldenNormalizer::json($payload, $rules);
+     26▕ 
+     27▕         if (getenv('CHATOM_GOLDEN_UPDATE') === '1') {
+     28▕             if (getenv('CI') !== false) {
+  ➜  29▕                 throw new RuntimeException('Golden writing is forbidden in CI');
+     30▕             }
+     31▕             file_put_contents($file, $actual);
+     32▕         }
+     33▕
+
+  1   tests/Golden/Support/GoldenFiles.php:29
+  2   tests/Golden/EventGoldenTest.php:72
+
+
+  Tests:    1 failed (22 assertions)
+  Duration: 0.38s
+  Random Order Seed: 1790601036
+

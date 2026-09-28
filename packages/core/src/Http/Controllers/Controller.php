@@ -9,7 +9,7 @@ use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Http\Internal\Contract\PaginationQuery;
 use Chatom\Members\Exceptions\NotAMemberException;
-use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\ScopeResolver;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
@@ -18,7 +18,7 @@ use Illuminate\Routing\Controller as BaseController;
  * Thin base for the chatom HTTP access layer. It owns only the cross-cutting
  * plumbing every controller needs: pulling the ResolveChatomUser-stashed actor
  * out of the request attribute, resolving route-bound channels/messages through
- * the panel-aware services (never Eloquent directly), and turning a failed policy
+ * the space-aware services (never Eloquent directly), and turning a failed policy
  * check into a domain exception (NotAMemberException for membership/view denials,
  * ActionNotAllowedException for grant denials — both 403, distinct error codes).
  * No business logic.
@@ -38,29 +38,29 @@ abstract class Controller extends BaseController
     }
 
     /**
-     * The optional panel selector carried on the request (query/body). Omitted
-     * input names the default panel; an unknown or non-string id fails closed
+     * The optional space selector carried on the request (query/body). Omitted
+     * input names the default space; an unknown or non-string id fails closed
      * before lookup.
      */
-    protected function panel(Request $request): ?string
+    protected function space(Request $request): ?string
     {
-        if (! $request->exists('panel')) {
+        if (! $request->exists('space')) {
             return null;
         }
 
-        $panel = $request->input('panel');
+        $space = $request->input('space');
 
-        if (! is_string($panel)) {
-            throw new UnknownPanelException('Unknown chatom panel.');
+        if (! is_string($space)) {
+            throw new UnknownSpaceException('Unknown chatom space.');
         }
 
-        if ($panel === '') {
+        if ($space === '') {
             return null;
         }
 
-        app(ScopeResolver::class)->requirePanel($panel);
+        app(ScopeResolver::class)->requireSpace($space);
 
-        return $panel;
+        return $space;
     }
 
     /**
@@ -98,6 +98,6 @@ abstract class Controller extends BaseController
 
     protected function listScope(Request $request, string $feed, string $subject): string
     {
-        return $feed.':'.($this->panel($request) ?? 'default').':'.$subject;
+        return $feed.':'.($this->space($request) ?? 'default').':'.$subject;
     }
 }

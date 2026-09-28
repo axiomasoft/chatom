@@ -8,7 +8,7 @@ use Chatom\Tests\TestCase;
 use Illuminate\Foundation\Application;
 
 /**
- * Provider boot compiles panel connections. Isolate before boot, so even a PG
+ * Provider boot compiles space connections. Isolate before boot, so even a PG
  * sensitivity run cannot make forum migrations write outside this in-memory DB.
  */
 abstract class OwnershipTestCase extends TestCase

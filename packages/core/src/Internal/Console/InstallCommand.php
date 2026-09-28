@@ -9,7 +9,7 @@ use Illuminate\Filesystem\Filesystem;
 
 /**
  * First-run installer for chatom (F1): publishes the config and the base
- * default-panel migrations, asks for the default primary-key strategy (D6) and
+ * default-space migrations, asks for the default primary-key strategy (D6) and
  * persists it to .env idempotently, then optionally runs the migrations. Thin and
  * friendly — every step is a published-artifact or an Artisan call, no schema
  * logic lives here.
@@ -111,7 +111,7 @@ final class InstallCommand extends Command
         $this->newLine();
         $this->components->info('chatom installed.');
         $this->line('Next steps:');
-        $this->line('  - Embed a domain chat: <info>php artisan chatom:make-panel <name> --host=App\\Models\\YourModel</info>');
-        $this->line('  - Then register the panel and run <info>php artisan chatom:panel:migrations <name></info>');
+        $this->line('  - Embed a domain chat: <info>php artisan chatom:make-space <name> --host=App\\Models\\YourModel</info>');
+        $this->line('  - Then register the space and run <info>php artisan chatom:space:migrations <name></info>');
     }
 }

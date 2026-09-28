@@ -21,7 +21,7 @@ export interface UseChannels {
   loading: boolean;
   /** The error thrown by the initial load, if any. */
   error: unknown;
-  /** Re-run the channel-list load (e.g. after an auth/panel change). */
+  /** Re-run the channel-list load (e.g. after an auth/space change). */
   reload(): Promise<void>;
 }
 

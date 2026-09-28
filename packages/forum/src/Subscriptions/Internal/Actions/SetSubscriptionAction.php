@@ -9,7 +9,7 @@ use Chatom\Forum\Subscriptions\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidator;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 
 /**
  * Creates or updates a subscriber's watch on a forum target (topic|category|tag) to a
@@ -30,18 +30,18 @@ final readonly class SetSubscriptionAction
         private ForumCompanionContext $context,
     ) {}
 
-    public function execute(SetSubscriptionCommand $command, ?string $panel): ForumSubscription
+    public function execute(SetSubscriptionCommand $command, ?string $space): ForumSubscription
     {
         $this->validator->assertValid(
             subscriber: $command->subscriber,
             targetType: $command->targetType,
             targetId: $command->targetId,
-            panel: $panel,
+            space: $space,
         );
 
         $memberId = (string) $command->subscriber->getChatomId();
 
-        return PanelTransaction::run($this->context->panel(), fn (): ForumSubscription => $this->store->upsert(
+        return SpaceTransaction::run($this->context->space(), fn (): ForumSubscription => $this->store->upsert(
             memberId: $memberId,
             targetType: $command->targetType,
             targetId: $command->targetId,

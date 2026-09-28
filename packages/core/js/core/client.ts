@@ -2,7 +2,7 @@
  * `ChatomClient` — the typed, framework-agnostic REST client over the chatom
  * core API (prefix `api/v1/chatom`). One method per documented endpoint, grouped
  * by domain. Cursor-aware list reads, named-options objects for multi-parameter
- * calls, and an optional `panel` selector threaded into every panel-aware query.
+ * calls, and an optional `space` selector threaded into every space-aware query.
  *
  * No realtime, store, optimistic updates or reconnect here — that is U2.
  */
@@ -58,18 +58,18 @@ export interface ChatomClientOptions {
   /** Injected fetch (tests / SSR / Node < 18). Defaults to the global. */
   fetch?: FetchLike;
   /**
-   * Default panel selector, threaded as `?panel=` into every panel-aware
+   * Default space selector, threaded as `?space=` into every space-aware
    * request. Per-call options can override it.
    */
-  panel?: string;
+  space?: string;
 }
 
 /** Shared cursor-pagination options for list reads. */
 export interface PageOptions {
   cursor?: string;
   limit?: number;
-  /** Override the client's default panel for this call. */
-  panel?: string;
+  /** Override the client's default space for this call. */
+  space?: string;
   signal?: AbortSignal;
 }
 
@@ -79,9 +79,9 @@ export interface ListChannelsOptions extends PageOptions {
   include_archived?: boolean;
 }
 
-/** Options carrying only a panel override (+ abort). */
-export interface PanelOptions {
-  panel?: string;
+/** Options carrying only a space override (+ abort). */
+export interface SpaceOptions {
+  space?: string;
   signal?: AbortSignal;
 }
 
@@ -89,7 +89,7 @@ export interface PanelOptions {
 export interface DeleteMessageOptions {
   revision: number;
   scope?: DeleteScope;
-  panel?: string;
+  space?: string;
   signal?: AbortSignal;
 }
 
@@ -97,13 +97,13 @@ export interface DeleteMessageOptions {
 export interface SearchOptions {
   q: string;
   limit?: number;
-  panel?: string;
+  space?: string;
   signal?: AbortSignal;
 }
 
 export class ChatomClient {
   private readonly http: HttpClient;
-  private readonly defaultPanel: string | undefined;
+  private readonly defaultSpace: string | undefined;
 
   readonly channels: ChannelsApi;
   readonly messages: MessagesApi;
@@ -123,11 +123,11 @@ export class ChatomClient {
       ...(options.headers !== undefined ? { headers: options.headers } : {}),
       ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
     });
-    this.defaultPanel = options.panel;
+    this.defaultSpace = options.space;
 
     const ctx: ApiContext = {
       http: this.http,
-      panel: (override) => override ?? this.defaultPanel,
+      space: (override) => override ?? this.defaultSpace,
     };
 
     this.channels = new ChannelsApi(ctx);
@@ -151,17 +151,17 @@ export class ChatomClient {
 /** Internal wiring shared with each domain sub-api. */
 interface ApiContext {
   http: HttpClient;
-  /** Resolve the effective panel (per-call override or client default). */
-  panel(override?: string): string | undefined;
+  /** Resolve the effective space (per-call override or client default). */
+  space(override?: string): string | undefined;
 }
 
 abstract class BaseApi {
   protected readonly http: HttpClient;
-  protected readonly resolvePanel: (override?: string) => string | undefined;
+  protected readonly resolveSpace: (override?: string) => string | undefined;
 
   constructor(ctx: ApiContext) {
     this.http = ctx.http;
-    this.resolvePanel = ctx.panel;
+    this.resolveSpace = ctx.space;
   }
 }
 
@@ -176,7 +176,7 @@ class ChannelsApi extends BaseApi {
       query: {
         limit: options.limit,
         checkpoint: options.checkpoint,
-        panel: this.resolvePanel(options.panel),
+        space: this.resolveSpace(options.space),
       },
       ...sig(options.signal),
     });
@@ -190,16 +190,16 @@ class ChannelsApi extends BaseApi {
         include_archived: options.include_archived,
         cursor: options.cursor,
         limit: options.limit,
-        panel: this.resolvePanel(options.panel),
+        space: this.resolveSpace(options.space),
       },
       ...sig(options.signal),
     });
   }
 
   /** `GET channels/{id}`. */
-  get(channelId: ChannelId, options: PanelOptions = {}): Promise<Channel> {
+  get(channelId: ChannelId, options: SpaceOptions = {}): Promise<Channel> {
     return this.http.request<Channel>("GET", `/channels/${enc(channelId)}`, {
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -207,11 +207,11 @@ class ChannelsApi extends BaseApi {
   /** `POST channels`. The creator is the resolved actor, never the body. */
   create(
     input: CreateChannelInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<Channel> {
     return this.http.request<Channel>("POST", "/channels", {
       body: input,
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -220,45 +220,45 @@ class ChannelsApi extends BaseApi {
   update(
     channelId: ChannelId,
     input: UpdateChannelInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<Channel> {
     return this.http.request<Channel>("PATCH", `/channels/${enc(channelId)}`, {
       body: input,
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
 
   /** `DELETE channels/{id}` — soft delete (`204`). */
-  async delete(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<void> {
+  async delete(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<void> {
     await this.http.request<void>("DELETE", `/channels/${enc(channelId)}`, {
       body: { revision },
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
 
   /** `POST channels/{id}/archive`. */
-  archive(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<Channel> {
+  archive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
     return this.http.request<Channel>(
       "POST",
       `/channels/${enc(channelId)}/archive`,
       {
         body: { revision },
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
   }
 
   /** `POST channels/{id}/unarchive`. */
-  unarchive(channelId: ChannelId, revision: number, options: PanelOptions = {}): Promise<Channel> {
+  unarchive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
     return this.http.request<Channel>(
       "POST",
       `/channels/${enc(channelId)}/unarchive`,
       {
         body: { revision },
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -268,14 +268,14 @@ class ChannelsApi extends BaseApi {
   addMember(
     channelId: ChannelId,
     input: AddMemberInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<ChannelMember> {
     return this.http.request<ChannelMember>(
       "POST",
       `/channels/${enc(channelId)}/members`,
       {
         body: input,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -285,13 +285,13 @@ class ChannelsApi extends BaseApi {
   async removeMember(
     channelId: ChannelId,
     memberId: string,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<void> {
     await this.http.request<void>(
       "DELETE",
       `/channels/${enc(channelId)}/members/${enc(memberId)}`,
       {
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -306,7 +306,7 @@ class ChannelsApi extends BaseApi {
         query: {
           q: options.q,
           limit: options.limit,
-          panel: this.resolvePanel(options.panel),
+          space: this.resolveSpace(options.space),
         },
         ...sig(options.signal),
       },
@@ -331,7 +331,7 @@ class MessagesApi extends BaseApi {
         query: {
           cursor: options.cursor,
           limit: options.limit,
-          panel: this.resolvePanel(options.panel),
+          space: this.resolveSpace(options.space),
         },
         ...sig(options.signal),
       },
@@ -342,14 +342,14 @@ class MessagesApi extends BaseApi {
   send(
     channelId: ChannelId,
     input: SendMessageInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<Message> {
     return this.http.request<Message>(
       "POST",
       `/channels/${enc(channelId)}/messages`,
       {
         body: input,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -359,11 +359,11 @@ class MessagesApi extends BaseApi {
   edit(
     messageId: MessageId,
     input: EditMessageInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<Message> {
     return this.http.request<Message>("PATCH", `/messages/${enc(messageId)}`, {
       body: input,
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -375,7 +375,7 @@ class MessagesApi extends BaseApi {
   ): Promise<void> {
     await this.http.request<void>("DELETE", `/messages/${enc(messageId)}`, {
       body: { revision: options.revision, scope: options.scope },
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -390,14 +390,14 @@ class ReactionsApi extends BaseApi {
   add(
     messageId: MessageId,
     input: ReactionInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<Reaction> {
     return this.http.request<Reaction>(
       "POST",
       `/messages/${enc(messageId)}/reactions`,
       {
         body: input,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -407,14 +407,14 @@ class ReactionsApi extends BaseApi {
   async remove(
     messageId: MessageId,
     input: ReactionInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<void> {
     await this.http.request<void>(
       "DELETE",
       `/messages/${enc(messageId)}/reactions`,
       {
         body: input,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -438,7 +438,7 @@ class ExtensionsApi extends BaseApi {
     messageId: MessageId,
     instanceId: string,
     input: ExtensionActionInput,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<ExtensionActionResult> {
     return this.http.request<ExtensionActionResult>(
       "POST",
@@ -449,7 +449,7 @@ class ExtensionsApi extends BaseApi {
           value: input.value,
           idempotency_key: input.idempotencyKey,
         },
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -462,17 +462,17 @@ class ExtensionsApi extends BaseApi {
 
 class PinsApi extends BaseApi {
   /** `POST messages/{id}/pin` — idempotent (`201`). */
-  pin(messageId: MessageId, options: PanelOptions = {}): Promise<Pin> {
+  pin(messageId: MessageId, options: SpaceOptions = {}): Promise<Pin> {
     return this.http.request<Pin>("POST", `/messages/${enc(messageId)}/pin`, {
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
 
   /** `DELETE messages/{id}/pin` — idempotent (`204`). */
-  async unpin(messageId: MessageId, options: PanelOptions = {}): Promise<void> {
+  async unpin(messageId: MessageId, options: SpaceOptions = {}): Promise<void> {
     await this.http.request<void>("DELETE", `/messages/${enc(messageId)}/pin`, {
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -489,7 +489,7 @@ class PinsApi extends BaseApi {
         query: {
           cursor: options.cursor,
           limit: options.limit,
-          panel: this.resolvePanel(options.panel),
+          space: this.resolveSpace(options.space),
         },
         ...sig(options.signal),
       },
@@ -508,7 +508,7 @@ class MentionsApi extends BaseApi {
       query: {
         cursor: options.cursor,
         limit: options.limit,
-        panel: this.resolvePanel(options.panel),
+        space: this.resolveSpace(options.space),
       },
       ...sig(options.signal),
     });
@@ -521,7 +521,7 @@ class MentionsApi extends BaseApi {
 
 /** Options for `attachments.upload`. */
 export interface UploadAttachmentOptions {
-  panel?: string;
+  space?: string;
   signal?: AbortSignal;
   /** Optional explicit filename for the multipart part. */
   filename?: string;
@@ -550,7 +550,7 @@ class AttachmentsApi extends BaseApi {
       `/channels/${enc(channelId)}/attachments`,
       {
         form,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -566,14 +566,14 @@ class ReadsApi extends BaseApi {
   mark(
     channelId: ChannelId,
     input: MarkReadInput = {},
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<UnreadState> {
     return this.http.request<UnreadState>(
       "POST",
       `/channels/${enc(channelId)}/read`,
       {
         body: input,
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -582,13 +582,13 @@ class ReadsApi extends BaseApi {
   /** `GET channels/{id}/unread` — the actor's unread count for the channel. */
   unread(
     channelId: ChannelId,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<UnreadState> {
     return this.http.request<UnreadState>(
       "GET",
       `/channels/${enc(channelId)}/unread`,
       {
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -601,24 +601,24 @@ class ReadsApi extends BaseApi {
 
 class TypingApi extends BaseApi {
   /** `POST channels/{id}/typing/start` (`204`). */
-  async start(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+  async start(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
     await this.http.request<void>(
       "POST",
       `/channels/${enc(channelId)}/typing/start`,
       {
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
   }
 
   /** `POST channels/{id}/typing/stop` (`204`). */
-  async stop(channelId: ChannelId, options: PanelOptions = {}): Promise<void> {
+  async stop(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
     await this.http.request<void>(
       "POST",
       `/channels/${enc(channelId)}/typing/stop`,
       {
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );
@@ -631,9 +631,9 @@ class TypingApi extends BaseApi {
 
 class PresenceApi extends BaseApi {
   /** `POST presence/heartbeat` — refresh the actor's online TTL (`204`). */
-  async heartbeat(options: PanelOptions = {}): Promise<void> {
+  async heartbeat(options: SpaceOptions = {}): Promise<void> {
     await this.http.request<void>("POST", "/presence/heartbeat", {
-      query: { panel: this.resolvePanel(options.panel) },
+      query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
   }
@@ -641,13 +641,13 @@ class PresenceApi extends BaseApi {
   /** `GET channels/{id}/online` — ids of members currently online. */
   online(
     channelId: ChannelId,
-    options: PanelOptions = {},
+    options: SpaceOptions = {},
   ): Promise<OnlineState> {
     return this.http.request<OnlineState>(
       "GET",
       `/channels/${enc(channelId)}/online`,
       {
-        query: { panel: this.resolvePanel(options.panel) },
+        query: { space: this.resolveSpace(options.space) },
         ...sig(options.signal),
       },
     );

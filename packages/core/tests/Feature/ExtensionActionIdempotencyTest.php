@@ -35,8 +35,8 @@ it('does not let the same client key collide across messages that share an insta
     $second = extensionMessage($channel, $sender, 'shared-instance');
     $service = app(ExtensionActionService::class);
 
-    $service->act(message: $first, instanceId: 'shared-instance', actionId: 'increment', value: null, actor: $sender, idempotencyKey: 'same-key', panel: 'default');
-    $service->act(message: $second, instanceId: 'shared-instance', actionId: 'increment', value: null, actor: $sender, idempotencyKey: 'same-key', panel: 'default');
+    $service->act(message: $first, instanceId: 'shared-instance', actionId: 'increment', value: null, actor: $sender, idempotencyKey: 'same-key', space: 'default');
+    $service->act(message: $second, instanceId: 'shared-instance', actionId: 'increment', value: null, actor: $sender, idempotencyKey: 'same-key', space: 'default');
 
     expect(CounterExtension::query()->count())->toBe(2)
         ->and(OperationReceipt::query()->count())->toBe(2)
@@ -50,7 +50,7 @@ it('conflicts when the same message key changes the action value', function (): 
     $message = extensionMessage($channel, $sender, 'cnt-value');
     $service = app(ExtensionActionService::class);
 
-    $service->act(message: $message, instanceId: 'cnt-value', actionId: 'increment', value: 'a', actor: $sender, idempotencyKey: 'value-key', panel: 'default');
+    $service->act(message: $message, instanceId: 'cnt-value', actionId: 'increment', value: 'a', actor: $sender, idempotencyKey: 'value-key', space: 'default');
 
     expect(fn () => $service->act(
         message: $message->fresh() ?? $message,
@@ -59,7 +59,7 @@ it('conflicts when the same message key changes the action value', function (): 
         value: 'b',
         actor: $sender,
         idempotencyKey: 'value-key',
-        panel: 'default',
+        space: 'default',
     ))->toThrow(ReceiptConflictException::class);
 
     expect(OperationReceipt::query()->count())->toBe(1);
@@ -71,8 +71,8 @@ it('writes no receipt when the action has no client key', function (): void {
     $message = extensionMessage($channel, $sender, 'cnt-open');
     $service = app(ExtensionActionService::class);
 
-    $service->act(message: $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, panel: 'default');
-    $service->act(message: $message->fresh() ?? $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, panel: 'default');
+    $service->act(message: $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
+    $service->act(message: $message->fresh() ?? $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
 
     expect(OperationReceipt::query()->count())->toBe(0)
         ->and(CounterExtension::query()->where('instance_id', 'cnt-open')->firstOrFail()->getAttribute('data')['count'])->toBe(1);

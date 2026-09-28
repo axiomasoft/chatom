@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Ranking\Enums\ForumFeedSort;
@@ -47,12 +47,12 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * AcceptAnswerAction, each its own transactional boundary — reads through the
  * ForumTopicReadRepository and core's MessageService (the existing cursor-paginated
  * history). Authorization flows through the forum_topic grant matrix
- * (ForumTopicAuthorization); reads respect channel visibility via the panel channel
+ * (ForumTopicAuthorization); reads respect channel visibility via the space channel
  * policy. No Eloquent calls live here.
  */
 final class ForumTopicController extends Controller
 {
-    use ResolvesForumPanel;
+    use ResolvesForumSpace;
 
     public function __construct(
         private readonly Chatom $chatom,
@@ -62,7 +62,7 @@ final class ForumTopicController extends Controller
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
         private readonly MessageExtensionResolver $extensions,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
@@ -141,7 +141,7 @@ final class ForumTopicController extends Controller
             body: $request->body(),
             content: $request->contentDocument(),
             forumMode: $request->forumMode(),
-            panel: $this->panel($request),
+            space: $this->space($request),
             categorySlug: $request->categorySlug(),
             tagSlugs: $request->tagSlugs(),
         ));
@@ -186,7 +186,7 @@ final class ForumTopicController extends Controller
     /**
      * A topic by slug plus its flat post list (read, view-authorized). The post
      * list reuses core's cursor-paginated channel history; visibility is enforced
-     * through the panel channel policy on the topic's channel.
+     * through the space channel policy on the topic's channel.
      */
     public function show(Request $request, string $slug): JsonResponse
     {
@@ -205,14 +205,14 @@ final class ForumTopicController extends Controller
 
         $posts = $this->resolvePosts($request, $channel, includeHidden: $canModerate);
 
-        $panel = $this->panel($request);
+        $space = $this->space($request);
 
         // Batch-resolve the page's extensions[] once (one query per stateful kind,
         // no N+1), mirroring MessageController::index, then stash each resolved set
         // onto its message resource so the collection never per-message resolves.
         $resolved = $this->extensions->resolveMany(
             messages: $posts->items(),
-            panel: $panel,
+            space: $space,
         );
 
         // Batch-compute the acting viewer's per-viewer projection for the page
@@ -224,7 +224,7 @@ final class ForumTopicController extends Controller
         $viewerState = $this->viewerProjection->forPage(
             messages: $posts->items(),
             viewer: $actor,
-            panel: $panel,
+            space: $space,
             channelId: (string) $channel->getKey(),
         );
 
@@ -269,7 +269,7 @@ final class ForumTopicController extends Controller
                     ),
                     canAccept: $canAccept,
                 ))
-                ->withPanelExtras([
+                ->withSpaceExtras([
                     ...ForumPostVote::extra(
                         messageId: (string) $message->getKey(),
                         voteStats: $voteStats,
@@ -332,7 +332,7 @@ final class ForumTopicController extends Controller
             includeHidden: $includeHidden,
             cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', (string) $channel->getKey())),
             limit: $this->paginationLimit($request) ?? 50,
-            panel: $this->panel($request),
+            space: $this->space($request),
         );
     }
 
@@ -386,13 +386,13 @@ final class ForumTopicController extends Controller
     }
 
     /**
-     * Resolve the post to accept through the panel-aware message repository, 404 on
+     * Resolve the post to accept through the space-aware message repository, 404 on
      * absence. The controller never queries Eloquent directly; whether the post belongs
      * to THIS topic's channel is the Action's guard (a 422), not resolution.
      */
     private function resolveMessage(AcceptAnswerRequest $request, string $id): Message
     {
-        $message = $this->messages->find(id: $id, panel: $this->panel($request));
+        $message = $this->messages->find(id: $id, space: $this->space($request));
 
         if ($message === null) {
             throw new MessageNotFoundException("Unknown chatom message [{$id}].");
@@ -402,12 +402,12 @@ final class ForumTopicController extends Controller
     }
 
     /**
-     * Resolve the topic's channel through the channel service (panel-aware read),
+     * Resolve the topic's channel through the channel service (space-aware read),
      * 404 on absence.
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

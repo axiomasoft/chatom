@@ -749,7 +749,7 @@ it('does not leak internal columns in the ChannelResource', function (): void {
     ]);
 
     // Internal columns never surface.
-    expect($payload)->not->toHaveKeys(['created_by', 'panel', 'deleted_at']);
+    expect($payload)->not->toHaveKeys(['created_by', 'space', 'deleted_at']);
 });
 
 it('does not leak internal columns in the MessageResource', function (): void {
@@ -764,8 +764,8 @@ it('does not leak internal columns in the MessageResource', function (): void {
     // attachments[] is now a stable part of the message shape (slice 1b): the
     // relation is always loaded on the send response, so the key is present as an
     // empty list here — consistent with a history read-back — while genuine
-    // internal columns (panel/deleted_at) and unloaded relations (mentions) stay out.
-    expect($payload)->not->toHaveKeys(['panel', 'deleted_at', 'mentions']);
+    // internal columns (space/deleted_at) and unloaded relations (mentions) stay out.
+    expect($payload)->not->toHaveKeys(['space', 'deleted_at', 'mentions']);
     expect($payload)->toHaveKeys(['id', 'channel_id', 'sender_id', 'type', 'status', 'body', 'attachments']);
     expect($payload['attachments'])->toBe([]);
 });

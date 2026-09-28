@@ -9,8 +9,8 @@ use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -39,9 +39,9 @@ final readonly class ResolveFlagAction
         $messageId = (string) $flag->getAttribute('message_id');
         $resolverId = (string) $resolver->getChatomId();
 
-        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
 
-        PanelTransaction::run($panel, function () use ($flagId, $messageId, $resolverId): void {
+        SpaceTransaction::run($space, function () use ($flagId, $messageId, $resolverId): void {
             $resolved = $this->store->resolve(
                 flagId: $flagId,
                 resolverMemberId: $resolverId,

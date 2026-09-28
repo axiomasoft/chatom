@@ -54,7 +54,7 @@ Extensibility is not a promise that "it can be extended" — it is the existence
 
 Configurability is the consumer's right to choose the solution that fits their specific case, without forking the package.
 
-**Checkable criterion:** any behaviour declared configurable changes **without touching package code** — via configuration, a driver, or a panel; configuration survives caching (no closures in a publishable config file, swappable classes referenced by fully-qualified class name string); every such behaviour has a test that boots the application with a changed value. Attaching a conversation to a host entity works for **any** entity, not for a predetermined list.
+**Checkable criterion:** any behaviour declared configurable changes **without touching package code** — via configuration, a driver, or a space; configuration survives caching (no closures in a publishable config file, swappable classes referenced by fully-qualified class name string); every such behaviour has a test that boots the application with a changed value. Attaching a conversation to a host entity works for **any** entity, not for a predetermined list.
 
 **A violation looks like this:** to change behaviour, a consumer publishes a package class and patches the copy — or a config key exists but nothing reads it, and it lives for years as an unfulfilled promise.
 
@@ -85,7 +85,7 @@ If a decision can differ between consumers, the core does not choose for them �
 | Message content representation | A structured document or plain text at the bottom of the pyramid | Config-swappable implementation |
 | Conversation projection for the viewer | Exactly what a given participant sees | Open pipeline |
 | Inbound/outbound message processing | Extra steps (mention parsing, filters, enrichment) | Open pipeline |
-| Attaching the conversation to a host entity | Which entity, and with which tables, a set of channels is attached to | A panel, registered by fully-qualified class name in configuration |
+| Attaching the conversation to a host entity | Which entity, and with which tables, a set of channels is attached to | A space, registered by fully-qualified class name in configuration |
 | Permission model | How "can this participant do X" is decided | Config-swappable implementation |
 | Domain models | Which model classes the package uses | Config-swappable implementation |
 

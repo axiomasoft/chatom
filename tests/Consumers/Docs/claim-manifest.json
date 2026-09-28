@@ -157,7 +157,7 @@
         "API",
         "retry"
       ],
-      "notes": "chatom:install/make-panel are engine current. chatom:relay is a delivery command."
+      "notes": "chatom:install/make-space are engine current. chatom:relay is a delivery command."
     },
     {
       "path": "docs/reference/release-truth.md",
@@ -271,8 +271,8 @@
         "reactions",
         "pins",
         "readReceipts",
-        "panel",
-        "panels"
+        "space",
+        "spaces"
       ]
     },
     {

@@ -15,9 +15,9 @@ use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -27,11 +27,11 @@ use stdClass;
 use Throwable;
 
 /**
- * Claim and finalize one receipt on the panel write connection.
+ * Claim and finalize one receipt on the space write connection.
  *
  * The claim lives in `chatom_receipt`. Domain writes live in the nested
  * `chatom_receipt_work` savepoint, so a domain failure can undo those writes
- * without releasing the claimed row. Only a unique violation of this panel's
+ * without releasing the claimed row. Only a unique violation of this space's
  * `receipt_key` rolls the claim back and reads the winner through the write
  * PDO. Any other integrity error is rethrown and is not a replay. `25P02` is
  * not an outcome.
@@ -44,7 +44,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
     /** @var list<string> */
     private const array KEY_COLUMNS = [
-        'panel_id',
+        'space',
         'actor_namespace',
         'actor_id',
         'operation',
@@ -59,28 +59,28 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
     private const array CONTENTION_SQLSTATES = ['40001', '40P01', '55P03', '57014'];
 
     public function __construct(
-        private PanelTablesBuilder $tables,
+        private SpaceTablesBuilder $tables,
     ) {}
 
     public function execute(
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         Closure $work,
         ?string $isolation = null,
     ): ReceiptResult {
-        if ($panel->getId() === '') {
-            throw new ReceiptIntentException('Receipt panel id must not be empty.');
+        if ($space->getId() === '') {
+            throw new ReceiptIntentException('Receipt space id must not be empty.');
         }
 
-        $connection = PanelTransaction::connection($panel);
+        $connection = SpaceTransaction::connection($space);
 
         if (! FingerprintVersions::supports($intent->fingerprint->version)) {
-            $existing = $this->readWinner(connection: $connection, panel: $panel, intent: $intent);
+            $existing = $this->readWinner(connection: $connection, space: $space, intent: $intent);
 
             if ($existing instanceof stdClass) {
                 return $this->classifyWinner(
                     connection: $connection,
-                    panel: $panel,
+                    space: $space,
                     intent: $intent,
                     winner: $existing,
                 );
@@ -103,7 +103,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
             $result = $this->attempt(
                 connection: $connection,
-                panel: $panel,
+                space: $space,
                 intent: $intent,
                 work: $work,
             );
@@ -131,7 +131,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
      */
     private function attempt(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         Closure $work,
     ): ReceiptResult {
@@ -139,9 +139,9 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         $resumedAttempt = null;
 
         try {
-            $this->insertInFlight(connection: $connection, panel: $panel, intent: $intent, attempt: 1);
+            $this->insertInFlight(connection: $connection, space: $space, intent: $intent, attempt: 1);
         } catch (UniqueConstraintViolationException $exception) {
-            if (! $this->isReceiptKey(panel: $panel, exception: $exception)) {
+            if (! $this->isReceiptKey(space: $space, exception: $exception)) {
                 $this->undoAttempt(connection: $connection);
 
                 throw $exception;
@@ -149,18 +149,18 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
             try {
                 $connection->statement('ROLLBACK TO SAVEPOINT '.self::SAVEPOINT);
-                $winner = $this->readWinner(connection: $connection, panel: $panel, intent: $intent);
+                $winner = $this->readWinner(connection: $connection, space: $space, intent: $intent);
 
                 $winner ??= $this->insertAfterInvisibleConflict(
                     connection: $connection,
-                    panel: $panel,
+                    space: $space,
                     intent: $intent,
                 );
 
                 if ($winner instanceof stdClass) {
                     $terminal = $this->classifyWinner(
                         connection: $connection,
-                        panel: $panel,
+                        space: $space,
                         intent: $intent,
                         winner: $winner,
                     );
@@ -189,12 +189,12 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
         try {
             $completion = $work($this->hydrate(
-                panel: $panel,
-                row: $this->requireRow(connection: $connection, panel: $panel, intent: $intent),
+                space: $space,
+                row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
             ));
             $this->markCommitted(
                 connection: $connection,
-                panel: $panel,
+                space: $space,
                 intent: $intent,
                 completion: $completion,
             );
@@ -204,8 +204,8 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
             return new ReceiptResult(
                 code: $completion->outcome,
                 receipt: $this->hydrate(
-                    panel: $panel,
-                    row: $this->requireRow(connection: $connection, panel: $panel, intent: $intent),
+                    space: $space,
+                    row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
                 ),
             );
         } catch (QueryException $exception) {
@@ -217,7 +217,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
             $connection->statement('RELEASE SAVEPOINT '.self::WORK);
             $this->markRolledBack(
                 connection: $connection,
-                panel: $panel,
+                space: $space,
                 intent: $intent,
                 attempt: $attempt,
             );
@@ -226,8 +226,8 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
             return new ReceiptResult(
                 code: ReceiptCode::RolledBack,
                 receipt: $this->hydrate(
-                    panel: $panel,
-                    row: $this->requireRow(connection: $connection, panel: $panel, intent: $intent),
+                    space: $space,
+                    row: $this->requireRow(connection: $connection, space: $space, intent: $intent),
                 ),
                 cause: $exception,
             );
@@ -239,7 +239,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
      */
     private function classifyWinner(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         stdClass $winner,
         int $depth = 0,
@@ -257,14 +257,14 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         if (! FingerprintVersions::supports($version) || $version !== $intent->fingerprint->version) {
             return new ReceiptResult(
                 code: ReceiptCode::FingerprintVersion,
-                receipt: $this->hydrate(panel: $panel, row: $winner),
+                receipt: $this->hydrate(space: $space, row: $winner),
             );
         }
 
         if (! hash_equals($digest, $intent->fingerprint->digest)) {
             return new ReceiptResult(
                 code: ReceiptCode::FingerprintMismatch,
-                receipt: $this->hydrate(panel: $panel, row: $winner),
+                receipt: $this->hydrate(space: $space, row: $winner),
             );
         }
 
@@ -273,14 +273,14 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
             return new ReceiptResult(
                 code: $outcome === ReceiptCode::Unchanged->value ? ReceiptCode::Unchanged : ReceiptCode::Replayed,
-                receipt: $this->hydrate(panel: $panel, row: $winner),
+                receipt: $this->hydrate(space: $space, row: $winner),
             );
         }
 
         if ($state === 'in_flight') {
             return new ReceiptResult(
                 code: ReceiptCode::InFlight,
-                receipt: $this->hydrate(panel: $panel, row: $winner),
+                receipt: $this->hydrate(space: $space, row: $winner),
             );
         }
 
@@ -289,7 +289,7 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         }
 
         $nextAttempt = ((int) $winner->attempt) + 1;
-        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
+        $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'rolled_back')
             ->where('fingerprint_version', $intent->fingerprint->version)
             ->where('fingerprint', $intent->fingerprint->digest)
@@ -305,17 +305,17 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
             ]);
 
         if ($updated !== 1) {
-            $again = $this->readWinner(connection: $connection, panel: $panel, intent: $intent);
+            $again = $this->readWinner(connection: $connection, space: $space, intent: $intent);
 
             if (! $again instanceof stdClass) {
-                $this->insertInFlight(connection: $connection, panel: $panel, intent: $intent, attempt: 1);
+                $this->insertInFlight(connection: $connection, space: $space, intent: $intent, attempt: 1);
 
                 return 1;
             }
 
             return $this->classifyWinner(
                 connection: $connection,
-                panel: $panel,
+                space: $space,
                 intent: $intent,
                 winner: $again,
                 depth: $depth + 1,
@@ -332,22 +332,22 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
      */
     private function insertAfterInvisibleConflict(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
     ): ?stdClass {
         try {
-            $this->insertInFlight(connection: $connection, panel: $panel, intent: $intent, attempt: 1);
+            $this->insertInFlight(connection: $connection, space: $space, intent: $intent, attempt: 1);
 
             return null;
         } catch (UniqueConstraintViolationException $exception) {
-            if (! $this->isReceiptKey(panel: $panel, exception: $exception)) {
+            if (! $this->isReceiptKey(space: $space, exception: $exception)) {
                 $this->undoAttempt(connection: $connection);
 
                 throw $exception;
             }
 
             $connection->statement('ROLLBACK TO SAVEPOINT '.self::SAVEPOINT);
-            $winner = $this->readWinner(connection: $connection, panel: $panel, intent: $intent);
+            $winner = $this->readWinner(connection: $connection, space: $space, intent: $intent);
 
             if (! $winner instanceof stdClass) {
                 $connection->statement('RELEASE SAVEPOINT '.self::SAVEPOINT);
@@ -365,13 +365,13 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
     private function insertInFlight(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         int $attempt,
     ): void {
         $now = now();
-        $connection->table($panel->table('receipts'))->insert([
-            ...$this->key(panel: $panel, intent: $intent),
+        $connection->table($space->table('receipts'))->insert([
+            ...$this->key(space: $space, intent: $intent),
             'fingerprint_version' => $intent->fingerprint->version,
             'fingerprint' => $intent->fingerprint->digest,
             'state' => 'in_flight',
@@ -388,11 +388,11 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
     private function markCommitted(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         ReceiptCompletion $completion,
     ): void {
-        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
+        $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'in_flight')
             ->update([
                 'state' => 'committed',
@@ -411,11 +411,11 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
 
     private function markRolledBack(
         Connection $connection,
-        Panel $panel,
+        Space $space,
         ReceiptIntent $intent,
         int $attempt,
     ): void {
-        $updated = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
+        $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'in_flight')
             ->where('attempt', $attempt)
             ->update([
@@ -436,10 +436,10 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         }
     }
 
-    private function keyQuery(Connection $connection, Panel $panel, ReceiptIntent $intent): Builder
+    private function keyQuery(Connection $connection, Space $space, ReceiptIntent $intent): Builder
     {
-        $key = $this->key(panel: $panel, intent: $intent);
-        $query = $connection->table($panel->table('receipts'))->where($key);
+        $key = $this->key(space: $space, intent: $intent);
+        $query = $connection->table($space->table('receipts'))->where($key);
 
         if ($connection->getDriverName() === 'mysql') {
             $framed = implode('', array_map(fn (string $value): string => strlen($value).':'.$value, $key));
@@ -450,26 +450,26 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         return $query;
     }
 
-    private function readWinner(Connection $connection, Panel $panel, ReceiptIntent $intent): ?stdClass
+    private function readWinner(Connection $connection, Space $space, ReceiptIntent $intent): ?stdClass
     {
-        $row = $this->keyQuery(connection: $connection, panel: $panel, intent: $intent)
+        $row = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->useWritePdo()
             ->first();
 
         return $row instanceof stdClass ? $row : null;
     }
 
-    private function requireRow(Connection $connection, Panel $panel, ReceiptIntent $intent): stdClass
+    private function requireRow(Connection $connection, Space $space, ReceiptIntent $intent): stdClass
     {
-        return $this->readWinner(connection: $connection, panel: $panel, intent: $intent)
+        return $this->readWinner(connection: $connection, space: $space, intent: $intent)
             ?? throw new ReceiptIntentException('Receipt row was not visible on the write connection.');
     }
 
-    private function hydrate(Panel $panel, stdClass $row): OperationReceipt
+    private function hydrate(Space $space, stdClass $row): OperationReceipt
     {
         $model = new OperationReceipt;
-        $model->setConnection(PanelTransaction::connection($panel)->getName());
-        $model->setTable($panel->table('receipts'));
+        $model->setConnection(SpaceTransaction::connection($space)->getName());
+        $model->setTable($space->table('receipts'));
         $model->setRawAttributes((array) $row, true);
         $model->exists = true;
 
@@ -479,10 +479,10 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
     /**
      * @return array<string, string>
      */
-    private function key(Panel $panel, ReceiptIntent $intent): array
+    private function key(Space $space, ReceiptIntent $intent): array
     {
         return [
-            'panel_id' => $panel->getId(),
+            'space' => $space->getId(),
             'actor_namespace' => $intent->actorNamespace,
             'actor_id' => $intent->actorId,
             'operation' => $intent->operation,
@@ -491,9 +491,9 @@ final readonly class ConnectionOperationReceiptStore implements OperationReceipt
         ];
     }
 
-    private function isReceiptKey(Panel $panel, UniqueConstraintViolationException $exception): bool
+    private function isReceiptKey(Space $space, UniqueConstraintViolationException $exception): bool
     {
-        $expected = $this->tables->receiptKeyConstraint($panel);
+        $expected = $this->tables->receiptKeyConstraint($space);
         [$index, $columns] = $this->uniqueIdentity($exception);
 
         if ($index === $expected) {

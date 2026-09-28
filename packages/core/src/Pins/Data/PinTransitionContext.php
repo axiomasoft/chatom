@@ -20,6 +20,6 @@ final readonly class PinTransitionContext
         public ?Message $message,
         public ?Pin $pin,
         public string|int $pinnedBy,
-        public ?string $panel,
+        public ?string $space,
     ) {}
 }

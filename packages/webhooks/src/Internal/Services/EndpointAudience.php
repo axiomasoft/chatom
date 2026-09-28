@@ -7,7 +7,7 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Webhooks\Enums\DeliveryScope;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Chatom\Webhooks\WebhooksConfig;
@@ -36,7 +36,7 @@ final class EndpointAudience
         array $events,
         string $secret,
         DeliveryScope $scope,
-        ?string $panel = null,
+        ?string $space = null,
         ?string $storageConnection = null,
         ?array $dataAllowlist = null,
         ?array $scopeAllowlist = null,
@@ -51,9 +51,9 @@ final class EndpointAudience
         );
         $this->assertUrl(url: $url, allowPrivate: $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal);
 
-        $storagePanel = app(PanelRegistry::class)->get($panel ?? 'default');
+        $storageSpace = app(SpaceRegistry::class)->get($space ?? 'default');
 
-        $endpoint = WebhookStorage::endpoint($storagePanel)->newQuery()->create([
+        $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->create([
             'url' => $url,
             'events' => $events,
             'data_allowlist' => $dataAllowlist,
@@ -61,7 +61,7 @@ final class EndpointAudience
             'secret_version' => 1,
             'is_active' => true,
             'revision' => 1,
-            'panel' => $panel ?? 'default',
+            'space' => $space ?? 'default',
             'storage_connection' => $storageConnection,
             'delivery_scope' => $scope->value,
             'scope_allowlist' => $allowlist,
@@ -119,7 +119,7 @@ final class EndpointAudience
             'storage_connection' => array_key_exists('storage_connection', $changes)
                 ? $changes['storage_connection']
                 : $endpoint->storage_connection,
-            'panel' => array_key_exists('panel', $changes) ? $changes['panel'] : $endpoint->panel,
+            'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,
             'revision' => ((int) $endpoint->revision) + 1,
         ])->save();
 

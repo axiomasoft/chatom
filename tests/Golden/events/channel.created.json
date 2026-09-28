@@ -6,7 +6,7 @@
     "event_id": "channel.created:<id:1>",
     "occurred_at": "<ts>",
     "origin": "human",
-    "panel": "default",
     "resource_revision": 1,
+    "space": "default",
     "version": 1
 }

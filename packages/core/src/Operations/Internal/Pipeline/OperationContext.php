@@ -17,7 +17,7 @@ final readonly class OperationContext
      */
     public function __construct(
         public string $operationId,
-        public string $panelId,
+        public string $spaceId,
         public string $connection,
         public Chatable $actor,
         public string $channelId,

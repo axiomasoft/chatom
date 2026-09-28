@@ -8,7 +8,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
-use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\ReadState\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Actions\MarkTopicReadAction;
 use Chatom\Forum\ReadState\Internal\Http\Requests\MarkTopicReadRequest;
@@ -30,7 +30,7 @@ use Illuminate\Http\JsonResponse;
  */
 final class ForumReadStateController extends Controller
 {
-    use ResolvesForumPanel;
+    use ResolvesForumSpace;
 
     public function __construct(
         private readonly Chatom $chatom,
@@ -83,12 +83,12 @@ final class ForumReadStateController extends Controller
     }
 
     /**
-     * Resolve the topic's channel through the channel service (panel-aware read), 404
+     * Resolve the topic's channel through the channel service (space-aware read), 404
      * on absence.
      */
     private function resolveChannel(MarkTopicReadRequest $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if ($channel === null) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

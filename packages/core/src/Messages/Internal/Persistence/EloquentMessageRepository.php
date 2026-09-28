@@ -15,14 +15,14 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Data\MessageTransitionContext;
 use Chatom\Operations\Data\MessageTransitionResult;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed message store/read, resolved panel-aware (D3/D13). The model
- * class comes from the panel's model map (a per-panel subclass on its own tables,
+ * Eloquent-backed message store/read, resolved space-aware (D3/D13). The model
+ * class comes from the space's model map (a per-space subclass on its own tables,
  * or the shared default Message on chatom_*), so queries and inserts always land
  * in the right schema. Opens no transactions and dispatches no events — that is
  * the Action/Service layer's job.
@@ -30,11 +30,11 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentMessageRepository implements MessageRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ChannelRepository $channels,
     ) {}
 
-    public function create(array $attributes, ?string $panel = null): Message
+    public function create(array $attributes, ?string $space = null): Message
     {
         $channelId = (string) ($attributes['channel_id'] ?? '');
 
@@ -42,10 +42,10 @@ final readonly class EloquentMessageRepository implements MessageRepository
             throw new ChannelNotFoundException('Message create requires channel_id.');
         }
 
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, panel: $panel);
+        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
         $next = (int) $channel->getAttribute('next_message_position') + 1;
 
-        $message = $this->query(panel: $panel);
+        $message = $this->query(space: $space);
         $message->fill([
             ...$attributes,
             'position' => $next,
@@ -60,23 +60,23 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return $message;
     }
 
-    public function find(string $id, ?string $panel = null): ?Message
+    public function find(string $id, ?string $space = null): ?Message
     {
-        return $this->query(panel: $panel)->newQuery()->find($id);
+        return $this->query(space: $space)->newQuery()->find($id);
     }
 
-    public function findWithTrashed(string $id, ?string $panel = null): ?Message
+    public function findWithTrashed(string $id, ?string $space = null): ?Message
     {
-        return $this->query(panel: $panel)->newQuery()->withTrashed()->find($id);
+        return $this->query(space: $space)->newQuery()->withTrashed()->find($id);
     }
 
     public function findByClientMessageId(
         string $channelId,
         string $clientMessageId,
-        ?string $panel = null,
+        ?string $space = null,
         string|int|null $senderId = null,
     ): ?Message {
-        return $this->query(panel: $panel)->newQuery()
+        return $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
             ->when($senderId !== null, fn ($query) => $query->where('sender_id', $senderId))
@@ -99,10 +99,10 @@ final readonly class EloquentMessageRepository implements MessageRepository
     public function lockMessageTransition(
         string $channelId,
         string $messageId,
-        ?string $panel = null,
+        ?string $space = null,
     ): MessageTransitionContext {
-        $channel = $this->channels->lockChannelForSend(channelId: $channelId, panel: $panel);
-        $message = $this->query(panel: $panel)->newQuery()
+        $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
+        $message = $this->query(space: $space)->newQuery()
             ->withTrashed()
             ->whereKey($messageId)
             ->where('channel_id', $channelId)
@@ -112,7 +112,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return new MessageTransitionContext(
             channel: $channel,
             message: $message,
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -187,12 +187,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return MessageTransitionResult::created($message->newQuery()->withTrashed()->find($message->getKey()) ?? $message);
     }
 
-    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $panel = null): CursorPaginator
+    public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator
     {
         $limit = min($limit, Config::paginationMax());
 
-        $model = $this->query(panel: $panel);
-        $resolvedPanel = $this->panels->get($panel ?? 'default');
+        $model = $this->query(space: $space);
+        $resolvedSpace = $this->spaces->get($space ?? 'default');
 
         $query = $model->newQuery()
             ->where('channel_id', $channelId)
@@ -200,7 +200,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc('position')
             ->orderByDesc($model->getKeyName());
 
-        $query->with(LegacyRegistration::messageEagerLoads(app(), $resolvedPanel));
+        $query->with(LegacyRegistration::messageEagerLoads(app(), $resolvedSpace));
 
         return $query->cursorPaginate(
             perPage: $limit,
@@ -208,9 +208,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
         );
     }
 
-    public function latestInChannel(string $channelId, ?string $panel = null): ?Message
+    public function latestInChannel(string $channelId, ?string $space = null): ?Message
     {
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
@@ -224,9 +224,9 @@ final readonly class EloquentMessageRepository implements MessageRepository
         string $channelId,
         string|int $readerId,
         ?int $afterPosition,
-        ?string $panel = null,
+        ?string $space = null,
     ): int {
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
@@ -265,18 +265,18 @@ final readonly class EloquentMessageRepository implements MessageRepository
     }
 
     /**
-     * A fresh model instance of the panel's bound message class. Resolving the
-     * class through the panel registry (not a hardcoded ::class) is what makes
-     * every operation honour the per-panel table/model map (D3/D13).
+     * A fresh model instance of the space's bound message class. Resolving the
+     * class through the space registry (not a hardcoded ::class) is what makes
+     * every operation honour the per-space table/model map (D3/D13).
      */
-    private function query(?string $panel): Message
+    private function query(?string $space): Message
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $message);
+        SpaceTransaction::assertSame(space: $resolved, model: $message);
 
         return $message;
     }

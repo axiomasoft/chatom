@@ -10,7 +10,7 @@ use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessageContribution;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
 
@@ -49,9 +49,9 @@ final readonly class AttachmentMessageContribution implements MessageContributio
         return array_map(AttachmentData::from(...), array_values($validated['attachments'] ?? []));
     }
 
-    public function eagerLoads(Panel $panel): array
+    public function eagerLoads(Space $space): array
     {
-        return $this->capabilities->forPanel($panel->getId())->allowsRead(Capability::Attachments) ? ['attachments'] : [];
+        return $this->capabilities->forSpace($space->getId())->allowsRead(Capability::Attachments) ? ['attachments'] : [];
     }
 
     public function resourceFields(Message $message, Request $request): array

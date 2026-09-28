@@ -79,7 +79,7 @@ it('clears local state when membership is revoked or the channel is deleted', fu
         ->and($deleted['messages'])->toBe([]);
 });
 
-it('rejects a foreign panel and a stale or wrong checkpoint without incremental replay', function (): void {
+it('rejects a foreign space and a stale or wrong checkpoint without incremental replay', function (): void {
     Carbon::setTestNow('2026-09-24 12:00:00');
     $actor = recoveryActor('33333333-3333-7333-8333-333333333333');
     $channel = recoveryChannel([(string) $actor->getChatomId()]);
@@ -87,7 +87,7 @@ it('rejects a foreign panel and a stale or wrong checkpoint without incremental 
 
     $foreign = new OperationContext(
         operationId: 'recovery.snapshot',
-        panelId: 'other-panel',
+        spaceId: 'other-space',
         connection: $context->connection,
         actor: $actor,
         channelId: (string) $channel->getKey(),
@@ -100,7 +100,7 @@ it('rejects a foreign panel and a stale or wrong checkpoint without incremental 
     );
 
     expect($cross['disposition'])->toBe('clear')
-        ->and($cross['reason'])->toBeIn(['cross_panel', 'connection_mismatch'])
+        ->and($cross['reason'])->toBeIn(['cross_space', 'connection_mismatch'])
         ->and($cross['messages'])->toBe([]);
 
     $expired = app(RecoveryService::class)->snapshot($context, new RecoveryRequest(

@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom is built to be extended without ever patching the package. This page is the
 canonical **index** of every extension seam the package ships today: what it is,
-how you register against it, and what it lets you customize. Panels and drivers
+how you register against it, and what it lets you customize. Spaces and drivers
 already have their own deep-dive pages — this catalog lists them for
 completeness and links out rather than repeating them; its own depth goes into
 the seams that aren't fully covered elsewhere (the extension-node registry,
@@ -29,7 +29,7 @@ extendable until they land with a contract and a test.
 | --- | --- | --- |
 | [Infrastructure drivers](#infrastructure-drivers) | Manager/driver | Broadcast, storage, push, search transport |
 | [Presence store](#presence-store) | Manager/driver | Typing/online state backend |
-| [Panels](#panels) | Abstract provider | Storage isolation and per-embedding behaviour |
+| [Spaces](#spaces) | Abstract provider | Storage isolation and per-embedding behaviour |
 | [Channel types](#channel-types) | Registry + config | Grant matrix and feature flags per channel kind |
 | [Extension nodes](#extension-nodes) | Registry + config | Custom message-content node kinds (polls, badges, …) |
 | [Send-pipeline pipes](#send-pipeline-pipes) | Registry + config | Steps run on every message send |
@@ -37,7 +37,7 @@ extendable until they land with a contract and a test.
 | [User resolver](#user-resolver) | Config-swappable FQCN | How the acting `Chatable` is resolved from a request |
 | [Attachment metadata probe](#attachment-metadata-probe) | Contract + bind | Server-authoritative enrichment of upload metadata |
 | [Models and table names](#models-and-table-names) | Config-swappable FQCN | Eloquent model classes and physical table names |
-| [Authorization policies](#authorization-policies) | Config-swappable FQCN, per panel | Channel/message authorization rules |
+| [Authorization policies](#authorization-policies) | Config-swappable FQCN, per space | Channel/message authorization rules |
 | [Viewer projection](#viewer-projection) | Capability interface | Per-viewer state on a stateful extension node |
 | [Schema reuse for extension packages](#schema-reuse-for-extension-packages) | Public helper | Building a child table for a stateful extension kind |
 | [Compiled capability map](#compiled-capability-map) | `RuntimeDefinitions` snapshot | Optional read/write slots (attachments, reactions, pins, extension child storage) |
@@ -47,7 +47,7 @@ extendable until they land with a contract and a test.
 Five infrastructure concerns — broadcast, storage, push, search, presence — are
 resolved through `ChatManager`, the Laravel Manager pattern. Implement the
 contract, register it under a type and name from a service provider's `boot()`,
-then point `chatom.drivers.<type>` (or a panel override) at the name.
+then point `chatom.drivers.<type>` (or a space override) at the name.
 Resolving an unregistered name fails loud with an `InvalidArgumentException`
 listing the available drivers — there is no silent fallback.
 
@@ -83,21 +83,21 @@ Built-in backends: `array` (test fake), `cache`, `redis`. It is ephemeral,
 TTL-based state — never the database. Register your own the same way as any
 other driver (see [drivers reference](/reference/drivers)).
 
-## Panels
+## Spaces
 
-A panel is the isolation unit for storage and presentation: it lets the same
+A space is the isolation unit for storage and presentation: it lets the same
 core power multiple independently-tabled embeddings (a CRM's chat, a forum, a
 support widget) inside one host application. Consumers extend
-`Chatom\Spaces\ChatPanelProvider`, implement `panel(Panel $panel): Panel`, and
-register the provider FQCN in `chatom.panels`. Optional hooks —
+`Chatom\Spaces\ChatSpaceProvider`, implement `space(Space $space): Space`, and
+register the provider FQCN in `chatom.spaces`. Optional hooks —
 `fillMessage()`, `presentMessage()`, `pipes()`, `booted()` — customize
-behaviour further. Resolving an unregistered panel name fails loud with
-`UnknownPanelException`.
+behaviour further. Resolving an unregistered space name fails loud with
+`UnknownSpaceException`.
 
-Panels are the deepest extension surface in the package and have their own
-page: see [Panels (embeddable modules)](/concepts/panels) for the full builder
-surface, per-panel driver/policy/pipeline overrides, and the
-`chatom:make-panel` / `chatom:panel:migrations` workflow.
+Spaces are the deepest extension surface in the package and have their own
+page: see [Spaces (embeddable modules)](/concepts/spaces) for the full builder
+surface, per-space driver/policy/pipeline overrides, and the
+`chatom:make-space` / `chatom:space:migrations` workflow.
 
 ## Channel types
 
@@ -133,8 +133,8 @@ here is appended to the send pipeline for every send in a channel of that type
 (see [send-pipeline pipes](#send-pipeline-pipes) below). Resolving an unknown
 type name fails loud with `InvalidChannelTypeException`.
 
-A panel narrows which types it accepts via `Panel::channelTypes([...])` — see
-[Panels](/concepts/panels).
+A space narrows which types it accepts via `Space::channelTypes([...])` — see
+[Spaces](/concepts/spaces).
 
 ## Extension nodes
 
@@ -162,7 +162,7 @@ rejected with `content_invalid:extension_not_registered`.
 
 `storage` is one of `inline` (payload lives entirely in the node's `data`
 attrs — no child row), `child_table` (a typed child row keyed by the node's
-`instanceId`, built via [`PanelTablesBuilder`](#schema-reuse-for-extension-packages)),
+`instanceId`, built via [`SpaceTablesBuilder`](#schema-reuse-for-extension-packages)),
 or `attachment`. An **interactive** kind (one whose state changes through a
 user action, e.g. a poll vote) additionally requires a `handler`.
 
@@ -228,7 +228,7 @@ interface MessagePipe
 ```
 
 Pipes can be added at four levels — global config, a channel type's
-`extra_pipes`, a panel's `pipes()` (append) or `pipeline()` (full replace) —
+`extra_pipes`, a space's `pipes()` (append) or `pipeline()` (full replace) —
 and rejections are only valid on pipes ahead of the `PersistMessage` boundary.
 This is documented in depth, with a full worked example and the ordering
 table, in [Extending chatom → Custom send-pipeline pipes](/advanced/extending#custom-send-pipeline-pipes).
@@ -237,7 +237,7 @@ table, in [Extending chatom → Custom send-pipeline pipes](/advanced/extending#
 
 Primary-key shape (`uuid7`, `ulid`, `bigint`, or your own) is pluggable via the
 `IdStrategy` contract and selected by config key (`chatom.ids.default`) or per
-panel (`Panel::idStrategy()`). Migrations never hardcode column types — they
+space (`Space::idStrategy()`). Migrations never hardcode column types — they
 call `ChatomSchema` helpers that delegate to the resolved strategy. An unknown
 key fails loud with `InvalidArgumentException`.
 
@@ -323,29 +323,29 @@ swappable through two parallel config maps:
 ```
 
 Read them through the typed `Config::model()` / `Config::table()` accessors
-rather than `config()` directly. A panel shadows both maps via
-`Panel::models()` and `Panel::tables()` — this is the mechanism panel storage
-isolation is built on; see [Panels](/concepts/panels).
+rather than `config()` directly. A space shadows both maps via
+`Space::models()` and `Space::tables()` — this is the mechanism space storage
+isolation is built on; see [Spaces](/concepts/spaces).
 
 ## Authorization policies
 
-Channel and message authorization can be overridden per panel:
+Channel and message authorization can be overridden per space:
 
 ```php
-public function panel(Panel $panel): Panel
+public function space(Space $space): Space
 {
-    return $panel->policies([
+    return $space->policies([
         'channel' => \App\Policies\CrmChannelPolicy::class,
         'message' => \App\Policies\CrmMessagePolicy::class,
     ]);
 }
 ```
 
-`PanelPolicyResolver` resolves the override when present and falls back to the
+`SpacePolicyResolver` resolves the override when present and falls back to the
 core policies (registered via `Gate::policy`) otherwise. A policy class that
 doesn't extend the corresponding core policy is rejected with
 `InvalidArgumentException` rather than silently falling back to the default.
-See [Panels](/concepts/panels) for the complete override surface.
+See [Spaces](/concepts/spaces) for the complete override surface.
 
 ## Viewer projection
 
@@ -381,28 +381,28 @@ read-time only and is never written back to canonical storage.
 ## Schema reuse for extension packages
 
 A `storage: child_table` extension kind needs its own migration, but the table
-name, key form and panel-prefix conventions belong to the panel, not to the
-package writing the migration. `PanelTablesBuilder` exposes the same helper
+name, key form and space-prefix conventions belong to the space, not to the
+package writing the migration. `SpaceTablesBuilder` exposes the same helper
 core uses for its own tables:
 
 ```php
-public function createExtensionTable(Panel $panel, string $tableName): void;
+public function createExtensionTable(Space $space, string $tableName): void;
 public function dropExtensionTable(string $tableName): void;
 ```
 
 A package's migration calls `createExtensionTable()` with its own table name
 (conventionally `chatom_<vendor>_<kind>_extensions`) and the builder derives
-the key form and panel-prefix handling from the panel — so a third-party
+the key form and space-prefix handling from the space — so a third-party
 extension's child table is indistinguishable, schema-wise, from a first-party
 one. `chatom:make-extension` (see [extension nodes](#extension-nodes) above)
-generates a migration built this way for you. `PanelTablesBuilder` itself is
+generates a migration built this way for you. `SpaceTablesBuilder` itself is
 instantiated directly, not resolved from the container — it is not a seam you
 subclass or rebind, only a public method you call from your own migration.
 
 ## Compiled capability map
 
 At boot, `ConfigurationCompiler` builds a frozen `CapabilityRegistry` alongside
-`PanelRegistry` and `ExtensionRegistry` (D05). Each panel gets a posture for
+`SpaceRegistry` and `ExtensionRegistry` (D05). Each space gets a posture for
 optional slots — `attachments`, `reactions`, `pins`, and stateful extension
 child storage — as `disabled`, `enabled`, or `misconfigured`. Read paths such as
 message history and search consult `allowsRead()` before eager-loading optional
@@ -417,8 +417,8 @@ optional read/write seam so absence-safe behaviour stays centralized.
 
 ## See also
 
-- [Extending chatom](/advanced/extending) — worked examples for pipes, drivers, panels, id strategies, the agent seam and testing your own extensions
+- [Extending chatom](/advanced/extending) — worked examples for pipes, drivers, spaces, id strategies, the agent seam and testing your own extensions
 - [Drivers reference](/reference/drivers) — every driver contract and built-in implementation
-- [Panels (embeddable modules)](/concepts/panels) — the full per-panel override surface
+- [Spaces (embeddable modules)](/concepts/spaces) — the full per-space override surface
 - [Public API surface](/reference/public-surface)
 - [SemVer policy](/reference/semver-policy)

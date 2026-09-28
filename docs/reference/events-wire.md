@@ -22,7 +22,7 @@ Every broadcast and webhook delivery shares one envelope. Consumers should treat
 | `event_id` | `string` | UUIDv7. The idempotency key for the delivery. The same id is reused across the broadcast and webhook channels for the same underlying fact, so a consumer subscribed to both can deduplicate. |
 | `version` | `int` | Schema version of `data` for this event key. Bumped on every additive change (see [Versioning & compatibility](#versioning-compatibility)). |
 | `occurred_at` | `string` | ISO-8601 timestamp of the underlying fact. |
-| `panel` | `string` | The panel the event belongs to. Delivery topic is chosen by panel; the event-name vocabulary itself is not parameterised by panel. |
+| `space` | `string` | The space the event belongs to. Delivery topic is chosen by space; the event-name vocabulary itself is not parameterised by space. |
 | `actor_id` | `string \| null` | The actor who caused the fact, or `null` when there isn't one. |
 | `origin` | `string` | `human` or `machine` — see [Anti-loop origin flag](#anti-loop-origin-flag). |
 | `data` | `object` | Event-specific fields. See the per-event tables below. |

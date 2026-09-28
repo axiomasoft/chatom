@@ -3,11 +3,11 @@
 Apply the attachments package migrations before deploying this version. The new
 forward migration adds nullable `channel_id` and `storage_driver` columns to
 existing attachment tables; existing finalized rows and read responses remain
-unchanged. Fresh panel tables include the same columns.
+unchanged. Fresh space tables include the same columns.
 
 Upload now returns an opaque attachment row ID in `url`. Send that ID in
 `attachments[].url` together with the upload response's type and size. A send
-finalizes only a validated upload from the same actor, channel, and panel. The
+finalizes only a validated upload from the same actor, channel, and space. The
 stored name, metadata, and blob locator always come from the upload row. Sending
 an arbitrary external URL or reusing another actor's token is rejected. Existing
 finalized attachments remain readable, but cannot be reattached as new uploads.

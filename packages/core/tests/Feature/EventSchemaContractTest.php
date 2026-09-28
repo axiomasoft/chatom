@@ -33,7 +33,7 @@ it('registers every P06 family once and validates a string-id fixture', function
             wireKey: $family->wireKey,
             eventId: $family->wireKey.':fact-1',
             data: $data,
-            panel: 'default',
+            space: 'default',
             actorId: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
             occurredAt: '2026-09-24T10:00:00+00:00',
             resourceRevision: 3,
@@ -60,7 +60,7 @@ it('rejects a numeric id and a breaking shape', function (): void {
             'sender_id' => '3',
             'type' => 'regular',
         ],
-        panel: 'default',
+        space: 'default',
         actorId: '3',
         occurredAt: '2026-09-24T10:00:00+00:00',
     );

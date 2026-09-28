@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 use InvalidArgumentException;
 
@@ -34,12 +34,12 @@ final class RestoreRehearsal
         ];
     }
 
-    public function assertDisposable(Panel $panel, Connection $connection): void
+    public function assertDisposable(Space $space, Connection $connection): void
     {
-        $panelConnection = PanelTransaction::connection($panel)->getName();
+        $spaceConnection = SpaceTransaction::connection($space)->getName();
         $name = (string) $connection->getName();
 
-        if ($name === '' || $name === $panelConnection) {
+        if ($name === '' || $name === $spaceConnection) {
             throw new InvalidArgumentException('restore_not_disposable');
         }
     }

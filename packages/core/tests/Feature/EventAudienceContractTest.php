@@ -34,7 +34,7 @@ it('keeps viewer fields off shared and webhook families', function (): void {
         wireKey: 'message.read',
         eventId: 'message.read:c:u:m',
         data: $shared + ['unread_count' => 4],
-        panel: 'default',
+        space: 'default',
         actorId: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         occurredAt: '2026-09-24T10:00:00+00:00',
     );

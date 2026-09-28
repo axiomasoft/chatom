@@ -59,8 +59,8 @@ export interface ExtensionActionOptions {
   idempotencyKey?: string;
   /** Override the id factory (tests). */
   generateId?: IdempotencyKeyFactory;
-  /** Panel override threaded into the REST call. */
-  panel?: string;
+  /** Space override threaded into the REST call. */
+  space?: string;
 }
 
 /** Result handle of an optimistic extension action. */
@@ -113,7 +113,7 @@ export function dispatchExtensionAction(
     });
   }
 
-  const panelOpts = options.panel !== undefined ? { panel: options.panel } : {};
+  const spaceOpts = options.space !== undefined ? { space: options.space } : {};
 
   const result = client.extensions
     .action(
@@ -124,7 +124,7 @@ export function dispatchExtensionAction(
         value: options.value,
         idempotencyKey,
       },
-      panelOpts,
+      spaceOpts,
     )
     .then((response) => {
       // Reconcile from the actor's projected state (source of truth). Reuse the

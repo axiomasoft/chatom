@@ -33,7 +33,7 @@ use Illuminate\Testing\TestResponse;
  *
  * Covers the acceptance areas:
  *   1. PROJECTION — a forum topic/reply materialises a chatom_forum_search_document row
- *      (body_text = derived plaintext + facet columns); a chat (default-panel) message
+ *      (body_text = derived plaintext + facet columns); a chat (default-space) message
  *      does NOT; an edit re-projects body_text; a delete drops the doc.
  *   2. QUERY q — ?q matches on body (LIKE), excludes non-matching, empty q = facet-only.
  *   3. FACETS — ?category / ?tag / ?author each narrow and compose with q.
@@ -179,7 +179,7 @@ function searchReply(string $channelId, string $body, string|int $actorId): stri
 
     $reply = test()->postJson(
         route('chatom.messages.store', ['channel' => $channelId]),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         fsearchHeaders($actorId),
     )->assertCreated();
 
@@ -194,7 +194,7 @@ function searchEdit(string $messageId, string $body, string|int $actorId): TestR
         route('chatom.messages.update', ['message' => $messageId]),
         [
             'body' => $body,
-            'panel' => 'forum',
+            'space' => 'forum',
             'revision' => is_numeric($revision) ? (int) $revision : 1,
         ],
         fsearchHeaders($actorId),
@@ -206,7 +206,7 @@ function searchDelete(string $messageId, string|int $actorId): TestResponse
     $revision = ForumMessage::query()->find($messageId)?->revision;
 
     return test()->deleteJson(
-        route('chatom.messages.destroy', ['message' => $messageId]).'?panel=forum',
+        route('chatom.messages.destroy', ['message' => $messageId]).'?space=forum',
         ['revision' => is_numeric($revision) ? (int) $revision : 1],
         fsearchHeaders($actorId),
     );
@@ -315,7 +315,7 @@ it('projects a search document for a forum reply', function (): void {
         ->and($doc->body_text)->toBe('a reply body to index');
 });
 
-it('does NOT project a search document for a chat (default-panel) message', function (): void {
+it('does NOT project a search document for a chat (default-space) message', function (): void {
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
@@ -330,8 +330,8 @@ it('does NOT project a search document for a chat (default-panel) message', func
         'notifications' => true,
     ]);
 
-    // Post a chat message through the same core store path but on the DEFAULT panel
-    // (no panel param) — the forum-scoped listener must ignore it.
+    // Post a chat message through the same core store path but on the DEFAULT space
+    // (no space param) — the forum-scoped listener must ignore it.
     $response = test()->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'a plain chat message'],

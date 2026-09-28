@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
-// Fixtures — endpoint + pending delivery on the default panel
+// Fixtures — endpoint + pending delivery on the default space
 // ---------------------------------------------------------------------------
 
 function webhookEndpoint(array $attributes = []): WebhookEndpoint

@@ -169,20 +169,20 @@
             "Chatom\\Spaces\\Exceptions\\MixedConnectionException",
             "Chatom\\Spaces\\Exceptions\\SharedStorageException",
             "Chatom\\Spaces\\Exceptions\\StaleScopeException",
-            "Chatom\\Spaces\\Exceptions\\UnknownPanelConnectionException",
-            "Chatom\\Spaces\\Exceptions\\UnknownPanelException",
+            "Chatom\\Spaces\\Exceptions\\UnknownSpaceConnectionException",
+            "Chatom\\Spaces\\Exceptions\\UnknownSpaceException",
             "Chatom\\Storage\\Exceptions\\StorageDriverUnavailableException"
         ],
         "facade_methods": [
             "channels",
             "messages",
-            "panel",
-            "panels",
             "pins",
             "presence",
             "reactions",
             "readReceipts",
-            "registerPanel",
+            "registerSpace",
+            "space",
+            "spaces",
             "typing"
         ],
         "commands": [
@@ -192,13 +192,13 @@
             "chatom:forum:rerank",
             "chatom:install",
             "chatom:make-extension",
-            "chatom:make-panel",
-            "chatom:panel:migrations",
+            "chatom:make-space",
             "chatom:prune",
             "chatom:redrive",
             "chatom:relay",
             "chatom:repair",
-            "chatom:restore-rehearse"
+            "chatom:restore-rehearse",
+            "chatom:space:migrations"
         ],
         "providers": [
             "Chatom\\Attachments\\AttachmentsServiceProvider",
@@ -282,7 +282,6 @@
         "OptimisticSend",
         "OutgoingStatus",
         "PageOptions",
-        "PanelOptions",
         "Pin",
         "QueryParams",
         "QueryValue",
@@ -297,6 +296,7 @@
         "Signal",
         "SignalListener",
         "SignalReader",
+        "SpaceOptions",
         "StoredMessage",
         "TransportEventHandler",
         "UnreadState",

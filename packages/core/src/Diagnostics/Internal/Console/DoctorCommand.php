@@ -16,14 +16,14 @@ final class DoctorCommand extends Command
 {
     protected $signature = 'chatom:doctor
         {--format=text : Output format (text or json)}
-        {--panel= : Panel id (defaults to default)}';
+        {--space= : Space id (defaults to default)}';
 
     protected $description = 'Diagnose chatom config, schema, indexes, backlog, drift, and worker readiness';
 
     public function handle(DoctorReportBuilder $builder): int
     {
-        $panel = $this->option('panel');
-        $report = $builder->build(is_string($panel) && $panel !== '' ? $panel : null);
+        $space = $this->option('space');
+        $report = $builder->build(is_string($space) && $space !== '' ? $space : null);
         $format = (string) $this->option('format');
 
         if ($format === 'json') {
@@ -32,7 +32,7 @@ final class DoctorCommand extends Command
             return $report->ok ? self::SUCCESS : self::FAILURE;
         }
 
-        $this->components->info("chatom doctor panel={$report->panel}");
+        $this->components->info("chatom doctor space={$report->space}");
 
         foreach ($report->findings as $finding) {
             $this->writeFinding($finding);

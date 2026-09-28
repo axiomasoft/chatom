@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * The single owner of the stateful-extension child-row write (Part A3/A6). Both
  * the send pipe (AttachExtensions) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
- * live in ONE place — the per-node updateOrCreate keyed by (panel, message_id,
+ * live in ONE place — the per-node updateOrCreate keyed by (space, message_id,
  * instance_id) is not duplicated across the two callers (review finding #3).
  *
  * Two entry points:
@@ -36,12 +36,12 @@ final readonly class ExtensionChildWriter
     /**
      * Write/refresh the typed child row for every stateful extension node in the
      * document, keyed by the node's instanceId. Idempotent on
-     * (panel, message_id, instance_id) via updateOrCreate. Returns the set of
+     * (space, message_id, instance_id) via updateOrCreate. Returns the set of
      * stateful instanceIds the document carries (the survivors a reconcile keeps).
      *
      * @return array<int, string>
      */
-    public function persist(ChatomDocument $document, string $messageId, string $panel): array
+    public function persist(ChatomDocument $document, string $messageId, string $space): array
     {
         $kept = [];
 
@@ -63,7 +63,7 @@ final readonly class ExtensionChildWriter
                 attrs: $attrs,
                 instanceId: $instanceId,
                 messageId: $messageId,
-                panel: $panel,
+                space: $space,
             );
 
             $kept[$definition->model.':'.$instanceId] = $instanceId;
@@ -78,14 +78,14 @@ final readonly class ExtensionChildWriter
      * extension's row dies with the edit, a new instance's row is created, an
      * existing instance's row is refreshed. Runs inside the edit transaction.
      */
-    public function reconcile(ChatomDocument $document, string $messageId, string $panel): void
+    public function reconcile(ChatomDocument $document, string $messageId, string $space): void
     {
-        $survivors = $this->persist(document: $document, messageId: $messageId, panel: $panel);
+        $survivors = $this->persist(document: $document, messageId: $messageId, space: $space);
 
         foreach ($this->statefulModels() as $modelClass) {
             $query = (new $modelClass)->newQuery()
                 ->where('message_id', $messageId)
-                ->where('panel', $panel);
+                ->where('space', $space);
 
             if ($survivors !== []) {
                 $query->whereNotIn('instance_id', $survivors);
@@ -134,10 +134,10 @@ final readonly class ExtensionChildWriter
         array $attrs,
         string $instanceId,
         string $messageId,
-        string $panel,
+        string $space,
     ): void {
         $key = [
-            'panel' => $panel,
+            'space' => $space,
             'message_id' => $messageId,
             'instance_id' => $instanceId,
         ];
@@ -261,10 +261,10 @@ final readonly class ExtensionChildWriter
 
     /**
      * A fresh instance of the kind's typed child Eloquent model (guaranteed non-null
-     * by ExtensionTypeDefinition::guard for a child_table kind). A prefixed panel
-     * supplies its own per-panel child subclass through that panel's `extensions`
+     * by ExtensionTypeDefinition::guard for a child_table kind). A prefixed space
+     * supplies its own per-space child subclass through that space's `extensions`
      * config block, so resolving the class from the definition keeps the write
-     * panel-aware without a hardcoded table name.
+     * space-aware without a hardcoded table name.
      */
     private function childModel(ExtensionTypeDefinition $definition): Model
     {

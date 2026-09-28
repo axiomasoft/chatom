@@ -11,19 +11,19 @@ use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('replays a stored version 1 digest and rejects an unknown version without writing', function (): void {
     $store = app(OperationReceiptStore::class);
-    $panel = versionPanel();
+    $space = versionSpace();
     $intent = versionIntent(key: 'version-key', body: 'stable');
 
     $created = $store->execute(
-        panel: $panel,
+        space: $space,
         intent: $intent,
         work: fn (): ReceiptCompletion => new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -33,7 +33,7 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
     );
 
     $replayed = $store->execute(
-        panel: $panel,
+        space: $space,
         intent: $intent,
         work: fn (): ReceiptCompletion => new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -50,7 +50,7 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
     OperationReceipt::query()->where('client_key', 'version-key')->update(['fingerprint_version' => 2]);
 
     $conflict = $store->execute(
-        panel: $panel,
+        space: $space,
         intent: $intent,
         work: fn (): ReceiptCompletion => new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -66,7 +66,7 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
 
     try {
         $store->execute(
-            panel: $panel,
+            space: $space,
             intent: versionIntent(key: 'unknown-key', body: 'other', version: 9),
             work: fn (): ReceiptCompletion => new ReceiptCompletion(
                 outcome: ReceiptCode::Created,
@@ -88,9 +88,9 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
         ->and(ConfigurationCompiler::compile(config('chatom'))->digest)->not->toBe('');
 });
 
-function versionPanel(): Panel
+function versionSpace(): Space
 {
-    return app(PanelRegistry::class)->get('default');
+    return app(SpaceRegistry::class)->get('default');
 }
 
 function versionIntent(string $key, string $body, int $version = 1): ReceiptIntent

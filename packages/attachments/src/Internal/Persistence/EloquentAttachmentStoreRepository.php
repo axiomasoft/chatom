@@ -10,29 +10,29 @@ use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Str;
 
 /**
- * Eloquent-backed attachment store, resolved panel-aware (D3/D13). The model class
- * comes from the panel's model map (a per-panel subclass on its own attachments
+ * Eloquent-backed attachment store, resolved space-aware (D3/D13). The model class
+ * comes from the space's model map (a per-space subclass on its own attachments
  * table, or the shared default Attachment on chatom_attachments), so rows always
  * land in the right schema. Opens no transactions and dispatches no events — the
  * write runs inside the send pipeline's surrounding transaction.
  *
- * Attachments are keyed by message_id alone: the attachments table is per-panel
- * (PanelTablesBuilder creates it under the panel's own table map) and carries no
- * panel discriminator column — the panel is encoded in the physical table, exactly
+ * Attachments are keyed by message_id alone: the attachments table is per-space
+ * (SpaceTablesBuilder creates it under the space's own table map) and carries no
+ * space discriminator column — the space is encoded in the physical table, exactly
  * like messages and channels.
  */
 final readonly class EloquentAttachmentStoreRepository implements FinalizesValidatedAttachments
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
-    public function storeForMessage(string $messageId, array $attachments, ?string $panel = null): void
+    public function storeForMessage(string $messageId, array $attachments, ?string $space = null): void
     {
         if ($attachments !== []) {
             throw new MessageRejectedException(reason: 'attachment_owner_required');
@@ -44,9 +44,9 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         array $attachments,
         Chatable $actor,
         string $channelId,
-        ?string $panel = null,
+        ?string $space = null,
     ): void {
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         if ($attachments === []) {
             $model->newQuery()->where('message_id', $messageId)->delete();
@@ -59,7 +59,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         }
 
         $identity = ActorIdentity::from($actor);
-        $strategy = $this->panels->get($panel ?? 'default')->idStrategyKey();
+        $strategy = $this->spaces->get($space ?? 'default')->idStrategyKey();
         $kept = [];
 
         foreach ($attachments as $attachment) {
@@ -116,18 +116,18 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
     }
 
     /**
-     * A fresh model instance of the panel's bound attachment class. Resolving the
-     * class through the panel registry (not a hardcoded ::class) is what makes every
-     * operation honour the per-panel table/model map (D3/D13).
+     * A fresh model instance of the space's bound attachment class. Resolving the
+     * class through the space registry (not a hardcoded ::class) is what makes every
+     * operation honour the per-space table/model map (D3/D13).
      */
-    private function query(?string $panel): Attachment
+    private function query(?string $space): Attachment
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $attachment = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $attachment);
+        SpaceTransaction::assertSame(space: $resolved, model: $attachment);
 
         return $attachment;
     }

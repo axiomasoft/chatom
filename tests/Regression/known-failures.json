@@ -81,7 +81,7 @@
       "environment": "any",
       "expected": "green",
       "fingerprint": null,
-      "promotion": "SendMessagePipeline opens the transaction on the panel named connection."
+      "promotion": "SendMessagePipeline opens the transaction on the space named connection."
     },
     {
       "id": "REG-CH-006",

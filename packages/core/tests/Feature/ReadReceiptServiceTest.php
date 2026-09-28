@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives ReadReceiptService against the default-panel SQLite schema. Read-state is
+ * Drives ReadReceiptService against the default-space SQLite schema. Read-state is
  * a cursor on the membership row (last_read_message_id / last_read_at + a zeroed
  * unread_count), never a row per recipient (F7). unreadCount is computed on demand
  * and MUST exclude the reader's own messages, silent messages and soft-deleted

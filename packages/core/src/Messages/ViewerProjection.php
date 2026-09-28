@@ -60,7 +60,7 @@ final readonly class ViewerProjection
      * @param  iterable<int, Message>  $messages
      * @return array<string, array<string, mixed>> message id => viewer_state
      */
-    public function forPage(iterable $messages, Chatable $viewer, ?string $panel = null, ?string $channelId = null): array
+    public function forPage(iterable $messages, Chatable $viewer, ?string $space = null, ?string $channelId = null): array
     {
         $messages = $this->index(messages: $messages);
 
@@ -74,7 +74,7 @@ final readonly class ViewerProjection
         $ownReactions = $this->reactions->ownReactionsForViewer(
             messageIds: $messageIds,
             userId: $viewerId,
-            panel: $panel,
+            space: $space,
         );
 
         $extensionState = $this->projectExtensions(messages: $messages, viewerId: $viewerId);
@@ -84,19 +84,19 @@ final readonly class ViewerProjection
         // and the capabilities projection (no second membership query). Null when the
         // channel is standalone (channelId === null) or the viewer is not a member —
         // both overlays are then skipped, keeping viewer_state sparse.
-        $member = $this->resolveMember(viewerId: $viewerId, panel: $panel, channelId: $channelId);
+        $member = $this->resolveMember(viewerId: $viewerId, space: $space, channelId: $channelId);
 
         $readState = $this->loadReadState(
             messages: $messages,
             viewerId: $viewerId,
-            panel: $panel,
+            space: $space,
             member: $member,
         );
 
         $capabilities = $this->loadCapabilities(
             messages: $messages,
             viewerId: $viewerId,
-            panel: $panel,
+            space: $space,
             channelId: $channelId,
             member: $member,
         );
@@ -116,7 +116,7 @@ final readonly class ViewerProjection
      * memberOf() lookup (O(1) in page size); null for a standalone-resource path
      * (channelId === null) or a non-member.
      */
-    private function resolveMember(string $viewerId, ?string $panel, ?string $channelId): ?ChannelMember
+    private function resolveMember(string $viewerId, ?string $space, ?string $channelId): ?ChannelMember
     {
         if ($channelId === null) {
             return null;
@@ -125,7 +125,7 @@ final readonly class ViewerProjection
         return $this->channels->memberOf(
             channelId: $channelId,
             userId: $viewerId,
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -151,7 +151,7 @@ final readonly class ViewerProjection
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
      */
-    private function loadReadState(array $messages, string $viewerId, ?string $panel, ?ChannelMember $member): array
+    private function loadReadState(array $messages, string $viewerId, ?string $space, ?ChannelMember $member): array
     {
         if (! $member instanceof ChannelMember) {
             return [];
@@ -220,7 +220,7 @@ final readonly class ViewerProjection
     private function loadCapabilities(
         array $messages,
         string $viewerId,
-        ?string $panel,
+        ?string $space,
         ?string $channelId,
         ?ChannelMember $member,
     ): array {
@@ -228,7 +228,7 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
+        $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             return [];

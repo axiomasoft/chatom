@@ -10,14 +10,14 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 final class StagedAttachment
 {
-    public static function forSend(AttachmentData $data, Chatable $sender, Channel $channel, ?string $panel = null): AttachmentData
+    public static function forSend(AttachmentData $data, Chatable $sender, Channel $channel, ?string $space = null): AttachmentData
     {
-        $resolved = app(PanelRegistry::class)->get($panel ?? 'default');
+        $resolved = app(SpaceRegistry::class)->get($space ?? 'default');
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $identity = ActorIdentity::from($sender);

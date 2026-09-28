@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * VACUUM (which migrate:fresh issues) inside one. Here migrate runs outside any
  * transaction, so rollback/fresh exercise the real down() methods.
  */
-it('rolls every default-panel table back via down() then rebuilds via fresh', function (): void {
+it('rolls every default-space table back via down() then rebuilds via fresh', function (): void {
     $channels = config('chatom.table_names.channels');
     $deliveries = config('chatom.table_names.webhook_deliveries');
 

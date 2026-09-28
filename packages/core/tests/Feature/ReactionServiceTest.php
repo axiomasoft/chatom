@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives ReactionService against the default-panel SQLite schema. Reactions carry
+ * Drives ReactionService against the default-space SQLite schema. Reactions carry
  * a denormalised reaction_summary (emoji => count) on the message, recomputed on
  * every add/remove so reads never aggregate. Authorization is delegated to
  * SenderAuthorization::canReact (BOTH the channel-type reactions flag AND the

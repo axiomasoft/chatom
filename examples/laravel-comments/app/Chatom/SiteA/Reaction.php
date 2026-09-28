@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Chatom\SiteA;
 
 use Chatom\Reactions\Models\Reaction as BaseReaction;
-use Chatom\Spaces\Models\Concerns\HasChatomPanel;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 final class Reaction extends BaseReaction
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'site_a';
+    protected string $chatomSpace = 'site_a';
 
     protected string $chatomEntity = 'reactions';
 }

@@ -7,10 +7,10 @@ use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\ChatPanelProvider;
-use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\DefaultChatSpace;
 use Chatom\Spaces\Exceptions\SharedStorageException;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\DB;
 
 function compilerConfig(array $overlay = []): array
@@ -29,9 +29,9 @@ it('compiles the live config into a frozen snapshot without querying the databas
     expect($queries)->toBe([])
         ->and($definitions)->toBeInstanceOf(RuntimeDefinitions::class)
         ->and($definitions->digest)->toMatch('/^[a-f0-9]{64}$/')
-        ->and($definitions->panels->default()->isFrozen())->toBeTrue()
-        ->and($definitions->panels->default()->table('messages'))->toBe('chatom_messages')
-        ->and($definitions->panels->has('forum'))->toBeTrue();
+        ->and($definitions->spaces->default()->isFrozen())->toBeTrue()
+        ->and($definitions->spaces->default()->table('messages'))->toBe('chatom_messages')
+        ->and($definitions->spaces->has('forum'))->toBeTrue();
 });
 
 it('yields the same digest for a json-round-tripped config array', function (): void {
@@ -48,9 +48,9 @@ it('yields the same digest for a json-round-tripped config array', function (): 
 
 it('does not let a retained builder mutate the compiled snapshot', function (): void {
     $originalMessagesTable = config('chatom.table_names.messages');
-    $builder = (new DefaultChatPanel)->resolve();
+    $builder = (new DefaultChatSpace)->resolve();
     $definitions = ConfigurationCompiler::compile(compilerConfig());
-    $frozen = $definitions->panels->default();
+    $frozen = $definitions->spaces->default();
     $digest = $definitions->digest;
 
     try {
@@ -65,11 +65,11 @@ it('does not let a retained builder mutate the compiled snapshot', function (): 
     }
 });
 
-it('rejects mutation of a frozen compiled panel', function (): void {
-    $panel = ConfigurationCompiler::compile(compilerConfig())->panels->default();
+it('rejects mutation of a frozen compiled space', function (): void {
+    $space = ConfigurationCompiler::compile(compilerConfig())->spaces->default();
 
-    $panel->id('nope');
-})->throws(FrozenDefinitionException::class, 'Compiled panel [default] is frozen and cannot be mutated.');
+    $space->id('nope');
+})->throws(FrozenDefinitionException::class, 'Compiled space [default] is frozen and cannot be mutated.');
 
 it('rejects an unknown core config key', function (): void {
     ConfigurationCompiler::compile(compilerConfig(['mystery' => true]));
@@ -80,45 +80,45 @@ it('accepts a namespaced extension config key', function (): void {
         'acme.widget' => ['enabled' => true],
     ]));
 
-    expect($definitions->panels->has('default'))->toBeTrue();
+    expect($definitions->spaces->has('default'))->toBeTrue();
 });
 
-it('rejects a second shared-table panel that is not an alias', function (): void {
+it('rejects a second shared-table space that is not an alias', function (): void {
     ConfigurationCompiler::compile(compilerConfig([
-        'panels' => [CompilerSharedPanelProvider::class],
-        'default_panel' => DefaultChatPanel::class,
+        'spaces' => [CompilerSharedSpaceProvider::class],
+        'default_space' => DefaultChatSpace::class,
     ]));
 })->throws(SharedStorageException::class);
 
-it('accepts an explicit alias of the default panel', function (): void {
+it('accepts an explicit alias of the default space', function (): void {
     $definitions = ConfigurationCompiler::compile(compilerConfig([
-        'panels' => [CompilerAliasPanelProvider::class],
-        'default_panel' => DefaultChatPanel::class,
+        'spaces' => [CompilerAliasSpaceProvider::class],
+        'default_space' => DefaultChatSpace::class,
     ]));
 
-    expect($definitions->panels->get('shared-crm')->aliasOfId())->toBe('default')
-        ->and($definitions->panels->get('shared-crm')->table('messages'))->toBe('chatom_messages')
-        ->and($definitions->panels->get('shared-crm')->connectionName())
-        ->toBe($definitions->panels->default()->connectionName());
+    expect($definitions->spaces->get('shared-crm')->aliasOfId())->toBe('default')
+        ->and($definitions->spaces->get('shared-crm')->table('messages'))->toBe('chatom_messages')
+        ->and($definitions->spaces->get('shared-crm')->connectionName())
+        ->toBe($definitions->spaces->default()->connectionName());
 });
 
-it('accepts two panels with the same table names on distinct named connections', function (): void {
+it('accepts two spaces with the same table names on distinct named connections', function (): void {
     config()->set('database.connections.tenant_a', config('database.connections.testing'));
     config()->set('database.connections.tenant_b', config('database.connections.testing'));
 
     $definitions = ConfigurationCompiler::compile(compilerConfig([
-        'panels' => [CompilerTenantAPanelProvider::class, CompilerTenantBPanelProvider::class],
-        'default_panel' => DefaultChatPanel::class,
+        'spaces' => [CompilerTenantASpaceProvider::class, CompilerTenantBSpaceProvider::class],
+        'default_space' => DefaultChatSpace::class,
     ]));
 
-    expect($definitions->panels->get('tenant-a')->connectionName())->toBe('tenant_a')
-        ->and($definitions->panels->get('tenant-b')->connectionName())->toBe('tenant_b')
-        ->and($definitions->panels->get('tenant-a')->table('messages'))
-        ->toBe($definitions->panels->get('tenant-b')->table('messages'));
+    expect($definitions->spaces->get('tenant-a')->connectionName())->toBe('tenant_a')
+        ->and($definitions->spaces->get('tenant-b')->connectionName())->toBe('tenant_b')
+        ->and($definitions->spaces->get('tenant-a')->table('messages'))
+        ->toBe($definitions->spaces->get('tenant-b')->table('messages'));
 });
 
 it('freezes the compiled connection so a later database.default change cannot move it', function (): void {
-    $frozen = ConfigurationCompiler::compile(compilerConfig())->panels->default();
+    $frozen = ConfigurationCompiler::compile(compilerConfig())->spaces->default();
     $original = $frozen->connectionName();
 
     config()->set('database.default', 'not-the-compiled-default');
@@ -128,54 +128,54 @@ it('freezes the compiled connection so a later database.default change cannot mo
 
 it('rejects an invalid SQL table identifier', function (): void {
     ConfigurationCompiler::compile(compilerConfig([
-        'panels' => [CompilerBadPrefixPanelProvider::class],
-        'default_panel' => DefaultChatPanel::class,
+        'spaces' => [CompilerBadPrefixSpaceProvider::class],
+        'default_space' => DefaultChatSpace::class,
     ]));
 })->throws(InvalidConfigurationException::class, 'is not a valid SQL identifier');
 
 it('rejects a pipeline pipe that is not a MessagePipe', function (): void {
     $config = compilerConfig();
-    $config['pipeline']['send_message'] = [ValidateContent::class, Panel::class];
+    $config['pipeline']['send_message'] = [ValidateContent::class, Space::class];
 
     ConfigurationCompiler::compile($config);
 })->throws(InvalidConfigurationException::class, 'must implement or extend');
 
-final class CompilerSharedPanelProvider extends ChatPanelProvider
+final class CompilerSharedSpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('shared-crm')->channelType('messaging');
+        return $space->id('shared-crm')->channelType('messaging');
     }
 }
 
-final class CompilerAliasPanelProvider extends ChatPanelProvider
+final class CompilerAliasSpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('shared-crm')->aliasOf('default')->channelType('messaging');
+        return $space->id('shared-crm')->aliasOf('default')->channelType('messaging');
     }
 }
 
-final class CompilerTenantAPanelProvider extends ChatPanelProvider
+final class CompilerTenantASpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('tenant-a')->connection('tenant_a')->channelType('messaging');
+        return $space->id('tenant-a')->connection('tenant_a')->channelType('messaging');
     }
 }
 
-final class CompilerTenantBPanelProvider extends ChatPanelProvider
+final class CompilerTenantBSpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('tenant-b')->connection('tenant_b')->channelType('messaging');
+        return $space->id('tenant-b')->connection('tenant_b')->channelType('messaging');
     }
 }
 
-final class CompilerBadPrefixPanelProvider extends ChatPanelProvider
+final class CompilerBadPrefixSpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('bad')->tablePrefix('crm-chat');
+        return $space->id('bad')->tablePrefix('crm-chat');
     }
 }

@@ -8,7 +8,7 @@
  * It reuses `@axiomasoft/chatom`'s transport (`HttpClient`, auth, cursor envelope, typed
  * `ChatomApiError`) verbatim — no fetch/auth/pagination is reinvented here. A REPLY is a
  * CORE message send (the forum has no reply endpoint): the client posts to
- * `channels/{id}/messages` with the forum panel selector so the send lands in the
+ * `channels/{id}/messages` with the forum space selector so the send lands in the
  * forum's isolated schema.
  *
  * Pure client: no framework, UI, store, realtime or optimistic layer.
@@ -55,12 +55,12 @@ import type {
 } from "./types.js";
 
 /**
- * The default forum panel selector. The forum server pins its own panel by config and
- * ignores `?panel=` on forum routes, but a REPLY is a CORE message send that DOES honor
- * `?panel=`, so the client threads this into the reply so it lands in the forum schema.
- * Override via {@link ForumClientOptions.panel} if the host renamed `config('forum.panel')`.
+ * The default forum space selector. The forum server pins its own space by config and
+ * ignores `?space=` on forum routes, but a REPLY is a CORE message send that DOES honor
+ * `?space=`, so the client threads this into the reply so it lands in the forum schema.
+ * Override via {@link ForumClientOptions.space} if the host renamed `config('forum.space')`.
  */
-export const DEFAULT_FORUM_PANEL = "forum";
+export const DEFAULT_FORUM_SPACE = "forum";
 
 /** Construction options for {@link ForumClient}. */
 export interface ForumClientOptions {
@@ -79,10 +79,10 @@ export interface ForumClientOptions {
   /** Injected fetch (tests / SSR / Node < 18). Defaults to the global. */
   fetch?: FetchLike;
   /**
-   * The forum panel selector threaded into a REPLY (a core message send). Defaults to
-   * {@link DEFAULT_FORUM_PANEL}. Set this if the host renamed `config('forum.panel')`.
+   * The forum space selector threaded into a REPLY (a core message send). Defaults to
+   * {@link DEFAULT_FORUM_SPACE}. Set this if the host renamed `config('forum.space')`.
    */
-  panel?: string;
+  space?: string;
 }
 
 /** Shared cursor-pagination options for list reads. */
@@ -126,7 +126,7 @@ export interface AbortOptions {
 
 export class ForumClient {
   private readonly http: HttpClient;
-  private readonly forumPanel: string;
+  private readonly forumSpace: string;
 
   constructor(options: ForumClientOptions) {
     this.http = new HttpClient({
@@ -135,7 +135,7 @@ export class ForumClient {
       ...(options.headers !== undefined ? { headers: options.headers } : {}),
       ...(options.fetch !== undefined ? { fetch: options.fetch } : {}),
     });
-    this.forumPanel = options.panel ?? DEFAULT_FORUM_PANEL;
+    this.forumSpace = options.space ?? DEFAULT_FORUM_SPACE;
   }
 
   // -------------------------------------------------------------------------
@@ -195,7 +195,7 @@ export class ForumClient {
 
   /**
    * Post a REPLY to a topic. This is a CORE message send to the topic's channel
-   * (`POST channels/{channelId}/messages`) with the forum panel — the forum exposes no
+   * (`POST channels/{channelId}/messages`) with the forum space — the forum exposes no
    * reply endpoint. `channelId` is the topic's `channel_id`. Returns the created
    * {@link ForumPost} (a core message with the forum `extra`/`viewer_state`).
    */
@@ -209,7 +209,7 @@ export class ForumClient {
       `/channels/${enc(channelId)}/messages`,
       {
         body: input,
-        query: { panel: this.forumPanel },
+        query: { space: this.forumSpace },
         ...sig(options.signal),
       },
     );

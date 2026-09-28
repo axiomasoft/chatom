@@ -210,7 +210,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
                 value: null,
                 actor: $sender,
                 idempotencyKey: 'n03-key',
-                panel: 'default',
+                space: 'default',
             );
         } catch (RuntimeException $exception) {
             expect($exception->getMessage())->toContain('REG-N03 handler boom');
@@ -225,7 +225,7 @@ it('REG-N03: rolled-back extension claim does not short-circuit the retry', func
             value: null,
             actor: $sender,
             idempotencyKey: 'n03-key',
-            panel: 'default',
+            space: 'default',
         );
 
         expect($retry['voted'] ?? false)->toBeTrue()

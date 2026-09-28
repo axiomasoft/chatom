@@ -38,7 +38,7 @@ return $reaction;
 | Pins      | `Chatom\Pins\Internal\Services\PinService`           | `Chatom::pins()`       | `PinController`      |
 | Mentions  | `Chatom\Mentions\Internal\Services\MentionService`   | (via controller DI)    | `MentionController`  |
 
-All three services are panel-aware: the panel a message or channel lives on is read from its `panel` discriminator attribute (`null` for the default panel), so the right table/model map is used automatically. See [Panels](/concepts/panels) for the multi-module model.
+All three services are space-aware: the space a message or channel lives on is read from its `space` discriminator attribute (`null` for the default space), so the right table/model map is used automatically. See [Spaces](/concepts/spaces) for the multi-module model.
 
 All REST routes below sit under the configured prefix (`api/v1/chatom` by default, `CHATOM_ROUTE_PREFIX`) and run the base middleware plus `chatom.user`, which resolves the acting `Chatable` and returns **401** if none can be resolved. See the [REST API reference](/reference/rest-api).
 
@@ -171,7 +171,7 @@ Like reactions, pin authorization lives in `SenderAuthorization`, here via `allo
 - the actor is **not a member** → `NotAMemberException` (`not_a_member`);
 - the member **lacks the grant** → `ActionNotAllowedException` (`action_not_allowed`).
 
-Listing pins is a lighter check: the controller only requires the actor to be able to **view** the channel (panel policy `view`), not to hold the pin grant.
+Listing pins is a lighter check: the controller only requires the actor to be able to **view** the channel (space policy `view`), not to hold the pin grant.
 
 ### Service usage
 
@@ -319,7 +319,7 @@ if ($this->context->hasMessage() && $data->mentions !== []) {
     $this->mentions->storeForMessage(
         messageId: (string) $this->context->message()->getKey(),
         userIds: $data->mentions,
-        panel: $data->panel,
+        space: $data->space,
     );
 }
 ```
@@ -340,14 +340,14 @@ $inbox = app(MentionService::class)->forActor(
     actor: $user,
     cursor: $cursor,   // ?string
     limit: 50,         // ?int — clamped to the configured max by the repository
-    panel: null,       // ?string
+    space: null,       // ?string
 );
 // CursorPaginator<Mention>, each with its message eager-loaded.
 ```
 
 | Method | Signature | Notes |
 | ------ | --------- | ----- |
-| `forActor` | `forActor(Chatable $actor, ?string $cursor = null, ?int $limit = null, ?string $panel = null): CursorPaginator<Mention>` | Newest-first; scoped to the actor; message eager-loaded; limit clamped by the repository. |
+| `forActor` | `forActor(Chatable $actor, ?string $cursor = null, ?int $limit = null, ?string $space = null): CursorPaginator<Mention>` | Newest-first; scoped to the actor; message eager-loaded; limit clamped by the repository. |
 
 ### REST
 

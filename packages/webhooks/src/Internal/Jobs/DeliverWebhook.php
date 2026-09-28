@@ -6,7 +6,7 @@ namespace Chatom\Webhooks\Internal\Jobs;
 
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Webhooks\Internal\Services\DeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
@@ -38,7 +38,7 @@ final class DeliverWebhook implements ShouldQueue
 
     public function __construct(
         private readonly string $deliveryId,
-        private readonly string $panelId = 'default',
+        private readonly string $spaceId = 'default',
     ) {}
 
     public function handle(WebhookDispatcher $dispatcher): void
@@ -51,7 +51,7 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $endpoint = WebhookStorage::endpoint(app(PanelRegistry::class)->get($this->panelId))
+        $endpoint = WebhookStorage::endpoint(app(SpaceRegistry::class)->get($this->spaceId))
             ->newQuery()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
@@ -168,7 +168,7 @@ final class DeliverWebhook implements ShouldQueue
             wireKey: $delivery->event,
             eventId: (string) ($delivery->event_id ?? ''),
             data: $projected,
-            panel: $this->panelId,
+            space: $this->spaceId,
             actorId: is_string($actor) || is_int($actor) ? (string) $actor : null,
             resourceRevision: $resourceRevision,
             channelPosition: $channelPosition,
@@ -330,7 +330,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function resolveDelivery(): ?WebhookDelivery
     {
-        return WebhookStorage::delivery(app(PanelRegistry::class)->get($this->panelId))
+        return WebhookStorage::delivery(app(SpaceRegistry::class)->get($this->spaceId))
             ->newQuery()->find($this->deliveryId);
     }
 }

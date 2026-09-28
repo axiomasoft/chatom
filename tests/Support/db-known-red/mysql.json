@@ -63,12 +63,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.DefaultPanelModelsTest::it persists and reads back the extra_data escape hatch",
+            "test": "Tests.Feature.DefaultSpaceModelsTest::it persists and reads back the extra_data escape hatch",
             "reason": "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.DefaultPanelModelsTest::it round-trips the meta json array on Attachment",
+            "test": "Tests.Feature.DefaultSpaceModelsTest::it round-trips the meta json array on Attachment",
             "reason": "MySQL native JSON object key ordering differs from input; strict PHP array identity assertions fail.",
             "owner": "P07.6"
         },
@@ -263,12 +263,12 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.HasChatomPanelTest::it generates a ulid key on create under an explicit ulid panel strategy",
+            "test": "Tests.Feature.HasChatomSpaceTest::it generates a ulid key on create under an explicit ulid space strategy",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.HasChatomPanelTest::it generates a uuid7 key on create when the panel inherits the global default",
+            "test": "Tests.Feature.HasChatomSpaceTest::it generates a uuid7 key on create when the space inherits the global default",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -338,102 +338,102 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelMigrationGeneratorTest::it builds and tears down the prefixed schema through the loaded generated migration",
+            "test": "Tests.Feature.SpaceMigrationGeneratorTest::it builds and tears down the prefixed schema through the loaded generated migration",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it adds extra_data when the panel has the extra_data feature enabled",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it adds extra_data when the space has the extra_data feature enabled",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it builds the full prefixed schema under the bigint id strategy with integer keys",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it builds the full prefixed schema under the bigint id strategy with integer keys",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it builds the full prefixed schema under the ulid id strategy",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it builds the full prefixed schema under the ulid id strategy",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it builds the prefixed messages table with its key columns",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it builds the prefixed messages table with its key columns",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it carries the panel discriminator on the prefixed channels and messages tables with data set \"('channels')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it carries the space discriminator on the prefixed channels and messages tables with data set \"('channels')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it carries the panel discriminator on the prefixed channels and messages tables with data set \"('messages')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it carries the space discriminator on the prefixed channels and messages tables with data set \"('messages')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('channels')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('channels')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('members')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('members')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('mentions')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('mentions')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('messages')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('messages')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('pins')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('pins')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('reactions')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('reactions')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it creates every prefixed per-panel table for a participants panel with data set \"('receipts')\"",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it creates every prefixed per-space table for a participants space with data set \"('receipts')\"",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it drops every prefixed table via dropAll",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it drops every prefixed table via dropAll",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it omits extra_data when the panel disables the extra_data feature",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits extra_data when the space disables the extra_data feature",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it omits the attachments table when the attachments feature is off",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the attachments table when the attachments feature is off",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it omits the members table when participants are disabled",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the members table when participants are disabled",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it omits the pins table when the pins feature is off",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the pins table when the pins feature is off",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.PanelTablesBuilderTest::it omits the reactions table when the reactions feature is off",
+            "test": "Tests.Feature.SpaceTablesBuilderTest::it omits the reactions table when the reactions feature is off",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -538,7 +538,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.StatefulExtensionStorageTest::it resolves extensions[] panel-scoped from the message when no batch is stashed (FIX 3)",
+            "test": "Tests.Feature.StatefulExtensionStorageTest::it resolves extensions[] space-scoped from the message when no batch is stashed (FIX 3)",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },
@@ -568,7 +568,7 @@
             "owner": "P07.6"
         },
         {
-            "test": "Tests.Feature.StatefulExtensionStorageTest::it writes the child row to the prefixed panel table and resolves it panel-scoped",
+            "test": "Tests.Feature.StatefulExtensionStorageTest::it writes the child row to the prefixed space table and resolves it space-scoped",
             "reason": "MySQL identifier limit: generated unique constraint exceeds 64 characters.",
             "owner": "P07.6"
         },

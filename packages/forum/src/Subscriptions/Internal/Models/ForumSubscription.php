@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Models;
 
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
 use Chatom\Support\Models\Concerns\HasChatomKey;
@@ -37,9 +37,9 @@ use Illuminate\Support\Carbon;
  */
 final class ForumSubscription extends Model
 {
-    use \Chatom\Forum\Moderation\Internal\Models\UsesForumPanel, HasChatomKey {
-        UsesForumPanel::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
-        UsesForumPanel::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+    use HasChatomKey, UsesForumSpace {
+        UsesForumSpace::getConnectionName insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
+        UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
     public const TABLE = 'chatom_forum_subscriptions';

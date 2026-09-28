@@ -13,7 +13,7 @@ use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SendContext;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Closure;
 
 /**
@@ -32,7 +32,7 @@ final readonly class PersistAttachments implements MessagePipe
         private AttachmentStoreRepository $attachments,
         private SendContext $context,
         private CapabilityRegistry $capabilities,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -42,8 +42,8 @@ final readonly class PersistAttachments implements MessagePipe
 
         if ($this->context->hasMessage()) {
             $message = $this->context->message();
-            $panel = $this->panels->get($data->panel ?? 'default');
-            $attachmentsEnabled = $this->capabilities->forPanel($panel->getId())->allowsWrite(Capability::Attachments);
+            $space = $this->spaces->get($data->space ?? 'default');
+            $attachmentsEnabled = $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments);
 
             if ($attachmentsEnabled && $items !== []) {
                 if (! $this->attachments instanceof FinalizesValidatedAttachments) {
@@ -55,7 +55,7 @@ final readonly class PersistAttachments implements MessagePipe
                     attachments: $items,
                     actor: $data->sender,
                     channelId: $data->channelId,
-                    panel: $data->panel,
+                    space: $data->space,
                 );
             }
 

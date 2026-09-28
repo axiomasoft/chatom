@@ -143,7 +143,7 @@ final class PerformanceDataset
         for ($i = 0; $i < $count; $i++) {
             $rows[] = [
                 'id' => fakeId('perf-msg-'.$i),
-                'panel' => 'default',
+                'space' => 'default',
                 'channel_id' => $channelId,
                 'position' => $i + 1,
                 'position_source' => PositionSource::Commit->value,
@@ -197,7 +197,7 @@ final class PerformanceDataset
         ]);
 
         $instance = PollExtension::query()->create([
-            'panel' => 'default',
+            'space' => 'default',
             'instance_id' => 'perf-poll',
             'message_id' => $messageId,
             'version' => 1,
@@ -269,7 +269,7 @@ final class PerformanceDataset
             $rows[] = [
                 'id' => fakeId('perf-outbox-'.$i),
                 'event_id' => 'perf-event-'.$i,
-                'panel' => 'default',
+                'space' => 'default',
                 'event' => 'message.sent',
                 'payload' => json_encode(['i' => $i], JSON_THROW_ON_ERROR),
                 'available_at' => $now->copy()->subMinute(),

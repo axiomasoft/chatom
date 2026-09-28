@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
@@ -16,14 +16,14 @@ use Symfony\Component\Process\Process;
 it('gives one session the message and the other a replay without a second intent', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('message_race');
+    IsolatedSpaceDatabase::register('message_race');
     $config = config('database.connections.message_race');
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'c36304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'd36304e6-b54e-47f0-ba31-897fcb5d783a';
 
-    $panel = (new Panel)->id('default')->connection('message_race');
-    (new PanelTablesBuilder)->createAll($panel);
+    $space = (new Space)->id('default')->connection('message_race');
+    (new SpaceTablesBuilder)->createAll($space);
     Schema::connection('message_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });
@@ -98,7 +98,7 @@ it('gives one session the message and the other a replay without a second intent
 );
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 /**

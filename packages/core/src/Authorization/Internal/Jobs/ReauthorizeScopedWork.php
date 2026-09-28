@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Internal\Jobs;
 
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
@@ -24,14 +24,14 @@ final class ReauthorizeScopedWork implements ShouldQueue
     use Queueable;
 
     /**
-     * @param  array{panel_id: string, actor_id: string, definition_digest: string, channel_id: string|null, object_id: string|null}  $scope
+     * @param  array{space: string, actor_id: string, definition_digest: string, channel_id: string|null, object_id: string|null}  $scope
      */
     public function __construct(public array $scope) {}
 
     public function handle(
         ScopeRehydrator $rehydrator,
         ChannelRepository $channels,
-        PanelPolicyResolver $policies,
+        SpacePolicyResolver $policies,
     ): RestoredScope {
         $restored = $rehydrator->restoreFromArray($this->scope);
 
@@ -41,7 +41,7 @@ final class ReauthorizeScopedWork implements ShouldQueue
 
         $channel = $channels->find(
             id: $restored->identity->channelId,
-            panel: $restored->identity->panelId,
+            space: $restored->identity->spaceId,
         );
 
         if (! $channel instanceof Channel) {

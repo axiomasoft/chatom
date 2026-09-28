@@ -24,7 +24,7 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\UlidIds;
 use Chatom\Schema\Uuid7Ids;
-use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\DefaultChatSpace;
 use Chatom\Telemetry\NullSignalRecorder;
 
 return [
@@ -55,9 +55,9 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Base (default-panel) table names — shared schema (D12)
+    | Base (default-space) table names — shared schema (D12)
     |--------------------------------------------------------------------------
-    | Migrations read these in runtime; panels override per-entity via map (D3).
+    | Migrations read these in runtime; spaces override per-entity via map (D3).
     */
     'table_names' => [
         'channels' => 'chatom_channels',
@@ -73,7 +73,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default-panel Eloquent models — swappable per entity (D3)
+    | Default-space Eloquent models — swappable per entity (D3)
     |--------------------------------------------------------------------------
     | Relations resolve the related class through this map, so an application
     | may extend/replace a model without forking the package.
@@ -91,7 +91,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Primary key strategy (default; per-panel override at generation time)
+    | Primary key strategy (default; per-space override at generation time)
     |--------------------------------------------------------------------------
     | uuid7 (recommended, time-sortable) | ulid | bigint
     */
@@ -139,21 +139,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Panels — list of ChatPanelProvider FQCN (config-cache safe)
+    | Spaces — list of ChatSpaceProvider FQCN (config-cache safe)
     |--------------------------------------------------------------------------
     | Compiled at boot by ConfigurationCompiler into an immutable
     | RuntimeDefinitions snapshot. Closures are forbidden here: they cannot
     | survive `php artisan config:cache`.
     */
-    'panels' => [],
+    'spaces' => [],
 
-    'default_panel' => DefaultChatPanel::class,
+    'default_space' => DefaultChatSpace::class,
 
     /*
     |--------------------------------------------------------------------------
-    | Generated per-panel migrations
+    | Generated per-space migrations
     |--------------------------------------------------------------------------
-    | Output directory for PanelMigrationGenerator. Null resolves to the app's
+    | Output directory for SpaceMigrationGenerator. Null resolves to the app's
     | database/migrations at generation time.
     */
     'migrations' => [
@@ -162,7 +162,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | extra_data jsonb escape hatch (global default; per-panel toggleable)
+    | extra_data jsonb escape hatch (global default; per-space toggleable)
     |--------------------------------------------------------------------------
     */
     'extra_data' => [
@@ -232,10 +232,10 @@ return [
     | client-attached AttachmentData (its upload-validated meta stored as-is, not
     | re-probed), also inside the send transaction so the rows commit with their
     | message and are eager-loadable on read-back. The remaining pipes are
-    | side-effects on the stored message. A channel type and a panel may append extra
+    | side-effects on the stored message. A channel type and a space may append extra
     | pipes after these core steps without patching the package.
     |
-    | SECURITY: ValidateContent is a MANDATORY base pipe. A panel pipeline-override
+    | SECURITY: ValidateContent is a MANDATORY base pipe. A space pipeline-override
     | that drops it persists UNVALIDATED content (the size/node bounds, the node
     | allowlist and the link-protocol allowlist are all bypassed) — the same hazard
     | class as dropping AuthorizeSender. Override the pipeline to APPEND pipes, not
@@ -263,7 +263,7 @@ return [
     | Channel types — OVERRIDE / EXTEND surface (ADR-005)
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
-    | panel (storage/isolation). The three built-in presets — messaging, team and
+    | space (storage/isolation). The three built-in presets — messaging, team and
     | support — are the TYPED source of truth in Chatom\Channels\ChannelTypePresets,
     | with grant matrices derived from the ChannelAction and MemberRole enums (no
     | magic strings, so an enum-case rename propagates). They need NOT be repeated
@@ -333,7 +333,7 @@ return [
     |                     writes the instance row through (REQUIRED for a
     |                     storage:child_table kind, FORBIDDEN otherwise — its state
     |                     rides inline in the document node). The kind's own package
-    |                     ships this model + its migration (PanelTablesBuilder::
+    |                     ships this model + its migration (SpaceTablesBuilder::
     |                     createExtensionTable). Slice 4.
     |
     | Example — register a custom render-only inline badge and an interactive poll:
@@ -359,7 +359,7 @@ return [
     |--------------------------------------------------------------------------
     | Interactive-extension action idempotency (Slice 6a, Part A5)
     |--------------------------------------------------------------------------
-    | The action round-trip dedups a retried POST with a panel receipt. The client
+    | The action round-trip dedups a retried POST with a space receipt. The client
     | key is the caller's idempotency key. The receipt target is the message,
     | instance, extension type and schema version. Action and value are in the
     | fingerprint: the same key with a different action or value conflicts and
@@ -368,7 +368,7 @@ return [
     |
     | store and ttl remain in config for hosts that still set them. They are not
     | the completion authority and they are not receipt retention. A committed
-    | key stays for the life of the panel storage boundary (D19). Fingerprint
+    | key stays for the life of the space storage boundary (D19). Fingerprint
     | version 1 is the only supported algorithm; config does not rewrite a
     | stored digest.
     */

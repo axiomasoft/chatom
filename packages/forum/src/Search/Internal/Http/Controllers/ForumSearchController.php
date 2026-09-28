@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
-use Chatom\Forum\Internal\Http\Concerns\ResolvesForumPanel;
+use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Search\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Http\Requests\SearchRequest;
@@ -28,7 +28,7 @@ use Illuminate\Http\JsonResponse;
  */
 final class ForumSearchController extends Controller
 {
-    use ResolvesForumPanel;
+    use ResolvesForumSpace;
 
     public function __construct(
         private readonly ForumSearchService $search,

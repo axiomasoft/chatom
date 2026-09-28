@@ -13,8 +13,8 @@ use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
 use Chatom\Webhooks\Legacy\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Legacy\WebhookDeliveryPruner;
-use Chatom\Webhooks\Legacy\WebhookPanelSchema;
 use Chatom\Webhooks\Legacy\WebhookPurgeGuard;
+use Chatom\Webhooks\Legacy\WebhookSpaceSchema;
 use Chatom\Webhooks\Legacy\WebhookWorkerDoctorSlice;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,14 +23,14 @@ final class WebhooksServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
-        LegacyRegistration::panelTables($this->app, (array) config('chatom-webhooks.table_names'));
-        LegacyRegistration::panelModels($this->app, (array) config('chatom-webhooks.models'));
+        LegacyRegistration::spaceTables($this->app, (array) config('chatom-webhooks.table_names'));
+        LegacyRegistration::spaceModels($this->app, (array) config('chatom-webhooks.models'));
         LegacyRegistration::outboxConsumer($this->app, WebhookFanout::class);
         LegacyRegistration::purgeParticipant($this->app, WebhookPurgeGuard::class);
         LegacyRegistration::pruner($this->app, WebhookDeliveryPruner::class);
         LegacyRegistration::doctorSlice($this->app, WebhookBacklogDoctorSlice::class);
         LegacyRegistration::doctorSlice($this->app, WebhookWorkerDoctorSlice::class);
-        LegacyRegistration::panelSchema($this->app, WebhookPanelSchema::class);
+        LegacyRegistration::spaceSchema($this->app, WebhookSpaceSchema::class);
         LegacyRegistration::telemetryLabelValues($this->app, 'failure_class', array_column(SuppressionReason::cases(), 'value'));
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
     }

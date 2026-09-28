@@ -15,7 +15,7 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
-use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
 
 it('exposes the machine-readable reason on MessageRejectedException', function (): void {
     $exception = new MessageRejectedException(reason: 'blocked_by_pipe');
@@ -69,7 +69,7 @@ it('is a ChatomException for every domain exception', function (string $class): 
     ChannelNotFoundException::class,
     InvalidChannelTypeException::class,
     NotAMemberException::class,
-    UnknownPanelException::class,
+    UnknownSpaceException::class,
 ]);
 
 it('makes the carrier exceptions ChatomException instances too', function (): void {

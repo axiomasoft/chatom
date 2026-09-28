@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Presence\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
@@ -22,7 +22,7 @@ final class PresenceController extends Controller
 {
     public function __construct(
         private readonly Chatom $chatom,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -52,7 +52,7 @@ final class PresenceController extends Controller
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

@@ -119,8 +119,8 @@ const hasDocument = computed(
 <style>
 .chatom-forum-post {
   display: flex;
-  gap: var(--chatom-space-3, 0.75rem);
-  padding: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 10px);
   background: var(--chatom-color-surface, #fff);
@@ -136,7 +136,7 @@ const hasDocument = computed(
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--chatom-space-1, 0.25rem);
+  gap: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-post__arrow {
@@ -146,7 +146,7 @@ const hasDocument = computed(
   font-size: var(--chatom-font-size-md, 0.9375rem);
   line-height: 1;
   cursor: pointer;
-  padding: var(--chatom-space-1, 0.25rem);
+  padding: var(--chatom-spacing-1, 0.25rem);
 }
 
 .chatom-forum-post__arrow:hover:not(:disabled) {
@@ -170,7 +170,7 @@ const hasDocument = computed(
 .chatom-forum-post__main {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
   flex: 1;
   min-inline-size: 0;
 }
@@ -178,7 +178,7 @@ const hasDocument = computed(
 .chatom-forum-post__header {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-post__author {
@@ -188,7 +188,7 @@ const hasDocument = computed(
 
 .chatom-forum-post__accepted-badge {
   margin-inline-start: auto;
-  padding: 0 var(--chatom-space-2, 0.5rem);
+  padding: 0 var(--chatom-spacing-2, 0.5rem);
   border-radius: var(--chatom-radius-full, 9999px);
   background: var(--chatom-color-online, #16a34a);
   color: var(--chatom-color-text-on-primary, #fff);
@@ -207,7 +207,7 @@ const hasDocument = computed(
 }
 
 .chatom-forum-post__accept {
-  padding: var(--chatom-space-1, 0.25rem) var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-1, 0.25rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-online, #16a34a);
   border-radius: var(--chatom-radius-sm, 6px);
   background: transparent;

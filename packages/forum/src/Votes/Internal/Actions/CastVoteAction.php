@@ -14,7 +14,7 @@ use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,7 +32,7 @@ use Illuminate\Validation\ValidationException;
  * vote rows in the SAME transaction (not incremented), so counters cannot drift.
  *
  * The whole sequence — ballot write + tally recompute + stats upsert — is one
- * transaction on the forum panel's connection; a failure rolls both back.
+ * transaction on the forum space's connection; a failure rolls both back.
  */
 final readonly class CastVoteAction
 {
@@ -46,13 +46,13 @@ final readonly class CastVoteAction
 
     public function execute(CastVoteCommand $command): ForumVoteProjection
     {
-        PanelTransaction::assertSame(panel: $this->context->panel(), model: $command->message);
+        SpaceTransaction::assertSame(space: $this->context->space(), model: $command->message);
         $value = $this->normalizeValue($command->value);
         $messageId = (string) $command->message->getKey();
         $memberId = (string) $command->voter->getChatomId();
         $channelId = (string) $command->message->getAttribute('channel_id');
 
-        return PanelTransaction::run($this->context->panel(), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
+        return SpaceTransaction::run($this->context->space(), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
             ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
             ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
 

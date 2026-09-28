@@ -8,7 +8,7 @@ use Chatom\Actors\ActorIdentity;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
- * Finite panel + projection + id range. Apply is refused when ids are empty.
+ * Finite space + projection + id range. Apply is refused when ids are empty.
  */
 final readonly class RepairScope
 {
@@ -16,7 +16,7 @@ final readonly class RepairScope
      * @param  list<string>  $ids
      */
     public function __construct(
-        public string $panelId,
+        public string $spaceId,
         public ProjectionCode $projection,
         public array $ids,
         public ActorIdentity $actor,

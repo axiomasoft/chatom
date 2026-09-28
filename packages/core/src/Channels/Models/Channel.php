@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
- * A conversation container on the default panel: its type, settings and the
+ * A conversation container on the default space: its type, settings and the
  * denormalised last-message pointer used for list ordering. Soft-deleted (a
  * deleted_at tombstone) so delete() is reversible and consistent with messages.
  *
@@ -44,8 +44,8 @@ class Channel extends Model
     protected $guarded = [];
 
     /**
-     * Base entity key for per-panel subclasses (D13). Unused on the default
-     * panel, where getTable() resolves through Support\Config.
+     * Base entity key for per-space subclasses (D13). Unused on the default
+     * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'channels';
 

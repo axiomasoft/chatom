@@ -9,7 +9,7 @@ use Chatom\ChatManager;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,7 +22,7 @@ final class SearchServiceProvider extends ServiceProvider
                 type: 'search',
                 name: 'database',
                 factory: static fn (): SearchDriver => new DatabaseSearchDriver(
-                    panels: $container->make(PanelRegistry::class),
+                    spaces: $container->make(SpaceRegistry::class),
                     capabilities: $container->make(CapabilityRegistry::class),
                 ),
             );

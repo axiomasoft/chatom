@@ -9,7 +9,7 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
- * The compiled panel generation does not offer this optional capability.
+ * The compiled space generation does not offer this optional capability.
  * Distinct from a query failure or a missing PHP class (P03.5 / P07.2).
  */
 final class CapabilityAbsentException extends ChatomException

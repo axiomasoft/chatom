@@ -23,9 +23,9 @@ use Closure;
  * writes state. The per-node child-row write itself lives in the shared
  * ExtensionChildWriter so the SAME logic backs both this send pipe and the
  * edit-path reconcile (review finding #3) — this pipe is only the send-pipeline
- * adapter around it (gate on hasMessage() + content, resolve message id + panel).
+ * adapter around it (gate on hasMessage() + content, resolve message id + space).
  *
- * Idempotent on (panel, message_id, instance_id) via updateOrCreate: an idempotent
+ * Idempotent on (space, message_id, instance_id) via updateOrCreate: an idempotent
  * resend — where PersistMessage returned the already-stored message — re-writes the
  * same row without duplicating it.
  */
@@ -42,7 +42,7 @@ final readonly class AttachExtensions implements MessagePipe
             $this->childWriter->persist(
                 document: $data->content,
                 messageId: (string) $this->context->message()->getKey(),
-                panel: $data->panel ?? 'default',
+                space: $data->space ?? 'default',
             );
         }
 

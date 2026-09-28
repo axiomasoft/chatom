@@ -54,7 +54,7 @@ export interface UseForumTopic {
   loadMore(): Promise<boolean>;
   /**
    * Post a reply to the topic's channel (a core message send with the forum
-   * panel). Accepts a plain string (→ `{ body }`) or a full {@link ForumReplyInput}.
+   * space). Accepts a plain string (→ `{ body }`) or a full {@link ForumReplyInput}.
    * Appends the created post and returns it.
    */
   reply(input: string | ForumReplyInput): Promise<ForumPost>;

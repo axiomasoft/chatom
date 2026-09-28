@@ -9,9 +9,9 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Models\OutboxMessage;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,12 +28,12 @@ it('rolls back the intent and every destination when the domain transaction abor
         'signing_secret' => 'topsecret',
         'is_active' => true,
     ]);
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
 
     try {
-        PanelTransaction::run($panel, function () use ($panel): void {
+        SpaceTransaction::run($space, function () use ($space): void {
             OutboundIntent::stage(
-                panel: $panel,
+                space: $space,
                 event: OutboxEvent::MessageCreated,
                 eventId: 'message.created:rollback',
                 payload: ['message_id' => 'm-1', 'channel_id' => 'c-1'],
@@ -61,16 +61,16 @@ it('does not insert a second intent when the same event id is staged again', fun
         'signing_secret' => 'topsecret',
         'is_active' => true,
     ]);
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
 
     OutboundIntent::stage(
-        panel: $panel,
+        space: $space,
         event: OutboxEvent::MessageCreated,
         eventId: 'message.created:once',
         payload: ['channel_id' => 'c-1'],
     );
     OutboundIntent::stage(
-        panel: $panel,
+        space: $space,
         event: OutboxEvent::MessageCreated,
         eventId: 'message.created:once',
         payload: ['channel_id' => 'c-1'],
@@ -82,10 +82,10 @@ it('does not insert a second intent when the same event id is staged again', fun
 });
 
 it('settles an intent with no eligible endpoint instead of leaving it pending', function (): void {
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
 
     OutboundIntent::stage(
-        panel: $panel,
+        space: $space,
         event: OutboxEvent::MessageCreated,
         eventId: 'message.created:empty',
         payload: ['channel_id' => 'c-1'],
@@ -95,18 +95,18 @@ it('settles an intent with no eligible endpoint instead of leaving it pending', 
         ->and(WebhookDelivery::query()->count())->toBe(0);
 });
 
-it('writes the intent on the panel connection', function (): void {
-    $panel = app(PanelRegistry::class)->get('default');
+it('writes the intent on the space connection', function (): void {
+    $space = app(SpaceRegistry::class)->get('default');
 
     OutboundIntent::stage(
-        panel: $panel,
+        space: $space,
         event: OutboxEvent::ChannelCreated,
         eventId: 'channel.created:conn',
         payload: ['channel_id' => 'c-1'],
         topic: 'c-1',
     );
 
-    $row = PanelTransaction::connection($panel)->table($panel->table('outbox'))
+    $row = SpaceTransaction::connection($space)->table($space->table('outbox'))
         ->where('event_id', 'channel.created:conn')
         ->first();
 
@@ -116,8 +116,8 @@ it('writes the intent on the panel connection', function (): void {
 
 it('stages a settled intent when the feature consumer is disabled', function (): void {
     config()->set('chatom-webhooks.enabled', false);
-    $panel = app(PanelRegistry::class)->get('default');
-    $result = app(OutboxWriter::class)->stage($panel, 'message.created', 'core:settled', []);
+    $space = app(SpaceRegistry::class)->get('default');
+    $result = app(OutboxWriter::class)->stage($space, 'message.created', 'core:settled', []);
     expect($result->status)->toBe('settled')->and($result->consumers)->toBe([])
         ->and(OutboxMessage::query()->where('event_id', 'core:settled')->value('status'))->toBe('settled');
 });
@@ -133,7 +133,7 @@ it('calls a durable consumer once and reports replay without calling it again', 
             return 'test';
         }
 
-        public function consume(Panel $panel, OutboxRecord $record): bool
+        public function consume(Space $space, OutboxRecord $record): bool
         {
             $this->calls++;
 
@@ -142,10 +142,10 @@ it('calls a durable consumer once and reports replay without calling it again', 
     };
     app()->instance($consumer::class, $consumer);
     LegacyRegistration::outboxConsumer(app(), $consumer::class);
-    $panel = app(PanelRegistry::class)->get('default');
+    $space = app(SpaceRegistry::class)->get('default');
     $writer = app(OutboxWriter::class);
-    $first = $writer->stage($panel, 'message.created', 'core:once', []);
-    $second = $writer->stage($panel, 'message.created', 'core:once', []);
+    $first = $writer->stage($space, 'message.created', 'core:once', []);
+    $second = $writer->stage($space, 'message.created', 'core:once', []);
     expect($first->status)->toBe('fanned')->and($first->consumers)->toBe(['test'])
         ->and($second->replayed)->toBeTrue()->and($consumer->calls)->toBe(1);
 });

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Messages\Internal\Actions\BackfillMessagePositions;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,9 +15,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $panel = $this->panel();
-        $channels = $panel->table('channels');
-        $messages = $panel->table('messages');
+        $space = $this->space();
+        $channels = $space->table('channels');
+        $messages = $space->table('messages');
 
         if (! Schema::hasColumn($channels, 'next_message_position')) {
             Schema::table($channels, function (Blueprint $blueprint): void {
@@ -33,7 +33,7 @@ return new class extends Migration
             });
         }
 
-        app(BackfillMessagePositions::class)->execute($panel);
+        app(BackfillMessagePositions::class)->execute($space);
 
         Schema::table($messages, function (Blueprint $table) use ($messages): void {
             if (! $this->hasUnique($messages, ['channel_id', 'position'])) {
@@ -48,9 +48,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        $panel = $this->panel();
-        $channels = $panel->table('channels');
-        $messages = $panel->table('messages');
+        $space = $this->space();
+        $channels = $space->table('channels');
+        $messages = $space->table('messages');
 
         Schema::table($messages, function (Blueprint $table): void {
             $table->dropUnique(['channel_id', 'position']);
@@ -65,9 +65,9 @@ return new class extends Migration
         }
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 
     /**

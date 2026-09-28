@@ -1,0 +1,21 @@
+{
+  "base_commit": "0fb63ae24a082e0b2d577d4e6b2ea69c228b7d62",
+  "rules": [
+    "C01",
+    "S01",
+    "S02"
+  ],
+  "route": {
+    "cwd": "/home/vostrikov/projects/packages/chatom",
+    "effort": "high",
+    "invocation": "$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3",
+    "model": "gpt-6-sol",
+    "model_class": "implementation",
+    "source": "provider-thread-state",
+    "source_version": "codex-turn-context-v1",
+    "thread_id": "01a0e80e-3180-7d33-bec9-149ec8ccdc8f",
+    "ts": "2026-09-28T13:02:37Z"
+  },
+  "fixture_map_entries": 16,
+  "golden_json_files": 100
+}

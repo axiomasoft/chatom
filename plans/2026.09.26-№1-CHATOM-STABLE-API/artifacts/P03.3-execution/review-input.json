@@ -1,0 +1,12 @@
+{
+  "provider": "cursor",
+  "launch_model": "cursor-grok-4.6-high",
+  "fresh_context": true,
+  "mode": "ask",
+  "base_commit": "0fb63ae24a082e0b2d577d4e6b2ea69c228b7d62",
+  "tracked_product_diff_sha256": "80596bbc2de74fda5ea1195a9d3c505175df4aaac5f3fd985bc57c7900fafd24",
+  "new_test_sha256": "9762f4232b385220f0e7d8cdbd084a72deab7af387d6be5c410748c3dc40779c",
+  "spec_sha256": "4e025f752c5764d31c989eddae357143b2d7a9ab9f695710737383c2d568b7a8",
+  "ui_exception_table_sha256": "9d426336f1b61795d125c6cea4ed1bb0d45badd67915d302e901c3ec215df0d1",
+  "prompt_sha256": "1fbe069b3478ca3777c8ca08b18d3ce8826c43ed4bba41c035ff4f66eb5cef4e"
+}

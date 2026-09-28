@@ -20,8 +20,8 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Data\ReadWatermarkAdvanceResult;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,19 +31,19 @@ use Illuminate\Support\Collection;
 
 /**
  * Eloquent-backed channel store/read plus the membership lookups the send
- * pipeline relies on (AuthorizeSender). Resolved panel-aware (D3/D13): channel
- * and member model classes come from the panel's model map. Opens no
+ * pipeline relies on (AuthorizeSender). Resolved space-aware (D3/D13): channel
+ * and member model classes come from the space's model map. Opens no
  * transactions and dispatches no events.
  */
 final readonly class EloquentChannelRepository implements ChannelRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
-    public function create(array $attributes, ?string $panel = null): Channel
+    public function create(array $attributes, ?string $space = null): Channel
     {
-        $channel = $this->channel(panel: $panel);
+        $channel = $this->channel(space: $space);
         $channel->fill([...$attributes, 'revision' => 1]);
 
         // The list orders by (last_message_at desc, id desc) — both must be
@@ -73,9 +73,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel->delete();
     }
 
-    public function lockChannelTransition(string $channelId, ?string $panel = null): Channel
+    public function lockChannelTransition(string $channelId, ?string $space = null): Channel
     {
-        return $this->channel(panel: $panel)->newQuery()
+        return $this->channel(space: $space)->newQuery()
             ->withTrashed()
             ->whereKey($channelId)
             ->lockForUpdate()
@@ -144,9 +144,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->find($channel->getKey()) ?? $channel);
     }
 
-    public function find(string $id, ?string $panel = null): ?Channel
+    public function find(string $id, ?string $space = null): ?Channel
     {
-        return $this->channel(panel: $panel)->newQuery()->find($id);
+        return $this->channel(space: $space)->newQuery()->find($id);
     }
 
     public function paginateForUser(
@@ -155,14 +155,14 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         bool $includeArchived = false,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
         $limit = min($limit, Config::paginationMax());
 
-        $channel = $this->channel(panel: $panel);
+        $channel = $this->channel(space: $space);
 
         $query = $channel->newQuery();
-        $this->restrictToMemberChannels(query: $query, userId: $userId, panel: $panel);
+        $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
         $query
             ->when($type !== null, fn ($q) => $q->where('type', $type))
             ->when(! $includeArchived, fn ($q) => $q->whereNull('archived_at'))
@@ -179,10 +179,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         string $channelId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
         $limit = min($limit, Config::paginationMax());
-        $model = $this->member(panel: $panel);
+        $model = $this->member(space: $space);
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
@@ -194,10 +194,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             );
     }
 
-    public function totalUnreadForUser(string|int $userId, ?string $panel = null): int
+    public function totalUnreadForUser(string|int $userId, ?string $space = null): int
     {
-        $member = $this->member(panel: $panel);
-        $message = $this->message(panel: $panel);
+        $member = $this->member(space: $space);
+        $message = $this->message(space: $space);
         $membersTable = $member->getTable();
         $messagesTable = $message->getTable();
 
@@ -219,19 +219,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->count();
     }
 
-    public function findDirectChannel(string $channelId, ?string $panel = null): ?Channel
+    public function findDirectChannel(string $channelId, ?string $space = null): ?Channel
     {
-        return $this->channel(panel: $panel)->newQuery()
+        return $this->channel(space: $space)->newQuery()
             ->whereKey($channelId)
             ->where('type', 'direct')
             ->first();
     }
 
-    public function getForUser(string|int $userId, ?string $panel = null): Collection
+    public function getForUser(string|int $userId, ?string $space = null): Collection
     {
-        $channel = $this->channel(panel: $panel);
+        $channel = $this->channel(space: $space);
         $query = $channel->newQuery();
-        $this->restrictToMemberChannels(query: $query, userId: $userId, panel: $panel);
+        $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
 
         return $query
             ->orderByDesc('last_message_at')
@@ -243,26 +243,26 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel->forceFill(['archived_at' => now()])->save();
     }
 
-    public function memberOf(string $channelId, string|int $userId, ?string $panel = null): ?ChannelMember
+    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember
     {
-        return $this->member(panel: $panel)->newQuery()
+        return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('user_id', $userId)
             ->whereNull('left_at')
             ->first();
     }
 
-    public function activeMembers(string $channelId, ?string $panel = null): Collection
+    public function activeMembers(string $channelId, ?string $space = null): Collection
     {
-        return $this->member(panel: $panel)->newQuery()
+        return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->get();
     }
 
-    public function membershipsOf(string|int $userId, ?string $panel = null): Collection
+    public function membershipsOf(string|int $userId, ?string $space = null): Collection
     {
-        return $this->member(panel: $panel)->newQuery()
+        return $this->member(space: $space)->newQuery()
             ->where('user_id', $userId)
             ->whereNull('left_at')
             ->get();
@@ -285,9 +285,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function lockMemberForReadMark(
         string $channelId,
         string|int $userId,
-        ?string $panel = null,
+        ?string $space = null,
     ): ?ChannelMember {
-        return $this->member(panel: $panel)->newQuery()
+        return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('user_id', $userId)
             ->whereNull('left_at')
@@ -300,7 +300,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $targetPosition,
         string $lastReadMessageId,
         DateTimeInterface $readAt,
-        ?string $panel = null,
+        ?string $space = null,
     ): ReadWatermarkAdvanceResult {
         $stored = $member->getAttribute('last_read_position');
         $storedPosition = $stored === null ? null : (int) $stored;
@@ -309,7 +309,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return ReadWatermarkAdvanceResult::unchanged($member);
         }
 
-        $updated = $this->member(panel: $panel)->newQuery()
+        $updated = $this->member(space: $space)->newQuery()
             ->whereKey($member->getKey())
             ->whereNull('left_at')
             ->where(function ($query) use ($targetPosition): void {
@@ -338,9 +338,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function lockMembershipTransition(
         string $channelId,
         string|int $userId,
-        ?string $panel = null,
+        ?string $space = null,
     ): MembershipTransitionContext {
-        $channel = $this->channel(panel: $panel)->newQuery()
+        $channel = $this->channel(space: $space)->newQuery()
             ->whereKey($channelId)
             ->lockForUpdate()
             ->first();
@@ -349,7 +349,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
         }
 
-        $member = $this->member(panel: $panel)->newQuery()
+        $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('user_id', $userId)
             ->lockForUpdate()
@@ -359,13 +359,13 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             channel: $channel,
             userId: $userId,
             member: $member,
-            panel: $panel,
+            space: $space,
         );
     }
 
-    public function lockChannelForSend(string $channelId, ?string $panel = null): Channel
+    public function lockChannelForSend(string $channelId, ?string $space = null): Channel
     {
-        $channel = $this->channel(panel: $panel)->newQuery()
+        $channel = $this->channel(space: $space)->newQuery()
             ->whereKey($channelId)
             ->lockForUpdate()
             ->first();
@@ -380,12 +380,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function projectLastMessageIfNewer(Channel $channel, Message $message): void
     {
         $position = (int) $message->getAttribute('position');
-        $panel = $channel->getAttribute('panel');
-        $panelId = is_string($panel) && $panel !== '' ? $panel : 'default';
+        $space = $channel->getAttribute('space');
+        $spaceId = is_string($space) && $space !== '' ? $space : 'default';
         $lastId = $channel->getAttribute('last_message_id');
 
         if ($lastId !== null) {
-            $resolved = $this->panels->get($panelId);
+            $resolved = $this->spaces->get($spaceId);
             /** @var class-string<Message> $class */
             $class = $resolved->model('message');
             $last = (new $class)->newQuery()->find($lastId);
@@ -414,7 +414,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channelId = (string) $context->channel->getKey();
 
         if (! $member instanceof ChannelMember) {
-            $member = $this->member(panel: $context->panel)->newQuery()->create([
+            $member = $this->member(space: $context->space)->newQuery()->create([
                 'channel_id' => $channelId,
                 'user_id' => $context->userId,
                 'channel_role' => $role,
@@ -535,12 +535,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         string $channelId,
         string|int $userId,
         MemberRole $role,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember {
         $context = $this->lockMembershipTransition(
             channelId: $channelId,
             userId: $userId,
-            panel: $panel,
+            space: $space,
         );
         $result = $this->transitionMembershipAdd(context: $context, role: $role);
 
@@ -557,12 +557,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $result->member;
     }
 
-    public function removeMember(string $channelId, string|int $userId, ?string $panel = null): void
+    public function removeMember(string $channelId, string|int $userId, ?string $space = null): void
     {
         $context = $this->lockMembershipTransition(
             channelId: $channelId,
             userId: $userId,
-            panel: $panel,
+            space: $space,
         );
         $this->transitionMembershipRemove(context: $context);
     }
@@ -573,7 +573,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     private function projectMemberCount(MembershipTransitionContext $context): void
     {
         $channelId = (string) $context->channel->getKey();
-        $active = $this->member(panel: $context->panel)->newQuery()
+        $active = $this->member(space: $context->space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->count();
@@ -583,7 +583,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     private function activeOwnerCount(MembershipTransitionContext $context): int
     {
-        return $this->member(panel: $context->panel)->newQuery()
+        return $this->member(space: $context->space)->newQuery()
             ->where('channel_id', $context->channel->getKey())
             ->whereNull('left_at')
             ->where('channel_role', MemberRole::Owner)
@@ -594,12 +594,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         string $channelId,
         string|int $userId,
         MemberRole $role,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember {
         $context = $this->lockMembershipTransition(
             channelId: $channelId,
             userId: $userId,
-            panel: $panel,
+            space: $space,
         );
 
         if (! $context->member instanceof ChannelMember) {
@@ -627,12 +627,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         string $channelId,
         string|int $userId,
         ?DateTimeInterface $until,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember {
         $context = $this->lockMembershipTransition(
             channelId: $channelId,
             userId: $userId,
-            panel: $panel,
+            space: $space,
         );
         $result = $this->transitionMembershipMute(context: $context, until: $until);
 
@@ -645,19 +645,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $result->member;
     }
 
-    public function isMember(string $channelId, string|int $userId, ?string $panel = null): bool
+    public function isMember(string $channelId, string|int $userId, ?string $space = null): bool
     {
-        return $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel) instanceof ChannelMember;
+        return $this->memberOf(channelId: $channelId, userId: $userId, space: $space) instanceof ChannelMember;
     }
 
-    public function roleOf(string $channelId, string|int $userId, ?string $panel = null): ?MemberRole
+    public function roleOf(string $channelId, string|int $userId, ?string $space = null): ?MemberRole
     {
-        return $this->memberOf(channelId: $channelId, userId: $userId, panel: $panel)?->channel_role;
+        return $this->memberOf(channelId: $channelId, userId: $userId, space: $space)?->channel_role;
     }
 
-    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $panel = null): Collection
+    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $space = null): Collection
     {
-        return $this->member(panel: $panel)->newQuery()
+        return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->where('notifications', true)
@@ -671,10 +671,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
      *
      * @param  Builder<Channel>  $query
      */
-    private function restrictToMemberChannels(Builder $query, string|int $userId, ?string $panel): void
+    private function restrictToMemberChannels(Builder $query, string|int $userId, ?string $space): void
     {
-        $channel = $this->channel(panel: $panel);
-        $member = $this->member(panel: $panel);
+        $channel = $this->channel(space: $space);
+        $member = $this->member(space: $space);
         $channelsTable = $channel->getTable();
         $membersTable = $member->getTable();
         $key = $channel->getKeyName();
@@ -688,38 +688,38 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         });
     }
 
-    private function channel(?string $panel): Channel
+    private function channel(?string $space): Channel
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Channel> $class */
         $class = $resolved->model('channel');
         $channel = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $channel);
+        SpaceTransaction::assertSame(space: $resolved, model: $channel);
 
         return $channel;
     }
 
-    private function member(?string $panel): ChannelMember
+    private function member(?string $space): ChannelMember
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $member);
+        SpaceTransaction::assertSame(space: $resolved, model: $member);
 
         return $member;
     }
 
-    private function message(?string $panel): Message
+    private function message(?string $space): Message
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $message);
+        SpaceTransaction::assertSame(space: $resolved, model: $message);
 
         return $message;
     }

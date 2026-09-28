@@ -8,8 +8,8 @@ use Chatom\Forum\Moderation\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -47,9 +47,9 @@ final readonly class FlagPostAction
         $messageId = (string) $command->message->getKey();
         $flaggerId = (string) $command->flagger->getChatomId();
 
-        $panel = app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
 
-        return PanelTransaction::run($panel, fn (): ForumFlag => $this->store->flag(
+        return SpaceTransaction::run($space, fn (): ForumFlag => $this->store->flag(
             messageId: $messageId,
             flaggerMemberId: $flaggerId,
             reason: $command->reason,

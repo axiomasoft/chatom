@@ -29,7 +29,7 @@ final readonly class CreateTopicCommand
         public string $body = '',
         public ?ChatomDocument $content = null,
         public string $forumMode = 'flat',
-        public ?string $panel = null,
+        public ?string $space = null,
         public ?string $categorySlug = null,
         public array $tagSlugs = [],
     ) {}

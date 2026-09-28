@@ -1,12 +1,12 @@
 ---
 title: Data model reference
-description: The complete core database schema — every table, column, index, relationship, ID strategy and the panel/id-strategy dimensions that shape it.
+description: The complete core database schema — every table, column, index, relationship, ID strategy and the space/id-strategy dimensions that shape it.
 outline: [2, 3]
 ---
 
 # Data model reference
 
-This page documents the **actual, current schema** of chatom's core tables — six tables plus the generic extension child-table shape — as implemented after the schema-freeze. It is a REFERENCE page: precise column-by-column facts, not a narrative of how the schema got here. For the storage/behaviour split, see [Panels](/concepts/panels); for the decision record behind the layout and the partitioning strategy, see the [package structure ADR](/reference/adr/0001-package-structure-canon) and the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path).
+This page documents the **actual, current schema** of chatom's core tables — six tables plus the generic extension child-table shape — as implemented after the schema-freeze. It is a REFERENCE page: precise column-by-column facts, not a narrative of how the schema got here. For the storage/behaviour split, see [Spaces](/concepts/spaces); for the decision record behind the layout and the partitioning strategy, see the [package structure ADR](/reference/adr/0001-package-structure-canon) and the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path).
 
 ::: tip Scope
 chatom's core is exactly **six tables**: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`. A seventh *shape* — the generic extension child-table (`TBL-EXT`) — belongs to the core column-for-column, but the physical table itself is created by an extension package, not the core. Attachments and delivery (outbox/webhooks) live in separate packages and are referenced here only where the core defines an integration seam for them.
@@ -14,9 +14,9 @@ chatom's core is exactly **six tables**: `chatom_channels`, `chatom_members`, `c
 
 ## Naming and physical tables
 
-Physical table names default to `chatom_<entity>` (`chatom.table_names.<entity>`, config-driven). A [panel](/concepts/panels) with its own table prefix follows the pattern `<prefix>_<entity>`; the default prefix for a non-default panel is `chatom_<panel-id>` (for the `default` panel: `chatom`), so every table belonging to the package is discoverable by the `chatom` / `chatom_<id>` prefix, and the concrete entity is identified by its trailing segment (`channels`, `messages`, …).
+Physical table names default to `chatom_<entity>` (`chatom.table_names.<entity>`, config-driven). A [space](/concepts/spaces) with its own table prefix follows the pattern `<prefix>_<entity>`; the default prefix for a non-default space is `chatom_<space-id>` (for the `default` space: `chatom`), so every table belonging to the package is discoverable by the `chatom` / `chatom_<id>` prefix, and the concrete entity is identified by its trailing segment (`channels`, `messages`, …).
 
-Two panels are never allowed to share one physical set of tables — isolation is achieved by the physical table, not by a discriminator column. Registering two panels that resolve to the same table set is a configuration error and fails fast at boot.
+Two spaces are never allowed to share one physical set of tables — isolation is achieved by the physical table, not by a discriminator column. Registering two spaces that resolve to the same table set is a configuration error and fails fast at boot.
 
 ## Column reference
 
@@ -25,13 +25,13 @@ Two panels are never allowed to share one physical set of tables — isolation i
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | key (`uuid` / `char(26)` / `bigint`, per [ID strategy](#id-strategy-and-primary-keys)) | no | — | Primary key; the only way to address a channel over the REST contract. |
-| `panel` | string | no | `default` | Self-description of the row — lets code that receives a bare model (policy, broadcast, extension resolver) recover which panel it belongs to. Not an isolation mechanism (see above); the physical table already gives isolation. |
+| `space` | string | no | `default` | Self-description of the row — lets code that receives a bare model (policy, broadcast, extension resolver) recover which space it belongs to. Not an isolation mechanism (see above); the physical table already gives isolation. |
 | `type` | string | no | — | Key into the `ChannelTypeDefinition` registry — drives role grants, limits and enabled features for the channel. |
 | `name` | string | yes | — | Machine name of the channel. |
 | `title` | string | yes | — | Human-readable title. |
 | `created_by` | actor (`uuid` / `char(26)` / `bigint`) | no | — | Author of the channel. No FK — actor columns never carry one; the acting entity's table belongs to the host application ([`Chatable`](/concepts/members-and-grants) contract, not a chatom table). |
 | `settings` | json | yes | — | Per-channel overrides on top of `ChannelTypeDefinition`, read by the core. |
-| `extra_data` | json | yes | — | Consumer/feature-package escape hatch, enabled per panel by the `extra_data` flag. The core never reads this column or makes any decision from its contents. |
+| `extra_data` | json | yes | — | Consumer/feature-package escape hatch, enabled per space by the `extra_data` flag. The core never reads this column or makes any decision from its contents. |
 | `frozen` | bool | no | `false` | `true` means the member set is immutable. Written by the core (e.g. direct channels are frozen on creation); enforcement of the invariant on membership changes is a package obligation still being closed out. |
 | `last_message_id` | reference (`uuid` / `char(26)` / `bigint`) | yes | — | Denormalized pointer to the channel's last message. Written by a guarded `UPDATE` in the same transaction as message insertion; read by the unread badge (`last_message_id > members.last_read_message_id`). May point at a soft-deleted message — the tombstone survives deletion. |
 | `last_message_at` | timestamp | **no** | filled at insert time | Drives the channel-list feed order. `NOT NULL` — cursor pagination cannot key on a nullable column. |
@@ -48,7 +48,7 @@ Columns intentionally **not present**: `description`, `avatar_url` (never read a
 
 ### members — `chatom_members`
 
-No `panel` discriminator column — a membership row is only ever reached through a panel-scoped channel or actor context, so it doesn't need to self-describe.
+No `space` discriminator column — a membership row is only ever reached through a space-scoped channel or actor context, so it doesn't need to self-describe.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ The only write-heavy core table and the sole partitioning candidate — see the 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | key | no | — | Primary key and candidate feed cursor key. Deliberately single-column — see [ID strategy](#id-strategy-and-primary-keys). |
-| `panel` | string | no | `default` | Self-description — read by policy, service and broadcast when only a bare message model is available. |
+| `space` | string | no | `default` | Self-description — read by policy, service and broadcast when only a bare message model is available. |
 | `channel_id` | reference | no | — | FK to `channels`, cascade on delete. Leading column of every history query. |
 | `sender_id` | actor | no | — | Author. No FK. |
 | `type` | string | no | — | `MessageType` discriminator (regular / system / ephemeral). Preserved even on a deleted message so the tombstone keeps its original nature. |
@@ -136,10 +136,10 @@ The generic, typed child-table an extension package creates via `createExtension
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `id` | key | no | — | Primary key, using the same ID strategy as the owning panel. |
-| `panel` | string | no | `default` | Self-description, read by the extension resolver and writer. |
+| `id` | key | no | — | Primary key, using the same ID strategy as the owning space. |
+| `space` | string | no | `default` | Self-description, read by the extension resolver and writer. |
 | `instance_id` | string | no | — | Address of one node occurrence inside a message's content document — distinguishes two nodes of the same extension type in one message. |
-| `message_id` | reference | no | — | Typed FK to the panel's `messages` table (cascade) — deliberately a mono-FK, not a polymorphic relation. |
+| `message_id` | reference | no | — | Typed FK to the space's `messages` table (cascade) — deliberately a mono-FK, not a polymorphic relation. |
 | `version` | smallint | no | `1` | Schema version of the node at write time, so the extension can evolve its stored shape without guessing. |
 | `data` | json | yes | — | Mutable, denormalized extension-instance state (e.g. a poll's vote tally). |
 | `source_type` | string | yes | — | Optional cold pointer to the consumer's own model, under a `reference` policy. No FK — points outside the package's schema. |
@@ -159,7 +159,7 @@ The key strategy is subject to consumer config (`chatom.ids.default`) and comes 
 
 Composite primary keys are never used in the core schema; adding a column to a PK after release is treated as a breaking migration.
 
-**Direct channels.** A direct channel's identifier is *not* computed from the participant set. Instead, `participants_hash` (a deterministic fold of the sorted, deduplicated actor-id set) carries the deduplication concern behind a unique index, and `id` is issued normally by the panel's ID strategy. This makes direct channels available on all three ID-strategy branches and keeps the id-derivation algorithm out of the public contract.
+**Direct channels.** A direct channel's identifier is *not* computed from the participant set. Instead, `participants_hash` (a deterministic fold of the sorted, deduplicated actor-id set) carries the deduplication concern behind a unique index, and `id` is issued normally by the space's ID strategy. This makes direct channels available on all three ID-strategy branches and keeps the id-derivation algorithm out of the public contract.
 
 **Host binding.** `channels.host_type` + `channels.host_id` (both nullable, no FK) let a channel attach to an arbitrary host record (e.g. a CRM task); resolution is idempotent through a unique index on `(host_type, host_id, type)` — the channel `type` is part of the key because one host record can carry a *set* of channels (discussion, questions, internal).
 
@@ -186,7 +186,7 @@ Target index set — the current, intended form, per table.
 | `chatom_mentions` | unique `(message_id, actor_id)` | one mention per actor per message; also covers cascade |
 | `TBL-EXT` | unique `(message_id, instance_id)` | extension instance address; also serves as the index for extension state lookups |
 
-Indexes objectively lead with the container column (`channel_id`, `message_id`, `actor_id`, `thread_root_id`) — never with `panel`, since isolation is physical, not column-based. All core indexes are **full** (never partial): PostgreSQL is primary, MySQL is supported, and SQLite is dev-only (see [support matrix](../support-matrix.json)); MySQL has no partial-index syntax — a partial index would make the query plan diverge by driver.
+Indexes objectively lead with the container column (`channel_id`, `message_id`, `actor_id`, `thread_root_id`) — never with `space`, since isolation is physical, not column-based. All core indexes are **full** (never partial): PostgreSQL is primary, MySQL is supported, and SQLite is dev-only (see [support matrix](../support-matrix.json)); MySQL has no partial-index syntax — a partial index would make the query plan diverge by driver.
 
 ## Keyset pagination keys
 
@@ -235,7 +235,7 @@ The read **cursor** (`members.last_read_message_id`) is the only source of truth
 
 ## Tombstones and deletion
 
-Soft-deleting a channel or message preserves a **frame** that keeps history and thread links intact: `id`, `panel`, `channel_id`, `sender_id`, `type`, `created_at`, `reply_to_id`, `thread_root_id`, `client_message_id`, plus the deletion markers themselves. What is cleared is content — `content`, `body`, `extra_data`, and the derived `reaction_summary`.
+Soft-deleting a channel or message preserves a **frame** that keeps history and thread links intact: `id`, `space`, `channel_id`, `sender_id`, `type`, `created_at`, `reply_to_id`, `thread_root_id`, `client_message_id`, plus the deletion markers themselves. What is cleared is content — `content`, `body`, `extra_data`, and the derived `reaction_summary`.
 
 Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_kind`), corresponding to the same public `DeleteScope` values (`self` = author-initiated, `everyone` = moderator-initiated) — the enum's values are unchanged, only their observability in the database changed. Per-viewer "hide only for me" semantics are **not** stored in the core (it would require a seventh table); such a feature is expected to live in a separate package with its own child table.
 
@@ -248,7 +248,7 @@ Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_k
 | Pin / unpin | natural key of the row | `(channel_id, message_id)` | Naturally idempotent. |
 | Join channel | natural key of the row | `(channel_id, actor_id)` | Naturally idempotent — rejoin reuses the row. |
 | Mark as read | monotonic predicate on `id` | — | Naturally idempotent; a stale ack never moves the cursor backwards. |
-| Extension action | client-supplied `idempotency_key` | panel receipt key: panel, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
+| Extension action | client-supplied `idempotency_key` | space receipt key: space, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
 | Create direct channel | `participants_hash` | `(participants_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
 | Resolve channel for host record | `(host_type, host_id)` + channel type | `(host_type, host_id, type)` | Returns the existing channel. |
 
@@ -266,28 +266,28 @@ Key properties of the delivery protocol:
 - **`at-least-once`, not `exactly-once`** — the relay can crash between publish and finalize; receivers must dedupe on a stable `event_id` derived from the fact, not a random value.
 - **Backoff** is `equal jitter` over a bounded exponent, moved only on lease return, never while a row is actively claimed.
 - **Dead-letter** is a terminal `status = 'dead'` in the same table, not a separate table; recovery is an explicit `replay` command — nothing auto-resurrects a dead row.
-- **Gate**: a queue row is written only if at least one active, subscribed endpoint of the same panel exists, closing (fail-open on cache miss) most of the growth a chat with delivery disabled would otherwise pay for.
+- **Gate**: a queue row is written only if at least one active, subscribed endpoint of the same space exists, closing (fail-open on cache miss) most of the growth a chat with delivery disabled would otherwise pay for.
 - The core works correctly with **no delivery package installed at all** — no outbox row, no queue table, no reader of either exists in that configuration.
 
 ## Partitioning readiness
 
 The schema is designed to be partition-ready without shipping partitioning: see the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path) for the full upgrade path, proof, and portability matrix across PostgreSQL, MySQL and SQLite.
 
-## Migration contract for panels
+## Migration contract for spaces
 
-Panel tables are **generated** into the consumer's own migration tree (not published from the package's `vendor/` migrations), and the split of ownership is asymmetric: the package owns the core-schema columns documented above; everything else on a panel table belongs to the consumer.
+Space tables are **generated** into the consumer's own migration tree (not published from the package's `vendor/` migrations), and the split of ownership is asymmetric: the package owns the core-schema columns documented above; everything else on a space table belongs to the consumer.
 
 Key rules:
 
-- Physical panel-table names follow `<prefix>_<entity>` from a closed set of entity names; the prefix must satisfy `^[a-z][a-z0-9_]{0,39}$`.
-- Every index, unique key and foreign key on a panel table is **explicitly named** — no reliance on Laravel's autogenerated name, whose length depends on unrelated schema decisions and can silently truncate on PostgreSQL or fail outright on MySQL.
-- A package delta migration touches **all** registered panels, never only the default one.
+- Physical space-table names follow `<prefix>_<entity>` from a closed set of entity names; the prefix must satisfy `^[a-z][a-z0-9_]{0,39}$`.
+- Every index, unique key and foreign key on a space table is **explicitly named** — no reliance on Laravel's autogenerated name, whose length depends on unrelated schema decisions and can silently truncate on PostgreSQL or fail outright on MySQL.
+- A package delta migration touches **all** registered spaces, never only the default one.
 - Every migration file creates exactly one table (DDL is only transactional on PostgreSQL among the three supported databases).
 - A package migration never guards table creation with an existence check — a name collision must fail loudly, not silently adopt a foreign table.
 - Any column the package adds after the first tag carries a `chatom_` prefix, so it can never collide with a consumer's own column.
 - A released migration is never edited; fixes are shipped as a subsequent migration.
 
-A post-migration self-check command, `chatom:doctor`, verifies (among other things) that every registered panel's tables exist and aren't shared with another panel, that its column set matches the declared schema, that identifier lengths stay under database limits, and that no consumer-defined unique index sits on package-owned columns.
+A post-migration self-check command, `chatom:doctor`, verifies (among other things) that every registered space's tables exist and aren't shared with another space, that its column set matches the declared schema, that identifier lengths stay under database limits, and that no consumer-defined unique index sits on package-owned columns.
 
 ## Known limitations
 
@@ -301,7 +301,7 @@ A post-migration self-check command, `chatom:doctor`, verifies (among other thin
 
 ## See also
 
-- [Panels (embeddable modules)](/concepts/panels) — the storage/isolation axis this schema is generated under.
+- [Spaces (embeddable modules)](/concepts/spaces) — the storage/isolation axis this schema is generated under.
 - [Channels and messages](/concepts/channels-and-messages) — behavioural concepts built on top of this schema.
 - [Members and grants](/concepts/members-and-grants) — the `Chatable`/actor contract referenced throughout.
 - [Drivers reference](/reference/drivers) — the infrastructure seams (storage, broadcast, presence) that sit alongside this schema.

@@ -24,8 +24,8 @@ use Chatom\Pins\Events\MessagePinned;
 use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Exceptions\PinTransitionException;
 use Chatom\Pins\Models\Pin;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -46,7 +46,7 @@ final readonly class PinService
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -61,21 +61,21 @@ final readonly class PinService
      */
     public function pin(Message $message, Chatable $actor): Pin
     {
-        $panel = $this->panelOf($message);
+        $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use (
+        $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use (
             $channelId,
             $messageId,
             $actor,
-            $panel,
+            $space,
         ): PinTransitionResult {
             $context = $this->pins->lockPinTransition(
                 channelId: $channelId,
                 messageId: $messageId,
                 pinnedBy: $actor->getChatomId(),
-                panel: $panel,
+                space: $space,
             );
 
             $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
@@ -88,7 +88,7 @@ final readonly class PinService
 
             if ($result->code === PinTransitionCode::Created && $result->pin instanceof Pin) {
                 OutboundIntent::stage(
-                    panel: $this->panels->get($panel ?? 'default'),
+                    space: $this->spaces->get($space ?? 'default'),
                     event: OutboxEvent::MessagePinned,
                     eventId: 'message.pinned:'.$result->pin->getKey(),
                     payload: ['message_id' => $messageId, 'channel_id' => $channelId],
@@ -99,7 +99,7 @@ final readonly class PinService
             return $result;
         });
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
+        $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
@@ -130,21 +130,21 @@ final readonly class PinService
      */
     public function unpin(Message $message, Chatable $actor): void
     {
-        $panel = $this->panelOf($message);
+        $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = PanelTransaction::run($this->panels->get($panel ?? 'default'), function () use (
+        $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use (
             $channelId,
             $messageId,
             $actor,
-            $panel,
+            $space,
         ): PinTransitionResult {
             $context = $this->pins->lockPinTransition(
                 channelId: $channelId,
                 messageId: $messageId,
                 pinnedBy: $actor->getChatomId(),
-                panel: $panel,
+                space: $space,
             );
 
             $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
@@ -157,7 +157,7 @@ final readonly class PinService
 
             if ($result->code === PinTransitionCode::Created) {
                 OutboundIntent::stage(
-                    panel: $this->panels->get($panel ?? 'default'),
+                    space: $this->spaces->get($space ?? 'default'),
                     event: OutboxEvent::MessageUnpinned,
                     eventId: 'message.unpinned:'.$messageId,
                     payload: ['message_id' => $messageId, 'channel_id' => $channelId],
@@ -168,7 +168,7 @@ final readonly class PinService
             return $result;
         });
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel)
+        $channel = $this->channels->find(id: $channelId, space: $space)
             ?? throw new ActionNotAllowedException("Unknown channel [{$channelId}].");
 
         $this->finishPinRemove(
@@ -198,7 +198,7 @@ final readonly class PinService
             channelId: (string) $channel->getKey(),
             cursor: $cursor,
             limit: $limit ?? Config::paginationDefault(),
-            panel: $this->panelOf($channel),
+            space: $this->spaceOf($channel),
         );
     }
 
@@ -255,7 +255,7 @@ final readonly class PinService
             $member = $this->authorization->memberOf(
                 channelId: (string) $channel->getKey(),
                 userId: $actor->getChatomId(),
-                panel: $this->panelOf($channel),
+                space: $this->spaceOf($channel),
             );
 
             if (! $member instanceof ChannelMember) {
@@ -307,13 +307,13 @@ final readonly class PinService
     }
 
     /**
-     * The panel a model lives on, read from its discriminator attribute (null for
-     * the default panel).
+     * The space a model lives on, read from its discriminator attribute (null for
+     * the default space).
      */
-    private function panelOf(Channel|Message $model): ?string
+    private function spaceOf(Channel|Message $model): ?string
     {
-        $panel = $model->getAttribute('panel');
+        $space = $model->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

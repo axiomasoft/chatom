@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * written by AttachExtensions; the handler advances its `data` on an action.
  *
  * The table is created by the generated migration through
- * PanelTablesBuilder::createExtensionTable. Add your own casts, scopes and
+ * SpaceTablesBuilder::createExtensionTable. Add your own casts, scopes and
  * accessors for any denormalized columns you introduce in a follow-up migration.
  *
  * @property string $instance_id
@@ -37,9 +37,9 @@ final class {{ class }} extends Model
     use HasChatomKey;
 
     /**
-     * The default-panel child table this kind's instance rows live in. A multi-panel
-     * deployment resolves this through its panel table map / prefix instead (see
-     * HasChatomPanel); a single-panel kind pins one default-panel name here.
+     * The default-space child table this kind's instance rows live in. A multi-space
+     * deployment resolves this through its space table map / prefix instead (see
+     * HasChatomSpace); a single-space kind pins one default-space name here.
      */
     public const TABLE = '{{ table }}';
 

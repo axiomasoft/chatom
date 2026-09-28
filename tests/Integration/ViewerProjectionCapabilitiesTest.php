@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Chatable;
 use Chatom\Actors\Contracts\UserResolver;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -100,13 +100,13 @@ function vpcChannel(array $roles): Channel
 
 /**
  * The policy decision the MessageController enforces for this actor+message —
- * resolved via PanelPolicyResolver exactly as MessageController::update/destroy do.
+ * resolved via SpacePolicyResolver exactly as MessageController::update/destroy do.
  *
  * @return array{can_edit: bool, can_delete: bool}
  */
 function vpcPolicyDecision(Chatable $actor, Message $message): array
 {
-    $policy = app(PanelPolicyResolver::class)->forMessage($message);
+    $policy = app(SpacePolicyResolver::class)->forMessage($message);
 
     return [
         'can_edit' => $policy->update($actor, $message),

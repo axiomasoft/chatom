@@ -6,8 +6,8 @@ namespace Chatom\Messages\Internal\Actions;
 
 use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Messages\Enums\PositionSource;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 
 /**
  * Assigns deterministic positions to legacy rows under the channel lock (D20).
@@ -18,19 +18,19 @@ final readonly class BackfillMessagePositions
         private ChannelRepository $channels,
     ) {}
 
-    public function execute(Panel $panel): void
+    public function execute(Space $space): void
     {
-        PanelTransaction::run($panel, function () use ($panel): void {
-            $connection = PanelTransaction::connection($panel);
-            $channelsTable = $panel->table('channels');
-            $messagesTable = $panel->table('messages');
+        SpaceTransaction::run($space, function () use ($space): void {
+            $connection = SpaceTransaction::connection($space);
+            $channelsTable = $space->table('channels');
+            $messagesTable = $space->table('messages');
 
             $channelIds = $connection->table($channelsTable)->orderBy('id')->pluck('id');
 
             foreach ($channelIds as $channelId) {
                 $channel = $this->channels->lockChannelForSend(
                     channelId: (string) $channelId,
-                    panel: $panel->getId(),
+                    space: $space->getId(),
                 );
 
                 $rows = $connection->table($messagesTable)

@@ -14,8 +14,8 @@ use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\ReadState\Data\ReadWatermarkAdvanceResult;
 use Chatom\ReadState\Events\MessagesRead;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
@@ -32,7 +32,7 @@ final readonly class ReadReceiptService
         private ChannelRepository $channels,
         private MessageRepository $messages,
         private Dispatcher $events,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -48,20 +48,20 @@ final readonly class ReadReceiptService
         ?Message $upTo = null,
         ?string $requestedMessageId = null,
     ): void {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $channelId = (string) $channel->getKey();
 
         if ($requestedMessageId !== null && ! $upTo instanceof Message) {
             return;
         }
 
-        $result = PanelTransaction::run(
-            $this->panels->get($panel ?? 'default'),
-            function () use ($reader, $upTo, $panel, $channelId): ReadWatermarkAdvanceResult {
+        $result = SpaceTransaction::run(
+            $this->spaces->get($space ?? 'default'),
+            function () use ($reader, $upTo, $space, $channelId): ReadWatermarkAdvanceResult {
                 $member = $this->channels->lockMemberForReadMark(
                     channelId: $channelId,
                     userId: $reader->getChatomId(),
-                    panel: $panel,
+                    space: $space,
                 );
 
                 if (! $member instanceof ChannelMember) {
@@ -69,10 +69,10 @@ final readonly class ReadReceiptService
                 }
 
                 // A caller may hold a model loaded before a concurrent delete or
-                // moderation transition. Resolve its current state on this panel.
+                // moderation transition. Resolve its current state on this space.
                 $target = $upTo instanceof Message
-                    ? $this->messages->find(id: (string) $upTo->getKey(), panel: $panel)
-                    : $this->messages->latestInChannel(channelId: $channelId, panel: $panel);
+                    ? $this->messages->find(id: (string) $upTo->getKey(), space: $space)
+                    : $this->messages->latestInChannel(channelId: $channelId, space: $space);
 
                 if (! $target instanceof Message) {
                     return ReadWatermarkAdvanceResult::rejected();
@@ -87,12 +87,12 @@ final readonly class ReadReceiptService
                     targetPosition: (int) $target->getAttribute('position'),
                     lastReadMessageId: (string) $target->getKey(),
                     readAt: now(),
-                    panel: $panel,
+                    space: $space,
                 );
 
                 if ($advanced->code->emitsFact() && $advanced->lastReadMessageId !== null) {
                     OutboundIntent::stage(
-                        panel: $this->panels->get($panel ?? 'default'),
+                        space: $this->spaces->get($space ?? 'default'),
                         event: OutboxEvent::MessageRead,
                         eventId: 'message.read:'.$channelId.':'.$reader->getChatomId().':'.$advanced->lastReadMessageId,
                         payload: [
@@ -123,13 +123,13 @@ final readonly class ReadReceiptService
      */
     public function unreadCount(Channel $channel, Chatable $actor): int
     {
-        $panel = $this->panelOf($channel);
+        $space = $this->spaceOf($channel);
         $channelId = (string) $channel->getKey();
 
         $member = $this->channels->memberOf(
             channelId: $channelId,
             userId: $actor->getChatomId(),
-            panel: $panel,
+            space: $space,
         );
 
         if (! $member instanceof ChannelMember) {
@@ -140,7 +140,7 @@ final readonly class ReadReceiptService
             channelId: $channelId,
             readerId: $actor->getChatomId(),
             afterPosition: $this->cursorPosition($member),
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -148,11 +148,11 @@ final readonly class ReadReceiptService
      * Total unread across every channel the actor is an active member of, summed
      * from each channel's private mark.
      */
-    public function totalUnread(Chatable $actor, ?string $panel = null): int
+    public function totalUnread(Chatable $actor, ?string $space = null): int
     {
         return $this->channels->totalUnreadForUser(
             userId: $actor->getChatomId(),
-            panel: $panel,
+            space: $space,
         );
     }
 
@@ -169,12 +169,12 @@ final readonly class ReadReceiptService
         }
 
         $channelId = (string) $message->getAttribute('channel_id');
-        $panel = $message->getAttribute('panel');
-        $panel = is_string($panel) ? $panel : null;
+        $space = $message->getAttribute('space');
+        $space = is_string($space) ? $space : null;
         $messagePosition = (int) $message->getAttribute('position');
         $senderId = (string) $message->getAttribute('sender_id');
 
-        return $this->channels->activeMembers(channelId: $channelId, panel: $panel)
+        return $this->channels->activeMembers(channelId: $channelId, space: $space)
             ->reject(fn (ChannelMember $member): bool => (string) $member->getAttribute('user_id') === $senderId)
             ->filter(function (ChannelMember $member) use ($messagePosition): bool {
                 $position = $this->cursorPosition($member);
@@ -200,10 +200,10 @@ final readonly class ReadReceiptService
         return $position === null ? null : (int) $position;
     }
 
-    private function panelOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): ?string
     {
-        $panel = $channel->getAttribute('panel');
+        $space = $channel->getAttribute('space');
 
-        return is_string($panel) ? $panel : null;
+        return is_string($space) ? $space : null;
     }
 }

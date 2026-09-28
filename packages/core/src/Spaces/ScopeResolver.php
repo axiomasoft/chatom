@@ -6,75 +6,75 @@ namespace Chatom\Spaces;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Data\ScopeIdentity;
-use Chatom\Spaces\Exceptions\UnknownPanelException;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
- * One panel-resolution path for HTTP and PHP (P03.4). Unknown panel ids never
- * fall back to `default`. An omitted selector names the default panel explicitly.
+ * One space-resolution path for HTTP and PHP (P03.4). Unknown space ids never
+ * fall back to `default`. An omitted selector names the default space explicitly.
  */
 final readonly class ScopeResolver
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private RuntimeDefinitions $definitions,
     ) {}
 
     /**
-     * Resolve a panel id from an untrusted selector. Null/empty means the
-     * compiled `default` panel, not a missing lookup that silently substitutes.
+     * Resolve a space id from an untrusted selector. Null/empty means the
+     * compiled `default` space, not a missing lookup that silently substitutes.
      *
-     * @throws UnknownPanelException
+     * @throws UnknownSpaceException
      */
-    public function requirePanel(?string $panel): string
+    public function requireSpace(?string $space): string
     {
-        $id = ($panel === null || $panel === '') ? 'default' : $panel;
+        $id = ($space === null || $space === '') ? 'default' : $space;
 
-        if (! $this->panels->has($id)) {
-            throw new UnknownPanelException("Unknown chatom panel [{$id}].");
+        if (! $this->spaces->has($id)) {
+            throw new UnknownSpaceException("Unknown chatom space [{$id}].");
         }
 
         return $id;
     }
 
-    public function panel(?string $panel): Panel
+    public function space(?string $space): Space
     {
-        return $this->panels->get($this->requirePanel($panel));
+        return $this->spaces->get($this->requireSpace($space));
     }
 
     /**
-     * Panel id stamped on a persisted row. A missing discriminator is the default
-     * panel's own rows; an unknown name fails closed.
+     * Space id stamped on a persisted row. A missing discriminator is the default
+     * space's own rows; an unknown name fails closed.
      *
-     * @throws UnknownPanelException
+     * @throws UnknownSpaceException
      */
-    public function panelIdFromModel(Model $model): string
+    public function spaceIdFromModel(Model $model): string
     {
-        $name = $model->getAttribute('panel');
+        $name = $model->getAttribute('space');
 
         if (! is_string($name) || $name === '') {
             $name = 'default';
         }
 
-        return $this->requirePanel($name);
+        return $this->requireSpace($name);
     }
 
-    public function panelFromModel(Model $model): Panel
+    public function spaceFromModel(Model $model): Space
     {
-        return $this->panels->get($this->panelIdFromModel($model));
+        return $this->spaces->get($this->spaceIdFromModel($model));
     }
 
     /**
      * Untrusted HTTP selector. Unknown ids throw before any model lookup.
      *
-     * @throws UnknownPanelException
+     * @throws UnknownSpaceException
      */
     public function fromRequest(Request $request): string
     {
-        $panel = $request->input('panel');
+        $space = $request->input('space');
 
-        return $this->requirePanel(is_string($panel) ? $panel : null);
+        return $this->requireSpace(is_string($space) ? $space : null);
     }
 
     public function digest(): string
@@ -83,24 +83,24 @@ final readonly class ScopeResolver
     }
 
     /**
-     * A distributed cache/rate-limit key that cannot collide across panel or
+     * A distributed cache/rate-limit key that cannot collide across space or
      * definition generation.
      */
-    public function cacheKey(string $namespace, string $panelId, string ...$parts): string
+    public function cacheKey(string $namespace, string $spaceId, string ...$parts): string
     {
         return implode(':', [
             'chatom',
             $namespace,
             $this->digest(),
-            $this->requirePanel($panelId),
+            $this->requireSpace($spaceId),
             ...$parts,
         ]);
     }
 
-    public function identity(string $panelId, string $actorId, ?string $channelId = null, ?string $objectId = null): ScopeIdentity
+    public function identity(string $spaceId, string $actorId, ?string $channelId = null, ?string $objectId = null): ScopeIdentity
     {
         return new ScopeIdentity(
-            panelId: $this->requirePanel($panelId),
+            spaceId: $this->requireSpace($spaceId),
             actorId: $actorId,
             definitionDigest: $this->digest(),
             channelId: $channelId,

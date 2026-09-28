@@ -110,15 +110,15 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
     {
         $message = $instance->getAttribute('message') ?? $instance->message;
         $channelId = (string) $message->getAttribute('channel_id');
-        $panel = $this->panelOf(instance: $instance);
+        $space = $this->spaceOf(instance: $instance);
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
+        $channel = $this->channels->find(id: $channelId, space: $space);
 
         if ($channel === null) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
         }
 
-        $member = $this->authorization->memberOf(channelId: $channelId, userId: $actor->getChatomId(), panel: $panel);
+        $member = $this->authorization->memberOf(channelId: $channelId, userId: $actor->getChatomId(), space: $space);
 
         if (! $member instanceof ChannelMember) {
             throw new NotAMemberException("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
@@ -154,10 +154,10 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         return array_values(array_map(static fn (mixed $id): string => (string) $id, $voters));
     }
 
-    private function panelOf(Model $instance): ?string
+    private function spaceOf(Model $instance): ?string
     {
-        $panel = $instance->getAttribute('panel');
+        $space = $instance->getAttribute('space');
 
-        return is_string($panel) && $panel !== '' ? $panel : null;
+        return is_string($space) && $space !== '' ? $space : null;
     }
 }

@@ -7,9 +7,9 @@ namespace Chatom\Schema\Contracts;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
- * Per-panel primary-key strategy. Drives column types in generated migrations
+ * Per-space primary-key strategy. Drives column types in generated migrations
  * and the matching model concern, so "uuid7 vs ulid vs bigint" is decided per
- * panel at generation time rather than globally. Implementations land in the
+ * space at generation time rather than globally. Implementations land in the
  * Schema namespace in a later unit.
  */
 interface IdStrategy

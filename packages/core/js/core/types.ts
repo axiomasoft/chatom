@@ -329,7 +329,7 @@ export interface Message {
   /**
    * Attachments carried by the message. Optional on the wire — the core's read
    * `MessageResource` does not yet emit it (see plan §6.2); when it does, or when
-   * a panel enriches `extra`, the value flows here. UI treats `undefined`/`null`
+   * a space enriches `extra`, the value flows here. UI treats `undefined`/`null`
    * as "no attachments". Each item mirrors {@link Attachment}.
    */
   attachments?: Attachment[] | null;
@@ -343,7 +343,7 @@ export interface Message {
    * draw from their own snapshot. Each item mirrors {@link MessageExtension}.
    */
   extensions?: MessageExtension[] | null;
-  /** `null` unless the active panel enriches via presentMessage(). */
+  /** `null` unless the active space enriches via presentMessage(). */
   extra: Record<string, unknown> | null;
 }
 
@@ -394,7 +394,7 @@ export interface OnlineState {
 export interface CreateChannelInput {
   type: string;
   name?: string | null;
-  panel?: string | null;
+  space?: string | null;
   member_ids?: UserId[];
   settings?: Record<string, unknown>;
   extra_data?: Record<string, unknown>;

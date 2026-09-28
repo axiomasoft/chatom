@@ -7,16 +7,16 @@ namespace Chatom\Webhooks\Legacy;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class WebhookPurgeGuard implements MessagePurgeParticipant
 {
-    public function blocksPurge(Panel $panel, string $messageId): bool
+    public function blocksPurge(Space $space, string $messageId): bool
     {
-        $table = $panel->table('webhook_deliveries');
-        $connection = PanelTransaction::connection($panel);
+        $table = $space->table('webhook_deliveries');
+        $connection = SpaceTransaction::connection($space);
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return false;
@@ -41,9 +41,9 @@ final class WebhookPurgeGuard implements MessagePurgeParticipant
         return false;
     }
 
-    public function purge(Panel $panel, Message $message): void
+    public function purge(Space $space, Message $message): void
     {
-        if ($this->blocksPurge($panel, (string) $message->getKey())) {
+        if ($this->blocksPurge($space, (string) $message->getKey())) {
             throw new MessageRejectedException(reason: 'attachment_purge_blocked');
         }
     }

@@ -11,7 +11,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
 /**
  * Current visibility for a committed message.send replay (D09).
@@ -28,7 +28,7 @@ final readonly class MessageReplayGuard
     ) {}
 
     public function message(
-        Panel $panel,
+        Space $space,
         Chatable $actor,
         string $channelId,
         ?Message $message,
@@ -37,7 +37,7 @@ final readonly class MessageReplayGuard
         $member = $this->authorization->memberOf(
             channelId: $channelId,
             userId: $actor->getChatomId(),
-            panel: $panel->getId(),
+            space: $space->getId(),
         );
 
         if (! $member instanceof ChannelMember) {

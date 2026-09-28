@@ -12,7 +12,7 @@ const {
   FakeTransport,
   channelName,
 } = await import("@axiomasoft/chatom");
-const { ForumClient, createForumClient, DEFAULT_FORUM_PANEL } = await import("@axiomasoft/chatom-forum");
+const { ForumClient, createForumClient, DEFAULT_FORUM_SPACE } = await import("@axiomasoft/chatom-forum");
 
 const { createChatomClient } = await import("@axiomasoft/chatom");
 if (!(createChatomClient({ baseUrl: "https://example.test" }) instanceof ChatomClient)) {
@@ -117,7 +117,7 @@ report.exports = {
   core_single_instance: true,
   esm_chatom_forum: typeof createForumClient === "function",
   esm_only: true,
-  default_forum_panel: DEFAULT_FORUM_PANEL,
+  default_forum_space: DEFAULT_FORUM_SPACE,
 };
 
 const optimisticFetch = makeFetch([
@@ -225,12 +225,12 @@ const isoB = makeFetch([{ json: recovery([serverMessage({ id: "beta" })], "repla
 const chatSiteA = new ChatomChat({
   client: new ChatomClient({ baseUrl: "https://app.test/api/v1/chatom", fetch: isoA.fetch }),
   transport: new FakeTransport(),
-  panel: "site_a",
+  space: "site_a",
 });
 const chatSiteB = new ChatomChat({
   client: new ChatomClient({ baseUrl: "https://app.test/api/v1/chatom", fetch: isoB.fetch }),
   transport: new FakeTransport(),
-  panel: "site_b",
+  space: "site_b",
 });
 chatSiteA.connect();
 chatSiteB.connect();
@@ -279,7 +279,7 @@ report.ux04 = {
   vote: true,
   accepted_answer: true,
   moderation: true,
-  panel: DEFAULT_FORUM_PANEL,
+  space: DEFAULT_FORUM_SPACE,
   server_evidence: "packages/forum/tests/Feature",
 };
 

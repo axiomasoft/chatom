@@ -4,7 +4,7 @@ title: Realtime broadcasting
 
 # Realtime broadcasting
 
-chatom keeps every connected client in sync by fanning each domain fact out over a swappable [`BroadcastDriver`](/reference/drivers). Message creation flows through the send pipeline, every other mutation flows through the `BroadcastDomainEvents` subscriber — both fire **after the database transaction commits** and **resolve the driver per [panel](/concepts/panels)**.
+chatom keeps every connected client in sync by fanning each domain fact out over a swappable [`BroadcastDriver`](/reference/drivers). Message creation flows through the send pipeline, every other mutation flows through the `BroadcastDomainEvents` subscriber — both fire **after the database transaction commits** and **resolve the driver per [space](/concepts/spaces)**.
 
 [[toc]]
 
@@ -18,7 +18,7 @@ chatom never owns a socket layer. It only *publishes* small JSON payloads to log
 Both producers share three guarantees:
 
 - **After-commit.** The transport call is wrapped in `DB::afterCommit(...)`. Inside a transaction it is deferred until commit; outside one it runs immediately. A mutation a surrounding transaction later rolls back is therefore never broadcast.
-- **Panel-aware.** The driver is resolved from the originating model's `panel` discriminator (`panel-override ?? configured driver`), so different panels can broadcast over different transports.
+- **Space-aware.** The driver is resolved from the originating model's `space` discriminator (`space-override ?? configured driver`), so different spaces can broadcast over different transports.
 - **Best-effort.** With the `null` driver (the default) every call is silently swallowed — the domain runs without any WebSocket gateway, which is exactly what tests and CI use.
 
 ::: tip Two producers, one transport
@@ -124,7 +124,7 @@ public function handle(SendMessageData $data, Closure $next): mixed
 {
     if ($this->context->hasMessage() && ! $data->silent) {
         $message = $this->context->message();
-        $broadcastDriver = $this->panels->get($data->panel ?? 'default')->driverOverride('broadcast');
+        $broadcastDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('broadcast');
 
         DB::afterCommit(fn () => $this->broadcast($data, $message, $broadcastDriver));
     }
@@ -133,7 +133,7 @@ public function handle(SendMessageData $data, Closure $next): mixed
 }
 ```
 
-It resolves the driver from the message's panel override (falling back to the configured driver when the panel has none) and emits `message.created` on the channel:
+It resolves the driver from the message's space override (falling back to the configured driver when the space has none) and emits `message.created` on the channel:
 
 ```json
 {
@@ -179,12 +179,12 @@ public function subscribe(Dispatcher $events): array
 }
 ```
 
-Every handler delegates to one private `fanOut()` that resolves the panel-aware driver and defers the transport call:
+Every handler delegates to one private `fanOut()` that resolves the space-aware driver and defers the transport call:
 
 ```php
 private function fanOut(Model $model, string $channelId, string $event, array $payload): void
 {
-    $driver = $this->panelOf($model)->driverOverride('broadcast');
+    $driver = $this->spaceOf($model)->driverOverride('broadcast');
 
     DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
         channelId: $channelId,
@@ -194,7 +194,7 @@ private function fanOut(Model $model, string $channelId, string $event, array $p
 }
 ```
 
-`panelOf()` reads the model's `panel` attribute; an unknown or missing value falls back to the **default** panel (parity with policy resolution), so the broadcast override always resolves to a real driver.
+`spaceOf()` reads the model's `space` attribute; an unknown or missing value falls back to the **default** space (parity with policy resolution), so the broadcast override always resolves to a real driver.
 
 ### Read receipts are channel-type gated
 
@@ -221,19 +221,19 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 
 | Event | Producer | Driver call | Payload keys |
 | --- | --- | --- | --- |
-| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `panel` |
-| `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `panel` |
-| `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `panel` |
-| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `panel` |
-| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `panel` |
-| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `panel` |
-| `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `panel` |
-| `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id`, `panel` |
-| `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `panel` |
-| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `panel` |
-| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `panel` |
-| `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id`, `panel` |
-| `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id`, `panel` |
+| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `space` |
+| `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `space` |
+| `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `space` |
+| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
+| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
+| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `space` |
+| `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `space` |
+| `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id`, `space` |
+| `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `space` |
+| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
+| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
+| `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id`, `space` |
+| `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id`, `space` |
 
 ::: warning Channel id vs. message id
 `member.*` and `message.read` broadcast on the **channel's** channel (`toChannel(channelId: channel id, ...)`), where `channel_id` equals the channel key. `reaction.*` carry the affected `message_id` but still broadcast on the message's `channel_id`. All values in payloads are stringified.
@@ -288,8 +288,8 @@ Their purpose is cross-session reconciliation: they let a viewer's **other** ses
 
 | Event | Fires with | Fanned to | Carries |
 | --- | --- | --- | --- |
-| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `panel` |
-| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `panel` |
+| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
+| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
 
 - **`viewer.read`** carries the reader's freshly-computed `unread_count` as-of the read action. It is gated by the same `readEvents` channel-type flag and the same real cursor advance as `message.read` — re-reading the same position stays silent.
 - **`viewer.extension_state`** carries the actor's **own** projected [per-viewer state](/features/per-viewer-projection) for the instance (e.g. a poll's `voted` / `option_ids`), which the shared `extension.updated` payload deliberately omits (it carries only the shared `data` tally). It is emitted **only when the kind's handler implements `ProvidesViewerProjection`** — otherwise an honest skip: no event, no fabricated state. It is gated by the same real-transition condition as `extension.updated`.
@@ -381,8 +381,8 @@ $this->manager->broadcastDriver()->toPresence(
 );
 ```
 
-::: warning Typing is not panel-aware
-Unlike the message and mutation paths, typing broadcasts resolve the **default** broadcast driver — the typing API carries no panel context, so there is no panel to read a `driverOverride('broadcast')` from. If you run panel-specific broadcast transports, typing currently goes over the globally configured driver.
+::: warning Typing is not space-aware
+Unlike the message and mutation paths, typing broadcasts resolve the **default** broadcast driver — the typing API carries no space context, so there is no space to read a `driverOverride('broadcast')` from. If you run space-specific broadcast transports, typing currently goes over the globally configured driver.
 :::
 
 Online presence (`heartbeat`, `markOffline`, `lastSeen`, `onlineInChannel`) is tracked in the `PresenceStore` and surfaces `PresenceChanged` domain events, but it does **not** broadcast through the `BroadcastDriver` — it is a read-side concern exposed through the presence endpoints and `PresenceService`. See [presence](/features/presence) for that side.
@@ -409,11 +409,11 @@ app(ChatManager::class)->extend('broadcast', 'spy', fn () => $spy = new SpyBroad
 config()->set('chatom.drivers.broadcast', 'spy');
 ```
 
-See the [drivers reference](/reference/drivers) for the full `ChatManager::extend()` contract and per-panel driver overrides.
+See the [drivers reference](/reference/drivers) for the full `ChatManager::extend()` contract and per-space driver overrides.
 
 ## Related
 
 - [Drivers reference](/reference/drivers) — `ChatManager`, `BroadcastDriver` and the other swappable transports
-- [Panels](/concepts/panels) — per-panel driver overrides
+- [Spaces](/concepts/spaces) — per-space driver overrides
 - [Send pipeline](/advanced/extending#custom-send-pipeline-pipes) — where `BroadcastMessage` sits among the stages
 - [Webhooks & outbox](/realtime/webhooks) — the reliable, at-least-once side-channel (distinct from best-effort realtime)

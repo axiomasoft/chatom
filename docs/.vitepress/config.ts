@@ -32,7 +32,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Channels & messages', link: '/concepts/channels-and-messages' },
       { text: 'Members, roles & grants', link: '/concepts/members-and-grants' },
-      { text: 'Panels (embeddable modules)', link: '/concepts/panels' },
+      { text: 'Spaces (embeddable modules)', link: '/concepts/spaces' },
     ],
   },
   {

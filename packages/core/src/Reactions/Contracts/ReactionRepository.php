@@ -10,8 +10,8 @@ use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Collection;
 
 /**
- * Read/store access to message reactions, resolved panel-aware (D3/D13): the
- * concrete model and physical table come from the panel's model/table map. Opens
+ * Read/store access to message reactions, resolved space-aware (D3/D13): the
+ * concrete model and physical table come from the space's model/table map. Opens
  * no transactions and dispatches no events — the ReactionService orchestrates.
  */
 interface ReactionRepository
@@ -24,7 +24,7 @@ interface ReactionRepository
         string $messageId,
         string|int $userId,
         string $emoji,
-        ?string $panel = null,
+        ?string $space = null,
     ): ReactionTransitionContext;
 
     /**
@@ -46,19 +46,19 @@ interface ReactionRepository
     /**
      * @deprecated Prefer {@see transitionReactionAdd()} under {@see lockReactionTransition()}.
      */
-    public function add(string $messageId, string|int $userId, string $emoji, ?string $panel = null): Reaction;
+    public function add(string $messageId, string|int $userId, string $emoji, ?string $space = null): Reaction;
 
     /**
      * @deprecated Prefer {@see transitionReactionRemove()} under {@see lockReactionTransition()}.
      */
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $panel = null): bool;
+    public function remove(string $messageId, string|int $userId, string $emoji, ?string $space = null): bool;
 
     /**
      * Every reaction on a message.
      *
      * @return Collection<int, Reaction>
      */
-    public function forMessage(string $messageId, ?string $panel = null): Collection;
+    public function forMessage(string $messageId, ?string $space = null): Collection;
 
     /**
      * The denormalised emoji => count summary for a message, built from the
@@ -66,7 +66,7 @@ interface ReactionRepository
      *
      * @return array<string, int>
      */
-    public function summaryFor(string $messageId, ?string $panel = null): array;
+    public function summaryFor(string $messageId, ?string $space = null): array;
 
     /**
      * The viewer's OWN reactions across a whole page of messages in ONE batched
@@ -78,5 +78,5 @@ interface ReactionRepository
      * @param  array<int, string>  $messageIds
      * @return array<string, array<int, string>>
      */
-    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $panel = null): array;
+    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $space = null): array;
 }

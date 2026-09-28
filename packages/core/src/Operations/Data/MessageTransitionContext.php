@@ -15,6 +15,6 @@ final readonly class MessageTransitionContext
     public function __construct(
         public Channel $channel,
         public ?Message $message,
-        public ?string $panel,
+        public ?string $space,
     ) {}
 }

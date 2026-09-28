@@ -28,9 +28,9 @@ use Chatom\Operations\Internal\Pipeline\OperationContext;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Models\OperationReceipt;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Pipeline\Pipeline;
@@ -41,9 +41,9 @@ use Throwable;
 /**
  * Runs a SendMessageData command through the configured send pipeline and
  * returns the persisted message with an explicit receipt outcome. The pipe list is composed per send:
- *   base pipes (panel pipeline override ?? config chatom.pipeline.send_message)
+ *   base pipes (space pipeline override ?? config chatom.pipeline.send_message)
  *   + the channel type's extraPipes
- *   + the panel's extraPipes
+ *   + the space's extraPipes
  *
  * Mandatory stages (D07) are validated, authorization and persist. Class presence
  * is checked before the transaction; a marker interface is not the proof.
@@ -64,7 +64,7 @@ final readonly class SendMessagePipeline
 
     public function __construct(
         private Container $container,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ChannelTypeRegistry $types,
         private OperationReceiptStore $receipts,
         private MessageRepository $messages,
@@ -78,13 +78,13 @@ final readonly class SendMessagePipeline
         $classes = $this->pipeClasses(data: $data);
         self::assertMandatoryStages($classes);
 
-        $panelId = $data->panel ?? 'default';
-        $panel = $this->panels->get($panelId);
-        $connection = $panel->connectionName();
-        PanelTransaction::assertDeclared($connection);
+        $spaceId = $data->space ?? 'default';
+        $space = $this->spaces->get($spaceId);
+        $connection = $space->connectionName();
+        SpaceTransaction::assertDeclared($connection);
         $context = new SendContext(new OperationContext(
             operationId: (string) Str::uuid(),
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             connection: $connection,
             actor: $data->sender,
             channelId: $data->channelId,
@@ -103,7 +103,7 @@ final readonly class SendMessagePipeline
         if ($clientKey === null || $clientKey === '') {
             $context->setOutcome(ReceiptCode::Created);
             DB::connection($connection)->transaction(function () use ($normalized, $pipes, $boundary, $authorize): void {
-                $this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);
+                $this->channels->lockChannelForSend(channelId: $normalized->channelId, space: $normalized->space);
                 $this->run($normalized, [$authorize]);
                 $this->run($normalized, array_slice($pipes, $boundary));
             });
@@ -117,14 +117,14 @@ final readonly class SendMessagePipeline
             );
         }
 
-        $result = PanelTransaction::run($panel, function () use ($panel, $normalized, $clientKey, $pipes, $boundary, $context, $authorize): ReceiptResult {
+        $result = SpaceTransaction::run($space, function () use ($space, $normalized, $clientKey, $pipes, $boundary, $context, $authorize): ReceiptResult {
             // The channel lock must precede the receipt savepoint and the final
             // authorization read. Membership transitions take the same lock.
-            $this->channels->lockChannelForSend(channelId: $normalized->channelId, panel: $normalized->panel);
+            $this->channels->lockChannelForSend(channelId: $normalized->channelId, space: $normalized->space);
 
             return $this->receipts->execute(
-                panel: $panel,
-                intent: $this->intent(data: $normalized, panel: $panel, clientKey: $clientKey),
+                space: $space,
+                intent: $this->intent(data: $normalized, space: $space, clientKey: $clientKey),
                 work: function () use ($normalized, $pipes, $boundary, $context, $authorize): ReceiptCompletion {
                     $this->run($normalized, [$authorize]);
                     $context->setOutcome(ReceiptCode::Created);
@@ -181,10 +181,10 @@ final readonly class SendMessagePipeline
 
         $resourceId = $receipt->resource_id;
         $message = is_string($resourceId) && $resourceId !== ''
-            ? $this->messages->findWithTrashed(id: $resourceId, panel: $panel->getId())
+            ? $this->messages->findWithTrashed(id: $resourceId, space: $space->getId())
             : null;
         $visible = $this->replays->message(
-            panel: $panel,
+            space: $space,
             actor: $normalized->sender,
             channelId: $normalized->channelId,
             message: $message,
@@ -202,7 +202,7 @@ final readonly class SendMessagePipeline
         );
     }
 
-    private function intent(SendMessageData $data, Panel $panel, string $clientKey): ReceiptIntent
+    private function intent(SendMessageData $data, Space $space, string $clientKey): ReceiptIntent
     {
         $actor = ActorIdentity::from($data->sender);
 
@@ -212,7 +212,7 @@ final readonly class SendMessagePipeline
             operation: 'message.send',
             targetKey: 'channel:'.$data->channelId,
             clientKey: $clientKey,
-            fingerprint: MessageSendFingerprint::version1($data, $panel->getId()),
+            fingerprint: MessageSendFingerprint::version1($data, $space->getId()),
         );
     }
 
@@ -261,16 +261,16 @@ final readonly class SendMessagePipeline
      */
     private function pipeClasses(SendMessageData $data): array
     {
-        $panel = $this->panels->get($data->panel ?? 'default');
+        $space = $this->spaces->get($data->space ?? 'default');
 
-        $typePipes = $this->types->has($panel->channelTypeKey())
-            ? $this->types->get($panel->channelTypeKey())->extraPipes
+        $typePipes = $this->types->has($space->channelTypeKey())
+            ? $this->types->get($space->channelTypeKey())->extraPipes
             : [];
 
         return [
-            ...($panel->pipelineOverride() ?? Config::pipeline('send_message')),
+            ...($space->pipelineOverride() ?? Config::pipeline('send_message')),
             ...$typePipes,
-            ...$panel->extraPipes(),
+            ...$space->extraPipes(),
         ];
     }
 

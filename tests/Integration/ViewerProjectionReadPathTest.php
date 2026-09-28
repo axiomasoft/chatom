@@ -376,15 +376,15 @@ it('nests the acting viewer poll voted/option_ids on GET forum topic posts (OQ#4
 
     $slug = $created->json('data.slug');
     $channelId = $created->json('data.channel_id');
-    // The topic channel lives on the FORUM panel (forum_channels), so resolve and post
-    // on the forum panel — the poll message and its vote stay in the isolated schema.
+    // The topic channel lives on the FORUM space (forum_channels), so resolve and post
+    // on the forum space — the poll message and its vote stay in the isolated schema.
     $channel = ForumChannel::query()->findOrFail($channelId);
 
     // Past the forum_topic 5s slow-mode floor so the poll post is not rate-limited.
     Carbon::setTestNow(now()->addSeconds(10));
 
-    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'forum-poll', panel: 'forum');
-    vpVote($pollMessage, 'forum-poll', 'B', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'fk', panel: 'forum')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'forum-poll', space: 'forum');
+    vpVote($pollMessage, 'forum-poll', 'B', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'fk', space: 'forum')->assertOk();
 
     $response = test()->getJson(
         route('chatom.forum.topics.show', ['slug' => $slug]),
@@ -410,14 +410,14 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
     )->assertCreated();
 
     $slug = $created->json('data.slug');
-    // The topic channel lives on the FORUM panel (forum_channels).
+    // The topic channel lives on the FORUM space (forum_channels).
     $channel = ForumChannel::query()->findOrFail($created->json('data.channel_id'));
 
     // Past the forum_topic 5s slow-mode floor so the poll post is not rate-limited.
     Carbon::setTestNow(now()->addSeconds(10));
 
-    // Seat a second reader on the topic channel's FORUM panel roster (forum_members)
-    // so they may view it — membership reads against the channel's panel.
+    // Seat a second reader on the topic channel's FORUM space roster (forum_members)
+    // so they may view it — membership reads against the channel's space.
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
         'user_id' => 'dc131bc5-6fc2-6141-5d26-6c7270631024',
@@ -426,8 +426,8 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
         'notifications' => true,
     ]);
 
-    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'shared-poll', panel: 'forum');
-    vpVote($pollMessage, 'shared-poll', 'A', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'o', panel: 'forum')->assertOk();
+    $pollMessage = vpPollMessage($channel, vpActor('25f2b827-1f7f-fa7e-5a33-96421f54155f'), instanceId: 'shared-poll', space: 'forum');
+    vpVote($pollMessage, 'shared-poll', 'A', '25f2b827-1f7f-fa7e-5a33-96421f54155f', key: 'o', space: 'forum')->assertOk();
 
     // reader-2 has NOT voted: their forum read carries no poll viewer_state.
     $response = test()->getJson(

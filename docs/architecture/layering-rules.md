@@ -21,7 +21,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
-The forum → attachments edge makes the existing panel model dependency explicit; P08.4 owns the final SPI decision. All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Temporary contributions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
+The forum → attachments edge makes the existing space model dependency explicit; P08.4 owns the final SPI decision. All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Temporary contributions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
 
 ## The invariants
 
@@ -44,8 +44,8 @@ Every legitimate way a feature package reaches into the core is one of these; an
 | Mechanism | How it's declared | Example |
 | --- | --- | --- |
 | **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; extendable at runtime via `ChatManager::extend()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
-| **Panel provider** | An abstract `ChatPanelProvider` base class, listed by fully-qualified class name in `chatom.panels[]` (config-cache safe); registrable at runtime via `Chatom::registerPanel()` | A forum panel provider extending `ChatPanelProvider` |
-| **Named pipeline positions** | `chatom.pipeline.send_message` (the full base list) plus a channel type's `extra_pipes` plus a panel's `pipes()` (append) / `pipeline()` (full replacement); governed by the `MessagePipe` contract | Companion-package pipes anchored `after:<core pipe>` |
+| **Space provider** | An abstract `ChatSpaceProvider` base class, listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe); registrable at runtime via `Chatom::registerSpace()` | A forum space provider extending `ChatSpaceProvider` |
+| **Named pipeline positions** | `chatom.pipeline.send_message` (the full base list) plus a channel type's `extra_pipes` plus a space's `pipes()` (append) / `pipeline()` (full replacement); governed by the `MessagePipe` contract | Companion-package pipes anchored `after:<core pipe>` |
 | **Extension registry** (document nodes) | `ExtensionRegistry::fromConfig` reading presets plus `chatom.extensions`; each entry names a handler class and a payload class | Built-in document presets; poll and voice packages register their own node types |
 | **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `UserResolver` (`chatom.user.resolver`), id strategy resolution (`chatom.ids.strategies` map plus `chatom.ids.default`) |
 | **Repository swap seam** | Repository contracts bound with `bind()` (not `singleton()`), so a non-Eloquent store can replace the default at any time | The core channel/message/reaction/pin/mention repository contracts; attachment repositories belong to attachments |

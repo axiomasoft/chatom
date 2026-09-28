@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 
 /**
  * Drives the transactional-outbox RELAY half (F10) end-to-end on the default
- * panel against the real SQLite schema: OutboxRelay::process() fans pending
+ * space against the real SQLite schema: OutboxRelay::process() fans pending
  * outbox rows out into per-endpoint WebhookDelivery rows and DeliverWebhook jobs,
  * the chatom:relay / chatom:prune commands tick and reclaim it, and — crucially —
  * the relay NEVER touches the realtime broadcast channel (no double broadcast).
@@ -35,7 +35,7 @@ function relayOutbox(array $attributes = []): OutboxMessage
 {
     return OutboxMessage::query()->create(array_merge([
         'event_id' => 'evt-'.Str::uuid7(),
-        'panel' => 'default',
+        'space' => 'default',
         'topic' => '298a664f-356e-310d-baf9-117a0d108b1e',
         'event' => 'message.created',
         'payload' => ['message_id' => 'm-1', 'channel_id' => '298a664f-356e-310d-baf9-117a0d108b1e'],

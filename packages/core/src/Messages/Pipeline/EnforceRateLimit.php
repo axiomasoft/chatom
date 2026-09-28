@@ -14,8 +14,8 @@ use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Panel;
 use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Space;
 use Closure;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -44,16 +44,16 @@ final readonly class EnforceRateLimit implements MessagePipe
             return $next($data);
         }
 
-        $channel = $this->channels->find(id: $data->channelId, panel: $data->panel);
+        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
-        $panel = $this->scopes->panel($data->panel);
-        $slowMode = (int) ($panel->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
+        $space = $this->scopes->space($data->space);
+        $slowMode = (int) ($space->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
 
         if ($slowMode <= 0) {
             return $next($data);
         }
 
-        $key = $this->key(data: $data, panel: $panel);
+        $key = $this->key(data: $data, space: $space);
 
         if (RateLimiter::tooManyAttempts(key: $key, maxAttempts: 1)) {
             throw new RateLimitExceededException(retryAfter: RateLimiter::availableIn(key: $key));
@@ -78,16 +78,16 @@ final readonly class EnforceRateLimit implements MessagePipe
         return $this->messages->findByClientMessageId(
             channelId: $data->channelId,
             clientMessageId: $data->clientMessageId,
-            panel: $data->panel,
+            space: $data->space,
             senderId: $data->sender->getChatomId(),
         ) instanceof Message;
     }
 
-    private function key(SendMessageData $data, Panel $panel): string
+    private function key(SendMessageData $data, Space $space): string
     {
         return $this->scopes->cacheKey(
             'slowmode',
-            $panel->getId(),
+            $space->getId(),
             $data->channelId,
             (string) $data->sender->getChatomId(),
         );

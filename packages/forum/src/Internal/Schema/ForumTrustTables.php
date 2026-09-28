@@ -7,14 +7,14 @@ namespace Chatom\Forum\Internal\Schema;
 use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
  * The single source of truth for the forum trust-band table
- * (`chatom_forum_member_trust`). Mirrors core's PanelTablesBuilder, poll's PollTables
+ * (`chatom_forum_member_trust`). Mirrors core's SpaceTablesBuilder, poll's PollTables
  * and the forum's ForumModerationTables / ForumReadStateTables: the migration stays a
- * one-liner and the column shape lives here, parameterised by the panel's IdStrategy so
+ * one-liner and the column shape lives here, parameterised by the space's IdStrategy so
  * member_id matches the actor key type (uuid7 | ulid | bigint).
  *
  * SCOPE (slice 7b): a THIN, STORED band — a per-member trust LEVEL that
@@ -26,10 +26,10 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class ForumTrustTables
 {
-    public function createTrustTables(Panel $panel): void
+    public function createTrustTables(Space $space): void
     {
-        ForumSchemaConnection::schema()->create(ForumMemberTrust::TABLE, function (Blueprint $table) use ($panel): void {
-            $this->defineMemberTrust(table: $table, panel: $panel);
+        ForumSchemaConnection::schema()->create(ForumMemberTrust::TABLE, function (Blueprint $table) use ($space): void {
+            $this->defineMemberTrust(table: $table, space: $space);
         });
     }
 
@@ -52,9 +52,9 @@ final class ForumTrustTables
      *                   this row; null until auto-promotion ships.
      *   - timestamps
      */
-    public function defineMemberTrust(Blueprint $table, Panel $panel): void
+    public function defineMemberTrust(Blueprint $table, Space $space): void
     {
-        $ids = $this->ids(panel: $panel);
+        $ids = $this->ids(space: $space);
 
         $ids->actor(table: $table, column: 'member_id');
 
@@ -68,8 +68,8 @@ final class ForumTrustTables
         $table->primary('member_id');
     }
 
-    private function ids(Panel $panel): IdStrategy
+    private function ids(Space $space): IdStrategy
     {
-        return app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        return app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
     }
 }

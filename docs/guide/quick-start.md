@@ -8,7 +8,7 @@ description: A five-minute, end-to-end tour of chatom — make a model Chatable,
 This is a five-minute, end-to-end tour of chatom: you make one of your models a chat participant, create a channel, add a member, send a message, page through history, then react and pin. Everything below is runnable and uses the real API — the [`Chatom`](/reference/rest-api) facade with its services and DTOs, and the equivalent [REST](/reference/rest-api) calls.
 
 ::: tip Before you start
-This page assumes the package is installed and migrated. If not, run `php artisan chatom:install` first — see [Installation](./installation). The default panel uses the `uuid7` id strategy and the `chatom_*` tables, which is what every snippet here relies on.
+This page assumes the package is installed and migrated. If not, run `php artisan chatom:install` first — see [Installation](./installation). The default space uses the `uuid7` id strategy and the `chatom_*` tables, which is what every snippet here relies on.
 :::
 
 ## 0. Make a model `Chatable`
@@ -65,7 +65,7 @@ $channel = Chatom::channels()->create(new CreateChannelData(
     extraData: [],            // free-form JSON escape hatch
 ));
 
-$channel->getKey(); // the channel id (a uuid7 on the default panel)
+$channel->getKey(); // the channel id (a uuid7 on the default space)
 ```
 
 ```bash [REST]
@@ -131,7 +131,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/members \
 :::
 
 ::: warning Authorization
-Over REST, `addMember` is authorized by the panel's channel policy (`addMember` grant) — a member without the grant gets `403 action_not_allowed`. The PHP service call itself does **not** run that policy check; it is the responsibility of the caller (the controller does it for you). See [Members & grants](/concepts/members-and-grants).
+Over REST, `addMember` is authorized by the space's channel policy (`addMember` grant) — a member without the grant gets `403 action_not_allowed`. The PHP service call itself does **not** run that policy check; it is the responsibility of the caller (the controller does it for you). See [Members & grants](/concepts/members-and-grants).
 :::
 
 ## 3. Send a message
@@ -358,7 +358,7 @@ $dm = Chatom::channels()->direct($alice, $bob);
 ```
 
 ::: warning uuid-only
-Deterministic direct ids require a uuid id strategy. The default panel is `uuid7`, so this works out of the box. On a `bigint`- or `ulid`-keyed panel, `direct()` throws `DirectChannelsUnsupportedException` (`422 direct_channels_unsupported`).
+Deterministic direct ids require a uuid id strategy. The default space is `uuid7`, so this works out of the box. On a `bigint`- or `ulid`-keyed space, `direct()` throws `DirectChannelsUnsupportedException` (`422 direct_channels_unsupported`).
 :::
 
 ## Putting it together
@@ -403,10 +403,10 @@ Chatom::readReceipts()->markRead(channel: $channel, reader: $bob);
 ## What's next
 
 - [Configuration](./configuration) — id strategy, drivers, tables, feature flags.
-- [Panels](/concepts/panels) — embed several isolated chats in one app.
+- [Spaces](/concepts/spaces) — embed several isolated chats in one app.
 - [Send pipeline](/advanced/extending#custom-send-pipeline-pipes) — the eleven stages every message passes through, and how to extend them.
 - [REST API reference](/reference/rest-api) — every endpoint, request shape and the domain-exception → HTTP status mapping.
-- [Realtime broadcasting](/realtime/broadcasting) — after-commit, panel-aware fan-out over a swappable driver.
+- [Realtime broadcasting](/realtime/broadcasting) — after-commit, space-aware fan-out over a swappable driver.
 
 ::: tip Error responses
 Every domain exception maps to a stable JSON error: `{ "error": "<error_code>", "message": "<human-readable>" }` with the matching HTTP status (404 `channel_not_found`, 403 `not_a_member`, 422 `message_rejected`, 429 `rate_limit_exceeded`, …). See the [REST API reference](/reference/rest-api#error-contract).

@@ -34,7 +34,7 @@ final readonly class PersistMentions implements MessagePipe
             $this->mentions->storeForMessage(
                 messageId: (string) $this->context->message()->getKey(),
                 userIds: $data->mentions,
-                panel: $data->panel,
+                space: $data->space,
             );
         }
 

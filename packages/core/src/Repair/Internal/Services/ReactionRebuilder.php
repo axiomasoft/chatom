@@ -9,8 +9,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Facades\DB;
 
@@ -34,16 +34,16 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = PanelTransaction::connection($panel);
-        $messages = $panel->table('messages');
+        $connection = SpaceTransaction::connection($space);
+        $messages = $space->table('messages');
         $drifted = 0;
 
         foreach ($ids as $id) {
             $stored = $connection->table($messages)->where('id', $id)->value('reaction_summary');
-            $expected = $this->summary($panel, $id);
+            $expected = $this->summary($space, $id);
             $storedList = $this->decode($stored);
 
             if ($storedList != $expected) {
@@ -53,7 +53,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::Reaction,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: $drifted,
@@ -62,17 +62,17 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        $connection = PanelTransaction::connection($panel);
-        $messages = $panel->table('messages');
+        $connection = SpaceTransaction::connection($space);
+        $messages = $space->table('messages');
         $locked = $connection->table($messages)->where('id', $id)->lockForUpdate()->first();
 
         if ($locked === null) {
             throw new RepairRefusedException('unknown_id');
         }
 
-        $summary = $this->summary($panel, $id);
+        $summary = $this->summary($space, $id);
 
         $connection->table($messages)->where('id', $id)->update([
             'reaction_summary' => $summary === [] ? null : json_encode($summary, JSON_THROW_ON_ERROR),
@@ -82,11 +82,11 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     /**
      * @return array<string, int>
      */
-    private function summary(Panel $panel, string $messageId): array
+    private function summary(Space $space, string $messageId): array
     {
-        $reactions = $panel->table('reactions');
+        $reactions = $space->table('reactions');
 
-        return PanelTransaction::connection($panel)
+        return SpaceTransaction::connection($space)
             ->table($reactions)
             ->where('message_id', $messageId)
             ->select('emoji', DB::raw('count(*) as aggregate'))

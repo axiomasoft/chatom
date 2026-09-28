@@ -56,7 +56,7 @@ it('builds SendMessageData from named arguments and applies defaults', function 
         ->and($data->sender)->toBe($sender)
         ->and($data->body)->toBe('hello')
         ->and($data->type)->toBe(MessageType::Regular)
-        ->and($data->panel)->toBeNull()
+        ->and($data->space)->toBeNull()
         ->and($data->replyToId)->toBeNull()
         ->and($data->parentId)->toBeNull()
         ->and(($data->contributions['attachments'] ?? []))->toBe([])
@@ -75,7 +75,7 @@ it('keeps every explicit value passed to SendMessageData', function (): void {
         sender: $sender,
         body: 'payload',
         type: MessageType::System,
-        panel: 'support',
+        space: 'support',
         replyToId: 'm-1',
         parentId: 'm-0',
         contributions: ['attachments' => [$attachment]],
@@ -86,7 +86,7 @@ it('keeps every explicit value passed to SendMessageData', function (): void {
     );
 
     expect($data->type)->toBe(MessageType::System)
-        ->and($data->panel)->toBe('support')
+        ->and($data->space)->toBe('support')
         ->and($data->replyToId)->toBe('m-1')
         ->and($data->parentId)->toBe('m-0')
         ->and(($data->contributions['attachments'] ?? []))->toBe([$attachment])
@@ -147,7 +147,7 @@ it('builds CreateChannelData from named arguments with defaults', function (): v
 
     expect($data->type)->toBe('direct')
         ->and($data->createdBy)->toBe('a6048cbd-ca02-ecd4-9376-1171122c6735')
-        ->and($data->panel)->toBeNull()
+        ->and($data->space)->toBeNull()
         ->and($data->name)->toBeNull()
         ->and($data->memberIds)->toBe([])
         ->and($data->extraData)->toBe([])
@@ -158,7 +158,7 @@ it('keeps every explicit value passed to CreateChannelData', function (): void {
     $data = new CreateChannelData(
         type: 'group',
         createdBy: 42,
-        panel: 'crm',
+        space: 'crm',
         name: 'Sales',
         memberIds: ['u-2', 3],
         extraData: ['topic' => 'q3'],
@@ -166,7 +166,7 @@ it('keeps every explicit value passed to CreateChannelData', function (): void {
     );
 
     expect($data->createdBy)->toBe(42)
-        ->and($data->panel)->toBe('crm')
+        ->and($data->space)->toBe('crm')
         ->and($data->name)->toBe('Sales')
         ->and($data->memberIds)->toBe(['u-2', 3])
         ->and($data->extraData)->toBe(['topic' => 'q3'])
@@ -239,7 +239,7 @@ it('builds QueryChannelsData from named arguments with defaults', function (): v
     $data = new QueryChannelsData;
 
     expect($data->type)->toBeNull()
-        ->and($data->panel)->toBeNull()
+        ->and($data->space)->toBeNull()
         ->and($data->includeArchived)->toBeFalse()
         ->and($data->cursor)->toBeNull()
         ->and($data->limit)->toBe(50);
@@ -248,14 +248,14 @@ it('builds QueryChannelsData from named arguments with defaults', function (): v
 it('keeps every explicit value passed to QueryChannelsData', function (): void {
     $data = new QueryChannelsData(
         type: 'group',
-        panel: 'crm',
+        space: 'crm',
         includeArchived: true,
         cursor: 'eyJpZCI6MX0',
         limit: 25,
     );
 
     expect($data->type)->toBe('group')
-        ->and($data->panel)->toBe('crm')
+        ->and($data->space)->toBe('crm')
         ->and($data->includeArchived)->toBeTrue()
         ->and($data->cursor)->toBe('eyJpZCI6MX0')
         ->and($data->limit)->toBe(25);

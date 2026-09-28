@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -20,7 +20,7 @@ use Illuminate\Pagination\CursorPaginator;
 final readonly class ForumFlagReadRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -36,10 +36,10 @@ final readonly class ForumFlagReadRepository
      * queue is narrowed to the posts of ONE topic channel (the per-topic queue); when null
      * it is the whole open backlog.
      *
-     * The topic scope is a JOIN onto the panel's messages table on message_id filtered by
+     * The topic scope is a JOIN onto the space's messages table on message_id filtered by
      * messages.channel_id — NOT a first-page id list — so a flag on an OLDER post (page 2+)
-     * surfaces too. The messages table is resolved through the PanelRegistry (never a
-     * hardcoded name) so it honours the per-panel schema.
+     * surfaces too. The messages table is resolved through the SpaceRegistry (never a
+     * hardcoded name) so it honours the per-space schema.
      *
      * Cursor-only and cursor-safe: the ordering key stays on the flags table's OWN real
      * columns (forum_flags.created_at DESC, forum_flags.id DESC) — a joined/aliased column
@@ -114,14 +114,14 @@ final readonly class ForumFlagReadRepository
     }
 
     /**
-     * The physical name of the forum panel's messages table, resolved through the
-     * PanelRegistry (config('chatom-forum.panel')) — the SINGLE source shared with the provider,
-     * the per-panel models and the side-table migrations, never a hardcoded name.
+     * The physical name of the forum space's messages table, resolved through the
+     * SpaceRegistry (config('chatom-forum.space')) — the SINGLE source shared with the provider,
+     * the per-space models and the side-table migrations, never a hardcoded name.
      */
     private function messagesTable(): string
     {
-        return $this->panels
-            ->get((string) config('chatom-forum.panel', 'forum'))
+        return $this->spaces
+            ->get((string) config('chatom-forum.space', 'forum'))
             ->table('messages');
     }
 }

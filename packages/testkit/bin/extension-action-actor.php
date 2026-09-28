@@ -123,7 +123,7 @@ function runExtensionActionActor(array $payload): array
             value: null,
             actor: $sender,
             idempotencyKey: 'race-key',
-            panel: 'default',
+            space: 'default',
         );
     } catch (ReceiptContentionException $exception) {
         return [

@@ -13,7 +13,7 @@ use Chatom\Forum\Topics\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,7 +32,7 @@ use Illuminate\Validation\ValidationException;
  * message as this topic's answer.
  *
  * The whole sequence — belonging check + pointer stamp + needs_rerank flag — runs in
- * one forum-panel transaction so the pointer and the re-rank flag move together.
+ * one forum-space transaction so the pointer and the re-rank flag move together.
  */
 final readonly class AcceptAnswerAction
 {
@@ -44,9 +44,9 @@ final readonly class AcceptAnswerAction
 
     public function execute(AcceptAnswerCommand $command): ForumTopic
     {
-        PanelTransaction::assertSame(panel: $this->context->panel(), model: $command->message);
+        SpaceTransaction::assertSame(space: $this->context->space(), model: $command->message);
 
-        $topic = PanelTransaction::run($this->context->panel(), function () use ($command): ForumTopic {
+        $topic = SpaceTransaction::run($this->context->space(), function () use ($command): ForumTopic {
             $topic = ForumTopic::query()
                 ->whereKey($command->topic->getKey())
                 ->lockForUpdate()

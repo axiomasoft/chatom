@@ -6,7 +6,7 @@ namespace Chatom\Channels\Internal\Http\Controllers;
 
 use Chatom\Actors\Internal\Http\Resolvers\IdChatable;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Data\QueryChannelsData;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
@@ -28,15 +28,15 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Thin HTTP entry for channels: reads go through ChannelService (and its
- * repository), writes through ChannelService, authorization through the panel's
- * channel policy (PanelPolicyResolver), and every response is a Resource. No
+ * repository), writes through ChannelService, authorization through the space's
+ * channel policy (SpacePolicyResolver), and every response is a Resource. No
  * Eloquent calls live here.
  */
 final class ChannelController extends Controller
 {
     public function __construct(
         private readonly Chatom $chatom,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -48,7 +48,7 @@ final class ChannelController extends Controller
             actor: $this->actor($request),
             criteria: new QueryChannelsData(
                 type: is_string($request->input('type')) ? $request->input('type') : null,
-                panel: $this->panel($request),
+                space: $this->space($request),
                 includeArchived: $request->boolean('include_archived'),
                 cursor: $this->cursor($request, $this->listScope($request, 'channels', (string) $this->actor($request)->getChatomId())),
                 limit: $this->paginationLimit($request) ?? Config::paginationDefault(),
@@ -66,7 +66,7 @@ final class ChannelController extends Controller
         $channel = $this->chatom->channels()->create(new CreateChannelData(
             type: (string) $request->validated('type'),
             createdBy: $this->actor($request)->getChatomId(),
-            panel: $this->panel($request),
+            space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
             memberIds: $request->memberIds(),
             extraData: $request->extraDataPayload(),
@@ -213,12 +213,12 @@ final class ChannelController extends Controller
     }
 
     /**
-     * Resolve a route-bound channel through the service (panel-aware read), 404 on
+     * Resolve a route-bound channel through the service (space-aware read), 404 on
      * absence. The controller never queries Eloquent directly.
      */
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

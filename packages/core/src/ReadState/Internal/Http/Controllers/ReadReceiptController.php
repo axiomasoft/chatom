@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\PanelPolicyResolver;
+use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
@@ -25,7 +25,7 @@ final class ReadReceiptController extends Controller
     public function __construct(
         private readonly Chatom $chatom,
         private readonly MessageRepository $messages,
-        private readonly PanelPolicyResolver $policies,
+        private readonly SpacePolicyResolver $policies,
     ) {}
 
     /**
@@ -42,7 +42,7 @@ final class ReadReceiptController extends Controller
         $upToId = $request->upToMessageId();
         $upTo = $upToId === null
             ? null
-            : $this->messages->find(id: $upToId, panel: $this->panel($request));
+            : $this->messages->find(id: $upToId, space: $this->space($request));
 
         $this->chatom->readReceipts()->markRead(
             channel: $model,
@@ -76,7 +76,7 @@ final class ReadReceiptController extends Controller
 
     private function resolveChannel(Request $request, string $id): Channel
     {
-        $channel = $this->chatom->channels()->find(id: $id, panel: $this->panel($request));
+        $channel = $this->chatom->channels()->find(id: $id, space: $this->space($request));
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$id}].");

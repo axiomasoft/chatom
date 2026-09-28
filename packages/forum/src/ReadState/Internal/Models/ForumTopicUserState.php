@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Models;
 
-use Chatom\Forum\Moderation\Internal\Models\UsesForumPanel;
+use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -38,7 +38,7 @@ use Illuminate\Support\Carbon;
  */
 final class ForumTopicUserState extends Model
 {
-    use UsesForumPanel;
+    use UsesForumSpace;
 
     public const TABLE = 'chatom_forum_topic_user_state';
 

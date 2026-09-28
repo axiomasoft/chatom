@@ -49,7 +49,7 @@ enum ErrorCode: string
     case Unauthorized = 'unauthorized';
     case Unauthenticated = 'unauthenticated';
     case UnknownExtension = 'unknown_extension';
-    case UnknownPanel = 'unknown_panel';
-    case UnknownPanelConnection = 'unknown_panel_connection';
+    case UnknownSpace = 'unknown_space';
+    case UnknownSpaceConnection = 'unknown_space_connection';
     case ValidationFailed = 'validation_failed';
 }

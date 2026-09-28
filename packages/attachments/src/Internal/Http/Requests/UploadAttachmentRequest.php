@@ -9,7 +9,7 @@ use Chatom\Http\Requests\ChatomFormRequest;
 /**
  * Validates an attachment upload before it reaches AttachmentController: a single
  * required file. A cheap kilobyte ceiling is derived from the global default size
- * limit (chatom.attachments.max_size.default); the authoritative, panel-aware and
+ * limit (chatom.attachments.max_size.default); the authoritative, space-aware and
  * per-type size/type check lives in AttachmentService (mirroring ValidateAttachments).
  */
 final class UploadAttachmentRequest extends ChatomFormRequest

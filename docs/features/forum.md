@@ -1,6 +1,6 @@
 ---
 title: Forum (Q&A)
-description: The axiomasoft/chatom-forum package — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own panel, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
+description: The axiomasoft/chatom-forum package — a Stack-Overflow-style Q&A surface built entirely on the core channel-type framework, on its own space, with topics, voting, accepted answers, moderation, read tracking, subscriptions, ranking, taxonomy and search.
 outline: [2, 3]
 ---
 
@@ -8,7 +8,7 @@ outline: [2, 3]
 
 `axiomasoft/chatom-forum` is a companion package that turns the chat domain into a **Q&A forum** — topics, threaded answers, up/down votes, an accepted answer, moderation, read tracking, watch subscriptions, a Reddit-style hot feed and full-text search. It adds **no new engine**: a forum topic *is* a channel of a new `forum_topic` [channel type](/concepts/channels-and-messages), a post *is* a message, and every gate is a [grant](/concepts/members-and-grants) on that type. The forum is the second worked dogfood of the channel-type framework (the first being the default messenger).
 
-It runs on its **own [panel](/concepts/panels)**, so its channels, messages and members live in isolated `forum_*` tables, separate from the default chat messenger.
+It runs on its **own [space](/concepts/spaces)**, so its channels, messages and members live in isolated `forum_*` tables, separate from the default chat messenger.
 
 [[toc]]
 
@@ -21,21 +21,21 @@ composer require axiomasoft/chatom-forum
 The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:
 
 1. **Registers the `forum_topic` channel type** by pushing its scalar/array definition onto `chatom.channel_types` in `register()` — config-cache safe, hydrated by `ChannelTypeDefinition::fromArray` exactly like a consumer-declared type. A host app that pre-declares `forum_topic` in its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
-2. **Registers the forum panel provider** (`Chatom\Forum\ForumPanelProvider`) onto `chatom.panels`, again config-cache safe.
+2. **Registers the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) onto `chatom.spaces`, again config-cache safe.
 3. **Loads the migrations and the REST routes** (`boot()`), mounted under the same prefix + middleware as core.
 4. **Wires the rerank and search-projection listeners** onto core's message lifecycle, and registers the `chatom:forum:rerank` command.
 
-### The forum panel
+### The forum space
 
 ```php
 // config/chatom-forum.php
-'panel' => 'forum',
+'space' => 'forum',
 ```
 
-`config('chatom-forum.panel')` is the **single** source for the panel name — the panel provider, the per-panel models and every side-table migration read it. A host app may rename it before the registry builds.
+`config('chatom-forum.space')` is the **single** source for the space name — the space provider, the per-space models and every side-table migration read it. A host app may rename it before the registry builds.
 
 ::: warning It must not be `default`
-The forum requires its own panel. Sharing the default messenger panel is unsupported — the provider throws `ForumPanelMisconfiguredException` (fail-fast) rather than silently clobbering the default panel.
+The forum requires its own space. Sharing the default messenger space is unsupported — the provider throws `ForumSpaceMisconfiguredException` (fail-fast) rather than silently clobbering the default space.
 :::
 
 ## The `forum_topic` channel type
@@ -135,7 +135,7 @@ Each topic in the page carries a **batched, per-viewer unread indicator** under 
 GET {prefix}/forum/topics/{slug}    → chatom.forum.topics.show
 ```
 
-The topic plus its **flat post list**. Resolving an unknown slug is `404 channel_not_found`; visibility is enforced through the panel channel policy (`view`) on the topic's channel.
+The topic plus its **flat post list**. Resolving an unknown slug is `404 channel_not_found`; visibility is enforced through the space channel policy (`view`) on the topic's channel.
 
 The post list reuses core's **cursor-paginated channel history** (cursor key `created_at + id`), nested under `posts` with its full envelope preserved (`posts.meta.next_cursor` present so the client can page):
 
@@ -151,7 +151,7 @@ The post list reuses core's **cursor-paginated channel history** (cursor key `cr
 
 Each post carries:
 
-- **Shared, cacheable facts** under the post's panel-extras `extra` block (`post.extra.vote.{score,up_count,down_count}`, `post.extra.is_accepted`) — the vote aggregate and an `is_accepted` flag against the topic's single accepted-answer pointer, merged via `withPanelExtras` (`ForumPostVote::extra` / `ForumPostAccepted::extra`).
+- **Shared, cacheable facts** under the post's space-extras `extra` block (`post.extra.vote.{score,up_count,down_count}`, `post.extra.is_accepted`) — the vote aggregate and an `is_accepted` flag against the topic's single accepted-answer pointer, merged via `withSpaceExtras` (`ForumPostVote::extra` / `ForumPostAccepted::extra`).
 - **A per-viewer `viewer_state`** — `own_reactions`, `capabilities` (`can_edit`, `can_delete`, plus the forum's `can_accept`), any extension projection (a [poll](/features/per-viewer-projection#per-extension-state)'s `voted`/`option_ids`), and the viewer's own `vote` (`{ myVote }`). See [Per-viewer projection](/features/per-viewer-projection).
 
 ::: tip Moderators see hidden posts
@@ -408,7 +408,7 @@ Two small, read-mostly lists (no cursor): the category tree (ordered for navigat
 GET {prefix}/forum/search   → chatom.forum.search
 ```
 
-Full-text search over forum posts, fed out-of-band by the `ProjectSearchDocument` listener on core's message lifecycle (`MessageSent` upserts, `MessageEdited` re-projects, `MessageDeleted` drops) into `chatom_forum_search_document` — forum panel only.
+Full-text search over forum posts, fed out-of-band by the `ProjectSearchDocument` listener on core's message lifecycle (`MessageSent` upserts, `MessageEdited` re-projects, `MessageDeleted` drops) into `chatom_forum_search_document` — forum space only.
 
 | Query param | Notes |
 | --- | --- |
@@ -430,6 +430,6 @@ Hidden/pending posts are excluded from results (the search visibility gate); a c
 
 - [Channels & messages](/concepts/channels-and-messages) — the channel-type framework the forum is built on.
 - [Members, roles & grants](/concepts/members-and-grants) — the `ChannelAction` grants the forum matrix uses.
-- [Panels](/concepts/panels) — the per-panel table isolation the forum runs on.
+- [Spaces](/concepts/spaces) — the per-space table isolation the forum runs on.
 - [Per-viewer projection](/features/per-viewer-projection) — the `viewer_state` overlay the topic + post reads carry.
 - [Events & console commands](/reference/events-and-commands) — `chatom:forum:rerank` and the lifecycle listeners.

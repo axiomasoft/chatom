@@ -10,8 +10,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -38,11 +38,11 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = PanelTransaction::connection($panel);
-        $members = $panel->table('members');
+        $connection = SpaceTransaction::connection($space);
+        $members = $space->table('members');
         $drifted = 0;
 
         foreach ($ids as $channelId) {
@@ -56,7 +56,7 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
                     channelId: $channelId,
                     readerId: (string) $row->user_id,
                     afterPosition: $row->last_read_position === null ? null : (int) $row->last_read_position,
-                    panel: $panel->getId(),
+                    space: $space->getId(),
                 );
 
                 if ((int) $row->unread_count !== $expected) {
@@ -67,7 +67,7 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::Unread,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: $drifted,
@@ -76,11 +76,11 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        $connection = PanelTransaction::connection($panel);
-        $members = $panel->table('members');
-        $exists = $connection->table($panel->table('channels'))->where('id', $id)->exists();
+        $connection = SpaceTransaction::connection($space);
+        $members = $space->table('members');
+        $exists = $connection->table($space->table('channels'))->where('id', $id)->exists();
 
         if (! $exists) {
             throw new RepairRefusedException('unknown_id');
@@ -98,7 +98,7 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
                 channelId: $id,
                 readerId: (string) $row->user_id,
                 afterPosition: $mark === null ? null : (int) $mark,
-                panel: $panel->getId(),
+                space: $space->getId(),
             );
 
             $connection->table($members)->where('id', $row->id)->update([

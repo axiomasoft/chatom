@@ -24,8 +24,8 @@ if php scripts/golden.php check-map --dir="$scratch/map" > var/gate-sensitivity/
 fi
 rg -q 'Dead rename-map entry' var/gate-sensitivity/golden-dead-map.log
 php -r '$p=$argv[1];$v=json_decode(file_get_contents($p),true,flags:JSON_THROW_ON_ERROR);$v["keys"]=["channel_id"=>"space_channel_id"];file_put_contents($p,json_encode($v));' "$scratch/map/rename-map.json"
-php scripts/golden.php check-map --dir="$scratch/map"
 php scripts/golden.php apply-map --dir="$scratch/map"
+php scripts/golden.php check-map --dir="$scratch/map"
 rg -q 'space_channel_id' "$scratch/map/rest/chatom.messages.index.success.json"
 if CHATOM_GOLDEN_DIR="$scratch/map" php -d memory_limit=1G vendor/bin/pest tests/Golden/RestGoldenTest.php --colors=never > var/gate-sensitivity/golden-applied-map.log 2>&1; then
   echo 'GATE-GOLDEN silently mapped actual output' >&2; exit 1

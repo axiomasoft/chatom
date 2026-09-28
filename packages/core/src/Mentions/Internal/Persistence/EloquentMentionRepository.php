@@ -7,26 +7,26 @@ namespace Chatom\Mentions\Internal\Persistence;
 use Chatom\Configuration\Config;
 use Chatom\Mentions\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed mention read/store, resolved panel-aware (D3/D13). The model
- * class comes from the panel's model map, so rows always land in the right
+ * Eloquent-backed mention read/store, resolved space-aware (D3/D13). The model
+ * class comes from the space's model map, so rows always land in the right
  * schema. Opens no transactions and dispatches no events — the write runs inside
  * the send pipeline's surrounding transaction.
  */
 final readonly class EloquentMentionRepository implements MentionRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
-    public function storeForMessage(string $messageId, array $userIds, ?string $panel = null): void
+    public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void
     {
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         foreach (array_unique($userIds) as $userId) {
             $model->newQuery()->firstOrCreate(
@@ -45,11 +45,11 @@ final readonly class EloquentMentionRepository implements MentionRepository
         string|int $userId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
         $limit = min($limit, Config::paginationMax());
 
-        $model = $this->query(panel: $panel);
+        $model = $this->query(space: $space);
 
         return $model->newQuery()
             ->where('user_id', $userId)
@@ -63,18 +63,18 @@ final readonly class EloquentMentionRepository implements MentionRepository
     }
 
     /**
-     * A fresh model instance of the panel's bound mention class. Resolving the
-     * class through the panel registry (not a hardcoded ::class) is what makes
-     * every operation honour the per-panel table/model map (D3/D13).
+     * A fresh model instance of the space's bound mention class. Resolving the
+     * class through the space registry (not a hardcoded ::class) is what makes
+     * every operation honour the per-space table/model map (D3/D13).
      */
-    private function query(?string $panel): Mention
+    private function query(?string $space): Mention
     {
-        $resolved = $this->panels->get($panel ?? 'default');
+        $resolved = $this->spaces->get($space ?? 'default');
 
         /** @var class-string<Mention> $class */
         $class = $resolved->model('mention');
         $mention = new $class;
-        PanelTransaction::assertSame(panel: $resolved, model: $mention);
+        SpaceTransaction::assertSame(space: $resolved, model: $mention);
 
         return $mention;
     }

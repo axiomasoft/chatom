@@ -9,8 +9,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -33,11 +33,11 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
         return true;
     }
 
-    public function inspect(Panel $panel, RepairScope $scope): RepairManifest
+    public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = PanelTransaction::connection($panel);
-        $members = $panel->table('members');
+        $connection = SpaceTransaction::connection($space);
+        $members = $space->table('members');
         $marks = 0;
 
         foreach ($ids as $channelId) {
@@ -49,7 +49,7 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
 
         return new RepairManifest(
             projection: ProjectionCode::PublicRead,
-            panelId: $panel->getId(),
+            spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
             drifted: 0,
@@ -59,11 +59,11 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
         );
     }
 
-    public function applyOne(Panel $panel, string $id): void
+    public function applyOne(Space $space, string $id): void
     {
-        $connection = PanelTransaction::connection($panel);
-        $members = $panel->table('members');
-        $exists = $connection->table($panel->table('channels'))->where('id', $id)->exists();
+        $connection = SpaceTransaction::connection($space);
+        $members = $space->table('members');
+        $exists = $connection->table($space->table('channels'))->where('id', $id)->exists();
 
         if (! $exists) {
             throw new RepairRefusedException('unknown_id');

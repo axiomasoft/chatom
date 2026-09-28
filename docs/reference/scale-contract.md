@@ -49,7 +49,7 @@ Raising a scale level must never require a breaking change to the six core table
 - adding `NOT NULL` without a default to an existing column, or narrowing its type;
 - silently changing the meaning of an existing column while keeping its name;
 - a mandatory backfill that requires downtime or holds a write lock for its duration;
-- changing the ID strategy of an already-installed panel (the key shape changes across all its tables).
+- changing the ID strategy of an already-installed space (the key shape changes across all its tables).
 
 This list does not restrict a package's own tables under its own SemVer policy, and it does not restrict a consumer adding its own follow-up columns via its own migrations.
 

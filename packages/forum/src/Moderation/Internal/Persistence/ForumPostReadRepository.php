@@ -6,7 +6,7 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -30,14 +30,14 @@ use Illuminate\Pagination\CursorPaginator;
  * the paging key — a hidden post simply drops out of a page, it never desyncs the
  * cursor.
  *
- * Opens no transactions and performs no mutations. It resolves the panel-bound message
- * model through the registry (never a hardcoded ::class), so it honours the per-panel
+ * Opens no transactions and performs no mutations. It resolves the space-bound message
+ * model through the registry (never a hardcoded ::class), so it honours the per-space
  * table/model map exactly as the core repository does.
  */
 final readonly class ForumPostReadRepository
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -53,9 +53,9 @@ final readonly class ForumPostReadRepository
         bool $includeHidden,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
-        $model = $this->messageModel($panel);
+        $model = $this->messageModel($space);
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
@@ -90,13 +90,13 @@ final readonly class ForumPostReadRepository
     }
 
     /**
-     * A fresh instance of the panel's bound message model — resolved through the panel
-     * registry, not a hardcoded ::class, so the read lands in the right per-panel schema.
+     * A fresh instance of the space's bound message model — resolved through the space
+     * registry, not a hardcoded ::class, so the read lands in the right per-space schema.
      */
-    private function messageModel(?string $panel): Message
+    private function messageModel(?string $space): Message
     {
         /** @var class-string<Message> $class */
-        $class = $this->panels->get($panel ?? 'default')->model('message');
+        $class = $this->spaces->get($space ?? 'default')->model('message');
 
         return new $class;
     }

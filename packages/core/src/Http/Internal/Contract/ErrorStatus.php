@@ -20,7 +20,7 @@ final class ErrorStatus
             ErrorCode::ChannelNotFound,
             ErrorCode::MessageNotFound,
             ErrorCode::ExtensionInstanceNotFound,
-            ErrorCode::UnknownPanel => Response::HTTP_NOT_FOUND,
+            ErrorCode::UnknownSpace => Response::HTTP_NOT_FOUND,
             ErrorCode::NotAMember,
             ErrorCode::ActionNotAllowed,
             ErrorCode::ReactionNotAllowed,

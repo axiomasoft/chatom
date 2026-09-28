@@ -8,7 +8,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 
 /**
- * Channel and target membership rows locked for update inside one panel transaction.
+ * Channel and target membership rows locked for update inside one space transaction.
  */
 final readonly class MembershipTransitionContext
 {
@@ -16,6 +16,6 @@ final readonly class MembershipTransitionContext
         public Channel $channel,
         public string|int $userId,
         public ?ChannelMember $member,
-        public ?string $panel,
+        public ?string $space,
     ) {}
 }

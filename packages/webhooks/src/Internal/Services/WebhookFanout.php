@@ -6,8 +6,8 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\WebhooksConfig;
 use Illuminate\Database\QueryException;
@@ -22,16 +22,16 @@ final class WebhookFanout implements OutboxConsumer
         return 'webhooks';
     }
 
-    public function consume(Panel $panel, OutboxRecord $record): bool
+    public function consume(Space $space, OutboxRecord $record): bool
     {
         if (! WebhooksConfig::enabled()) {
             return false;
         }
-        $eligible = $this->eligibleEndpoints(panel: $panel, event: $record->event);
+        $eligible = $this->eligibleEndpoints(space: $space, event: $record->event);
         $deliveryIds = [];
         foreach ($eligible as $endpoint) {
             $id = $this->insertDelivery(
-                panel: $panel, eventId: $record->eventId, event: $record->event, payload: $record->payload,
+                space: $space, eventId: $record->eventId, event: $record->event, payload: $record->payload,
                 endpointId: (string) $endpoint->id, revision: (int) ($endpoint->revision ?? 1),
             );
 
@@ -39,10 +39,10 @@ final class WebhookFanout implements OutboxConsumer
                 $deliveryIds[] = $id;
             }
         }
-        $panelId = $panel->getId();
-        PanelTransaction::connection($panel)->afterCommit(static function () use ($deliveryIds, $panelId): void {
+        $spaceId = $space->getId();
+        SpaceTransaction::connection($space)->afterCommit(static function () use ($deliveryIds, $spaceId): void {
             foreach ($deliveryIds as $deliveryId) {
-                Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, panelId: $panelId));
+                Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, spaceId: $spaceId));
             }
         });
 
@@ -52,10 +52,10 @@ final class WebhookFanout implements OutboxConsumer
     /**
      * @return list<object>
      */
-    private function eligibleEndpoints(Panel $panel, string $event): array
+    private function eligibleEndpoints(Space $space, string $event): array
     {
-        $connection = PanelTransaction::connection($panel);
-        $rows = $connection->table($panel->table('webhook_endpoints'))
+        $connection = SpaceTransaction::connection($space);
+        $rows = $connection->table($space->table('webhook_endpoints'))
             ->where('is_active', true)
             ->get();
 
@@ -64,22 +64,22 @@ final class WebhookFanout implements OutboxConsumer
         foreach ($rows as $row) {
             $events = json_decode((string) $row->events, true);
             $subscribed = is_array($events) && in_array($event, $events, true);
-            $samePanel = ! isset($row->panel) || (string) $row->panel === '' || (string) $row->panel === $panel->getId();
+            $sameSpace = ! isset($row->space) || (string) $row->space === '' || (string) $row->space === $space->getId();
             $storage = isset($row->storage_connection) ? (string) $row->storage_connection : '';
-            $sameStorage = $storage === '' || $storage === $panel->connectionName();
+            $sameStorage = $storage === '' || $storage === $space->connectionName();
             $scope = isset($row->delivery_scope) ? (string) $row->delivery_scope : 'storage';
 
             if (! $subscribed) {
                 continue;
             }
 
-            if ($scope === 'trusted_global' && $this->trustedForPanel(row: $row, panelId: $panel->getId())) {
+            if ($scope === 'trusted_global' && $this->trustedForSpace(row: $row, spaceId: $space->getId())) {
                 $eligible[] = $row;
 
                 continue;
             }
 
-            if ($scope !== 'trusted_global' && $samePanel && $sameStorage && ! (bool) ($row->allow_cross_scope ?? false)) {
+            if ($scope !== 'trusted_global' && $sameSpace && $sameStorage && ! (bool) ($row->allow_cross_scope ?? false)) {
                 $eligible[] = $row;
             }
         }
@@ -87,7 +87,7 @@ final class WebhookFanout implements OutboxConsumer
         return $eligible;
     }
 
-    private function trustedForPanel(object $row, string $panelId): bool
+    private function trustedForSpace(object $row, string $spaceId): bool
     {
         $raw = $row->scope_allowlist ?? null;
         $list = is_string($raw) ? json_decode($raw, true) : $raw;
@@ -102,22 +102,22 @@ final class WebhookFanout implements OutboxConsumer
             }
         }
 
-        return in_array($panelId, $list, true);
+        return in_array($spaceId, $list, true);
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
     private function insertDelivery(
-        Panel $panel,
+        Space $space,
         string $eventId,
         string $event,
         array $payload,
         string $endpointId,
         int $revision,
     ): ?string {
-        $connection = PanelTransaction::connection($panel);
-        $table = $panel->table('webhook_deliveries');
+        $connection = SpaceTransaction::connection($space);
+        $table = $space->table('webhook_deliveries');
         $destination = $endpointId.':'.$revision;
         $existing = $connection->table($table)
             ->where('event_id', $eventId)

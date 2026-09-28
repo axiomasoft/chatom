@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $table = $this->panel()->table('members');
+        $table = $this->space()->table('members');
         $index = $table.'_roster_idx';
 
         if (! Schema::hasTable($table) || $this->hasIndex($table, $index)) {
@@ -29,7 +29,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $table = $this->panel()->table('members');
+        $table = $this->space()->table('members');
         $index = $table.'_roster_idx';
 
         if (! Schema::hasTable($table) || ! $this->hasIndex($table, $index)) {
@@ -52,8 +52,8 @@ return new class extends Migration
         return false;
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 };

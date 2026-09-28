@@ -37,7 +37,7 @@ use Illuminate\Testing\TestResponse;
  * Actor wiring mirrors ForumAcceptAnswerTest / ForumVoteTest: a header-driven
  * UserResolver bound via config('chatom.user.resolver') resolves the acting Chatable
  * from X-Chatom-Actor. openCapTopic() seats its author as Owner (the store path seats
- * the creator); extra viewers are seated explicitly in the forum panel roster.
+ * the creator); extra viewers are seated explicitly in the forum space roster.
  */
 uses(RefreshDatabase::class);
 
@@ -135,7 +135,7 @@ function openCapTopic(string|int $authorId = '25f2b827-1f7f-fa7e-5a33-96421f5415
 }
 
 /**
- * Seat an actor on a topic channel with the given role in the forum panel roster so
+ * Seat an actor on a topic channel with the given role in the forum space roster so
  * both the accept gate (membership + AcceptAnswer grant) and core's capabilities
  * overlay (memberOf) read it.
  */
@@ -160,7 +160,7 @@ function postCapReply(string $channelId, string $body, string|int $actorId): str
 
     $reply = test()->postJson(
         route('chatom.messages.store', ['channel' => $channelId]),
-        ['body' => $body, 'panel' => 'forum'],
+        ['body' => $body, 'space' => 'forum'],
         capHeaders($actorId),
     )->assertCreated();
 

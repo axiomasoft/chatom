@@ -6,8 +6,8 @@ use Chatom\Actors\Contracts\Chatable;
 use Chatom\Channels\Data\CreateChannelData;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -54,7 +54,7 @@ it('emits stable JSON slices with zero writes', function (): void {
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
     expect($payload['ok'])->toBeTrue()
-        ->and($payload['panel'])->toBe('default')
+        ->and($payload['space'])->toBe('default')
         ->and($payload['slices'])->toHaveKeys([
             'DOC-CONFIG',
             'DOC-CONNECT',
@@ -91,7 +91,7 @@ it('prints human output and redacts seeded secrets', function (): void {
 
     $json = Artisan::output();
 
-    expect($text)->toContain('chatom doctor panel=default')
+    expect($text)->toContain('chatom doctor space=default')
         ->and($json)->toContain('"DOC-CONFIG"')
         ->and($json.$text)->not->toContain('seeded-signing-secret-xyz')
         ->and($json.$text)->not->toContain('leaked-pass')
@@ -111,10 +111,10 @@ it('flags a lease that does not outlive timeout', function (): void {
         ->and($codes)->toContain('DOC-WORKER-001');
 });
 
-it('reports a missing panel connection in JSON without crashing the remaining diagnostics', function (): void {
-    app(PanelRegistry::class)->register((new Panel)->id('broken')->connection('not_declared'));
+it('reports a missing space connection in JSON without crashing the remaining diagnostics', function (): void {
+    app(SpaceRegistry::class)->register((new Space)->id('broken')->connection('not_declared'));
 
-    expect(Artisan::call('chatom:doctor', ['--panel' => 'broken', '--format' => 'json']))->toBe(1);
+    expect(Artisan::call('chatom:doctor', ['--space' => 'broken', '--format' => 'json']))->toBe(1);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 

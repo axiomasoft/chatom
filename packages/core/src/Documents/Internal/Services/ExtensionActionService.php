@@ -32,10 +32,10 @@ use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
 use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -71,7 +71,7 @@ use Throwable;
  * ExtensionUpdated fires and no broadcast goes out. The REST response still returns
  * the current projected state so an idempotent re-action is never an error.
  *
- * Idempotency is a D19 receipt on the panel connection. The client key is the
+ * Idempotency is a D19 receipt on the space connection. The client key is the
  * caller's idempotency key. Message, instance, extension type and schema
  * version are the receipt target. Action and value are in the fingerprint, so
  * a retry that changes either of them conflicts and writes nothing. A missing
@@ -86,7 +86,7 @@ final readonly class ExtensionActionService
         private Container $container,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ScopeResolver $scopes,
         private OperationReceiptStore $receipts,
         private MessageRepository $messages,
@@ -113,15 +113,15 @@ final readonly class ExtensionActionService
         mixed $value,
         Chatable $actor,
         ?string $idempotencyKey = null,
-        ?string $panel = null,
+        ?string $space = null,
     ): array {
-        $panel = $this->panelOf(message: $message, panel: $panel);
+        $space = $this->spaceOf(message: $message, space: $space);
 
         // SAFETY NET (FIX 1): authorize against the channel BEFORE resolving the
         // instance, so a non-member / ungranted / muted actor cannot distinguish a
         // real instance from an unknown or render-only one — they get a uniform 403.
         try {
-            $this->authorize(message: $message, actor: $actor, panel: $panel);
+            $this->authorize(message: $message, actor: $actor, space: $space);
         } catch (ActionNotAllowedException $exception) {
             $this->signals->sendOutcome(operation: 'extension.act', outcome: 'rejected');
 
@@ -132,14 +132,14 @@ final readonly class ExtensionActionService
 
         $definition = $this->interactiveDefinition(node: $node);
 
-        $instance = $this->childRow(definition: $definition, messageId: (string) $message->getKey(), instanceId: $instanceId, panel: $panel);
-        $panelModel = $this->panels->get($panel);
-        PanelTransaction::assertSame($panelModel, $instance);
+        $instance = $this->childRow(definition: $definition, messageId: (string) $message->getKey(), instanceId: $instanceId, space: $space);
+        $spaceModel = $this->spaces->get($space);
+        SpaceTransaction::assertSame($spaceModel, $instance);
         $handler = $this->handler(definition: $definition);
         $version = $this->version(node: $node, definition: $definition);
 
         if ($idempotencyKey === null || $idempotencyKey === '') {
-            $produced = PanelTransaction::run($panelModel, fn (): array => $this->apply(
+            $produced = SpaceTransaction::run($spaceModel, fn (): array => $this->apply(
                 handler: $handler,
                 message: $message,
                 instance: $instance,
@@ -161,9 +161,9 @@ final readonly class ExtensionActionService
 
         $produced = null;
         $result = $this->receipts->execute(
-            panel: $panelModel,
+            space: $spaceModel,
             intent: $this->intent(
-                panelId: $panel,
+                spaceId: $space,
                 actor: $actor,
                 message: $message,
                 instanceId: $instanceId,
@@ -232,9 +232,9 @@ final readonly class ExtensionActionService
             return $produced;
         }
 
-        $this->authorize(message: $message, actor: $actor, panel: $panel);
+        $this->authorize(message: $message, actor: $actor, space: $space);
 
-        $current = $this->messages->findWithTrashed(id: (string) $message->getKey(), panel: $panel);
+        $current = $this->messages->findWithTrashed(id: (string) $message->getKey(), space: $space);
 
         if (! $current instanceof Message || $current->trashed()) {
             throw new ExtensionInstanceNotFoundException('Extension instance is not available.');
@@ -252,11 +252,11 @@ final readonly class ExtensionActionService
      * ActionNotAllowedException (403) — the service-level safety net that runs BEFORE
      * any instance lookup, so it never leaks whether the instance exists (FIX 1).
      */
-    private function authorize(Message $message, Chatable $actor, string $panel): void
+    private function authorize(Message $message, Chatable $actor, string $space): void
     {
         $channelId = (string) $message->getAttribute('channel_id');
 
-        $channel = $this->channels->find(id: $channelId, panel: $panel);
+        $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             throw new ChannelNotFoundException("Unknown chatom channel [{$channelId}].");
@@ -265,7 +265,7 @@ final readonly class ExtensionActionService
         $member = $this->authorization->memberOf(
             channelId: $channelId,
             userId: $actor->getChatomId(),
-            panel: $panel,
+            space: $space,
         );
 
         if (! $member instanceof ChannelMember) {
@@ -297,9 +297,9 @@ final readonly class ExtensionActionService
         $changed = $instance->wasChanged();
 
         if ($changed) {
-            $panelId = (string) ($message->getAttribute('panel') ?: 'default');
+            $spaceId = (string) ($message->getAttribute('space') ?: 'default');
             OutboundIntent::stage(
-                panel: $this->panels->get($panelId),
+                space: $this->spaces->get($spaceId),
                 event: OutboxEvent::ExtensionUpdated,
                 eventId: 'extension.updated:'.$instanceId.':'.($idempotencyKey ?? $actionId.':'.$version),
                 payload: [
@@ -331,7 +331,7 @@ final readonly class ExtensionActionService
     }
 
     private function intent(
-        string $panelId,
+        string $spaceId,
         Chatable $actor,
         Message $message,
         string $instanceId,
@@ -350,7 +350,7 @@ final readonly class ExtensionActionService
             targetKey: 'message:'.$message->getKey().':instance:'.$instanceId.':type:'.$extension.':v:'.$version,
             clientKey: $clientKey,
             fingerprint: ExtensionActionFingerprint::version1(
-                panelId: $panelId,
+                spaceId: $spaceId,
                 actor: $actor,
                 messageId: (string) $message->getKey(),
                 instanceId: $instanceId,
@@ -427,16 +427,16 @@ final readonly class ExtensionActionService
 
     /**
      * Load the child row a stateful interactive kind keyed by
-     * (panel, message_id, instance_id). A send/edit always created this row, so its
+     * (space, message_id, instance_id). A send/edit always created this row, so its
      * absence is an error state (404) — the service never silently creates it here.
      */
-    private function childRow(ExtensionTypeDefinition $definition, string $messageId, string $instanceId, string $panel): Model
+    private function childRow(ExtensionTypeDefinition $definition, string $messageId, string $instanceId, string $space): Model
     {
         /** @var class-string<Model> $class */
         $class = $definition->model;
 
         $instance = (new $class)->newQuery()
-            ->where('panel', $panel)
+            ->where('space', $space)
             ->where('message_id', $messageId)
             ->where('instance_id', $instanceId)
             ->first();
@@ -519,15 +519,15 @@ final readonly class ExtensionActionService
     }
 
     /**
-     * The concrete panel name for the child-row lookup: the request selector, then
+     * The concrete space name for the child-row lookup: the request selector, then
      * the message discriminator. Unknown names never fall back to default (P03.4).
      */
-    private function panelOf(Message $message, ?string $panel): string
+    private function spaceOf(Message $message, ?string $space): string
     {
-        if (is_string($panel) && $panel !== '') {
-            return $this->scopes->requirePanel($panel);
+        if (is_string($space) && $space !== '') {
+            return $this->scopes->requireSpace($space);
         }
 
-        return $this->scopes->panelIdFromModel($message);
+        return $this->scopes->spaceIdFromModel($message);
     }
 }

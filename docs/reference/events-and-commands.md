@@ -4,7 +4,7 @@ title: Events & console commands
 
 # Events & console commands
 
-chatom emits a typed PHP **domain event** for every meaningful mutation and ships five **artisan commands** for installation, panel scaffolding and the webhook outbox. This page is the exhaustive reference for both: every event with its payload and firing semantics, how to listen, the webhook event enum, and every command signature and option — all grounded in the package source.
+chatom emits a typed PHP **domain event** for every meaningful mutation and ships five **artisan commands** for installation, space scaffolding and the webhook outbox. This page is the exhaustive reference for both: every event with its payload and firing semantics, how to listen, the webhook event enum, and every command signature and option — all grounded in the package source.
 
 ## Domain events
 
@@ -178,7 +178,7 @@ A `MessageSending` veto listener must return `false` synchronously — it cannot
 
 ### Realtime fan-out
 
-`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is a Laravel event **subscriber** that bridges a subset of domain facts to the panel's broadcast driver. It subscribes to:
+`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is a Laravel event **subscriber** that bridges a subset of domain facts to the space's broadcast driver. It subscribes to:
 
 | Domain event | Broadcast event name | Notes |
 | --- | --- | --- |
@@ -198,7 +198,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 | `MessagesRead` | `viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `message.read` |
 | `ExtensionUpdated` | `viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
-`message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The panel is resolved from each model's `panel` discriminator (a missing discriminator names the default panel; an unknown name fails closed) and stamped onto the payload as `panel`. That panel's broadcast override (`panel-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
+`message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The space is resolved from each model's `space` discriminator (a missing discriminator names the default space; an unknown name fails closed) and stamped onto the payload as `space`. That space's broadcast override (`space-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
 
 ## Webhook event enum
 
@@ -235,7 +235,7 @@ Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): voi
             'event_id'   => "channel.created:{$event->channel->getKey()}", // idempotency key
             'channel_id' => (string) $event->channel->getKey(),
         ],
-        panel: $event->channel->getAttribute('panel'),
+        space: $event->channel->getAttribute('space'),
     );
 });
 ```
@@ -244,7 +244,7 @@ Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): voi
 
 ## Console commands
 
-chatom registers five artisan commands. `chatom:install` and `chatom:make-panel`/`chatom:panel:migrations` are one-time setup; `chatom:relay` and `chatom:prune` are operational and meant for the scheduler.
+chatom registers five artisan commands. `chatom:install` and `chatom:make-space`/`chatom:space:migrations` are one-time setup; `chatom:relay` and `chatom:prune` are operational and meant for the scheduler.
 
 ### `chatom:install`
 
@@ -254,10 +254,10 @@ php artisan chatom:install [--force]
 
 First-run installer. It:
 
-1. Publishes the config (`chatom-config` tag) and the base default-panel migrations (`chatom-migrations` tag).
+1. Publishes the config (`chatom-config` tag) and the base default-space migrations (`chatom-migrations` tag).
 2. Asks for the default primary-key strategy (`uuid7` / `ulid` / `bigint`) and writes `CHATOM_ID_STRATEGY` to `.env` **idempotently** — replacing an existing line in place, appending when absent, and skipping silently when there is no `.env` (the config default still applies).
 3. Optionally runs `php artisan migrate` (confirmation prompt, default yes).
-4. Prints next steps (scaffold a panel, register it, generate its migrations).
+4. Prints next steps (scaffold a space, register it, generate its migrations).
 
 | Option | Effect |
 | --- | --- |
@@ -267,10 +267,10 @@ First-run installer. It:
 `chatom:install` prompts for the id strategy and the migrate confirmation. In non-interactive contexts (CI), set the strategy via config/env beforehand and run `migrate` separately, or drive it with `--no-interaction`.
 :::
 
-### `chatom:make-panel`
+### `chatom:make-space`
 
 ```bash
-php artisan chatom:make-panel <name> \
+php artisan chatom:make-space <name> \
   [--host=App\Models\YourModel] \
   [--prefix=...] \
   [--no-participants] \
@@ -278,36 +278,36 @@ php artisan chatom:make-panel <name> \
   [--force]
 ```
 
-Scaffolds a [panel](/concepts/panels): a consumer-owned `ChatPanelProvider` subclass in `app/Chatom/Panels/{Studly}ChatPanel.php` plus the **concrete per-panel models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the panel feature defaults (on); the `members` model is dropped with `--no-participants`.
+Scaffolds a [space](/concepts/spaces): a consumer-owned `ChatSpaceProvider` subclass in `app/Chatom/Spaces/{Studly}ChatSpace.php` plus the **concrete per-space models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the space feature defaults (on); the `members` model is dropped with `--no-participants`.
 
-It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.panels')` and running [`chatom:panel:migrations`](#chatom-panel-migrations) are the next steps it prints.
+It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.spaces')` and running [`chatom:space:migrations`](#chatom-space-migrations) are the next steps it prints.
 
 | Argument / Option | Effect |
 | --- | --- |
-| `name` (required) | Panel id in snake/kebab case, e.g. `crm_tasks` (normalised to snake_case). |
+| `name` (required) | Space id in snake/kebab case, e.g. `crm_tasks` (normalised to snake_case). |
 | `--host=` | The host model FQCN this chat embeds into (written into the provider's `->host(...)`). |
 | `--prefix=` | Table-name prefix. Defaults to `<name>_chat`. |
-| `--no-participants` | Generate a participant-less panel — no members model, provider gets `->withoutParticipants()`. |
-| `--id=` | Primary-key strategy for this panel (`uuid7` \| `ulid` \| `bigint`). Falls back to `config('chatom.ids.default')`. |
+| `--no-participants` | Generate a participant-less space — no members model, provider gets `->withoutParticipants()`. |
+| `--id=` | Primary-key strategy for this space (`uuid7` \| `ulid` \| `bigint`). Falls back to `config('chatom.ids.default')`. |
 | `--force` | Overwrite existing model/provider files (otherwise the command errors and aborts on a collision). |
 
-### `chatom:panel:migrations` {#chatom-panel-migrations}
+### `chatom:space:migrations` {#chatom-space-migrations}
 
 ```bash
-php artisan chatom:panel:migrations <name> [--force]
+php artisan chatom:space:migrations <name> [--force]
 ```
 
-Generates the per-panel chat table migration for a **registered** panel. It resolves the panel from the `PanelRegistry` and delegates file generation to `PanelMigrationGenerator`.
+Generates the per-space chat table migration for a **registered** space. It resolves the space from the `SpaceRegistry` and delegates file generation to `SpaceMigrationGenerator`.
 
 | Argument / Option | Effect |
 | --- | --- |
-| `name` (required) | The registered panel id. |
+| `name` (required) | The registered space id. |
 | `--force` | Overwrite an existing generated migration. |
 
 Failure modes (both exit with a friendly error, no file written):
 
-- **Unknown panel** — the provider FQCN isn't registered in `config('chatom.panels')` yet.
-- **Prefix-less / default-style panel** — a panel without its own tables (it would collide with the shared `chatom_*` tables).
+- **Unknown space** — the provider FQCN isn't registered in `config('chatom.spaces')` yet.
+- **Prefix-less / default-style space** — a space without its own tables (it would collide with the shared `chatom_*` tables).
 
 After generation, run `php artisan migrate` to create the tables, then add your custom domain columns in a follow-up migration.
 

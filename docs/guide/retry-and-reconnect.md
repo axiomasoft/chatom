@@ -19,6 +19,6 @@ Observed on `@axiomasoft/chatom` (ESM-only) with two `ChatomChat` instances:
 | Gap | Position jump → `store.recovery(channel) === "gap"` |
 | Two devices | Two stores, not two browsers |
 
-Cross-panel isolation (UX03) uses `panel: site_a` / `site_b` with the same channel id. Forum vote/hide (UX04) used `ForumClient` against a mock HTTP surface; server concurrency remains `tests/Feature/Forum`.
+Cross-space isolation (UX03) uses `space: site_a` / `site_b` with the same channel id. Forum vote/hide (UX04) used `ForumClient` against a mock HTTP surface; server concurrency remains `tests/Feature/Forum`.
 
-Unknown schema or recovery failure is the `gap` / `clear` snapshot, not a silent merge. Server recovery checkpoint spelling is P06 (`chatom-recovery.v1.{panel}.{channel}.{unix}`), distinct from history seek and `last_read_position`.
+Unknown schema or recovery failure is the `gap` / `clear` snapshot, not a silent merge. Server recovery checkpoint spelling is P06 (`chatom-recovery.v1.{space}.{channel}.{unix}`), distinct from history seek and `last_read_position`.

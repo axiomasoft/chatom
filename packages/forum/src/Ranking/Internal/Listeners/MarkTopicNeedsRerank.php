@@ -13,11 +13,11 @@ use Chatom\Messages\Events\MessageSent;
  * is persisted — and flips forum_topics.needs_rerank for the post's channel, so the
  * out-of-band reranker recomputes hot/top.
  *
- * Scoped to the FORUM panel: MessageSent fires for every panel, so the listener ignores
- * any message whose command panel is not config('chatom-forum.panel'). It does NOT recompute
+ * Scoped to the FORUM space: MessageSent fires for every space, so the listener ignores
+ * any message whose command space is not config('chatom-forum.space'). It does NOT recompute
  * hot_score inline — it only flips the flag (markDirtyByChannel writes no score column),
  * keeping the post request path off the ranking compute. A message on a non-forum
- * channel of the forum panel (should not happen) is a harmless zero-row no-op.
+ * channel of the forum space (should not happen) is a harmless zero-row no-op.
  *
  * Correctness does not DEPEND on this listener: the reranker command also selects
  * activity-changed topics (score_updated_at older than the channel's last_message_at),
@@ -31,7 +31,7 @@ final readonly class MarkTopicNeedsRerank
 
     public function handle(MessageSent $event): void
     {
-        if ($event->data->panel !== $this->forumPanel()) {
+        if ($event->data->space !== $this->forumSpace()) {
             return;
         }
 
@@ -39,11 +39,11 @@ final readonly class MarkTopicNeedsRerank
     }
 
     /**
-     * The forum panel name — the SINGLE source read by the provider, models and
-     * migrations. A message on any other panel is not a forum post and is ignored.
+     * The forum space name — the SINGLE source read by the provider, models and
+     * migrations. A message on any other space is not a forum post and is ignored.
      */
-    private function forumPanel(): string
+    private function forumSpace(): string
     {
-        return (string) config('chatom-forum.panel', 'forum');
+        return (string) config('chatom-forum.space', 'forum');
     }
 }

@@ -275,7 +275,7 @@ it('accepts a shallow document within the default depth ceiling', function (): v
 it('rejects a document carrying two extension nodes that share one instanceId at root', function (): void {
     // Two block-level extension nodes share instanceId `dup-1`. A collision would
     // collapse on write (updateOrCreate is last-write-win on
-    // (panel, message_id, instance_id)) and desync the resolved read surface, so
+    // (space, message_id, instance_id)) and desync the resolved read surface, so
     // it is turned away at the write boundary on the SECOND node.
     try {
         registryValidator()->validate(registryDocOf([

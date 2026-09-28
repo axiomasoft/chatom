@@ -9,7 +9,7 @@ Install `axiomasoft/chatom-webhooks` to add webhook delivery to Chatom. Core own
 
 ## Delivery path
 
-With the webhooks package installed and webhooks enabled, a domain operation stages an event intent and its eligible destination rows on the panel's database connection. These writes commit with the domain operation. Jobs are dispatched after commit. The outbox retains an open intent if a process stops before fan-out completes; the relay finishes it on a later tick. An `event_id` and destination revision identify each delivery.
+With the webhooks package installed and webhooks enabled, a domain operation stages an event intent and its eligible destination rows on the space's database connection. These writes commit with the domain operation. Jobs are dispatched after commit. The outbox retains an open intent if a process stops before fan-out completes; the relay finishes it on a later tick. An `event_id` and destination revision identify each delivery.
 
 Run the relay on a short schedule and run a queue worker for the delivery jobs:
 

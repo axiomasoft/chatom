@@ -1,0 +1,7 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790600909_4192032_23096_test","actual_database":"chatom_1790600909_4192032_23096_test","configured_user":"chatom","select1":true}
+   PASS  Tests\Golden\EventGoldenTest
+   PASS  Tests\Golden\SchemaGoldenTest
+   PASS  Tests\Golden\RestGoldenTest
+   PASS  Tests\Golden\NormalizerTest
+   PASS  Tests\Golden\AttachmentGoldenTest
+  Tests:    83 passed (1329 assertions)

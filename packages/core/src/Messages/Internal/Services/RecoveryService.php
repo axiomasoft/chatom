@@ -7,7 +7,7 @@ namespace Chatom\Messages\Internal\Services;
 use Chatom\Messages\Contracts\RecoveryReader;
 use Chatom\Messages\Data\RecoveryRequest;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 
@@ -51,7 +51,7 @@ final readonly class RecoveryService
         }
 
         $read = $this->reader->read(
-            panelId: $context->panelId,
+            spaceId: $context->spaceId,
             channelId: $request->channelId,
             actorId: (string) $context->actor->getChatomId(),
             messageLimit: $request->messageLimit,
@@ -124,17 +124,17 @@ final readonly class RecoveryService
 
     private function connectionMatches(OperationContext $context): bool
     {
-        if (! $this->container->bound(PanelRegistry::class)) {
+        if (! $this->container->bound(SpaceRegistry::class)) {
             return true;
         }
 
-        $registry = $this->container->make(PanelRegistry::class);
+        $registry = $this->container->make(SpaceRegistry::class);
 
-        if (! $registry->has($context->panelId)) {
+        if (! $registry->has($context->spaceId)) {
             return false;
         }
 
-        return $registry->get($context->panelId)->connectionName() === $context->connection;
+        return $registry->get($context->spaceId)->connectionName() === $context->connection;
     }
 
     private function issueCheckpoint(OperationContext $context): string
@@ -142,7 +142,7 @@ final readonly class RecoveryService
         return implode('.', [
             'chatom-recovery',
             'v'.self::SCHEMA,
-            $context->panelId,
+            $context->spaceId,
             $context->channelId,
             (string) now()->getTimestamp(),
         ]);
@@ -160,7 +160,7 @@ final readonly class RecoveryService
             return 'version_mismatch';
         }
 
-        if ($parts[2] !== $context->panelId || $parts[3] !== $context->channelId) {
+        if ($parts[2] !== $context->spaceId || $parts[3] !== $context->channelId) {
             return 'version_mismatch';
         }
 

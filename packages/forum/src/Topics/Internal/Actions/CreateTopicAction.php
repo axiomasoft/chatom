@@ -19,7 +19,7 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
 use Chatom\Messages\Data\SendMessageData;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
@@ -103,11 +103,11 @@ final readonly class CreateTopicAction
      */
     private function open(CreateTopicCommand $command, string $slug, ?ForumCategory $category, Collection $tags): ForumTopic
     {
-        return PanelTransaction::run($this->context->panel(), function () use ($command, $slug, $category, $tags): ForumTopic {
+        return SpaceTransaction::run($this->context->space(), function () use ($command, $slug, $category, $tags): ForumTopic {
             $channel = $this->chatom->channels()->create(new CreateChannelData(
                 type: 'forum_topic',
                 createdBy: $command->author->getChatomId(),
-                panel: $command->panel ?? $this->context->panel()->getId(),
+                space: $command->space ?? $this->context->space()->getId(),
                 name: $command->title,
                 title: $command->title,
             ));
@@ -129,7 +129,7 @@ final readonly class CreateTopicAction
                 sender: $command->author,
                 body: $command->body,
                 content: $command->content,
-                panel: $command->panel ?? $this->context->panel()->getId(),
+                space: $command->space ?? $this->context->space()->getId(),
             ));
 
             return $this->store->update(

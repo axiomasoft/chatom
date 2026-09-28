@@ -136,9 +136,9 @@ export interface ForumPostVoteAggregate {
 }
 
 /**
- * The forum panel-extras block a post carries under `MessageResource.extra`
+ * The forum space-extras block a post carries under `MessageResource.extra`
  * (`ForumPostVote::extra` + `ForumPostAccepted::extra`): the shared vote aggregate and
- * the accepted-answer flag. Widened so a panel that enriches `extra` further still
+ * the accepted-answer flag. Widened so a space that enriches `extra` further still
  * types.
  */
 export interface ForumPostExtra {
@@ -341,7 +341,7 @@ export interface CreateTopicInput {
 
 /**
  * Body of a forum REPLY. A reply is a CORE message send to the topic's channel
- * (`POST channels/{channelId}/messages`) with the forum panel — the forum has no reply
+ * (`POST channels/{channelId}/messages`) with the forum space — the forum has no reply
  * endpoint of its own. Mirrors the core `SendMessageInput` fields the forum uses.
  */
 export interface ForumReplyInput {

@@ -18,9 +18,9 @@ use Illuminate\Support\Collection;
 
 /**
  * Read/store access to channels and the membership lookups the send pipeline
- * needs, resolved panel-aware (D3/D13): models and physical tables come from the
- * panel map. The optional $panel argument selects the panel; null resolves the
- * default panel through the central PanelRegistry.
+ * needs, resolved space-aware (D3/D13): models and physical tables come from the
+ * space map. The optional $space argument selects the space; null resolves the
+ * default space through the central SpaceRegistry.
  */
 interface ChannelRepository
 {
@@ -30,7 +30,7 @@ interface ChannelRepository
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function create(array $attributes, ?string $panel = null): Channel;
+    public function create(array $attributes, ?string $space = null): Channel;
 
     /**
      * Apply a partial update to a channel and return it refreshed. Stays inside
@@ -41,14 +41,14 @@ interface ChannelRepository
     public function update(Channel $channel, array $attributes): Channel;
 
     /**
-     * Soft-delete a channel: the default panel's Channel model uses SoftDeletes,
+     * Soft-delete a channel: the default space's Channel model uses SoftDeletes,
      * so delete() stamps deleted_at and keeps the row recoverable (consistent with
      * messages). Stays inside the caller's transaction and dispatches no events.
      */
     public function delete(Channel $channel): void;
 
     /** Lock a channel, including a tombstone, for an intent-changing mutation. */
-    public function lockChannelTransition(string $channelId, ?string $panel = null): Channel;
+    public function lockChannelTransition(string $channelId, ?string $space = null): Channel;
 
     /**
      * Compare-and-swap mutable columns on an already locked channel.
@@ -61,9 +61,9 @@ interface ChannelRepository
     public function transitionChannelDelete(Channel $channel, int $expectedRevision): ChannelTransitionResult;
 
     /**
-     * Look up a channel by its key within a panel, or null when absent.
+     * Look up a channel by its key within a space, or null when absent.
      */
-    public function find(string $id, ?string $panel = null): ?Channel;
+    public function find(string $id, ?string $space = null): ?Channel;
 
     /**
      * Cursor-paginated active channels an actor belongs to, newest-activity
@@ -77,7 +77,7 @@ interface ChannelRepository
         bool $includeArchived = false,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator;
 
     /**
@@ -90,7 +90,7 @@ interface ChannelRepository
         string $channelId,
         ?string $cursor = null,
         int $limit = 50,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator;
 
     /**
@@ -98,23 +98,23 @@ interface ChannelRepository
      * statement (CH-107 / QRY-UNREAD). Does not pluck memberships then count
      * per channel.
      */
-    public function totalUnreadForUser(string|int $userId, ?string $panel = null): int;
+    public function totalUnreadForUser(string|int $userId, ?string $space = null): int;
 
     /**
      * Lock the channel row and the target membership row (when present) for update.
-     * Must run inside the caller's panel transaction.
+     * Must run inside the caller's space transaction.
      */
     public function lockMembershipTransition(
         string $channelId,
         string|int $userId,
-        ?string $panel = null,
+        ?string $space = null,
     ): MembershipTransitionContext;
 
     /**
      * Lock the channel row for a send or message mutation. Must run inside the
-     * caller's panel transaction before the D19 receipt savepoint work.
+     * caller's space transaction before the D19 receipt savepoint work.
      */
-    public function lockChannelForSend(string $channelId, ?string $panel = null): Channel;
+    public function lockChannelForSend(string $channelId, ?string $space = null): Channel;
 
     /**
      * Advance last_message_id/at when the candidate has a greater position (D20).
@@ -158,20 +158,20 @@ interface ChannelRepository
      * Add an actor as an active member (or reactivate a previously-left one),
      * idempotently. Returns the active membership row.
      *
-     * @deprecated Prefer transitionMembershipAdd inside PanelTransaction via ChannelService.
+     * @deprecated Prefer transitionMembershipAdd inside SpaceTransaction via ChannelService.
      */
     public function addMember(
         string $channelId,
         string|int $userId,
         MemberRole $role,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember;
 
     /**
      * Soft-remove an actor's active membership (sets left_at). Idempotent: a
      * non-member is a no-op.
      */
-    public function removeMember(string $channelId, string|int $userId, ?string $panel = null): void;
+    public function removeMember(string $channelId, string|int $userId, ?string $space = null): void;
 
     /**
      * Set the role of an active member and return the refreshed row.
@@ -180,7 +180,7 @@ interface ChannelRepository
         string $channelId,
         string|int $userId,
         MemberRole $role,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember;
 
     /**
@@ -191,21 +191,21 @@ interface ChannelRepository
         string $channelId,
         string|int $userId,
         ?DateTimeInterface $until,
-        ?string $panel = null,
+        ?string $space = null,
     ): ChannelMember;
 
     /**
      * The canonical direct (1:1) channel for an ordered participant pair, or
      * null (D15: a deterministic id keeps one channel per pair).
      */
-    public function findDirectChannel(string $channelId, ?string $panel = null): ?Channel;
+    public function findDirectChannel(string $channelId, ?string $space = null): ?Channel;
 
     /**
      * Active channels an actor belongs to, newest-activity first.
      *
      * @return Collection<int, Channel>
      */
-    public function getForUser(string|int $userId, ?string $panel = null): Collection;
+    public function getForUser(string|int $userId, ?string $space = null): Collection;
 
     /**
      * Mark a channel archived (soft archive via archived_at).
@@ -216,7 +216,7 @@ interface ChannelRepository
      * The active membership of an actor in a channel, or null when they are not
      * a current member (left_at is null = active).
      */
-    public function memberOf(string $channelId, string|int $userId, ?string $panel = null): ?ChannelMember;
+    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember;
 
     /**
      * Every active membership of a channel (left_at is null). Used by presence
@@ -224,7 +224,7 @@ interface ChannelRepository
      *
      * @return Collection<int, ChannelMember>
      */
-    public function activeMembers(string $channelId, ?string $panel = null): Collection;
+    public function activeMembers(string $channelId, ?string $space = null): Collection;
 
     /**
      * Every active membership held by an actor across channels (left_at is null).
@@ -233,7 +233,7 @@ interface ChannelRepository
      *
      * @return Collection<int, ChannelMember>
      */
-    public function membershipsOf(string|int $userId, ?string $panel = null): Collection;
+    public function membershipsOf(string|int $userId, ?string $space = null): Collection;
 
     /**
      * Advance a member's read cursor to a message and reset their unread counter.
@@ -251,7 +251,7 @@ interface ChannelRepository
     public function lockMemberForReadMark(
         string $channelId,
         string|int $userId,
-        ?string $panel = null,
+        ?string $space = null,
     ): ?ChannelMember;
 
     /**
@@ -262,18 +262,18 @@ interface ChannelRepository
         int $targetPosition,
         string $lastReadMessageId,
         DateTimeInterface $readAt,
-        ?string $panel = null,
+        ?string $space = null,
     ): ReadWatermarkAdvanceResult;
 
     /**
      * Whether an actor is an active member of a channel.
      */
-    public function isMember(string $channelId, string|int $userId, ?string $panel = null): bool;
+    public function isMember(string $channelId, string|int $userId, ?string $space = null): bool;
 
     /**
      * The role an actor holds in a channel, or null when they are not a member.
      */
-    public function roleOf(string $channelId, string|int $userId, ?string $panel = null): ?MemberRole;
+    public function roleOf(string $channelId, string|int $userId, ?string $space = null): ?MemberRole;
 
     /**
      * Ids of active members of a channel who have notifications enabled,
@@ -281,5 +281,5 @@ interface ChannelRepository
      *
      * @return Collection<int, string|int>
      */
-    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $panel = null): Collection;
+    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $space = null): Collection;
 }

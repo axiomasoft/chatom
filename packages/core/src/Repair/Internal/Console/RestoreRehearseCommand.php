@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace Chatom\Repair\Internal\Console;
 
 use Chatom\Repair\Internal\Services\RestoreRehearsal;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * REC-RESTORE inventory. Refuses the panel connection. Never runs down().
+ * REC-RESTORE inventory. Refuses the space connection. Never runs down().
  */
 final class RestoreRehearseCommand extends Command
 {
     protected $signature = 'chatom:restore-rehearse
         {--database= : Disposable connection name}
-        {--panel=default : Panel whose live connection is refused}';
+        {--space=default : Space whose live connection is refused}';
 
     protected $description = 'Inventory a disposable restore target; never migrates down';
 
-    public function handle(RestoreRehearsal $rehearsal, PanelRegistry $panels): int
+    public function handle(RestoreRehearsal $rehearsal, SpaceRegistry $spaces): int
     {
         $name = (string) $this->option('database');
 
@@ -33,7 +33,7 @@ final class RestoreRehearseCommand extends Command
 
         try {
             $rehearsal->assertDisposable(
-                panel: $panels->get((string) $this->option('panel')),
+                space: $spaces->get((string) $this->option('space')),
                 connection: DB::connection($name),
             );
         } catch (InvalidArgumentException $exception) {

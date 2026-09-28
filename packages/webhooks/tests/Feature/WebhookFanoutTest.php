@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Webhooks\Models\WebhookDelivery;
 use Chatom\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 it('refuses an endpoint stored for another connection unless that revision is allowlisted', function (): void {
-    $panel = app(PanelRegistry::class)->get('default');
-    $connection = $panel->connectionName();
+    $space = app(SpaceRegistry::class)->get('default');
+    $connection = $space->connectionName();
 
     WebhookEndpoint::query()->create([
         'url' => 'https://hooks.test/foreign',
@@ -36,7 +36,7 @@ it('refuses an endpoint stored for another connection unless that revision is al
     ]);
 
     OutboundIntent::stage(
-        panel: $panel,
+        space: $space,
         event: OutboxEvent::MessageCreated,
         eventId: 'message.created:scope',
         payload: ['channel_id' => 'c-1'],

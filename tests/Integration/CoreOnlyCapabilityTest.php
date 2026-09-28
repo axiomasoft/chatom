@@ -13,11 +13,11 @@ use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\DefaultChatPanel;
-use Chatom\Spaces\Models\Concerns\HasChatomPanel;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\DefaultChatSpace;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,16 +29,16 @@ function coreOnlyPrefix(): string
     return 'coreonly_cap';
 }
 
-function coreOnlyRegisterPanel(Panel $panel): void
+function coreOnlyRegisterSpace(Space $space): void
 {
-    $registry = new PanelRegistry;
-    $registry->register($panel);
+    $registry = new SpaceRegistry;
+    $registry->register($space);
 
-    app()->instance(PanelRegistry::class, $registry);
+    app()->instance(SpaceRegistry::class, $registry);
     app()->instance(
         CapabilityRegistry::class,
         CapabilityCompiler::compile(
-            panels: $registry,
+            spaces: $registry,
             extensions: app(ExtensionRegistry::class),
             config: config('chatom', []),
         ),
@@ -47,12 +47,12 @@ function coreOnlyRegisterPanel(Panel $panel): void
 
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
-    (new PanelTablesBuilder)->dropAll((new Panel)->id('coreonly')->tablePrefix($prefix));
+    (new SpaceTablesBuilder)->dropAll((new Space)->id('coreonly')->tablePrefix($prefix));
 });
 
 it('serves nonempty history without querying a missing attachments table (N11)', function (): void {
     $prefix = coreOnlyPrefix();
-    $panel = (new Panel)
+    $space = (new Space)
         ->id('coreonly')
         ->tablePrefix($prefix)
         ->feature('attachments', false)
@@ -61,8 +61,8 @@ it('serves nonempty history without querying a missing attachments table (N11)',
             'message' => CoreOnlyCapMessage::class,
         ]);
 
-    (new PanelTablesBuilder)->createAll($panel);
-    coreOnlyRegisterPanel($panel);
+    (new SpaceTablesBuilder)->createAll($space);
+    coreOnlyRegisterSpace($space);
 
     expect(Schema::hasTable("{$prefix}_attachments"))->toBeFalse();
 
@@ -77,7 +77,7 @@ it('serves nonempty history without querying a missing attachments table (N11)',
         'type' => MessageType::Regular,
         'body' => 'hello',
         'status' => MessageStatus::Sent,
-    ], panel: 'coreonly');
+    ], space: 'coreonly');
 
     $queries = [];
     DB::listen(static function (object $query) use (&$queries): void {
@@ -85,7 +85,7 @@ it('serves nonempty history without querying a missing attachments table (N11)',
     });
 
     $history = app(MessageRepository::class)
-        ->getHistory((string) $channel->getKey(), panel: 'coreonly');
+        ->getHistory((string) $channel->getKey(), space: 'coreonly');
 
     expect($history->items())->toHaveCount(1);
 
@@ -100,46 +100,46 @@ it('serves nonempty history without querying a missing attachments table (N11)',
 it('reports disabled attachments in compiled capability state and diagnostics', function (): void {
     $definitions = ConfigurationCompiler::compile(config('chatom', []));
 
-    expect($definitions->capabilities->forPanel('forum')->state(Capability::Attachments))
+    expect($definitions->capabilities->forSpace('forum')->state(Capability::Attachments))
         ->toBe(CapabilityState::Enabled);
 
-    $disabledPanel = (new Panel)->id('bare')->feature('attachments', false);
-    $registry = new PanelRegistry;
-    $registry->register($disabledPanel);
+    $disabledSpace = (new Space)->id('bare')->feature('attachments', false);
+    $registry = new SpaceRegistry;
+    $registry->register($disabledSpace);
 
     $capabilities = CapabilityCompiler::compile(
-        panels: $registry,
+        spaces: $registry,
         extensions: $definitions->extensions,
         config: config('chatom', []),
     );
 
-    expect($capabilities->forPanel('bare')->state(Capability::Attachments))
+    expect($capabilities->forSpace('bare')->state(Capability::Attachments))
         ->toBe(CapabilityState::Disabled)
-        ->and($capabilities->forPanel('bare')->allowsRead(Capability::Attachments))->toBeFalse();
+        ->and($capabilities->forSpace('bare')->allowsRead(Capability::Attachments))->toBeFalse();
 });
 
 it('does not treat disabled attachments as readable in the capability registry', function (): void {
-    $panel = (new DefaultChatPanel)->resolve()->feature('attachments', false);
-    coreOnlyRegisterPanel($panel);
+    $space = (new DefaultChatSpace)->resolve()->feature('attachments', false);
+    coreOnlyRegisterSpace($space);
 
-    expect(app(CapabilityRegistry::class)->forPanel('default')->allowsRead(Capability::Attachments))
+    expect(app(CapabilityRegistry::class)->forSpace('default')->allowsRead(Capability::Attachments))
         ->toBeFalse();
 });
 
 class CoreOnlyCapChannel extends Channel
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'coreonly';
+    protected string $chatomSpace = 'coreonly';
 
     protected string $chatomEntity = 'channels';
 }
 
 class CoreOnlyCapMessage extends Message
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'coreonly';
+    protected string $chatomSpace = 'coreonly';
 
     protected string $chatomEntity = 'messages';
 }

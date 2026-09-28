@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Forward checks for a nonempty ballot option and cross-panel poll storage.
+ * Forward checks for a nonempty ballot option and cross-space poll storage.
  * The unique (poll_instance_id, user_id, option_id) key already exists. The
- * shared extension table cannot FK to default messages when its `panel` also
+ * shared extension table cannot FK to default messages when its `space` also
  * names a dedicated forum message table. SQLite skips the out-of-band check;
  * the handler still rejects an empty option.
  */
@@ -25,8 +25,8 @@ final class PollIntegritySchema
         }
 
         // One poll sidecar stores extension instances for both the default and
-        // forum panels. A hard FK to default chatom_messages rejects a valid
-        // forum_messages id. The owning-panel message check stays in the write
+        // forum spaces. A hard FK to default chatom_messages rejects a valid
+        // forum_messages id. The owning-space message check stays in the write
         // path; ballots retain their FK to the poll instance.
         if (Schema::getConnection()->getDriverName() === 'pgsql') {
             DB::statement(
@@ -51,7 +51,7 @@ final class PollIntegritySchema
             : 'ALTER TABLE '.PollVote::TABLE.' DROP CONSTRAINT IF EXISTS chatom_poll_votes_option_check';
 
         DB::statement($sql);
-        // The cross-panel message FK cannot be restored after a forum poll has
+        // The cross-space message FK cannot be restored after a forum poll has
         // been written. Recovery of this forward compatibility step is by
         // restoring a backup or removing those rows before an explicit FK add.
     }

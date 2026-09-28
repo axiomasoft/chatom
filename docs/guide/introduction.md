@@ -18,7 +18,7 @@ chatom owns the **chat domain** and nothing more. It models the things every cha
 - **Reactions, pins & mentions** — idempotent emoji reactions with a denormalised summary, pin / unpin / list, and parsed-and-persisted mentions with a per-actor inbox.
 - **Attachments & search** — an upload endpoint behind a `StorageDriver`, and channel-scoped full-text search over message bodies behind a swappable `SearchDriver` (Database driver by default).
 - **Read receipts, typing & presence** — a cursor-based read state plus ephemeral typing / online presence through a `PresenceStore` (Redis / Cache / Array — never the database).
-- **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and panel-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
+- **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and space-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
 - **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axiomasoft/chatom-delivery`**, driven by `chatom:relay`. See [Webhooks & the outbox](/realtime/webhooks).
 - **Headless identity** — no bundled users table; you plug in your own model via the `Chatable` contract and a `UserResolver`, with an agnostic agent / bot seam (`ChatAgent`, `AgentHandler`) for automated participants.
 - **REST API out of the box** — 28 routes with thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
@@ -44,31 +44,31 @@ The boundary is intentional: chatom keeps everything in a relational DB, emits e
 chatom is **MIT-licensed open core** (`axiomasoft/chatom`). It is the public foundation of the academici messaging ecosystem, and it is built so that the things you'd want to do as you grow are *additive*, not forks:
 
 - Every transport-shaped concern (broadcast, storage, search, push, presence) is an interface with a bundled default. Swap in your own implementation by registering it — no core changes.
-- The message send path is a configurable pipeline; you append or replace pipes per panel or per channel type.
+- The message send path is a configurable pipeline; you append or replace pipes per space or per channel type.
 - Repositories are swappable, so the hottest paths (message reads/writes) can move to a different backend at the edges while the domain API stays identical.
 
 This is what lets the same domain core serve both a small embedded chat and a far larger product.
 
-## The panels idea
+## The spaces idea
 
-The headline feature is **panels**. A panel is a **named, isolated chat configuration** inside a single application — the same idea Filament uses for admin panels, applied to chat.
+The headline feature is **spaces**. A space is a **named, isolated chat configuration** inside a single application — the same idea Filament uses for admin spaces, applied to chat.
 
-- The **`default` panel** is an ordinary messenger on the base `chatom_*` tables, available out of the box.
-- A **domain panel** embeds chat into one of *your* entities (say `App\Models\CrmTask`): it gets its own generated set of tables (e.g. `crm_task_channels`, `crm_task_messages`, …), its own model map, its own pipes and hooks. Messages for that domain are **physically not mixed** with the base tables or with other domains.
+- The **`default` space** is an ordinary messenger on the base `chatom_*` tables, available out of the box.
+- A **domain space** embeds chat into one of *your* entities (say `App\Models\CrmTask`): it gets its own generated set of tables (e.g. `crm_task_channels`, `crm_task_messages`, …), its own model map, its own pipes and hooks. Messages for that domain are **physically not mixed** with the base tables or with other domains.
 
-Each panel carries its own **table map**, **model map**, **id strategy** (UUIDv7 / ULID / bigint), **feature flags**, default **channel type**, fill/present hooks, and per-panel **overrides** for policy, send-pipeline, settings, drivers and the set of allowed channel types. Panels are defined as generated provider classes registered in config (code-time, not via a runtime API), and scaffolded with `chatom:make-panel` / `chatom:panel:migrations`.
+Each space carries its own **table map**, **model map**, **id strategy** (UUIDv7 / ULID / bigint), **feature flags**, default **channel type**, fill/present hooks, and per-space **overrides** for policy, send-pipeline, settings, drivers and the set of allowed channel types. Spaces are defined as generated provider classes registered in config (code-time, not via a runtime API), and scaffolded with `chatom:make-space` / `chatom:space:migrations`.
 
 ::: tip Why not one polymorphic table?
-chatom deliberately avoids a single `morph`-keyed messages table. Typed per-domain tables keep FK relations clean, make indexing / partitioning / retention per-domain straightforward, and keep tenant boundaries honest. Separate-per-panel tables are the right tool for a *handful* of domain-meaningful panels (CRM tasks, support tickets, moderation) — the docs recommend keeping that to roughly 10–15; beyond that, partition the base tables or move to SaaS-grade storage.
+chatom deliberately avoids a single `morph`-keyed messages table. Typed per-domain tables keep FK relations clean, make indexing / partitioning / retention per-domain straightforward, and keep tenant boundaries honest. Separate-per-space tables are the right tool for a *handful* of domain-meaningful spaces (CRM tasks, support tickets, moderation) — the docs recommend keeping that to roughly 10–15; beyond that, partition the base tables or move to SaaS-grade storage.
 :::
 
-Read the full model in [Panels (embeddable modules)](/concepts/panels).
+Read the full model in [Spaces (embeddable modules)](/concepts/spaces).
 
 ## The ecosystem
 
 chatom is the open foundation; other products sit around it:
 
-- **FlexCRM** and similar consumers embed chat into their own domain entities (tasks, orders, deals) via the panel mechanism — `chatom` is the source of truth for the chat layer.
+- **FlexCRM** and similar consumers embed chat into their own domain entities (tasks, orders, deals) via the space mechanism — `chatom` is the source of truth for the chat layer.
 - **ChatomIo** is the (non-public) high-load SaaS built on the same domain API. It swaps `MessageRepository` for ScyllaDB-class storage, the `BroadcastDriver` for its own realtime transport, and the `SearchDriver` for a search engine, and adds analytics / billing / AI as drivers and pipes — all through the same seams, **without patching the core**.
 
 Because the contracts are shared, code written against chatom's services keeps working whether it runs on the bundled defaults or on a SaaS-grade backend.
@@ -86,5 +86,5 @@ Because the contracts are shared, code written against chatom's services keeps w
 - [Configuration](./configuration) — drivers, tables, models, features, pipeline and webhooks.
 - [Quick start](./quick-start) — create a channel, send a message, wire up realtime.
 - [Channels & messages](/concepts/channels-and-messages) — the core domain model.
-- [Panels (embeddable modules)](/concepts/panels) — embed isolated chats per domain.
+- [Spaces (embeddable modules)](/concepts/spaces) — embed isolated chats per domain.
 - [REST API reference](/reference/rest-api) and [Drivers reference](/reference/drivers).

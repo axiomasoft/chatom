@@ -12,20 +12,20 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Closure;
 
 /**
  * Pipe 4 — validate each attachment against the configured allow-list and size
  * limits. Runs BEFORE PersistMessage and may reject: an unsupported type or an
  * oversized file. With no attachments it is a no-op. The allow-list and size
- * ceilings are per-panel settings (panel ?? global).
+ * ceilings are per-space settings (space ?? global).
  */
 final readonly class ValidateAttachments implements MessagePipe
 {
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private CapabilityRegistry $capabilities,
     ) {}
 
@@ -38,29 +38,29 @@ final readonly class ValidateAttachments implements MessagePipe
             return $next($data);
         }
 
-        $panel = $this->panels->get($data->panel ?? 'default');
+        $space = $this->spaces->get($data->space ?? 'default');
 
-        if (! $this->capabilities->forPanel($panel->getId())->allowsWrite(Capability::Attachments)) {
+        if (! $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments)) {
             throw new MessageRejectedException(reason: 'attachments_disabled');
         }
 
         foreach ($items as $attachment) {
-            $this->validate(attachment: $attachment, panel: $panel);
+            $this->validate(attachment: $attachment, space: $space);
         }
 
         return $next($data);
     }
 
-    private function validate(AttachmentData $attachment, Panel $panel): void
+    private function validate(AttachmentData $attachment, Space $space): void
     {
         /** @var array<int, string> $allowed */
-        $allowed = AttachmentsConfig::setting($panel, 'allowed_types', []);
+        $allowed = AttachmentsConfig::setting($space, 'allowed_types', []);
 
         if ($allowed !== [] && ! in_array($attachment->type->value, $allowed, strict: true)) {
             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
         }
 
-        $maxBytes = $this->maxBytes(type: $attachment->type->value, panel: $panel);
+        $maxBytes = $this->maxBytes(type: $attachment->type->value, space: $space);
 
         if ($maxBytes > 0 && $attachment->sizeBytes > $maxBytes) {
             throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $attachment->sizeBytes);
@@ -71,10 +71,10 @@ final readonly class ValidateAttachments implements MessagePipe
      * The per-type byte ceiling, falling back to the global default. A zero or
      * unset limit means "unbounded".
      */
-    private function maxBytes(string $type, Panel $panel): int
+    private function maxBytes(string $type, Space $space): int
     {
         /** @var array<string, int> $perType */
-        $perType = AttachmentsConfig::setting($panel, 'max_size', []);
+        $perType = AttachmentsConfig::setting($space, 'max_size', []);
 
         return (int) ($perType[$type] ?? $perType['default'] ?? 0);
     }

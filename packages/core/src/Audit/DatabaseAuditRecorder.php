@@ -33,7 +33,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         'action',
         'reason_code',
         'projection',
-        'panel_id',
+        'space',
         'range_digest',
         'checkpoint',
         'event_id',

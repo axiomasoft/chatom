@@ -8,7 +8,7 @@ use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
-use Chatom\Capabilities\Internal\Services\PanelCapabilities;
+use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Chatom;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Facades\Chatom as ChatomFacade;
@@ -54,8 +54,8 @@ it('rejects an unknown MessageType at the PHP boundary', function (): void {
 
 it('returns an explicit absence outcome instead of a missing class', function (): void {
     $registry = new CapabilityRegistry([
-        'bare' => new PanelCapabilities(
-            panelId: 'bare',
+        'bare' => new SpaceCapabilities(
+            spaceId: 'bare',
             states: [Capability::Attachments->value => CapabilityState::Absent],
         ),
     ]);

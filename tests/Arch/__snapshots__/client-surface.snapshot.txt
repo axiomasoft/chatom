@@ -49,13 +49,13 @@ type MessageStatus from ./types.js
 type MessageType from ./types.js
 type OnlineState from ./types.js
 type PageOptions from ./client.js
-type PanelOptions from ./client.js
 type Pin from ./types.js
 type Reaction from ./types.js
 type ReactionInput from ./types.js
 type RecoverySnapshot from ./types.js
 type SearchOptions from ./client.js
 type SendMessageInput from ./types.js
+type SpaceOptions from ./client.js
 type UnreadState from ./types.js
 type UpdateChannelInput from ./types.js
 type UploadAttachmentOptions from ./client.js

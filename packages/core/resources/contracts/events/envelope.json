@@ -8,7 +8,7 @@
     "event_id",
     "version",
     "occurred_at",
-    "panel",
+    "space",
     "actor_id",
     "origin",
     "data"
@@ -30,7 +30,7 @@
       "type": "string",
       "minLength": 1
     },
-    "panel": {
+    "space": {
       "type": "string",
       "minLength": 1
     },

@@ -14,8 +14,8 @@ use Chatom\Reactions\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Internal\Services\ReactionService;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -107,7 +107,7 @@ function runReactionPinTransitionActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? PanelTransaction::run(app(PanelRegistry::class)->get('default'), static function () use ($message, $payload, $perform): string {
+        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($message, $payload, $perform): string {
             app(ChannelRepository::class)->lockChannelForSend(channelId: (string) $message->getAttribute('channel_id'));
             signalReactionPinGate($payload);
 

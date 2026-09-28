@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Internal\Schema\ForumTrustTables;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**
  * The forum trust-band table — chatom_forum_member_trust (one row per member's STORED
  * trust level, the thin band the pre-publish pipeline gates read). Its column shape
- * lives in the package's ForumTrustTables helper (parameterised by the panel's
+ * lives in the package's ForumTrustTables helper (parameterised by the space's
  * IdStrategy so member_id matches the actor key type), keeping this migration a
  * one-liner.
  *
@@ -23,7 +23,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (new ForumTrustTables)->createTrustTables(panel: $this->panel());
+        (new ForumTrustTables)->createTrustTables(space: $this->space());
     }
 
     public function down(): void
@@ -31,8 +31,8 @@ return new class extends Migration
         (new ForumTrustTables)->dropTrustTables();
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        return app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
     }
 };

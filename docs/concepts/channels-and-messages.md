@@ -10,7 +10,7 @@ Channels are the conversation containers and messages are what flows through the
 
 ## The two core entities
 
-Everything in chatom hangs off two tables: `chatom_channels` and `chatom_messages` (names are configurable — see [Configuration](/guide/configuration)). Both are panel-aware: a `panel` discriminator column on each row keeps the default panel and any custom [panels](/concepts/panels) cohabiting in one schema without bleeding into each other. Both are soft-deleted, so a delete is a reversible tombstone rather than a destructive wipe.
+Everything in chatom hangs off two tables: `chatom_channels` and `chatom_messages` (names are configurable — see [Configuration](/guide/configuration)). Both are space-aware: a `space` discriminator column on each row keeps the default space and any custom [spaces](/concepts/spaces) cohabiting in one schema without bleeding into each other. Both are soft-deleted, so a delete is a reversible tombstone rather than a destructive wipe.
 
 You never touch these models directly through Eloquent in application code. The public surface is the `Chatom` facade, which hands you the two services:
 
@@ -25,14 +25,14 @@ The services orchestrate; the repositories own the queries; the models own only 
 
 ## The Channel entity
 
-`Chatom\Channels\Models\Channel` is a conversation container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the panel-aware config layer (`Config::table('channels')`).
+`Chatom\Channels\Models\Channel` is a conversation container. It is `SoftDeletes`, carries the optional `extra_data` JSONB escape hatch (via `HasExtraData`), and resolves its table name through the space-aware config layer (`Config::table('channels')`).
 
 ### Columns
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `id` | uuid7 / ulid / bigint | Primary key; strategy is per-panel (`chatom.ids.default`, default `uuid7`). |
-| `panel` | string | Panel discriminator. `null`/default panel rows live alongside custom-panel rows. |
+| `id` | uuid7 / ulid / bigint | Primary key; strategy is per-space (`chatom.ids.default`, default `uuid7`). |
+| `space` | string | Space discriminator. `null`/default space rows live alongside custom-space rows. |
 | `type` | string | **The channel-type key** — `direct`, `messaging`, or any registered type. Indexed. |
 | `name` | string, nullable | Display name. Direct channels leave it null. |
 | `description` | text, nullable | |
@@ -49,12 +49,12 @@ The services orchestrate; the repositories own the queries; the models own only 
 | `created_at` / `updated_at` | timestamps | |
 
 ::: tip Why `last_message_at` and `member_count` are denormalised
-Channel lists sort by most-recent-activity and show a member badge on every row. Re-aggregating that from the messages and members tables on every list page would be expensive, so both are columns kept current on write. The composite index `(panel, last_message_at)` makes the per-panel "newest first" cursor scan cheap.
+Channel lists sort by most-recent-activity and show a member badge on every row. Re-aggregating that from the messages and members tables on every list page would be expensive, so both are columns kept current on write. The composite index `(space, last_message_at)` makes the per-space "newest first" cursor scan cheap.
 :::
 
 ### The `type` discriminator
 
-`type` is **not** a fixed enum — it is a key into the channel-type registry. The default panel ships `messaging` (and the internal `direct`). A channel type defines the role→action grant matrix, slow-mode window and any extra pipeline steps. See [Members, roles & grants](/concepts/members-and-grants) for how `type` drives authorization, and [Panels](/concepts/panels) for restricting which types a panel may create.
+`type` is **not** a fixed enum — it is a key into the channel-type registry. The default space ships `messaging` (and the internal `direct`). A channel type defines the role→action grant matrix, slow-mode window and any extra pipeline steps. See [Members, roles & grants](/concepts/members-and-grants) for how `type` drives authorization, and [Spaces](/concepts/spaces) for restricting which types a space may create.
 
 ### Relations
 
@@ -64,7 +64,7 @@ $channel->messages(); // HasMany<Message>
 $channel->pins();     // HasMany<Pin>
 ```
 
-Each relation resolves its related class through the panel's model map, so a custom-panel subclass stays inside its own schema.
+Each relation resolves its related class through the space's model map, so a custom-space subclass stays inside its own schema.
 
 ### Creating and listing channels
 
@@ -93,7 +93,7 @@ $page = Chatom::channels()->query($user, new QueryChannelsData(
 The other lifecycle calls are thin wrappers that mutate via the repository and fire a fact event: `update()` → `ChannelUpdated`, `archive()` / `unarchive()` → `ChannelArchived(archived: bool)`, plus `addMember` / `removeMember` / `updateRole` / `mute` / `unmute` and a soft-delete `delete()`.
 
 ::: warning Channel-type scope is enforced before the transaction opens
-If a panel restricts the channel types it accepts (`allowedChannelTypes()` returns a non-null list), `create()` of any other type fails fast with `InvalidChannelTypeException` (HTTP 422) before any rows are written. An unset scope allows every registered type. `direct()` bypasses this check — the internal `direct` type has its own dedicated API.
+If a space restricts the channel types it accepts (`allowedChannelTypes()` returns a non-null list), `create()` of any other type fails fast with `InvalidChannelTypeException` (HTTP 422) before any rows are written. An unset scope allows every registered type. `direct()` bypasses this check — the internal `direct` type has its own dedicated API.
 :::
 
 ## Direct (1:1) channels
@@ -120,7 +120,7 @@ Sorting the pair makes the id order-independent; the fixed namespace makes it st
 - A genuine concurrent race is handled inside the transaction: the loser re-reads the winner's row and returns it, never re-firing events.
 
 ::: warning Direct channels are uuid-only
-Because the id is a UUIDv5 hash, the target panel **must** use a uuid id strategy. A `bigint` key cannot hold the hash and a `ulid` key would fail format validation, so on those panels `direct()` fails fast with `DirectChannelsUnsupportedException` (HTTP 422) before touching the database. The default panel is `uuid7`, so `direct()` works there out of the box.
+Because the id is a UUIDv5 hash, the target space **must** use a uuid id strategy. A `bigint` key cannot hold the hash and a `ulid` key would fail format validation, so on those spaces `direct()` fails fast with `DirectChannelsUnsupportedException` (HTTP 422) before touching the database. The default space is `uuid7`, so `direct()` works there out of the box.
 :::
 
 ## The Message entity
@@ -131,8 +131,8 @@ Because the id is a UUIDv5 hash, the target panel **must** use a uuid id strateg
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `id` | uuid7 / ulid / bigint | Primary key (per-panel strategy). |
-| `panel` | string | Panel discriminator. |
+| `id` | uuid7 / ulid / bigint | Primary key (per-space strategy). |
+| `space` | string | Space discriminator. |
 | `channel_id` | reference | Owning channel. Cascade-deletes with the channel. Indexed with `created_at`. |
 | `sender_id` | actor id | The author's `Chatable` id. |
 | `type` | string → `MessageType` | Cast enum. `regular`, `system`, `ephemeral`, `error`, `deleted`. The genus of the message, **not** its media. |
@@ -144,7 +144,7 @@ Because the id is a UUIDv5 hash, the target panel **must** use a uuid id strateg
 | `thread_root_id` | reference, nullable | The root of the thread this message belongs to. |
 | `reply_count` | unsigned int, default `0` | Denormalised count of replies, cast to integer. |
 | `quoted_message_id` | reference, nullable | A quoted/forwarded message. |
-| `client_message_id` | string, nullable | Client key for send idempotency. Unique per `(channel_id, sender_id, client_message_id)`. The receipt key also includes the panel and actor. |
+| `client_message_id` | string, nullable | Client key for send idempotency. Unique per `(channel_id, sender_id, client_message_id)`. The receipt key also includes the space and actor. |
 | `reaction_summary` | JSON, nullable | Denormalised emoji→count map, refreshed on reaction writes. Cast to `array`. |
 | `extra_data` | JSONB, nullable | Consumer escape hatch (mutable `ArrayObject`). |
 | `edited_at` | timestamp, nullable | Stamped by `edit()`; null means never edited. |
@@ -172,7 +172,7 @@ $message->attachments(); // HasMany<Attachment>
 
 ### `client_message_id` idempotency
 
-When the client supplies a `client_message_id`, the send is one panel receipt. The receipt key is the panel, the actor, `message.send`, the channel target, and that client key. The fingerprint is version 1 of the normalized intent and is not part of the key. The same key and fingerprint return the committed message. A different fingerprint or fingerprint version conflicts and writes nothing. Another actor using the same client key is a different receipt.
+When the client supplies a `client_message_id`, the send is one space receipt. The receipt key is the space, the actor, `message.send`, the channel target, and that client key. The fingerprint is version 1 of the normalized intent and is not part of the key. The same key and fingerprint return the committed message. A different fingerprint or fingerprint version conflicts and writes nothing. Another actor using the same client key is a different receipt.
 
 A retry checks current membership before it returns a body. A removed member gets the same membership denial as a new send, and the message stays. A soft-deleted message is returned as a content-free frame: the id remains, the body does not, and the retry does not restore the text. After a purge the receipt stays and the retry is not found; it does not create another message. There is no receipt TTL. `idempotency.ttl` does not free the key.
 
@@ -214,7 +214,7 @@ $data = new SendMessageData(
     sender: $user,                       // a Chatable object, not an id
     body: 'Hello @bob',
     type: MessageType::Regular,          // default
-    panel: null,                         // default panel
+    space: null,                         // default space
     replyToId: null,
     parentId: null,
     attachments: [],                     // array<AttachmentData>
@@ -231,7 +231,7 @@ The DTO is immutable. Pipes that enrich it (normalising the body, parsing mentio
 
 ### The ten pipes
 
-The pipe list is composed per send: the **base pipeline** (a panel's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the panel's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
+The pipe list is composed per send: the **base pipeline** (a space's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the space's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
 
 ```
                  SendMessageData (immutable command)
@@ -246,7 +246,7 @@ The pipe list is composed per send: the **base pipeline** (a panel's full pipeli
    ③ AuthorizeSender       must be an active member (else NotAMemberException);
                             not muted; role granted SendMessage by the channel type
                             │
-   ④ ValidateAttachments   per-panel type allow-list + size ceilings
+   ④ ValidateAttachments   per-space type allow-list + size ceilings
                             (oversized → AttachmentTooLargeException)
                             │
    ⑤ ApplyContentFilters   case-insensitive substring blocklist (config)
@@ -281,13 +281,13 @@ Each pipe, precisely:
 
 | # | Pipe | When | What it does |
 | --- | --- | --- | --- |
-| 1 | `NormalizeContent` | pre-persist | Trims and collapses runs of spaces/tabs in the body. Rejects an empty message (no body **and** no attachments) → `MessageRejectedException(empty_message)`. Rejects a body over the per-panel `messages.max_length` (default 4000, `0` = unlimited) → `MessageRejectedException(message_too_long)`. Returns the normalised body in a fresh DTO. |
+| 1 | `NormalizeContent` | pre-persist | Trims and collapses runs of spaces/tabs in the body. Rejects an empty message (no body **and** no attachments) → `MessageRejectedException(empty_message)`. Rejects a body over the per-space `messages.max_length` (default 4000, `0` = unlimited) → `MessageRejectedException(message_too_long)`. Returns the normalised body in a fresh DTO. |
 | 2 | `ParseMentions` | pre-persist | Regex-extracts `@token` mentions from the body and merges them with any caller-supplied mentions into `data.mentions`, de-duplicated. Headless: a token *is* the mentioned id — there is no directory lookup. |
 | 3 | `AuthorizeSender` | pre-persist | The send gate. Not an active member → `NotAMemberException` (403). Member muted → `MessageRejectedException(muted)`. Role not granted `SendMessage` by the channel type → `MessageRejectedException(not_allowed)`. Rules are evaluated by `SenderAuthorization`, shared with the reaction path. |
-| 4 | `ValidateAttachments` | pre-persist | For each attachment, checks the per-panel `attachments.allowed_types` allow-list (empty = all) and the per-type `attachments.max_size` ceiling (falling back to `default`; `0` = unbounded). Unsupported type → `MessageRejectedException(attachment_type_not_allowed)`; oversized → `AttachmentTooLargeException` (413). No-op with no attachments. |
+| 4 | `ValidateAttachments` | pre-persist | For each attachment, checks the per-space `attachments.allowed_types` allow-list (empty = all) and the per-type `attachments.max_size` ceiling (falling back to `default`; `0` = unbounded). Unsupported type → `MessageRejectedException(attachment_type_not_allowed)`; oversized → `AttachmentTooLargeException` (413). No-op with no attachments. |
 | 5 | `ApplyContentFilters` | pre-persist | Case-insensitive substring match of the body against `chatom.content_filters.blocklist`. Any hit → `MessageRejectedException(blocked_content)`. No-op when the list is empty. Heavier automod is a driver concern, not a config flag. |
-| 6 | `EnforceRateLimit` | pre-persist | Per-sender, per-channel slow mode from the panel setting `slow_mode` or the channel type's `slowModeSeconds` (`0` = off). Over the limit → `RateLimitExceededException` (429, with a `Retry-After`). An idempotent retry of an already-persisted `client_message_id` is exempt so a safe resend is never throttled. Backed by Laravel's `RateLimiter` so the cooldown survives across requests and workers. |
-| 7 | `PersistMessage` | **boundary** | Inserts the row with `status = Sent` ("accepted by server") via the panel-aware repository, and records the `Message` on the per-send `SendContext`. Idempotent on `(channel_id, client_message_id)`: a pre-insert `SELECT` short-circuits the common retry; a lost insert race catches the unique-violation and re-reads the winner's row. |
+| 6 | `EnforceRateLimit` | pre-persist | Per-sender, per-channel slow mode from the space setting `slow_mode` or the channel type's `slowModeSeconds` (`0` = off). Over the limit → `RateLimitExceededException` (429, with a `Retry-After`). An idempotent retry of an already-persisted `client_message_id` is exempt so a safe resend is never throttled. Backed by Laravel's `RateLimiter` so the cooldown survives across requests and workers. |
+| 7 | `PersistMessage` | **boundary** | Inserts the row with `status = Sent` ("accepted by server") via the space-aware repository, and records the `Message` on the per-send `SendContext`. Idempotent on `(channel_id, client_message_id)`: a pre-insert `SELECT` short-circuits the common retry; a lost insert race catches the unique-violation and re-reads the winner's row. |
 | 8 | `PersistMentions` | post-persist, in-txn | Writes the durable mention rows for the stored message **synchronously inside the send transaction**, so mentions commit together with their message — never as a deferred side-effect. Idempotent on `unique(message_id, user_id)`. |
 | 9 | `BroadcastMessage` | post-persist, deferred | Fans the stored message out over the configured `BroadcastDriver` to the channel (event `message.created`). Deferred via `DB::afterCommit`, so nothing is broadcast for a send that rolls back, and no transport runs while the transaction is open. A `silent` message is not broadcast. |
 | 10 | `TriggerWebhooks` | post-persist, in-txn | Stages a `MessageCreated` event in the transactional outbox via `WebhookDispatcher` (the `chatom:relay` command delivers it). Idempotent by `event_id` (`message.created:{id}`), so the outbox row commits **with** the message and a retried send never doubles it. |
@@ -307,7 +307,7 @@ The pipeline payload stays the immutable `SendMessageData` command, so every pip
 
 ### Customising the pipeline
 
-You do not patch the package to extend the pipeline. A **channel type** can append extra pipes after the core steps, a **panel** can append its own extra pipes, and a panel can *replace* the whole base list via `pipeline(...)` while extra pipes still append. See [Extending chatom](/advanced/extending) and [Panels](/concepts/panels).
+You do not patch the package to extend the pipeline. A **channel type** can append extra pipes after the core steps, a **space** can append its own extra pipes, and a space can *replace* the whole base list via `pipeline(...)` while extra pipes still append. See [Extending chatom](/advanced/extending) and [Spaces](/concepts/spaces).
 
 ## Reading history — cursor only
 
@@ -321,7 +321,7 @@ $next = Chatom::messages()->history($channel, cursor: $page->nextCursor()?->enco
 $page = Chatom::messages()->history($channel, limit: 30);
 ```
 
-Under the hood the query orders by `created_at DESC` then the key descending (a stable tie-break), clamps the requested limit to the configured maximum, and stays panel-aware by reading the channel's `panel` discriminator. The default page size is `chatom.pagination.default_limit` (50).
+Under the hood the query orders by `created_at DESC` then the key descending (a stable tie-break), clamps the requested limit to the configured maximum, and stays space-aware by reading the channel's `space` discriminator. The default page size is `chatom.pagination.default_limit` (50).
 
 Over REST:
 
@@ -373,7 +373,7 @@ Because messages are soft-deleted, the tombstone keeps thread structure (`reply_
 ## Where to go next
 
 - [Members, roles & grants](/concepts/members-and-grants) — how `created_by`, roles and the channel-type grant matrix decide who may send, edit, delete and pin.
-- [Panels (embeddable modules)](/concepts/panels) — per-panel id strategy, table map, feature flags, channel-type scope and pipeline overrides.
+- [Spaces (embeddable modules)](/concepts/spaces) — per-space id strategy, table map, feature flags, channel-type scope and pipeline overrides.
 - [Reactions, pins & mentions](/features/reactions-pins-mentions) — what `reaction_summary`, the pins table and the mention rows feed.
 - [Realtime broadcasting](/realtime/broadcasting) and [Webhooks & the outbox](/realtime/webhooks) — where `BroadcastMessage` and `TriggerWebhooks` deliver to.
 - [REST API reference](/reference/rest-api) — the full HTTP surface and the domain-exception → status mapping.

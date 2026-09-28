@@ -34,7 +34,7 @@ final class EventEnvelope
         'event_id',
         'version',
         'occurred_at',
-        'panel',
+        'space',
         'actor_id',
         'origin',
         'resource_revision',
@@ -50,7 +50,7 @@ final class EventEnvelope
         string $wireKey,
         string $eventId,
         array $data,
-        string $panel,
+        string $space,
         ?string $actorId,
         string $origin = 'human',
         ?string $occurredAt = null,
@@ -65,14 +65,14 @@ final class EventEnvelope
         }
 
         $payload = $shared ? self::sharedData($data) : $data;
-        unset($payload['event_id'], $payload['checkpoint'], $payload['panel']);
+        unset($payload['event_id'], $payload['checkpoint'], $payload['space']);
 
         $envelope = [
             'event' => $family->wireKey,
             'event_id' => $eventId,
             'version' => $family->schemaVersion,
             'occurred_at' => $occurredAt ?? now()->toIso8601String(),
-            'panel' => $panel,
+            'space' => $space,
             'actor_id' => $actorId,
             'origin' => $origin,
             'data' => $payload,

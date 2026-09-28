@@ -198,7 +198,7 @@ it('records recovery failure without a checkpoint token label', function (): voi
     app(RecoveryService::class)->snapshot(
         new OperationContext(
             operationId: 'op-recovery',
-            panelId: 'default',
+            spaceId: 'default',
             connection: (string) config('database.default'),
             actor: $actor,
             channelId: (string) $channel->getKey(),

@@ -34,13 +34,13 @@ final readonly class MentionService
         Chatable $actor,
         ?string $cursor = null,
         ?int $limit = null,
-        ?string $panel = null,
+        ?string $space = null,
     ): CursorPaginator {
         return $this->mentions->forUser(
             userId: $actor->getChatomId(),
             cursor: $cursor,
             limit: $limit ?? Config::paginationDefault(),
-            panel: $panel,
+            space: $space,
         );
     }
 }

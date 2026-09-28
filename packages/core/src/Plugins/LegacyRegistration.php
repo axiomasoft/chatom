@@ -11,9 +11,9 @@ use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
 use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Plugins\Legacy\MessagePurgeParticipant;
-use Chatom\Plugins\Legacy\PanelSchemaContributor;
 use Chatom\Plugins\Legacy\Pruner;
-use Chatom\Spaces\Panel;
+use Chatom\Plugins\Legacy\SpaceSchemaContributor;
+use Chatom\Spaces\Space;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -38,11 +38,11 @@ final class LegacyRegistration
     }
 
     /** @return list<string> */
-    public static function messageEagerLoads(Application $app, Panel $panel): array
+    public static function messageEagerLoads(Application $app, Space $space): array
     {
         $relations = [];
         foreach (self::messageContributions($app) as $contribution) {
-            $relations = [...$relations, ...$contribution->eagerLoads($panel)];
+            $relations = [...$relations, ...$contribution->eagerLoads($space)];
         }
 
         return array_values(array_unique($relations));
@@ -91,17 +91,17 @@ final class LegacyRegistration
     }
 
     /** @param class-string $model */
-    public static function panelEntity(Application $app, string $key, string $suffix, string $model): void
+    public static function spaceEntity(Application $app, string $key, string $suffix, string $model): void
     {
-        $entities = self::panelEntities($app);
+        $entities = self::spaceEntities($app);
         $entities[$key] = [$suffix, $model];
-        $app->instance('chatom.legacy.panel-entities', $entities);
+        $app->instance('chatom.legacy.space-entities', $entities);
     }
 
     /** @return array<string,array{0:string,1:class-string}> */
-    public static function panelEntities(Application $app): array
+    public static function spaceEntities(Application $app): array
     {
-        return $app->bound('chatom.legacy.panel-entities') ? $app->make('chatom.legacy.panel-entities') : [];
+        return $app->bound('chatom.legacy.space-entities') ? $app->make('chatom.legacy.space-entities') : [];
     }
 
     /** @param class-string<OutboxConsumer> $contributor */
@@ -152,20 +152,20 @@ final class LegacyRegistration
         return $app->tagged('chatom.legacy.doctor-slices');
     }
 
-    /** @param class-string<PanelSchemaContributor> $contributor */
-    public static function panelSchema(Application $app, string $contributor): void
+    /** @param class-string<SpaceSchemaContributor> $contributor */
+    public static function spaceSchema(Application $app, string $contributor): void
     {
-        $app->tag([$contributor], 'chatom.legacy.panel-schema');
+        $app->tag([$contributor], 'chatom.legacy.space-schema');
     }
 
-    /** @return iterable<PanelSchemaContributor> */
-    public static function panelSchemas(Application $app): iterable
+    /** @return iterable<SpaceSchemaContributor> */
+    public static function spaceSchemas(Application $app): iterable
     {
-        return $app->tagged('chatom.legacy.panel-schema');
+        return $app->tagged('chatom.legacy.space-schema');
     }
 
     /** @param array<string, string> $values */
-    public static function panelTables(Application $app, array $values): void
+    public static function spaceTables(Application $app, array $values): void
     {
         foreach ($values as $key => $value) {
             if ($app['config']->get("chatom.table_names.{$key}") === null) {
@@ -175,7 +175,7 @@ final class LegacyRegistration
     }
 
     /** @param array<string, string> $values */
-    public static function panelModels(Application $app, array $values): void
+    public static function spaceModels(Application $app, array $values): void
     {
         foreach ($values as $key => $value) {
             if ($app['config']->get("chatom.models.{$key}") === null) {
@@ -220,14 +220,14 @@ final class LegacyRegistration
     }
 
     /** @param class-string $provider */
-    public static function panel(Application $app, string $provider): void
+    public static function space(Application $app, string $provider): void
     {
-        /** @var list<class-string> $panels */
-        $panels = $app['config']->get('chatom.panels', []);
+        /** @var list<class-string> $spaces */
+        $spaces = $app['config']->get('chatom.spaces', []);
 
-        if (! in_array($provider, $panels, true)) {
-            $panels[] = $provider;
-            $app['config']->set('chatom.panels', $panels);
+        if (! in_array($provider, $spaces, true)) {
+            $spaces[] = $provider;
+            $app['config']->set('chatom.spaces', $spaces);
         }
     }
 

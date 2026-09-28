@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Schema;
 
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 final class WebhookTables
 {
-    public function create(Panel $panel): void
+    public function create(Space $space): void
     {
-        $schema = PanelTransaction::schema($panel);
-        $ids = app(IdStrategyResolver::class)->resolve($panel->idStrategyKey());
+        $schema = SpaceTransaction::schema($space);
+        $ids = app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
 
-        if (! $schema->hasTable($panel->table('webhook_endpoints'))) {
-            $schema->create($panel->table('webhook_endpoints'), function (Blueprint $table) use ($ids): void {
+        if (! $schema->hasTable($space->table('webhook_endpoints'))) {
+            $schema->create($space->table('webhook_endpoints'), function (Blueprint $table) use ($ids): void {
                 $ids->key(table: $table);
                 $table->string('url');
                 $table->json('events');
@@ -29,7 +29,7 @@ final class WebhookTables
                 $table->timestamp('previous_secret_expires_at')->nullable();
                 $table->boolean('is_active')->default(true);
                 $table->unsignedInteger('revision')->default(1);
-                $this->panelDiscriminator(table: $table);
+                $this->spaceDiscriminator(table: $table);
                 $table->string('storage_connection')->nullable();
                 $table->string('delivery_scope')->default('storage');
                 $table->json('scope_allowlist')->nullable();
@@ -42,8 +42,8 @@ final class WebhookTables
             });
         }
 
-        if (! $schema->hasTable($panel->table('webhook_deliveries'))) {
-            $schema->create($panel->table('webhook_deliveries'), function (Blueprint $table) use ($panel, $ids): void {
+        if (! $schema->hasTable($space->table('webhook_deliveries'))) {
+            $schema->create($space->table('webhook_deliveries'), function (Blueprint $table) use ($space, $ids): void {
                 $ids->key(table: $table);
                 $ids->reference(table: $table, column: 'endpoint_id');
                 $table->string('event_id')->nullable();
@@ -60,18 +60,18 @@ final class WebhookTables
                 $table->timestamps();
                 $table->unique(
                     ['event_id', 'destination_revision'],
-                    $panel->table('webhook_deliveries').'_event_destination_unique',
+                    $space->table('webhook_deliveries').'_event_destination_unique',
                 );
                 $table->foreign('endpoint_id')
                     ->references('id')
-                    ->on($panel->table('webhook_endpoints'))
+                    ->on($space->table('webhook_endpoints'))
                     ->cascadeOnDelete();
             });
         }
     }
 
-    private function panelDiscriminator(Blueprint $table): void
+    private function spaceDiscriminator(Blueprint $table): void
     {
-        $table->string(column: 'panel')->default(value: 'default')->index();
+        $table->string(column: 'space')->default(value: 'default')->index();
     }
 }

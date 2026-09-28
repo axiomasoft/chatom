@@ -1,0 +1,38 @@
+{
+  "scope": "owner-delegated-mechanical-acceptance-correction",
+  "decision": "D40",
+  "previous_fingerprint": "efe54468685e8f8ddf521895183f692ea94ee8c0faef11b8b80e04ceb5aa2ee8",
+  "new_fingerprint": "cb8bed606aa0bbb0fce501f1d4d50e83dd80ba3b4648f57ebb391e9b8e22641c",
+  "new_independent_audit": false,
+  "reused_audit": {
+    "actor": "codex",
+    "attempt": 1,
+    "command": "plan-audit",
+    "cost_usd": null,
+    "decision": {
+      "action": "gate-rebind",
+      "evidence_ids": [
+        "decisions/D39-p032-acceptance-correction.md",
+        "artifacts/P03.2-execution/acceptance-bookkeeping-rebind.json"
+      ],
+      "new_independent_audit": false,
+      "original_review_actor": "codex/gpt-6-astra/xhigh",
+      "reason_code": "OWNER_APPROVED_NONMATERIAL_ACCEPTANCE_CORRECTION",
+      "recovered": true,
+      "scope_class": "owner-approved-acceptance-measurement-only",
+      "signal_class": "audit-bookkeeping",
+      "terminal": false
+    },
+    "duration_ms": null,
+    "fingerprint": "f66348291e9fb46dc0a5ec5c6278e4602ec77047365a0b008482fc3c0fec0934",
+    "friction": [],
+    "item_id": "design",
+    "note": "D39 accepted under continuing owner delegation; measurement and Golden harness imports only. Product scope unchanged; no new independent review. artifacts/P03.2-execution/acceptance-bookkeeping-rebind.json",
+    "num_turns": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "result": "audit-green",
+    "run_id": null,
+    "session_id": "01a0e7c8-9871-7001-8542-983a4af9f906",
+    "ts": "2026-09-28T12:14:50Z"
+  }
+}

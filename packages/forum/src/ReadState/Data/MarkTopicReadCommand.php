@@ -17,7 +17,7 @@ use Chatom\Channels\Models\Channel;
  * The reader is a Chatable object (not an id) so the Action reads its key directly; the
  * channel is the already-resolved, already-authorized Channel, so the Action never
  * re-queries it. When $messageId is set the Action resolves it to a post ordinal
- * (panel-aware) and rejects a message not in the topic (422).
+ * (space-aware) and rejects a message not in the topic (422).
  */
 final readonly class MarkTopicReadCommand
 {

@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom",
-    "description": "Embeddable, transport-agnostic Laravel chat domain core \u2014 panels, channels, members, messages, swappable drivers.",
+    "description": "Embeddable, transport-agnostic Laravel chat domain core \u2014 spaces, channels, members, messages, swappable drivers.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -82,8 +82,8 @@
                 "commands": [
                     "chatom:install",
                     "chatom:make-extension",
-                    "chatom:make-panel",
-                    "chatom:panel:migrations",
+                    "chatom:make-space",
+                    "chatom:space:migrations",
                     "chatom:prune",
                     "chatom:doctor",
                     "chatom:backfill-message-positions",

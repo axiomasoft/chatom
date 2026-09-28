@@ -16,7 +16,7 @@
             "core_single_instance": true,
             "esm_chatom_forum": true,
             "esm_only": true,
-            "default_forum_panel": "forum"
+            "default_forum_space": "forum"
         },
         "ux02": {
             "reconnect_recovered": true,
@@ -37,7 +37,7 @@
             "vote": true,
             "accepted_answer": true,
             "moderation": true,
-            "panel": "forum",
+            "space": "forum",
             "server_evidence": "packages/forum/tests/Feature"
         }
     }

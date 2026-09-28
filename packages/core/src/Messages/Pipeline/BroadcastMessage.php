@@ -9,7 +9,7 @@ use Chatom\Events\EventEnvelope;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Data\SendMessageData;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -29,25 +29,25 @@ final readonly class BroadcastMessage implements MessagePipe
     public function __construct(
         private ChatManager $manager,
         private SendContext $context,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
         if ($this->context->hasMessage() && ! $data->silent) {
             $message = $this->context->message();
-            $panel = $this->panels->get($data->panel ?? 'default');
-            $broadcastDriver = $panel->driverOverride('broadcast');
+            $space = $this->spaces->get($data->space ?? 'default');
+            $broadcastDriver = $space->driverOverride('broadcast');
 
             DB::connection($this->context->operation->connection)->afterCommit(
-                fn () => $this->broadcast(data: $data, message: $message, driver: $broadcastDriver, panelId: $panel->getId()),
+                fn () => $this->broadcast(data: $data, message: $message, driver: $broadcastDriver, spaceId: $space->getId()),
             );
         }
 
         return $next($data);
     }
 
-    private function broadcast(SendMessageData $data, Message $message, ?string $driver, string $panelId): void
+    private function broadcast(SendMessageData $data, Message $message, ?string $driver, string $spaceId): void
     {
         $messageId = (string) $message->getKey();
         $senderId = (string) $data->sender->getChatomId();
@@ -68,7 +68,7 @@ final readonly class BroadcastMessage implements MessagePipe
                     'body' => $message->body,
                     'client_message_id' => $message->client_message_id,
                 ],
-                panel: $panelId,
+                space: $spaceId,
                 actorId: $senderId,
                 resourceRevision: $revision,
                 channelPosition: is_numeric($position) ? (int) $position : null,

@@ -27,9 +27,9 @@ use Illuminate\Support\Facades\Event;
 /**
  * Proves the F4 realtime bridge BroadcastDomainEvents: the subscriber registered in
  * ChatomServiceProvider::boot fans each post-commit domain mutation out over the
- * panel's BroadcastDriver. The driver is a spy registered on the singleton
- * ChatManager (the same pattern PanelDriverOverrideTest / MessagePipelineAtomicityTest
- * use) and pointed at by chatom.drivers.broadcast='spy', so a default-panel mutation
+ * space's BroadcastDriver. The driver is a spy registered on the singleton
+ * ChatManager (the same pattern SpaceDriverOverrideTest / MessagePipelineAtomicityTest
+ * use) and pointed at by chatom.drivers.broadcast='spy', so a default-space mutation
  * routes the after-commit fan-out into the spy with the documented event name and
  * payload.
  *
@@ -43,7 +43,7 @@ use Illuminate\Support\Facades\Event;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Route the default panel's broadcast fan-out into the spy registered below.
+    // Route the default space's broadcast fan-out into the spy registered below.
     config()->set('chatom.drivers.broadcast', 'spy');
 });
 

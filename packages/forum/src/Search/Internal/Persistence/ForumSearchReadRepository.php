@@ -9,7 +9,7 @@ use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 /**
  * Read side of the forum search projection: the portable, faceted, cursor-safe scan
  * over chatom_forum_search_document behind GET /forum/search. Opens no transactions and
- * performs no mutations. It resolves the FORUM panel's messages table through the
+ * performs no mutations. It resolves the FORUM space's messages table through the
  * registry (never a hardcoded ::class) so the visibility join lands in the isolated
  * forum schema.
  *
@@ -52,7 +52,7 @@ final readonly class ForumSearchReadRepository
     private const RELEVANCE_LIMIT = 50;
 
     public function __construct(
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
     ) {}
 
     /**
@@ -279,7 +279,7 @@ final readonly class ForumSearchReadRepository
      * non-moderator, keep them for a moderator — consistent with the topic post list
      * (ForumPostReadRepository). The status lives on the live message, not the projection
      * (the projection is not re-driven on a status flip), so the gate JOINS the forum
-     * panel's messages table and filters status there. The join is equality-joined on
+     * space's messages table and filters status there. The join is equality-joined on
      * message_id, so it never fans out; the SELECT (document columns + the topic alias)
      * is fixed in applyTopicJoin so hydration stays on the search-document model and the
      * cursor key never changes.
@@ -289,7 +289,7 @@ final readonly class ForumSearchReadRepository
     private function applyVisibility(Builder $builder, bool $includeHidden): void
     {
         $document = ForumSearchDocument::TABLE;
-        $messages = $this->panelTable('messages');
+        $messages = $this->spaceTable('messages');
 
         $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");
 
@@ -328,14 +328,14 @@ final readonly class ForumSearchReadRepository
     }
 
     /**
-     * The physical name of a forum-panel table, resolved from the PanelRegistry — the
-     * single source shared with the provider, the per-panel models and the side-table
+     * The physical name of a forum-space table, resolved from the SpaceRegistry — the
+     * single source shared with the provider, the per-space models and the side-table
      * migrations. Resolved lazily at call time so it binds after the registry is built.
      */
-    private function panelTable(string $entity): string
+    private function spaceTable(string $entity): string
     {
-        return $this->panels
-            ->get((string) config('chatom-forum.panel', 'forum'))
+        return $this->spaces
+            ->get((string) config('chatom-forum.space', 'forum'))
             ->table($entity);
     }
 

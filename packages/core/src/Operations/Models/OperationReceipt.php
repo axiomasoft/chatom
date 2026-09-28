@@ -8,10 +8,10 @@ use Chatom\Configuration\Config;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One durable receipt row on the panel connection (D19). Identity is the
+ * One durable receipt row on the space connection (D19). Identity is the
  * composite `receipt_key`, not a surrogate id.
  *
- * @property string $panel_id
+ * @property string $space
  * @property string $actor_namespace
  * @property string $actor_id
  * @property string $operation

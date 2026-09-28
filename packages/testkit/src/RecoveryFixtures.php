@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 
 function recoveryActor(string $id): Chatable
 {
@@ -61,11 +61,11 @@ function recoveryChannel(array $memberIds): Channel
  */
 function recoveryContext(Chatable $actor, string $channelId, array $capabilities = []): OperationContext
 {
-    $connection = app(PanelRegistry::class)->get('default')->connectionName();
+    $connection = app(SpaceRegistry::class)->get('default')->connectionName();
 
     return new OperationContext(
         operationId: 'recovery.snapshot',
-        panelId: 'default',
+        spaceId: 'default',
         connection: $connection,
         actor: $actor,
         channelId: $channelId,

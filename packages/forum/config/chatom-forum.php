@@ -16,17 +16,17 @@ declare(strict_types=1);
 
 return [
     /*
-    | The chatom panel this package owns and registers on chatom.panels. The forum
-    | runs on its OWN panel (D12 per-panel opt-in) so its channels/messages/members
+    | The chatom space this package owns and registers on chatom.spaces. The forum
+    | runs on its OWN space (D12 per-space opt-in) so its channels/messages/members
     | live in isolated forum_* tables, separate from the default chat messenger.
-    | This is the SINGLE source for the panel name — every other forum reference
-    | (the panel provider, the per-panel models, the side-table migrations) reads
-    | config('chatom-forum.panel'). A host app may RENAME it to any dedicated name before the
-    | registry builds. It must NOT be 'default': the forum requires its own panel, and
-    | sharing the default messenger panel is unsupported in v1 (the provider throws
-    | ForumPanelMisconfiguredException fail-fast rather than silently clobbering it).
+    | This is the SINGLE source for the space name — every other forum reference
+    | (the space provider, the per-space models, the side-table migrations) reads
+    | config('chatom-forum.space'). A host app may RENAME it to any dedicated name before the
+    | registry builds. It must NOT be 'default': the forum requires its own space, and
+    | sharing the default messenger space is unsupported in v1 (the provider throws
+    | ForumSpaceMisconfiguredException fail-fast rather than silently clobbering it).
     */
-    'panel' => 'forum',
+    'space' => 'forum',
 
     // Optional named Laravel connection for both forum core tables and sidecars.
     // Null follows database.default.

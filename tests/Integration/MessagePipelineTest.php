@@ -33,7 +33,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives the message vertical end-to-end on the default panel against the real
+ * Drives the message vertical end-to-end on the default space against the real
  * SQLite schema with Null drivers: MessageService -> SendMessagePipeline -> the
  * 10 pipes -> EloquentMessageRepository / EloquentChannelRepository, plus the
  * cancellable MessageSending veto, the transactional webhook outbox and the
@@ -52,7 +52,7 @@ beforeEach(function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Helpers — Chatable stub + channel/member fixtures on the default panel
+// Helpers — Chatable stub + channel/member fixtures on the default space
 // ---------------------------------------------------------------------------
 
 /**

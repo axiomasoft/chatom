@@ -17,7 +17,7 @@ final class RepairCommand extends Command
 {
     protected $signature = 'chatom:repair
         {projection : PRJ-* code}
-        {--panel=default : Panel id}
+        {--space=default : Space id}
         {--id=* : Finite channel or message ids}
         {--from= : Resume after this id}
         {--digest= : Manifest digest from dry-run}
@@ -43,7 +43,7 @@ final class RepairCommand extends Command
         $from = $this->option('from');
         $digest = $this->option('digest');
         $scope = new RepairScope(
-            panelId: (string) $this->option('panel'),
+            spaceId: (string) $this->option('space'),
             projection: $code,
             ids: $ids,
             actor: new ActorIdentity(namespace: 'operator', id: (string) $this->option('actor')),

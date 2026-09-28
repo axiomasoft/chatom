@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
 /**
- * Default-panel members table. Column source is PanelTablesBuilder (shared with
- * generated per-panel schema). The default panel keeps participants enabled.
+ * Default-space members table. Column source is SpaceTablesBuilder (shared with
+ * generated per-space schema). The default space keeps participants enabled.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        (new PanelTablesBuilder)->createTable(panel: $this->panel(), entity: 'members');
+        (new SpaceTablesBuilder)->createTable(space: $this->space(), entity: 'members');
     }
 
     public function down(): void
     {
-        (new PanelTablesBuilder)->dropTable(panel: $this->panel(), entity: 'members');
+        (new SpaceTablesBuilder)->dropTable(space: $this->space(), entity: 'members');
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 };

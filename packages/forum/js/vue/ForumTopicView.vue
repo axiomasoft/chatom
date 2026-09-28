@@ -168,7 +168,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 .chatom-forum-topic {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   color: var(--chatom-color-text, #111);
   font-family: var(--chatom-font-sans, system-ui, sans-serif);
 }
@@ -176,7 +176,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 .chatom-forum-topic__header {
   display: flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-topic__title {
@@ -186,7 +186,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 }
 
 .chatom-forum-topic__solved {
-  padding: 0 var(--chatom-space-2, 0.5rem);
+  padding: 0 var(--chatom-spacing-2, 0.5rem);
   border-radius: var(--chatom-radius-full, 9999px);
   background: var(--chatom-color-online, #16a34a);
   color: var(--chatom-color-text-on-primary, #fff);
@@ -197,7 +197,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 .chatom-forum-topic__posts {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-topic__error {
@@ -212,7 +212,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 
 .chatom-forum-topic__more {
   align-self: center;
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-4, 1rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-4, 1rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -229,12 +229,12 @@ const hasPosts = computed(() => posts.value.length > 0);
 .chatom-forum-topic__composer {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-forum-topic__reply-input {
   inline-size: 100%;
-  padding: var(--chatom-space-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);
@@ -245,7 +245,7 @@ const hasPosts = computed(() => posts.value.length > 0);
 
 .chatom-forum-topic__reply-submit {
   align-self: flex-end;
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-4, 1rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-4, 1rem);
   border: none;
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-primary, #2563eb);

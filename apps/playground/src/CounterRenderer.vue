@@ -95,8 +95,8 @@ async function increment(): Promise<void> {
 .counter-ext {
   display: inline-flex;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 8px);
   background: var(--chatom-color-surface, #fff);

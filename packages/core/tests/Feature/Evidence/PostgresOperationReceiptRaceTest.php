@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
@@ -20,10 +20,10 @@ it('gives one session the receipt and the other a replay without 25P02', functio
     config()->set('database.connections.receipt_race', $config);
     DB::purge('receipt_race');
     $race = DB::connection('receipt_race');
-    $panel = (new Panel)->id('race')->connection('receipt_race')->tablePrefix($prefix);
+    $space = (new Space)->id('race')->connection('receipt_race')->tablePrefix($prefix);
 
     try {
-        (new PanelTablesBuilder)->createTable(panel: $panel, entity: 'receipts');
+        (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
         Schema::connection('receipt_race')->create($prefix.'_side', function ($table): void {
             $table->string('id')->primary();
         });
@@ -54,8 +54,8 @@ it('gives one session the receipt and the other a replay without 25P02', functio
             ->and($outcomes['A']['status'])->toBe('ok')
             ->and($outcomes['A']['code'])->toBe('created')
             ->and($race->table($prefix.'_side')->count())->toBe(1)
-            ->and($race->table($panel->table('receipts'))->count())->toBe(1)
-            ->and($race->table($panel->table('receipts'))->value('state'))->toBe('committed');
+            ->and($race->table($space->table('receipts'))->count())->toBe(1)
+            ->and($race->table($space->table('receipts'))->value('state'))->toBe('committed');
 
         $loser = $outcomes['B']['status'];
 
@@ -74,7 +74,7 @@ it('gives one session the receipt and the other a replay without 25P02', functio
 
         Schema::connection('receipt_race')->dropIfExists($prefix.'_gate');
         Schema::connection('receipt_race')->dropIfExists($prefix.'_side');
-        Schema::connection('receipt_race')->dropIfExists($panel->table('receipts'));
+        Schema::connection('receipt_race')->dropIfExists($space->table('receipts'));
         DB::purge('receipt_race');
     }
 })->with([

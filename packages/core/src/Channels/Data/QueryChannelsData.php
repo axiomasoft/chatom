@@ -11,7 +11,7 @@ final readonly class QueryChannelsData
 {
     public function __construct(
         public ?string $type = null,
-        public ?string $panel = null,
+        public ?string $space = null,
         public bool $includeArchived = false,
         public ?string $cursor = null,
         public int $limit = 50,

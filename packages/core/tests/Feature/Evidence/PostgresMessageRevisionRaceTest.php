@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -14,21 +14,21 @@ use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 it('rejects a concurrent edit at the same expected revision', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('message_revision_race');
+    IsolatedSpaceDatabase::register('message_revision_race');
     $config = config('database.connections.message_revision_race');
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'e56304e6-b54e-47f0-ba31-897fcb5d783a';
     $messageId = 'f56304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'd56304e6-b54e-47f0-ba31-897fcb5d783a';
 
-    $panel = (new Panel)->id('default')->connection('message_revision_race');
-    (new PanelTablesBuilder)->createAll($panel);
+    $space = (new Space)->id('default')->connection('message_revision_race');
+    (new SpaceTablesBuilder)->createAll($space);
     Schema::connection('message_revision_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });

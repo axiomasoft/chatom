@@ -36,8 +36,8 @@ Chatom::messages();       // MessageService
 Chatom::reactions();      // ReactionService
 Chatom::pins();           // PinService
 Chatom::readReceipts();   // ReadReceiptService
-Chatom::panel('default'); // Panel
-Chatom::panels();         // PanelRegistry
+Chatom::space('default'); // Space
+Chatom::spaces();         // SpaceRegistry
 ```
 
 | Proxy | Returns | Notes |
@@ -47,14 +47,14 @@ Chatom::panels();         // PanelRegistry
 | `reactions(): ReactionService` | `ReactionService` | Add/remove/summarize reactions. |
 | `pins(): PinService` | `PinService` | Pin/unpin, paginate pinned messages. |
 | `readReceipts(): ReadReceiptService` | `ReadReceiptService` | Read-cursor tracking. |
-| `panel(string $name = 'default'): Panel` | `Panel` | Resolves a named panel; throws `UnknownPanelException` on an unknown name — the throw is part of the contract, not an implementation detail. |
-| `panels(): PanelRegistry` | `PanelRegistry` | The panel registry itself; its own surface is documented separately. |
+| `space(string $name = 'default'): Space` | `Space` | Resolves a named space; throws `UnknownSpaceException` on an unknown name — the throw is part of the contract, not an implementation detail. |
+| `spaces(): SpaceRegistry` | `SpaceRegistry` | The space registry itself; its own surface is documented separately. |
 
 Two capabilities that used to live on the facade — `typing()` and `presence()` — belong to the presence domain and are **not** part of the core facade. When the `chatom-presence` package is not installed, resolving them fails loud with a `MissingChatomPackageException` naming the package to install; there is no silent `null`. Once the package is installed, it exposes its own facade with its own `@method` docblock, governed by the same parity rule as core.
 
 ### Freezing rule: services, not interfaces
 
-A proxy method is frozen by **return type of a concrete `final readonly` service class**, not by an interface. Services are orchestration, not a swap-seam: replacing `MessageService` would let a consumer bypass the send pipeline and, with it, channel-type grants, slow-mode and content validation — exactly the guarantees the core promises. Extension happens through the declared seams (pipes, panels, extensions), never by swapping the orchestrator out from under the facade.
+A proxy method is frozen by **return type of a concrete `final readonly` service class**, not by an interface. Services are orchestration, not a swap-seam: replacing `MessageService` would let a consumer bypass the send pipeline and, with it, channel-type grants, slow-mode and content validation — exactly the guarantees the core promises. Extension happens through the declared seams (pipes, spaces, extensions), never by swapping the orchestrator out from under the facade.
 
 Storage is the one place a swap-seam does exist, and that is precisely why repositories are **not** exposed on the facade at all (see below) — the seam is `bind()` in the container, not a facade proxy.
 
@@ -67,7 +67,7 @@ Each omission protects an invariant that direct access would break:
 - **Drivers** (`BroadcastDriver`, `PushDriver`, `SearchDriver`, `StorageDriver`, `PresenceStore`) and the manager itself — the driver axis is configuration-driven (`chatom.drivers.*`, config-cache safe); calling a driver directly, bypassing the owning service, would skip transactional guarantees (after-commit dispatch, idempotency).
 - **Internal mechanism services** (`SenderAuthorization`, `MessageExtensionResolver`, `ViewerProjection`, `DocumentValidator`, `ExtensionActionService`, `IdStrategyResolver`) — these are internals that change with every behavior change in the core, not consumer-facing capabilities. Some of them do expose a contract *for feature packages* — that is an extension point, not a facade entry.
 - **Eloquent models and the query builder** — a model reaches the consumer as a *value* returned by a service; the facade never hands out a query builder, which would make table shape part of the public contract before it is finalized.
-- **Panel/type registries for writes beyond `panels()`** — the one supported registration path is FQCN strings in `chatom.panels` config (config-cache safe); there is no second, runtime-only registration path through the facade.
+- **Space/type registries for writes beyond `spaces()`** — the one supported registration path is FQCN strings in `chatom.spaces` config (config-cache safe); there is no second, runtime-only registration path through the facade.
 
 ### Docblock/implementation parity rule
 
@@ -116,7 +116,7 @@ Every contract is transport-agnostic and, wherever it addresses a chat entity, w
 :::
 
 ::: tip Full method signatures
-This table summarizes each contract's purpose and package placement, which is the level of detail available consistently across the whole catalog. For the five driver contracts, full method signatures are documented in [Drivers reference](/reference/drivers). Signatures for the remaining contracts follow the same conventions used throughout the codebase — scalar `string|int` identifiers for entities, a trailing `?string $panel = null` on identifier-based methods, `?int $limit = null` defaulting to `chatom.pagination.default_limit` — and are canonicalized exactly in the [API snapshot](/reference/api-snapshot) rather than restated here.
+This table summarizes each contract's purpose and package placement, which is the level of detail available consistently across the whole catalog. For the five driver contracts, full method signatures are documented in [Drivers reference](/reference/drivers). Signatures for the remaining contracts follow the same conventions used throughout the codebase — scalar `string|int` identifiers for entities, a trailing `?string $space = null` on identifier-based methods, `?int $limit = null` defaulting to `chatom.pagination.default_limit` — and are canonicalized exactly in the [API snapshot](/reference/api-snapshot) rather than restated here.
 :::
 
 ## Public data objects

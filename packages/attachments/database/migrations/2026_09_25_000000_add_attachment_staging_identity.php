@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Schema\AttachmentStagingSchema;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
@@ -12,8 +12,8 @@ return new class extends Migration
     {
         $schema = new AttachmentStagingSchema;
 
-        foreach (app(PanelRegistry::class)->all() as $panel) {
-            $schema->apply($panel);
+        foreach (app(SpaceRegistry::class)->all() as $space) {
+            $schema->apply($space);
         }
     }
 

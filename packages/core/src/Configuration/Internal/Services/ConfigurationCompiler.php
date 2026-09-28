@@ -13,10 +13,10 @@ use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Contracts\IdStrategy;
-use Chatom\Spaces\ChatPanelProvider;
+use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 
 /**
  * Pure config → RuntimeDefinitions compiler (D05/D06). No database, no network,
@@ -40,8 +40,8 @@ final class ConfigurationCompiler
         'drivers',
         'presence',
         'pagination',
-        'panels',
-        'default_panel',
+        'spaces',
+        'default_space',
         'migrations',
         'extra_data',
         'messages',
@@ -109,7 +109,7 @@ final class ConfigurationCompiler
         $extensionConfig = is_array($config['extensions'] ?? null) ? $config['extensions'] : [];
         $extensions = ExtensionRegistry::fromConfig($extensionConfig);
 
-        $panels = self::compilePanels(
+        $spaces = self::compileSpaces(
             config: $config,
             tableNames: $tableNames,
             models: $models,
@@ -119,7 +119,7 @@ final class ConfigurationCompiler
         );
 
         $capabilities = CapabilityCompiler::compile(
-            panels: $panels,
+            spaces: $spaces,
             extensions: $extensions,
             config: $config,
         );
@@ -132,12 +132,12 @@ final class ConfigurationCompiler
             'pipeline' => self::pipelinePipes($config),
             'channel_types' => array_keys($channelTypes->all()),
             'extensions' => array_keys($extensions->all()),
-            'panels' => self::panelDigest($panels->all()),
+            'spaces' => self::spaceDigest($spaces->all()),
             'capabilities' => self::capabilityDigest($capabilities),
         ]);
 
         return new RuntimeDefinitions(
-            panels: $panels,
+            spaces: $spaces,
             channelTypes: $channelTypes,
             extensions: $extensions,
             capabilities: $capabilities,
@@ -174,38 +174,38 @@ final class ConfigurationCompiler
      * @param  array<string, string>  $models
      * @param  list<string>  $providedFeatures
      */
-    private static function compilePanels(
+    private static function compileSpaces(
         array $config,
         array $tableNames,
         array $models,
         string $defaultIdStrategy,
         ChannelTypeRegistry $channelTypes,
         array $providedFeatures,
-    ): PanelRegistry {
-        $defaultClass = $config['default_panel'] ?? null;
+    ): SpaceRegistry {
+        $defaultClass = $config['default_space'] ?? null;
 
         if (! is_string($defaultClass) || $defaultClass === '') {
-            throw new InvalidConfigurationException('chatom.default_panel must be a ChatPanelProvider FQCN.');
+            throw new InvalidConfigurationException('chatom.default_space must be a ChatSpaceProvider FQCN.');
         }
 
-        self::assertClass($defaultClass, ChatPanelProvider::class, 'default_panel');
+        self::assertClass($defaultClass, ChatSpaceProvider::class, 'default_space');
 
         /** @var array<int, mixed> $providerClasses */
-        $providerClasses = is_array($config['panels'] ?? null) ? $config['panels'] : [];
+        $providerClasses = is_array($config['spaces'] ?? null) ? $config['spaces'] : [];
 
         $builders = [];
         $register = static function (string $class) use (&$builders): void {
-            /** @var class-string<ChatPanelProvider> $class */
+            /** @var class-string<ChatSpaceProvider> $class */
             $provider = new $class;
             $built = $provider->resolve();
             $id = $built->getId();
 
             if ($id === '') {
-                throw new InvalidConfigurationException("Panel provider [{$class}] did not set an id.");
+                throw new InvalidConfigurationException("Space provider [{$class}] did not set an id.");
             }
 
             if (array_key_exists($id, $builders)) {
-                throw new InvalidConfigurationException("Duplicate panel id [{$id}].");
+                throw new InvalidConfigurationException("Duplicate space id [{$id}].");
             }
 
             $builders[$id] = $built;
@@ -215,14 +215,14 @@ final class ConfigurationCompiler
 
         foreach ($providerClasses as $class) {
             if (! is_string($class) || $class === '') {
-                throw new InvalidConfigurationException('chatom.panels must be a list of ChatPanelProvider FQCNs.');
+                throw new InvalidConfigurationException('chatom.spaces must be a list of ChatSpaceProvider FQCNs.');
             }
 
             if ($class === $defaultClass) {
                 continue;
             }
 
-            self::assertClass($class, ChatPanelProvider::class, 'panels');
+            self::assertClass($class, ChatSpaceProvider::class, 'spaces');
             $register($class);
         }
 
@@ -236,7 +236,7 @@ final class ConfigurationCompiler
             $prefix = $builder->tablePrefixValue();
 
             if ($prefix !== null) {
-                self::assertSqlIdentifier($prefix, "panels.{$id}.tablePrefix");
+                self::assertSqlIdentifier($prefix, "spaces.{$id}.tablePrefix");
             }
 
             $materialized = $builder->materialize(
@@ -247,15 +247,15 @@ final class ConfigurationCompiler
             );
 
             foreach ($tableNames as $key => $unused) {
-                self::assertSqlIdentifier($materialized->table($key), "panels.{$id}.tables.{$key}");
+                self::assertSqlIdentifier($materialized->table($key), "spaces.{$id}.tables.{$key}");
             }
 
-            self::assertPipes($materialized->extraPipes(), "panels.{$id}.pipes");
+            self::assertPipes($materialized->extraPipes(), "spaces.{$id}.pipes");
             $override = $materialized->pipelineOverride();
 
             if ($override !== null) {
-                self::assertPipes($override, "panels.{$id}.pipeline");
-                SendMessagePipeline::assertMandatoryStages($override, "panels.{$id}.pipeline");
+                self::assertPipes($override, "spaces.{$id}.pipeline");
+                SendMessagePipeline::assertMandatoryStages($override, "spaces.{$id}.pipeline");
             }
 
             $allowed = $materialized->allowedChannelTypes();
@@ -264,7 +264,7 @@ final class ConfigurationCompiler
                 foreach ($allowed as $type) {
                     if (! $channelTypes->has($type)) {
                         throw new InvalidConfigurationException(
-                            "Panel [{$id}] allows unknown channel type [{$type}].",
+                            "Space [{$id}] allows unknown channel type [{$type}].",
                         );
                     }
                 }
@@ -272,7 +272,7 @@ final class ConfigurationCompiler
 
             if (! $channelTypes->has($materialized->channelTypeKey())) {
                 throw new InvalidConfigurationException(
-                    "Panel [{$id}] uses unknown channel type [{$materialized->channelTypeKey()}].",
+                    "Space [{$id}] uses unknown channel type [{$materialized->channelTypeKey()}].",
                 );
             }
 
@@ -281,38 +281,38 @@ final class ConfigurationCompiler
 
         self::assertStorageIsolation($frozen);
 
-        $registry = new PanelRegistry;
+        $registry = new SpaceRegistry;
 
-        foreach ($frozen as $panel) {
-            $registry->register($panel);
+        foreach ($frozen as $space) {
+            $registry->register($space);
         }
 
         return $registry;
     }
 
     /**
-     * @param  array<string, Panel>  $panels
+     * @param  array<string, Space>  $spaces
      */
-    private static function assertStorageIsolation(array $panels): void
+    private static function assertStorageIsolation(array $spaces): void
     {
         $owners = [];
 
-        foreach ($panels as $id => $panel) {
-            $fingerprint = $panel->storageFingerprint();
-            $aliasOf = $panel->aliasOfId();
+        foreach ($spaces as $id => $space) {
+            $fingerprint = $space->storageFingerprint();
+            $aliasOf = $space->aliasOfId();
 
             if ($aliasOf !== null) {
-                if (! array_key_exists($aliasOf, $panels)) {
+                if (! array_key_exists($aliasOf, $spaces)) {
                     throw new InvalidConfigurationException(
-                        "Panel [{$id}] aliases unknown panel [{$aliasOf}].",
+                        "Space [{$id}] aliases unknown space [{$aliasOf}].",
                     );
                 }
 
-                $target = $panels[$aliasOf];
+                $target = $spaces[$aliasOf];
 
                 if ($target->storageFingerprint() !== $fingerprint) {
                     throw new InvalidConfigurationException(
-                        "Panel [{$id}] aliases [{$aliasOf}] but does not share its storage identity.",
+                        "Space [{$id}] aliases [{$aliasOf}] but does not share its storage identity.",
                     );
                 }
 
@@ -321,7 +321,7 @@ final class ConfigurationCompiler
 
             if (array_key_exists($fingerprint, $owners)) {
                 throw new SharedStorageException(
-                    "Panel [{$id}] shares storage with [{$owners[$fingerprint]}]; name it as an alias with aliasOf() or give it dedicated tables or a distinct connection.",
+                    "Space [{$id}] shares storage with [{$owners[$fingerprint]}]; name it as an alias with aliasOf() or give it dedicated tables or a distinct connection.",
                 );
             }
 
@@ -336,15 +336,15 @@ final class ConfigurationCompiler
     {
         $out = [];
 
-        foreach ($capabilities->all() as $panelId => $panelCapabilities) {
+        foreach ($capabilities->all() as $spaceId => $spaceCapabilities) {
             $states = [];
 
-            foreach ($panelCapabilities->all() as $name => $state) {
+            foreach ($spaceCapabilities->all() as $name => $state) {
                 $states[$name] = $state->value;
             }
 
             ksort($states);
-            $out[$panelId] = $states;
+            $out[$spaceId] = $states;
         }
 
         ksort($out);
@@ -353,20 +353,20 @@ final class ConfigurationCompiler
     }
 
     /**
-     * @param  array<string, Panel>  $panels
+     * @param  array<string, Space>  $spaces
      * @return array<string, array<string, mixed>>
      */
-    private static function panelDigest(array $panels): array
+    private static function spaceDigest(array $spaces): array
     {
         $out = [];
 
-        foreach ($panels as $id => $panel) {
-            $storage = $panel->storage();
+        foreach ($spaces as $id => $space) {
+            $storage = $space->storage();
             $out[$id] = [
-                'alias_of' => $panel->aliasOfId(),
-                'channel_type' => $panel->channelTypeKey(),
+                'alias_of' => $space->aliasOfId(),
+                'channel_type' => $space->channelTypeKey(),
                 'connection' => $storage->connection,
-                'id_strategy' => $panel->idStrategyKey(),
+                'id_strategy' => $space->idStrategyKey(),
                 'tables' => [
                     'channels' => $storage->channels,
                     'members' => $storage->members,

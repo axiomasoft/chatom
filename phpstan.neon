@@ -23,20 +23,20 @@ parameters:
     reportUnmatchedIgnoredErrors: true
 
     ignoreErrors:
-        # HasChatomPanel is a consumer-facing concern (D13): the SCAFFOLDED per-panel
+        # HasChatomSpace is a consumer-facing concern (D13): the SCAFFOLDED per-space
         # models (app/Chatom/Models/*) and the test suite use it, plus the concrete
-        # per-panel models inside packages/*/src (e.g. ForumChannel). It is exercised
+        # per-space models inside packages/*/src (e.g. ForumChannel). It is exercised
         # green by Pest.
 
-        # The property_exists() guards in HasChatomPanel keep the concern inert for a
-        # scaffolded model that declares NEITHER $chatomPanel nor $chatomEntity. When
-        # the trait is analysed in the context of a CONCRETE per-panel model (e.g.
+        # The property_exists() guards in HasChatomSpace keep the concern inert for a
+        # scaffolded model that declares NEITHER $chatomSpace nor $chatomEntity. When
+        # the trait is analysed in the context of a CONCRETE per-space model (e.g.
         # ForumChannel/ForumMessage) that declares the typed property, PHPStan narrows
         # the guard to always-true — a context-specific narrowing, not dead code: the
         # guard is still required for the no-property case. Suppressed for this file.
         -
             identifier: function.alreadyNarrowedType
-            path: packages/core/src/Spaces/Models/Concerns/HasChatomPanel.php
+            path: packages/core/src/Spaces/Models/Concerns/HasChatomSpace.php
 
         # Companion registers this relation through Message::resolveRelationUsing;
         # Larastan checks declared methods and cannot see dynamic resolvers.

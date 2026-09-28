@@ -7,15 +7,15 @@ namespace Chatom\Attachments\Legacy;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator
 {
     /** @param array<string,mixed> $config */
-    public function state(Panel $panel, array $config): CapabilityState
+    public function state(Space $space, array $config): CapabilityState
     {
-        if (! $panel->featureEnabled('attachments')) {
+        if (! $space->featureEnabled('attachments')) {
             return CapabilityState::Disabled;
         }
 

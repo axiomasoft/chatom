@@ -38,8 +38,8 @@ final class CounterExtension extends Model
     use HasChatomKey;
 
     /**
-     * The fixture child table. A real kind resolves this through its panel table
-     * map / prefix; the fixture pins one default-panel name.
+     * The fixture child table. A real kind resolves this through its space table
+     * map / prefix; the fixture pins one default-space name.
      */
     public const TABLE = 'chatom_test_counter_extensions';
 

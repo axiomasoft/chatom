@@ -48,7 +48,7 @@ use Illuminate\Testing\TestResponse;
  * Mirrors ExtensionActionRoundTripTest's harness: header-driven UserResolver
  * (X-Chatom-Actor), a spy BroadcastDriver registered as 'spy', and
  * CounterExtensionFixture::install()/uninstall() owning the child table outside the
- * RefreshDatabase-managed default-panel schema. Helper names are prefixed `fix*` to
+ * RefreshDatabase-managed default-space schema. Helper names are prefixed `fix*` to
  * avoid colliding with the round-trip file's top-level helpers (Pest loads both into
  * one process).
  */

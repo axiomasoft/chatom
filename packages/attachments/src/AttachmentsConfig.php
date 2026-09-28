@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments;
 
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
 final class AttachmentsConfig
 {
@@ -15,8 +15,8 @@ final class AttachmentsConfig
         return is_string($disk) && $disk !== '' ? $disk : null;
     }
 
-    public static function setting(Panel $panel, string $key, mixed $default = null): mixed
+    public static function setting(Space $space, string $key, mixed $default = null): mixed
     {
-        return $panel->settingValue('attachments.'.$key, config('chatom-attachments.'.$key, $default));
+        return $space->settingValue('attachments.'.$key, config('chatom-attachments.'.$key, $default));
     }
 }

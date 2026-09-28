@@ -1,0 +1,436 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Chatable;
+use Chatom\Actors\Contracts\UserResolver;
+use Chatom\Attachments\Models\Attachment;
+use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
+use Chatom\ChatManager;
+use Chatom\Chatom;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Data\SendMessageData;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Events\MessageEdited;
+use Chatom\Messages\Exceptions\RateLimitExceededException;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
+use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Internal\Services\TypingService;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Exceptions\UnknownSpaceException;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+uses(RefreshDatabase::class);
+
+afterEach(function (): void {
+    IsolatedSpaceDatabase::tearDown();
+});
+
+function scopeBoundActor(string|int $id): Chatable
+{
+    return new class($id) implements Chatable
+    {
+        public function __construct(private readonly string|int $id) {}
+
+        public function getChatomId(): string|int
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor '.$this->id;
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $resolver = new class implements UserResolver
+    {
+        public function resolveFromRequest(Request $request): ?Chatable
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : scopeBoundActor($id);
+        }
+
+        public function resolveById(string|int $id): ?Chatable
+        {
+            return scopeBoundActor($id);
+        }
+    };
+
+    config()->set('chatom.user.resolver', $resolver::class);
+    app()->instance($resolver::class, $resolver);
+    config()->set('chatom.drivers.broadcast', 'null');
+});
+
+/**
+ * @return array<string, string>
+ */
+function scopeBoundHeaders(string|int $actorId): array
+{
+    return ['X-Chatom-Actor' => (string) $actorId];
+}
+
+function scopeBoundUrl(string $name, array $parameters = []): string
+{
+    return route('chatom.'.$name, $parameters);
+}
+
+function scopeBoundBindSpaces(Space $alpha, Space $beta): void
+{
+    $registry = new SpaceRegistry;
+    $registry->register((new Space)->id('default')->channelType('messaging'));
+    $registry->register($alpha);
+    $registry->register($beta);
+    app()->instance(SpaceRegistry::class, $registry);
+    app()->forgetInstance(Chatom::class);
+}
+
+function scopeBoundIsolatedPair(): array
+{
+    IsolatedSpaceDatabase::register('scope_alpha');
+    IsolatedSpaceDatabase::register('scope_beta');
+
+    $alpha = (new Space)
+        ->id('alpha')
+        ->connection('scope_alpha')
+        ->channelType('messaging')
+        ->setting('slow_mode', 60)
+        ->models([
+            'channel' => ScopeBoundAlphaChannel::class,
+            'member' => ScopeBoundAlphaMember::class,
+            'message' => ScopeBoundAlphaMessage::class,
+            'attachment' => ScopeBoundAlphaAttachment::class,
+        ]);
+    $beta = (new Space)
+        ->id('beta')
+        ->connection('scope_beta')
+        ->channelType('messaging')
+        ->setting('slow_mode', 60)
+        ->models([
+            'channel' => ScopeBoundBetaChannel::class,
+            'member' => ScopeBoundBetaMember::class,
+            'message' => ScopeBoundBetaMessage::class,
+            'attachment' => ScopeBoundBetaAttachment::class,
+        ]);
+
+    scopeBoundBindSpaces($alpha, $beta);
+    (new SpaceTablesBuilder)->createAll($alpha);
+    (new SpaceTablesBuilder)->createAll($beta);
+
+    return [$alpha, $beta];
+}
+
+function scopeBoundSeat(string $space, Chatable $sender, string $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb'): Channel
+{
+    $channelClass = $space === 'alpha' ? ScopeBoundAlphaChannel::class : ScopeBoundBetaChannel::class;
+    $memberClass = $space === 'alpha' ? ScopeBoundAlphaMember::class : ScopeBoundBetaMember::class;
+
+    $channel = $channelClass::query()->create([
+        'id' => $channelId,
+        'type' => 'messaging',
+        'created_by' => (string) $sender->getChatomId(),
+    ]);
+
+    $memberClass::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Owner,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+function scopeBoundDefaultChannel(string|int $actorId): Channel
+{
+    $channel = Channel::query()->create([
+        'type' => 'messaging',
+        'created_by' => (string) $actorId,
+    ]);
+
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(),
+        'user_id' => $actorId,
+        'channel_role' => MemberRole::Member,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+
+    return $channel;
+}
+
+it('404s unknown_space for an unknown HTTP selector before lookup', function (): void {
+    $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+    $channel = scopeBoundDefaultChannel($actorId);
+
+    $response = $this->getJson(
+        scopeBoundUrl('channels.show', ['channel' => $channel->getKey(), 'space' => 'ghost']),
+        scopeBoundHeaders($actorId),
+    );
+
+    $response->assertNotFound()
+        ->assertJson(['error' => 'unknown_space']);
+
+    expect($response->json('message'))->not->toContain((string) $channel->getKey())
+        ->and($response->json())->not->toHaveKey('data');
+});
+
+it('404s unknown_space for a non-string HTTP selector', function (): void {
+    $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+    $channel = scopeBoundDefaultChannel($actorId);
+
+    $this->getJson(
+        scopeBoundUrl('channels.show', ['channel' => $channel->getKey()]).'?space[]=x',
+        scopeBoundHeaders($actorId),
+    )->assertNotFound()
+        ->assertJson(['error' => 'unknown_space']);
+});
+
+it('lets HTTP and PHP agree on an omitted selector as the default space', function (): void {
+    $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+    $channel = scopeBoundDefaultChannel($actorId);
+
+    $this->getJson(
+        scopeBoundUrl('channels.show', ['channel' => $channel->getKey()]),
+        scopeBoundHeaders($actorId),
+    )->assertOk()
+        ->assertJsonPath('data.id', (string) $channel->getKey());
+
+    $found = app(ChannelService::class)->find(id: (string) $channel->getKey(), space: null);
+
+    expect($found)->not->toBeNull()
+        ->and((string) $found->getKey())->toBe((string) $channel->getKey());
+});
+
+it('throws UnknownSpaceException for an unknown PHP space selector', function (): void {
+    expect(fn () => app(ChannelService::class)->find(id: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb', space: 'ghost'))
+        ->toThrow(UnknownSpaceException::class, 'Unknown chatom space [ghost].');
+
+    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+        channelId: 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
+        sender: scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa'),
+        body: 'nope',
+        space: 'ghost',
+    )))->toThrow(UnknownSpaceException::class);
+});
+
+it('does not disclose a foreign overlapping channel id on the wrong space', function (): void {
+    scopeBoundIsolatedPair();
+    $sender = scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
+    $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
+    scopeBoundSeat('alpha', $sender, $channelId);
+
+    expect(app(ChannelService::class)->find(id: $channelId, space: 'beta'))->toBeNull();
+
+    $response = $this->getJson(
+        scopeBoundUrl('channels.show', ['channel' => $channelId, 'space' => 'beta']),
+        scopeBoundHeaders($sender->getChatomId()),
+    );
+
+    $response->assertNotFound()
+        ->assertJson(['error' => 'channel_not_found']);
+
+    expect($response->json('message'))->toBe("Unknown chatom channel [{$channelId}].")
+        ->and($response->json('message'))->not->toContain('alpha');
+});
+
+it('lets the owner read the overlapping id on its own space', function (): void {
+    scopeBoundIsolatedPair();
+    $sender = scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
+    $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
+    scopeBoundSeat('alpha', $sender, $channelId);
+
+    $this->getJson(
+        scopeBoundUrl('channels.show', ['channel' => $channelId, 'space' => 'alpha']),
+        scopeBoundHeaders($sender->getChatomId()),
+    )->assertOk()
+        ->assertJsonPath('data.id', $channelId);
+});
+
+it('keeps slow-mode cache claims from crossing overlapping channel ids', function (): void {
+    scopeBoundIsolatedPair();
+    $sender = scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
+    $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
+    scopeBoundSeat('alpha', $sender, $channelId);
+    scopeBoundSeat('beta', $sender, $channelId);
+
+    app(MessageService::class)->send(new SendMessageData(
+        channelId: $channelId,
+        sender: $sender,
+        body: 'alpha first',
+        space: 'alpha',
+    ));
+
+    expect(fn () => app(MessageService::class)->send(new SendMessageData(
+        channelId: $channelId,
+        sender: $sender,
+        body: 'alpha too soon',
+        space: 'alpha',
+    )))->toThrow(RateLimitExceededException::class);
+
+    $beta = app(MessageService::class)->send(new SendMessageData(
+        channelId: $channelId,
+        sender: $sender,
+        body: 'beta still allowed',
+        space: 'beta',
+    ));
+
+    expect($beta->body)->toBe('beta still allowed');
+});
+
+it('keeps typing keys from crossing overlapping channel ids', function (): void {
+    scopeBoundIsolatedPair();
+    $sender = scopeBoundActor('aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa');
+    $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
+    $alpha = scopeBoundSeat('alpha', $sender, $channelId);
+    $beta = scopeBoundSeat('beta', $sender, $channelId);
+
+    app(TypingService::class)->start($alpha, $sender);
+
+    expect(app(TypingService::class)->typingIn($alpha)->all())->toBe([(string) $sender->getChatomId()])
+        ->and(app(TypingService::class)->typingIn($beta)->all())->toBe([]);
+});
+
+it('stamps space on broadcast payloads and never defaults an unknown discriminator', function (): void {
+    config()->set('chatom.drivers.broadcast', 'scope-spy');
+
+    $spy = new stdClass;
+    $spy->channelCalls = [];
+
+    app(ChatManager::class)->extend('broadcast', 'scope-spy', static function () use ($spy): BroadcastDriver {
+        return new class($spy) implements BroadcastDriver
+        {
+            public function __construct(private readonly stdClass $spy) {}
+
+            public function toChannel(string $channelId, string $event, array $payload): void
+            {
+                $this->spy->channelCalls[] = [
+                    'channelId' => $channelId,
+                    'event' => $event,
+                    'payload' => $payload,
+                ];
+            }
+
+            public function toUser(string|int $userId, string $event, array $payload): void {}
+
+            public function toPresence(string $channelId, string $event, array $payload): void {}
+        };
+    });
+
+    $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+    $channel = scopeBoundDefaultChannel($actorId);
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'sender_id' => $actorId,
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => 'edited',
+        'space' => 'default',
+    ]);
+
+    app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(message: $message));
+
+    expect($spy->channelCalls)->toHaveCount(1)
+        ->and($spy->channelCalls[0]['payload']['space'])->toBe('default');
+
+    $ghost = new Message;
+    $ghost->setAttribute('space', 'ghost');
+    $ghost->setAttribute('channel_id', $channel->getKey());
+    $ghost->setAttribute('id', $message->getKey());
+    $ghost->type = MessageType::Regular;
+    $ghost->body = 'secret';
+
+    expect(fn () => app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(message: $ghost)))
+        ->toThrow(UnknownSpaceException::class);
+});
+
+class ScopeBoundAlphaChannel extends Channel
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'alpha';
+
+    protected string $chatomEntity = 'channels';
+}
+
+class ScopeBoundAlphaMember extends ChannelMember
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'alpha';
+
+    protected string $chatomEntity = 'members';
+}
+
+class ScopeBoundAlphaMessage extends Message
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'alpha';
+
+    protected string $chatomEntity = 'messages';
+}
+
+class ScopeBoundAlphaAttachment extends Attachment
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'alpha';
+
+    protected string $chatomEntity = 'attachments';
+}
+
+class ScopeBoundBetaChannel extends Channel
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'beta';
+
+    protected string $chatomEntity = 'channels';
+}
+
+class ScopeBoundBetaMember extends ChannelMember
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'beta';
+
+    protected string $chatomEntity = 'members';
+}
+
+class ScopeBoundBetaMessage extends Message
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'beta';
+
+    protected string $chatomEntity = 'messages';
+}
+
+class ScopeBoundBetaAttachment extends Attachment
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'beta';
+
+    protected string $chatomEntity = 'attachments';
+}

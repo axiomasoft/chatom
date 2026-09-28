@@ -97,7 +97,7 @@ final class GoldenWorld implements UserResolver
         $this->posts[] = $topic['first_message_id'];
         foreach (['Reply one', 'Reply two'] as $body) {
             Carbon::setTestNow(now()->addSeconds(10));
-            $this->posts[] = $this->request('chatom.messages.store', ['channel' => $this->topicChannel], ['body' => $body, 'panel' => 'forum'])->assertCreated()->json('data.id');
+            $this->posts[] = $this->request('chatom.messages.store', ['channel' => $this->topicChannel], ['body' => $body, 'space' => 'forum'])->assertCreated()->json('data.id');
         }
     }
 

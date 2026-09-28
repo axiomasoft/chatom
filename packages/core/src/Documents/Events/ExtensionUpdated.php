@@ -12,7 +12,7 @@ use Chatom\Messages\Models\Message;
  * by ExtensionActionService ONLY on a real state transition (the handler signalled
  * `changed`), never on an idempotent no-op, exactly the ReactionAdded discipline.
  *
- * Carries the message (whose channel/panel route the broadcast), the node's
+ * Carries the message (whose channel/space route the broadcast), the node's
  * identity (instanceId/type/version), the extension's resolved post-transition
  * `data`, the acting user id and the action's idempotency_key so the broadcast can
  * be ACTOR-TAGGED: the optimistic actor recognises its own echo (by actor id +

@@ -8,7 +8,7 @@
  *
  * It builds the headless facade itself (the element has no other way to provide
  * one) and tears it down / rebuilds it whenever the *connection-defining* config
- * changes (base URL, auth, panel, injected fetch/transport/echo). Cosmetic config
+ * changes (base URL, auth, space, injected fetch/transport/echo). Cosmetic config
  * (variant, theme, title …) is threaded straight through as props with no rebuild.
  *
  * The root element carries `class="chatom"`, which is the selector the bundled
@@ -65,7 +65,7 @@ const connectionKey = computed(() =>
     actorId: props.config.actorId ?? null,
     authToken: props.config.authToken ?? null,
     actorHeader: props.config.actorHeader ?? null,
-    panel: props.config.panel ?? null,
+    space: props.config.space ?? null,
     // Identity of injected objects/functions (referential), so swapping a mock
     // fetch/transport/echo also triggers a rebuild.
     hasFetch: typeof props.config.fetch === "function",
@@ -107,7 +107,7 @@ function build(): void {
     ...(auth !== undefined ? { auth } : {}),
     ...(config.headers !== undefined ? { headers: config.headers } : {}),
     ...(config.fetch !== undefined ? { fetch: config.fetch } : {}),
-    ...(config.panel !== undefined ? { panel: config.panel } : {}),
+    ...(config.space !== undefined ? { space: config.space } : {}),
   });
 
   const transport = pickTransport(config);
@@ -115,7 +115,7 @@ function build(): void {
     client,
     ...(transport !== undefined ? { transport } : {}),
     ...(config.actorId !== undefined ? { userId: config.actorId } : {}),
-    ...(config.panel !== undefined ? { panel: config.panel } : {}),
+    ...(config.space !== undefined ? { space: config.space } : {}),
   });
   next.connect();
   chat.value = next;

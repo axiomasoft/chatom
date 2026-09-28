@@ -99,12 +99,12 @@ onMounted(() => {
             <ForumTopicList @open-topic="openTopic" />
           </div>
           <aside class="forum-demo__aside">
-            <div class="forum-demo__panel">
-              <h2 class="forum-demo__panel-title">Search</h2>
+            <div class="forum-demo__card">
+              <h2 class="forum-demo__card-title">Search</h2>
               <ForumSearch @open-result="onSearchResult" />
             </div>
-            <div class="forum-demo__panel">
-              <h2 class="forum-demo__panel-title">Ask a question</h2>
+            <div class="forum-demo__card">
+              <h2 class="forum-demo__card-title">Ask a question</h2>
               <ForumTopicComposer @created="onCreated" />
             </div>
           </aside>
@@ -137,7 +137,7 @@ onMounted(() => {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: var(--chatom-space-4, 1rem);
+  padding: var(--chatom-spacing-4, 1rem);
   background: var(--chatom-color-bg, #fff);
   color: var(--chatom-color-text, #111);
 }
@@ -145,7 +145,7 @@ onMounted(() => {
 .forum-demo__feed {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  gap: var(--chatom-space-4, 1rem);
+  gap: var(--chatom-spacing-4, 1rem);
   align-items: start;
 }
 
@@ -158,18 +158,18 @@ onMounted(() => {
 .forum-demo__aside {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-4, 1rem);
+  gap: var(--chatom-spacing-4, 1rem);
 }
 
-.forum-demo__panel {
-  padding: var(--chatom-space-3, 0.75rem);
+.forum-demo__card {
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 10px);
   background: var(--chatom-color-surface, #fff);
 }
 
-.forum-demo__panel-title {
-  margin: 0 0 var(--chatom-space-2, 0.5rem);
+.forum-demo__card-title {
+  margin: 0 0 var(--chatom-spacing-2, 0.5rem);
   font-size: var(--chatom-font-size-sm, 0.8125rem);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -179,13 +179,13 @@ onMounted(() => {
 .forum-demo__topic {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-3, 0.75rem);
   max-inline-size: 52rem;
 }
 
 .forum-demo__back {
   align-self: flex-start;
-  padding: var(--chatom-space-1, 0.25rem) var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-1, 0.25rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 6px);
   background: var(--chatom-color-surface, #fff);

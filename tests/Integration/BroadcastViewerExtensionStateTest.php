@@ -43,7 +43,7 @@ use Illuminate\Testing\TestResponse;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Route the default panel's broadcast fan-out into the spy registered per test.
+    // Route the default space's broadcast fan-out into the spy registered per test.
     config()->set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements UserResolver
@@ -323,7 +323,7 @@ it('carries exactly the documented viewer.extension_state payload keys', functio
 
     expect(array_keys($payload['data']))->toEqualCanonicalizing([
         'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key',
-    ])->and($payload)->toHaveKeys(['event', 'event_id', 'version', 'occurred_at', 'panel', 'actor_id', 'origin', 'data']);
+    ])->and($payload)->toHaveKeys(['event', 'event_id', 'version', 'occurred_at', 'space', 'actor_id', 'origin', 'data']);
 });
 
 // ===========================================================================
@@ -369,7 +369,7 @@ it('emits NO viewer-scoped event for a kind whose handler lacks ProvidesViewerPr
             value: null,
             actor: $sender,
             idempotencyKey: 'k1',
-            panel: 'default',
+            space: 'default',
         );
 
         // The shared channel leg still fires (a real transition happened)...

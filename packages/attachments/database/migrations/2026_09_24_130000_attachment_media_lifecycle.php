@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Schema\AttachmentLifecycleSchema;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
 /**
@@ -14,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (new AttachmentLifecycleSchema)->apply(panel: $this->panel());
+        (new AttachmentLifecycleSchema)->apply(space: $this->space());
     }
 
     public function down(): void
@@ -22,8 +22,8 @@ return new class extends Migration
         // Forward-only. Dropping the columns would strand staged rows.
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 };

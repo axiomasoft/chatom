@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Taxonomy\Internal\Services;
 
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -42,7 +42,7 @@ final class ForumTaxonomyGraph
             }
 
             $seen[$current] = true;
-            $next = PanelTransaction::connection(app(ForumCompanionContext::class)->panel())
+            $next = SpaceTransaction::connection(app(ForumCompanionContext::class)->space())
                 ->table($table)->where('id', $current)->value('parent_id');
             $current = $next === null ? null : (string) $next;
         }

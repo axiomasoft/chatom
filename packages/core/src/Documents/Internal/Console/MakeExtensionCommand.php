@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * Scaffolds a chatom EXTENSION (Part A7): the typed payload DTO, the per-engine
  * renderer, and — for a stateful kind — the typed child-table migration plus its
- * thin child model and (interactive) action handler. Mirrors MakePanelCommand: it
+ * thin child model and (interactive) action handler. Mirrors MakeSpaceCommand: it
  * STUBS consumer-owned files under app/Chatom/Extensions/<Studly> and PRINTS the
  * ExtensionTypeDefinition registration snippet + next steps; it NEVER mutates the
  * published config (config-cache safe) and never auto-registers a renderer.
@@ -183,7 +183,7 @@ final class MakeExtensionCommand extends Command
 
     /**
      * The timestamped, git-visible, rollback-able child-table migration — mirroring
-     * PanelMigrationGenerator's MigrationCreator discipline (stub -> token swap ->
+     * SpaceMigrationGenerator's MigrationCreator discipline (stub -> token swap ->
      * Y_m_d_His filename -> Filesystem::put), with a name-collision check that
      * ignores the timestamp so a re-run without --force is rejected cleanly.
      *
@@ -235,7 +235,7 @@ final class MakeExtensionCommand extends Command
     }
 
     /**
-     * Render a stub with the token map and write it, mirroring MakePanelCommand's
+     * Render a stub with the token map and write it, mirroring MakeSpaceCommand's
      * per-file write: refuse to clobber an existing file unless --force, return the
      * path on success and null when blocked.
      *
@@ -294,7 +294,7 @@ final class MakeExtensionCommand extends Command
      * Print — never write — the ExtensionTypeDefinition config block implied by the
      * flags (slug, version, payload, interactive, storage, referencePolicy, handler?,
      * model?, nodeKind), then the next steps (run the migration, register the
-     * renderer, supply real rules()). Mirrors MakePanelCommand::printNextSteps.
+     * renderer, supply real rules()). Mirrors MakeSpaceCommand::printNextSteps.
      */
     private function printRegistration(
         string $slug,
@@ -390,7 +390,7 @@ final class MakeExtensionCommand extends Command
 
     /**
      * The `--source` reference woven into the payload stub so the flag is HONORED in
-     * the generated file (parity with MakePanelCommand threading `--host` into the
+     * the generated file (parity with MakeSpaceCommand threading `--host` into the
      * provider), not merely printed: a `@see` line documenting the host model this
      * kind mirrors under a `reference`/`both` policy. Empty (no doc line) when the
      * flag is absent, so a snapshot-only kind's stub stays clean.
@@ -424,7 +424,7 @@ final class MakeExtensionCommand extends Command
 
     /**
      * On --force, DELETE any prior timestamped migration for this child table before
-     * writing the fresh one — parity with MakePanelCommand's --force overwriting a
+     * writing the fresh one — parity with MakeSpaceCommand's --force overwriting a
      * file in place: a re-run replaces rather than accumulating a second migration
      * for the same table (which would double-create/drop on migrate).
      */

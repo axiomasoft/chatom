@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * persisted attachment, so the read-back carries the server-probed meta.duration_ms
  * that slice 1 could not surface.
  *
- * Runs on the default-panel SQLite schema with the Null broadcast driver, exactly
+ * Runs on the default-space SQLite schema with the Null broadcast driver, exactly
  * like SendContentDocumentTest / SendExtensionContentTest. The harness binds
  * FakeAttachmentProbe (canned duration_ms 18342) app-wide.
  */

@@ -31,10 +31,10 @@ function companionRepairActor(): ActorIdentity
     return new ActorIdentity(namespace: 'operator', id: 'ops-companion');
 }
 
-function companionRepair(ProjectionCode $code, string $panel, array $ids, ?string $digest = null): RepairScope
+function companionRepair(ProjectionCode $code, string $space, array $ids, ?string $digest = null): RepairScope
 {
     return new RepairScope(
-        panelId: $panel,
+        spaceId: $space,
         projection: $code,
         ids: $ids,
         actor: companionRepairActor(),
@@ -77,7 +77,7 @@ function companionForumPost(): array
     return [$channel, $message];
 }
 
-it('rebuilds forum vote stats from ballots and refuses the default panel', function (): void {
+it('rebuilds forum vote stats from ballots and refuses the default space', function (): void {
     [, $message] = companionForumPost();
     $messageId = (string) $message->getKey();
     $memberId = 'bbbbbbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb';
@@ -108,7 +108,7 @@ it('rebuilds forum vote stats from ballots and refuses the default panel', funct
         $wrongPreview->digest,
     ));
     expect($wrong->outcome)->toBe(RepairOutcome::Refused)
-        ->and($wrong->reason)->toBe('wrong_panel')
+        ->and($wrong->reason)->toBe('wrong_space')
         ->and((int) ForumMessageVoteStat::query()->whereKey($messageId)->value('score'))->toBe(9);
 
     $applied = $service->apply(companionRepair(ProjectionCode::ForumVote, 'forum', [$messageId], $preview->digest));

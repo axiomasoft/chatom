@@ -41,7 +41,7 @@ final readonly class RecordOutboxEvent implements MessagePipe
                     '__resource_revision' => (int) $message->getAttribute('revision'),
                     '__channel_position' => (int) $message->getAttribute('position'),
                 ],
-                panel: $data->panel,
+                space: $data->space,
             );
         }
 

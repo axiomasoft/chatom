@@ -310,8 +310,8 @@ const totalLabel = computed<string>(() => {
 .chatom-poll {
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
-  padding: var(--chatom-space-3, 0.75rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-md, 8px);
   background: var(--chatom-color-surface, #fff);
@@ -330,7 +330,7 @@ const totalLabel = computed<string>(() => {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
 }
 
 .chatom-poll__option {
@@ -342,9 +342,9 @@ const totalLabel = computed<string>(() => {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: var(--chatom-space-2, 0.5rem);
+  gap: var(--chatom-spacing-2, 0.5rem);
   inline-size: 100%;
-  padding: var(--chatom-space-2, 0.5rem) var(--chatom-space-3, 0.75rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
   border: 1px solid var(--chatom-color-border, #ccc);
   border-radius: var(--chatom-radius-sm, 4px);
   background: var(--chatom-color-surface, #fff);

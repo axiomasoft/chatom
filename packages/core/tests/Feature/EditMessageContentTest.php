@@ -18,7 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the content-aware edit path (slice 1, FIX 3) on the default-panel SQLite
+ * Drives the content-aware edit path (slice 1, FIX 3) on the default-space SQLite
  * schema with the Null broadcast driver, mirroring MessagePipelineTest /
  * SendContentDocumentTest. MessageService::edit() re-validates the canonical
  * `content` document through the SAME DocumentValidator the send path uses and

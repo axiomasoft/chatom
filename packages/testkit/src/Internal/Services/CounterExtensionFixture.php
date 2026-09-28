@@ -6,21 +6,21 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Turnkey wiring for the in-tests stateful `test.counter` extension (Slice 4).
  * It registers the kind into the live ExtensionRegistry, exposes the matching
  * config block, and creates/drops the typed child table through the GENERIC
- * PanelTablesBuilder::createExtensionTable — proving the whole stateful tier
+ * SpaceTablesBuilder::createExtensionTable — proving the whole stateful tier
  * (write child row keyed by instanceId + read-side state merge) without shipping
  * a stateful built-in in core.
  *
  * The test-writer calls install()/uninstall() in beforeEach/afterEach (the table
- * lives outside the default-panel schema, so RefreshDatabase does not own it —
- * drop it by hand, like PanelTablesBuilderTest).
+ * lives outside the default-space schema, so RefreshDatabase does not own it —
+ * drop it by hand, like SpaceTablesBuilderTest).
  */
 final class CounterExtensionFixture
 {
@@ -56,8 +56,8 @@ final class CounterExtensionFixture
 
     public static function migrate(): void
     {
-        (new PanelTablesBuilder)->createExtensionTable(
-            panel: self::panel(),
+        (new SpaceTablesBuilder)->createExtensionTable(
+            space: self::space(),
             tableName: CounterExtension::TABLE,
         );
     }
@@ -97,8 +97,8 @@ final class CounterExtensionFixture
         ];
     }
 
-    private static function panel(): Panel
+    private static function space(): Space
     {
-        return (new Panel)->id('default');
+        return (new Space)->id('default');
     }
 }

@@ -6,10 +6,10 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The default-panel migrations are id-strategy agnostic: ChatomSchema resolves
+ * The default-space migrations are id-strategy agnostic: ChatomSchema resolves
  * config('chatom.ids.default') at build time. Here we flip the default BEFORE
  * running migrations to prove the same schema builds under ulid and bigint, not
- * just the uuid7 default exercised by DefaultPanelMigrationsTest.
+ * just the uuid7 default exercised by DefaultSpaceMigrationsTest.
  *
  * RefreshDatabase is intentionally absent: the config override must land before
  * the migration runs, and migrate must run outside the trait's wrapping
@@ -40,7 +40,7 @@ afterEach(function (): void {
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });
 
-it('builds the full default-panel schema under an alternative id strategy', function (string $strategy) use ($allTables): void {
+it('builds the full default-space schema under an alternative id strategy', function (string $strategy) use ($allTables): void {
     config()->set('chatom.ids.default', $strategy);
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);

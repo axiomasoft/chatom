@@ -8,8 +8,8 @@ use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 
 /**
@@ -23,8 +23,8 @@ use Illuminate\Database\Connection;
  * the same flat order the topic renders. The topic's latest post number is that
  * channel's visible post count.
  *
- * Every message read hits the FORUM panel's messages table (forum_messages) via the
- * per-panel table name resolved from the PanelRegistry, never the default messenger.
+ * Every message read hits the FORUM space's messages table (forum_messages) via the
+ * per-space table name resolved from the SpaceRegistry, never the default messenger.
  */
 final readonly class ForumReadStateReadRepository
 {
@@ -36,9 +36,9 @@ final readonly class ForumReadStateReadRepository
      */
     public function postNumberOf(string $channelId, string $messageId): ?int
     {
-        $messages = $this->panelTable('messages');
+        $messages = $this->spaceTable('messages');
 
-        $target = $this->panelConnection()->table($messages)
+        $target = $this->spaceConnection()->table($messages)
             ->where('id', $messageId)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
@@ -50,7 +50,7 @@ final readonly class ForumReadStateReadRepository
 
         // Ordinal = count of visible posts at or before the target in flat order.
         // The (created_at, id) tuple comparison matches the render sort and is stable.
-        $ordinal = $this->panelConnection()->table($messages)
+        $ordinal = $this->spaceConnection()->table($messages)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
             ->where(function ($query) use ($target): void {
@@ -71,7 +71,7 @@ final readonly class ForumReadStateReadRepository
      */
     public function latestPostNumber(string $channelId): int
     {
-        return $this->panelConnection()->table($this->panelTable('messages'))
+        return $this->spaceConnection()->table($this->spaceTable('messages'))
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
             ->count();
@@ -93,7 +93,7 @@ final readonly class ForumReadStateReadRepository
             return [];
         }
 
-        $rows = $this->panelConnection()->table($this->panelTable('messages'))
+        $rows = $this->spaceConnection()->table($this->spaceTable('messages'))
             ->whereIn('channel_id', $channelIds)
             ->whereNull('deleted_at')
             ->groupBy('channel_id')
@@ -188,19 +188,19 @@ final readonly class ForumReadStateReadRepository
     }
 
     /**
-     * The physical name of a forum-panel table, resolved from the PanelRegistry — the
-     * SINGLE source shared with the provider, the per-panel models and the side-table
+     * The physical name of a forum-space table, resolved from the SpaceRegistry — the
+     * SINGLE source shared with the provider, the per-space models and the side-table
      * migrations. Resolved lazily at call time so it binds after the registry is built.
      */
-    private function panelTable(string $entity): string
+    private function spaceTable(string $entity): string
     {
-        return app(PanelRegistry::class)
-            ->get((string) config('chatom-forum.panel', 'forum'))
+        return app(SpaceRegistry::class)
+            ->get((string) config('chatom-forum.space', 'forum'))
             ->table($entity);
     }
 
-    private function panelConnection(): Connection
+    private function spaceConnection(): Connection
     {
-        return PanelTransaction::connection(app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum')));
+        return SpaceTransaction::connection(app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum')));
     }
 }

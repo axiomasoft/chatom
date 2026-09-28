@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Capabilities\Enums;
 
 /**
- * Compiled capability posture for one panel (P03.5). Derived from the D05 snapshot
+ * Compiled capability posture for one space (P03.5). Derived from the D05 snapshot
  * only — never from live table probes or caught query failures.
  */
 enum CapabilityState: string
 {
-    /** Feature off or not provisioned in compiled schema for this panel. */
+    /** Feature off or not provisioned in compiled schema for this space. */
     case Disabled = 'disabled';
 
     /** Declared handler/storage/schema present in the compiled generation. */

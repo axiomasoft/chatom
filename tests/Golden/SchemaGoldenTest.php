@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-it('preserves the PostgreSQL default panel schema', function (): void {
+it('preserves the PostgreSQL default space schema', function (): void {
     if (DB::connection()->getDriverName() !== 'pgsql') {
         $this->markTestSkipped('Schema golden requires isolated PostgreSQL; SQLite cannot represent its SQL contracts.');
     }

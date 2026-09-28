@@ -6,7 +6,7 @@ namespace Chatom\Outbox\Data;
 
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\Panel;
+use Chatom\Spaces\Space;
 
 /** Stages a core event through the optional delivery contract. */
 final class OutboundIntent
@@ -14,7 +14,7 @@ final class OutboundIntent
     /**
      * @param  array<string, mixed>  $payload
      */
-    public static function stage(Panel $panel, OutboxEvent $event, string $eventId, array $payload, ?string $topic = null, ?int $resourceRevision = null, ?int $channelPosition = null): void
+    public static function stage(Space $space, OutboxEvent $event, string $eventId, array $payload, ?string $topic = null, ?int $resourceRevision = null, ?int $channelPosition = null): void
     {
         $payload['event_id'] = $eventId;
 
@@ -30,6 +30,6 @@ final class OutboundIntent
             $payload['__channel_position'] = $channelPosition;
         }
 
-        app(OutboundEventSink::class)->dispatch($event, $payload, $panel->getId());
+        app(OutboundEventSink::class)->dispatch($event, $payload, $space->getId());
     }
 }

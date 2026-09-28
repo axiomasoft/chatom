@@ -21,14 +21,14 @@ final class ConfigurationDiagnostics
     {
         $out = [];
 
-        foreach ($definitions->capabilities->all() as $panelId => $capabilities) {
+        foreach ($definitions->capabilities->all() as $spaceId => $capabilities) {
             foreach ($capabilities->all() as $name => $state) {
                 if ($state === CapabilityState::Misconfigured) {
                     $out[] = new CapabilityDiagnostic(
                         code: self::code($name),
                         severity: 'error',
-                        scope: "panel:{$panelId}",
-                        message: "Capability [{$name}] is declared but incomplete for panel [{$panelId}].",
+                        scope: "space:{$spaceId}",
+                        message: "Capability [{$name}] is declared but incomplete for space [{$spaceId}].",
                         remediation: self::remediation($name),
                     );
                 }
@@ -37,9 +37,9 @@ final class ConfigurationDiagnostics
                     $out[] = new CapabilityDiagnostic(
                         code: self::disabledCode($name),
                         severity: 'info',
-                        scope: "panel:{$panelId}",
-                        message: "Capability [{$name}] is disabled for panel [{$panelId}]; read paths must not touch its storage.",
-                        remediation: 'Enable the panel feature and provision schema before relying on this capability.',
+                        scope: "space:{$spaceId}",
+                        message: "Capability [{$name}] is disabled for space [{$spaceId}]; read paths must not touch its storage.",
+                        remediation: 'Enable the space feature and provision schema before relying on this capability.',
                     );
                 }
             }
@@ -84,9 +84,9 @@ final class ConfigurationDiagnostics
     private static function remediation(string $capabilityName): string
     {
         return match ($capabilityName) {
-            Capability::Attachments->value => 'Set chatom.models.attachment to an existing model class or disable attachments on the panel.',
-            Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the panel.',
-            Capability::Pins->value => 'Set chatom.models.pin or disable pins on the panel.',
+            Capability::Attachments->value => 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
+            Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the space.',
+            Capability::Pins->value => 'Set chatom.models.pin or disable pins on the space.',
             Capability::ExtensionChildStorage->value => 'Register stateful extensions with a valid Eloquent model or remove child_table kinds.',
             default => 'Fix the compiled capability inputs for this generation.',
         };

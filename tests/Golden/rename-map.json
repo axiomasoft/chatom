@@ -1,9 +1,28 @@
 {
-  "schema": "chatom-golden-rename-map/v1",
-  "keys": {},
-  "values": {},
-  "tables": {},
-  "columns": {},
-  "routes": {},
-  "event_types": {}
+    "schema": "chatom-golden-rename-map/v1",
+    "keys": {
+        "panel": "space"
+    },
+    "values": {
+        "chatom_channels_panel_index": "chatom_channels_space_index",
+        "chatom_channels_panel_last_message_at_index": "chatom_channels_space_last_message_at_index",
+        "chatom_channels_panel_type_index": "chatom_channels_space_type_index",
+        "chatom_messages_panel_index": "chatom_messages_space_index",
+        "chatom_outbox_panel_index": "chatom_outbox_space_index",
+        "chatom_poll_extensions_panel_index": "chatom_poll_extensions_space_index",
+        "chatom_poll_extensions_panel_message_id_instance_id_unique": "chatom_poll_extensions_space_message_id_instance_id_unique",
+        "forum_channels_panel_index": "forum_channels_space_index",
+        "forum_channels_panel_last_message_at_index": "forum_channels_space_last_message_at_index",
+        "forum_channels_panel_type_index": "forum_channels_space_type_index",
+        "forum_messages_panel_index": "forum_messages_space_index",
+        "panel,message_id,instance_id": "space,message_id,instance_id",
+        "panel_id,actor_namespace,actor_id,operation,target_key,client_key": "space,actor_namespace,actor_id,operation,target_key,client_key"
+    },
+    "tables": {},
+    "columns": {
+        "panel": "space",
+        "panel_id": "space"
+    },
+    "routes": {},
+    "event_types": {}
 }

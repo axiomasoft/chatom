@@ -39,7 +39,7 @@ use Illuminate\Testing\TestResponse;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    // Route the default panel's broadcast fan-out into the spy registered per test.
+    // Route the default space's broadcast fan-out into the spy registered per test.
     config()->set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements UserResolver

@@ -27,24 +27,24 @@ test.describe("widget launcher + dialog", () => {
   test("opens the dialog with the channel list, selects a channel and goes back", async ({ page }) => {
     await launcher(page).click();
 
-    const panel = dialog(page);
-    await expect(panel).toBeVisible();
+    const widget = dialog(page);
+    await expect(widget).toBeVisible();
     await expect(launcher(page)).toHaveAttribute("aria-expanded", "true");
 
     // LIST mode: the channel rail is shown, no Back button yet.
-    const channels = panel.getByTestId("channel-list-item");
+    const channels = widget.getByTestId("channel-list-item");
     await expect(channels).toHaveCount(4);
     await expect(page.getByTestId("widget-back")).toHaveCount(0);
 
     // Pick a channel → CHANNEL mode: messages + a Back button appear.
     await channels.first().click();
-    await expect(panel.getByTestId("message").first()).toBeVisible();
+    await expect(widget.getByTestId("message").first()).toBeVisible();
     const back = page.getByTestId("widget-back");
     await expect(back).toBeVisible();
 
     // Back → returns to the channel list.
     await back.click();
-    await expect(panel.getByTestId("channel-list-item")).toHaveCount(4);
+    await expect(widget.getByTestId("channel-list-item")).toHaveCount(4);
     await expect(page.getByTestId("widget-back")).toHaveCount(0);
   });
 
@@ -62,13 +62,13 @@ test.describe("widget launcher + dialog", () => {
 
   test("Tab keeps focus trapped inside the dialog", async ({ page }) => {
     await launcher(page).click();
-    const panel = dialog(page);
-    await expect(panel).toBeVisible();
+    const widget = dialog(page);
+    await expect(widget).toBeVisible();
 
     // Cycle through several tab stops; focus must stay within the dialog subtree.
     for (let i = 0; i < 6; i += 1) {
       await page.keyboard.press("Tab");
-      const trapped = await panel.evaluate((el) =>
+      const trapped = await widget.evaluate((el) =>
         el.contains(document.activeElement),
       );
       expect(trapped).toBe(true);

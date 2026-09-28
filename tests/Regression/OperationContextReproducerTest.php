@@ -16,11 +16,11 @@ use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\AuthorizeSender;
 use Chatom\Messages\Pipeline\PersistMessage;
 use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\ChatPanelProvider;
-use Chatom\Spaces\DefaultChatPanel;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\DefaultChatSpace;
 use Chatom\Spaces\Exceptions\SharedStorageException;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -55,12 +55,12 @@ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Chatab
     };
 }
 
-function opctxRegister(Panel $panel): void
+function opctxRegister(Space $space): void
 {
-    $registry = new PanelRegistry;
-    $registry->register((new DefaultChatPanel)->resolve());
-    $registry->register($panel);
-    app()->instance(PanelRegistry::class, $registry);
+    $registry = new SpaceRegistry;
+    $registry->register((new DefaultChatSpace)->resolve());
+    $registry->register($space);
+    app()->instance(SpaceRegistry::class, $registry);
 }
 
 function opctxChannel(Chatable $sender): Channel
@@ -86,7 +86,7 @@ function opctxChannel(Chatable $sender): Channel
  * messages exist and the outer send returns the outer body.
  */
 it('REG-CH-001: nested send keeps an independent operation context', function (): void {
-    $panel = (new Panel)
+    $space = (new Space)
         ->id('nested-ctx')
         ->channelType('messaging')
         ->pipeline([
@@ -95,7 +95,7 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
             RegCh001NestedSendPipe::class,
             PersistMessage::class,
         ]);
-    opctxRegister($panel);
+    opctxRegister($space);
 
     $sender = opctxActor();
     $channel = opctxChannel($sender);
@@ -104,7 +104,7 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
         channelId: (string) $channel->getKey(),
         sender: $sender,
         body: 'outer-nested-send',
-        panel: 'nested-ctx',
+        space: 'nested-ctx',
     ));
 
     expect($outer->body)->toBe('outer-nested-send')
@@ -115,15 +115,15 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
 });
 
 /**
- * A panel may not drop mandatory persist. Correct: composition is rejected
+ * A space may not drop mandatory persist. Correct: composition is rejected
  * before any pipe runs and nothing is written.
  */
 it('REG-CH-004: pipeline override without PersistMessage is rejected before the command', function (): void {
-    $panel = (new Panel)
+    $space = (new Space)
         ->id('no-persist')
         ->channelType('messaging')
         ->pipeline([RegCh004RecordingPipe::class]);
-    opctxRegister($panel);
+    opctxRegister($space);
 
     $sender = opctxActor('a11c0110-c004-4000-8000-000000000004');
     $channel = opctxChannel($sender);
@@ -135,7 +135,7 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'must-not-run',
-            panel: 'no-persist',
+            space: 'no-persist',
         ));
     } catch (Throwable $exception) {
         $error = $exception;
@@ -147,9 +147,9 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
 });
 
 /**
- * Atomic writes belong on the panel's named connection, not an implicit default.
+ * Atomic writes belong on the space's named connection, not an implicit default.
  */
-it('REG-CH-005: send transaction uses a named panel connection', function (): void {
+it('REG-CH-005: send transaction uses a named space connection', function (): void {
     $source = (string) file_get_contents(
         (string) (new ReflectionClass(SendMessagePipeline::class))->getFileName(),
     );
@@ -158,13 +158,13 @@ it('REG-CH-005: send transaction uses a named panel connection', function (): vo
 });
 
 /**
- * Two panel ids that share physical tables without an explicit alias must fail
+ * Two space ids that share physical tables without an explicit alias must fail
  * closed instead of being treated as isolated (D06, compile-time).
  */
-it('REG-CH-006: shared-table panels fail closed instead of implying isolation', function (): void {
+it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', function (): void {
     $config = config('chatom');
-    $config['panels'] = [RegCh006SharedPanelProvider::class];
-    $config['default_panel'] = DefaultChatPanel::class;
+    $config['spaces'] = [RegCh006SharedSpaceProvider::class];
+    $config['default_space'] = DefaultChatSpace::class;
 
     expect(fn () => ConfigurationCompiler::compile($config))
         ->toThrow(SharedStorageException::class);
@@ -184,7 +184,7 @@ final class RegCh001NestedSendPipe implements MessagePipe
                 channelId: $data->channelId,
                 sender: $data->sender,
                 body: 'inner-nested-send',
-                panel: $data->panel,
+                space: $data->space,
             ));
         }
 
@@ -204,10 +204,10 @@ final class RegCh004RecordingPipe implements MessagePipe
     }
 }
 
-final class RegCh006SharedPanelProvider extends ChatPanelProvider
+final class RegCh006SharedSpaceProvider extends ChatSpaceProvider
 {
-    public function panel(Panel $panel): Panel
+    public function space(Space $space): Space
     {
-        return $panel->id('shared-crm')->channelType('messaging');
+        return $space->id('shared-crm')->channelType('messaging');
     }
 }

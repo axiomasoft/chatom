@@ -16,10 +16,10 @@ use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Models\Concerns\HasChatomPanel;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Testkit\Internal\Services\CounterData;
 use Chatom\Testkit\Internal\Services\CounterExtension;
@@ -40,10 +40,10 @@ use Illuminate\Support\Facades\Schema;
  * surface (MessageExtensionResolver merges live child-row state over the node
  * snapshot, batch-loaded without N+1).
  *
- * The fixture's child table lives outside the default-panel schema RefreshDatabase
+ * The fixture's child table lives outside the default-space schema RefreshDatabase
  * owns, so install()/uninstall() create and drop it by hand — exactly the
- * PanelTablesBuilderTest discipline. Runs on the default-panel SQLite schema with
- * the Null broadcast driver, mirroring SendExtensionContentTest / PanelAwareSendTest.
+ * SpaceTablesBuilderTest discipline. Runs on the default-space SQLite schema with
+ * the Null broadcast driver, mirroring SendExtensionContentTest / SpaceAwareSendTest.
  */
 uses(RefreshDatabase::class);
 
@@ -180,7 +180,7 @@ it('writes exactly one child row keyed by the node instanceId, message_id, versi
     expect($row->getAttribute('instance_id'))->toBe('cnt-1')
         ->and((string) $row->getAttribute('message_id'))->toBe((string) $message->getKey())
         ->and($row->getAttribute('version'))->toBe(1)
-        ->and($row->getAttribute('panel'))->toBe('default')
+        ->and($row->getAttribute('space'))->toBe('default')
         ->and($row->getAttribute('data'))->toBe(['label' => 'Votes', 'count' => 3]);
 });
 
@@ -240,7 +240,7 @@ it('keeps exactly one child row across an idempotent re-send (same client_messag
     $second = $send();
 
     // The idempotent send path returns the already-stored message, and
-    // AttachExtensions re-writes the same (panel, message_id, instance_id) row via
+    // AttachExtensions re-writes the same (space, message_id, instance_id) row via
     // updateOrCreate — never a duplicate (mirrors the reaction unique guarantee).
     expect((string) $second->getKey())->toBe((string) $first->getKey())
         ->and(Message::query()->count())->toBe(1)
@@ -490,11 +490,11 @@ function registerPolicyKind(string $slug, string $policy): void
 }
 
 // ===========================================================================
-// 6. panel-awareness — the child row lands in the panel's table, resolve scoped
+// 6. space-awareness — the child row lands in the space's table, resolve scoped
 // ===========================================================================
 
-it('writes the child row to the prefixed panel table and resolves it panel-scoped', function (): void {
-    $panel = (new Panel)
+it('writes the child row to the prefixed space table and resolves it space-scoped', function (): void {
+    $space = (new Space)
         ->id('crm')
         ->tablePrefix('crm_chat')
         ->channelType('messaging')
@@ -504,18 +504,18 @@ it('writes the child row to the prefixed panel table and resolves it panel-scope
             'message' => StatefulCrmMessage::class,
         ]);
 
-    $registry = new PanelRegistry;
-    $registry->register((new Panel)->id('default')->channelType('messaging'));
-    $registry->register($panel);
-    app()->instance(PanelRegistry::class, $registry);
+    $registry = new SpaceRegistry;
+    $registry->register((new Space)->id('default')->channelType('messaging'));
+    $registry->register($space);
+    app()->instance(SpaceRegistry::class, $registry);
 
-    (new PanelTablesBuilder)->createAll($panel);
+    (new SpaceTablesBuilder)->createAll($space);
 
-    // The crm panel's stateful kind writes into its own prefixed child table.
+    // The crm space's stateful kind writes into its own prefixed child table.
     $crmTable = 'crm_chat_test_counter_extensions';
-    (new PanelTablesBuilder)->createExtensionTable(panel: $panel, tableName: $crmTable);
+    (new SpaceTablesBuilder)->createExtensionTable(space: $space, tableName: $crmTable);
 
-    // A per-panel child model bound to the crm table, registered as a distinct
+    // A per-space child model bound to the crm table, registered as a distinct
     // stateful kind so AttachExtensions routes its rows there.
     app(ExtensionRegistry::class)->register(new ExtensionTypeDefinition(
         slug: 'test.crm-counter',
@@ -558,24 +558,24 @@ it('writes the child row to the prefixed panel table and resolves it panel-scope
                 ]],
             ],
         ]),
-        panel: 'crm',
+        space: 'crm',
     ));
 
     try {
         // The row physically lives in the prefixed child table...
         expect(StatefulCrmCounterExtension::query()->count())->toBe(1)
-            ->and(StatefulCrmCounterExtension::query()->firstOrFail()->getAttribute('panel'))->toBe('crm')
-            // ...and NOT in the shared default-panel child table.
+            ->and(StatefulCrmCounterExtension::query()->firstOrFail()->getAttribute('space'))->toBe('crm')
+            // ...and NOT in the shared default-space child table.
             ->and(CounterExtension::query()->count())->toBe(0);
 
         StatefulCrmCounterExtension::query()
             ->where('instance_id', 'crm-1')
             ->update(['data' => ['label' => 'CRM', 'count' => 11]]);
 
-        // The panel-scoped batch resolve surfaces the prefixed table's live state.
+        // The space-scoped batch resolve surfaces the prefixed table's live state.
         $resolved = app(MessageExtensionResolver::class)->resolveMany(
             messages: [$message->fresh()],
-            panel: 'crm',
+            space: 'crm',
         );
 
         $entries = $resolved[(string) $message->getKey()] ?? [];
@@ -585,21 +585,21 @@ it('writes the child row to the prefixed panel table and resolves it panel-scope
             ->and($entries[0]->data)->toBe(['label' => 'CRM', 'count' => 11]);
     } finally {
         Schema::dropIfExists($crmTable);
-        (new PanelTablesBuilder)->dropAll($panel);
+        (new SpaceTablesBuilder)->dropAll($space);
     }
 });
 
 // ===========================================================================
 // 6b. read-resolver fallback (FIX 3) — a standalone MessageResource resolves
-//     extensions[] panel-scoped from the message's OWN panel, NOT message_id alone
+//     extensions[] space-scoped from the message's OWN space, NOT message_id alone
 // ===========================================================================
 
-it('resolves extensions[] panel-scoped from the message when no batch is stashed (FIX 3)', function (): void {
+it('resolves extensions[] space-scoped from the message when no batch is stashed (FIX 3)', function (): void {
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 
-    // A default-panel message carrying a stateful counter node — its child row is
-    // written to the shared default table with panel = 'default'.
+    // A default-space message carrying a stateful counter node — its child row is
+    // written to the shared default table with space = 'default'.
     $message = statefulService()->send(new SendMessageData(
         channelId: (string) $channel->getKey(),
         sender: $sender,
@@ -607,17 +607,17 @@ it('resolves extensions[] panel-scoped from the message when no batch is stashed
         content: counterDocument(instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 3], version: 1),
     ));
 
-    // The message's own child row holds count = 3 under panel 'default'.
+    // The message's own child row holds count = 3 under space 'default'.
     CounterExtension::query()
         ->where('instance_id', 'cnt-1')
         ->update(['data' => ['label' => 'Votes', 'count' => 3]]);
 
-    // A HOSTILE cross-panel row: SAME message_id and instance_id, but a DIFFERENT
-    // panel and a different count. Under a null-panel resolve it would be matched
+    // A HOSTILE cross-space row: SAME message_id and instance_id, but a DIFFERENT
+    // space and a different count. Under a null-space resolve it would be matched
     // by message_id alone and clobber the read surface; FIX 3 scopes the fallback
-    // to the message's own panel, so this row must NOT be merged.
+    // to the message's own space, so this row must NOT be merged.
     CounterExtension::query()->create([
-        'panel' => 'other',
+        'space' => 'other',
         'message_id' => (string) $message->getKey(),
         'instance_id' => 'cnt-1',
         'version' => 1,
@@ -634,7 +634,7 @@ it('resolves extensions[] panel-scoped from the message when no batch is stashed
 
     expect($payload['extensions'])->toHaveCount(1)
         ->and($payload['extensions'][0]['instanceId'])->toBe('cnt-1')
-        // the message's OWN panel row (count 3) — NOT the cross-panel row (count 999)
+        // the message's OWN space row (count 3) — NOT the cross-space row (count 999)
         ->and($payload['extensions'][0]['data'])->toBe(['label' => 'Votes', 'count' => 3]);
 });
 
@@ -684,39 +684,39 @@ it('batch-resolves a message list with one child-row query per stateful kind (no
 });
 
 // ===========================================================================
-// per-panel fixtures (mirror PanelAwareSendTest)
+// per-space fixtures (mirror SpaceAwareSendTest)
 // ===========================================================================
 
 class StatefulCrmChannel extends Channel
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'crm';
+    protected string $chatomSpace = 'crm';
 
     protected string $chatomEntity = 'channels';
 }
 
 class StatefulCrmMember extends ChannelMember
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'crm';
+    protected string $chatomSpace = 'crm';
 
     protected string $chatomEntity = 'members';
 }
 
 class StatefulCrmMessage extends Message
 {
-    use HasChatomPanel;
+    use HasChatomSpace;
 
-    protected string $chatomPanel = 'crm';
+    protected string $chatomSpace = 'crm';
 
     protected string $chatomEntity = 'messages';
 }
 
 /**
- * The crm panel's per-panel stateful-extension child model, bound to the prefixed
- * table — the per-panel sibling a real stateful kind ships per panel (mirrors the
+ * The crm space's per-space stateful-extension child model, bound to the prefixed
+ * table — the per-space sibling a real stateful kind ships per space (mirrors the
  * CounterExtension fixture shape; the fixture model is final, so this is a parallel
  * thin model, not a subclass).
  */

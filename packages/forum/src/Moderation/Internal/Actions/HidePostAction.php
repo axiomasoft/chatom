@@ -18,16 +18,16 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageTransitionCode;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\PanelRegistry;
-use Chatom\Spaces\PanelTransaction;
+use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Hides a forum post as a moderator action, atomically:
  *   1. flips the message status to MessageStatus::Hidden (the core moderation gate added
- *      in slice 0) through the panel-aware core MessageRepository — never a raw
- *      Model::update, so the write lands in the right per-panel schema and stays inside
+ *      in slice 0) through the space-aware core MessageRepository — never a raw
+ *      Model::update, so the write lands in the right per-space schema and stays inside
  *      this transaction;
  *   2. records ONE append-only forum_moderation audit row capturing the transition
  *      (prev_status -> 'hidden'), the actor and the optional reason_code + note;
@@ -39,7 +39,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Idempotence: hiding an already-hidden post is rejected with a 422 (there is nothing to
  * hide and re-hiding would corrupt the restore target by recording prev='hidden'). The
- * whole sequence runs in the panel transaction so status + audit + flag-resolution move
+ * whole sequence runs in the space transaction so status + audit + flag-resolution move
  * together.
  */
 final readonly class HidePostAction
@@ -48,7 +48,7 @@ final readonly class HidePostAction
         private MessageRepository $messages,
         private ForumModerationStoreRepository $audit,
         private ForumFlagStoreRepository $flags,
-        private PanelRegistry $panels,
+        private SpaceRegistry $spaces,
         private ForumModerationAuthorization $authorization,
         private AuditRecorder $recorder,
     ) {}
@@ -58,19 +58,19 @@ final readonly class HidePostAction
         $messageId = (string) $command->message->getKey();
         $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
-        $panel = $this->panels->get($this->panelOf($command->message));
+        $space = $this->spaces->get($this->spaceOf($command->message));
 
-        $message = PanelTransaction::run($panel, function () use (
+        $message = SpaceTransaction::run($space, function () use (
             $command,
             $channelId,
             $messageId,
             $actorId,
-            $panel,
+            $space,
         ): Message {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
-                panel: $panel->getId(),
+                space: $space->getId(),
             );
 
             if ($context->message === null) {
@@ -164,10 +164,10 @@ final readonly class HidePostAction
         return MessageStatus::tryFrom(is_string($status) ? $status : '') ?? MessageStatus::Sent;
     }
 
-    private function panelOf(Message $message): string
+    private function spaceOf(Message $message): string
     {
-        $panel = $message->getAttribute('panel');
+        $space = $message->getAttribute('space');
 
-        return is_string($panel) && $panel !== '' ? $panel : 'default';
+        return is_string($space) && $space !== '' ? $space : 'default';
     }
 }

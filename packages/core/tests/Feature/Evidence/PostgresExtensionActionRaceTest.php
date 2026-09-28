@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\PanelTablesBuilder;
-use Chatom\Spaces\Panel;
+use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\CounterExtension;
-use Chatom\Testkit\Internal\Services\IsolatedPanelDatabase;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Connection;
@@ -17,17 +17,17 @@ use Symfony\Component\Process\Process;
 it('gives one session the extension transition and the other a replay', function (): void {
     $config = TestDatabaseGuard::connectionConfigFromEnvironment();
     TestDatabaseGuard::assertSafeForDestructiveWork($config);
-    IsolatedPanelDatabase::register('extension_race');
+    IsolatedSpaceDatabase::register('extension_race');
     $config = config('database.connections.extension_race');
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'a46304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'b46304e6-b54e-47f0-ba31-897fcb5d783a';
     $messageId = 'c46304e6-b54e-47f0-ba31-897fcb5d783a';
 
-    $panel = (new Panel)->id('default')->connection('extension_race');
-    $builder = new PanelTablesBuilder;
-    $builder->createAll($panel);
-    $builder->createExtensionTable($panel, CounterExtension::TABLE);
+    $space = (new Space)->id('default')->connection('extension_race');
+    $builder = new SpaceTablesBuilder;
+    $builder->createAll($space);
+    $builder->createExtensionTable($space, CounterExtension::TABLE);
     Schema::connection('extension_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });
@@ -53,7 +53,7 @@ it('gives one session the extension transition and the other a replay', function
     ]);
     $race->table('chatom_messages')->insert([
         'id' => $messageId,
-        'panel' => 'default',
+        'space' => 'default',
         'channel_id' => $channelId,
         'position' => 1,
         'position_source' => 'commit',
@@ -81,7 +81,7 @@ it('gives one session the extension transition and the other a replay', function
     ]);
     $race->table(CounterExtension::TABLE)->insert([
         'id' => 'e46304e6-b54e-47f0-ba31-897fcb5d783a',
-        'panel' => 'default',
+        'space' => 'default',
         'instance_id' => 'cnt-race',
         'message_id' => $messageId,
         'version' => 1,
@@ -139,7 +139,7 @@ it('gives one session the extension transition and the other a replay', function
 );
 
 afterEach(function (): void {
-    IsolatedPanelDatabase::tearDown();
+    IsolatedSpaceDatabase::tearDown();
 });
 
 /**

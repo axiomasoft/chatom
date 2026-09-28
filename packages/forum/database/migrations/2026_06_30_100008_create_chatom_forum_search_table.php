@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Internal\Schema\ForumSearchTables;
-use Chatom\Spaces\Panel;
-use Chatom\Spaces\PanelRegistry;
+use Chatom\Spaces\Space;
+use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**
  * The forum search projection table — chatom_forum_search_document — a denormalised,
  * one-row-per-post index scanned by GET /forum/search. Its column shape lives in the
- * package's ForumSearchTables helper (parameterised by the panel's IdStrategy so the
+ * package's ForumSearchTables helper (parameterised by the space's IdStrategy so the
  * key columns match the messages / channels / actor key type), keeping this migration
  * a one-liner. On PostgreSQL the helper ALSO adds a generated tsvector column + GIN
  * index for weighted FTS; on sqlite/mysql only the portable body_text LIKE column is
@@ -20,7 +20,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        (new ForumSearchTables)->createSearchTable(panel: $this->panel());
+        (new ForumSearchTables)->createSearchTable(space: $this->space());
     }
 
     public function down(): void
@@ -28,8 +28,8 @@ return new class extends Migration
         (new ForumSearchTables)->dropSearchTable();
     }
 
-    private function panel(): Panel
+    private function space(): Space
     {
-        return app(PanelRegistry::class)->get((string) config('chatom-forum.panel', 'forum'));
+        return app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
     }
 };

@@ -10,7 +10,7 @@ Cookbook for UX06. Runtime proofs are P10.3 (`findings/P10/doctor-evidence.md`).
 
 ```sh chatom-claim=REC-DOCTOR
 php artisan chatom:doctor
-php artisan chatom:doctor --format=json --panel=default
+php artisan chatom:doctor --format=json --space=default
 ```
 
 ## What the command is
@@ -18,7 +18,7 @@ php artisan chatom:doctor --format=json --panel=default
 | Fact | Evidence |
 | --- | --- |
 | Read-only | Query listener in `DoctorCommandTest` rejects INSERT/UPDATE/DELETE |
-| JSON keys | `ok`, `panel`, `generated_at`, `findings[]`, `slices{DOC-*}` |
+| JSON keys | `ok`, `space`, `generated_at`, `findings[]`, `slices{DOC-*}` |
 | Exit 0 | No **error**-severity findings. Warnings (drift, DLQ) still exit 0 |
 | Secrets | Signing secrets, URL userinfo, message bodies and drifted row ids are absent |
 
@@ -27,7 +27,7 @@ Slices: `DOC-CONFIG`, `DOC-CONNECT`, `DOC-SCHEMA`, `DOC-INDEX`, `DOC-BACKLOG`, `
 ## Packed command evidence
 
 The current P09 core smoke checks that `chatom:doctor` is registered, and
-the P11.2 comments consumer installs the same core archive. If the panel
+the P11.2 comments consumer installs the same core archive. If the space
 connection fails, doctor reports `DOC-CONNECT-001` and skips database slices
 while keeping JSON output and config/worker diagnostics. See [Release truth](/reference/release-truth).
 
