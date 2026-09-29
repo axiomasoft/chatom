@@ -8,16 +8,20 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
-use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
+use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
@@ -43,6 +47,9 @@ readonly class ReactionService
 {
     public function __construct(
         private SpaceTransactions $transactions,
+        private OperationRunner $runner,
+        private OperationStarts $starts,
+        private ChannelRepository $channels,
         private ReactionRepository $reactions,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
@@ -63,63 +70,10 @@ readonly class ReactionService
      */
     public function add(Message $message, Actor $actor, string $emoji): Reaction
     {
-        $spaceId = $this->spaceOf($message);
-        $channelId = (string) $message->getAttribute('channel_id');
-        $messageId = (string) $message->getKey();
-
-        $result = $this->transactions->run($this->spaces->get($spaceId ?? 'default')->spaceId(), function () use (
-            $channelId,
-            $messageId,
-            $actor,
-            $emoji,
-            $spaceId,
-        ): ReactionTransitionResult {
-            $context = $this->reactions->lockReactionTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                userId: $actor->getChatomId(),
-                emoji: $emoji,
-                space: $spaceId,
-            );
-
-            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
-
-            if ($authorized instanceof ReactionTransitionResult) {
-                return $authorized;
-            }
-
-            $result = $this->reactions->transitionReactionAdd(context: $context);
-
-            if ($result->code->writesState()) {
-                $this->reactions->projectReactionSummary(context: $context);
-            }
-
-            if ($result->code === ReactionTransitionCode::Created && $result->reaction instanceof Reaction) {
-                OutboundIntent::stage(
-                    space: $this->spaces->get($spaceId ?? 'default'),
-                    event: OutboxEvent::ReactionAdded,
-                    eventId: 'reaction.added:'.$result->reaction->getKey(),
-                    payload: [
-                        'message_id' => $messageId,
-                        'channel_id' => $channelId,
-                        'emoji' => $emoji,
-                    ],
-                    topic: $channelId,
-                );
-            }
-
-            return $result;
-        });
-
         return $this->finishReactionMutation(
-            message: $message,
-            actor: $actor,
-            result: $result,
-            onCreated: function (ReactionTransitionResult $result) use ($message, $actor, $emoji): void {
-                if ($result->reaction instanceof Reaction) {
-                    $this->events->dispatch(new ReactionAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($message)), channel: ChannelId::from($message->getAttribute('channel_id')), message: MessageId::from($message->getKey()), actor: $this->actors->refOf($actor), emoji: $emoji, reactionId: (string) $result->reaction->getKey()));
-                }
-            },
+            message: $message, actor: $actor,
+            result: $this->runReaction('reaction.add', $message, $actor, $emoji),
+            onCreated: static function (): void {},
         );
     }
 
@@ -310,6 +264,21 @@ readonly class ReactionService
         }
 
         return null;
+    }
+
+    private function runReaction(string $operation, Message $message, Actor $actor, string $emoji): ReactionTransitionResult
+    {
+        $space = $this->spaces->get($this->spaceOf($message) ?? 'default');
+        $channelId = (string) $message->getAttribute('channel_id');
+        $run = $this->runner->run($this->starts->for(
+            operation: $operation, space: $space, actor: $actor,
+            command: new ReactionInput(messageId: (string) $message->getKey(), channelId: $channelId, space: $space->getId(), actor: $actor, emoji: $emoji),
+            channelType: $this->channels->find(id: $channelId, space: $space->getId())?->type,
+        ));
+        $result = $run->get(TransitionOutcome::class)->result;
+        assert($result instanceof ReactionTransitionResult);
+
+        return $result;
     }
 
     /**

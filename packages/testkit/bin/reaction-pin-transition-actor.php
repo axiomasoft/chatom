@@ -100,6 +100,12 @@ function runReactionPinTransitionActor(array $payload): array
 
     $message = Message::query()->find($messageId) ?? throw new RuntimeException('message missing for race');
     $actor = actorStub($actorId);
+    $created = false;
+    $onCreated = static function () use (&$created): void {
+        $created = true;
+    };
+    Event::listen(ReactionAdded::class, $onCreated);
+    Event::listen(MessagePinned::class, $onCreated);
 
     $perform = static fn (): string => match ($scenario) {
         'reaction_add_add' => runReactionAdd($message, $actor, hold: false),
@@ -121,6 +127,12 @@ function runReactionPinTransitionActor(array $payload): array
             return $perform();
         })
         : $perform();
+
+    // The operation's events wait for the outer transaction used by actor A.
+    // Classify duplicate creation after that commit, retaining the event proof.
+    if (in_array($scenario, ['reaction_add_add', 'pin_pin'], true)) {
+        $code = $created ? 'created' : 'unchanged';
+    }
 
     return [
         'status' => 'ok',

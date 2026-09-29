@@ -1,0 +1,34 @@
+
+   FAIL  Tests\Feature\Evidence\PostgresReactionPinRaceTest
+  ⨯ it linearizes concurrent duplicate reaction add as one created and…  1.03s
+  ✓ it linearizes concurrent duplicate pin as one created and one uncha… 0.99s
+  ✓ it linearizes concurrent pin and unpin on the same message           0.98s
+  ✓ it linearizes concurrent remove and add on the same reaction key     0.99s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Evidence\PostgresReactionPinRaceTest > it linearize…
+  Failed asserting that two arrays are equal.
+   Array (
+  -    'created'
+  +    'unchanged'
+       'unchanged'
+   )
+
+
+  at tests/Feature/Evidence/PostgresReactionPinRaceTest.php:108
+    104▕             ->and($outcomes['B']['status'])->toBe('ok')
+    105▕             ->and($outcomes['A']['backend_pid'])->not->toBe($outcomes['B']['backend_pid']);
+    106▕
+    107▕         if ($expectCodes !== null) {
+  ➜ 108▕             expect([$outcomes['A']['code'], $outcomes['B']['code']])->toEqualCanonicalizing($expectCodes);
+    109▕         }
+    110▕
+    111▕         if ($expectReactionRows !== null) {
+    112▕             $rows = (int) $race->table('chatom_reactions')->where('message_id', $messageId)->count();
+
+  1   tests/Feature/Evidence/PostgresReactionPinRaceTest.php:108
+  2   tests/Feature/Evidence/PostgresReactionPinRaceTest.php:20
+
+
+  Tests:    1 failed, 3 passed (18 assertions)
+  Duration: 4.02s
+  Random Order Seed: 1790692754

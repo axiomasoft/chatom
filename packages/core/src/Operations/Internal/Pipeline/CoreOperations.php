@@ -32,6 +32,9 @@ use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Reactions\Internal\Pipeline\AuthorizeReaction;
+use Chatom\Reactions\Internal\Pipeline\LockReaction;
+use Chatom\Reactions\Internal\Pipeline\PersistReactionAdd;
 
 final class CoreOperations
 {
@@ -79,6 +82,14 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-delete')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMessageDelete::class),
                 StageDefinition::make('core.persist-delete')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageDelete::class),
                 StageDefinition::make('core.mark-retention')->in(Phase::Project)->effects(Effects::Db)->handledBy(MarkDeletedRetention::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'reaction.add', stages: [
+                StageDefinition::make('core.authorize-reaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
+                StageDefinition::make('core.lock-reaction')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReaction::class),
+                StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
+                StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionAdd::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

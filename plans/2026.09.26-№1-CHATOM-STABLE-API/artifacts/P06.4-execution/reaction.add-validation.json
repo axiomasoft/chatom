@@ -1,0 +1,25 @@
+[
+  {
+    "operation": "reaction.add",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ReactionServiceTest.php",
+      "tests/Feature/MutationTransitionSafetyTest.php"
+    ],
+    "exit_code": 0,
+    "log": "reaction.add-sqlite.log"
+  },
+  {
+    "operation": "reaction.add",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresReactionPinRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "reaction.add-pgsql.log"
+  }
+]
