@@ -5,43 +5,13 @@ declare(strict_types=1);
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Space;
 
-/*
-|--------------------------------------------------------------------------
-| Space::pipeline() / pipelineOverride() — full base-pipeline replacement VO
-|--------------------------------------------------------------------------
-*/
-
-it('returns the same instance from the pipeline and settings fluent setters', function (string $method, array $args): void {
+it('returns the same instance from settings fluent setters', function (string $method, array $args): void {
     $space = new Space;
-
     expect($space->{$method}(...$args))->toBe($space);
 })->with([
-    'pipeline' => ['pipeline', [['App\\Pipes\\One']]],
     'setting' => ['setting', ['messages.max_length', 10]],
     'settings' => ['settings', [['messages.max_length' => 10]]],
 ]);
-
-it('returns null from pipelineOverride() when no pipeline override is set', function (): void {
-    expect((new Space)->pipelineOverride())->toBeNull();
-});
-
-it('round-trips the configured pipeline list through pipelineOverride()', function (): void {
-    $pipes = ['App\\Pipes\\First', 'App\\Pipes\\Second'];
-
-    expect((new Space)->pipeline($pipes)->pipelineOverride())->toBe($pipes);
-});
-
-it('treats an empty pipeline() list as an explicit override, not "unset"', function (): void {
-    // An empty array is distinct from null: it is a deliberate "replace the base
-    // pipeline with nothing", so pipelineOverride() must return [] (not null).
-    expect((new Space)->pipeline([])->pipelineOverride())->toBe([]);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Space::setting() / settings() / settingValue() — per-space settings layer
-|--------------------------------------------------------------------------
-*/
 
 it('returns the space value for a key set via setting()', function (): void {
     $space = (new Space)->setting('messages.max_length', 10);

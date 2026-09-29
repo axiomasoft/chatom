@@ -461,7 +461,6 @@
             ],
             "properties": {
                 "attachments": "readonly bool",
-                "extraPipes": "readonly array",
                 "grants": "readonly array",
                 "reactions": "readonly bool",
                 "readEvents": "readonly bool",
@@ -470,10 +469,10 @@
                 "typingEvents": "readonly bool"
             },
             "methods": {
-                "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [], array $extraPipes = [])",
+                "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [])",
                 "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Enums\\ChannelAction|string $action): bool",
                 "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config): \\self",
-                "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null, ?array $extraPipes = null): \\self"
+                "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null): \\self"
             }
         },
         "Chatom\\Channels\\Data\\ChannelView": {
@@ -889,7 +888,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\PipelineSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -2147,15 +2146,6 @@
                 "find": "find(string $id, ?string $space = null): ?\\Chatom\\Messages\\Models\\Message"
             }
         },
-        "Chatom\\Messages\\Contracts\\MessagePipe": {
-            "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "handle": "handle(\\Chatom\\Messages\\Contracts\\MessagePipeData $data, \\Closure $next): mixed"
-            }
-        },
         "Chatom\\Messages\\Contracts\\MessagePipeData": {
             "kind": "interface",
             "layer": "spi",
@@ -2467,21 +2457,6 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageView $message)"
             }
         },
-        "Chatom\\Messages\\Events\\MessageSending": {
-            "kind": "class",
-            "layer": "api",
-            "since": "1.0",
-            "modifiers": [
-                "final",
-                "readonly"
-            ],
-            "properties": {
-                "command": "readonly \\Chatom\\Messages\\Data\\SendMessage"
-            },
-            "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Data\\SendMessage $command)"
-            }
-        },
         "Chatom\\Messages\\Events\\MessageSent": {
             "kind": "class",
             "layer": "api",
@@ -2657,39 +2632,20 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
-        "Chatom\\Messages\\Pipeline\\SendContext": {
+        "Chatom\\Messages\\Pipeline\\SentMessage": {
             "kind": "class",
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
             "modifiers": [
-                "final"
+                "final",
+                "readonly"
             ],
             "properties": {
-                "operation": "readonly \\Chatom\\Operations\\Pipeline\\OperationSnapshot"
+                "message": "readonly \\Chatom\\Messages\\Models\\Message"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Operations\\Pipeline\\OperationSnapshot $operation)",
-                "deliveryIntentId": "deliveryIntentId(): ?string",
-                "hasMessage": "hasMessage(): bool",
-                "message": "message(): \\Chatom\\Messages\\Models\\Message",
-                "outcome": "outcome(): \\Chatom\\Operations\\Enums\\ReceiptCode",
-                "setDeliveryIntentId": "setDeliveryIntentId(string $deliveryIntentId): void",
-                "setMessage": "setMessage(\\Chatom\\Messages\\Models\\Message $message): void",
-                "setOutcome": "setOutcome(\\Chatom\\Operations\\Enums\\ReceiptCode $outcome): void"
-            }
-        },
-        "Chatom\\Messages\\Pipeline\\SendPipeAnchor": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
-            "constants": {
-                "AUTHORIZE_SENDER": "'Chatom\\Messages\\Internal\\Pipeline\\AuthorizeSender'",
-                "PERSIST_MENTIONS": "'Chatom\\Messages\\Internal\\Pipeline\\PersistMentions'"
+                "__construct": "__construct(\\Chatom\\Messages\\Models\\Message $message)"
             }
         },
         "Chatom\\Messages\\ViewerProjection": {
@@ -3341,7 +3297,6 @@
                 "doctorSlice": "static doctorSlice(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
                 "doctorSlices": "static doctorSlices(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "extension": "static extension(\\Illuminate\\Contracts\\Foundation\\Application $app, string $slug, array $definition): void",
-                "insertSendPipe": "static insertSendPipe(\\Illuminate\\Contracts\\Foundation\\Application $app, string $pipe, string $after): void",
                 "messageContribution": "static messageContribution(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
                 "messageContributions": "static messageContributions(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "messageEagerLoads": "static messageEagerLoads(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Spaces\\Space $space): array",
@@ -4081,7 +4036,6 @@
             "methods": {
                 "booted": "booted(\\Chatom\\Spaces\\Space $space): void",
                 "fillMessage": "fillMessage(\\Chatom\\Messages\\Contracts\\MessagePipeData $data): array",
-                "pipes": "pipes(): array",
                 "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
                 "resolve": "resolve(\\Chatom\\Configuration\\Contracts\\SettingsLookup $settings): \\Chatom\\Spaces\\Space",
                 "settings": "protected settings(): \\Chatom\\Configuration\\Contracts\\SettingsLookup",
@@ -4279,7 +4233,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4291,7 +4245,6 @@
                 "driver": "driver(string $kind, string $name): \\self",
                 "driverOverride": "driverOverride(string $kind): ?string",
                 "drivers": "drivers(array $map): \\self",
-                "extraPipes": "extraPipes(): array",
                 "feature": "feature(string $name, bool $on = true): \\self",
                 "featureEnabled": "featureEnabled(string $name): bool",
                 "featureIsSet": "featureIsSet(string $name): bool",
@@ -4309,9 +4262,6 @@
                 "members": "members(string $model): \\self",
                 "model": "model(string $entity): string",
                 "models": "models(array $map): \\self",
-                "pipeline": "pipeline(array $pipes): \\self",
-                "pipelineOverride": "pipelineOverride(): ?array",
-                "pipes": "pipes(array $pipes): \\self",
                 "policies": "policies(array $map): \\self",
                 "policyFor": "policyFor(string $entity): ?string",
                 "resource": "resource(string $resource): \\self",
@@ -4547,9 +4497,6 @@
             ],
             "chatom.actors.user_model": null,
             "chatom.channel_types.forum_topic.attachments": true,
-            "chatom.channel_types.forum_topic.extra_pipes": [
-                "Chatom\\Forum\\Internal\\Pipeline\\ContentLimitsPipe"
-            ],
             "chatom.channel_types.forum_topic.grants.guest": [
                 "add_reaction"
             ],
@@ -4651,22 +4598,6 @@
             "chatom.operations.signal_recorder": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
             "chatom.pagination.default_limit": 50,
             "chatom.pagination.max_limit": 100,
-            "chatom.pipeline.send_message": [
-                "Chatom\\Messages\\Internal\\Pipeline\\ValidateContent",
-                "Chatom\\Messages\\Internal\\Pipeline\\NormalizeContent",
-                "Chatom\\Messages\\Internal\\Pipeline\\ParseMentions",
-                "Chatom\\Messages\\Internal\\Pipeline\\AuthorizeSender",
-                "Chatom\\Attachments\\Internal\\Pipeline\\ValidateAttachments",
-                "Chatom\\Messages\\Internal\\Pipeline\\ApplyContentFilters",
-                "Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistMessage",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistMentions",
-                "Chatom\\Attachments\\Internal\\Pipeline\\PersistAttachments",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistExtensionNodeState",
-                "Chatom\\Messages\\Internal\\Pipeline\\BroadcastMessage",
-                "Chatom\\Messages\\Internal\\Pipeline\\RecordOutboxEvent",
-                "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers"
-            ],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
             "chatom.route.middleware": [

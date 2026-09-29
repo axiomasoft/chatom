@@ -1214,18 +1214,6 @@ Methods:
 
 - `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageView $message)`
 
-### `Chatom\Messages\Events\MessageSending` <Badge text="since 1.0" />
-
-final readonly class
-
-Properties:
-
-- `readonly \Chatom\Messages\Data\SendMessage $command`
-
-Methods:
-
-- `__construct(\Chatom\Messages\Data\SendMessage $command)`
-
 ### `Chatom\Messages\Events\MessageSent` <Badge text="since 1.0" />
 
 final readonly class
@@ -2310,14 +2298,6 @@ Methods:
 - `static query()`
 - `protected usesGeneratedStringKey(): bool`
 
-### `Chatom\Messages\Contracts\MessagePipe` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `handle(\Chatom\Messages\Contracts\MessagePipeData $data, \Closure $next): mixed`
-
 ### `Chatom\Messages\Contracts\SearchDriver` <Badge text="since 1.0" />
 
 interface
@@ -2611,7 +2591,6 @@ Methods:
 
 - `booted(\Chatom\Spaces\Space $space): void`
 - `fillMessage(\Chatom\Messages\Contracts\MessagePipeData $data): array`
-- `pipes(): array`
 - `presentMessage(\Chatom\Messages\Models\Message $message): array`
 - `resolve(\Chatom\Configuration\Contracts\SettingsLookup $settings): \Chatom\Spaces\Space`
 - `protected settings(): \Chatom\Configuration\Contracts\SettingsLookup`
@@ -2843,7 +2822,6 @@ final readonly class
 Properties:
 
 - `readonly bool $attachments`
-- `readonly array $extraPipes`
 - `readonly array $grants`
 - `readonly bool $reactions`
 - `readonly bool $readEvents`
@@ -2853,10 +2831,10 @@ Properties:
 
 Methods:
 
-- `__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [], array $extraPipes = [])`
+- `__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [])`
 - `allows(\Chatom\Members\Enums\MemberRole $role, \Chatom\Channels\Enums\ChannelAction|string $action): bool`
 - `static fromReader(\Chatom\Configuration\Contracts\ConfigReader $config): \self`
-- `with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null, ?array $extraPipes = null): \self`
+- `with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null): \self`
 
 ### `Chatom\Channels\Enums\ChannelAction` <Badge text="since 1.0" />
 
@@ -2901,7 +2879,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\PipelineSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection']`
 
 Methods:
 
@@ -3295,33 +3273,17 @@ Methods:
 - `withSpaceExtras(array $extras): \self`
 - `withViewerState(array $viewerState): \self`
 
-### `Chatom\Messages\Pipeline\SendContext` <Badge text="since 1.0" />
+### `Chatom\Messages\Pipeline\SentMessage` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Properties:
 
-- `readonly \Chatom\Operations\Pipeline\OperationSnapshot $operation`
+- `readonly \Chatom\Messages\Models\Message $message`
 
 Methods:
 
-- `__construct(\Chatom\Operations\Pipeline\OperationSnapshot $operation)`
-- `deliveryIntentId(): ?string`
-- `hasMessage(): bool`
-- `message(): \Chatom\Messages\Models\Message`
-- `outcome(): \Chatom\Operations\Enums\ReceiptCode`
-- `setDeliveryIntentId(string $deliveryIntentId): void`
-- `setMessage(\Chatom\Messages\Models\Message $message): void`
-- `setOutcome(\Chatom\Operations\Enums\ReceiptCode $outcome): void`
-
-### `Chatom\Messages\Pipeline\SendPipeAnchor` <Badge text="since 1.0" />
-
-final class
-
-Constants:
-
-- `const AUTHORIZE_SENDER = 'Chatom\Messages\Internal\Pipeline\AuthorizeSender'`
-- `const PERSIST_MENTIONS = 'Chatom\Messages\Internal\Pipeline\PersistMentions'`
+- `__construct(\Chatom\Messages\Models\Message $message)`
 
 ### `Chatom\Messages\ViewerProjection` <Badge text="since 1.0" />
 
@@ -3565,7 +3527,6 @@ Methods:
 - `static doctorSlice(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
 - `static doctorSlices(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static extension(\Illuminate\Contracts\Foundation\Application $app, string $slug, array $definition): void`
-- `static insertSendPipe(\Illuminate\Contracts\Foundation\Application $app, string $pipe, string $after): void`
 - `static messageContribution(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
 - `static messageContributions(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static messageEagerLoads(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Spaces\Space $space): array`
@@ -3685,7 +3646,7 @@ final class
 
 Methods:
 
-- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])`
+- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])`
 - `aliasOf(string $spaceId): \self`
 - `aliasOfId(): ?string`
 - `allowedChannelTypes(): ?array`
@@ -3697,7 +3658,6 @@ Methods:
 - `driver(string $kind, string $name): \self`
 - `driverOverride(string $kind): ?string`
 - `drivers(array $map): \self`
-- `extraPipes(): array`
 - `feature(string $name, bool $on = true): \self`
 - `featureEnabled(string $name): bool`
 - `featureIsSet(string $name): bool`
@@ -3715,9 +3675,6 @@ Methods:
 - `members(string $model): \self`
 - `model(string $entity): string`
 - `models(array $map): \self`
-- `pipeline(array $pipes): \self`
-- `pipelineOverride(): ?array`
-- `pipes(array $pipes): \self`
 - `policies(array $map): \self`
 - `policyFor(string $entity): ?string`
 - `resource(string $resource): \self`

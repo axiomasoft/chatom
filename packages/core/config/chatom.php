@@ -6,18 +6,6 @@ use Chatom\Channels\Internal\Models\DefaultChannel;
 use Chatom\Members\Internal\Models\DefaultChannelMember;
 use Chatom\Mentions\Internal\Models\DefaultMention;
 use Chatom\Messages\Internal\Models\DefaultMessage;
-use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
-use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
-use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
-use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
-use Chatom\Messages\Internal\Pipeline\NormalizeContent;
-use Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers;
-use Chatom\Messages\Internal\Pipeline\ParseMentions;
-use Chatom\Messages\Internal\Pipeline\PersistExtensionNodeState;
-use Chatom\Messages\Internal\Pipeline\PersistMentions;
-use Chatom\Messages\Internal\Pipeline\PersistMessage;
-use Chatom\Messages\Internal\Pipeline\RecordOutboxEvent;
-use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Pins\Internal\Models\DefaultPin;
 use Chatom\Reactions\Internal\Models\DefaultReaction;
@@ -219,48 +207,6 @@ return [
     */
     'content_filters' => [
         'blocklist' => [],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Send pipeline (ADR-004) — the ordered stages of MessageService::send
-    |--------------------------------------------------------------------------
-    | Pipes before PersistMessage are synchronous and may reject the send.
-    | ValidateContent first establishes the canonical `content` document (wrapping
-    | a plain-string body for back-compat), validates it against the node schema
-    | and derives the plaintext `body`. NormalizeContent then enforces the length
-    | ceiling on that plaintext. The PersistMessage boundary stores the message;
-    | PersistMentions then writes the parsed mention rows synchronously in the same
-    | transaction, and PersistExtensionNodeState writes the typed child row for every
-    | stateful (storage:child_table) extension node keyed by its instanceId — both
-    | inside the send transaction. PersistAttachments writes one attachment row per
-    | client-attached AttachmentData (its upload-validated meta stored as-is, not
-    | re-probed), also inside the send transaction so the rows commit with their
-    | message and are eager-loadable on read-back. The remaining pipes are
-    | side-effects on the stored message. A channel type and a space may append extra
-    | pipes after these core steps without patching the package.
-    |
-    | SECURITY: ValidateContent is a MANDATORY base pipe. A space pipeline-override
-    | that drops it persists UNVALIDATED content (the size/node bounds, the node
-    | allowlist and the link-protocol allowlist are all bypassed) — the same hazard
-    | class as dropping AuthorizeSender. Override the pipeline to APPEND pipes, not
-    | to remove ValidateContent.
-    */
-    'pipeline' => [
-        'send_message' => [
-            ValidateContent::class,
-            NormalizeContent::class,
-            ParseMentions::class,
-            AuthorizeSender::class,
-            ApplyContentFilters::class,
-            EnforceRateLimit::class,
-            PersistMessage::class,
-            PersistMentions::class,
-            PersistExtensionNodeState::class,
-            BroadcastMessage::class,
-            RecordOutboxEvent::class,
-            NotifyOfflineMembers::class,
-        ],
     ],
 
     /*

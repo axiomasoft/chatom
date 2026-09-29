@@ -41,18 +41,20 @@ afterEach(function (): void {
     }
 });
 
-it('rejects a legacy registration for an unknown operation in the empty core catalog', function (): void {
-    LegacyRegistration::stage(app(), plugins()[0]);
+it('rejects a legacy registration for an unknown operation', function (): void {
+    LegacyRegistration::stage(app(), StageDefinition::make('test.unknown')->for('missing.operation')->in(Phase::Validate)->handledBy(stageClass('x.y')));
     app(DefinitionsLoader::class)->load();
-})->throws(InvalidPipelineException::class, 'unknown operation [message.send]');
+})->throws(InvalidPipelineException::class, 'unknown operation [missing.operation]');
 
 it('optimizes the graph and resolves the runner and inspection command', function (): void {
     expect(app(OperationRunner::class))->toBeInstanceOf(OperationRunner::class);
+    $live = app(RuntimeDefinitions::class)->pipelines->describe();
     $this->artisan('chatom:optimize')->assertExitCode(0);
     $loader = app(DefinitionsLoader::class);
     $data = require $loader->cache()->path();
     $cached = $loader->cache()->read($data['fingerprint']);
-    expect($cached->pipelines->describe())->toBe([]);
+    expect($live)->not->toBeEmpty()
+        ->and($cached->pipelines->describe())->toBe($live);
     $this->artisan('chatom:pipelines')->assertExitCode(0);
 });
 
@@ -63,7 +65,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
     $codec = new DefinitionsCodec;
     expect($codec->decode($codec->encode($definitions)))->toEqual($definitions);
 
-    // This declaration would fail the real compiler against the empty core catalog.
+    // This duplicate declaration would fail the real compiler against the live catalog.
     // A successful load therefore proves hydration did not invoke PipelineCompiler.
     LegacyRegistration::stage(app(), plugins()[0]);
     $sections = iterator_to_array(app()->tagged(SectionRegistrar::TAG), false);

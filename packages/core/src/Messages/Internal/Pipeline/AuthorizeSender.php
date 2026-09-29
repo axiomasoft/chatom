@@ -10,33 +10,22 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-/**
- * Pipe 3 — gate the send. Runs BEFORE PersistMessage and may reject:
- *   - not an active member of the channel  -> NotAMemberException
- *   - role not granted SendMessage by type -> MessageRejectedException
- *   - member muted                          -> MessageRejectedException
- *
- * Authorization rules live in SenderAuthorization (read-only evaluator), reused
- * by the ReactionService (Unit 9b). The reaction rule (BOTH the type flag AND the
- * AddReaction grant) is encoded there via canReact(); reactions are authorized in
- * that service, not on this send path.
- */
-final readonly class AuthorizeSender implements MessagePipe
+final readonly class AuthorizeSender implements Stage
 {
     public function __construct(
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
         $member = $this->authorization->memberOf(
             channelId: $data->channelId,
             userId: $data->sender->getChatomId(),
@@ -60,6 +49,5 @@ final readonly class AuthorizeSender implements MessagePipe
             throw new MessageRejectedException(reason: 'not_allowed');
         }
 
-        return $next($data);
     }
 }

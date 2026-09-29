@@ -50,7 +50,6 @@ The type is declared entirely in `ForumServiceProvider::definition()` — plain 
 | `threads` | `true` | threaded replies |
 | `attachments` | `true` | attachments allowed |
 | `slow_mode_seconds` | `5` | a floor to curb flood posting |
-| `extra_pipes` | `[ContentLimitsPipe]` | the forum-only pre-publish gate (default-off, see [Moderation](#moderation)) |
 
 ### The grant matrix
 
@@ -262,7 +261,6 @@ Hide and restore require a JSON `revision` field containing the revision the mod
 ::: warning Pre-publish gating is default-off; approval-hold is deferred
 The `forum_topic` type appends one pre-publish pipe, `ContentLimitsPipe`, gated on a stored trust band (`chatom_forum_member_trust`). Both are **default-off / permissive** — with the shipped defaults a forum post behaves exactly like a message. A gate only activates when a host raises a threshold in `config('chatom-forum.moderation.*')`.
 
-Holding a post as *Pending* for moderator approval is **not** provided and does not work today: core `BroadcastMessage` / `TriggerWebhooks` run *before* any `extra_pipes`, so a post re-statused to Pending after persist is already broadcast and outbox-published. A working approval-hold needs a core "held-send" enhancement first.
 :::
 
 ### Moderation configuration

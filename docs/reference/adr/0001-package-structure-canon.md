@@ -14,7 +14,6 @@ Accepted. Applies to every chatom package (core plus feature packages such as `a
 
 chatom's `src/` layout was tried once as domain-first (`src/Channels/{Model,Service,Repository}`, `src/Messages/{...}`) and rolled back in favor of **technical layers at the root, with domain sub-folders inside them**. This ADR turns that decision into a checkable rule, because a layout convention that only lives in memory gets re-litigated by the next contributor at the first inconvenience.
 
-The cost of getting this wrong is higher than usual for chatom specifically, because its namespaces leak into consumer configuration: `chatom.spaces`, `chatom.default_space`, `chatom.nodes`, `chatom.ids.strategies`, `chatom.pipeline.send_message` and `chatom.models` all store fully-qualified class-name strings. Moving a namespace after release breaks not just every consumer `use` statement but their already-published config — and only the consumer can fix that.
 
 Once the package count grows past one, layout stops being a matter of taste: with ten packages, three of which are maintained by different people, an unwritten convention produces ten different trees and makes navigation — for humans and for agents alike — effectively impossible.
 

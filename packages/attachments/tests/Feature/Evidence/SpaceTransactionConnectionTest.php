@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -53,10 +58,9 @@ function txnSender(): Actor
 
 function txnBind(Space $space): void
 {
-    $registry = new SpaceRegistry;
-    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
-    $registry = spaceRegistryFixture($registry, $space);
-    app()->instance(SpaceRegistry::class, $registry);
+    TransactionTestSpaceProvider::$definition = $space;
+    LegacyRegistration::space(app(), TransactionTestSpaceProvider::class);
+    ChatomConfig::override([]);
 }
 
 function txnSeat(Actor $sender): Channel
@@ -127,7 +131,7 @@ it('rolls back declared space writes when a post-persist pipe fails', function (
         ->id('alpha')
         ->connection('space_alpha')
         ->channelType('messaging')
-        ->pipes([TxnBoomPipe::class])
+        ->stage(StageDefinition::make('test.txn-boom')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(TxnBoomPipe::class))
         ->models([
             'channel' => TxnAlphaChannel::class,
             'member' => TxnAlphaMember::class,

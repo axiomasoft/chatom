@@ -35,7 +35,6 @@ it('returns the same instance from every fluent setter', function (string $metho
     'models' => ['models', [['message' => Message::class]]],
     'features' => ['features', [['threads' => true]]],
     'feature' => ['feature', ['threads', true]],
-    'pipes' => ['pipes', [[]]],
     'resource' => ['resource', ['App\\Resource']],
 ]);
 
@@ -204,13 +203,6 @@ it('round-trips the host model through hostModel()', function (): void {
 it('round-trips the resource class through resourceClass()', function (): void {
     expect((new Space)->resource('App\\Filament\\ChatResource')->resourceClass())->toBe('App\\Filament\\ChatResource')
         ->and((new Space)->resourceClass())->toBeNull();
-});
-
-it('round-trips extra pipes through extraPipes()', function (): void {
-    $pipes = ['App\\Pipes\\First', 'App\\Pipes\\Second'];
-
-    expect((new Space)->pipes($pipes)->extraPipes())->toBe($pipes)
-        ->and((new Space)->extraPipes())->toBe([]);
 });
 
 /*

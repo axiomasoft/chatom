@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
-use LogicException;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 
 /**
  * Command describing a message to send. The single input shape for the send
@@ -19,7 +19,7 @@ use LogicException;
  * server-derived plaintext projection — a caller may still pass a plain string
  * (back-compat) and the pipeline wraps it into a single-paragraph document.
  */
-final readonly class SendMessageInput implements MessagePipeData
+final readonly class SendMessageInput implements MessagePipeData, OperationCommand
 {
     /**
      * @var list<string>
@@ -96,11 +96,9 @@ final readonly class SendMessageInput implements MessagePipeData
         return $this->contributions;
     }
 
-    public static function fromPipe(MessagePipeData $data): self
+    public function targetSpace(): ?string
     {
-        return $data instanceof self
-            ? $data
-            : throw new LogicException('Send pipeline payload must be the internal send command.');
+        return $this->space;
     }
 
     /**

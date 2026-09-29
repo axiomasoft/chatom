@@ -24,7 +24,9 @@ use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\SendPipeAnchor;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Storage\Contracts\StorageDriver;
 use Closure;
@@ -47,8 +49,10 @@ final class AttachmentsServiceProvider extends ServiceProvider
         LegacyRegistration::purgeMember($this->app, AttachmentPurgeMember::class);
         LegacyRegistration::spaceSchema($this->app, AttachmentSpaceSchema::class);
         LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
-        LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: SendPipeAnchor::AUTHORIZE_SENDER);
-        LegacyRegistration::insertSendPipe($this->app, PersistAttachments::class, after: SendPipeAnchor::PERSIST_MENTIONS);
+        LegacyRegistration::stage($this->app, StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
+            ->after('core.parse-mentions')->before('core.content-filters')->handledBy(ValidateAttachments::class));
+        LegacyRegistration::stage($this->app, StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
+            ->after('core.persist-mentions')->before('core.attach-nodes')->requires('attachments')->handledBy(PersistAttachments::class));
         LegacyRegistration::extension($this->app, 'chatom.image', ImagePreset::definition());
 
         if (! $this->app->bound(AttachmentProbe::class)) {

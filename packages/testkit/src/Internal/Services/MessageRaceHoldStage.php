@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 use PDO;
 use RuntimeException;
 
@@ -15,10 +15,12 @@ use RuntimeException;
  * The gate row is written on a second connection so the parent can see it
  * before the receipt transaction commits.
  */
-final class MessageRaceHoldPipe implements MessagePipe
+final class MessageRaceHoldStage implements Stage
 {
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
         /** @var array<string, mixed> $payload */
         $payload = app('message-race-payload');
 
@@ -26,7 +28,6 @@ final class MessageRaceHoldPipe implements MessagePipe
             self::signalAndWait($payload);
         }
 
-        return $next($data);
     }
 
     /**

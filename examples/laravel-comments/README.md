@@ -2,7 +2,7 @@
 
 Packed-install comments journey for a fresh Laravel app. Tests under
 `tests/Consumers/Laravel/` own setup and assertions. This directory is the
-readable consumer surface: public contracts, space providers and one pipe.
+readable consumer surface: public contracts, space providers and one stage.
 
 Until Packagist publication, require the engine from a Composer **artifact**
 repository of the P09 candidate zips. Do not use a `path` or VCS repository

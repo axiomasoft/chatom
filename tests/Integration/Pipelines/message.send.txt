@@ -1,0 +1,19 @@
+message.send  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\ResolveDocument
+message.send  authorize  core.authorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+message.send  validate  core.validate-content  Chatom\Messages\Internal\Pipeline\ValidateContent
+message.send  validate  core.validate-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+message.send  validate  core.parse-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
+message.send  validate  attachments.validate  Chatom\Attachments\Internal\Pipeline\ValidateAttachments
+message.send  validate  core.content-filters  Chatom\Messages\Internal\Pipeline\ApplyContentFilters
+message.send  validate  forum.content-limits  Chatom\Forum\Internal\Pipeline\ContentLimitsStage  [channel_types=forum_topic]
+message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit
+message.send  lock  core.lock-channel  Chatom\Messages\Internal\Pipeline\LockChannel
+message.send  reauthorize  core.reauthorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
+message.send  persist  core.persist-message  Chatom\Messages\Internal\Pipeline\PersistMessage
+message.send  project  core.persist-mentions  Chatom\Messages\Internal\Pipeline\PersistMentions
+message.send  project  attachments.persist  Chatom\Attachments\Internal\Pipeline\PersistAttachments  [requires=attachments]
+message.send  project  core.attach-nodes  Chatom\Messages\Internal\Pipeline\AttachNodes
+message.send  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
+message.send  after_commit  core.broadcast-message  Chatom\Messages\Internal\Pipeline\BroadcastMessage
+message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers
+message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents

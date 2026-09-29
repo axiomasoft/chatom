@@ -204,26 +204,6 @@
             "max": 1000
         },
         {
-            "path": "chatom.pipeline.send_message",
-            "type": "list<class-string>",
-            "default": [
-                "Chatom\\Messages\\Internal\\Pipeline\\ValidateContent",
-                "Chatom\\Messages\\Internal\\Pipeline\\NormalizeContent",
-                "Chatom\\Messages\\Internal\\Pipeline\\ParseMentions",
-                "Chatom\\Messages\\Internal\\Pipeline\\AuthorizeSender",
-                "Chatom\\Messages\\Internal\\Pipeline\\ApplyContentFilters",
-                "Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistMessage",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistMentions",
-                "Chatom\\Messages\\Internal\\Pipeline\\PersistExtensionNodeState",
-                "Chatom\\Messages\\Internal\\Pipeline\\BroadcastMessage",
-                "Chatom\\Messages\\Internal\\Pipeline\\RecordOutboxEvent",
-                "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers"
-            ],
-            "doc": "",
-            "parent": "Chatom\\Messages\\Contracts\\MessagePipe"
-        },
-        {
             "path": "chatom.presence.heartbeat_ttl",
             "type": "int",
             "default": 30,

@@ -16,10 +16,14 @@ use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -159,14 +163,13 @@ function openTopic(string|int $actorId, string $title, string $body = 'first pos
  * so the channel + topic row created earlier in that outer transaction must roll
  * back whole. Mirrors MessagePipelineAtomicityTest::appendSendPipe.
  *
- * @param  class-string<MessagePipe>  $pipe
+ * @param  class-string<Stage>  $pipe
  */
 function appendForumSendPipe(string $pipe): void
 {
-    ChatomConfig::set('chatom.pipeline.send_message', [
-        ...config('chatom.pipeline.send_message'),
-        $pipe,
-    ]);
+    LegacyRegistration::stage(app(), StageDefinition::make('test.forum-failure')->for('message.send')->in(Phase::Record)
+        ->effects(Effects::Db)->after('core.record-outbox')->handledBy($pipe));
+    ChatomConfig::override([]);
 }
 
 /**
@@ -290,7 +293,7 @@ it('carries the title on channel CREATE and emits ChannelCreated once, never Cha
     // The Action sets the title on the create call (no follow-up update), so the
     // core ChannelService dispatches ChannelCreated exactly once and never
     // ChannelUpdated. Scope the fake to just these two channel events so the send
-    // pipeline (MessageSending/MessageSent + side-effect pipes) still runs for real.
+    // pipeline (MessageSent + side-effect pipes) still runs for real.
     Event::fake([ChannelCreated::class, ChannelUpdated::class]);
 
     $response = openTopic('25f2b827-1f7f-fa7e-5a33-96421f54155f', 'Titled Topic', 'first post')->assertCreated();

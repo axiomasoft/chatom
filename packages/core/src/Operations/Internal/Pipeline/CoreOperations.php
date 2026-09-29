@@ -4,11 +4,55 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
+use Chatom\Messages\Internal\Pipeline\AttachNodes;
+use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
+use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
+use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
+use Chatom\Messages\Internal\Pipeline\LockChannel;
+use Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers;
+use Chatom\Messages\Internal\Pipeline\ParseMentions;
+use Chatom\Messages\Internal\Pipeline\PersistMentions;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\ResolveDocument;
+use Chatom\Messages\Internal\Pipeline\SendMessageReceipts;
+use Chatom\Messages\Internal\Pipeline\ValidateContent;
+use Chatom\Messages\Internal\Pipeline\ValidateLength;
+use Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents;
+use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+
 final class CoreOperations
 {
     /** @return list<OperationDefinition> */
     public static function definitions(): array
     {
-        return [];
+        return [
+            new OperationDefinition(
+                id: 'message.send',
+                stages: [
+                    StageDefinition::make('core.resolve-document')->in(Phase::Prepare)->effects(Effects::None)->handledBy(ResolveDocument::class),
+                    StageDefinition::make('core.authorize-sender')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
+                    StageDefinition::make('core.validate-content')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateContent::class),
+                    StageDefinition::make('core.validate-length')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateLength::class),
+                    StageDefinition::make('core.parse-mentions')->in(Phase::Validate)->effects(Effects::None)->handledBy(ParseMentions::class),
+                    StageDefinition::make('core.content-filters')->in(Phase::Validate)->effects(Effects::None)->handledBy(ApplyContentFilters::class),
+                    StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::External)->handledBy(EnforceRateLimit::class),
+                    StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannel::class),
+                    StageDefinition::make('core.reauthorize-sender')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
+                    StageDefinition::make('core.persist-message')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessage::class),
+                    StageDefinition::make('core.persist-mentions')->in(Phase::Project)->effects(Effects::Db)->handledBy(PersistMentions::class),
+                    StageDefinition::make('core.attach-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(AttachNodes::class),
+                    StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                    StageDefinition::make('core.broadcast-message')->in(Phase::AfterCommit)->effects(Effects::External)->handledBy(BroadcastMessage::class),
+                    StageDefinition::make('core.notify-offline')->in(Phase::AfterCommit)->effects(Effects::External)->handledBy(NotifyOfflineMembers::class),
+                    StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+                ],
+                receipts: SendMessageReceipts::class,
+                terminal: ['core.rate-limit'],
+            ),
+        ];
     }
 }

@@ -10,21 +10,15 @@ use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Closure;
 
-/**
- * Pipe 4 — validate each attachment against the configured allow-list and size
- * limits. Runs BEFORE PersistMessage and may reject: an unsupported type or an
- * oversized file. With no attachments it is a no-op. The allow-list and size
- * ceilings are per-space settings (space ?? global).
- */
-final readonly class ValidateAttachments implements MessagePipe
+final readonly class ValidateAttachments implements Stage
 {
     public function __construct(
         private SpaceDefinitions $spaces,
@@ -32,13 +26,15 @@ final readonly class ValidateAttachments implements MessagePipe
         private readonly AttachmentSettings $settings,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
         /** @var list<AttachmentData> $items */
         $items = $data->contributions()['attachments'] ?? [];
 
         if ($items === []) {
-            return $next($data);
+            return;
         }
 
         $space = $this->spaces->get(SpaceId::from($data->space() ?? 'default'));
@@ -51,7 +47,6 @@ final readonly class ValidateAttachments implements MessagePipe
             $this->validate(attachment: $attachment, space: $space);
         }
 
-        return $next($data);
     }
 
     private function validate(AttachmentData $attachment, Space $space): void

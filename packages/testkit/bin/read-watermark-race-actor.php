@@ -13,7 +13,7 @@ use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -199,7 +199,7 @@ function watermarkActorStub(string $id): Actor
  */
 function waitForReadWatermarkGate(array $connection): void
 {
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $deadline = microtime(true) + 15;
 
     while (microtime(true) < $deadline) {
@@ -222,7 +222,7 @@ function signalReadWatermarkGate(array $payload): void
 {
     /** @var array<string, mixed> $connection */
     $connection = $payload['connection'];
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $pdo->exec('insert into read_watermark_race_gate (id) values (1) on conflict do nothing');
     $statement = $pdo->prepare('select pg_advisory_lock(?)');
     $statement->execute([(int) $payload['lock_key']]);

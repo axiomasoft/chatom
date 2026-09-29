@@ -13,196 +13,35 @@ scaling levers and the SaaS boundary that stay out of core.
 
 [[toc]]
 
-## Custom send-pipeline pipes
+## Custom operation stages
 
-Every message goes through the **send pipeline**: an ordered list of `MessagePipe`
-stages composed per send and run inside a single `DB::transaction`. The default list
-ships in `config('chatom.pipeline.send_message')`:
+Register a stage with `StageDefinition`, using an operation, phase and core anchors. Core authorization, locking and persistence remain mandatory. A Validate stage can reject a send before any database write; contributed database writes belong in Project or Record.
 
 ```php
-'pipeline' => [
-    'send_message' => [
-        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
-        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
-        \Chatom\Messages\Internal\Pipeline\AuthorizeSender::class,
-        \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
-        \Chatom\Messages\Internal\Pipeline\ApplyContentFilters::class,
-        \Chatom\Messages\Internal\Pipeline\EnforceRateLimit::class,
-        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,    // ← the boundary
-        \Chatom\Messages\Internal\Pipeline\PersistMentions::class,
-        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
-        \Chatom\Messages\Internal\Pipeline\RecordOutboxEvent::class,
-        \Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers::class,
-    ],
-],
-```
-
-`PersistMessage` is the **boundary**. Pipes _before_ it are synchronous and may reject
-the send; pipes _after_ it operate on the stored message and fan out side effects.
-Realtime and push side effects defer their work via `DB::afterCommit`, so nothing is
-broadcast or pushed for a send that ultimately rolls back.
-
-### The MessagePipe contract
-
-A pipe is a single class implementing one method. Call `$next($data)` to continue;
-throw `MessageRejectedException` to abort the send before persistence.
-
-```php
-namespace Chatom\Contracts\Messages;
-
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Closure;
-
-interface MessagePipe
-{
-    public function handle(SendMessageInput $data, Closure $next): mixed;
-}
-```
-
-Pipes are resolved from the container, so you can constructor-inject any dependency
-(repositories, the `ChatManager`, an HTTP client, a classifier). The pipeline runs on
-the immutable [`SendMessageInput`](/reference/rest-api) command; to enrich it for
-downstream pipes, pass a copy via `$data->with(...)` to `$next` (e.g. `ParseMentions`
-extends `mentions`).
-
-::: warning Where rejections can live
-A pipe may only reject **before** `PersistMessage`. Once the message row is written,
-throwing rolls back the whole transaction — including the outbox row that
-`TriggerWebhooks` would stage — so post-boundary pipes are for side effects, not vetoes.
-Place any gate that can reject a message ahead of `PersistMessage`.
-:::
-
-### Example: a spam-filter pipe
-
-The bundled `ApplyContentFilters` pipe is intentionally minimal — a case-insensitive
-substring blocklist from `config('chatom.content_filters.blocklist')`. Heavier automod
-(an ML classifier, an external moderation API) is your own pipe, injected ahead of the
-boundary:
-
-```php
-namespace App\Chat\Pipes;
-
-use App\Services\SpamScorer;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Operations\Pipeline\StageDefinition;
 
-final readonly class RejectSpam implements MessagePipe
+final class RejectSpam implements Stage
 {
-    public function __construct(
-        private SpamScorer $scorer,
-    ) {}
-
-    public function handle(SendMessageInput $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        if ($this->scorer->score($data->body) > 0.9) {
-            throw new MessageRejectedException(reason: 'spam_detected');
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
+        if (str_contains(mb_strtolower($data->body()), 'buy now')) {
+            throw new MessageRejectedException(reason: 'spam');
         }
-
-        return $next($data);
     }
 }
+
+$space->stage(StageDefinition::make('app.reject-spam')
+    ->for('message.send')->in(Phase::Validate)->handledBy(RejectSpam::class));
 ```
 
-A `MessageRejectedException` surfaces over the REST API as
-`422 UNPROCESSABLE_ENTITY` with `error: message_rejected` (the `reason` you pass is
-carried in the human-readable `message`).
-
-::: tip Mirror the core ordering
-For a pre-persist gate, register it among the pre-boundary pipes — typically just after
-`ApplyContentFilters` and before `EnforceRateLimit` — so it runs cheaply and on the
-already-normalized body.
-:::
-
-### Registering a pipe — global, type or space level
-
-There are three places to add pipes, in increasing specificity. The final ordered list
-for a send is composed as:
-
-```
-base list (space pipeline override ?? config chatom.pipeline.send_message)
-  + the channel type's extra pipes
-  + the space's extra pipes
-```
-
-::: code-group
-
-```php [Global (config)]
-// config/chatom.php — edit the base list directly.
-// Inserting before EnforceRateLimit keeps the gate pre-boundary.
-'pipeline' => [
-    'send_message' => [
-        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
-        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
-        \Chatom\Messages\Internal\Pipeline\AuthorizeSender::class,
-        \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
-        \Chatom\Messages\Internal\Pipeline\ApplyContentFilters::class,
-        \App\Chat\Pipes\RejectSpam::class,               // ← added
-        \Chatom\Messages\Internal\Pipeline\EnforceRateLimit::class,
-        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
-        \Chatom\Messages\Internal\Pipeline\PersistMentions::class,
-        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
-        \Chatom\Messages\Internal\Pipeline\RecordOutboxEvent::class,
-        \Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers::class,
-    ],
-],
-```
-
-```php [Channel-type level]
-// A channel type contributes extraPipes, appended for every send in
-// channels of that type (ADR-005). Define them on the type definition.
-'channel_types' => [
-    'support' => [
-        // ...grants, feature flags...
-        'extra_pipes' => [
-            \App\Chat\Pipes\RejectSpam::class,
-        ],
-    ],
-],
-```
-
-```php [Space level — append]
-// In your ChatSpaceProvider: append extra pipes for this space only.
-public function space(Space $space): Space
-{
-    return $space
-        ->host(\App\Models\Workspace::class)
-        ->pipes([
-            \App\Chat\Pipes\RejectSpam::class,
-        ]);
-}
-
-// (equivalent: override ChatSpaceProvider::pipes() to return the array)
-```
-
-```php [Space level — full replace]
-// Replace the base list entirely for this space. Channel-type and space
-// extra pipes still append after your replacement.
-public function space(Space $space): Space
-{
-    return $space->pipeline([
-        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
-        \App\Chat\Pipes\RejectSpam::class,
-        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
-        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
-    ]);
-}
-```
-
-:::
-
-The two space knobs are distinct: `pipes()` **appends** extra pipes, while `pipeline()`
-**replaces** the base list (extra pipes from the type and the space still append after
-it). Use `pipes()` to extend the core steps; reach for `pipeline()` only when you need a
-fundamentally different flow.
-
-| Level | Where | Effect on the list |
-| --- | --- | --- |
-| Global | `config('chatom.pipeline.send_message')` | The base list for every space without an override |
-| Channel type | type definition `extra_pipes` | Appended for sends in channels of that type |
-| Space append | `Space::pipes()` / `ChatSpaceProvider::pipes()` | Appended for sends in that space |
-| Space replace | `Space::pipeline()` | Replaces the base list for that space |
+Inspect the compiled order with `php artisan chatom:pipelines message.send`. Stage contexts are distinct per operation and are never installed on the container. The public `Messages\Pipeline\SentMessage` fact is available from Persist onward; Project stages can hydrate their contributed relations on its public model. See [ADR-0005](/adr/ADR-0005-operation-facts-at-package-seams).
 
 ## Custom drivers
 
@@ -298,33 +137,7 @@ the first search throws — register the driver first.
 
 ## Per-space overrides (recap)
 
-A [space](/concepts/spaces) carries per-embedding overrides; anything left unset falls
-back to global config. The extension-relevant knobs:
-
-```php
-public function space(Space $space): Space
-{
-    return $space
-        ->host(\App\Models\Workspace::class)        // embedding host model
-        ->idStrategy('ulid')                         // per-space key type
-        ->tablePrefix('crm_chat')                    // own physical tables
-        ->driver('search', 'meilisearch')            // broadcast|push|search|storage
-        ->driver('broadcast', 'redis')
-        ->policies(['message' => \App\Policies\CrmMessagePolicy::class])
-        ->channelTypes(['support', 'direct'])        // restrict allowed types
-        ->feature('attachments', false)              // toggle a feature flag
-        ->pipes([\App\Chat\Pipes\RejectSpam::class]) // append a pipe
-        ->setting('slow_mode', 10);                  // per-space setting
-}
-```
-
-At resolution time the pipeline reads `driverOverride($kind) ?? global`, the space's
-`pipelineOverride()` (when set) replaces the base pipeline, `extraPipes()` always
-appends, and `settingValue()` is consulted by core pipes — e.g. `EnforceRateLimit`
-prefers the space's `slow_mode` setting over the channel type's `slowModeSeconds`. Space
-isolation is strict: repositories scope by the space discriminator, so there are no
-cross-space reads. See [Spaces](/concepts/spaces) for the complete builder surface and
-the `chatom:make-space` / `chatom:space:migrations` workflow.
+A space can declare operation stages with `stage(StageDefinition)`, as well as policy, driver and typed setting overrides. Contributions extend the fixed core chain and cannot remove its mandatory stages.
 
 ## The agent / bot seam
 

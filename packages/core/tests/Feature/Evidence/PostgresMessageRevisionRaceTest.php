@@ -6,7 +6,7 @@ use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Schema\Blueprint;
@@ -76,7 +76,7 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
             'A' => startMessageEditRaceActor($config, $lockKey, 'A', $channelId, $messageId),
             'B' => startMessageEditRaceActor($config, $lockKey, 'B', $channelId, $messageId),
         ];
-        MessageRaceHoldPipe::waitForGate(MessageRaceHoldPipe::pdo($config));
+        MessageRaceHoldStage::waitForGate(MessageRaceHoldStage::pdo($config));
         usleep(400_000);
         $race->select('select pg_advisory_unlock(?) as unlocked', [$lockKey]);
 

@@ -7,7 +7,7 @@ namespace Chatom\Forum;
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
-use Chatom\Forum\Internal\Pipeline\ContentLimitsPipe;
+use Chatom\Forum\Internal\Pipeline\ContentLimitsStage;
 use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
 use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
@@ -21,6 +21,8 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSent;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Illuminate\Support\Facades\Event;
@@ -43,6 +45,9 @@ final class ForumServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
+
+        LegacyRegistration::stage($this->app, StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
+            ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class));
 
         $this->registerChannelType();
         $this->registerSpace();
@@ -131,12 +136,6 @@ final class ForumServiceProvider extends ServiceProvider
      * moderation-leaning grant matrix where only owners and moderators delete any
      * message or lock the channel (UpdateChannel).
      *
-     * The forum pre-publish gate pipe (ContentLimitsPipe, a REJECT gate) is appended as
-     * this type's extra_pipes, so it runs on the send pipeline ONLY for forum posts
-     * (never chat) — and it is DEFAULT-OFF, a no-op until a host raises a threshold in
-     * config('chatom-forum.moderation.*'). The APPROVAL-HOLD status gate is DEFERRED (see the
-     * config('chatom-forum.moderation') docblock).
-     *
      * @return array<string, mixed>
      */
     public static function definition(): array
@@ -149,9 +148,6 @@ final class ForumServiceProvider extends ServiceProvider
             'attachments' => true,
             'slow_mode_seconds' => 5,
             'grants' => self::grants(),
-            'extra_pipes' => [
-                ContentLimitsPipe::class,
-            ],
         ];
     }
 

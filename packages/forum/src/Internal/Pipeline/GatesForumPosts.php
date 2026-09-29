@@ -9,17 +9,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
 
-/**
- * Shared guards for the forum pre-publish pipeline gates. The gate pipes are appended
- * to the forum_topic channel type's extra_pipes, so they run for every send on that
- * type — but a gate must still EARLY-RETURN for anything it should not touch, so it
- * never changes behaviour outside its remit.
- *
- * A gate acts on a send ONLY when it is a regular post on the FORUM space. A send on
- * any other space (chat), or a non-regular (system/ephemeral/deleted) message, passes
- * straight through untouched — the config-honesty guarantee that the forum gates never
- * affect chat.
- */
+/** Shared guards for forum message validation stages. */
 trait GatesForumPosts
 {
     /**

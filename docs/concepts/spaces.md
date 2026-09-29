@@ -75,12 +75,10 @@ The `default_space` is registered **first**, so an explicit space may override t
 | `resolve(): Space` | — | Builds the space from a fresh builder (called by the registry). |
 | `fillMessage(SendMessageInput $data): array` | no (hook) | Extra attributes to **persist** on an outgoing message. No-op by default. |
 | `presentMessage(Message $message): array` | no (hook) | Extra attributes to **expose** when presenting a message. No-op by default. |
-| `pipes(): array` | no (hook) | Extra `MessagePipe` classes to append to the send pipeline. No-op by default. |
 | `booted(Space $space): void` | no (hook) | Runs after the space is registered. No-op by default. |
 
 ::: warning Hook wiring status
-The pipeline customization you configure **on the `Space` itself** — `pipes()` (extra pipes) and `pipeline()` (full replacement) — is fully wired and consumed by `SendMessagePipeline` (see [Per-space overrides](#per-space-overrides)). The matching `presentMessage()` reception point exists in the API layer: `MessageResource::withSpaceExtras()` merges extras under an `extra` key. As of this writing the *provider-level* hooks `fillMessage()`, `presentMessage()`, `provider::pipes()` and `booted()` are declared extension points but are **not yet invoked by the core** — they define the contract a future wiring (and your own consumer code) targets. Prefer the `Space`-level `pipes()`/`pipeline()` methods for pipeline changes that must take effect today.
-:::
+Use `Space::stage()` to declare a contribution to an operation pipeline. Provider presentation hooks remain separate from operation stages.
 
 ### The Space value object
 
@@ -103,7 +101,6 @@ The pipeline customization you configure **on the `Space` itself** — `pipes()`
 | `channelTypes(array)` | allowed channel-type keys | all registered types |
 | `features(array)` / `feature(string,bool)` | feature-flag overrides | per-feature defaults |
 | `pipes(array)` | extra send-pipeline pipes | none appended |
-| `pipeline(array)` | full base-pipeline replacement | `chatom.pipeline.send_message` |
 | `setting(string,mixed)` / `settings(array)` | ad-hoc space settings | `chatom.*` config |
 | `resource(string)` | Filament resource class | `null` |
 
@@ -236,31 +233,9 @@ $space->policies([
 ]);
 ```
 
-### Full pipeline replacement (and extra pipes)
+### Operation stages
 
-The send pipeline for a message is composed per send as:
-
-```
-base pipes  ( space->pipelineOverride()  ??  config('chatom.pipeline.send_message') )
-  + channel-type extra pipes
-  + space extra pipes  ( space->extraPipes() )
-```
-
-- `pipeline([...])` **replaces** the global base pipeline for the space.
-- `pipes([...])` **appends** extra `MessagePipe` classes on top.
-
-A space thus extends or rewrites the core send steps without patching the package. The whole pipeline runs inside a single transaction on the space's named connection; pipes before `PersistMessage` may reject (auth, rate limit, oversized attachment), pipes after it are after-commit side effects bound to that same connection.
-
-```php
-$space
-    ->pipeline([                       // replace the base steps
-        \App\Chatom\Pipes\NormalizeBody::class,
-        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
-    ])
-    ->pipes([                          // append on top
-        \App\Chatom\Pipes\StampTaskId::class,
-    ]);
-```
+`Space::stage(StageDefinition)` contributes a stage scoped to the space. Core stages cannot be removed or reordered. Specify the operation, phase, handler and optional core anchors. `php artisan chatom:pipelines` prints the compiled graph.
 
 ### Driver overrides
 

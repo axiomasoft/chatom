@@ -10,6 +10,8 @@ use App\Chatom\SiteA\Member;
 use App\Chatom\SiteA\Message;
 use App\Chatom\SiteA\Reaction;
 use App\Policies\CommentsChannelPolicy;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
 
@@ -33,8 +35,6 @@ final class SiteASpaceProvider extends ChatSpaceProvider
                 'channel' => CommentsChannelPolicy::class,
             ])
             ->driver('broadcast', 'recording')
-            ->pipes([
-                RejectBlankComment::class,
-            ]);
+            ->stage(StageDefinition::make('comments.reject-blank')->for('message.send')->in(Phase::Validate)->handledBy(RejectBlankComment::class));
     }
 }

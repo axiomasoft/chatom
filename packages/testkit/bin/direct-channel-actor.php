@@ -6,7 +6,7 @@ use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +48,7 @@ try {
     DB::statement("set application_name = 'chatom_direct_".$payload['role']."'");
     DB::statement("set lock_timeout = '15s'");
 
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $gate = $pdo->prepare('insert into direct_race_gate (id) values (?)');
     $gate->execute([$payload['role'] === 'A' ? 1 : 2]);
     $hold = $pdo->prepare('select pg_advisory_lock_shared(?)');

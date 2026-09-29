@@ -196,7 +196,6 @@ final readonly class ChannelTypeDefinition
         public bool $attachments = true,
         public int $slowModeSeconds = 0,
         public array $grants = [],      // role-value => list<action-value>
-        public array $extraPipes = [],  // extra MessagePipe FQCNs
     ) {}
 
     public function allows(MemberRole $role, ChannelAction|string $action): bool;

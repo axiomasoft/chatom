@@ -9,25 +9,27 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
-    AtomicityFailurePipe::$armed = false;
+    AtomicityFailureStage::$armed = false;
 });
 
 it('rolls back the message and delivery intent when a later pipe fails, then accepts the same intent', function (): void {
-    $pipes = config('chatom.pipeline.send_message');
-    $pipes[] = AtomicityFailurePipe::class;
-    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
-    AtomicityFailurePipe::$armed = true;
+    LegacyRegistration::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(AtomicityFailureStage::class));
+    ChatomConfig::override([]);
+    AtomicityFailureStage::$armed = true;
 
     $sender = atomicitySender('a36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = atomicityChannel($sender);
@@ -44,7 +46,7 @@ it('rolls back the message and delivery intent when a later pipe fails, then acc
         ->and(OutboxMessage::query()->count())->toBe(0)
         ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back');
 
-    AtomicityFailurePipe::$armed = false;
+    AtomicityFailureStage::$armed = false;
     $message = app(MessageService::class)->send($payload);
 
     expect(Message::query()->count())->toBe(1)
@@ -73,9 +75,8 @@ it('does not keep a receipt when authorization fails before the claim', function
 });
 
 it('rechecks membership after the channel lock before persisting a send', function (): void {
-    $pipes = config('chatom.pipeline.send_message');
-    array_splice($pipes, array_search(AuthorizeSender::class, $pipes, true) + 1, 0, [RemoveSenderAfterPreflightPipe::class]);
-    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
+    LegacyRegistration::stage(app(), StageDefinition::make('test.remove-preflight')->for('message.send')->in(Phase::Validate)->handledBy(RemoveSenderAfterPreflightStage::class));
+    ChatomConfig::override([]);
 
     $sender = atomicitySender('b36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = atomicityChannel($sender);

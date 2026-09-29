@@ -5,30 +5,24 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Configuration\Internal\Settings\ContentFilterSettings;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-/**
- * Pipe 5 — reject a body containing a blocklisted term. Runs BEFORE
- * PersistMessage. The blocklist is a cheap synchronous config list (case-
- * insensitive substring match); a no-op when empty. Heavier automod (ML
- * classifiers, external APIs) is a driver concern, not a config flag (F4).
- */
-final readonly class ApplyContentFilters implements MessagePipe
+final readonly class ApplyContentFilters implements Stage
 {
     public function __construct(private ContentFilterSettings $filters) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
         /** @var array<int, string> $blocklist */
         $blocklist = $this->filters->blocklist;
 
         if ($blocklist === []) {
-            return $next($data);
+            return;
         }
 
         $haystack = mb_strtolower($data->body);
@@ -39,6 +33,5 @@ final readonly class ApplyContentFilters implements MessagePipe
             }
         }
 
-        return $next($data);
     }
 }

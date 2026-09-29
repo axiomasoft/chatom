@@ -8,7 +8,6 @@ use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Contracts\MessagePipe;
 
 /**
  * Behaviour-and-policy value object for a channel type (ADR-005). Holds ONLY
@@ -24,7 +23,6 @@ final readonly class ChannelTypeDefinition
 {
     /**
      * @param  array<string, array<int, string>>  $grants  MemberRole value => list of ChannelAction values
-     * @param  array<int, class-string>  $extraPipes  additional MessagePipe FQCNs appended to the send pipeline
      */
     public function __construct(
         public bool $typingEvents = true,
@@ -34,7 +32,6 @@ final readonly class ChannelTypeDefinition
         public bool $attachments = true,
         public int $slowModeSeconds = 0,
         public array $grants = [],
-        public array $extraPipes = [],
     ) {}
 
     /**
@@ -60,7 +57,6 @@ final readonly class ChannelTypeDefinition
             attachments: $config->bool('attachments', true),
             slowModeSeconds: $config->int('slow_mode_seconds', 0, 0, 86_400),
             grants: $config->stringListMap('grants', [], array_column(MemberRole::cases(), 'value'), array_column(ChannelAction::cases(), 'value')),
-            extraPipes: $config->classList('extra_pipes', [], MessagePipe::class),
         );
     }
 
@@ -68,7 +64,6 @@ final readonly class ChannelTypeDefinition
      * Immutable copy with the provided fields overridden.
      *
      * @param  array<string, array<int, string>>|null  $grants
-     * @param  array<int, class-string>|null  $extraPipes
      */
     public function with(
         ?bool $typingEvents = null,
@@ -78,7 +73,6 @@ final readonly class ChannelTypeDefinition
         ?bool $attachments = null,
         ?int $slowModeSeconds = null,
         ?array $grants = null,
-        ?array $extraPipes = null,
     ): self {
         return new self(
             typingEvents: $typingEvents ?? $this->typingEvents,
@@ -88,7 +82,6 @@ final readonly class ChannelTypeDefinition
             attachments: $attachments ?? $this->attachments,
             slowModeSeconds: $slowModeSeconds ?? $this->slowModeSeconds,
             grants: $grants ?? $this->grants,
-            extraPipes: $extraPipes ?? $this->extraPipes,
         );
     }
 }

@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Pipeline\OperationSnapshot;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
@@ -22,8 +25,8 @@ use Chatom\Telemetry\Signals;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Chatom\Webhooks\Tests\Fixtures\SignalRejectSendStage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -60,7 +63,7 @@ function bindSignalRecorder(): RecordingSignalRecorder
     app()->forgetInstance(RecoveryService::class);
     app()->forgetInstance(WebhookDeliveryAttempt::class);
     app()->forgetInstance(Signals::class);
-    app()->forgetInstance(SendMessagePipeline::class);
+    app()->forgetInstance(OperationRunner::class);
 
     return $recorder;
 }
@@ -131,9 +134,10 @@ it('records send created with closed labels and a correlation trace', function (
         ->and(json_encode($recorder->events()))->not->toContain('client-key-1');
 });
 
-it('records rejected when send is vetoed and keeps cardinality bounded', function (): void {
+it('records rejected when a stage refuses send and keeps cardinality bounded', function (): void {
+    LegacyRegistration::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(SignalRejectSendStage::class));
+    ChatomConfig::override([]);
     $recorder = bindSignalRecorder();
-    Event::listen(MessageSending::class, static fn (): bool => false);
 
     $actor = signalTestActor('cccccccc-cccc-7ccc-8ccc-cccccccccccc');
     $channel = Channel::query()->create([

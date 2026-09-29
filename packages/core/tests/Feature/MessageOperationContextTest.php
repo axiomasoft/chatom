@@ -8,13 +8,13 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
-use Chatom\Messages\Internal\Pipeline\PersistMessage;
-use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\SendContext;
-use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -75,7 +75,7 @@ function opctx2Channel(Actor $sender): Channel
     return $channel;
 }
 
-it('does not install SendContext on the container during a send', function (): void {
+it('does not install OperationContext on the container during a send', function (): void {
     $sender = opctx2Actor();
     $channel = opctx2Channel($sender);
 
@@ -85,58 +85,24 @@ it('does not install SendContext on the container during a send', function (): v
         body: 'no-container-context',
     ));
 
-    expect(app()->bound(SendContext::class))->toBeFalse();
+    expect(app()->bound(OperationContext::class))->toBeFalse();
 });
 
-it('rejects omitting each mandatory stage before the transaction', function (string $missing): void {
-    $stages = array_values(array_filter(
-        [ValidateContent::class, AuthorizeSender::class, PersistMessage::class],
-        fn (string $stage): bool => $stage !== $missing,
+it('keeps each context and persisted fact separate when a stage sends a nested message', function (): void {
+    NestedSendStage::$observed = [];
+    NestedSendStage::$inside = false;
+    LegacyRegistration::stage(app(), StageDefinition::make('test.nested-send')->for('message.send')
+        ->in(Phase::Project)->effects(Effects::Db)->handledBy(NestedSendStage::class));
+    ChatomConfig::override([]);
+    $sender = opctx2Actor();
+    $channel = opctx2Channel($sender);
+    $outer = app(MessageService::class)->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(), sender: $sender, body: 'outer',
     ));
 
-    $space = (new Space)
-        ->id('omit-stage')
-        ->channelType('messaging')
-        ->pipeline($stages);
-    opctx2Register($space);
-
-    $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000003');
-    $channel = opctx2Channel($sender);
-
-    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: 'must-not-write',
-        space: 'omit-stage',
-    )))->toThrow(InvalidPipelineException::class);
-
-    expect(Message::query()->count())->toBe(0);
-})->with([
-    'ValidateContent' => ValidateContent::class,
-    'AuthorizeSender' => AuthorizeSender::class,
-    'PersistMessage' => PersistMessage::class,
-]);
-
-it('rejects reordering mandatory stages before the transaction', function (): void {
-    $space = (new Space)
-        ->id('reordered')
-        ->channelType('messaging')
-        ->pipeline([
-            PersistMessage::class,
-            ValidateContent::class,
-            AuthorizeSender::class,
-        ]);
-    opctx2Register($space);
-
-    $sender = opctx2Actor('b22c0220-c002-4000-8000-000000000004');
-    $channel = opctx2Channel($sender);
-
-    expect(fn () => app(MessageService::class)->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: 'reordered-must-not-write',
-        space: 'reordered',
-    )))->toThrow(InvalidPipelineException::class);
-
-    expect(Message::query()->count())->toBe(0);
+    expect(Message::query()->count())->toBe(2)
+        ->and(NestedSendStage::$observed)->toHaveCount(2)
+        ->and(NestedSendStage::$observed[0]['operation'])->not->toBe(NestedSendStage::$observed[1]['operation'])
+        ->and(NestedSendStage::$observed[0]['message'])->toBe((string) $outer->getKey())
+        ->and(app()->bound(OperationContext::class))->toBeFalse();
 });

@@ -8,28 +8,17 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Space;
-use Closure;
 use Illuminate\Support\Facades\RateLimiter;
 
-/**
- * Pipe 6 — enforce per-sender, per-channel slow mode. Runs BEFORE PersistMessage
- * and may reject with RateLimitExceededException carrying the cooldown. The
- * window comes from the channel type's slowModeSeconds; a zero floor is a no-op.
- * Uses Laravel's RateLimiter so the cooldown survives across requests/workers.
- *
- * Idempotency precedence (F7): a legitimate retry of an already-persisted
- * client_message_id is NOT a new attempt, so it must pass through without
- * tripping slow mode (PersistMessage then short-circuits to the original row).
- */
-final readonly class EnforceRateLimit implements MessagePipe
+final readonly class EnforceRateLimit implements Stage
 {
     public function __construct(
         private ChannelRepository $channels,
@@ -38,12 +27,13 @@ final readonly class EnforceRateLimit implements MessagePipe
         private ScopeResolver $scopes,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
 
         if ($this->isIdempotentRetry(data: $data)) {
-            return $next($data);
+            return;
         }
 
         $channel = $this->channels->find(id: $data->channelId, space: $data->space);
@@ -52,7 +42,7 @@ final readonly class EnforceRateLimit implements MessagePipe
         $slowMode = (int) ($space->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
 
         if ($slowMode <= 0) {
-            return $next($data);
+            return;
         }
 
         $key = $this->key(data: $data, space: $space);
@@ -63,7 +53,6 @@ final readonly class EnforceRateLimit implements MessagePipe
 
         RateLimiter::hit(key: $key, decaySeconds: $slowMode);
 
-        return $next($data);
     }
 
     /**

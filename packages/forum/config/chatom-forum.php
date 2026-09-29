@@ -62,7 +62,7 @@ return [
     | The moderation model is RBAC (grant matrix on the forum_topic type) + a thin
     | STORED trust band (chatom_forum_member_trust) + the core send pipeline as a
     | publish gate. What the pre-publish PIPELINE currently provides is TWO things:
-    | the trust band, and a CONTENT-LIMITS REJECT gate (ContentLimitsPipe) that
+    | the trust band, and a CONTENT-LIMITS REJECT gate (ContentLimitsStage) that
     | rejects an over-cap post from a below-trust member with a 422. These are the
     | tunables for that pipeline layer.
     |
@@ -70,12 +70,12 @@ return [
     | shipped defaults a forum post behaves EXACTLY as before this slice — nothing
     | is capped, every post publishes as Sent. A gate only activates when a host app
     | raises a threshold here. The forum gate pipe is registered on the forum_topic
-    | channel type's extra_pipes, so it runs ONLY for forum posts and never touches chat.
+    | channel type's validation stages, so it runs ONLY for forum posts and never touches chat.
     |
     | DEFERRED — APPROVAL-HOLD: holding a post as Pending for moderator approval is
     | NOT provided here and does NOT work today. It needs a core "held-send"
     | enhancement first: an appended forum pipe cannot withhold publication because
-    | core BroadcastMessage / TriggerWebhooks run BEFORE any extra_pipes, so a post
+    | core BroadcastMessage / TriggerWebhooks run BEFORE any validation stages, so a post
     | re-statused to Pending after persist is ALREADY broadcast and outbox-published.
     | A working approval-hold requires core to (a) skip Broadcast/Webhooks for a
     | non-published message AND (b) let the intended status be set BEFORE persist.
@@ -108,7 +108,7 @@ return [
         'new_member_trust_level' => null,
 
         /*
-        | ContentLimitsPipe — per-post caps on links / mentions for members BELOW
+        | ContentLimitsStage — per-post caps on links / mentions for members BELOW
         | `below_trust_level`. Each cap is null = NO cap (disabled). A member at or
         | above below_trust_level is NEVER capped. Over a cap → a 422
         | MessageRejectedException with a machine reason (too_many_links /

@@ -4,33 +4,55 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\SendContext;
-use Closure;
+use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 
-/**
- * Persists a new message. Keyed retries never reach this pipe: the receipt
- * store returns the committed row before the created branch runs. A send
- * without a client key is a new message on every call.
- */
-final readonly class PersistMessage implements MessagePipe
+final readonly class PersistMessage implements Stage
 {
     public function __construct(
         private MessageRepository $messages,
-        private SendContext $context,
+        private MessageViewMapper $views,
+        private SpaceDefinitions $spaces,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
-        $this->context->setMessage($this->store(data: $data));
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
+        $message = $this->store(data: $data);
+        $context->put(new SentMessage($message));
+        $eventId = 'message.created:'.$message->getKey();
+        OutboxIntents::of($context)->add(
+            event: OutboxEvent::MessageCreated,
+            eventId: $eventId,
+            payload: [
+                'event_id' => $eventId,
+                'message_id' => (string) $message->getKey(),
+                'channel_id' => $data->channelId,
+                'sender_id' => (string) $data->sender->getChatomId(),
+                'type' => $message->type->value,
+                'body' => $message->body,
+                '__resource_revision' => (int) $message->getAttribute('revision'),
+                '__channel_position' => (int) $message->getAttribute('position'),
+            ],
+        );
+        PendingEvents::of($context)->add(fn (): MessageSent => new MessageSent(
+            space: $context->space(),
+            message: $this->views->map($message, $this->spaces->get($context->space())),
+            clientMessageId: $data->clientMessageId,
+        ));
 
-        return $next($data);
     }
 
     private function store(SendMessageInput $data): Message

@@ -13,7 +13,7 @@ use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\CounterData;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\ExtensionRaceHoldHandler;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -95,11 +95,11 @@ function runExtensionActionActor(array $payload): array
     app()->instance(ExtensionRegistry::class, new ExtensionRegistry([...$registry->all(), 'test.counter' => $definition]));
 
     $role = (string) $payload['role'];
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
 
     if ($role === 'B') {
-        MessageRaceHoldPipe::waitForGate($pdo);
+        MessageRaceHoldStage::waitForGate($pdo);
     }
 
     $sender = new class((string) $payload['sender_id']) implements Actor

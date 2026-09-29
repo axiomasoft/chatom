@@ -210,7 +210,6 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
 `SendMessage` is a `final readonly` command. Its `content` is a structured `MessageDocument`; `SendMessage::text()` is the convenience constructor for plain text.
 :::
 
-If a listener vetoes `MessageSending` (returns `false`), `send()` throws `MessageRejectedException` (`422 message_rejected` over REST). That is the one place you can reject a send before it persists.
 
 ## 4. Read history (cursor)
 

@@ -7,7 +7,6 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Internal\Pipeline\PersistMessage;
 
 /*
 |--------------------------------------------------------------------------
@@ -51,8 +50,7 @@ it('applies the documented constructor defaults', function (): void {
         ->and($definition->attachments)->toBeTrue()
         ->and($definition->threads)->toBeFalse()
         ->and($definition->slowModeSeconds)->toBe(0)
-        ->and($definition->grants)->toBe([])
-        ->and($definition->extraPipes)->toBe([]);
+        ->and($definition->grants)->toBe([]);
 });
 
 /*
@@ -135,7 +133,6 @@ it('hydrates every field from a snake_case config array', function (): void {
         'attachments' => false,
         'slow_mode_seconds' => 7,
         'grants' => ['owner' => ['send_message']],
-        'extra_pipes' => [PersistMessage::class],
     ]);
 
     expect($definition->typingEvents)->toBeFalse()
@@ -144,8 +141,7 @@ it('hydrates every field from a snake_case config array', function (): void {
         ->and($definition->threads)->toBeTrue()
         ->and($definition->attachments)->toBeFalse()
         ->and($definition->slowModeSeconds)->toBe(7)
-        ->and($definition->grants)->toBe(['owner' => ['send_message']])
-        ->and($definition->extraPipes)->toBe([PersistMessage::class]);
+        ->and($definition->grants)->toBe(['owner' => ['send_message']]);
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
@@ -157,8 +153,7 @@ it('falls back to constructor defaults for omitted config keys', function (): vo
         ->and($definition->threads)->toBeFalse()
         ->and($definition->attachments)->toBeTrue()
         ->and($definition->slowModeSeconds)->toBe(0)
-        ->and($definition->grants)->toBe([])
-        ->and($definition->extraPipes)->toBe([]);
+        ->and($definition->grants)->toBe([]);
 });
 
 it('honours the hydrated grant matrix through allows()', function (): void {
@@ -193,8 +188,7 @@ it('returns an immutable copy with overridden fields', function (): void {
         // untouched fields carry over from the original
         ->and($copy->typingEvents)->toBeTrue()
         ->and($copy->readEvents)->toBeTrue()
-        ->and($copy->attachments)->toBeTrue()
-        ->and($copy->extraPipes)->toBe([]);
+        ->and($copy->attachments)->toBeTrue();
 });
 
 it('does not mutate the source definition on with()', function (): void {

@@ -8,7 +8,6 @@ use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
-use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
@@ -70,23 +69,6 @@ final class LegacyRegistration
         $key = 'chatom.legacy.capability.'.$capability->value;
 
         return $app->bound($key) ? $app->make($key) : null;
-    }
-
-    /** @param class-string $pipe @param class-string $after */
-    public static function insertSendPipe(Application $app, string $pipe, string $after): void
-    {
-        $pipes = $app['config']->get('chatom.pipeline.send_message', []);
-
-        if (in_array($pipe, $pipes, true)) {
-            return;
-        }
-        $index = array_search($after, $pipes, true);
-
-        if ($index === false) {
-            throw InvalidPipelineException::forMessage("Missing send pipe anchor [{$after}].");
-        }
-        array_splice($pipes, $index + 1, 0, [$pipe]);
-        $app['config']->set('chatom.pipeline.send_message', $pipes);
     }
 
     public static function stage(Application $app, StageDefinition $stage): void

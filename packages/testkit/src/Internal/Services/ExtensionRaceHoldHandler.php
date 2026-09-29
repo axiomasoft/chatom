@@ -30,7 +30,7 @@ final readonly class ExtensionRaceHoldHandler implements ExtensionHandler, Proje
         $payload = app('extension-race-payload');
 
         if (($payload['role'] ?? null) === 'A') {
-            MessageRaceHoldPipe::signalAndWait($payload);
+            MessageRaceHoldStage::signalAndWait($payload);
         }
 
         return $state;

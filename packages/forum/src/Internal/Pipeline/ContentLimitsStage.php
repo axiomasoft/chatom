@@ -8,40 +8,12 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumContentLimits;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-/**
- * Pre-publish gate — caps the links / mentions a BELOW-TRUST member may put in a
- * single forum post. (Images are not capped here: image nodes are not in the v1
- * DocumentValidator allowlist, so ValidateContent rejects them before this pipe ever
- * runs — an images cap could never fire.) Runs BEFORE PersistMessage (registered on the forum_topic
- * type's extra_pipes, which append after the base pipeline whose last synchronous step
- * is PersistMessage — see note below), so an over-cap post is REJECTED with a 422
- * MessageRejectedException before anything is written.
- *
- * CONFIG-HONESTY (F4) — DEFAULT-OFF: every cap is null by default, so the gate is a
- * no-op out of the box and forum posting is unchanged. It also passes through, without
- * any config read mattering, for:
- *   - non-forum-space or non-regular sends (GatesForumPosts::gatesThisSend);
- *   - a member AT OR ABOVE content_limits.below_trust_level (trusted enough — never
- *     capped), so a trusted member is unaffected even when caps are set.
- * Only a member BELOW the threshold, with a cap configured and exceeded, is rejected.
- *
- * NOTE on ordering: extra_pipes append AFTER the base send_message pipeline. The base
- * pipeline's PersistMessage is its boundary, but the pre-persist REJECTION guarantee
- * still holds because this gate throws from within the SAME DB::transaction the runner
- * opens — a throw rolls the transaction back, so a rejected post leaves no row even
- * though PersistMessage ran earlier in the list. (Content limits are a REJECT gate, not
- * a status gate, so rejecting-after-persist-in-the-same-tx is equivalent to
- * rejecting-before-persist: nothing commits.)
- *
- * DEFERRED (documented, not built): a spam classifier / link-and-media reputation
- * policy — this gate is purely count-based caps.
- */
-final readonly class ContentLimitsPipe implements MessagePipe
+final readonly class ContentLimitsStage implements Stage
 {
     use GatesForumPosts;
 
@@ -51,13 +23,15 @@ final readonly class ContentLimitsPipe implements MessagePipe
         private ForumContentLimits $limits,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
+
         if ($this->applies($data)) {
             $this->enforce(document: $this->documentOf($data));
         }
 
-        return $next($data);
     }
 
     /**

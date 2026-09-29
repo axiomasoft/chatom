@@ -7,7 +7,6 @@ use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
-use Chatom\Configuration\Internal\Settings\PipelineSettings;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -56,10 +55,6 @@ it('reads the API route prefix', function (): void {
 
 it('includes the api middleware in the route stack', function (): void {
     expect(app(RouteSettings::class)->middleware)->toContain('api');
-});
-
-it('compiles the configured send-message pipeline', function (): void {
-    expect(app(PipelineSettings::class)->sendMessage)->toBe(config('chatom.pipeline.send_message'));
 });
 
 it('reads the default message-document node ceiling', function (): void {

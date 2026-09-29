@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-final class ForumFirstPostBoomPipe implements MessagePipe
+final class ForumFirstPostBoomPipe implements Stage
 {
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
         throw new RuntimeException('first-post send failed mid-open');
     }

@@ -44,7 +44,6 @@ use Chatom\Configuration\Internal\Sections\MigrationsSection;
 use Chatom\Configuration\Internal\Sections\NodesSection;
 use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
-use Chatom\Configuration\Internal\Sections\PipelineSection;
 use Chatom\Configuration\Internal\Sections\PresenceSection;
 use Chatom\Configuration\Internal\Sections\RouteSection;
 use Chatom\Configuration\Internal\Sections\SpacesSection;
@@ -166,7 +165,6 @@ final class ChatomServiceProvider extends ServiceProvider
         SpacesSection::class,
         MessagesSection::class,
         ContentFiltersSection::class,
-        PipelineSection::class,
         ChannelTypesSection::class,
         NodesSection::class,
         OperationsSection::class,

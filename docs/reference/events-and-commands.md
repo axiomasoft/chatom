@@ -12,7 +12,6 @@ Domain events are plain, `final`, immutable value objects in `Chatom\Events\*`. 
 
 There are two kinds of event:
 
-- **Cancellable** — fired *before* the work, via `Event::until`. A listener returning `false` vetoes the operation. There is exactly one: [`MessageSending`](#messagesending-cancellable).
 - **Fact** — fired *after* the work, announcing something that already happened. Facts are never cancellable; returning a value from a fact listener does nothing.
 
 ::: tip After-commit semantics
@@ -36,34 +35,11 @@ Several facts fire **only when state actually changed**, so listeners never see 
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MessageSending` | **Cancellable** | `SendMessageInput $data` | Before the send pipeline runs. No `Message` exists yet. A listener returning `false` aborts the send. |
 | `MessageSent` | Fact | `Message $message`, `SendMessageInput $data` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
 | `MessageEdited` | Fact | `Message $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
 | `MessageDeleted` | Fact | `Message $message`, `Actor $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
 
 Full namespace: `Chatom\Events\Messages\*`.
-
-#### `MessageSending` (cancellable)
-
-This is the package's only veto point. `MessageService::send()` runs it through `Event::until`, which halts on the first non-`null` listener response; a `false` cancels the send and surfaces a `MessageRejectedException` (`422`, code `message_rejected`):
-
-```php
-use Chatom\Messages\Events\MessageSending;
-use Illuminate\Support\Facades\Event;
-
-Event::listen(function (MessageSending $event): ?bool {
-    // $event->data is the immutable internal SendMessageInput — no Message yet.
-    if (str_contains($event->data->body, 'forbidden phrase')) {
-        return false; // veto: send() throws MessageRejectedException(reason: 'cancelled')
-    }
-
-    return null; // returning null (or nothing) lets the send proceed
-});
-```
-
-::: warning Veto vs pipeline
-`MessageSending` is a lightweight escape hatch to reject a message **without** writing a custom pipe. For richer rules (rate limits, content filters, attachment validation) prefer a [message pipe](/reference/rest-api) — the pipeline's `AuthorizeSender`, `ApplyContentFilters`, `EnforceRateLimit` and `ValidateAttachments` pipes already cover the common cases and can throw their own typed exceptions.
-:::
 
 #### `MessageSent` (fact)
 
@@ -173,7 +149,6 @@ final class NotifyExternalSystem implements ShouldQueue
 :::
 
 ::: tip Cancellable listeners must be synchronous
-A `MessageSending` veto listener must return `false` synchronously — it cannot be queued, because `send()` consults the return value immediately via `Event::until`.
 :::
 
 ### Realtime fan-out

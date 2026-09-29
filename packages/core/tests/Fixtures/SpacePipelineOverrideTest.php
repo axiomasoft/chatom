@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Space;
 
 class PipelineMarkerRecorder
 {
@@ -22,20 +24,20 @@ class PipelineMarkerRecorder
     }
 }
 
-abstract class MarkerPipe implements MessagePipe
+abstract class MarkerStage implements Stage
 {
     abstract protected function label(): string;
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
         PipelineMarkerRecorder::record($this->label());
 
-        return $next($data);
     }
 }
 
-final class OverrideMarkerA extends MarkerPipe
+final class OverrideMarkerA extends MarkerStage
 {
     protected function label(): string
     {
@@ -43,7 +45,7 @@ final class OverrideMarkerA extends MarkerPipe
     }
 }
 
-final class TypeMarkerPipe extends MarkerPipe
+final class TypeMarkerStage extends MarkerStage
 {
     protected function label(): string
     {
@@ -51,10 +53,20 @@ final class TypeMarkerPipe extends MarkerPipe
     }
 }
 
-final class SpaceMarkerPipe extends MarkerPipe
+final class SpaceMarkerStage extends MarkerStage
 {
     protected function label(): string
     {
         return 'space-marker';
+    }
+}
+
+final class ContributedStageSpaceProvider extends ChatSpaceProvider
+{
+    public static Space $definition;
+
+    public function space(Space $space): Space
+    {
+        return self::$definition;
     }
 }

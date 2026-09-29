@@ -3,36 +3,36 @@
 declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-final class AtomicityFailurePipe implements MessagePipe
+final class AtomicityFailureStage implements Stage
 {
     public static bool $armed = false;
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
 
         if (self::$armed) {
             throw new RuntimeException('forced-send-failure');
         }
 
-        return $next($data);
     }
 }
 
-final class RemoveSenderAfterPreflightPipe implements MessagePipe
+final class RemoveSenderAfterPreflightStage implements Stage
 {
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
         ChannelMember::query()
             ->where('channel_id', $data->channelId)
             ->where('user_id', $data->sender->getChatomId())
             ->update(['left_at' => now()]);
 
-        return $next($data);
     }
 }

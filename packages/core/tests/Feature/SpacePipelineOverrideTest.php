@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -11,26 +10,15 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
-use Chatom\Messages\Internal\Pipeline\PersistMessage;
-use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-/**
- * Proves SendMessagePipeline composes the per-send pipeline as
- *   [ ...(space.pipelineOverride ?? global), ...type.extraPipes, ...space.extraPipes ]
- *
- * Observability over privacy (the pipes() method is private): each marker pipe
- * appends its label to a shared static recorder when it runs, so the test asserts
- * WHICH pipes executed and in WHAT order via that observable side-effect. The
- * space's override list ends with the real PersistMessage so the send still
- * stores a Message and MessageService::send returns it.
- */
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
@@ -68,11 +56,9 @@ function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9')
  */
 function registerOverrideSpace(Space $space): void
 {
-    $registry = new SpaceRegistry;
-    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
-    $registry = spaceRegistryFixture($registry, $space);
-
-    app()->instance(SpaceRegistry::class, $registry);
+    ContributedStageSpaceProvider::$definition = $space;
+    LegacyRegistration::space(app(), ContributedStageSpaceProvider::class);
+    ChatomConfig::override([]);
 }
 
 /**
@@ -98,64 +84,36 @@ function overrideChannelWithMember(Actor $sender, string $type = 'messaging'): C
     return $channel;
 }
 
-it('replaces the global base pipeline with the space override, then appends type then space extra pipes', function (): void {
-    // A channel type whose extraPipes carry one marker that must append AFTER the
-    // override list and BEFORE the space's own extra pipes.
-    $registry = channelTypesFixture(config('chatom.channel_types', []));
-    $registry = channelTypeRegistryFixture($registry, 'marked', channelTypeFixture([
-        'slow_mode_seconds' => 0,
-        'grants' => ['member' => ['send_message']],
-        'extra_pipes' => [TypeMarkerPipe::class],
-    ]));
-    app()->instance(ChannelTypeRegistry::class, $registry);
-
-    // The space REPLACES the global send pipeline with [OverrideA, PersistMessage]
-    // (PersistMessage keeps the send functional) and appends one space extra pipe.
-    $space = (new Space)
-        ->id('overridden')
-        ->channelType('marked')
-        ->pipeline([
-            ValidateContent::class,
-            AuthorizeSender::class,
-            OverrideMarkerA::class,
-            PersistMessage::class,
-        ])
-        ->pipes([SpaceMarkerPipe::class]);
-
+it('places channel-scoped and space-owned stages around the fixed core chain', function (): void {
+    LegacyRegistration::stage(app(), StageDefinition::make('test.type-marker')->for('message.send')->in(Phase::Validate)
+        ->onlyFor(channelType: 'messaging')->after('core.content-filters')->handledBy(TypeMarkerStage::class));
+    $space = (new Space)->id('contributed')->aliasOf('default')->channelType('messaging')
+        ->stage(StageDefinition::make('test.first')->for('message.send')->in(Phase::Validate)
+            ->before('core.content-filters')->handledBy(OverrideMarkerA::class))
+        ->stage(StageDefinition::make('test.space-marker')->for('message.send')->in(Phase::Project)->handledBy(SpaceMarkerStage::class));
     registerOverrideSpace($space);
-
     $sender = overrideSender();
-    $channel = overrideChannelWithMember($sender, type: 'marked');
-
+    $channel = overrideChannelWithMember($sender);
     $message = app(MessageService::class)->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
-        sender: $sender,
-        body: 'routed through the override pipeline',
-        space: 'overridden',
+        channelId: (string) $channel->getKey(), sender: $sender, body: 'contributed stages', space: 'contributed',
     ));
 
-    // The send still persists (PersistMessage was part of the override list).
     expect($message)->toBeInstanceOf(Message::class)
         ->and($message->status)->toBe(MessageStatus::Sent)
-        ->and(Message::query()->count())->toBe(1);
+        ->and(Message::query()->count())->toBe(1)
+        ->and(PipelineMarkerRecorder::$ran)->toBe(['override-a', 'type-marker', 'space-marker']);
 
-    // Observable order: override pipe -> type extra pipe -> space extra pipe.
-    // (PersistMessage runs between OverrideMarkerA and TypeMarkerPipe but does not
-    // record into the marker list, so it does not appear here.)
-    expect(PipelineMarkerRecorder::$ran)->toBe([
-        'override-a',
-        'type-marker',
-        'space-marker',
-    ]);
+    app(MessageService::class)->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(), sender: $sender, body: 'default space',
+    ));
+    expect(PipelineMarkerRecorder::$ran)->toBe(['override-a', 'type-marker', 'space-marker', 'type-marker']);
 });
 
-it('runs the global send pipeline unchanged when the space sets no pipeline override (parity)', function (): void {
+it('retains mandatory content limits for a space with no contributed stages', function (): void {
     ChatomConfig::set('chatom.messages.max_length', 5);
 
-    // A space with NO ->pipeline() override: pipelineOverride() is null, so the
-    // pipeline must fall back to the global chatom.pipeline.send_message list.
     $space = (new Space)
-        ->id('plain')
+        ->id('plain')->aliasOf('default')
         ->channelType('messaging');
 
     registerOverrideSpace($space);
@@ -163,7 +121,7 @@ it('runs the global send pipeline unchanged when the space sets no pipeline over
     $sender = overrideSender();
     $channel = overrideChannelWithMember($sender);
 
-    // The global NormalizeContent IS in play, so an over-long body is rejected —
+    // The global ValidateLength IS in play, so an over-long body is rejected —
     // proof the global pipeline (not an override) ran.
 
     $reject = null;

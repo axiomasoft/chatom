@@ -12,7 +12,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +78,7 @@ function runMessageEditRaceActor(array $payload): array
     DB::statement("set statement_timeout = '20s'");
 
     $role = (string) $payload['role'];
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
     $space = app(SpaceRegistry::class)->get('default');
     $messages = app(MessageRepository::class);
@@ -88,7 +88,7 @@ function runMessageEditRaceActor(array $payload): array
     $body = 'edited-by-'.$role;
 
     if ($role === 'B') {
-        MessageRaceHoldPipe::waitForGate($pdo);
+        MessageRaceHoldStage::waitForGate($pdo);
     }
 
     try {
@@ -107,7 +107,7 @@ function runMessageEditRaceActor(array $payload): array
                     messageId: $messageId,
                     space: $space->getId(),
                 );
-                MessageRaceHoldPipe::signalAndWait($payload);
+                MessageRaceHoldStage::signalAndWait($payload);
 
                 return $messages->transitionMessageUpdate(
                     context: $context,

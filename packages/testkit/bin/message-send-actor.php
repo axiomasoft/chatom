@@ -9,9 +9,13 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -37,9 +41,7 @@ $case = new class('message-send-actor') extends PackageTestCase
     {
         parent::defineEnvironment($app);
         $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
-        $pipes = $app['config']->get('chatom.pipeline.send_message');
-        $pipes[] = MessageRaceHoldPipe::class;
-        $app['config']->set('chatom.pipeline.send_message', $pipes);
+        LegacyRegistration::stage($app, StageDefinition::make('test.race-hold')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(MessageRaceHoldStage::class));
     }
 
     public function boot(): Application
@@ -80,11 +82,11 @@ function runMessageSendActor(array $payload): array
     DB::statement("set statement_timeout = '20s'");
 
     $role = (string) $payload['role'];
-    $pdo = MessageRaceHoldPipe::pdo($connection);
+    $pdo = MessageRaceHoldStage::pdo($connection);
     $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
 
     if ($role === 'B') {
-        MessageRaceHoldPipe::waitForGate($pdo);
+        MessageRaceHoldStage::waitForGate($pdo);
     }
 
     $sender = new class((string) $payload['sender_id']) implements Actor

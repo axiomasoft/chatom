@@ -9,7 +9,7 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
- * Raised by a MessagePipe to abort the send pipeline. The reason is a
+ * Raised by a validation stage to abort the send pipeline. The reason is a
  * machine-readable code surfaced to the caller (and mapped to 422).
  */
 #[Api(since: '1.0')]

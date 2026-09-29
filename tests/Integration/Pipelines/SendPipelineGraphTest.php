@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Artisan;
+
+it('prints the approved send graph with all companion contributions', function (): void {
+    expect(Artisan::call('chatom:pipelines', ['operation' => 'message.send']))->toBe(0);
+    $output = Artisan::output();
+    $golden = __DIR__.'/message.send.txt';
+
+    if (getenv('UPDATE_PIPELINE_GOLDEN') === '1') {
+        file_put_contents($golden, $output);
+    }
+
+    expect($output)->toBe(file_get_contents($golden));
+    $ids = array_map(static fn (string $line): string => preg_split('/\s+/', trim($line))[2], array_filter(explode("\n", trim($output))));
+    expect($ids)->toBe([
+        'core.resolve-document', 'core.authorize-sender', 'core.validate-content', 'core.validate-length',
+        'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
+        'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
+        'core.persist-mentions', 'attachments.persist', 'core.attach-nodes', 'core.record-outbox',
+        'core.broadcast-message', 'core.notify-offline', 'core.dispatch-events',
+    ]);
+});

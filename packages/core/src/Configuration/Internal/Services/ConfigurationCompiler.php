@@ -15,8 +15,6 @@ use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
@@ -49,9 +47,6 @@ final class ConfigurationCompiler
             context: $context,
             sections: $sections,
         );
-        foreach ($channelTypes->all() as $type => $definition) {
-            self::assertPipes($definition->extraPipes, "channel_types.{$type}.extra_pipes");
-        }
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
             nodes: $nodes,
@@ -149,14 +144,6 @@ final class ConfigurationCompiler
 
             foreach ($storage->tables as $key => $unused) {
                 self::assertSqlIdentifier($materialized->table($key), "spaces.{$id}.tables.{$key}");
-            }
-
-            self::assertPipes($materialized->extraPipes(), "spaces.{$id}.pipes");
-            $override = $materialized->pipelineOverride();
-
-            if ($override !== null) {
-                self::assertPipes($override, "spaces.{$id}.pipeline");
-                SendMessagePipeline::assertMandatoryStages($override, "spaces.{$id}.pipeline");
             }
 
             $allowed = $materialized->allowedChannelTypes();
@@ -302,38 +289,12 @@ final class ConfigurationCompiler
         return $out;
     }
 
-    /**
-     * @param  array<int, mixed>  $pipes
-     */
-    private static function assertPipes(array $pipes, string $key): void
-    {
-        foreach ($pipes as $pipe) {
-            if (! is_string($pipe) || $pipe === '') {
-                throw InvalidConfigurationException::forMessage("{$key} must be a list of MessagePipe FQCNs.");
-            }
-
-            self::assertClass($pipe, MessagePipe::class, $key);
-        }
-    }
-
     public static function assertSqlIdentifier(string $name, string $key): void
     {
         if (strlen($name) > 63 || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {
             throw InvalidConfigurationException::forMessage(
                 "{$key} [{$name}] is not a valid SQL identifier (letters, digits, underscore; max 63).",
             );
-        }
-    }
-
-    /** @param class-string $parent */
-    private static function assertClass(string $class, string $parent, string $key): void
-    {
-        if (! class_exists($class) && ! interface_exists($class)) {
-            throw InvalidConfigurationException::forMessage("{$key} names unknown class [{$class}].");
-        }
-
-        if (! is_a($class, $parent, true)) {
-            throw InvalidConfigurationException::forMessage("{$key} class [{$class}] must implement or extend {$parent}.");
         }
     }
 

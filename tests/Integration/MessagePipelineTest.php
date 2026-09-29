@@ -17,7 +17,6 @@ use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
-use Chatom\Messages\Events\MessageSending;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
@@ -26,7 +25,16 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Pipeline\ParseMentions;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,9 +43,9 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * Drives the message vertical end-to-end on the default space against the real
- * SQLite schema with Null drivers: MessageService -> SendMessagePipeline -> the
+ * SQLite schema with Null drivers: MessageService -> OperationRunner -> the
  * 10 pipes -> EloquentMessageRepository / EloquentChannelRepository, plus the
- * cancellable MessageSending veto, the transactional webhook outbox and the
+ * contributed validation gate, the transactional webhook outbox and the
  * WebhookDispatcher HMAC. No real users table — the sender is a Actor stub.
  */
 uses(RefreshDatabase::class);
@@ -344,12 +352,11 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
         mentions: ['preset'],
     );
 
-    $captured = null;
-    $pipe->handle($data, function (SendMessageInput $next) use (&$captured): SendMessageInput {
-        $captured = $next;
-
-        return $next;
-    });
+    $operation = new RunningOperation(app(OperationStarts::class)->for('message.send',
+        app(SpaceDefinitions::class)->get(SpaceId::from('default')), $data->sender, $data));
+    $operation->enter(Phase::Validate, 'core.parse-mentions');
+    $pipe->handle($operation);
+    $captured = $operation->command();
 
     expect($captured)->toBeInstanceOf(SendMessageInput::class)
         ->and($captured->mentions)->toContain('preset')
@@ -360,11 +367,12 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
 });
 
 // ---------------------------------------------------------------------------
-// MessageSending — cancellable veto
+// Validate stage — rejection
 // ---------------------------------------------------------------------------
 
-it('vetoes the send when a MessageSending listener returns false', function (): void {
-    Event::listen(MessageSending::class, fn (): bool => false);
+it('rejects the send when a contributed validation stage refuses it', function (): void {
+    LegacyRegistration::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(RejectSendStage::class));
+    ChatomConfig::override([]);
 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
@@ -377,7 +385,7 @@ it('vetoes the send when a MessageSending listener returns false', function (): 
 
     try {
         messageService()->send($data);
-        $this->fail('Expected the MessageSending veto to throw MessageRejectedException.');
+        $this->fail('Expected the ValidationStage veto to throw MessageRejectedException.');
     } catch (MessageRejectedException $e) {
         // Actual behaviour: the veto throws AND nothing is persisted (the veto
         // is checked before the pipeline runs).
@@ -562,3 +570,11 @@ it('clamps the history limit to the configured maximum', function (): void {
 
     expect($history->perPage())->toBe(5);
 });
+
+final class RejectSendStage implements Stage
+{
+    public function handle(OperationContext $context): void
+    {
+        throw new MessageRejectedException(reason: 'cancelled');
+    }
+}

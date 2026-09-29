@@ -15,7 +15,11 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
@@ -23,15 +27,14 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
-    OutcomeAfterCommitPipe::$scheduled = 0;
-    OutcomeAfterCommitPipe::$ran = 0;
-    OutcomeFailurePipe::$armed = false;
+    OutcomeAfterCommitStage::$scheduled = 0;
+    OutcomeAfterCommitStage::$ran = 0;
+    OutcomeFailureStage::$armed = false;
 });
 
 it('replays the same key and intent without a second message, child, or after-commit', function (): void {
-    $pipes = config('chatom.pipeline.send_message');
-    $pipes[] = OutcomeAfterCommitPipe::class;
-    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
+    LegacyRegistration::stage(app(), StageDefinition::make('test.after-commit')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(OutcomeAfterCommitStage::class));
+    ChatomConfig::override([]);
 
     $sender = outcomeSender('136304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
@@ -53,8 +56,8 @@ it('replays the same key and intent without a second message, child, or after-co
         ->and(IdempotencyReceipt::query()->value('actor_namespace'))->toBe(str_replace("\0", '\\0', $sender::class))
         ->and(IdempotencyReceipt::query()->value('outcome'))->toBe('created')
         ->and(IdempotencyReceipt::query()->value('delivery_intent_id'))->toBe('message.created:'.$first->getKey())
-        ->and(OutcomeAfterCommitPipe::$scheduled)->toBe(1)
-        ->and(OutcomeAfterCommitPipe::$ran)->toBe(1);
+        ->and(OutcomeAfterCommitStage::$scheduled)->toBe(1)
+        ->and(OutcomeAfterCommitStage::$ran)->toBe(1);
 });
 
 it('conflicts when the same key carries a different body and writes nothing new', function (): void {
@@ -151,10 +154,9 @@ it('does not let two actors share a client key in one channel', function (): voi
 });
 
 it('rolls the message and delivery intent back with the receipt, then accepts a retry', function (): void {
-    $pipes = config('chatom.pipeline.send_message');
-    $pipes[] = OutcomeFailurePipe::class;
-    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
-    OutcomeFailurePipe::$armed = true;
+    LegacyRegistration::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(OutcomeFailureStage::class));
+    ChatomConfig::override([]);
+    OutcomeFailureStage::$armed = true;
 
     $sender = outcomeSender('736304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
@@ -172,7 +174,7 @@ it('rolls the message and delivery intent back with the receipt, then accepts a 
         ->and(IdempotencyReceipt::query()->value('state'))->toBe('rolled_back')
         ->and(IdempotencyReceipt::query()->value('resource_id'))->toBeNull();
 
-    OutcomeFailurePipe::$armed = false;
+    OutcomeFailureStage::$armed = false;
     $message = app(MessageService::class)->send($payload);
 
     expect(Message::query()->count())->toBe(1)

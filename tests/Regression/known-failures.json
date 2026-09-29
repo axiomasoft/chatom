@@ -45,7 +45,7 @@
       "environment": "any",
       "expected": "green",
       "fingerprint": null,
-      "promotion": "Nested send injects an independent SendContext; it is never installed on the container."
+      "promotion": "Nested send injects an independent OperationContext; it is never installed on the container."
     },
     {
       "id": "REG-CH-002",
@@ -81,7 +81,7 @@
       "environment": "any",
       "expected": "green",
       "fingerprint": null,
-      "promotion": "SendMessagePipeline opens the transaction on the space named connection."
+      "promotion": "OperationRunner opens the transaction on the space named connection."
     },
     {
       "id": "REG-CH-006",

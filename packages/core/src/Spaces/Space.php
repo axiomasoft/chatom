@@ -28,8 +28,6 @@ final class Space
      * @param  array<string, string>  $tableMap  base entity key => physical table name
      * @param  array<string, class-string>  $modelMap  entity key => model class
      * @param  array<string, bool>  $features  feature flag overrides
-     * @param  array<int, class-string>  $extraPipes  extra MessagePipe classes for the send pipeline
-     * @param  array<int, class-string>|null  $pipelineOverride  full replacement for the global base send pipeline
      * @param  array<string, mixed>  $settings  per-space setting overrides (scalars/arrays only)
      * @param  array<string, class-string>  $policyMap  entity key (channel|message) => policy class
      * @param  array<string, string>  $driverMap  driver kind (broadcast|push) => driver name
@@ -46,8 +44,6 @@ final class Space
         private array $tableMap = [],
         private array $modelMap = [],
         private array $features = [],
-        private array $extraPipes = [],
-        private ?array $pipelineOverride = null,
         private array $settings = [],
         private array $policyMap = [],
         private array $driverMap = [],
@@ -246,31 +242,6 @@ final class Space
     public function featureIsSet(string $name): bool
     {
         return array_key_exists($name, $this->features);
-    }
-
-    /**
-     * @param  array<int, class-string>  $pipes  extra MessagePipe classes
-     */
-    public function pipes(array $pipes): self
-    {
-        $this->assertMutable();
-        $this->extraPipes = $pipes;
-
-        return $this;
-    }
-
-    /**
-     * Fully replace the global base send pipeline for this space. The channel
-     * type's extraPipes and the space's own extraPipes still append on top.
-     *
-     * @param  array<int, class-string>  $pipes
-     */
-    public function pipeline(array $pipes): self
-    {
-        $this->assertMutable();
-        $this->pipelineOverride = $pipes;
-
-        return $this;
     }
 
     public function stage(StageDefinition $stage): self
@@ -600,25 +571,6 @@ final class Space
     public function channelTypeKey(): string
     {
         return $this->channelType;
-    }
-
-    /**
-     * @return array<int, class-string>
-     */
-    public function extraPipes(): array
-    {
-        return $this->extraPipes;
-    }
-
-    /**
-     * The space's full replacement for the global base send pipeline, or null
-     * when the space only appends extra pipes (space-override ?? global).
-     *
-     * @return array<int, class-string>|null
-     */
-    public function pipelineOverride(): ?array
-    {
-        return $this->pipelineOverride;
     }
 
     /**

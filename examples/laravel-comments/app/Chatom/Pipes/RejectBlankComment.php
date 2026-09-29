@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace App\Chatom\Pipes;
 
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Closure;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 
-final class RejectBlankComment implements MessagePipe
+final class RejectBlankComment implements Stage
 {
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
+
         if (trim($data->body()) === 'BLOCKED') {
             throw new MessageRejectedException(reason: 'blocked_comment');
         }
 
-        return $next($data);
     }
 }

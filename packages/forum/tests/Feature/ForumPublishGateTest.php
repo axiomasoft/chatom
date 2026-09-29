@@ -29,8 +29,8 @@ use Illuminate\Testing\TestResponse;
  * space, chatom.forum.topics.show) on SQLite + Null/spy drivers.
  *
  * The moderation model's stored TRUST BAND + the send pipeline's CONTENT-LIMITS
- * REJECT gate (ContentLimitsPipe) live here, registered on the forum_topic type's
- * extra_pipes and DEFAULT-OFF. Each gate is enabled PER-TEST via config()->set BEFORE
+ * REJECT gate (ContentLimitsStage) live here, registered on the forum_topic type's
+ * validation stage contribution and DEFAULT-OFF. Each gate is enabled PER-TEST via config()->set BEFORE
  * the request (the pipe reads config at run time).
  *
  * The APPROVAL-HOLD status gate is DEFERRED (it cannot withhold publication without a
@@ -432,7 +432,7 @@ it('counts links, images and mentions from the document (the parse behind the ca
 
     // imageCount counts `image` nodes and is asserted directly (reserved/harmless in
     // v1): an image node is NOT a v1 allowlist node, so it can never reach
-    // ContentLimitsPipe over the send path (ValidateContent rejects it first) and no
+    // ContentLimitsStage over the send path (ValidateContent rejects it first) and no
     // cap consumes this count.
     $images = MessageDocument::fromArray([
         'type' => 'doc',

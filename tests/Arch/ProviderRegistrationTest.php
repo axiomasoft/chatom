@@ -20,7 +20,7 @@ uses(TestCase::class);
 
 it('registers each package publish group commands sections and optimize hooks', function (): void {
     $providers = [
-        ChatomServiceProvider::class => ['core', ['config', 'migrations'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'Pipeline', 'ChannelTypes', 'Nodes', 'Operations']],
+        ChatomServiceProvider::class => ['core', ['config', 'migrations'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Nodes', 'Operations']],
         AttachmentsServiceProvider::class => ['attachments', ['config', 'migrations'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments', 'AttachmentStorage']],
         WebhooksServiceProvider::class => ['webhooks', ['config', 'migrations'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage']],
         VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],

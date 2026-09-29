@@ -18,8 +18,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Closure;
 
 /**
- * One receipt implementation for every idempotent operation (replaces the copies in SendMessagePipeline
- * and ExtensionActionService). Runs inside the space transaction, after Lock.
+ * One receipt implementation for every idempotent operation. Runs inside the space transaction, after Lock.
  */
 final readonly class StoreReceiptGate implements ReceiptGate
 {
@@ -52,7 +51,11 @@ final readonly class StoreReceiptGate implements ReceiptGate
         );
 
         if ($result->code === ReceiptCode::RolledBack) {
-            return ReceiptOutcome::failed($result->cause ?? ReceiptIntentException::forMessage("Rolled-back receipt of [{$context->operation()}] has no cause."));
+            return ReceiptOutcome::failed($result->cause ?? ReceiptIntentException::forMessage(match ($context->operation()) {
+                'message.send' => 'Rolled-back send receipt has no cause.',
+                'node.act' => 'Rolled-back extension receipt has no cause.',
+                default => "Rolled-back receipt of [{$context->operation()}] has no cause.",
+            }));
         }
 
         if ($result->code->conflicts()) {
@@ -60,7 +63,11 @@ final readonly class StoreReceiptGate implements ReceiptGate
         }
 
         if ($result->code === ReceiptCode::InFlight) {
-            throw new ReceiptContentionException(sqlstate: '40001', message: "Receipt of [{$context->operation()}] is still in flight.");
+            throw new ReceiptContentionException(sqlstate: '40001', message: match ($context->operation()) {
+                'message.send' => 'Send receipt is still in flight.',
+                'node.act' => 'Extension receipt is still in flight.',
+                default => "Receipt of [{$context->operation()}] is still in flight.",
+            });
         }
 
         if ($ran) {

@@ -10,7 +10,6 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -149,13 +148,6 @@ it('rejects an invalid SQL table identifier', function (): void {
         'default_space' => DefaultSpaceProvider::class,
     ]));
 })->throws(InvalidConfigurationException::class, 'is not a valid SQL identifier');
-
-it('rejects a pipeline pipe that is not a MessagePipe', function (): void {
-    $config = compilerConfig();
-    $config['pipeline']['send_message'] = [ValidateContent::class, Space::class];
-
-    compileTestConfiguration($config);
-})->throws(InvalidConfigurationException::class, 'must implement or extend');
 
 final class CompilerSharedSpaceProvider extends ChatSpaceProvider
 {

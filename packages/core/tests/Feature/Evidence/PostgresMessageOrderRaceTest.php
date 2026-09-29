@@ -7,7 +7,7 @@ use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
-use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
+use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Schema\Blueprint;
@@ -64,7 +64,7 @@ it('orders concurrent sends by commit position even when the later-started id co
             'A' => startMessageOrderSendActor($config, $lockKey, 'A', $channelId, $senderId),
             'B' => startMessageOrderSendActor($config, $lockKey, 'B', $channelId, $senderId),
         ];
-        MessageRaceHoldPipe::waitForGate(MessageRaceHoldPipe::pdo($config));
+        MessageRaceHoldStage::waitForGate(MessageRaceHoldStage::pdo($config));
         usleep(400_000);
         $race->select('select pg_advisory_unlock(?) as unlocked', [$lockKey]);
 

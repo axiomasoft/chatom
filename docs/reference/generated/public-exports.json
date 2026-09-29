@@ -111,7 +111,6 @@
             "Chatom\\Documents\\Contracts\\MessageNodePayload",
             "Chatom\\Documents\\Contracts\\ProjectsActionState",
             "Chatom\\Documents\\Contracts\\ProvidesViewerProjection",
-            "Chatom\\Messages\\Contracts\\MessagePipe",
             "Chatom\\Messages\\Contracts\\SearchDriver",
             "Chatom\\Notifications\\Contracts\\PushDriver",
             "Chatom\\Outbox\\Contracts\\OutboundEventSink",

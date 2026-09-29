@@ -8,33 +8,31 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
-use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
-use Chatom\Messages\Data\MessageId;
-use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
-use Chatom\Messages\Events\MessageSending;
-use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
-use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Internal\Data\MessageSendResult;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
@@ -46,21 +44,17 @@ use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Throwable;
 
-/**
- * The single, thin orchestration point for the message lifecycle. send() is the
- * ONLY way a message enters the system: it fires the cancellable MessageSending,
- * drives the command through the send pipeline (validation -> persist ->
- * side-effects), then fires the MessageSent fact. edit/delete/history orchestrate
- * the repository and events. No business rules live here — those are in the pipes
- * and the channel-type definition.
- */
+/** Runs message commands and returns their domain results. */
 final readonly class MessageService
 {
     public function __construct(
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
-        private SendMessagePipeline $pipeline,
+        private OperationRunner $runner,
+        private OperationStarts $starts,
+        private ChannelRepository $channels,
         private MessageRepository $messages,
         private Dispatcher $events,
         private DocumentValidator $documentValidator,
@@ -74,13 +68,6 @@ final readonly class MessageService
         private MessageViewMapper $views,
     ) {}
 
-    /**
-     * Send a message. Fires MessageSending first — a listener returning false
-     * vetoes the send (MessageRejectedException). On success fires MessageSent
-     * with the persisted message.
-     *
-     * @throws MessageRejectedException
-     */
     public function send(SendMessageInput $data): Message
     {
         return $this->sendWithReceipt($data)->message;
@@ -88,49 +75,34 @@ final readonly class MessageService
 
     public function sendWithReceipt(SendMessageInput $data): MessageSendResult
     {
-        if ($this->vetoed(new MessageSending(command: new SendMessage(
-            channel: ChannelId::from($data->channelId),
-            sender: $this->actors->refOf($data->sender),
-            content: $data->content ?? MessageDocument::fromPlainText($data->body),
-            space: SpaceId::from($data->space ?? 'default'),
-            clientMessageId: $data->clientMessageId,
-            silent: $data->silent,
-            replyTo: $data->replyToId === null ? null : MessageId::from($data->replyToId),
-            parent: $data->parentId === null ? null : MessageId::from($data->parentId),
-            type: $data->type,
-            extraData: $data->extraData,
-            contributions: $data->contributions,
-        )))) {
-            $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
-
-            throw new MessageRejectedException(reason: 'cancelled');
-        }
-
         try {
-            $result = $this->pipeline->send($data);
+            $operation = $this->runner->run($this->starts->for(
+                operation: 'message.send',
+                space: $this->spaces->get($data->space ?? 'default'),
+                actor: $data->sender,
+                command: $data,
+                channelType: $this->channels->find(id: $data->channelId, space: $data->space)?->type,
+            ));
         } catch (ReceiptConflictException $exception) {
             $this->signals->sendOutcome(operation: 'message.send', outcome: 'conflict');
 
             throw $exception;
+        } catch (Throwable $exception) {
+            $this->signals->sendOutcome(operation: 'message.send', outcome: 'rejected');
+
+            throw $exception;
         }
 
-        $this->signals->sendOutcome(operation: 'message.send', outcome: $result->code->value);
+        $verdict = $operation->get(ReceiptVerdict::class);
+        $this->signals->sendOutcome(operation: 'message.send', outcome: $verdict->code->value);
+        $normalized = $operation->command();
+        assert($normalized instanceof SendMessageInput);
 
-        if ($result->code === ReceiptCode::Created) {
-            $this->events->dispatch(new MessageSent(space: SpaceId::from($result->data->space ?? 'default'), message: $this->views->map($result->message, $this->spaces->get($result->data->space ?? 'default')), clientMessageId: $result->data->clientMessageId));
-        }
-
-        return $result;
-    }
-
-    /**
-     * Whether a listener vetoed a cancellable event by returning false. until()
-     * halts on the first non-null listener response, so a false there cancels
-     * the send.
-     */
-    private function vetoed(object $event): bool
-    {
-        return $this->events->until($event) === false;
+        return new MessageSendResult(
+            message: $operation->get(SentMessage::class)->message,
+            code: $verdict->code,
+            data: $normalized,
+        );
     }
 
     /**

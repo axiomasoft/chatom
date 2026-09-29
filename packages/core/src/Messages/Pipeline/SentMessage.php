@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Pipeline;
+
+use Chatom\Attributes\Spi;
+use Chatom\Messages\Models\Message;
+
+/**
+ * The persisted result of message.send, available from Persist onward.
+ * The fact fixes the model reference; contributed relations may be hydrated on the public model.
+ * Companions still write only their own tables. Replay restores the result without running Project
+ * or AfterCommit stages. Every operation owns a distinct, write-once fact.
+ */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+final readonly class SentMessage
+{
+    public function __construct(public Message $message) {}
+}

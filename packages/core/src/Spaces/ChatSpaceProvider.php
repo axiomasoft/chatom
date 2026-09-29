@@ -65,17 +65,6 @@ abstract class ChatSpaceProvider
     }
 
     /**
-     * Extra MessagePipe classes to append to the send pipeline (space hook,
-     * no-op by default).
-     *
-     * @return array<int, class-string>
-     */
-    public function pipes(): array
-    {
-        return [];
-    }
-
-    /**
      * Run after the space has been registered (space hook, no-op by default).
      */
     public function booted(Space $space): void {}

@@ -6,59 +6,44 @@ namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatManager;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Pipeline\SendContext;
+use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Closure;
-use Illuminate\Support\Facades\DB;
 
-/**
- * Pipe 10 — side-effect, AFTER the boundary. Pushes the new message to members
- * who are offline and have notifications on, via the configured PushDriver
- * (Null = silent). Offline-ness comes from the PresenceStore (its own miss =
- * treat as offline). The sender and muted/notifications-off members are skipped.
- * A silent message notifies no one.
- *
- * The push fan-out is deferred to DB::afterCommit (F10): the pipeline runs in a
- * transaction, so members are notified only once the message has committed, and
- * no push transport runs while the transaction is open. Outside a transaction
- * afterCommit runs the callback immediately.
- */
-final readonly class NotifyOfflineMembers implements MessagePipe
+final readonly class NotifyOfflineMembers implements Stage
 {
     public function __construct(
         private ChatManager $manager,
         private PresenceStore $presence,
         private ChannelRepository $channels,
-        private SendContext $context,
         private SpaceRegistry $spaces,
     ) {}
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
 
-        if (! $this->context->hasMessage() || $data->silent) {
-            return $next($data);
+        if ($data->silent) {
+            return;
         }
 
         $recipients = $this->offlineRecipients(data: $data);
 
         if ($recipients !== []) {
-            $notification = $this->notification(data: $data);
+            $notification = $this->notification(data: $data, context: $context);
             $pushDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('push');
 
-            DB::connection($this->context->operation->connection)->afterCommit(fn () => $this->manager->pushDriver($pushDriver)->sendBulk(
+            $this->manager->pushDriver($pushDriver)->sendBulk(
                 userIds: $recipients,
                 notification: $notification,
-            ));
+            );
         }
 
-        return $next($data);
     }
 
     /**
@@ -89,9 +74,9 @@ final readonly class NotifyOfflineMembers implements MessagePipe
         return $this->presence->exists("online:{$userId}");
     }
 
-    private function notification(SendMessageInput $data): PushNotificationData
+    private function notification(SendMessageInput $data, OperationContext $context): PushNotificationData
     {
-        $message = $this->context->message();
+        $message = $context->get(SentMessage::class)->message;
 
         return new PushNotificationData(
             title: $data->sender->getChatomName(),

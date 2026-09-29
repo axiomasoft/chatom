@@ -3,27 +3,32 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Contracts\MessagePipe;
-use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
-use Chatom\Messages\Internal\Pipeline\PersistMessage;
-use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
-use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\LegacyRegistration;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -59,10 +64,19 @@ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Actor
 
 function opctxRegister(Space $space): void
 {
-    $registry = new SpaceRegistry;
-    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
-    $registry = spaceRegistryFixture($registry, $space);
-    app()->instance(SpaceRegistry::class, $registry);
+    RegOperationSpaceProvider::$definition = $space;
+    LegacyRegistration::space(app(), RegOperationSpaceProvider::class);
+    ChatomConfig::override([]);
+}
+
+final class RegOperationSpaceProvider extends ChatSpaceProvider
+{
+    public static Space $definition;
+
+    public function space(Space $space): Space
+    {
+        return self::$definition;
+    }
 }
 
 function opctxChannel(Actor $sender): Channel
@@ -84,19 +98,14 @@ function opctxChannel(Actor $sender): Channel
 }
 
 /**
- * Nested send must not overwrite the outer SendContext instance. Correct: both
+ * Nested send must not overwrite the outer OperationContext instance. Correct: both
  * messages exist and the outer send returns the outer body.
  */
 it('REG-CH-001: nested send keeps an independent operation context', function (): void {
     $space = (new Space)
-        ->id('nested-ctx')
+        ->id('nested-ctx')->aliasOf('default')
         ->channelType('messaging')
-        ->pipeline([
-            ValidateContent::class,
-            AuthorizeSender::class,
-            RegCh001NestedSendPipe::class,
-            PersistMessage::class,
-        ]);
+        ->stage(StageDefinition::make('test.nested')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(RegCh001NestedSendPipe::class));
     opctxRegister($space);
 
     $sender = opctxActor();
@@ -118,17 +127,14 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
 
 /**
  * A space may not drop mandatory persist. Correct: composition is rejected
- * before any pipe runs and nothing is written.
+ * before any stage runs and nothing is written.
  */
-it('REG-CH-004: pipeline override without PersistMessage is rejected before the command', function (): void {
-    $space = (new Space)
-        ->id('no-persist')
-        ->channelType('messaging')
-        ->pipeline([RegCh004RecordingPipe::class]);
-    opctxRegister($space);
-
+it('REG-CH-004: replacing the mandatory persist stage is rejected before the command', function (): void {
     $sender = opctxActor('a11c0110-c004-4000-8000-000000000004');
     $channel = opctxChannel($sender);
+    LegacyRegistration::stage(app(), StageDefinition::make('core.persist-message')->for('message.send')
+        ->in(Phase::Persist)->effects(Effects::Db)->handledBy(RegCh004RecordingPipe::class));
+    ChatomConfig::override([]);
 
     $error = null;
 
@@ -137,7 +143,6 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
             channelId: (string) $channel->getKey(),
             sender: $sender,
             body: 'must-not-run',
-            space: 'no-persist',
         ));
     } catch (Throwable $exception) {
         $error = $exception;
@@ -145,18 +150,37 @@ it('REG-CH-004: pipeline override without PersistMessage is rejected before the 
 
     expect(RegCh004RecordingPipe::$ran)->toBeFalse()
         ->and($error)->toBeInstanceOf(InvalidPipelineException::class)
-        ->and(Message::query()->count())->toBe(0);
+        ->and(DB::connection('testing')->table('chatom_messages')->count())->toBe(0);
 });
 
 /**
  * Atomic writes belong on the space's named connection, not an implicit default.
  */
 it('REG-CH-005: send transaction uses a named space connection', function (): void {
-    $source = (string) file_get_contents(
-        (string) (new ReflectionClass(SendMessagePipeline::class))->getFileName(),
-    );
+    IsolatedSpaceDatabase::register('reg_named');
 
-    expect($source)->toContain('DB::connection(');
+    try {
+        $space = (new Space)->id('reg_named')->connection('reg_named')->channelType('messaging')->feature('attachments', false)
+            ->models(['channel' => RegNamedChannel::class, 'member' => RegNamedMember::class, 'message' => RegNamedMessage::class]);
+        opctxRegister($space);
+        $space = app(SpaceRegistry::class)->get('reg_named');
+        (new SpaceTablesBuilder)->createAll($space);
+        $sender = opctxActor();
+        $channel = app(ChannelRepository::class)->create([
+            'type' => 'messaging', 'created_by' => (string) $sender->getChatomId(),
+        ], space: 'reg_named');
+        app(ChannelRepository::class)->addMember(
+            channelId: (string) $channel->getKey(), userId: $sender->getChatomId(), role: MemberRole::Member, space: 'reg_named',
+        );
+        $message = app(MessageService::class)->send(new SendMessageInput(
+            channelId: (string) $channel->getKey(), sender: $sender, body: 'named connection', space: 'reg_named',
+        ));
+        expect(DB::connection('reg_named')->table('chatom_messages')->count())->toBe(1)
+            ->and(Message::query()->count())->toBe(0)
+            ->and($message->getConnectionName())->toBe('reg_named');
+    } finally {
+        IsolatedSpaceDatabase::tearDown();
+    }
 });
 
 /**
@@ -174,15 +198,16 @@ it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', 
         ->toThrow(SharedStorageException::class);
 });
 
-final class RegCh001NestedSendPipe implements MessagePipe
+final class RegCh001NestedSendPipe implements Stage
 {
     public static bool $armed = true;
 
     public static ?Message $inner = null;
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof SendMessageInput);
 
         if (self::$armed) {
             self::$armed = false;
@@ -194,19 +219,17 @@ final class RegCh001NestedSendPipe implements MessagePipe
             ));
         }
 
-        return $next($data);
     }
 }
 
-final class RegCh004RecordingPipe implements MessagePipe
+final class RegCh004RecordingPipe implements Stage
 {
     public static bool $ran = false;
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
         self::$ran = true;
 
-        return $next($data);
     }
 }
 
@@ -216,4 +239,31 @@ final class RegCh006SharedSpaceProvider extends ChatSpaceProvider
     {
         return $space->id('shared-crm')->channelType('messaging');
     }
+}
+
+class RegNamedChannel extends Channel
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'reg_named';
+
+    protected string $chatomEntity = 'channels';
+}
+
+class RegNamedMember extends ChannelMember
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'reg_named';
+
+    protected string $chatomEntity = 'members';
+}
+
+class RegNamedMessage extends Message
+{
+    use HasChatomSpace;
+
+    protected string $chatomSpace = 'reg_named';
+
+    protected string $chatomEntity = 'messages';
 }

@@ -181,28 +181,7 @@ The messages table also has a unique `(channel_id, sender_id, client_message_id)
 
 ## The send pipeline
 
-`MessageService::send()` is the *only* way a message enters the system. It is deliberately thin:
-
-```php
-public function send(SendMessageInput $data): Message
-{
-    if ($this->vetoed(new MessageSending(data: $data))) {
-        throw new MessageRejectedException(reason: 'cancelled');
-    }
-
-    $message = $this->pipeline->send($data);
-
-    $this->events->dispatch(new MessageSent(message: $message, data: $data));
-
-    return $message;
-}
-```
-
-1. It fires the **cancellable** `MessageSending` event. A listener returning `false` vetoes the send, which surfaces as `MessageRejectedException` (HTTP 422).
-2. It drives the `SendMessageInput` command through the configured pipeline, which returns the persisted `Message`.
-3. It fires the `MessageSent` fact with the stored message.
-
-No business rules live in the service — they all live in the pipes and the channel-type definition.
+Send runs through `message.send` in the operation runner. Prepare resolves the document; Authorize checks the sender before content validation; Validate normalizes content and runs contributed gates before the terminal rate limit. Lock acquires the channel lock, Reauthorize repeats sender authorization, and Persist/Project/Record write the message, contributed rows and outbox atomically. Broadcast, push and the `MessageSent` fact run after commit. Keyed replay returns the committed result without repeating effects.
 
 ### The command: `SendMessage`
 
@@ -227,85 +206,9 @@ $message = Chatom::messages()->send($data)->message;
 
 The public DTO is immutable. The adapter converts it to the internal pipeline input before applying the existing send behavior.
 
-### The ten pipes
+### Atomicity and extension stages
 
-The pipeline is composed per send: the **base pipeline** (a space's full pipeline override, or the global `chatom.pipeline.send_message`), then the channel type's extra pipes, then the space's extra pipes. The list below is the shipped default, in order. **`PersistMessage` is the boundary**: every pipe before it is synchronous and may reject the send; every pipe after it is a side-effect on an already-stored message.
-
-```
-                 SendMessageInput (immutable command)
-                            │
-   ── PRE-PERSIST ── (synchronous; any pipe may throw → nothing is written) ──
-                            │
-   ① NormalizeContent      trim/collapse whitespace; reject empty (no body, no
-                            attachments) or over-length → MessageRejectedException
-                            │
-   ② ParseMentions         extract @-tokens from body → data.mentions (merged)
-                            │
-   ③ AuthorizeSender       must be an active member (else NotAMemberException);
-                            not muted; role granted SendMessage by the channel type
-                            │
-   ④ ValidateAttachments   per-space type allow-list + size ceilings
-                            (oversized → AttachmentTooLargeException)
-                            │
-   ⑤ ApplyContentFilters   case-insensitive substring blocklist (config)
-                            │
-   ⑥ EnforceRateLimit      channel-type slow mode (idempotent retry is exempt)
-                            │
-  ═══════════════════ THE BOUNDARY ═══════════════════
-                            │
-   ⑦ PersistMessage        INSERT row, status = Sent; idempotent on
-                            (channel_id, client_message_id); publishes the
-                            Message to SendContext
-                            │
-   ── POST-PERSIST ── (side-effects on the stored message) ──
-                            │
-   ⑧ PersistMentions       write mention rows SYNCHRONOUSLY in the same txn
-                            │
-   ⑨ BroadcastMessage      realtime fan-out (deferred to afterCommit)
-                            │
-   ⑩ TriggerWebhooks       stage outbox row (commits WITH the message)
-                            │
-   ⑪ NotifyOfflineMembers  push to offline members (deferred to afterCommit)
-                            │
-                            ▼
-                     persisted Message
-```
-
-::: tip Why "ten-step" but eleven classes
-Conceptually there are ten gates: six pre-persist checks, the persist boundary, and three fan-outs. `PersistMentions` is an extra synchronous write that rides *inside* the persist transaction next to `PersistMessage` (so mention rows commit with their message), which is why the config list has eleven entries.
-:::
-
-Each pipe, precisely:
-
-| # | Pipe | When | What it does |
-| --- | --- | --- | --- |
-| 1 | `NormalizeContent` | pre-persist | Trims and collapses runs of spaces/tabs in the body. Rejects an empty message (no body **and** no attachments) → `MessageRejectedException(empty_message)`. Rejects a body over the per-space `messages.max_length` (default 4000, `0` = unlimited) → `MessageRejectedException(message_too_long)`. Returns the normalised body in a fresh DTO. |
-| 2 | `ParseMentions` | pre-persist | Regex-extracts `@token` mentions from the body and merges them with any caller-supplied mentions into `data.mentions`, de-duplicated. Headless: a token *is* the mentioned id — there is no directory lookup. |
-| 3 | `AuthorizeSender` | pre-persist | The send gate. Not an active member → `NotAMemberException` (403). Member muted → `MessageRejectedException(muted)`. Role not granted `SendMessage` by the channel type → `MessageRejectedException(not_allowed)`. Rules are evaluated by `SenderAuthorization`, shared with the reaction path. |
-| 4 | `ValidateAttachments` | pre-persist | For each attachment, checks the per-space `attachments.allowed_types` allow-list (empty = all) and the per-type `attachments.max_size` ceiling (falling back to `default`; `0` = unbounded). Unsupported type → `MessageRejectedException(attachment_type_not_allowed)`; oversized → `AttachmentTooLargeException` (413). No-op with no attachments. |
-| 5 | `ApplyContentFilters` | pre-persist | Case-insensitive substring match of the body against `chatom.content_filters.blocklist`. Any hit → `MessageRejectedException(blocked_content)`. No-op when the list is empty. Heavier automod is a driver concern, not a config flag. |
-| 6 | `EnforceRateLimit` | pre-persist | Per-sender, per-channel slow mode from the space setting `slow_mode` or the channel type's `slowModeSeconds` (`0` = off). Over the limit → `RateLimitExceededException` (429, with a `Retry-After`). An idempotent retry of an already-persisted `client_message_id` is exempt so a safe resend is never throttled. Backed by Laravel's `RateLimiter` so the cooldown survives across requests and workers. |
-| 7 | `PersistMessage` | **boundary** | Inserts the row with `status = Sent` ("accepted by server") via the space-aware repository, and records the `Message` on the per-send `SendContext`. Idempotent on `(channel_id, client_message_id)`: a pre-insert `SELECT` short-circuits the common retry; a lost insert race catches the unique-violation and re-reads the winner's row. |
-| 8 | `PersistMentions` | post-persist, in-txn | Writes the durable mention rows for the stored message **synchronously inside the send transaction**, so mentions commit together with their message — never as a deferred side-effect. Idempotent on `unique(message_id, user_id)`. |
-| 9 | `BroadcastMessage` | post-persist, deferred | Fans the stored message out over the configured `BroadcastDriver` to the channel (event `message.created`). Deferred via `DB::afterCommit`, so nothing is broadcast for a send that rolls back, and no transport runs while the transaction is open. A `silent` message is not broadcast. |
-| 10 | `TriggerWebhooks` | post-persist, in-txn | Stages a `MessageCreated` event in the transactional outbox via `WebhookDispatcher` (the `chatom:relay` command delivers it). Idempotent by `event_id` (`message.created:{id}`), so the outbox row commits **with** the message and a retried send never doubles it. |
-| 11 | `NotifyOfflineMembers` | post-persist, deferred | Pushes to channel members who are offline (per the `PresenceStore`) and have notifications on, via the configured `PushDriver`, excluding the sender. Deferred via `DB::afterCommit`. A `silent` message notifies no one. |
-
-### Atomicity (F10)
-
-The whole pipeline runs inside a single `DB::transaction`:
-
-- A **pre-persist rejection** (auth, rate limit, oversized attachment, blocked content) throws before anything is written and rolls back the empty transaction.
-- The **message row** (`PersistMessage`), its **mention rows** (`PersistMentions`) and the **webhook outbox row** (`TriggerWebhooks`) all commit together or not at all.
-- The **realtime and push fan-outs** (`BroadcastMessage`, `NotifyOfflineMembers`) defer their slow transport work to `DB::afterCommit`, so nothing is fanned out for a send that ultimately rolls back, and no external call runs while the transaction is held open.
-
-### The `SendContext` seam
-
-The pipeline payload stays the immutable `SendMessageInput` command, so every pipe's `handle()` keeps typing the same DTO. The persisted `Message` is published through a per-send `SendContext` (bound fresh by the runner, never a singleton) so the post-boundary pipes — and `MessageService` itself — can read the stored message without changing the pipe signature.
-
-### Customising the pipeline
-
-You do not patch the package to extend the pipeline. A **channel type** can append extra pipes after the core steps, a **space** can append its own extra pipes, and a space can *replace* the whole base list via `pipeline(...)` while extra pipes still append. See [Extending chatom](/advanced/extending) and [Spaces](/concepts/spaces).
+Failures in Persist, Project or Record roll back message, contributed rows and outbox together. The receipt records a rolled-back attempt and permits the same intent to retry. `OperationContext` holds write-once facts and never becomes a container binding. `SentMessage` exposes the stored public model to Project stages. Contributions use `StageDefinition`; inspect the graph with `chatom:pipelines message.send`.
 
 ## Reading history — cursor only
 

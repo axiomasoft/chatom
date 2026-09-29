@@ -2,44 +2,41 @@
 
 declare(strict_types=1);
 
-use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
-use Chatom\Messages\Internal\Data\SendMessageInput;
-use Chatom\Messages\Pipeline\SendContext;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Support\Facades\DB;
 
-final class OutcomeAfterCommitPipe implements MessagePipe
+final class OutcomeAfterCommitStage implements Stage
 {
     public static int $scheduled = 0;
 
     public static int $ran = 0;
 
-    public function __construct(private readonly SendContext $context) {}
-
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
         self::$scheduled++;
-        DB::connection($this->context->operation->connection)->afterCommit(static function (): void {
-            OutcomeAfterCommitPipe::$ran++;
+        DB::connection($context->connection())->afterCommit(static function (): void {
+            OutcomeAfterCommitStage::$ran++;
         });
 
-        return $next($data);
     }
 }
 
-final class OutcomeFailurePipe implements MessagePipe
+final class OutcomeFailureStage implements Stage
 {
     public static bool $armed = false;
 
-    public function handle(MessagePipeData $data, Closure $next): mixed
+    public function handle(OperationContext $context): void
     {
-        $data = SendMessageInput::fromPipe($data);
+        $data = $context->command();
+        assert($data instanceof MessagePipeData);
 
         if (self::$armed) {
             throw new RuntimeException('forced-send-failure');
         }
 
-        return $next($data);
     }
 }

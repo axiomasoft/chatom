@@ -289,7 +289,6 @@ Entries are **arrays only** (so the config stays cache-safe); each is hydrated v
 | `team` | ✓ | ✓ | ✓ | ✓ | ✓ | `0` |
 | `support` | ✓ | ✓ | ✗ | ✗ | ✓ | `5` |
 
-`ChannelTypeDefinition::fromArray` keys and their fallbacks: `typing_events` (`true`), `read_events` (`true`), `reactions` (`true`), `threads` (`false`), `attachments` (`true`), `slow_mode_seconds` (`0`), `grants` (`[]`), `extra_pipes` (`[]`).
 
 ### Override a built-in and add a custom type
 
@@ -334,58 +333,9 @@ A matching key swaps the entire preset — there is no deep merge. Restate every
 
 See [Members, roles & grants](/concepts/members-and-grants) for the grant model.
 
-## `pipeline.send_message` — the message send pipeline
+## Operation stages
 
-The ordered stages run on the internal `SendMessageInput` (ADR-004). Pipes **before** `PersistMessage` are synchronous and may reject the send. `PersistMessage` stores the message; later pipes apply side effects.
-
-```php
-'pipeline' => [
-    'send_message' => [
-        NormalizeContent::class,
-        ParseMentions::class,
-        AuthorizeSender::class,
-        ValidateAttachments::class,
-        ApplyContentFilters::class,
-        EnforceRateLimit::class,
-        PersistMessage::class,     // ← persistence boundary
-        PersistMentions::class,
-        BroadcastMessage::class,
-        TriggerWebhooks::class,
-        NotifyOfflineMembers::class,
-    ],
-],
-```
-
-| # | Pipe | Role |
-| --- | --- | --- |
-| 1 | `NormalizeContent` | Trim & enforce body length (see [`messages.max_length`](#messages-message-body-normalisation)). |
-| 2 | `ParseMentions` | Extract mentions from the body into the command. |
-| 3 | `AuthorizeSender` | Enforce sender membership + channel-type send grant. |
-| 4 | `ValidateAttachments` | Type allow-list + size limits (see [`attachments`](#attachments-validation)). |
-| 5 | `ApplyContentFilters` | Substring blocklist (see [`content_filters`](#content_filters-cheap-synchronous-filtering)). |
-| 6 | `EnforceRateLimit` | Slow-mode check (channel-type defined). |
-| 7 | **`PersistMessage`** | **Boundary:** persist the message in a transaction. |
-| 8 | `PersistMentions` | Persist mention rows (same transaction). |
-| 9 | `BroadcastMessage` | Realtime fan-out to the channel. |
-| 10 | `TriggerWebhooks` | Stage an outbox row for webhook delivery. |
-| 11 | `NotifyOfflineMembers` | Push notifications to offline recipients. |
-
-You can replace this list wholesale here, but the **additive** path is preferred: a channel type can append `extra_pipes`, and a space can append `extraPipes()` or fully replace the base list via `pipeline()` — all without patching the package.
-
-```php
-'pipeline' => [
-    'send_message' => [
-        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
-        \App\Chat\Pipes\TranslateBody::class, // custom pre-persist enrichment
-        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
-        // …keep the rest…
-    ],
-],
-```
-
-::: tip Order matters
-A pipe that needs the persisted `Message` (an id, timestamps) must sit **after** `PersistMessage`. A pipe that may reject the send must sit **before** it.
-:::
+The core operation catalog is fixed. Add a stage through `Space::stage(StageDefinition)` or the package stage-registration SPI; use an operation, phase and core anchors. This declaration is compiled with the other definitions. Inspect the result with `chatom:pipelines`.
 
 ## `drivers` — swappable transports
 
