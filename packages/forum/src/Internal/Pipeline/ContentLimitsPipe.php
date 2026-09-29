@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Internal\Settings\ForumContentLimits;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
 use Chatom\Forum\Moderation\Internal\Services\ForumTrust;
 use Chatom\Messages\Contracts\MessagePipe;
@@ -47,6 +48,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
     public function __construct(
         private ForumTrust $trust,
         private ForumDocumentInventory $inventory,
+        private ForumContentLimits $limits,
     ) {}
 
     public function handle(MessagePipeData $data, Closure $next): mixed
@@ -68,7 +70,7 @@ final readonly class ContentLimitsPipe implements MessagePipe
             return false;
         }
 
-        $threshold = (int) config('chatom-forum.moderation.content_limits.below_trust_level', 0);
+        $threshold = $this->limits->belowTrustLevel;
 
         return ! $this->trust->isAtLeast(
             memberId: (string) $data->sender()->getChatomId(),
@@ -84,13 +86,13 @@ final readonly class ContentLimitsPipe implements MessagePipe
     {
         $this->assertUnderCap(
             actual: $this->inventory->linkCount($document),
-            cap: $this->cap('max_links'),
+            cap: $this->limits->maxLinks,
             reason: 'too_many_links',
         );
 
         $this->assertUnderCap(
             actual: $this->inventory->mentionCount($document),
-            cap: $this->cap('max_mentions'),
+            cap: $this->limits->maxMentions,
             reason: 'too_many_mentions',
         );
     }
@@ -110,19 +112,5 @@ final readonly class ContentLimitsPipe implements MessagePipe
                 message: "This post exceeds the allowed limit ({$cap}) for a new member.",
             );
         }
-    }
-
-    /**
-     * A configured cap, or null when unset / not a positive-or-zero integer (disabled).
-     */
-    private function cap(string $key): ?int
-    {
-        $value = config("chatom-forum.moderation.content_limits.{$key}");
-
-        if ($value === null) {
-            return null;
-        }
-
-        return (int) $value;
     }
 }

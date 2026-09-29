@@ -19,17 +19,6 @@ use Chatom\Forum\Enums\ForumErrorCode;
 #[Api(since: '1.0')]
 final class ForumSpaceMisconfiguredException extends ChatomException
 {
-    public static function sharesDefaultSpace(): self
-    {
-        return new self(
-            ForumErrorCode::SpaceMisconfigured->value,
-            ForumErrorCode::SpaceMisconfigured->category(),
-            "config('chatom-forum.space') must be a DEDICATED space name (e.g. 'forum'), not 'default'. "
-            .'The forum runs on its own chatom space so its channels/messages/members stay isolated '
-            .'from the default chat messenger; sharing the default space is not supported in v1.',
-        );
-    }
-
     public static function sharedCompanionTable(string $spaceId, string $otherId, string $table): self
     {
         return new self(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Http\Requests;
 
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
@@ -28,7 +29,7 @@ final class UploadAttachmentRequest extends ChatomFormRequest
 
         $maxKilobytes = $this->maxKilobytes();
 
-        if ($maxKilobytes > 0) {
+        if ($maxKilobytes !== null) {
             $rules[] = "max:{$maxKilobytes}";
         }
 
@@ -39,15 +40,12 @@ final class UploadAttachmentRequest extends ChatomFormRequest
 
     /**
      * The global default size ceiling expressed in kilobytes for the `max:` rule,
-     * or 0 (no rule) when the default is unbounded.
+     * or null (no rule) when the default is unbounded.
      */
-    private function maxKilobytes(): int
+    private function maxKilobytes(): ?int
     {
-        /** @var array<string, int> $maxSize */
-        $maxSize = config('chatom-attachments.max_size', []);
+        $defaultBytes = app(AttachmentSettings::class)->maxSizeFor(null, 'default');
 
-        $defaultBytes = (int) ($maxSize['default'] ?? 0);
-
-        return $defaultBytes > 0 ? (int) ceil($defaultBytes / 1024) : 0;
+        return $defaultBytes === null ? null : (int) ceil($defaultBytes / 1024);
     }
 }

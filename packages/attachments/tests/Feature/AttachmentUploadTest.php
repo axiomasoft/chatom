@@ -342,7 +342,7 @@ it('413s a file over the per-type size ceiling', function (): void {
     // A per-type ceiling (no 'default' key) keeps the FormRequest max: rule off
     // (it reads only max_size.default), so the over-limit file reaches the service
     // and is rejected there with AttachmentTooLargeException -> 413.
-    ChatomConfig::set('chatom-attachments.max_size', ['image' => 1]);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 26_214_400, 'image' => 1]);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -360,7 +360,7 @@ it('413s a file over the per-type size ceiling', function (): void {
 });
 
 it('accepts a file under the per-type ceiling (boundary control)', function (): void {
-    ChatomConfig::set('chatom-attachments.max_size', ['image' => 5 * 1024]);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 26_214_400, 'image' => 5 * 1024]);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 

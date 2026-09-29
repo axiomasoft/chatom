@@ -11,6 +11,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -46,6 +47,7 @@ final readonly class ForumTopicAuthorization
         private ChannelTypeRegistry $types,
         private Authorizer $authorization,
         private ActorDirectory $actors,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -114,8 +116,6 @@ final readonly class ForumTopicAuthorization
      */
     public function creatorRole(): MemberRole
     {
-        $configured = config('chatom-forum.creator_role', MemberRole::Member->value);
-
-        return MemberRole::tryFrom(is_string($configured) ? $configured : '') ?? MemberRole::Member;
+        return MemberRole::from($this->forumSettings->creatorRole);
     }
 }

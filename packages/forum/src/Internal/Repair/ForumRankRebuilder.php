@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
@@ -19,6 +20,8 @@ use Chatom\Telemetry\Enums\ProjectionCode;
  */
 final readonly class ForumRankRebuilder implements ProjectionRebuilder
 {
+    public function __construct(private readonly ForumSettings $forumSettings) {}
+
     public function projection(): ProjectionCode
     {
         return ProjectionCode::ForumRank;
@@ -36,7 +39,7 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
 
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             return $this->wrongSpace($space, $scope);
         }
 
@@ -73,7 +76,7 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             throw RepairRefusedException::forMessage('wrong_space');
         }
 

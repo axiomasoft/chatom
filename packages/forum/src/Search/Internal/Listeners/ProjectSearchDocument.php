@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Listeners;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Data\MessageView;
@@ -38,6 +39,7 @@ final readonly class ProjectSearchDocument
     public function __construct(
         private ForumSearchStoreRepository $store,
         private ForumTopicReadRepository $topics,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -102,6 +104,6 @@ final readonly class ProjectSearchDocument
      */
     private function forumSpace(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return $this->forumSettings->space;
     }
 }

@@ -11,6 +11,9 @@
                 "final"
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection', 'Chatom\\Attachments\\Internal\\Sections\\AttachmentStorageSection']"
+            },
             "methods": {
                 "boot": "boot(): void",
                 "register": "register(): void"
@@ -195,7 +198,8 @@
             "chatom-attachments.disk": null,
             "chatom-attachments.max_size.default": 26214400,
             "chatom-attachments.models.attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment",
-            "chatom-attachments.table_names.attachments": "chatom_attachments"
+            "chatom-attachments.table_names.attachments": "chatom_attachments",
+            "chatom-attachments.unsafe_unbounded": false
         },
         "routes": [
             {

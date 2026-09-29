@@ -6,7 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Support\Str;
 
@@ -18,14 +18,13 @@ final class WebhookDeliveryAttempt
 {
     public function __construct(
         private readonly SignalRecorder $signals,
+        private readonly WebhookDeliveryPolicy $policy,
     ) {}
 
     public function claim(WebhookDelivery $delivery): ?string
     {
-        WebhooksConfig::leaseSeconds();
-
         $token = Str::random(32);
-        $expires = now()->addSeconds(WebhooksConfig::leaseSeconds());
+        $expires = now()->addSeconds($this->policy->leaseSeconds);
         $updated = $delivery->newQuery()
             ->whereKey($delivery->getKey())
             ->where(function ($query): void {
@@ -67,7 +66,7 @@ final class WebhookDeliveryAttempt
     public function ackFailure(WebhookDelivery $delivery, string $token, string $failureClass, string $error): bool
     {
         $attempts = $delivery->attempts + 1;
-        $exhausted = $attempts >= WebhooksConfig::maxAttempts();
+        $exhausted = $attempts >= $this->policy->maxAttempts;
         $error = mb_substr($error, 0, 500);
 
         return $this->transition(
@@ -76,7 +75,7 @@ final class WebhookDeliveryAttempt
             values: [
                 'status' => $exhausted ? 'dead' : 'retryable',
                 'attempts' => $attempts,
-                'next_retry_at' => $exhausted ? null : now()->addSeconds(WebhooksConfig::backoff(attempt: $attempts)),
+                'next_retry_at' => $exhausted ? null : now()->addSeconds($this->policy->backoffFor(attempt: $attempts)),
                 'last_error' => $error,
                 'failure_class' => $failureClass,
                 'lease_token' => null,

@@ -10,6 +10,8 @@ use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Sections\WebhooksSection;
+use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
 use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
 use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
@@ -22,9 +24,12 @@ use Illuminate\Support\ServiceProvider;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class WebhooksServiceProvider extends ServiceProvider
 {
+    public const CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
+        LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
         LegacyRegistration::spaceTables($this->app, (array) config('chatom-webhooks.table_names'));
         LegacyRegistration::spaceModels($this->app, (array) config('chatom-webhooks.models'));
         LegacyRegistration::outboxConsumer($this->app, WebhookFanout::class);
@@ -42,6 +47,7 @@ final class WebhooksServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {
+            $this->publishes([__DIR__.'/../config/chatom-webhooks.php' => config_path('chatom-webhooks.php')], 'chatom-webhooks-config');
             $this->commands([RelayCommand::class, RedriveCommand::class]);
             $this->publishes([__DIR__.'/../database/migrations' => $this->app->databasePath('migrations')], 'chatom-webhooks-migrations');
         }

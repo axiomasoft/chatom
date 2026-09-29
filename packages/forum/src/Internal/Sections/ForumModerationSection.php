@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Internal\Sections;
+
+use Chatom\Configuration\Contracts\ConfigReader;
+use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Forum\Internal\Settings\ForumModerationSettings;
+
+final class ForumModerationSection implements ConfigSection
+{
+    public function key(): string
+    {
+        return 'chatom-forum.moderation';
+    }
+
+    public function settingsClass(): string
+    {
+        return ForumModerationSettings::class;
+    }
+
+    public function compile(ConfigReader $config): ForumModerationSettings
+    {
+        return new ForumModerationSettings(
+            defaultTrustLevel: $config->int('default_trust_level', 100, 0, 1000),
+            newMemberTrustLevel: $config->nullableInt('new_member_trust_level', null, 0, 1000),
+        );
+    }
+}

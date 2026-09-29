@@ -9,8 +9,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
 /**
- * Runtime code reads configuration only through compiled typed settings (research/02 §9). Baseline is shrink-only
- * until P05.3 empties it; then the baseline file and its update mode are deleted.
+ * Runtime code reads configuration only through compiled typed settings. No baseline or update mode.
  */
 function noRuntimeConfigViolations(string $root, array $allowed): array
 {
@@ -41,7 +40,30 @@ function noRuntimeConfigViolations(string $root, array $allowed): array
                 }
             }
             $inAllowed = static fn (Node $n): bool => array_filter($allowedRanges, static fn (array $r): bool => $n->getStartLine() >= $r[0] && $n->getEndLine() <= $r[1]) !== [];
+            $frameworkWrites = [];
+
+            // Testkit bootstraps isolated framework resources, never product settings.
+            // Permit only writes to app/database keys; raw reads still fail every rule.
+            if (str_starts_with($rel, 'packages/testkit/src/')) {
+                foreach ($finder->findInstanceOf($ast, Node\Expr\MethodCall::class) as $call) {
+                    if (! $call->name instanceof Node\Identifier || ! in_array($call->name->toString(), ['set', 'offsetUnset'], true)) {
+                        continue;
+                    }
+                    $key = $call->args[0]->value ?? null;
+                    $literal = $key instanceof Node\Scalar\String_ ? $key->value : ($key instanceof Node\Scalar\InterpolatedString && ($key->parts[0] ?? null) instanceof Node\InterpolatedStringPart ? $key->parts[0]->value : null);
+                    $repository = $call->var instanceof Node\Expr\FuncCall && $call->var->name instanceof Node\Name && strtolower($call->var->name->toString()) === 'config' && $call->var->args === []
+                        || $call->var instanceof Node\Expr\ArrayDimFetch && $call->var->dim instanceof Node\Scalar\String_ && $call->var->dim->value === 'config';
+
+                    if ($repository && ($literal === 'app.key' || (is_string($literal) && str_starts_with($literal, 'database.')))) {
+                        $frameworkWrites[spl_object_id($call)] = true;
+                        $frameworkWrites[spl_object_id($call->var)] = true;
+                    }
+                }
+            }
             foreach ($finder->find($ast, static fn (Node $n): bool => true) as $n) {
+                if (isset($frameworkWrites[spl_object_id($n)])) {
+                    continue;
+                }
                 $rule = match (true) {
                     $n instanceof Node\Expr\FuncCall && $n->name instanceof Node\Name && strtolower($n->name->toString()) === 'config' => 'C1',
                     $n instanceof Node\Expr\StaticCall && $n->class instanceof Node\Name && $n->class->toString() === 'Illuminate\Support\Facades\Config' => 'C2',
@@ -73,29 +95,8 @@ const NO_RUNTIME_CONFIG_ALLOWED = [
 ];
 
 it('reads configuration only through compiled settings', function (): void {
-    $baselineFile = __DIR__.'/no-runtime-config-baseline.json';
-    $baseline = is_file($baselineFile) ? json_decode((string) file_get_contents($baselineFile), true) : [];
     $actual = noRuntimeConfigViolations(dirname(__DIR__, 2), NO_RUNTIME_CONFIG_ALLOWED);
-    // Line numbers drift; the baseline is keyed by "<path> <rule>" with a count.
-    $key = static fn (array $lines): array => array_count_values(array_map(static fn (string $l): string => preg_replace('/:\d+ /', ' ', $l), $lines));
-
-    if (getenv('SEED_NO_RUNTIME_CONFIG_BASELINE') === '1' && ! is_file($baselineFile)) {
-        file_put_contents($baselineFile, json_encode($key($actual), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
-        expect(true)->toBeTrue();
-
-        return;
-    }
-
-    if (getenv('UPDATE_NO_RUNTIME_CONFIG_BASELINE') === '1') {
-        $next = $key($actual);
-        foreach ($next as $k => $n) {
-            expect($n)->toBeLessThanOrEqual($baseline[$k] ?? 0, "baseline may only shrink: {$k}");
-        }
-        ksort($next);
-        file_put_contents($baselineFile, json_encode($next, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
-    }
-    $new = array_filter($key($actual), static fn (int $n, string $k): bool => $n > ($baseline[$k] ?? 0), ARRAY_FILTER_USE_BOTH);
-    expect($new)->toBe([]);
+    expect($actual)->toBe([]);
 });
 
 it('detects every rule on the fixtures (negative control)', function (): void {

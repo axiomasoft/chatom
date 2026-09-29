@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Internal\AttachmentsConfig;
 use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -23,11 +23,11 @@ beforeEach(function (): void {
 });
 
 it('reads the disk to write to from the chatom attachments config', function (): void {
-    expect(AttachmentsConfig::disk())->toBe('attachments-test');
+    expect(app(AttachmentSettings::class)->disk)->toBe('attachments-test');
 });
 
 it('stores an uploaded file on the configured disk and returns its url locator', function (): void {
-    $url = (new FlysystemStorageDriver)->store(
+    $url = (app(FlysystemStorageDriver::class))->store(
         UploadedFile::fake()->create('invoice.pdf', 12),
         'attachments/2026',
     );
@@ -43,7 +43,7 @@ it('stores an uploaded file on the configured disk and returns its url locator',
 });
 
 it('uses an opaque stored name independent of the uploaded filename', function (): void {
-    $url = (new FlysystemStorageDriver)->store(
+    $url = (app(FlysystemStorageDriver::class))->store(
         UploadedFile::fake()->create('photo.png', 4),
         'attachments',
     );
@@ -53,7 +53,7 @@ it('uses an opaque stored name independent of the uploaded filename', function (
 });
 
 it('deletes a stored file by its url locator', function (): void {
-    $driver = new FlysystemStorageDriver;
+    $driver = app(FlysystemStorageDriver::class);
 
     $url = $driver->store(UploadedFile::fake()->create('gone.txt', 1), 'attachments');
 
@@ -68,13 +68,13 @@ it('deletes a stored file by its url locator', function (): void {
 it('does not throw when deleting an unknown locator', function (): void {
     // Deleting a path that was never stored does not throw; the local Flysystem
     // adapter treats a missing object as already gone and reports success.
-    expect((new FlysystemStorageDriver)->delete('attachments/never-stored.bin'))->toBeTrue();
+    expect((app(FlysystemStorageDriver::class))->delete('attachments/never-stored.bin'))->toBeTrue();
 
     $this->disk->assertMissing('attachments/never-stored.bin');
 });
 
 it('returns an addressable temporary url without throwing on a local disk', function (): void {
-    $driver = new FlysystemStorageDriver;
+    $driver = app(FlysystemStorageDriver::class);
 
     $url = $driver->store(UploadedFile::fake()->create('doc.pdf', 3), 'attachments');
 

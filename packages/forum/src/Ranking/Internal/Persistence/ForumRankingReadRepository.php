@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Persistence;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumRankingReadRepository
 {
+    public function __construct(private readonly ForumSettings $forumSettings) {}
+
     /**
      * A locked chunk of topics the reranker must recompute: those flagged needs_rerank
      * OR whose activity moved on after their last scoring (the scopeNeedsRerank clause).
@@ -167,12 +170,12 @@ final readonly class ForumRankingReadRepository
     private function spaceTable(string $entity): string
     {
         return app(SpaceDefinitions::class)
-            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
+            ->get(SpaceId::from($this->forumSettings->space))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum'))))->getId()));
+        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
     }
 }

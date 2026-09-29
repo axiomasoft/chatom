@@ -2,56 +2,27 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
-use Chatom\Forum\ForumSpaceProvider;
-use Chatom\Spaces\Space;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 
-/**
- * Pins the config-honesty fail-fast (F4): config('chatom-forum.space') is the SINGLE source
- * for the forum's own space name, and the one value it must NEVER carry is 'default'.
- * The forum runs on its OWN chatom space so its channels/messages/members stay isolated
- * from the default chat messenger; pointing it at the shared 'default' space is an
- * unsupported v1 scenario. ForumSpaceProvider::space() reads config at call time and
- * REFUSES that value up front with ForumSpaceMisconfiguredException — rather than
- * silently registering on top of (and clobbering) the core default space, which would
- * only surface much later as an opaque UnknownSpaceException at first use.
- *
- * Pure unit-style: config() is read inside space(), so no SpaceRegistry rebuild is
- * needed — set the config, instantiate the provider, hand it a fresh Space.
- */
-it('throws fail-fast when config points the forum at the default space', function (): void {
+it('throws during compilation when the forum names the default space', function (): void {
     ChatomConfig::set('chatom-forum.space', 'default');
-
-    expect(fn (): Space => (new ForumSpaceProvider)->space(new Space))
-        ->toThrow(ForumSpaceMisconfiguredException::class);
+    expect(fn () => app(RuntimeDefinitions::class))->toThrow(InvalidConfigurationException::class,
+        'chatom-forum.space: must name a dedicated space, not "default"');
 });
 
-it('does NOT clobber the default space when misconfigured — it refuses outright', function (): void {
+it('cannot publish a partially compiled registry for invalid forum configuration', function (): void {
     ChatomConfig::set('chatom-forum.space', 'default');
-
-    // The provider never returns a Space for 'default'; it raises before any id()/tables()
-    // mapping could shadow the core default space. The message names the offending key so
-    // a host app can fix it from the exception alone.
-    try {
-        (new ForumSpaceProvider)->space(new Space);
-
-        $this->fail('Expected ForumSpaceMisconfiguredException for forum.space=default, none thrown.');
-    } catch (ForumSpaceMisconfiguredException $e) {
-        expect($e->getMessage())
-            ->toContain("config('chatom-forum.space')")
-            ->toContain('default');
-    }
-});
-
-it('builds a valid space for any dedicated (non-default) config name', function (): void {
-    // The guard is targeted at exactly 'default' — any other dedicated name flows
-    // through and produces the forum space mapped to that name's tables.
+    expect(fn () => app(SpaceDefinitions::class)->all())->toThrow(InvalidConfigurationException::class);
     ChatomConfig::set('chatom-forum.space', 'forum');
+    expect(app(SpaceDefinitions::class)->get(SpaceId::from('default'))->getId())->toBe('default');
+});
 
-    $space = (new ForumSpaceProvider)->space(new Space);
-
-    expect($space)->toBeInstanceOf(Space::class)
-        ->and($space->getId())->toBe('forum')
-        ->and($space->table('messages'))->toBe('forum_messages');
+it('builds a valid dedicated space with the configured table names', function (): void {
+    ChatomConfig::set('chatom-forum.space', 'renamed_forum');
+    $space = app(SpaceDefinitions::class)->get(SpaceId::from('renamed_forum'));
+    expect($space->getId())->toBe('renamed_forum')->and($space->table('messages'))->toBe('renamed_forum_messages');
 });

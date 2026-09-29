@@ -12,6 +12,8 @@ use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Sections\AttachmentsSection;
+use Chatom\Attachments\Internal\Sections\AttachmentStorageSection;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
 use Chatom\Attachments\Legacy\Internal\AttachmentPurgeMember;
@@ -31,9 +33,12 @@ use Illuminate\Support\ServiceProvider;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class AttachmentsServiceProvider extends ServiceProvider
 {
+    public const CONFIG_SECTIONS = [AttachmentsSection::class, AttachmentStorageSection::class];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
+        LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
         LegacyRegistration::provideFeature($this->app, 'attachments');
         LegacyRegistration::spaceTables($this->app, config('chatom-attachments.table_names', []));
         LegacyRegistration::spaceModels($this->app, config('chatom-attachments.models', []));
@@ -57,7 +62,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
             $manager->extend(
                 type: 'storage',
                 name: 'flysystem',
-                factory: static fn (): StorageDriver => new FlysystemStorageDriver,
+                factory: static fn (): StorageDriver => app(FlysystemStorageDriver::class),
             );
         });
 

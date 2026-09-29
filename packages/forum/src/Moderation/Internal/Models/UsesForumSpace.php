@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Models;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
@@ -18,7 +19,7 @@ trait UsesForumSpace
 
     protected function chatomIdStrategyKey(): string
     {
-        return $this->forumSpace()?->idStrategyKey() ?? Config::idStrategy();
+        return $this->forumSpace()?->idStrategyKey() ?? app(IdStrategySettings::class)->default;
     }
 
     private function forumSpace(): ?Space
@@ -28,7 +29,7 @@ trait UsesForumSpace
         }
 
         $registry = app(SpaceDefinitions::class);
-        $id = (string) config('chatom-forum.space', 'forum');
+        $id = app(ForumSettings::class)->space;
 
         return $registry->has(SpaceId::from($id)) ? $registry->get(SpaceId::from($id)) : null;
     }

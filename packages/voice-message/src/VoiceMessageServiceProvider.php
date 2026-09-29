@@ -10,6 +10,8 @@ use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
+use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
+use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -23,11 +25,21 @@ final class VoiceMessageServiceProvider extends ServiceProvider
      */
     public const SLUG = 'chatom.voice-message';
 
+    public const CONFIG_SECTIONS = [VoiceProbeSection::class, VoiceWaveformSection::class];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-voice-message.php', 'chatom-voice-message');
+        LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
         $this->registerDefinition();
         $this->registerProbe();
+    }
+
+    public function boot(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->publishes([__DIR__.'/../config/chatom-voice-message.php' => config_path('chatom-voice-message.php')], 'chatom-voice-message-config');
+        }
     }
 
     /** Preserve an explicit host declaration. */

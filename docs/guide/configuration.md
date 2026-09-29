@@ -4,7 +4,7 @@ title: Configuration
 
 # Configuration
 
-Every knob chatom exposes lives in a single, fully-commented file — `config/chatom.php`. This page walks through each block: what it controls, its default, how to override it (config key or `.env`), and which keys are safe under `config:cache`.
+Core settings live in `config/chatom.php`; each companion owns its `config/chatom-<package>.php` file. This page walks through each block: what it controls, its default, how to override it (config key or `.env`), and which keys are safe under `config:cache`.
 
 After [installation](./installation) the file is published to your application:
 
@@ -12,7 +12,7 @@ After [installation](./installation) the file is published to your application:
 php artisan vendor:publish --tag=chatom-config
 ```
 
-You then edit `config/chatom.php` (or set the documented environment variables). Typed accessors over this tree live in `Chatom\Configuration\Config` — the package never reads raw `config('chatom.*')` strings ad hoc, so the file below is the single source of truth for key names.
+You then edit `config/chatom.php` (or set the documented environment variables). The tree compiles into immutable typed settings — the package never reads raw `config('chatom.*')` strings ad hoc, so the file below is the single source of truth for key names.
 
 ::: tip Config-cache safety
 The whole file is **config-cache safe**: every value is a scalar, a string, an array, or a class-string (FQCN) — never a closure or object. You can run `php artisan config:cache` in production without losing any chatom behaviour. The one rule that keeps it that way: where chatom needs *behaviour* (channel-type presets, drivers, spaces), the config holds **class names and arrays**, and the package hydrates them at runtime.
@@ -39,8 +39,8 @@ The REST surface is mounted under a configurable prefix with a configurable base
 Routes are registered as:
 
 ```php
-Route::prefix(Config::routePrefix())
-    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+Route::prefix(app(\Chatom\Configuration\Data\RouteSettings::class)->prefix)
+    ->middleware([...app(\Chatom\Configuration\Data\RouteSettings::class)->middleware, 'chatom.user'])
     ->name('chatom.')
     ->group(/* … */);
 ```
@@ -134,7 +134,7 @@ To override, extend the model and swap the binding:
 ```
 
 ::: tip Subclass, don't reimplement
-Extend the bundled model (`class Message extends \Chatom\Messages\Models\Message`) so casts, relations and key-strategy behaviour carry over. Resolve a model in code with `Chatom\Configuration\Config::model('message')`.
+Extend the bundled model (`class Message extends \Chatom\Messages\Models\Message`) so casts, relations and key-strategy behaviour carry over. Resolve a model in code with `app(\Chatom\Configuration\Data\StorageSettings::class)->model('message')`.
 :::
 
 ## `table_names` — default-space table names
@@ -170,7 +170,7 @@ Migrations and models read these at runtime (D12). They name the **default space
 | `table_names.webhook_deliveries` | `chatom_webhook_deliveries` |
 
 ::: warning Change names before you migrate
-These are read by the migrations themselves. Rename them **before** running `php artisan migrate`, or you'll create the default tables and have to migrate again. Resolve a name in code with `Config::table('messages')`.
+These are read by the migrations themselves. Rename them **before** running `php artisan migrate`, or you'll create the default tables and have to migrate again. Resolve a name in code with `app(\Chatom\Configuration\Data\StorageSettings::class)->table('messages')`.
 :::
 
 ## `ids` — primary-key strategy
@@ -466,15 +466,15 @@ return [
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `chatom-attachments.disk` | `null` → app default disk (`filesystems.default`) | Filesystem disk for binaries. Env: `CHATOM_ATTACHMENTS_DISK`. |
-| `chatom-attachments.allowed_types` | `[]` (allow all) | Allow-list of `AttachmentType` values (`image`, `audio`, `video`, `file`, `document`). |
-| `chatom-attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `AttachmentType` value plus a `default`. `0` = unbounded. |
+| `chatom-attachments.allowed_types` | `[]` (allow all) | Allow-list of `AttachmentType` values (`image`, `voice`, `video`, `document`). |
+| `chatom-attachments.max_size` | `{ default: 26214400 }` | Max size in **bytes**, keyed by `AttachmentType` value plus a `default`. Every value must be 1..10737418240; `default` is required. Only `unsafe_unbounded=true` lifts the bound. |
 
-`AttachmentsConfig::disk()` treats an empty string as `null`, so an unset env transparently uses the app default disk. Per-type caps override the `default`:
+A null disk uses the app default disk. A configured disk must be a nonempty string. Per-type caps override the `default`:
 
 ```php
 return [
     'disk' => 's3',
-    'allowed_types' => ['image', 'file'],
+    'allowed_types' => ['image', 'document'],
     'max_size' => [
         'default' => 10 * 1024 * 1024,
         'image' => 5 * 1024 * 1024,
@@ -507,7 +507,7 @@ The reliable side-channel (distinct from low-latency realtime broadcast). `Outbo
 | `webhooks.disable_after_failures` | `10` | `CHATOM_WEBHOOK_DISABLE_AFTER` | Consecutive endpoint failures that flip `is_active` off (circuit breaker). |
 | `webhooks.retention_days` | `30` | `CHATOM_WEBHOOK_RETENTION_DAYS` | Age (days) past which dispatched outbox rows and terminal (`delivered`/`dead`) deliveries are pruned by `chatom:prune`. |
 
-`\Chatom\Webhooks\Internal\WebhooksConfig::backoff($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. An empty `backoff` array yields `0` (immediate retry).
+`WebhookDeliveryPolicy::backoffFor($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. Backoff must be nonempty, with every delay in 1..86400 seconds; invalid schedules fail compilation.
 
 ```php
 'webhooks' => [
@@ -567,13 +567,14 @@ A global toggle for the `extra_data` JSONB column added to chatom tables — a p
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `messages.max_length` | `4000` | Max body length (characters, `mb_strlen`) enforced by `NormalizeContent`. `0` disables the limit. |
+| `messages.max_length` | `4000` | Max body length (characters, `mb_strlen`) enforced by `NormalizeContent`. Range: 1..100000. Only the explicit `messages.unsafe_unbounded` flag lifts the bound. |
 
-`NormalizeContent` reads this through the space: `$space->settingValue('messages.max_length', 4000)`, which resolves a space-level `setting('messages.max_length', …)` first and otherwise falls back to this global config key. So a space can tighten or relax the limit, but this value is the application-wide default.
+`NormalizeContent` reads this through the space: a typed message limit plus `$space->settingValue('messages.max_length')` for an explicit space override. So a space can tighten or relax the limit, but this value is the application-wide default.
 
 ```php
 'messages' => [
-    'max_length' => 0, // no limit
+    'max_length' => 4000,
+    'unsafe_unbounded' => true, // explicit risk acceptance; guarded in production
 ],
 ```
 
@@ -623,7 +624,7 @@ CHATOM_WEBHOOK_RETENTION_DAYS=30
 ```
 
 ::: tip Reading config in code
-Always read chatom config through `Chatom\Configuration\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\Internal\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
+Runtime code reads compiled settings, not raw configuration. Core CALL values include `StorageSettings`, `IdStrategySettings`, `DriverSettings`, `PaginationLimits` and `RouteSettings`; companions own their internal settings and register sections through `LegacyRegistration::configSections()`. Configure before boot; use `ChatomConfig` to reset a generation in tests.
 :::
 
 ## Related

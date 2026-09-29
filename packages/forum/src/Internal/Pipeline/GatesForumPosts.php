@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
 
@@ -50,6 +51,6 @@ trait GatesForumPosts
      */
     protected function forumSpace(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return app(ForumSettings::class)->space;
     }
 }

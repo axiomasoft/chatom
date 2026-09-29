@@ -5,6 +5,7 @@ use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 
 return [
+    'enabled' => true,
     'table_names' => [
         'webhook_endpoints' => 'chatom_webhook_endpoints',
         'webhook_deliveries' => 'chatom_webhook_deliveries',

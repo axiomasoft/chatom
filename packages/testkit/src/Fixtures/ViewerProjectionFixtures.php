@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -176,7 +177,7 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
             ->where('channel_id', $channel->getKey())
             ->where('created_at', '<=', $readAt)
             ->orderByDesc('position')
-            ->orderByDesc((new (config('chatom.models.message')))->getKeyName())
+            ->orderByDesc((new (app(StorageSettings::class)->model('message')))->getKeyName())
             ->first();
 
         if ($cursor instanceof Message) {

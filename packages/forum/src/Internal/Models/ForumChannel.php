@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Models;
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
@@ -29,6 +30,6 @@ final class ForumChannel extends Channel
      */
     protected function chatomSpaceName(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return app(ForumSettings::class)->space;
     }
 }

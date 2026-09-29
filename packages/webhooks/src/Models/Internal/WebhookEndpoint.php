@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Models\Internal;
 
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -48,7 +49,7 @@ class WebhookEndpoint extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? config('chatom.table_names.webhook_endpoints', config('chatom-webhooks.table_names.webhook_endpoints', 'chatom_webhook_endpoints'));
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('webhook_endpoints');
     }
 
     /**
@@ -57,7 +58,7 @@ class WebhookEndpoint extends Model
     public function deliveries(): HasMany
     {
         /** @var class-string<WebhookDelivery> $related */
-        $related = config('chatom.models.webhook_delivery', config('chatom-webhooks.models.webhook_delivery', WebhookDelivery::class));
+        $related = static::chatomSettings(StorageSettings::class)->model('webhook_delivery');
 
         return $this->hasMany(related: $related, foreignKey: 'endpoint_id');
     }

@@ -26,8 +26,7 @@
                 "Throwable"
             ],
             "methods": {
-                "sharedCompanionTable": "static sharedCompanionTable(string $spaceId, string $otherId, string $table): \\self",
-                "sharesDefaultSpace": "static sharesDefaultSpace(): \\self"
+                "sharedCompanionTable": "static sharedCompanionTable(string $spaceId, string $otherId, string $table): \\self"
             }
         },
         "Chatom\\Forum\\ForumServiceProvider": {
@@ -40,6 +39,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
                 "TYPE": "'forum_topic'"
             },
             "methods": {

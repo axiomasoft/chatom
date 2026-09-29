@@ -51,6 +51,9 @@
                 ],
                 "npm": [
                     "@axiomasoft/chatom-voice-message"
+                ],
+                "publish-tags": [
+                    "chatom-voice-message-config"
                 ]
             }
         }

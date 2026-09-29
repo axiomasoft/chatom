@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Arch\Support;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\RouteSettings;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Routing\Router;
@@ -110,7 +110,7 @@ final class ApiManifestPlatform
     /** @return list<array{name: string, method: string, uri: string, controller: string}> */
     private static function routes(Application $app): array
     {
-        $prefix = trim(Config::routePrefix(), '/');
+        $prefix = trim(app(RouteSettings::class)->prefix, '/');
         $rows = [];
 
         /** @var Router $router */

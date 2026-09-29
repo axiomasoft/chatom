@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Forum\Moderation\Internal\Http\Controllers\ForumModerationController;
 use Chatom\Forum\ReadState\Internal\Http\Controllers\ForumReadStateController;
 use Chatom\Forum\Search\Internal\Http\Controllers\ForumSearchController;
@@ -27,8 +27,8 @@ use Illuminate\Support\Facades\Route;
 | now — adding it here keeps later slices a one-line route append.
 */
 
-Route::prefix(Config::routePrefix())
-    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+Route::prefix(app(RouteSettings::class)->prefix)
+    ->middleware([...app(RouteSettings::class)->middleware, 'chatom.user'])
     ->name('chatom.forum.')
     ->group(function (): void {
         Route::get('forum/categories', [ForumTaxonomyController::class, 'categories'])

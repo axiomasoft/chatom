@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\VoiceMessage\Internal\Sections;
+
+use Chatom\Configuration\Contracts\ConfigReader;
+use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+
+final class VoiceProbeSection implements ConfigSection
+{
+    public function key(): string
+    {
+        return 'chatom-voice-message.probe';
+    }
+
+    public function settingsClass(): string
+    {
+        return VoiceProbeSettings::class;
+    }
+
+    public function compile(ConfigReader $config): VoiceProbeSettings
+    {
+        return new VoiceProbeSettings(timeoutSeconds: $config->float('timeout_seconds', 15.0, 0.05, 15.0));
+    }
+}

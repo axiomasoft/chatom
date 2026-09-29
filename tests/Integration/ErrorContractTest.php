@@ -482,7 +482,7 @@ it('renders companion failures by their own identity and transport-neutral categ
         'message' => $exception->getMessage(),
     ]);
 })->with([
-    'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharesDefaultSpace(), 'forum.space_misconfigured', 500],
+    'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'forum_topics'), 'forum.space_misconfigured', 500],
     'voice-message probe' => [static fn () => MediaProbeUnavailableException::binaryMissing(), 'voice_message.probe_unavailable', 503],
     'disabled attachments' => [static fn () => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
     'oversized attachment' => [static fn () => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],

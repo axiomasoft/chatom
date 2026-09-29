@@ -16,7 +16,7 @@ use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Bus\Queueable;
@@ -77,7 +77,7 @@ final class DeliverWebhook implements ShouldQueue
 
         $body = $this->body(delivery: $delivery, endpoint: $endpoint);
 
-        if (strlen($body) > WebhooksConfig::maxBodyBytes()) {
+        if (strlen($body) > app(WebhookDeliveryPolicy::class)->maxBodyBytes) {
             $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_too_large');
 
             return;
@@ -187,7 +187,7 @@ final class DeliverWebhook implements ShouldQueue
         $port = (int) $decision->port;
         $pin = (string) $decision->pin;
         $redirects = 0;
-        $limit = WebhooksConfig::maxRedirects();
+        $limit = app(WebhookDeliveryPolicy::class)->maxRedirects;
         $gate = app(DeliveryGate::class);
 
         while (true) {
@@ -259,7 +259,7 @@ final class DeliverWebhook implements ShouldQueue
             body: $body,
         );
 
-        return Http::timeout(WebhooksConfig::timeout())
+        return Http::timeout(app(WebhookDeliveryPolicy::class)->timeout)
             ->withOptions([
                 'allow_redirects' => false,
                 'curl' => [
@@ -320,7 +320,7 @@ final class DeliverWebhook implements ShouldQueue
 
         $endpoint->forceFill([
             'failure_count' => $failures,
-            'is_active' => $failures < WebhooksConfig::disableAfterFailures(),
+            'is_active' => $failures < app(WebhookDeliveryPolicy::class)->disableAfterFailures,
         ])->save();
     }
 

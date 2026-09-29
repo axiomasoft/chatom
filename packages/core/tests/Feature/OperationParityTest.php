@@ -7,7 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Core\Tests\Support\SendMessageJob;
 use Chatom\Errors\Enums\ErrorCode;
@@ -146,6 +146,6 @@ it('cannot bypass MessageType rules through PHP and rejects the same value over 
 });
 
 it('does not treat the configured route prefix as part of the PHP operation', function (): void {
-    expect(Config::routePrefix())->not->toBe('')
+    expect(app(RouteSettings::class)->prefix)->not->toBe('')
         ->and(app(MessageService::class))->toBeInstanceOf(MessageService::class);
 });

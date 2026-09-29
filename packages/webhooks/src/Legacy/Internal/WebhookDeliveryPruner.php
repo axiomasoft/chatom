@@ -10,14 +10,16 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class WebhookDeliveryPruner implements Pruner
 {
+    public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+
     public function retentionDays(): int
     {
-        return WebhooksConfig::retentionDays();
+        return $this->policy->retentionDays;
     }
 
     public function prune(SpaceDefinitions $spaces, CarbonInterface $cutoff): string

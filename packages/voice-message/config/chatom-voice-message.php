@@ -39,7 +39,7 @@ return [
         | it a small, highly-compressed but hours-long upload would emit an unbounded
         | PCM stream that OOMs the synchronous upload worker. Peaks cover at most the
         | first `max_seconds` of an over-long clip (acceptable degradation). Values
-        | above 300 are capped to the hard limit; choose a lower value if needed.
+        | outside 1..300 fail configuration compilation; choose a lower value if needed.
         */
         'max_seconds' => 300,
     ],

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Internal\Http\Controllers\ChannelController;
-use Chatom\Configuration\Internal\Settings\RouteSettings;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Documents\Internal\Http\Controllers\ExtensionActionController;
 use Chatom\Mentions\Internal\Http\Controllers\MentionController;
 use Chatom\Messages\Internal\Http\Controllers\MessageController;

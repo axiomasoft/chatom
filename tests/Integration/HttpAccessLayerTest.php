@@ -7,7 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Drives the chatom HTTP access layer (Unit 9c) end-to-end against the real
- * registered routes (prefix Config::routePrefix() = api/v1/chatom) on SQLite +
+ * registered routes (prefix app(RouteSettings::class)->prefix = api/v1/chatom) on SQLite +
  * Null drivers: the ResolveChatomUser middleware (401 on an unresolved actor),
  * the thin REST controllers, the FormRequests (422 on a missing field), the
  * Resources (shape + no internal leakage), the policies (403 on a non-member /
@@ -178,7 +178,7 @@ it('registers the chatom.* route names under the configured prefix', function ()
     );
 
     // Every chatom route lives under the configured prefix.
-    $prefix = Config::routePrefix();
+    $prefix = app(RouteSettings::class)->prefix;
     $channelsRoute = Route::getRoutes()->getByName('chatom.channels.index');
     expect($channelsRoute->uri())->toStartWith($prefix);
 });

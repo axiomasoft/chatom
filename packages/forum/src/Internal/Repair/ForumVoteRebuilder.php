@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
@@ -25,6 +26,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
         private ForumVoteReadRepository $reads,
         private ForumVoteStoreRepository $store,
         private WilsonScore $wilson,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     public function projection(): ProjectionCode
@@ -44,7 +46,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
 
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             return $this->wrongSpace($space, $scope);
         }
 
@@ -93,7 +95,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
 
     private function assertSpace(Space $space): void
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             throw RepairRefusedException::forMessage('wrong_space');
         }
     }

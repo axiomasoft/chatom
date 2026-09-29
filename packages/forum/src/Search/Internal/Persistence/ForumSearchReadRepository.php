@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Persistence;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
@@ -54,6 +55,7 @@ final readonly class ForumSearchReadRepository
 
     public function __construct(
         private SpaceDefinitions $spaces,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -336,7 +338,7 @@ final readonly class ForumSearchReadRepository
     private function spaceTable(string $entity): string
     {
         return $this->spaces
-            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
+            ->get(SpaceId::from($this->forumSettings->space))
             ->table($entity);
     }
 

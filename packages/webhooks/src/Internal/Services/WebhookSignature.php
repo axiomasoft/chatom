@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
 /**
  * Versioned HMAC over the exact bytes a receiver must verify.
@@ -12,6 +12,8 @@ use Chatom\Webhooks\Internal\WebhooksConfig;
  */
 final class WebhookSignature
 {
+    public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+
     public const VERSION = 'v1';
 
     public function canonical(
@@ -87,7 +89,7 @@ final class WebhookSignature
 
         $skew = abs($now - (int) $timestamp);
 
-        if ($skew > WebhooksConfig::replayWindowSeconds()) {
+        if ($skew > $this->policy->replayWindowSeconds) {
             return SignatureVerdict::reject('expired');
         }
 

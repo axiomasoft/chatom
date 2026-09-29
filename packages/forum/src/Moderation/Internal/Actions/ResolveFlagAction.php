@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -32,6 +33,7 @@ final readonly class ResolveFlagAction
     public function __construct(
         private ForumFlagStoreRepository $store,
         private ForumModerationStoreRepository $audit,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     public function execute(ForumFlag $flag, Actor $resolver): void
@@ -40,7 +42,7 @@ final readonly class ResolveFlagAction
         $messageId = (string) $flag->getAttribute('message_id');
         $resolverId = (string) $resolver->getChatomId();
 
-        $space = app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
+        $space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));
 
         app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($flagId, $messageId, $resolverId): void {
             $resolved = $this->store->resolve(

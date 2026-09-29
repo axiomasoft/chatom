@@ -1,0 +1,101 @@
+{
+    "$schema": "urn:chatom:config-schema:v1",
+    "package": "forum",
+    "root": "chatom-forum",
+    "keys": [
+        {
+            "path": "chatom-forum.channel_type",
+            "type": "string",
+            "default": "forum_topic",
+            "doc": ""
+        },
+        {
+            "path": "chatom-forum.connection",
+            "type": "?string",
+            "default": null,
+            "doc": ""
+        },
+        {
+            "path": "chatom-forum.creator_role",
+            "type": "enum",
+            "default": "member",
+            "doc": "",
+            "allowed": [
+                "owner",
+                "moderator",
+                "member",
+                "guest"
+            ]
+        },
+        {
+            "path": "chatom-forum.forum_mode",
+            "type": "enum",
+            "default": "flat",
+            "doc": "",
+            "allowed": [
+                "flat",
+                "flat_with_reply_refs"
+            ]
+        },
+        {
+            "path": "chatom-forum.forum_modes",
+            "type": "list<string>",
+            "default": [
+                "flat",
+                "flat_with_reply_refs"
+            ],
+            "doc": "",
+            "allowed": [
+                "flat",
+                "flat_with_reply_refs"
+            ]
+        },
+        {
+            "path": "chatom-forum.moderation.content_limits.below_trust_level",
+            "type": "int",
+            "default": 10,
+            "doc": "",
+            "min": 0,
+            "max": 1000
+        },
+        {
+            "path": "chatom-forum.moderation.content_limits.max_links",
+            "type": "?int",
+            "default": null,
+            "doc": "",
+            "min": 0,
+            "max": 1000
+        },
+        {
+            "path": "chatom-forum.moderation.content_limits.max_mentions",
+            "type": "?int",
+            "default": null,
+            "doc": "",
+            "min": 0,
+            "max": 1000
+        },
+        {
+            "path": "chatom-forum.moderation.default_trust_level",
+            "type": "int",
+            "default": 100,
+            "doc": "",
+            "min": 0,
+            "max": 1000
+        },
+        {
+            "path": "chatom-forum.moderation.new_member_trust_level",
+            "type": "?int",
+            "default": null,
+            "doc": "",
+            "min": 0,
+            "max": 1000
+        },
+        {
+            "path": "chatom-forum.space",
+            "type": "string",
+            "default": "forum",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_]*$/"
+        }
+    ]
+}

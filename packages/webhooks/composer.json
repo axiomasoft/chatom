@@ -43,6 +43,7 @@
                     "chatom-webhooks"
                 ],
                 "publish-tags": [
+                    "chatom-webhooks-config",
                     "chatom-webhooks-migrations"
                 ],
                 "commands": [

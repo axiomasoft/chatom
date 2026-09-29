@@ -6,7 +6,7 @@ use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -58,7 +58,7 @@ function accept(WebhookSignature $signer, array $parts, array $verify = []): boo
 }
 
 it('signs the versioned canonical bytes and rejects a mutated body, timestamp, delivery, event, or key', function (): void {
-    $signer = new WebhookSignature;
+    $signer = app(WebhookSignature::class);
     $parts = signedParts();
 
     expect(accept($signer, $parts))->toBeTrue()
@@ -70,9 +70,9 @@ it('signs the versioned canonical bytes and rejects a mutated body, timestamp, d
 });
 
 it('rejects an expired timestamp and a delivery id that was already seen', function (): void {
-    $signer = new WebhookSignature;
+    $signer = app(WebhookSignature::class);
     $parts = signedParts();
-    $window = WebhooksConfig::replayWindowSeconds();
+    $window = app(WebhookDeliveryPolicy::class)->replayWindowSeconds;
 
     expect(accept($signer, $parts, ['now' => (int) $parts['timestamp'] + $window + 1]))->toBeFalse()
         ->and(accept($signer, $parts, ['seenDeliveryIds' => ['del-1']]))->toBeFalse()
@@ -80,7 +80,7 @@ it('rejects an expired timestamp and a delivery id that was already seen', funct
 });
 
 it('accepts the previous key only until the rotation window ends', function (): void {
-    $signer = new WebhookSignature;
+    $signer = app(WebhookSignature::class);
     $parts = signedParts(['keyVersion' => '1', 'secret' => 'old-secret']);
     $now = (int) $parts['timestamp'];
 

@@ -6,7 +6,7 @@ namespace Chatom\Configuration\Internal\Sections;
 
 use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Internal\Settings\RouteSettings;
+use Chatom\Configuration\Data\RouteSettings;
 
 final class RouteSection implements ConfigSection
 {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -22,6 +23,7 @@ final readonly class ForumFlagReadRepository
 {
     public function __construct(
         private SpaceDefinitions $spaces,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -122,7 +124,7 @@ final readonly class ForumFlagReadRepository
     private function messagesTable(): string
     {
         return $this->spaces
-            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
+            ->get(SpaceId::from($this->forumSettings->space))
             ->table('messages');
     }
 }

@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
@@ -128,6 +129,8 @@ function attachmentServiceWith(array $spacesByLookupKey): array
         probe: new NullAttachmentProbe,
         policies: app(ChannelPolicies::class),
         actors: app(ActorDirectory::class),
+        settings: app(AttachmentSettings::class),
+        drivers: app(DriverSettings::class),
     );
 
     return [$service, $driver];

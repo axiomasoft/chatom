@@ -84,7 +84,7 @@ it('merges voice.waveform.peaks config defaulting to 64', function (): void {
 // ===========================================================================
 
 it('passes a non-Voice type through with no waveform keys (no shell-out)', function (AttachmentType $type): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
 
     $meta = ['width' => 640, 'height' => 480];
     $file = UploadedFile::fake()->create('doc.txt', 1, 'text/plain');
@@ -106,7 +106,7 @@ it('passes a non-Voice type through with no waveform keys (no shell-out)', funct
 // ===========================================================================
 
 it('produces a waveform envelope of exactly config bucket count for a real Voice clip', function (): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
     $clip = makeSineClip(1.0);
 
     expect($clip)->not->toBeNull();
@@ -146,7 +146,7 @@ it('honors a non-default config bucket count for the real waveform', function ()
     // downsample must yield EXACTLY 32 peaks — proving config drives the bucket count.
     ChatomConfig::set('chatom-voice-message.waveform.peaks', 32);
 
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
     $clip = makeSineClip(1.0);
 
     expect($clip)->not->toBeNull();
@@ -166,7 +166,7 @@ it('yields fewer peaks than buckets for a clip with fewer samples than buckets',
     // the envelope has FEWER than 64 peaks (one per available sample), not padded zeros.
     ChatomConfig::set('chatom-voice-message.waveform.peaks', 64);
 
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
     $clip = makeSineClip(0.003);
 
     expect($clip)->not->toBeNull();

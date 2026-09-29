@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
@@ -29,6 +30,8 @@ use Illuminate\Database\Connection;
  */
 final readonly class ForumReadStateReadRepository
 {
+    public function __construct(private readonly ForumSettings $forumSettings) {}
+
     /**
      * The 1-based ordinal of a message within its topic channel, or null when the
      * message does not belong to the channel (the caller turns that into a 422 — a
@@ -196,12 +199,12 @@ final readonly class ForumReadStateReadRepository
     private function spaceTable(string $entity): string
     {
         return app(SpaceDefinitions::class)
-            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
+            ->get(SpaceId::from($this->forumSettings->space))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum'))))->getId()));
+        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
     }
 }

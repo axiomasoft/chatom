@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Listeners;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Messages\Events\MessageSent;
 
@@ -27,6 +28,7 @@ final readonly class MarkTopicNeedsRerank
 {
     public function __construct(
         private ForumRankingStoreRepository $ranking,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     public function handle(MessageSent $event): void
@@ -44,6 +46,6 @@ final readonly class MarkTopicNeedsRerank
      */
     private function forumSpace(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return $this->forumSettings->space;
     }
 }

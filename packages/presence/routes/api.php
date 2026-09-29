@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Presence\Internal\Http\Controllers\PresenceController;
 use Chatom\Presence\Internal\Http\Controllers\TypingController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix(Config::routePrefix())
-    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+Route::prefix(app(RouteSettings::class)->prefix)
+    ->middleware([...app(RouteSettings::class)->middleware, 'chatom.user'])
     ->name('chatom.')
     ->group(function (): void {
         Route::post('presence/heartbeat', [PresenceController::class, 'heartbeat'])->name('presence.heartbeat');

@@ -896,23 +896,6 @@
                 "register": "register(): void"
             }
         },
-        "Chatom\\Configuration\\Config": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
-            "methods": {
-                "idStrategy": "static idStrategy(): string",
-                "model": "static model(string $key): string",
-                "paginationDefault": "static paginationDefault(): int",
-                "paginationMax": "static paginationMax(): int",
-                "routeMiddleware": "static routeMiddleware(): array",
-                "routePrefix": "static routePrefix(): string"
-            }
-        },
         "Chatom\\Configuration\\Contracts\\ConfigReader": {
             "kind": "interface",
             "layer": "spi",
@@ -1040,6 +1023,23 @@
             "methods": {
                 "__construct": "__construct(int $defaultLimit, int $maxLimit)",
                 "clamp": "clamp(?int $requested): int"
+            }
+        },
+        "Chatom\\Configuration\\Data\\RouteSettings": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "middleware": "readonly array",
+                "prefix": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $prefix, array $middleware)"
             }
         },
         "Chatom\\Configuration\\Data\\StorageSettings": {

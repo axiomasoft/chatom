@@ -6,8 +6,9 @@ namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Settings\AttachmentStorage;
 use Chatom\Attributes\Spi;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
@@ -62,15 +63,15 @@ abstract class Attachment extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = config('chatom-attachments.models.attachment');
-        assert(is_string($class) && is_a($class, self::class, true));
+        $class = static::chatomSettings(AttachmentStorage::class)->model('attachment');
+        assert(is_a($class, self::class, true));
 
         return $class;
     }
 
     public function getTable(): string
     {
-        return config('chatom.table_names.attachments', config('chatom-attachments.table_names.attachments', 'chatom_attachments'));
+        return static::chatomSettings(StorageSettings::class)->table('attachments');
     }
 
     /**
@@ -79,7 +80,7 @@ abstract class Attachment extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = static::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

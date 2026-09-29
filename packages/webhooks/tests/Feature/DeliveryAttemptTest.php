@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,7 +57,7 @@ it('fails early when the lease does not outlive the HTTP timeout', function (): 
     ChatomConfig::set('chatom-webhooks.timeout', 10);
     ChatomConfig::set('chatom-webhooks.lease_seconds', 10);
 
-    expect(fn () => WebhooksConfig::leaseSeconds())->toThrow(InvalidArgumentException::class);
+    expect(fn () => app(WebhookDeliveryPolicy::class)->leaseSeconds)->toThrow(InvalidConfigurationException::class);
 });
 
 it('reclaims an expired lease and refuses a retry before its due time', function (): void {

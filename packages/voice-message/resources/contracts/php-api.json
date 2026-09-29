@@ -78,9 +78,11 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\VoiceMessage\\Internal\\Sections\\VoiceProbeSection', 'Chatom\\VoiceMessage\\Internal\\Sections\\VoiceWaveformSection']",
                 "SLUG": "'chatom.voice-message'"
             },
             "methods": {
+                "boot": "boot(): void",
                 "definition": "static definition(): array",
                 "register": "register(): void"
             }
@@ -95,6 +97,9 @@
             "chatom-voice-message.probe.timeout_seconds": 15,
             "chatom-voice-message.waveform.max_seconds": 300,
             "chatom-voice-message.waveform.peaks": 64
-        }
+        },
+        "publishTags": [
+            "chatom-voice-message-config"
+        ]
     }
 }

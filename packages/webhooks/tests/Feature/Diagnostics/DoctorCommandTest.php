@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -99,17 +100,12 @@ it('prints human output and redacts seeded secrets', function (): void {
         ->and($json.$text)->not->toContain('user:leaked-pass');
 });
 
-it('flags a lease that does not outlive timeout', function (): void {
+it('rejects an invalid lease during compilation before worker diagnostics', function (): void {
     ChatomConfig::set('chatom-webhooks.timeout', 10);
     ChatomConfig::set('chatom-webhooks.lease_seconds', 5);
-
-    expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(1);
-
-    $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
-    $codes = array_column($payload['findings'], 'code');
-
-    expect($payload['ok'])->toBeFalse()
-        ->and($codes)->toContain('DOC-WORKER-001');
+    expect(fn () => Artisan::call('chatom:doctor', ['--format' => 'json']))
+        ->toThrow(InvalidConfigurationException::class,
+            'chatom-webhooks.lease_seconds: must be greater than timeout');
 });
 
 it('reports a missing space connection in JSON without crashing the remaining diagnostics', function (): void {

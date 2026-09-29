@@ -7,7 +7,7 @@ namespace Chatom\Attachments\Internal\Pipeline;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Attachments\Internal\AttachmentsConfig;
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipe;
@@ -29,6 +29,7 @@ final readonly class ValidateAttachments implements MessagePipe
     public function __construct(
         private SpaceDefinitions $spaces,
         private Capabilities $capabilities,
+        private readonly AttachmentSettings $settings,
     ) {}
 
     public function handle(MessagePipeData $data, Closure $next): mixed
@@ -56,7 +57,7 @@ final readonly class ValidateAttachments implements MessagePipe
     private function validate(AttachmentData $attachment, Space $space): void
     {
         /** @var array<int, string> $allowed */
-        $allowed = AttachmentsConfig::setting($space, 'allowed_types', []);
+        $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
 
         if ($allowed !== [] && ! in_array($attachment->type->value, $allowed, strict: true)) {
             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
@@ -64,20 +65,16 @@ final readonly class ValidateAttachments implements MessagePipe
 
         $maxBytes = $this->maxBytes(type: $attachment->type->value, space: $space);
 
-        if ($maxBytes > 0 && $attachment->sizeBytes > $maxBytes) {
+        if ($maxBytes !== null && $attachment->sizeBytes > $maxBytes) {
             throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $attachment->sizeBytes);
         }
     }
 
     /**
-     * The per-type byte ceiling, falling back to the global default. A zero or
-     * unset limit means "unbounded".
+     * The per-type byte ceiling, falling back to the global default. Only the explicit unsafe flag removes the bound.
      */
-    private function maxBytes(string $type, Space $space): int
+    private function maxBytes(string $type, Space $space): ?int
     {
-        /** @var array<string, int> $perType */
-        $perType = AttachmentsConfig::setting($space, 'max_size', []);
-
-        return (int) ($perType[$type] ?? $perType['default'] ?? 0);
+        return $this->settings->maxSizeFor($space->settingValue('attachments.max_size'), $type, $space->getId());
     }
 }

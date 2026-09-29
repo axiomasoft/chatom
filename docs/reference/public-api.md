@@ -2885,19 +2885,6 @@ Methods:
 - `boot(): void`
 - `register(): void`
 
-### `Chatom\Configuration\Config` <Badge text="since 1.0" />
-
-final class
-
-Methods:
-
-- `static idStrategy(): string`
-- `static model(string $key): string`
-- `static paginationDefault(): int`
-- `static paginationMax(): int`
-- `static routeMiddleware(): array`
-- `static routePrefix(): string`
-
 ### `Chatom\Configuration\Contracts\ConfigReader` <Badge text="since 1.0" />
 
 interface
@@ -2997,6 +2984,19 @@ Methods:
 
 - `__construct(int $defaultLimit, int $maxLimit)`
 - `clamp(?int $requested): int`
+
+### `Chatom\Configuration\Data\RouteSettings` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $middleware`
+- `readonly string $prefix`
+
+Methods:
+
+- `__construct(string $prefix, array $middleware)`
 
 ### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
 
@@ -3804,6 +3804,10 @@ final class
 
 Extends `Illuminate\Support\ServiceProvider`.
 
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection', 'Chatom\Attachments\Internal\Sections\AttachmentStorageSection']`
+
 Methods:
 
 - `boot(): void`
@@ -3905,7 +3909,6 @@ Implements `Stringable`, `Throwable`.
 Methods:
 
 - `static sharedCompanionTable(string $spaceId, string $otherId, string $table): \self`
-- `static sharesDefaultSpace(): \self`
 
 ## axiomasoft/chatom-forum — Extension SPI (implement)
 
@@ -3929,6 +3932,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
 - `const TYPE = 'forum_topic'`
 
 Methods:
@@ -4099,10 +4103,12 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
 - `const SLUG = 'chatom.voice-message'`
 
 Methods:
 
+- `boot(): void`
 - `static definition(): array`
 - `register(): void`
 
@@ -4113,6 +4119,10 @@ Methods:
 final class
 
 Extends `Illuminate\Support\ServiceProvider`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection']`
 
 Methods:
 

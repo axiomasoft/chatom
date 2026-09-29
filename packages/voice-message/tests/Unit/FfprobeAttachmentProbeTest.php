@@ -31,7 +31,7 @@ use Symfony\Component\Process\ExecutableFinder;
 // ===========================================================================
 
 it('passes non-Voice types through untouched without probing', function (AttachmentType $type): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
 
     $meta = ['width' => 640, 'height' => 480];
 
@@ -47,7 +47,7 @@ it('passes non-Voice types through untouched without probing', function (Attachm
 ]);
 
 it('returns the meta array by identity for a non-Voice type (empty meta)', function (): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
 
     $file = UploadedFile::fake()->image('p.jpg');
 
@@ -59,7 +59,7 @@ it('returns the meta array by identity for a non-Voice type (empty meta)', funct
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file', function (): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
 
     // A fake "audio" file carries no real audio stream, so the real ffprobe exits
     // non-zero (or reports no duration) — either way an honest failure, never a
@@ -78,7 +78,7 @@ it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Vo
 // ===========================================================================
 
 it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH', function (): void {
-    $probe = new FfprobeAttachmentProbe;
+    $probe = app(FfprobeAttachmentProbe::class);
 
     $file = UploadedFile::fake()->create('note.ogg', 4, 'audio/ogg');
 
@@ -108,7 +108,7 @@ it('rejects oversized ffprobe output before decoding it', function (): void {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
 
-        expect(fn () => (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []))
+        expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
             ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -130,7 +130,7 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
         putenv('PATH='.$directory.':'.$originalPath);
         $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
 
-        expect(fn () => (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []))
+        expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
             ->toThrow(MediaProbeUnavailableException::class);
     } finally {
         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
@@ -154,7 +154,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
     try {
         putenv('PATH='.$directory.':'.$originalPath);
         $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
-        $meta = (new FfprobeAttachmentProbe)->enrich($file, AttachmentType::Voice, []);
+        $meta = (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []);
 
         expect($meta['duration_ms'])->toBe(1000)
             ->and($meta)->not->toHaveKey('waveform_peaks');

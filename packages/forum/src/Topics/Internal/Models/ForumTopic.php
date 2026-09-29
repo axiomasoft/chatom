@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Models;
 
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -108,7 +108,7 @@ final class ForumTopic extends Model
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = Config::model('channel');
+        $related = self::chatomSettings(StorageSettings::class)->model('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id', ownerKey: 'id');
     }

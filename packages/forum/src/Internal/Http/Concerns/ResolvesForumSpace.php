@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Http\Concerns;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Illuminate\Http\Request;
 
 /**
@@ -28,6 +29,6 @@ trait ResolvesForumSpace
      */
     protected function space(Request $request): ?string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return app(ForumSettings::class)->space;
     }
 }

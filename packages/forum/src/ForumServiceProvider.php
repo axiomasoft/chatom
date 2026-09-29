@@ -11,6 +11,9 @@ use Chatom\Forum\Internal\Pipeline\ContentLimitsPipe;
 use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
 use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
+use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
+use Chatom\Forum\Internal\Sections\ForumModerationSection;
+use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Listeners\MarkTopicNeedsRerank;
 use Chatom\Forum\Search\Internal\Listeners\ProjectSearchDocument;
@@ -34,9 +37,12 @@ final class ForumServiceProvider extends ServiceProvider
      */
     public const TYPE = 'forum_topic';
 
+    public const CONFIG_SECTIONS = [ForumSection::class, ForumModerationSection::class, ForumContentLimitsSection::class];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
+        LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
 
         $this->registerChannelType();
         $this->registerSpace();

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
-use Chatom\Attachments\Internal\AttachmentsConfig;
-use Chatom\Configuration\Config;
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -28,6 +27,8 @@ use RuntimeException;
  */
 final class FlysystemStorageDriver implements AddressableStorageDriver
 {
+    public function __construct(private readonly AttachmentSettings $settings) {}
+
     public function store(UploadedFile $file, string $path): string
     {
         $key = trim($path, '/').'/'.$this->fileName();
@@ -70,7 +71,7 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
     private function disk(): FilesystemAdapter
     {
         /** @var Filesystem $disk */
-        $disk = Storage::disk(AttachmentsConfig::disk());
+        $disk = Storage::disk($this->settings->disk);
 
         // FilesystemAdapter carries url/temporaryUrl/providesTemporaryUrls; the
         // base Filesystem contract does not. Every standard disk resolves to it.

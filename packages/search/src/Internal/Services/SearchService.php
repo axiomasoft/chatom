@@ -6,7 +6,7 @@ namespace Chatom\Search\Internal\Services;
 
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -30,6 +30,7 @@ final readonly class SearchService
         private ChatManager $manager,
         private MessageLookup $messages,
         private SpaceDefinitions $spaces,
+        private PaginationLimits $pagination,
     ) {}
 
     /**
@@ -88,7 +89,7 @@ final readonly class SearchService
      */
     private function limit(?int $limit): int
     {
-        return min($limit ?? Config::paginationDefault(), Config::paginationMax());
+        return $this->pagination->clamp($limit);
     }
 
     /**

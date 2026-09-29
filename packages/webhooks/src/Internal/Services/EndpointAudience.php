@@ -10,7 +10,7 @@ use Chatom\Audit\Enums\AuditAction;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
-use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -25,6 +25,7 @@ final class EndpointAudience
         private readonly DeliveryGate $gate,
         private readonly WebhookEgress $egress,
         private readonly AuditRecorder $audits,
+        private readonly WebhookDeliveryPolicy $policy,
     ) {}
 
     /**
@@ -159,7 +160,7 @@ final class EndpointAudience
         $endpoint->forceFill([
             'previous_signing_secret' => $endpoint->signing_secret,
             'previous_secret_version' => $version,
-            'previous_secret_expires_at' => now()->addSeconds(WebhooksConfig::rotationWindowSeconds()),
+            'previous_secret_expires_at' => now()->addSeconds($this->policy->rotationWindowSeconds),
             'signing_secret' => $secret,
             'secret_version' => $version + 1,
             'revision' => ((int) $endpoint->revision) + 1,

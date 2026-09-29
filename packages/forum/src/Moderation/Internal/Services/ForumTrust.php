@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Services;
 
+use Chatom\Forum\Internal\Settings\ForumModerationSettings;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
 
 /**
@@ -24,6 +25,7 @@ final readonly class ForumTrust
 {
     public function __construct(
         private ForumMemberTrustReadRepository $trust,
+        private readonly ForumModerationSettings $moderationSettings,
     ) {}
 
     /**
@@ -57,6 +59,6 @@ final readonly class ForumTrust
      */
     private function defaultLevel(): int
     {
-        return (int) config('chatom-forum.moderation.default_trust_level', 100);
+        return $this->moderationSettings->defaultTrustLevel;
     }
 }

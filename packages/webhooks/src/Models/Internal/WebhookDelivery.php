@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Models\Internal;
 
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +37,7 @@ class WebhookDelivery extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? config('chatom.table_names.webhook_deliveries', config('chatom-webhooks.table_names.webhook_deliveries', 'chatom_webhook_deliveries'));
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('webhook_deliveries');
     }
 
     /**
@@ -45,7 +46,7 @@ class WebhookDelivery extends Model
     public function endpoint(): BelongsTo
     {
         /** @var class-string<WebhookEndpoint> $related */
-        $related = config('chatom.models.webhook_endpoint', config('chatom-webhooks.models.webhook_endpoint', WebhookEndpoint::class));
+        $related = static::chatomSettings(StorageSettings::class)->model('webhook_endpoint');
 
         return $this->belongsTo(related: $related, foreignKey: 'endpoint_id');
     }

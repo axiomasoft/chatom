@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Models;
 
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
@@ -28,6 +29,6 @@ final class ForumAttachment extends Attachment
      */
     protected function chatomSpaceName(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return app(ForumSettings::class)->space;
     }
 }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Internal\Settings\PipelineSettings;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
-use Chatom\Configuration\Internal\Settings\RouteSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;

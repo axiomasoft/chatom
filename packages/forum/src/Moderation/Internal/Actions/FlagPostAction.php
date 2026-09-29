@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -39,6 +40,7 @@ final readonly class FlagPostAction
     public function __construct(
         private ForumFlagStoreRepository $store,
         private ForumTopicReadRepository $topics,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     public function execute(FlagPostCommand $command): ForumFlag
@@ -48,7 +50,7 @@ final readonly class FlagPostAction
         $messageId = (string) $command->message->getKey();
         $flaggerId = (string) $command->flagger->getChatomId();
 
-        $space = app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
+        $space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));
 
         return app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), fn (): ForumFlag => $this->store->flag(
             messageId: $messageId,

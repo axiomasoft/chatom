@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Http\Requests;
 
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -115,13 +116,13 @@ final class CreateTopicRequest extends FormRequest
     private function allowedModes(): array
     {
         /** @var array<int, string> $modes */
-        $modes = config('chatom-forum.forum_modes', ['flat', 'flat_with_reply_refs']);
+        $modes = app(ForumSettings::class)->forumModes;
 
         return $modes;
     }
 
     private function defaultMode(): string
     {
-        return (string) config('chatom-forum.forum_mode', 'flat');
+        return app(ForumSettings::class)->forumMode;
     }
 }

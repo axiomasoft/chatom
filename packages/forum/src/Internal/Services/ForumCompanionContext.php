@@ -6,6 +6,7 @@ namespace Chatom\Forum\Internal\Services;
 
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -23,7 +24,7 @@ final class ForumCompanionContext
 
     public function space(): Space
     {
-        return ($this->registry ?? app(SpaceDefinitions::class))->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
+        return ($this->registry ?? app(SpaceDefinitions::class))->get(SpaceId::from(app(ForumSettings::class)->space));
     }
 
     /**
@@ -31,7 +32,7 @@ final class ForumCompanionContext
      */
     public function assertSingleContext(iterable $spaces, ?string $forumSpaceId = null): void
     {
-        $forumSpaceId ??= (string) config('chatom-forum.space', 'forum');
+        $forumSpaceId ??= app(ForumSettings::class)->space;
         $owners = [];
 
         foreach ($spaces as $space) {

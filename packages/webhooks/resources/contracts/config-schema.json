@@ -1,0 +1,117 @@
+{
+    "$schema": "urn:chatom:config-schema:v1",
+    "package": "webhooks",
+    "root": "chatom-webhooks",
+    "keys": [
+        {
+            "path": "chatom-webhooks.backoff",
+            "type": "list<int>",
+            "default": [
+                10,
+                30,
+                60,
+                300
+            ],
+            "doc": "",
+            "min": 1,
+            "max": 86400,
+            "non_empty": true
+        },
+        {
+            "path": "chatom-webhooks.disable_after_failures",
+            "type": "int",
+            "default": 10,
+            "doc": "",
+            "min": 1,
+            "max": 1000
+        },
+        {
+            "path": "chatom-webhooks.enabled",
+            "type": "bool",
+            "default": true,
+            "doc": ""
+        },
+        {
+            "path": "chatom-webhooks.lease_seconds",
+            "type": "int",
+            "default": 40,
+            "doc": "",
+            "min": 2,
+            "max": 3600
+        },
+        {
+            "path": "chatom-webhooks.max_attempts",
+            "type": "int",
+            "default": 5,
+            "doc": "",
+            "min": 1,
+            "max": 100
+        },
+        {
+            "path": "chatom-webhooks.max_body_bytes",
+            "type": "int",
+            "default": 262144,
+            "doc": "",
+            "min": 1024,
+            "max": 16777216
+        },
+        {
+            "path": "chatom-webhooks.max_redirects",
+            "type": "int",
+            "default": 3,
+            "doc": "",
+            "min": 0,
+            "max": 10
+        },
+        {
+            "path": "chatom-webhooks.models",
+            "type": "map<string,string>",
+            "default": {
+                "webhook_endpoint": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
+                "webhook_delivery": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery"
+            },
+            "doc": ""
+        },
+        {
+            "path": "chatom-webhooks.replay_window_seconds",
+            "type": "int",
+            "default": 300,
+            "doc": "",
+            "min": 1,
+            "max": 3600
+        },
+        {
+            "path": "chatom-webhooks.retention_days",
+            "type": "int",
+            "default": 30,
+            "doc": "",
+            "min": 1,
+            "max": 3650
+        },
+        {
+            "path": "chatom-webhooks.rotation_window_seconds",
+            "type": "int",
+            "default": 86400,
+            "doc": "",
+            "min": 60,
+            "max": 2592000
+        },
+        {
+            "path": "chatom-webhooks.table_names",
+            "type": "map<string,string>",
+            "default": {
+                "webhook_endpoints": "chatom_webhook_endpoints",
+                "webhook_deliveries": "chatom_webhook_deliveries"
+            },
+            "doc": ""
+        },
+        {
+            "path": "chatom-webhooks.timeout",
+            "type": "int",
+            "default": 10,
+            "doc": "",
+            "min": 1,
+            "max": 120
+        }
+    ]
+}

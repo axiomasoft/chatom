@@ -11,11 +11,12 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Attachments\Internal\AttachmentsConfig;
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -46,6 +47,8 @@ final readonly class AttachmentService
         private AttachmentProbe $probe,
         private ChannelPolicies $policies,
         private ActorDirectory $actors,
+        private readonly AttachmentSettings $settings,
+        private readonly DriverSettings $drivers,
     ) {}
 
     /**
@@ -80,7 +83,7 @@ final readonly class AttachmentService
         $this->assertTypeAllowed(type: $type, space: $resolved);
         $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, space: $resolved);
 
-        $driverName = $resolved->driverOverride('storage') ?? (string) config('chatom.drivers.storage', 'null');
+        $driverName = $resolved->driverOverride('storage') ?? $this->drivers->storage;
         $driver = $this->manager->storageDriver($driverName);
 
         if (! $driver instanceof AddressableStorageDriver) {
@@ -212,7 +215,7 @@ final readonly class AttachmentService
     private function assertTypeAllowed(AttachmentType $type, Space $space): void
     {
         /** @var array<int, string> $allowed */
-        $allowed = AttachmentsConfig::setting($space, 'allowed_types', []);
+        $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
 
         if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
@@ -220,28 +223,24 @@ final readonly class AttachmentService
     }
 
     /**
-     * Reject an oversized upload against the per-type ceiling (0/unset = unbounded).
+     * Reject an oversized upload against the per-type ceiling (explicit unsafe flag lifts the bound).
      * Same exception the send pipe raises, carrying both limits for the 413 body.
      */
     private function assertWithinSizeLimit(AttachmentType $type, int $sizeBytes, Space $space): void
     {
         $maxBytes = $this->maxBytes(type: $type->value, space: $space);
 
-        if ($maxBytes > 0 && $sizeBytes > $maxBytes) {
+        if ($maxBytes !== null && $sizeBytes > $maxBytes) {
             throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $sizeBytes);
         }
     }
 
     /**
-     * The per-type byte ceiling, falling back to the global default. A zero or
-     * unset limit means "unbounded" (mirrors ValidateAttachments).
+     * The per-type byte ceiling, falling back to the global default. Only the explicit unsafe flag removes the bound (mirrors ValidateAttachments).
      */
-    private function maxBytes(string $type, Space $space): int
+    private function maxBytes(string $type, Space $space): ?int
     {
-        /** @var array<string, int> $perType */
-        $perType = AttachmentsConfig::setting($space, 'max_size', []);
-
-        return (int) ($perType[$type] ?? $perType['default'] ?? 0);
+        return $this->settings->maxSizeFor($space->settingValue('attachments.max_size'), $type, $space->getId());
     }
 
     /**

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Forum;
 
 use Chatom\Attributes\Spi;
-use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Forum\Internal\Models\ForumAttachment;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Models\ForumReaction;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
 
@@ -44,16 +45,13 @@ class ForumSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
-        $name = (string) config('chatom-forum.space', 'forum');
-
-        if ($name === 'default') {
-            throw ForumSpaceMisconfiguredException::sharesDefaultSpace();
-        }
+        $settings = $this->settings()->get(ForumSettings::class);
+        $name = $settings->space;
 
         $forum = $space
             ->id($name)
-            ->channelType((string) config('chatom-forum.channel_type', 'forum_topic'))
-            ->idStrategy((string) config('chatom.ids.default', 'uuid7'))
+            ->channelType($settings->channelType)
+            ->idStrategy($this->settings()->get(IdStrategySettings::class)->default)
             ->tables([
                 'channels' => "{$name}_channels",
                 'members' => "{$name}_members",
@@ -79,7 +77,7 @@ class ForumSpaceProvider extends ChatSpaceProvider
                 'pins' => false,
             ]);
 
-        $connection = config('chatom-forum.connection');
+        $connection = $settings->connection;
 
         if (is_string($connection) && $connection !== '') {
             $forum->connection($connection);

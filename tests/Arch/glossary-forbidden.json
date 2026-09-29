@@ -605,6 +605,24 @@
             "path": "docs/reference/public-api.md",
             "contains": "- `Voice = 'voice'`",
             "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/guide/configuration.md",
+            "contains": "`AttachmentType` values (`image`, `voice`, `video`, `document`)",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/config-schema.md",
+            "contains": "image, document, voice, video",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/attachments/resources/contracts/config-schema.json",
+            "contains": "\"voice\",",
+            "term": "voice"
         }
     ],
     "schema": "chatom-glossary-gate/v1",

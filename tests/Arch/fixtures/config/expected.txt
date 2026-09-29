@@ -3,3 +3,5 @@ packages/demo/src/Bad.php:6 C5
 packages/demo/src/Bad.php:7 C1
 packages/demo/src/Bad.php:8 C2
 packages/demo/src/Bad.php:9 C3
+packages/testkit/src/Writes.php:5 C1
+packages/testkit/src/Writes.php:6 C1

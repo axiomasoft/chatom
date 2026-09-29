@@ -7,6 +7,8 @@ namespace Chatom\VoiceMessage\Internal\Probes;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
+use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
@@ -42,11 +44,12 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
     /**
      * How long a single ffprobe/ffmpeg invocation may run before it is failed.
      */
-    private const TIMEOUT_SECONDS = 15.0;
+    public function __construct(
+        private readonly VoiceProbeSettings $probe,
+        private readonly VoiceWaveformSettings $waveform,
+    ) {}
 
     private const MAX_PROBE_OUTPUT_BYTES = 65536;
-
-    private const MAX_WAVEFORM_SECONDS = 300;
 
     /**
      * The bump this waveform format carries in meta, so a future re-encode of the
@@ -201,7 +204,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         // decoded seconds deterministically regardless of container/compression;
         // peaks then cover at most the first max_seconds of the note (acceptable
         // degradation for an over-long clip; the wall-clock timeout is a backstop).
-        $maxSeconds = min(self::MAX_WAVEFORM_SECONDS, max(1, (int) config('chatom-voice-message.waveform.max_seconds', 300)));
+        $maxSeconds = $this->waveform->maxSeconds;
 
         $process = new Process([
             $binary,
@@ -257,7 +260,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
      */
     private function peaksFromPcm(string $pcm): array
     {
-        $bucketCount = max(1, (int) config('chatom-voice-message.waveform.peaks', 64));
+        $bucketCount = $this->waveform->peaks;
 
         // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
         // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
@@ -296,6 +299,6 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
 
     private function timeoutSeconds(): float
     {
-        return max(0.05, min(self::TIMEOUT_SECONDS, (float) config('chatom-voice-message.probe.timeout_seconds', self::TIMEOUT_SECONDS)));
+        return $this->probe->timeoutSeconds;
     }
 }

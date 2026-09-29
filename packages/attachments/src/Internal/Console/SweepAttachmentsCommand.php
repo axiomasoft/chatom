@@ -7,6 +7,7 @@ namespace Chatom\Attachments\Internal\Console;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -20,7 +21,7 @@ final class SweepAttachmentsCommand extends Command
 
     protected $description = 'Delete abandoned attachment blobs and mark their staging rows deleted';
 
-    public function handle(SpaceDefinitions $spaces, ChatManager $manager): int
+    public function handle(SpaceDefinitions $spaces, ChatManager $manager, DriverSettings $drivers): int
     {
         $minutes = filter_var($this->option('minutes'), FILTER_VALIDATE_INT);
 
@@ -79,7 +80,7 @@ final class SweepAttachmentsCommand extends Command
                 })
                 ->get() as $row) {
                 try {
-                    $outcome = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $cutoff, $validatedCutoff): string {
+                    $outcome = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
                         $locked = $class::query()->whereKey($row->getKey())->lockForUpdate()->first();
 
                         if (! $locked instanceof Attachment
@@ -98,7 +99,7 @@ final class SweepAttachmentsCommand extends Command
                             return 'skipped';
                         }
 
-                        $name = $locked->storage_driver ?: ($space->driverOverride('storage') ?? (string) config('chatom.drivers.storage'));
+                        $name = $locked->storage_driver ?: ($space->driverOverride('storage') ?? $drivers->storage);
                         $driver = $manager->storageDriver($name);
 
                         if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {

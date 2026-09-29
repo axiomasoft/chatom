@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Repair;
 
 use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Listeners\ProjectSearchDocument;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
@@ -30,6 +31,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private ProjectSearchDocument $projector,
         private ForumSearchStoreRepository $store,
         private Messages $messages,
+        private readonly ForumSettings $forumSettings,
     ) {}
 
     public function projection(): ProjectionCode
@@ -49,7 +51,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             $ids = $scope->remainingIds();
 
             return new RepairManifest(
@@ -99,7 +101,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        if ($space->getId() !== (string) config('chatom-forum.space', 'forum')) {
+        if ($space->getId() !== $this->forumSettings->space) {
             throw RepairRefusedException::forMessage('wrong_space');
         }
 

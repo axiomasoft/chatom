@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Models;
 
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
@@ -28,6 +29,6 @@ final class ForumMessage extends Message
      */
     protected function chatomSpaceName(): string
     {
-        return (string) config('chatom-forum.space', 'forum');
+        return app(ForumSettings::class)->space;
     }
 }
