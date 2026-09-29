@@ -1,0 +1,6 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790688529_2651653_14159_test","actual_database":"chatom_1790688529_2651653_14159_test","configured_user":"chatom","select1":true}
+PHP 8.4.25 (cli) (built: Sep 15 2026 21:23:51) (NTS)
+Copyright (c) The PHP Group
+Built by https://github.com/docker-library/php
+Zend Engine v4.4.25, Copyright (c) Zend Technologies
+    with Zend OPcache v8.4.25, Copyright (c), by Zend Technologies

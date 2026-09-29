@@ -10,7 +10,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
@@ -20,6 +20,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 final readonly class UnreadRebuilder implements ProjectionRebuilder
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private MessageRepository $messages,
     ) {}
 
@@ -41,7 +42,7 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $members = $space->table('members');
         $drifted = 0;
 
@@ -78,7 +79,7 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $members = $space->table('members');
         $exists = $connection->table($space->table('channels'))->where('id', $id)->exists();
 

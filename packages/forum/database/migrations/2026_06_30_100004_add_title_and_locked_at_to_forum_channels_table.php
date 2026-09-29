@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -27,7 +27,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        SpaceTransaction::schema($this->space())->table($this->table(), function (Blueprint $table): void {
+        app(SpaceTransactions::class)->schema($this->space()->spaceId())->table($this->table(), function (Blueprint $table): void {
             $table->string('title')->nullable()->after('name');
             $table->timestamp('locked_at')->nullable()->after('archived_at');
         });
@@ -35,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        SpaceTransaction::schema($this->space())->table($this->table(), function (Blueprint $table): void {
+        app(SpaceTransactions::class)->schema($this->space()->spaceId())->table($this->table(), function (Blueprint $table): void {
             $table->dropColumn(['title', 'locked_at']);
         });
     }

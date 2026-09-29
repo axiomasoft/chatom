@@ -9,8 +9,9 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
@@ -31,6 +32,12 @@ $case = new class('message-edit-race-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -86,7 +93,7 @@ function runMessageEditRaceActor(array $payload): array
 
     try {
         if ($role === 'A') {
-            $result = SpaceTransaction::run($space, function () use (
+            $result = app(SpaceTransactions::class)->run($space->spaceId(), function () use (
                 $messages,
                 $channelId,
                 $messageId,

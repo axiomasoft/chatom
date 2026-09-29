@@ -7,7 +7,7 @@ namespace Chatom\Schema\Internal;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
@@ -576,7 +576,7 @@ final class SpaceTablesBuilder
 
     private function schema(Space $space): SchemaBuilder
     {
-        return SpaceTransaction::schema($space);
+        return app(SpaceTransactions::class)->schema($space->spaceId());
     }
 
     private function ids(Space $space): IdStrategy

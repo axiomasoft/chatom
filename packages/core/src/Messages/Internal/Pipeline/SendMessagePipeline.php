@@ -25,13 +25,12 @@ use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Operations\Pipeline\OperationSnapshot;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Pipeline\Pipeline;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -60,6 +59,7 @@ final readonly class SendMessagePipeline
     ];
 
     public function __construct(
+        private SpaceTransactions $transactions,
         private PipelineSettings $pipeline,
         private Container $container,
         private SpaceRegistry $spaces,
@@ -79,7 +79,7 @@ final readonly class SendMessagePipeline
         $spaceId = $data->space ?? 'default';
         $space = $this->spaces->get($spaceId);
         $connection = $space->connectionName();
-        SpaceTransaction::assertDeclared($connection);
+
         $context = new SendContext(new OperationSnapshot(
             operationId: (string) Str::uuid(),
             spaceId: $space->getId(),
@@ -100,7 +100,7 @@ final readonly class SendMessagePipeline
 
         if ($clientKey === null || $clientKey === '') {
             $context->setOutcome(ReceiptCode::Created);
-            DB::connection($connection)->transaction(function () use ($normalized, $pipes, $boundary, $authorize): void {
+            $this->transactions->run($space->spaceId(), function () use ($normalized, $pipes, $boundary, $authorize): void {
                 $this->channels->lockChannelForSend(channelId: $normalized->channelId, space: $normalized->space);
                 $this->run($normalized, [$authorize]);
                 $this->run($normalized, array_slice($pipes, $boundary));
@@ -115,7 +115,7 @@ final readonly class SendMessagePipeline
             );
         }
 
-        $result = SpaceTransaction::run($space, function () use ($space, $normalized, $clientKey, $pipes, $boundary, $context, $authorize): ReceiptResult {
+        $result = $this->transactions->run($space->spaceId(), function () use ($space, $normalized, $clientKey, $pipes, $boundary, $context, $authorize): ReceiptResult {
             // The channel lock must precede the receipt savepoint and the final
             // authorization read. Membership transitions take the same lock.
             $this->channels->lockChannelForSend(channelId: $normalized->channelId, space: $normalized->space);

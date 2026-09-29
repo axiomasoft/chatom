@@ -6,9 +6,10 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -77,7 +78,7 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // An IDENTICAL (poll, voter, option) ballot is rejected at the DB layer — the
     // unique constraint is what lets single-select replace and multiselect toggle
     // without ever accumulating duplicate rows.
-    expect(fn () => DB::transaction(fn () => PollVote::query()->create([
+    expect(fn () => app(SpaceTransactions::class)->run(app(SpaceDefinitions::class)->default()->spaceId(), fn () => PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
         'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',

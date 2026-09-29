@@ -212,7 +212,7 @@ it('persists the channel even when a ChannelCreated listener throws (event fires
     // ...but the channel is already committed: the after-commit event cannot undo it.
     expect(Channel::query()->count())->toBe(1)
         ->and(Channel::withTrashed()->count())->toBe(1);
-})->note('after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER DB::transaction() returns, so the row survives');
+})->note('after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER the space transaction returns, so the row survives');
 
 // ---------------------------------------------------------------------------
 // direct() uuid-guard — on a non-uuid space (bigint) direct() fails fast with

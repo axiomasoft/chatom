@@ -11,8 +11,8 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
 final readonly class RepairService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
         private ProjectionRepairRegistry $rebuilders,
         private Audits $audits,
@@ -80,7 +81,7 @@ final readonly class RepairService
 
         try {
             foreach ($preview->ids as $id) {
-                SpaceTransaction::run($space, function () use ($space, $rebuilder, $id): void {
+                $this->transactions->run($space->spaceId(), function () use ($space, $rebuilder, $id): void {
                     $rebuilder->applyOne(space: $space, id: $id);
                 });
                 $checkpoint = $id;

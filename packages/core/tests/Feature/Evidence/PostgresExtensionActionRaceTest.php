@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
@@ -25,6 +26,7 @@ it('gives one session the extension transition and the other a replay', function
     $messageId = 'c46304e6-b54e-47f0-ba31-897fcb5d783a';
 
     $space = (new Space)->id('default')->connection('extension_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     $builder = new SpaceTablesBuilder;
     $builder->createAll($space);
     $builder->createExtensionTable($space, CounterExtension::TABLE);

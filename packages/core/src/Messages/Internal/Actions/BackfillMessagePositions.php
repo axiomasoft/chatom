@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Actions;
 
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Internal\Enums\PositionSource;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 
 /**
@@ -15,13 +15,14 @@ use Chatom\Spaces\Space;
 final readonly class BackfillMessagePositions
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private ChannelRepository $channels,
     ) {}
 
     public function execute(Space $space): void
     {
-        SpaceTransaction::run($space, function () use ($space): void {
-            $connection = SpaceTransaction::connection($space);
+        $this->transactions->run($space->spaceId(), function () use ($space): void {
+            $connection = $this->transactions->connection($space->spaceId());
             $channelsTable = $space->table('channels');
             $messagesTable = $space->table('messages');
 

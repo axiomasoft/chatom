@@ -47,7 +47,8 @@ function coreOnlyRegisterSpace(Space $space): void
 
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
-    (new SpaceTablesBuilder)->dropAll(materializeSpaceFixture((new Space)->id('coreonly')->tablePrefix($prefix)));
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('coreonly')->tablePrefix($prefix))->get('coreonly');
+    (new SpaceTablesBuilder)->dropAll($space);
 });
 
 it('serves nonempty history without querying a missing attachments table (N11)', function (): void {
@@ -62,8 +63,8 @@ it('serves nonempty history without querying a missing attachments table (N11)',
         ]);
 
     $space = materializeSpaceFixture($space);
-    (new SpaceTablesBuilder)->createAll($space);
     coreOnlyRegisterSpace($space);
+    (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_attachments"))->toBeFalse();
 

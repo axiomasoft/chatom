@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
-        $schema = SpaceTransaction::schema($space);
+        $schema = app(SpaceTransactions::class)->schema($space->spaceId());
         $table = $space->table('channels');
 
         if (! $schema->hasColumn($table, 'revision')) {
@@ -25,7 +25,7 @@ return new class extends Migration
     public function down(): void
     {
         $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
-        $schema = SpaceTransaction::schema($space);
+        $schema = app(SpaceTransactions::class)->schema($space->spaceId());
         $table = $space->table('channels');
 
         if ($schema->hasColumn($table, 'revision')) {

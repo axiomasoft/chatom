@@ -37,10 +37,10 @@ use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Closure;
 use DateTimeInterface;
@@ -77,6 +77,7 @@ final readonly class ChannelService
     private const array DIRECT_ID_STRATEGIES = ['uuid7'];
 
     public function __construct(
+        private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
         private Dispatcher $events,
@@ -101,7 +102,7 @@ final readonly class ChannelService
         $this->assertChannelTypeAllowed($data->type, $data->space);
 
         /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
-        $result = SpaceTransaction::run($this->spaces->get($data->space ?? 'default'), function () use ($data): array {
+        $result = $this->transactions->run($this->spaces->get($data->space ?? 'default')->spaceId(), function () use ($data): array {
             $channel = $this->channels->create(
                 attributes: [
                     'type' => $data->type,
@@ -190,7 +191,7 @@ final readonly class ChannelService
 
         try {
             /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
-            $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use ($channelId, $a, $b, $space): ?array {
+            $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use ($channelId, $a, $b, $space): ?array {
                 $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
                 if ($existing instanceof Channel) {
@@ -309,7 +310,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $role, $space, $caller, $actor): MembershipTransitionResult {
+        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $role, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
@@ -348,7 +349,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $space, $caller, $actor): MembershipTransitionResult {
+        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
@@ -404,7 +405,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $role, $expectedRevision, $space, $caller, $actor): MembershipTransitionResult {
+        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $role, $expectedRevision, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
@@ -474,7 +475,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = SpaceTransaction::run($this->space($space), function () use ($channelId, $userId, $until, $space, $caller, $actor): MembershipTransitionResult {
+        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $until, $space, $caller, $actor): MembershipTransitionResult {
             $context = $this->channels->lockMembershipTransition(
                 channelId: $channelId,
                 userId: $userId,
@@ -565,7 +566,7 @@ final readonly class ChannelService
         $space = $this->space($this->spaceOf($channel));
         $channelId = (string) $channel->getKey();
 
-        return SpaceTransaction::run($space, function () use ($space, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
+        return $this->transactions->run($space->spaceId(), function () use ($space, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
             $locked = $this->channels->lockChannelTransition(channelId: $channelId, space: $space->getId());
             $policy = $this->policies->forChannel($locked);
             $allowed = $operation === 'update'

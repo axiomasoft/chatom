@@ -113,3 +113,48 @@ it('rolls back leaked stage writes while preserving already committed operation 
         $schema->drop('p061_stage_rows');
     }
 });
+
+it('rolls back every level leaked by a failing run without touching caller writes', function (bool $nested): void {
+    $transactions = app(SpaceTransactions::class);
+    $space = app(SpaceDefinitions::class)->default()->spaceId();
+    $connection = $transactions->connection($space);
+    $connection->setTransactionManager(new DatabaseTransactionsManager);
+    $schema = $transactions->schema($space);
+    $schema->create('p062_leaked_rows', function (Blueprint $table): void {
+        $table->integer('id');
+    });
+    $seen = [];
+
+    try {
+        if ($nested) {
+            $connection->beginTransaction();
+            $connection->table('p062_leaked_rows')->insert(['id' => 1]);
+            $transactions->afterCommit($space, static function () use (&$seen): void {
+                $seen[] = 'caller';
+            });
+        }
+        $baseline = $connection->transactionLevel();
+        expect(fn () => $transactions->run($space, function () use ($connection, &$seen): never {
+            $connection->beginTransaction();
+            $connection->beginTransaction();
+            $connection->table('p062_leaked_rows')->insert(['id' => 2]);
+            $connection->afterCommit(static function () use (&$seen): void {
+                $seen[] = 'leaked';
+            });
+
+            throw new RuntimeException('leaked levels');
+        }))->toThrow(RuntimeException::class, 'leaked levels');
+
+        expect($connection->transactionLevel())->toBe($baseline)
+            ->and($connection->table('p062_leaked_rows')->pluck('id')->all())->toBe($nested ? [1] : [])
+            ->and($seen)->toBe([]);
+
+        if ($nested) {
+            $connection->commit();
+            expect($seen)->toBe(['caller']);
+        }
+    } finally {
+        $connection->rollBack(0);
+        $schema->drop('p062_leaked_rows');
+    }
+})->with([false, true]);

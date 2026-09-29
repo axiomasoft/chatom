@@ -6,7 +6,7 @@ namespace Chatom\Outbox;
 
 use Chatom\Attributes\Spi;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 
 /**
@@ -20,6 +20,7 @@ use Chatom\Spaces\Space;
 final readonly class OutboxRelay
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private SpaceDefinitions $spaces,
         private OutboxWriter $writer,
     ) {}
@@ -41,14 +42,14 @@ final readonly class OutboxRelay
 
     private function processSpace(Space $space, int $limit): int
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('outbox');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return 0;
         }
 
-        $claimed = $connection->transaction(function () use ($connection, $table, $space, $limit): array {
+        $claimed = $this->transactions->run($space->spaceId(), function () use ($connection, $table, $space, $limit): array {
             $query = $connection->table($table)
                 ->whereIn('status', ['pending', 'open'])
                 ->where('available_at', '<=', now())

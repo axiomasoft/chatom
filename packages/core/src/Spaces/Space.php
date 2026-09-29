@@ -7,6 +7,7 @@ namespace Chatom\Spaces;
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
 
 /**
@@ -65,6 +66,11 @@ final class Space
         $this->id = $id;
 
         return $this;
+    }
+
+    public function spaceId(): SpaceId
+    {
+        return SpaceId::from($this->getId());
     }
 
     public function host(string $model): self

@@ -22,10 +22,10 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
@@ -42,6 +42,7 @@ use Illuminate\Support\Collection;
 readonly class ReactionService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private ReactionRepository $reactions,
         private SenderAuthorization $authorization,
         private Dispatcher $events,
@@ -66,7 +67,7 @@ readonly class ReactionService
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = SpaceTransaction::run($this->spaces->get($spaceId ?? 'default'), function () use (
+        $result = $this->transactions->run($this->spaces->get($spaceId ?? 'default')->spaceId(), function () use (
             $channelId,
             $messageId,
             $actor,
@@ -134,7 +135,7 @@ readonly class ReactionService
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = SpaceTransaction::run($this->spaces->get($spaceId ?? 'default'), function () use (
+        $result = $this->transactions->run($this->spaces->get($spaceId ?? 'default')->spaceId(), function () use (
             $channelId,
             $messageId,
             $actor,

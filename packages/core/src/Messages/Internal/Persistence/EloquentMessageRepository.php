@@ -15,8 +15,8 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
@@ -30,6 +30,7 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentMessageRepository implements MessageRepository
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
         private ChannelRepository $channels,
@@ -277,7 +278,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $message);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
 
         return $message;
     }

@@ -6,7 +6,6 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\Bus;
@@ -25,6 +24,7 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     DB::purge('fanout_b');
 
     $space = (new Space)->id('fanout')->connection('fanout_a')->tablePrefix($prefix);
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
 
     $left = DB::connection('fanout_a');
@@ -62,7 +62,7 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
     expect($left->table($space->table('outbox'))->where('event_id', 'message.created:pg')->count())->toBe(1)
         ->and($left->table($space->table('webhook_deliveries'))->where('event_id', 'message.created:pg')->count())->toBe(1);
 
-    SpaceTransaction::connection($space);
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->dropAll($space);
     DB::purge('fanout_a');
     DB::purge('fanout_b');

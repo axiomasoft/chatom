@@ -12,8 +12,8 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 
@@ -25,6 +25,7 @@ use Illuminate\Support\Collection;
 readonly class EloquentReactionRepository implements ReactionRepository
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
         private ChannelRepository $channels,
     ) {}
@@ -261,7 +262,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         /** @var class-string<Reaction> $class */
         $class = $resolved->model('reaction');
         $reaction = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $reaction);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $reaction);
 
         return $reaction;
     }
@@ -273,7 +274,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $member);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
 
         return $member;
     }
@@ -285,7 +286,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $message);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
 
         return $message;
     }

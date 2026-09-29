@@ -7,7 +7,6 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
@@ -18,7 +17,7 @@ use Illuminate\Support\Str;
 
 final class WebhookFanout implements OutboxConsumer
 {
-    public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+    public function __construct(private readonly WebhookDeliveryPolicy $policy, private readonly SpaceTransactions $transactions) {}
 
     public function key(): string
     {
@@ -43,7 +42,7 @@ final class WebhookFanout implements OutboxConsumer
             }
         }
         $spaceId = $space->getId();
-        app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()))->afterCommit(static function () use ($deliveryIds, $spaceId): void {
+        $this->transactions->afterCommit($space->spaceId(), static function () use ($deliveryIds, $spaceId): void {
             foreach ($deliveryIds as $deliveryId) {
                 Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, spaceId: $spaceId));
             }
@@ -57,7 +56,7 @@ final class WebhookFanout implements OutboxConsumer
      */
     private function eligibleEndpoints(Space $space, string $event): array
     {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = $this->transactions->connection($space->spaceId());
         $rows = $connection->table($space->table('webhook_endpoints'))
             ->where('is_active', true)
             ->get();
@@ -119,7 +118,7 @@ final class WebhookFanout implements OutboxConsumer
         string $endpointId,
         int $revision,
     ): ?string {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('webhook_deliveries');
         $destination = $endpointId.':'.$revision;
         $existing = $connection->table($table)

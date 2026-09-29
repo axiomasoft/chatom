@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Connection;
 use InvalidArgumentException;
@@ -12,8 +12,10 @@ use InvalidArgumentException;
 /**
  * REC-RESTORE inventory on a disposable connection. Production cutover is P12.
  */
-final class RestoreRehearsal
+final readonly class RestoreRehearsal
 {
+    public function __construct(private SpaceTransactions $transactions) {}
+
     /**
      * @return array{connection: string, tables: list<string>}
      */
@@ -36,7 +38,7 @@ final class RestoreRehearsal
 
     public function assertDisposable(Space $space, Connection $connection): void
     {
-        $spaceConnection = SpaceTransaction::connection($space)->getName();
+        $spaceConnection = $this->transactions->connection($space->spaceId())->getName();
         $name = (string) $connection->getName();
 
         if ($name === '' || $name === $spaceConnection) {

@@ -34,6 +34,7 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
+    spaceRegistryFixture(app(SpaceRegistry::class), $this->space);
     (new SpaceTablesBuilder)->dropAll($this->space);
 });
 

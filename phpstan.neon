@@ -17,6 +17,7 @@ parameters:
     excludePaths:
         - tests/Arch/fixtures/api
         - tests/Arch/fixtures/config
+        - tests/Arch/fixtures/savepoint
 
     level: 6
 

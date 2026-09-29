@@ -20,4 +20,5 @@ return RectorConfig::configure()
         '*/stubs/*',
         __DIR__.'/tests/Arch/fixtures/api',
         __DIR__.'/tests/Arch/fixtures/config',
+        __DIR__.'/tests/Arch/fixtures/savepoint',
     ]);

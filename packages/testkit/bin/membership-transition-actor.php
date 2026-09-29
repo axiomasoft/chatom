@@ -12,8 +12,9 @@ use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,12 @@ $case = new class('membership-transition-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -109,7 +116,7 @@ function runMembershipTransitionActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($channelId, $payload, $perform): string {
+        ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $payload, $perform): string {
             app(ChannelRepository::class)->lockChannelForSend(channelId: $channelId);
             signalMembershipGate($payload);
 

@@ -10,8 +10,8 @@ use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
@@ -29,6 +29,7 @@ use Throwable;
 final readonly class DoctorReportBuilder
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
         private RuntimeDefinitions $definitions,
         private SpaceTablesBuilder $tables,
@@ -159,8 +160,8 @@ final readonly class DoctorReportBuilder
         }
 
         try {
-            SpaceTransaction::assertDeclared($name);
-            SpaceTransaction::connection($space)->select('select 1 as ok');
+
+            $this->transactions->connection($space->spaceId())->select('select 1 as ok');
         } catch (Throwable) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-CONNECT-001',
@@ -179,7 +180,7 @@ final readonly class DoctorReportBuilder
      */
     private function schemaSlice(Space $space): array
     {
-        $schema = SpaceTransaction::schema($space);
+        $schema = $this->transactions->schema($space->spaceId());
         $expected = $this->tables->expectedTables($space);
         $missing = [];
 
@@ -208,7 +209,7 @@ final readonly class DoctorReportBuilder
      */
     private function indexSlice(Space $space): array
     {
-        $schema = SpaceTransaction::schema($space);
+        $schema = $this->transactions->schema($space->spaceId());
         $findings = [];
         $missing = [];
 
@@ -259,7 +260,7 @@ final readonly class DoctorReportBuilder
      */
     private function driftSlice(Space $space): array
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $schema = $connection->getSchemaBuilder();
         $channels = $space->table('channels');
         $members = $space->table('members');

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
@@ -63,6 +64,7 @@ function assertReactionPinRace(
     IsolatedSpaceDatabase::register('reaction_pin_race');
     $config = config('database.connections.reaction_pin_race');
     $space = (new Space)->id('default')->connection('reaction_pin_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'a56304e6-b54e-47f0-ba31-897fcb5d783a';

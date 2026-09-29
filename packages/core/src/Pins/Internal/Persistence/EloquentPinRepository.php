@@ -13,8 +13,8 @@ use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pagination\Cursor;
@@ -27,6 +27,7 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentPinRepository implements PinRepository
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
         private ChannelRepository $channels,
@@ -216,7 +217,7 @@ final readonly class EloquentPinRepository implements PinRepository
         /** @var class-string<Pin> $class */
         $class = $resolved->model('pin');
         $pin = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $pin);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $pin);
 
         return $pin;
     }
@@ -228,7 +229,7 @@ final readonly class EloquentPinRepository implements PinRepository
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $member);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
 
         return $member;
     }
@@ -240,7 +241,7 @@ final readonly class EloquentPinRepository implements PinRepository
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $message);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
 
         return $message;
     }

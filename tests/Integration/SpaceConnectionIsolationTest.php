@@ -23,10 +23,10 @@ use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Exceptions\MixedConnectionException;
 use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
@@ -69,7 +69,7 @@ it('keeps forum moderation and flag rows in the forum space transaction', functi
     ]);
 
     try {
-        SpaceTransaction::run($space, function (): void {
+        app(SpaceTransactions::class)->run($space->spaceId(), function (): void {
             ForumFlag::query()->create([
                 'message_id' => 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
                 'flagger_member_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',

@@ -12,8 +12,8 @@ use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Database\Events\QueryExecuted;
@@ -73,7 +73,7 @@ it('stores the named receipt key on the space connection', function (): void {
         ->and(collect(Schema::getIndexes($table))->contains(
             fn (array $index): bool => ($index['name'] ?? null) === $name && ($index['unique'] ?? false) === true,
         ))->toBeTrue()
-        ->and($space->connectionName())->toBe(SpaceTransaction::connection($space)->getName());
+        ->and($space->connectionName())->toBe(app(SpaceTransactions::class)->connection($space->spaceId())->getName());
 });
 
 it('commits the receipt and the business row together and replays without a second write', function (): void {
@@ -83,7 +83,7 @@ it('commits the receipt and the business row together and replays without a seco
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
         $calls++;
-        SpaceTransaction::connection(receiptSpace())->table('receipt_probe_side')->insert(['id' => 'row-1']);
+        app(SpaceTransactions::class)->connection(receiptSpace()->spaceId())->table('receipt_probe_side')->insert(['id' => 'row-1']);
 
         return new ReceiptCompletion(
             outcome: ReceiptCode::Created,
@@ -166,7 +166,7 @@ it('rolls a domain failure back to one rolled_back row and allows a later attemp
     $calls = 0;
     $work = function () use (&$calls): ReceiptCompletion {
         $calls++;
-        SpaceTransaction::connection(receiptSpace())->table('receipt_probe_side')->insert(['id' => 'side-'.$calls]);
+        app(SpaceTransactions::class)->connection(receiptSpace()->spaceId())->table('receipt_probe_side')->insert(['id' => 'side-'.$calls]);
 
         if ($calls === 1) {
             throw new RuntimeException('domain failed');
@@ -190,7 +190,7 @@ it('rolls a domain failure back to one rolled_back row and allows a later attemp
 });
 
 it('lets a fully rolled-back winner be claimed again', function (): void {
-    $connection = SpaceTransaction::connection(receiptSpace());
+    $connection = app(SpaceTransactions::class)->connection(receiptSpace()->spaceId());
     $connection->beginTransaction();
 
     try {
@@ -230,7 +230,7 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
 
     if ($kind === 'fk') {
         IsolatedSpaceDatabase::register('fk_probe');
-        $space = materializeSpaceFixture((new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe'));
+        $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe'))->get('fk');
         (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
         Schema::connection('fk_probe')->create('receipt_probe_parent', function ($table): void {
             $table->string('id')->primary();
@@ -249,7 +249,7 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
             space: $space,
             intent: receiptIntent('integrity-'.$kind),
             work: function () use ($kind, $space): ReceiptCompletion {
-                $connection = SpaceTransaction::connection($space);
+                $connection = app(SpaceTransactions::class)->connection($space->spaceId());
 
                 if ($kind === 'unique') {
                     $connection->table('receipt_probe_side')->insert(['id' => 'dup']);
@@ -277,13 +277,13 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
     }
 
     expect($thrown)->toBeInstanceOf(QueryException::class)
-        ->and(SpaceTransaction::connection($space)->table($space->table('receipts'))->where('client_key', 'integrity-'.$kind)->count())->toBe(0);
+        ->and(app(SpaceTransactions::class)->connection($space->spaceId())->table($space->table('receipts'))->where('client_key', 'integrity-'.$kind)->count())->toBe(0);
 })->with(['unique', 'fk', 'check']);
 
 it('keeps two space ids and two connections from sharing a receipt', function (): void {
     $connectionName = receiptSpace()->connectionName();
-    $alpha = materializeSpaceFixture((new Space)->id('alpha')->connection($connectionName));
-    $beta = materializeSpaceFixture((new Space)->id('beta')->connection($connectionName));
+    $alpha = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('alpha')->connection($connectionName))->get('alpha');
+    $beta = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('beta')->connection($connectionName))->get('beta');
     $intent = receiptIntent('spaces');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'row');
 
@@ -296,15 +296,24 @@ it('keeps two space ids and two connections from sharing a receipt', function ()
     $left = materializeSpaceFixture((new Space)->id('same')->connection('left')->tablePrefix('iso_left'));
     $right = materializeSpaceFixture((new Space)->id('same')->connection('right')->tablePrefix('iso_right'));
     $builder = new SpaceTablesBuilder;
+    spaceRegistryFixture(app(SpaceRegistry::class), $left);
+    $leftConnection = app(SpaceTransactions::class)->connection($left->spaceId());
     $builder->createTable(space: $left, entity: 'receipts');
+    spaceRegistryFixture(app(SpaceRegistry::class), $right);
+    $rightConnection = app(SpaceTransactions::class)->connection($right->spaceId());
     $builder->createTable(space: $right, entity: 'receipts');
     $intent = receiptIntent('overlap');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'one');
 
-    expect(receiptStore()->execute($left, $intent, $ok)->code)->toBe(ReceiptCode::Created)
-        ->and(receiptStore()->execute($right, $intent, $ok)->code)->toBe(ReceiptCode::Created)
-        ->and(SpaceTransaction::connection($left)->table($left->table('receipts'))->count())->toBe(1)
-        ->and(SpaceTransaction::connection($right)->table($right->table('receipts'))->count())->toBe(1);
+    spaceRegistryFixture(app(SpaceRegistry::class), $left);
+    $leftResult = receiptStore()->execute($left, $intent, $ok);
+    spaceRegistryFixture(app(SpaceRegistry::class), $right);
+    $rightResult = receiptStore()->execute($right, $intent, $ok);
+
+    expect($leftResult->code)->toBe(ReceiptCode::Created)
+        ->and($rightResult->code)->toBe(ReceiptCode::Created)
+        ->and($leftConnection->table($left->table('receipts'))->count())->toBe(1)
+        ->and($rightConnection->table($right->table('receipts'))->count())->toBe(1);
 });
 
 it('states the sqlite isolation limit instead of claiming a postgres result', function (): void {

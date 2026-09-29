@@ -17,10 +17,10 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
@@ -34,6 +34,7 @@ use Illuminate\Support\Collection;
 final readonly class ReadReceiptService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private MessageRepository $messages,
         private Dispatcher $events,
@@ -62,8 +63,7 @@ final readonly class ReadReceiptService
             return;
         }
 
-        $result = SpaceTransaction::run(
-            $this->spaces->get($space ?? 'default'),
+        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(),
             function () use ($reader, $upTo, $space, $channelId): ReadWatermarkAdvanceResult {
                 $member = $this->channels->lockMemberForReadMark(
                     channelId: $channelId,

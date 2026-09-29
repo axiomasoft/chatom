@@ -29,8 +29,8 @@ it('orders concurrent sends by commit position even when the later-started id co
     $senderId = 'b56304e6-b54e-47f0-ba31-897fcb5d783a';
 
     $space = (new Space)->id('default')->connection('message_order_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
-    app(SpaceRegistry::class)->register($space);
     Schema::connection('message_order_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });

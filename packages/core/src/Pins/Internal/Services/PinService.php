@@ -28,10 +28,10 @@ use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Pins\Models\Pin;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Closure;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -48,6 +48,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class PinService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private PinRepository $pins,
         private ChannelRepository $channels,
@@ -75,7 +76,7 @@ final readonly class PinService
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use (
+        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use (
             $channelId,
             $messageId,
             $actor,
@@ -144,7 +145,7 @@ final readonly class PinService
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = SpaceTransaction::run($this->spaces->get($space ?? 'default'), function () use (
+        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use (
             $channelId,
             $messageId,
             $actor,

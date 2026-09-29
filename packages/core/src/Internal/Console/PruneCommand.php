@@ -6,7 +6,7 @@ namespace Chatom\Internal\Console;
 
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -19,6 +19,11 @@ use Illuminate\Support\Carbon;
  */
 final class PruneCommand extends Command
 {
+    public function __construct(private readonly SpaceTransactions $transactions)
+    {
+        parent::__construct();
+    }
+
     protected $signature = 'chatom:prune {--days= : Override the retention window in days}';
 
     protected $description = 'Prune settled outbox rows and terminal companion deliveries past the retention window';
@@ -53,7 +58,7 @@ final class PruneCommand extends Command
 
     private function pruneOutbox(Space $space, Carbon $cutoff): int
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('outbox');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
@@ -76,7 +81,7 @@ final class PruneCommand extends Command
         $protected = 0;
 
         foreach ($spaces->all() as $space) {
-            $connection = SpaceTransaction::connection($space);
+            $connection = $this->transactions->connection($space->spaceId());
             $table = $space->table('receipts');
 
             if (! $connection->getSchemaBuilder()->hasTable($table)) {

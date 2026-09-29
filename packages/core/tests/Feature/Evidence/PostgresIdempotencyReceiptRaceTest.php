@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -21,6 +22,7 @@ it('gives one session the receipt and the other a replay without 25P02', functio
     DB::purge('receipt_race');
     $race = DB::connection('receipt_race');
     $space = (new Space)->id('race')->connection('receipt_race')->tablePrefix($prefix);
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
 
     try {
         (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
@@ -23,6 +24,7 @@ it('gives one session the message and the other a replay without a second intent
     $senderId = 'd36304e6-b54e-47f0-ba31-897fcb5d783a';
 
     $space = (new Space)->id('default')->connection('message_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
     Schema::connection('message_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();

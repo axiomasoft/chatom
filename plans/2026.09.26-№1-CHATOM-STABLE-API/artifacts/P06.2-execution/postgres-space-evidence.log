@@ -1,0 +1,12 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790687985_2604579_3933_test","actual_database":"chatom_1790687985_2604579_3933_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\SpaceTransactionConnectionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit cannot let a default-connection failure commit or roll back a cu[39m[90m…[39m [90m0.40s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back declared space writes when a post-persist pipe fails[39m[90m  [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit binds after-commit callbacks to the space connection, not the de[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit opens the send transaction on the space connection and shares it[39m[90m…[39m [90m0.14s[39m  
+
+  [90mTests:[39m    [32;1m4 passed[39;22m[90m (12 assertions)[39m
+  [90mDuration:[39m [39m0.89s[39m
+  [90mRandom Order Seed:[39m [39m1790688009[39m
+

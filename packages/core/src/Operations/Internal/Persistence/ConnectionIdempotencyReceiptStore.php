@@ -16,7 +16,7 @@ use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Closure;
 use Illuminate\Database\Connection;
@@ -30,7 +30,7 @@ use Throwable;
  * Claim and finalize one receipt on the space write connection.
  *
  * The claim lives in `chatom_receipt`. Domain writes live in the nested
- * `chatom_receipt_work` savepoint, so a domain failure can undo those writes
+ * framework savepoint, so a domain failure can undo those writes and callbacks
  * without releasing the claimed row. Only a unique violation of this space's
  * `receipt_key` rolls the claim back and reads the winner through the write
  * PDO. Any other integrity error is rethrown and is not a replay. `25P02` is
@@ -39,8 +39,6 @@ use Throwable;
 final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyReceiptStore
 {
     private const string SAVEPOINT = 'chatom_receipt';
-
-    private const string WORK = 'chatom_receipt_work';
 
     /** @var list<string> */
     private const array KEY_COLUMNS = [
@@ -59,6 +57,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     private const array CONTENTION_SQLSTATES = ['40001', '40P01', '55P03', '57014'];
 
     public function __construct(
+        private SpaceTransactions $transactions,
         private SpaceTablesBuilder $tables,
     ) {}
 
@@ -72,7 +71,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             throw ReceiptIntentException::forMessage('Receipt space id must not be empty.');
         }
 
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
 
         if (! FingerprintVersions::supports($intent->fingerprint->version)) {
             $existing = $this->readWinner(connection: $connection, space: $space, intent: $intent);
@@ -185,7 +184,8 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
         }
 
         $attempt = $resumedAttempt ?? 1;
-        $connection->statement('SAVEPOINT '.self::WORK);
+        $connection->beginTransaction();
+        $workLevel = $connection->transactionLevel();
 
         try {
             $completion = $work($this->hydrate(
@@ -198,7 +198,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
                 intent: $intent,
                 completion: $completion,
             );
-            $connection->statement('RELEASE SAVEPOINT '.self::WORK);
+            $connection->commit();
             $connection->statement('RELEASE SAVEPOINT '.self::SAVEPOINT);
 
             return new ReceiptResult(
@@ -209,12 +209,12 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
                 ),
             );
         } catch (QueryException $exception) {
+            $this->rollBackWork(connection: $connection, level: $workLevel);
             $this->undoAttempt(connection: $connection);
 
             throw $this->exposeDriver(exception: $exception);
         } catch (Throwable $exception) {
-            $connection->statement('ROLLBACK TO SAVEPOINT '.self::WORK);
-            $connection->statement('RELEASE SAVEPOINT '.self::WORK);
+            $this->rollBackWork(connection: $connection, level: $workLevel);
             $this->markRolledBack(
                 connection: $connection,
                 space: $space,
@@ -231,6 +231,13 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
                 ),
                 cause: $exception,
             );
+        }
+    }
+
+    private function rollBackWork(Connection $connection, int $level): void
+    {
+        if ($connection->transactionLevel() >= $level) {
+            $connection->rollBack($level - 1);
         }
     }
 
@@ -468,7 +475,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     private function hydrate(Space $space, stdClass $row): IdempotencyReceipt
     {
         $model = new IdempotencyReceipt;
-        $model->setConnection(SpaceTransaction::connection($space)->getName());
+        $model->setConnection($this->transactions->connection($space->spaceId())->getName());
         $model->setTable($space->table('receipts'));
         $model->setRawAttributes((array) $row, true);
         $model->exists = true;

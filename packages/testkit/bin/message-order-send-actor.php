@@ -8,6 +8,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
@@ -28,6 +29,15 @@ $case = new class('message-order-send-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
+        $pipes = $app['config']->get('chatom.pipeline.send_message');
+        $pipes[] = MessageRaceHoldPipe::class;
+        $app['config']->set('chatom.pipeline.send_message', $pipes);
     }
 
     public function boot(): Application
@@ -62,9 +72,6 @@ function runMessageOrderSendActor(array $payload): array
     config()->set('database.connections.testing', $connection);
     config()->set('database.default', 'testing');
     config()->set('chatom.drivers.broadcast', 'null');
-    $pipes = config('chatom.pipeline.send_message');
-    $pipes[] = MessageRaceHoldPipe::class;
-    config()->set('chatom.pipeline.send_message', $pipes);
     DB::purge('testing');
     DB::reconnect('testing');
     DB::statement("set lock_timeout = '15s'");

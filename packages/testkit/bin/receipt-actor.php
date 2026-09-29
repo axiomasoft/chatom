@@ -3,13 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +34,12 @@ $case = new class('receipt-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -80,7 +90,15 @@ function runReceiptActor(array $payload): array
     DB::statement("set statement_timeout = '20s'");
 
     $prefix = (string) $payload['prefix'];
-    $space = (new Space)->id('race')->connection('testing')->tablePrefix($prefix);
+    $storage = app(StorageSettings::class);
+    $space = (new Space)->id('race')->connection('testing')->tablePrefix($prefix)->materialize(
+        tableNames: $storage->tables,
+        models: $storage->models,
+        defaultIdStrategy: app(IdStrategySettings::class)->default,
+        defaultConnection: 'testing',
+    );
+    $registry = app(SpaceRegistry::class);
+    app()->instance(SpaceRegistry::class, new SpaceRegistry([...$registry->all(), 'race' => $space]));
     $intent = new ReceiptIntent(
         actorNamespace: 'user',
         actorId: 'actor-race',

@@ -7,8 +7,8 @@ namespace Chatom\Mentions\Internal\Persistence;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
@@ -21,6 +21,7 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentMentionRepository implements MentionRepository
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
     ) {}
@@ -75,7 +76,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         /** @var class-string<Mention> $class */
         $class = $resolved->model('mention');
         $mention = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $mention);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $mention);
 
         return $mention;
     }

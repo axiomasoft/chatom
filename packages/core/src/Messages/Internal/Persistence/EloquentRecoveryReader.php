@@ -14,8 +14,8 @@ use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +29,8 @@ use LogicException;
  */
 final readonly class EloquentRecoveryReader implements RecoveryReader
 {
-    public function __construct(private SpaceRegistry $spaces, private PaginationLimits $pagination) {}
+    public function __construct(
+        private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination) {}
 
     public function read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array
     {
@@ -39,7 +40,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         $space = $this->spaces->get($spaceId);
 
-        return SpaceTransaction::connection($space)->transaction(
+        return $this->transactions->run($space->spaceId(),
             fn (): array => $this->readSpace($space, $channelId, $actorId, $messageLimit),
         );
     }
@@ -61,7 +62,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             throw new LogicException("Invalid recovery model map for space [{$spaceId}].");
         }
 
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $channelRow = $connection->table($space->table('channels'))->where('id', $channelId)->first();
 
         /** @var Channel|null $channel */

@@ -10,8 +10,8 @@ use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -32,7 +32,7 @@ it('rolls back the intent and every destination when the domain transaction abor
     $space = app(SpaceRegistry::class)->get('default');
 
     try {
-        SpaceTransaction::run($space, function () use ($space): void {
+        app(SpaceTransactions::class)->run($space->spaceId(), function () use ($space): void {
             OutboundIntent::stage(
                 space: $space,
                 event: OutboxEvent::MessageCreated,
@@ -107,7 +107,7 @@ it('writes the intent on the space connection', function (): void {
         topic: 'c-1',
     );
 
-    $row = SpaceTransaction::connection($space)->table($space->table('outbox'))
+    $row = app(SpaceTransactions::class)->connection($space->spaceId())->table($space->table('outbox'))
         ->where('event_id', 'channel.created:conn')
         ->first();
 

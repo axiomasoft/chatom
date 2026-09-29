@@ -14,8 +14,9 @@ use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Internal\Services\ReactionService;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,12 @@ $case = new class('reaction-pin-transition-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -107,7 +114,7 @@ function runReactionPinTransitionActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($message, $payload, $perform): string {
+        ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($message, $payload, $perform): string {
             app(ChannelRepository::class)->lockChannelForSend(channelId: (string) $message->getAttribute('channel_id'));
             signalReactionPinGate($payload);
 

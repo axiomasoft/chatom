@@ -9,7 +9,7 @@ use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ReactionRebuilder implements ProjectionRebuilder
 {
+    public function __construct(private SpaceTransactions $transactions) {}
+
     public function projection(): ProjectionCode
     {
         return ProjectionCode::Reaction;
@@ -37,7 +39,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     public function inspect(Space $space, RepairScope $scope): RepairManifest
     {
         $ids = $scope->remainingIds();
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $messages = $space->table('messages');
         $drifted = 0;
 
@@ -64,7 +66,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
 
     public function applyOne(Space $space, string $id): void
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $messages = $space->table('messages');
         $locked = $connection->table($messages)->where('id', $id)->lockForUpdate()->first();
 
@@ -86,7 +88,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     {
         $reactions = $space->table('reactions');
 
-        return SpaceTransaction::connection($space)
+        return $this->transactions->connection($space->spaceId())
             ->table($reactions)
             ->where('message_id', $messageId)
             ->select('emoji', DB::raw('count(*) as aggregate'))

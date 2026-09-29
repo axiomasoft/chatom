@@ -39,9 +39,9 @@ use Chatom\Operations\Internal\Services\ReceiptRetention;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -58,6 +58,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class MessageService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SendMessagePipeline $pipeline,
         private MessageRepository $messages,
@@ -184,7 +185,7 @@ final readonly class MessageService
         $channelId = (string) $message->getAttribute('channel_id');
         $messageId = (string) $message->getKey();
 
-        $result = SpaceTransaction::run($space, function () use (
+        $result = $this->transactions->run($space->spaceId(), function () use (
             $channelId,
             $messageId,
             $attributes,
@@ -256,7 +257,7 @@ final readonly class MessageService
         $messageId = (string) $message->getKey();
         $channelId = (string) $message->getAttribute('channel_id');
 
-        $result = SpaceTransaction::run($space, function () use ($messageId, $channelId, $space, $actor, $expectedRevision): MessageTransitionResult {
+        $result = $this->transactions->run($space->spaceId(), function () use ($messageId, $channelId, $space, $actor, $expectedRevision): MessageTransitionResult {
             $context = $this->messages->lockMessageTransition(
                 channelId: $channelId,
                 messageId: $messageId,
@@ -311,7 +312,7 @@ final readonly class MessageService
 
         $messageId = (string) $message->getKey();
 
-        SpaceTransaction::run($space, function () use ($message, $space, $messageId): void {
+        $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
             foreach (LegacyRegistration::purgeMembers(app()) as $member) {
                 $member->purge($space, $message);
             }

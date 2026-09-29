@@ -93,6 +93,7 @@ use Chatom\Operations\Internal\Pipeline\ContainerStageResolver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
+use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
@@ -223,12 +224,13 @@ final class ChatomServiceProvider extends ServiceProvider
             ),
         );
         $this->app->alias(SpaceTransactions::class, OperationTransactions::class);
+        $this->app->bind(ReceiptGate::class, StoreReceiptGate::class);
 
         $this->app->bind(OperationRunner::class, static fn (Application $app): OperationRunner => new OperationRunner(
             pipelines: $app->make(RuntimeDefinitions::class)->pipelines,
             resolver: new ContainerStageResolver($app),
             transactions: $app->make(OperationTransactions::class),
-            receipts: $app->bound(ReceiptGate::class) ? $app->make(ReceiptGate::class) : null,
+            receipts: $app->make(ReceiptGate::class),
             observer: $app->make(SignalsOperationObserver::class),
         ));
 

@@ -1,0 +1,12 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790687985_2604579_3933_test","actual_database":"chatom_1790687985_2604579_3933_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps one destination row when two PostgreSQL sessions insert th[39m[90m…[39m [90m0.31s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not let a stale PostgreSQL token overwrite the newer lease[39m[90m  [39m [90m0.29s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (8 assertions)[39m
+  [90mDuration:[39m [39m0.71s[39m
+  [90mRandom Order Seed:[39m [39m1790688010[39m
+

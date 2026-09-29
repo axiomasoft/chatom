@@ -11,8 +11,8 @@ use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -21,7 +21,8 @@ use RuntimeException;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class OutboxWriter implements OutboundEventSink
 {
-    public function __construct(private SpaceDefinitions $spaces) {}
+    public function __construct(
+        private SpaceTransactions $transactions, private SpaceDefinitions $spaces) {}
 
     /** @param array<string, mixed> $payload */
     public function dispatch(OutboxEvent $event, array $payload, ?string $space = null): void
@@ -35,10 +36,10 @@ final readonly class OutboxWriter implements OutboundEventSink
     /** @param array<string, mixed> $payload */
     public function stage(Space $space, string $event, string $eventId, array $payload, ?string $topic = null): OutboxStageResult
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $run = fn (): OutboxStageResult => $this->expand($space, $event, $eventId, $payload, $topic);
 
-        return $connection->transactionLevel() === 0 ? $connection->transaction($run) : $run();
+        return $connection->transactionLevel() === 0 ? $this->transactions->run($space->spaceId(), $run) : $run();
     }
 
     /** @param array<string, mixed> $row */
@@ -56,7 +57,7 @@ final readonly class OutboxWriter implements OutboundEventSink
     /** @param array<string, mixed> $payload */
     private function expand(Space $space, string $event, string $eventId, array $payload, ?string $topic): OutboxStageResult
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = $this->transactions->connection($space->spaceId());
         $table = $space->table('outbox');
         // Laravel's insertOrIgnore uses ON CONFLICT DO NOTHING on PostgreSQL;
         // a duplicate does not poison the enclosing domain transaction.

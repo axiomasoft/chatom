@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
@@ -28,6 +29,7 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
     $senderId = 'd56304e6-b54e-47f0-ba31-897fcb5d783a';
 
     $space = (new Space)->id('default')->connection('message_revision_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
     Schema::connection('message_revision_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();

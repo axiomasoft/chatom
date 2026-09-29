@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
@@ -21,6 +22,7 @@ it('converges on one direct channel after two concurrent inserts contend on its 
     IsolatedSpaceDatabase::register('direct_race');
     $config = config('database.connections.direct_race');
     $space = (new Space)->id('default')->connection('direct_race');
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
 
     $race = DB::connection('direct_race');

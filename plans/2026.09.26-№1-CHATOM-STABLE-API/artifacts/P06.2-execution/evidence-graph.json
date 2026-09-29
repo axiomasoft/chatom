@@ -1,0 +1,155 @@
+{
+  "schema_version": "evidence-graph/v1",
+  "item_id": "P06.2",
+  "product_paths": [
+    "$A/facts/tx-sites.tsv",
+    "SpaceTransactionConnectionTest.php",
+    "SpaceTransactions",
+    "kind=static:*",
+    "kind=transaction",
+    "packages/core/src/ChatomServiceProvider.php",
+    "packages/core/src/Operations/Internal/{Persistence/ConnectionIdempotencyReceiptStore.php,Pipeline/StoreReceiptGate.php}",
+    "packages/core/src/Spaces/{Space.php,SpaceTransaction.php (удалить),Internal/Services/ConnectionSpaceTransactions.php}",
+    "packages/webhooks/src/**/WebhookFanout.php",
+    "php-api.json",
+    "phpstan*.neon",
+    "pint.json",
+    "rector.php",
+    "tests/Arch/{NoRawSavepointTest.php,fixtures/savepoint/**}",
+    "tests/Feature/Evidence/PanelTransactionConnectionTest.php",
+    "tests/Feature/Operations/{SpaceTransactionsTest,ReceiptWorkSavepointTest}.php"
+  ],
+  "digest_inputs": [
+    "packages/core/src/ChatomServiceProvider.php",
+    "packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php",
+    "packages/core/src/Spaces/Internal/SpaceTransaction.php",
+    "packages/core/tests/Feature/Evidence/PostgresIdempotencyReceiptRaceTest.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceTransactions.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design-rag/http-01-laravel-transactions.md",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/StoreReceiptGate.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Spaces/Internal/Services/ConnectionSpaceTransactions.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/tx-sites.tsv",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/scripts/p06-facts.php",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/phases/P06/P06.1.state.md",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design-rag.md",
+    "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md"
+  ],
+  "collisions": [
+    "packages/core/src/ChatomServiceProvider.php"
+  ],
+  "nodes": [
+    {
+      "id": "spec",
+      "kind": "item-spec",
+      "path": "phases/P06/P06.2.md",
+      "sha256": "9bc4988719408ee43d4f46695877860ea43e72d93d9b10cb823843299394f01f"
+    },
+    {
+      "id": "bundle",
+      "kind": "bundle",
+      "sha256": "66fa8525a44da3ffff138a31caf1767529372a4c0137f107bec0afcc6f3a3962",
+      "declaration_sha256": "76dc9d86c9f7c14cafffec0c395a1e464427672198e6a98ea2a2c0dfd5d8cfcb"
+    },
+    {
+      "id": "product",
+      "kind": "declared-files",
+      "anchor": {
+        "paths": [
+          {
+            "path": "$A/facts/tx-sites.tsv",
+            "state": "missing"
+          },
+          {
+            "path": "SpaceTransactionConnectionTest.php",
+            "state": "missing"
+          },
+          {
+            "path": "SpaceTransactions",
+            "state": "missing"
+          },
+          {
+            "path": "kind=static:*",
+            "state": "missing"
+          },
+          {
+            "path": "kind=transaction",
+            "state": "missing"
+          },
+          {
+            "path": "packages/core/src/ChatomServiceProvider.php",
+            "state": "file",
+            "sha256": "7e5aab90cce500b4e3f0e7250b042dec08b9ad51326c92b60e5135e1bd3668fb"
+          },
+          {
+            "path": "packages/core/src/Operations/Internal/{Persistence/ConnectionIdempotencyReceiptStore.php,Pipeline/StoreReceiptGate.php}",
+            "state": "missing"
+          },
+          {
+            "path": "packages/core/src/Spaces/{Space.php,SpaceTransaction.php (удалить),Internal/Services/ConnectionSpaceTransactions.php}",
+            "state": "missing"
+          },
+          {
+            "path": "packages/webhooks/src/**/WebhookFanout.php",
+            "state": "missing"
+          },
+          {
+            "path": "php-api.json",
+            "state": "missing"
+          },
+          {
+            "path": "phpstan*.neon",
+            "state": "missing"
+          },
+          {
+            "path": "pint.json",
+            "state": "file",
+            "sha256": "1c140f2c596bea38e68f698ced8eef17d3af29d2e1f865e80d8c01638764ed3c"
+          },
+          {
+            "path": "rector.php",
+            "state": "file",
+            "sha256": "930dea8fddbe18af0a222bd79549a62143b752248bd2a5ecdd1a2ff2576335c6"
+          },
+          {
+            "path": "tests/Arch/{NoRawSavepointTest.php,fixtures/savepoint/**}",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Evidence/PanelTransactionConnectionTest.php",
+            "state": "missing"
+          },
+          {
+            "path": "tests/Feature/Operations/{SpaceTransactionsTest,ReceiptWorkSavepointTest}.php",
+            "state": "missing"
+          }
+        ],
+        "sha256": "3491fd84db28ff7243c9cda34f657393e9b0d9c62d2f9c7ce05823d2955d9993"
+      }
+    },
+    {
+      "id": "closure",
+      "kind": "closure-projections",
+      "paths": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "spec",
+      "to": "product",
+      "kind": "precedes"
+    },
+    {
+      "from": "bundle",
+      "to": "product",
+      "kind": "digest-input"
+    },
+    {
+      "from": "product",
+      "to": "closure",
+      "kind": "byte-identity"
+    }
+  ],
+  "sha256": "cd390ebf86909e570d26eeafb710bbb077d8b1cc4f4cc814fbb341e8aafac424"
+}

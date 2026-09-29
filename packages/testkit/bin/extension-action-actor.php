@@ -9,6 +9,7 @@ use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\CounterData;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\ExtensionRaceHoldHandler;
@@ -32,6 +33,12 @@ $case = new class('extension-action-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -73,7 +80,7 @@ function runExtensionActionActor(array $payload): array
     DB::statement("set lock_timeout = '15s'");
     DB::statement("set statement_timeout = '20s'");
 
-    app(ExtensionRegistry::class)->register(new ExtensionTypeDefinition(
+    $definition = new ExtensionTypeDefinition(
         slug: 'test.counter',
         version: 1,
         payload: CounterData::class,
@@ -83,7 +90,9 @@ function runExtensionActionActor(array $payload): array
         handler: ExtensionRaceHoldHandler::class,
         nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
         model: CounterExtension::class,
-    ));
+    );
+    $registry = app(ExtensionRegistry::class);
+    app()->instance(ExtensionRegistry::class, new ExtensionRegistry([...$registry->all(), 'test.counter' => $definition]));
 
     $role = (string) $payload['role'];
     $pdo = MessageRaceHoldPipe::pdo($connection);

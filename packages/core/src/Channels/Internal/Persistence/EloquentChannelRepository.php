@@ -20,8 +20,8 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +38,7 @@ use Illuminate\Support\Collection;
 final readonly class EloquentChannelRepository implements ChannelRepository
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
     ) {}
@@ -701,7 +702,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         /** @var class-string<Channel> $class */
         $class = $resolved->model('channel');
         $channel = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $channel);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $channel);
 
         return $channel;
     }
@@ -713,7 +714,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         /** @var class-string<ChannelMember> $class */
         $class = $resolved->model('member');
         $member = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $member);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $member);
 
         return $member;
     }
@@ -725,7 +726,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         /** @var class-string<Message> $class */
         $class = $resolved->model('message');
         $message = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $message);
+        $this->transactions->assertSame(space: $resolved->spaceId(), model: $message);
 
         return $message;
     }

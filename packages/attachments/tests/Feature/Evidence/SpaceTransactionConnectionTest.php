@@ -9,9 +9,10 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -162,7 +163,7 @@ it('binds after-commit callbacks to the space connection, not the default', func
     $fired = false;
     DB::connection('space_alpha')->beginTransaction();
 
-    SpaceTransaction::afterCommit($space, function () use (&$fired): void {
+    app(SpaceTransactions::class)->afterCommit($space->spaceId(), function () use (&$fired): void {
         $fired = true;
     });
 
@@ -206,7 +207,7 @@ it('cannot let a default-connection failure commit or roll back a custom-space t
     $testingLevel = DB::connection('testing')->transactionLevel();
 
     try {
-        DB::connection('testing')->transaction(function (): void {
+        app(OperationTransactions::class)->transaction('testing', function (): void {
             throw new RuntimeException('default boom');
         });
     } catch (RuntimeException) {

@@ -3120,7 +3120,7 @@
                 "readonly"
             ],
             "methods": {
-                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Outbox\\OutboxWriter $writer)",
+                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Chatom\\Outbox\\OutboxWriter $writer)",
                 "process": "process(int $limit = 100): int"
             }
         },
@@ -3137,7 +3137,7 @@
                 "Chatom\\Outbox\\Contracts\\OutboundEventSink"
             ],
             "methods": {
-                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces)",
+                "__construct": "__construct(\\Chatom\\Spaces\\Contracts\\SpaceTransactions $transactions, \\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces)",
                 "completeLocked": "completeLocked(\\Chatom\\Spaces\\Space $space, array $row): \\Chatom\\Outbox\\Data\\OutboxStageResult",
                 "dispatch": "dispatch(\\Chatom\\Outbox\\Enums\\OutboxEvent $event, array $payload, ?string $space = null): void",
                 "stage": "stage(\\Chatom\\Spaces\\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \\Chatom\\Outbox\\Data\\OutboxStageResult"
@@ -4319,6 +4319,7 @@
                 "setting": "setting(string $key, mixed $value): \\self",
                 "settingValue": "settingValue(string $key): mixed",
                 "settings": "settings(array $values): \\self",
+                "spaceId": "spaceId(): \\Chatom\\Spaces\\Data\\SpaceId",
                 "stage": "stage(\\Chatom\\Operations\\Pipeline\\StageDefinition $stage): \\self",
                 "stages": "stages(): array",
                 "storageFingerprint": "storageFingerprint(): string",

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Services;
 
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use InvalidArgumentException;
 
@@ -16,13 +16,15 @@ use InvalidArgumentException;
  */
 final readonly class ReceiptRetention
 {
+    public function __construct(private SpaceTransactions $transactions) {}
+
     public function mark(Space $space, string $resourceType, string $resourceId, string $retention): void
     {
         if (! in_array($retention, ['resource_deleted', 'resource_purged'], true)) {
             throw new InvalidArgumentException("Unknown receipt retention [{$retention}].");
         }
 
-        $query = SpaceTransaction::connection($space)
+        $query = $this->transactions->connection($space->spaceId())
             ->table($space->table('receipts'))
             ->where('resource_type', $resourceType)
             ->where('resource_id', $resourceId)

@@ -36,10 +36,10 @@ use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
@@ -86,6 +86,7 @@ use Throwable;
 final readonly class ExtensionActionService
 {
     public function __construct(
+        private SpaceTransactions $transactions,
         private ExtensionRegistry $nodes,
         private Dispatcher $events,
         private Container $container,
@@ -160,12 +161,12 @@ final readonly class ExtensionActionService
 
         $instance = $this->childRow(definition: $definition, messageId: (string) $message->getKey(), instanceId: $instanceId, space: $space);
         $spaceModel = $this->spaces->get($space);
-        SpaceTransaction::assertSame($spaceModel, $instance);
+        $this->transactions->assertSame($spaceModel->spaceId(), $instance);
         $handler = $this->handler(definition: $definition);
         $version = $this->version(node: $node, definition: $definition);
 
         if ($idempotencyKey === null || $idempotencyKey === '') {
-            $produced = SpaceTransaction::run($spaceModel, fn (): array => $this->apply(
+            $produced = $this->transactions->run($spaceModel->spaceId(), fn (): array => $this->apply(
                 handler: $handler,
                 message: $message,
                 instance: $instance,

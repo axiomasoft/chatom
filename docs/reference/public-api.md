@@ -3535,7 +3535,7 @@ final readonly class
 
 Methods:
 
-- `__construct(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Chatom\Outbox\OutboxWriter $writer)`
+- `__construct(\Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Chatom\Outbox\OutboxWriter $writer)`
 - `process(int $limit = 100): int`
 
 ### `Chatom\Outbox\OutboxWriter` <Badge text="since 1.0" />
@@ -3546,7 +3546,7 @@ Implements `Chatom\Outbox\Contracts\OutboundEventSink`.
 
 Methods:
 
-- `__construct(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces)`
+- `__construct(\Chatom\Spaces\Contracts\SpaceTransactions $transactions, \Chatom\Spaces\Contracts\SpaceDefinitions $spaces)`
 - `completeLocked(\Chatom\Spaces\Space $space, array $row): \Chatom\Outbox\Data\OutboxStageResult`
 - `dispatch(\Chatom\Outbox\Enums\OutboxEvent $event, array $payload, ?string $space = null): void`
 - `stage(\Chatom\Spaces\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \Chatom\Outbox\Data\OutboxStageResult`
@@ -3725,6 +3725,7 @@ Methods:
 - `setting(string $key, mixed $value): \self`
 - `settingValue(string $key): mixed`
 - `settings(array $values): \self`
+- `spaceId(): \Chatom\Spaces\Data\SpaceId`
 - `stage(\Chatom\Operations\Pipeline\StageDefinition $stage): \self`
 - `stages(): array`
 - `storageFingerprint(): string`

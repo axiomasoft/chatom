@@ -10,8 +10,9 @@ use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Spaces\Internal\SpaceTransaction;
+use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
@@ -33,6 +34,12 @@ $case = new class('read-watermark-race-actor') extends PackageTestCase
     protected function chatomProviders(): array
     {
         return [ChatomServiceProvider::class];
+    }
+
+    protected function defineEnvironment($app): void
+    {
+        parent::defineEnvironment($app);
+        $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
     }
 
     public function boot(): Application
@@ -106,7 +113,7 @@ function runReadWatermarkRaceActor(array $payload): array
     };
 
     $code = $role === 'A'
-        ? SpaceTransaction::run(app(SpaceRegistry::class)->get('default'), static function () use ($channelId, $readerId, $payload, $perform): string {
+        ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $readerId, $payload, $perform): string {
             app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: $readerId);
             signalReadWatermarkGate($payload);
 
