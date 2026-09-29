@@ -5,37 +5,25 @@ declare(strict_types=1);
 namespace Chatom\Pins\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
-use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Internal\Data\OutboundIntent;
-use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Exceptions\PinTransitionException;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinInput;
-use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
-use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Closure;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
@@ -50,17 +38,13 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class PinService
 {
     public function __construct(
-        private SpaceTransactions $transactions,
         private OperationRunner $runner,
         private OperationStarts $starts,
         private PaginationLimits $pagination,
         private PinRepository $pins,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
-        private Dispatcher $events,
         private SpaceRegistry $spaces,
-        private ActorDirectory $actors,
-        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -101,59 +85,10 @@ final readonly class PinService
     {
         $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
-        $messageId = (string) $message->getKey();
-
-        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use (
-            $channelId,
-            $messageId,
-            $actor,
-            $space,
-        ): PinTransitionResult {
-            $context = $this->pins->lockPinTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                pinnedBy: $actor->getChatomId(),
-                space: $space,
-            );
-
-            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
-
-            if ($authorized instanceof PinTransitionResult) {
-                return $authorized;
-            }
-
-            $result = $this->pins->transitionUnpin(context: $context);
-
-            if ($result->code === PinTransitionCode::Created) {
-                OutboundIntent::stage(
-                    space: $this->spaces->get($space ?? 'default'),
-                    event: OutboxEvent::MessageUnpinned,
-                    eventId: 'message.unpinned:'.$messageId,
-                    payload: ['message_id' => $messageId, 'channel_id' => $channelId],
-                    topic: $channelId,
-                );
-            }
-
-            return $result;
-        });
-
+        $result = $this->runPin('pin.remove', $message, $actor);
         $channel = $this->channels->find(id: $channelId, space: $space)
             ?? throw ActionNotAllowedException::forMessage("Unknown channel [{$channelId}].");
-
-        $this->finishPinRemove(
-            channel: $channel,
-            message: $message,
-            actor: $actor,
-            result: $result,
-            onCreated: function () use ($channel, $message, $actor): void {
-                $this->events->dispatch(new MessageUnpinned(
-                    space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
-                    channel: ChannelId::from($channel->getKey()),
-                    message: MessageId::from($message->getKey()),
-                    actor: $this->actors->refOf($actor),
-                ));
-            },
-        );
+        $this->finishPinRemove(channel: $channel, message: $message, actor: $actor, result: $result, onCreated: static function (): void {});
     }
 
     /**
@@ -245,35 +180,6 @@ final readonly class PinService
                 message: "Pin transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
             );
         }
-    }
-
-    private function authorizeAtLinearization(
-        PinTransitionContext $context,
-        Actor $actor,
-    ): ?PinTransitionResult {
-        if (! $context->message instanceof Message) {
-            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
-        }
-
-        if ((string) $context->message->getAttribute('channel_id') !== (string) $context->channel->getKey()) {
-            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
-        }
-
-        $member = $context->member;
-
-        if (! $member instanceof ChannelMember || $member->left_at !== null) {
-            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
-        }
-
-        if (! $this->authorization->allows(
-            member: $member,
-            action: ChannelAction::PinMessage,
-            channelType: (string) $context->channel->getAttribute('type'),
-        )) {
-            return PinTransitionResult::rejected(PinTransitionCode::Unauthorized);
-        }
-
-        return null;
     }
 
     private function runPin(string $operation, Message $message, Actor $actor): PinTransitionResult
