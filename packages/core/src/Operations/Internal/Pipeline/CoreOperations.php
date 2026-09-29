@@ -40,6 +40,8 @@ use Chatom\Reactions\Internal\Pipeline\AuthorizeReaction;
 use Chatom\Reactions\Internal\Pipeline\LockReaction;
 use Chatom\Reactions\Internal\Pipeline\PersistReactionAdd;
 use Chatom\Reactions\Internal\Pipeline\PersistReactionRemove;
+use Chatom\ReadState\Internal\Pipeline\AdvanceReadWatermark;
+use Chatom\ReadState\Internal\Pipeline\LockReader;
 
 final class CoreOperations
 {
@@ -119,6 +121,12 @@ final class CoreOperations
                 StageDefinition::make('core.lock-pin')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockPin::class),
                 StageDefinition::make('core.reauthorize-pin')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
                 StageDefinition::make('core.persist-pin')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistUnpin::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'read.mark', stages: [
+                StageDefinition::make('core.lock-reader')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReader::class),
+                StageDefinition::make('core.advance-watermark')->in(Phase::Persist)->effects(Effects::Db)->handledBy(AdvanceReadWatermark::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

@@ -1,0 +1,27 @@
+
+   PASS  Tests\Feature\MutationTransitionSafetyTest
+  ✓ it linearizes channel changes, ignores repeated intent and rejects…  0.10s
+  ✓ it rechecks the actor after loading a channel or message for mutati… 0.03s
+  ✓ it deletes a message once and rejects an edit based on an old revis… 0.03s
+
+   PASS  Tests\Feature\ReadReceiptServiceTest
+  ✓ it is a no-op when the channel has no messages                       0.02s
+  ✓ it excludes silent messages from the unread count                    0.02s
+  ✓ it does NOT fire MessagesRead when re-marking the position the curs… 0.02s
+  ✓ it reports the active members who have read a message, excluding th… 0.02s
+  ✓ it counts only messages created after the cursor                     0.02s
+  ✓ it fires MessagesRead exactly once on a forward cursor advance       0.02s
+  ✓ it is a no-op when the reader is not an active member                0.02s
+  ✓ it does not rewind the watermark when marking an older message afte… 0.02s
+  ✓ it excludes moderation-hidden messages from history, unread and rea… 0.02s
+  ✓ it advances the cursor, zeroes the unread counter and fires Message… 0.02s
+  ✓ it rejects a read target deleted after the caller loaded it          0.02s
+  ✓ it returns zero unread for a non-member                              0.02s
+  ✓ it sums unread across every channel the actor is an active member o… 0.02s
+  ✓ it marks read up to an explicit message rather than the latest       0.02s
+  ✓ it counts unread messages after the cursor, excluding the reader ow… 0.02s
+  ✓ it excludes soft-deleted messages from the unread count              0.02s
+
+  Tests:    19 passed (54 assertions)
+  Duration: 0.52s
+  Random Order Seed: 1790693477

@@ -112,6 +112,11 @@ function runReadWatermarkRaceActor(array $payload): array
         default => throw new RuntimeException("unknown scenario [{$scenario}]"),
     };
 
+    $created = false;
+    Event::listen(MessagesRead::class, static function () use (&$created): void {
+        $created = true;
+    });
+
     $code = $role === 'A'
         ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $readerId, $payload, $perform): string {
             app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: $readerId);
@@ -120,6 +125,10 @@ function runReadWatermarkRaceActor(array $payload): array
             return $perform();
         })
         : $perform();
+
+    if ($scenario === 'mark_mark') {
+        $code = $created ? ReadMarkTransitionCode::Created->value : ReadMarkTransitionCode::Unchanged->value;
+    }
 
     return [
         'status' => 'ok',

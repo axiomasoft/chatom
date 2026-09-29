@@ -5,23 +5,15 @@ declare(strict_types=1);
 namespace Chatom\ReadState\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Internal\Data\OutboundIntent;
-use Chatom\ReadState\Events\MessagesRead;
-use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
-use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
+use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,13 +26,11 @@ use Illuminate\Support\Collection;
 final readonly class ReadReceiptService
 {
     public function __construct(
-        private SpaceTransactions $transactions,
+        private OperationRunner $runner,
+        private OperationStarts $starts,
         private ChannelRepository $channels,
         private MessageRepository $messages,
-        private Dispatcher $events,
         private SpaceRegistry $spaces,
-        private ActorDirectory $actors,
-        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -63,65 +53,12 @@ final readonly class ReadReceiptService
             return;
         }
 
-        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(),
-            function () use ($reader, $upTo, $space, $channelId): ReadWatermarkAdvanceResult {
-                $member = $this->channels->lockMemberForReadMark(
-                    channelId: $channelId,
-                    userId: $reader->getChatomId(),
-                    space: $space,
-                );
-
-                if (! $member instanceof ChannelMember) {
-                    return ReadWatermarkAdvanceResult::rejected();
-                }
-
-                // A caller may hold a model loaded before a concurrent delete or
-                // moderation transition. Resolve its current state on this space.
-                $target = $upTo instanceof Message
-                    ? $this->messages->find(id: (string) $upTo->getKey(), space: $space)
-                    : $this->messages->latestInChannel(channelId: $channelId, space: $space);
-
-                if (! $target instanceof Message) {
-                    return ReadWatermarkAdvanceResult::rejected();
-                }
-
-                if (! $this->isReadableTarget($target, $channelId)) {
-                    return ReadWatermarkAdvanceResult::rejected();
-                }
-
-                $advanced = $this->channels->advanceReadWatermark(
-                    member: $member,
-                    targetPosition: (int) $target->getAttribute('position'),
-                    lastReadMessageId: (string) $target->getKey(),
-                    readAt: now(),
-                    space: $space,
-                );
-
-                if ($advanced->code->emitsFact() && $advanced->lastReadMessageId !== null) {
-                    OutboundIntent::stage(
-                        space: $this->spaces->get($space ?? 'default'),
-                        event: OutboxEvent::MessageRead,
-                        eventId: 'message.read:'.$channelId.':'.$reader->getChatomId().':'.$advanced->lastReadMessageId,
-                        payload: [
-                            'channel_id' => $channelId,
-                            'message_id' => $advanced->lastReadMessageId,
-                        ],
-                        topic: $channelId,
-                    );
-                }
-
-                return $advanced;
-            },
-        );
-
-        if ($result->code->emitsFact() && $result->lastReadMessageId !== null) {
-            $this->events->dispatch(new MessagesRead(
-                space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
-                channel: ChannelId::from($channel->getKey()),
-                reader: $this->actors->refOf($reader),
-                lastRead: MessageId::from($result->lastReadMessageId),
-            ));
-        }
+        $target = $this->spaces->get($space ?? 'default');
+        $this->runner->run($this->starts->for(
+            operation: 'read.mark', space: $target, actor: $reader,
+            command: new MarkReadInput(channelId: $channelId, space: $target->getId(), reader: $reader, upToMessageId: $upTo instanceof Message ? (string) $upTo->getKey() : null),
+            channelType: $channel->type,
+        ));
     }
 
     /**
@@ -200,15 +137,6 @@ final readonly class ReadReceiptService
                 return $position !== null && $position >= $messagePosition;
             })
             ->values();
-    }
-
-    private function isReadableTarget(Message $message, string $channelId): bool
-    {
-        if ($message->trashed() || $message->status->isHiddenFromStream()) {
-            return false;
-        }
-
-        return (string) $message->getAttribute('channel_id') === $channelId;
     }
 
     private function cursorPosition(ChannelMember $member): ?int
