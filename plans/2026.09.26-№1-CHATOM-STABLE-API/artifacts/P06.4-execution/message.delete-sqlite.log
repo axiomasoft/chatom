@@ -1,0 +1,29 @@
+
+   PASS  Tests\Feature\HttpConcurrencyContractTest
+  ✓ it accepts If-Match as the same revision clock and returns 412 when… 0.12s
+  ✓ it rejects a missing revision and a mismatched If-Match/body pair    0.03s
+  ✓ it returns 409 fingerprint_mismatch when the same client key carrie… 0.03s
+
+   PASS  Tests\Feature\OperationReplayAuthorizationTest
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.03s
+  ✓ it withholds the body after delete-for-self and delete-for-everyone… 0.03s
+  ✓ it does not project an action after the message is deleted           0.03s
+  ✓ it does not return another actor's message for the same client key   0.03s
+  ✓ it returns the same message when the sender may still see it         0.03s
+  ✓ it does not return the body after membership is revoked and does no… 0.02s
+  ✓ it answers not_found after purge and does not create another messag… 0.03s
+  ✓ it does not project an action after the actor loses membership       0.03s
+  ✓ it does not disclose a soft-deleted message and does not restore it  0.03s
+
+   PASS  Tests\Feature\MutationTransitionSafetyTest
+  ✓ it deletes a message once and rejects an edit based on an old revis… 0.03s
+  ✓ it linearizes channel changes, ignores repeated intent and rejects…  0.03s
+  ✓ it rechecks the actor after loading a channel or message for mutati… 0.03s
+
+   PASS  Tests\Feature\RecoveryAuthorizationTest
+  ✓ it returns the same canonical messages to two devices and a private… 0.02s
+  ✓ it checks authorization at snapshot time and omits hidden or delete… 0.02s
+
+  Tests:    17 passed (91 assertions)
+  Duration: 0.62s
+  Random Order Seed: 1790692612

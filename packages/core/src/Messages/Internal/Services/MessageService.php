@@ -5,21 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Messages\Enums\DeleteScope;
-use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Data\DeleteMessageInput;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
-use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
@@ -30,15 +26,11 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Services\ReceiptRetention;
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Throwable;
 
@@ -52,13 +44,9 @@ final readonly class MessageService
         private OperationStarts $starts,
         private ChannelRepository $channels,
         private MessageRepository $messages,
-        private Dispatcher $events,
         private SpaceRegistry $spaces,
         private ReceiptRetention $retention,
-        private SpacePolicyResolver $policies,
         private Signals $signals,
-        private ActorDirectory $actors,
-        private MessageViewMapper $views,
     ) {}
 
     public function send(SendMessageInput $data): Message
@@ -143,56 +131,16 @@ final readonly class MessageService
      */
     public function delete(Message $message, Actor $actor, DeleteScope $scope, int $expectedRevision): void
     {
-        // Core does not store a per-viewer hide. Both scopes leave a content-free
-        // tombstone and keep the receipt so a retry cannot restore the body.
         $space = $this->spaces->get($this->spaceOf($message));
-
-        $messageId = (string) $message->getKey();
-        $channelId = (string) $message->getAttribute('channel_id');
-
-        $result = $this->transactions->run($space->spaceId(), function () use ($messageId, $channelId, $space, $actor, $expectedRevision): MessageTransitionResult {
-            $context = $this->messages->lockMessageTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                space: $space->getId(),
-            );
-
-            if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->delete($actor, $context->message)) {
-                throw ActionNotAllowedException::forMessage("Actor may not delete message [{$messageId}].");
-            }
-
-            $result = $this->messages->transitionMessageDelete($context, $expectedRevision);
-
-            if ($result->code === MessageTransitionCode::Created) {
-                $this->retention->mark(
-                    space: $space,
-                    resourceType: 'message',
-                    resourceId: $messageId,
-                    retention: 'resource_deleted',
-                );
-                OutboundIntent::stage(
-                    space: $space,
-                    event: OutboxEvent::MessageDeleted,
-                    eventId: 'message.deleted:'.$messageId.':'.$expectedRevision,
-                    payload: [
-                        'message_id' => $messageId,
-                        'channel_id' => $channelId,
-                    ],
-                    topic: $channelId,
-                    resourceRevision: $expectedRevision + 1,
-                    channelPosition: (int) $context->message->position,
-                );
-            }
-
-            return $result;
-        });
-
+        $operation = $this->runner->run($this->starts->for(
+            operation: 'message.delete', space: $space, actor: $actor,
+            command: new DeleteMessageInput(messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $space->getId(), actor: $actor, scope: $scope, expectedRevision: $expectedRevision),
+            channelType: $this->channels->find(id: (string) $message->getAttribute('channel_id'), space: $space->getId())?->type,
+        ));
+        $result = $operation->get(TransitionOutcome::class)->result;
+        assert($result instanceof MessageTransitionResult);
         $deleted = $this->finishMessageMutation($message, $result);
         $message->setRawAttributes($deleted->getAttributes(), true);
-
-        if ($result->code === MessageTransitionCode::Created) {
-            $this->events->dispatch(new MessageDeleted(space: SpaceId::from($space->getId()), message: $this->views->map($deleted, $space), actor: $this->actors->refOf($actor), scope: $scope));
-        }
     }
 
     /**

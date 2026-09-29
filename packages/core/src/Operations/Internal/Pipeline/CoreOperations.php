@@ -6,16 +6,19 @@ namespace Chatom\Operations\Internal\Pipeline;
 
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AttachNodes;
+use Chatom\Messages\Internal\Pipeline\AuthorizeMessageDelete;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate;
 use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
 use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
 use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
 use Chatom\Messages\Internal\Pipeline\LockChannel;
 use Chatom\Messages\Internal\Pipeline\LockMessage;
+use Chatom\Messages\Internal\Pipeline\MarkDeletedRetention;
 use Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers;
 use Chatom\Messages\Internal\Pipeline\ParseMentions;
 use Chatom\Messages\Internal\Pipeline\PersistMentions;
 use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\PersistMessageDelete;
 use Chatom\Messages\Internal\Pipeline\PersistMessageEdit;
 use Chatom\Messages\Internal\Pipeline\ReconcileNodes;
 use Chatom\Messages\Internal\Pipeline\ResolveDocument;
@@ -67,6 +70,15 @@ final class CoreOperations
                 StageDefinition::make('core.reauthorize-edit')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMessageUpdate::class),
                 StageDefinition::make('core.persist-edit')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageEdit::class),
                 StageDefinition::make('core.reconcile-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(ReconcileNodes::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'message.delete', stages: [
+                StageDefinition::make('core.authorize-delete')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMessageDelete::class),
+                StageDefinition::make('core.lock-message')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMessage::class),
+                StageDefinition::make('core.reauthorize-delete')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMessageDelete::class),
+                StageDefinition::make('core.persist-delete')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageDelete::class),
+                StageDefinition::make('core.mark-retention')->in(Phase::Project)->effects(Effects::Db)->handledBy(MarkDeletedRetention::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),
