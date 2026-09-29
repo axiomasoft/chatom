@@ -1,0 +1,9 @@
+{
+  "model_selector": "grok-4.7-high",
+  "provider": "cursor",
+  "fresh": false,
+  "resume": "6f19ae9e-fb09-4e82-890d-53dd58c6ed6a",
+  "mode": "ask",
+  "scope": "verify sole finding from full independent audit and correction",
+  "head": "b4bcee590fc085731493cc141a065fe0e0fca142"
+}

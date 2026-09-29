@@ -1,0 +1,489 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.26-№1-chatom-stable-api-p06-4",
+  "version": {
+    "revision": 1,
+    "content_hash": "77effc1859e3f6dff2be50bd65f84dae12d124e8bbde21d54f0fea58a63d3a5f",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Все 19 оставшихся мутирующих операций (`message.edit/delete`, `reaction.add/remove`, `pin.add/remove`, `node.act`, `channel.create/open-direct/\nupdate/archive/unarchive/delete`, `member.add/remove/change-role/mute/unmute`, `read.mark`) исполняются раннером по нормативному каталогу: предварительная\nавторизация вне tx, лок, повторная авторизация под локом, одна core-запись, outbox в Record, доменные события после commit; сервисы сохраняют\nсигнатуры и прежние finisher'ы (коды/исключения неизменны). `node.act` получает лок канала и общую receipts-обёртку; актор-агент (D31) проходит\nте же стадии, `origin` операции = вид актора.",
+    "non_goals": [
+      "`message.purge`, repair/backfill/prune/relay, typing/presence, forum actions (D-P06-12)",
+      "broadcast/forum-слушатели (P06.5)",
+      "outbox для `channel.open-direct` (F-P06-02 → PLAN3.P10.1)",
+      "Agent trigger (PLAN3.P08.9)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "строки `examples §P06.4-catalog` (порядок runbook §4 P06.4): входы `*Input implements OperationCommand`, стадии\n`Chatom\\<Module>\\Internal\\Pipeline\\*`, `OperationDefinition` в `CoreOperations`, факт `TransitionOutcome`, сервисы на `runner->run()` + прежние finisher'ы\n(образец `§P06.4-example`)",
+      "source_ref": "phases/P06.md:12"
+    },
+    {
+      "id": "M2",
+      "requirement": "`NodeActionReceipts` + факт `NodeActionOutcome`",
+      "source_ref": "phases/P06.md:12"
+    },
+    {
+      "id": "M3",
+      "requirement": "удаление прямых `OutboundIntent::stage` из сервисов (только `RecordOutboxIntents`)",
+      "source_ref": "phases/P06.md:12"
+    },
+    {
+      "id": "M4",
+      "requirement": "аудит — в сервисах вокруг `run()`",
+      "source_ref": "phases/P06.md:12"
+    },
+    {
+      "id": "M5",
+      "requirement": "`tests/Feature/Operations/AgentSenderTest.php` (§P06.4-agent)",
+      "source_ref": "phases/P06.md:12"
+    },
+    {
+      "id": "M6",
+      "requirement": "тесты §3.5 (P06.4).",
+      "source_ref": "phases/P06.md:12"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "`message.purge`, repair/backfill/prune/relay, typing/presence, forum actions (D-P06-12)",
+      "source_ref": "phases/P06.md:17"
+    },
+    {
+      "id": "N2",
+      "prohibition": "broadcast/forum-слушатели (P06.5)",
+      "source_ref": "phases/P06.md:17"
+    },
+    {
+      "id": "N3",
+      "prohibition": "outbox для `channel.open-direct` (F-P06-02 → PLAN3.P10.1)",
+      "source_ref": "phases/P06.md:17"
+    },
+    {
+      "id": "N4",
+      "prohibition": "Agent trigger (PLAN3.P08.9).",
+      "source_ref": "phases/P06.md:17"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- `$PHP84 php artisan chatom:pipelines` (Testbench-эквивалент: `tests/Integration/Pipelines/AllPipelinesGraphTest.php`, golden `all.txt` через `UPDATE_PIPELINE_GOLDEN=1` первым прогоном) → 20 операций; для каждой из 19 новых — стадии и фазы = строка каталога.",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A2",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- `git grep -n \"OutboundIntent::stage\" packages/core/src` → 1 строка (`RecordOutboxIntents`); `git grep -nE \"SpaceTransactions|->run\\(\" -- packages/core/src/Messages/Internal/Services/MessageService.php` → только `purge()`.",
+        "evidence_ref": "E18"
+      },
+      {
+        "id": "A3",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- `$PHP84 vendor/bin/pest tests/Feature/EditMessageContentTest.php tests/Feature/ChannelServiceTest.php tests/Feature/ExtensionActionIdempotencyTest.php tests/Feature/HttpConcurrencyContractTest.php tests/Feature/Operations/AgentSenderTest.php` (пути — фактические после P02.6) → passed.",
+        "evidence_ref": "E19"
+      },
+      {
+        "id": "A4",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- PostgreSQL job: `vendor/bin/pest tests/Feature/Evidence` → passed (0 failed).",
+        "evidence_ref": "E20"
+      },
+      {
+        "id": "A5",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0; `$PHP84 composer check`, `$PHP84 composer test:packages`, `$PHP84 composer test:golden` (без diff) → зелёные.",
+        "evidence_ref": "E21"
+      },
+      {
+        "id": "A6",
+        "predicate": "19 операций на operation pipeline с неудаляемыми core-стадиями, `node.act` с локом и общими receipts, события после commit,\nагент-отправитель через те же стадии, golden графа всех операций.",
+        "scope": "public",
+        "check": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+        "evidence_ref": "E22"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P06/P06.4.md:P06.4",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.4",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/P06-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "phases/P06/P06.3.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "research/P06-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "artifacts/P06-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "artifacts/P06-design/facts/outbox-sites.tsv",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "artifacts/P06-design/facts/event-sites.tsv",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "artifacts/P06-design/facts/tx-sites.tsv",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "decisions/D31-actors-agents-accepted.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E15",
+      "path": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E16",
+      "path": "packages/core/tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E17",
+      "path": "- `$PHP84 php artisan chatom:pipelines` (Testbench-эквивалент: `tests/Integration/Pipelines/AllPipelinesGraphTest.php`, golden `all.txt` через `UPDATE_PIPELINE_GOLDEN=1` первым прогоном) → 20 операций; для каждой из 19 новых — стадии и фазы = строка каталога.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- `git grep -n \"OutboundIntent::stage\" packages/core/src` → 1 строка (`RecordOutboxIntents`); `git grep -nE \"SpaceTransactions|->run\\(\" -- packages/core/src/Messages/Internal/Services/MessageService.php` → только `purge()`.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E19",
+      "path": "- `$PHP84 vendor/bin/pest tests/Feature/EditMessageContentTest.php tests/Feature/ChannelServiceTest.php tests/Feature/ExtensionActionIdempotencyTest.php tests/Feature/HttpConcurrencyContractTest.php tests/Feature/Operations/AgentSenderTest.php` (пути — фактические после P02.6) → passed.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E20",
+      "path": "- PostgreSQL job: `vendor/bin/pest tests/Feature/Evidence` → passed (0 failed).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E21",
+      "path": "- `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0; `$PHP84 composer check`, `$PHP84 composer test:packages`, `$PHP84 composer test:golden` (без diff) → зелёные.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E22",
+      "path": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/P06-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P06-design-rag.md",
+        "normalized": "research/P06-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P06/P06.3.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P06/P06.3.state.md",
+        "normalized": "phases/P06/P06.3.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P06-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P06-design.md",
+        "normalized": "research/P06-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/examples.md",
+        "normalized": "artifacts/P06-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/facts/outbox-sites.tsv",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/facts/outbox-sites.tsv",
+        "normalized": "artifacts/P06-design/facts/outbox-sites.tsv",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/facts/event-sites.tsv",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/facts/event-sites.tsv",
+        "normalized": "artifacts/P06-design/facts/event-sites.tsv",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/facts/tx-sites.tsv",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/facts/tx-sites.tsv",
+        "normalized": "artifacts/P06-design/facts/tx-sites.tsv",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D31-actors-agents-accepted.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D31-actors-agents-accepted.md",
+        "normalized": "decisions/D31-actors-agents-accepted.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Messages/Internal/Services/MessageService.php",
+        "normalized": "packages/core/src/Messages/Internal/Services/MessageService.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+        "normalized": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+        "normalized": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+        "normalized": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+        "normalized": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php",
+        "normalized": "packages/core/tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.4",
+      "codex": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.4"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "item_id": "P06.4",
+    "reads": [
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16"
+    ],
+    "carrier": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.4"
+  }
+}

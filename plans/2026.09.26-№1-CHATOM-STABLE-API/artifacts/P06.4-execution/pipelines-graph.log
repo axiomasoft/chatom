@@ -1,0 +1,10 @@
+
+   PASS  Tests\Integration\Pipelines\SendPipelineGraphTest
+  ✓ it prints the approved send graph with all companion contributions   0.08s
+
+   PASS  Tests\Integration\Pipelines\AllPipelinesGraphTest
+  ✓ it prints all 20 pipelines and matches every new operation to the a… 0.01s
+
+  Tests:    2 passed (26 assertions)
+  Duration: 0.13s
+  Random Order Seed: 1790694797

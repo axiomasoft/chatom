@@ -1,0 +1,61 @@
+
+   PASS  Tests\Feature\Evidence\PostgresMessageIdempotencyRaceTest
+  ✓ it gives one session the message and the other a replay without a s… 1.05s
+
+   PASS  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  ✓ it uses the committed document when a node action waits behind a me… 0.62s
+  ✓ it rejects a node action that waited for a concurrently removed mem… 0.63s
+  ✓ it gives one session the extension transition and the other a repla… 1.06s
+
+   PASS  Tests\Feature\Evidence\PostgresIdempotencyReceiptRaceTest
+  ✓ it gives one session the receipt and the other a replay without 25P… 0.63s
+  ✓ it gives one session the receipt and the other a replay without 25P… 0.62s
+  ✓ it gives one session the receipt and the other a replay without 25P… 0.62s
+
+   PASS  Tests\Feature\Evidence\PostgresMessageOrderRaceTest
+  ✓ it orders concurrent sends by commit position even when the later-s… 1.11s
+
+   PASS  Tests\Feature\Evidence\PostgresReadWatermarkRaceTest
+  ✓ it linearizes concurrent duplicate mark as one created and one unch… 1.08s
+  ✓ it keeps the greater watermark when low and high marks race          1.08s
+
+   PASS  Tests\Feature\Evidence\PostgresMembershipTransitionRaceTest
+  ✓ it linearizes concurrent rejoin so member_count matches the active…  1.21s
+  ✓ it linearizes add after remove as a single active rejoin seat        1.03s
+  ✓ it rejects role change on a seat removed under lock ordering         1.01s
+  ✓ it linearizes concurrent duplicate add as one created and one uncha… 0.99s
+  ✓ it rejects removing the last owner under concurrency                 0.87s
+
+   WARN  Tests\Feature\Evidence\ConcurrencyHarnessTest
+  ✓ it rejects a system database whose name does not prove test identit… 0.02s
+  ✓ it a deliberately unreleased barrier times out, cleans up and fails… 1.60s
+  - it skips PostgreSQL concurrency proof on the default sqlite profile… 0.02s
+  ✓ it rejects the default sqlite profile before destructive work        0.01s
+  ✓ it detects a negative control that reuses one physical connection    0.03s
+  ✓ it two process actors expose distinct backend PIDs and meet a named… 0.17s
+  ✓ it rejects a missing test-only opt-in even when the database name e… 0.02s
+  ✓ it rejects a non-testing application environment before connecting   0.02s
+  ✓ it rejects an unsafe host even when the database name looks like a…  0.02s
+  ✓ it a killed worker leaves no hanging child or open test transaction  0.11s
+  ✓ it a staged insert and controlled release select the unique-winner…  0.11s
+
+   PASS  Tests\Feature\Evidence\PostgresReactionPinRaceTest
+  ✓ it linearizes concurrent duplicate reaction add as one created and…  0.96s
+  ✓ it linearizes concurrent pin and unpin on the same message           0.97s
+  ✓ it linearizes concurrent remove and add on the same reaction key     1.01s
+  ✓ it linearizes concurrent duplicate pin as one created and one uncha… 1.03s
+
+   PASS  Tests\Feature\Evidence\PostgresMessageRevisionRaceTest
+  ✓ it rejects a concurrent edit at the same expected revision           1.02s
+
+   PASS  Tests\Feature\Evidence\PostgresDirectChannelRaceTest
+  ✓ it converges on one direct channel after two concurrent inserts con… 0.48s
+
+   PASS  Tests\Feature\Evidence\RealtimeRecoveryTraceTest
+  ✓ it drops older, duplicate, and reordered notices and keeps a newer…  0.33s
+  ✓ it refetch equals the converged projection after a missed delete     0.04s
+  ✓ it ignores a buffered create already inside the snapshot window and… 0.04s
+
+  Tests:    1 skipped, 34 passed (175 assertions)
+  Duration: 21.65s
+  Random Order Seed: 1790696525

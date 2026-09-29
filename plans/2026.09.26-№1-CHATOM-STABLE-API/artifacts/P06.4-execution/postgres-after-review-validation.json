@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "command": [
+    "php8.4",
+    "vendor/bin/pest",
+    "tests/Feature/Evidence"
+  ],
+  "database": "chatom_p063_test",
+  "container": "5d0eced0c6793986302257040df85e1b6a12eec2c5780dec624968e78c9f5a62",
+  "port": "32769"
+}

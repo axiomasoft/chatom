@@ -1,0 +1,177 @@
+{"tool":"pint","result":"passed"}Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+   0/836 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 836/836 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors
+
+
+4 files with changes
+====================
+
+1) packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php:47
+
+    ---------- begin diff ----------
+@@ Line 47 @@
+
+         if ($verb !== 'delete') {
+             $channel = $result->channel;
+-            assert($channel !== null);
++            assert($channel instanceof \Chatom\Channels\Models\Channel);
+             PendingEvents::of($context)->add(fn (): ChannelUpdated|ChannelArchived => $verb === 'update'
+                 ? new ChannelUpdated(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)))
+                 : new ChannelArchived(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)), archived: $verb === 'archive'));
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+2) packages/core/src/Channels/Internal/Services/ChannelService.php:167
+
+    ---------- begin diff ----------
+@@ Line 167 @@
+             operation: 'update',
+             attributes: $attributes,
+         );
+-        $channel = $this->finishChannelMutation($channel, $result);
+
+-        return $channel;
++        return $this->finishChannelMutation($channel, $result);
+     }
+
+     /**
+@@ Line 182 @@
+         MemberRole $role = MemberRole::Member,
+         ?Actor $caller = null,
+     ): ChannelMember {
+-        $space = $this->spaceOf($channel);
++        $this->spaceOf($channel);
+         $caller ??= $actor;
+-        $channelId = (string) $channel->getKey();
+-        $userId = $actor->getChatomId();
++        $channel->getKey();
++        $actor->getChatomId();
+
+         $result = $this->runMembershipMutation($channel, 'member.add', $actor, $caller, role: $role);
+
+@@ Line 201 @@
+      */
+     public function removeMember(Channel $channel, Actor $actor, ?Actor $caller = null): void
+     {
+-        $space = $this->spaceOf($channel);
++        $this->spaceOf($channel);
+         $caller ??= $actor;
+         $channelId = (string) $channel->getKey();
+         $userId = $actor->getChatomId();
+@@ Line 237 @@
+         ?int $expectedRevision = null,
+         ?Actor $caller = null,
+     ): ChannelMember {
+-        $space = $this->spaceOf($channel);
++        $this->spaceOf($channel);
+         $caller ??= $actor;
+         $channelId = (string) $channel->getKey();
+         $userId = $actor->getChatomId();
+@@ Line 274 @@
+         ?DateTimeInterface $until = null,
+         ?Actor $caller = null,
+     ): ChannelMember {
+-        $space = $this->spaceOf($channel);
++        $this->spaceOf($channel);
+         $caller ??= $actor;
+-        $channelId = (string) $channel->getKey();
+-        $userId = $actor->getChatomId();
++        $channel->getKey();
++        $actor->getChatomId();
+
+         $result = $this->runMembershipMutation($channel, 'member.mute', $actor, $caller, until: $until);
+
+@@ Line 304 @@
+     public function archive(Channel $channel, Actor $actor, int $expectedRevision): Channel
+     {
+         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'archive');
+-        $channel = $this->finishChannelMutation($channel, $result);
+
+-        return $channel;
++        return $this->finishChannelMutation($channel, $result);
+     }
+
+     /**
+@@ Line 315 @@
+     public function unarchive(Channel $channel, Actor $actor, int $expectedRevision): Channel
+     {
+         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'unarchive');
+-        $channel = $this->finishChannelMutation($channel, $result);
+
+-        return $channel;
++        return $this->finishChannelMutation($channel, $result);
+     }
+
+     /**
+@@ Line 369 @@
+
+         try {
+             $run = $this->runner->run($this->starts->for(operation: $operation, space: $space, actor: $caller, command: new MembershipInput(channelId: (string) $channel->getKey(), space: $space->getId(), member: $member, caller: $caller, role: $role, until: $until, expectedRevision: $expectedRevision), channelType: $channel->type));
+-        } catch (ActionNotAllowedException $exception) {
++        } catch (ActionNotAllowedException) {
+             // Preserve the rejected outcome for the service's audit and existing finisher.
+             return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+ * RemoveUnusedVariableAssignRector
+ * RemoveUnusedVariableInCatchRector
+
+
+3) packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php:49
+
+    ---------- begin diff ----------
+@@ Line 49 @@
+         $this->authorization->handle($context);
+         $current = $this->messages->findWithTrashed(id: $input->messageId, space: $input->space);
+
+-        if ($current === null || $current->trashed()) {
++        if (!$current instanceof \Chatom\Messages\Models\Message || $current->trashed()) {
+             throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
+         }
+         $node = $context->get(ResolvedNode::class);
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+4) packages/core/src/Members/Internal/Pipeline/MembershipMutations.php:62
+
+    ---------- begin diff ----------
+@@ Line 62 @@
+         };
+         $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
+         $member = $result->member;
+-        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member !== null ? (int) $member->revision : null);
++        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member instanceof \Chatom\Members\Models\ChannelMember ? (int) $member->revision : null);
+
+         if ($verb === 'remove') {
+             PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->actors->fromStoredId($userId)));
+@@ Line 69 @@
+
+             return;
+         }
+-        assert($member !== null);
++        assert($member instanceof \Chatom\Members\Models\ChannelMember);
+         PendingEvents::of($context)->add(fn (): MemberAdded|MemberRoleChanged => $verb === 'add'
+             ? new MemberAdded(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member))
+             : new MemberRoleChanged(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member), previousRole: $result->previousRole ?? MemberRole::Member));
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+ [OK] 4 files would have been changed (dry-run) by Rector
+
+Script vendor/bin/rector process --dry-run handling the refactor:check event returned with error code 2
+Script @refactor:check was called via check

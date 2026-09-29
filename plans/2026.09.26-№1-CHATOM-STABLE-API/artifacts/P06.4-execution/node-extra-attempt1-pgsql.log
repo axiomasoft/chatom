@@ -1,0 +1,25 @@
+
+   FAIL  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  ✓ it gives one session the extension transition and the other a repla… 1.14s
+  ⨯ it rejects a node action that waited for a concurrently removed me… 15.52s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Evidence\PostgresExtensionActionRaceTest > it rejec…
+  Failed asserting that 0 is greater than 0.
+
+  at tests/Feature/Evidence/PostgresExtensionActionRaceTest.php:94
+     90▕                 throw new RuntimeException('Node worker returned before waiting for the channel lock: '.$worker->getOutput());
+     91▕             }
+     92▕             usleep(20_000);
+     93▕         } while (microtime(true) < $deadline);
+  ➜  94▕         expect($waiting)->toBeGreaterThan(0);
+     95▕         $race->commit();
+     96▕         $worker->wait();
+     97▕         $result = decodeExtensionActionActor($worker);
+     98▕         expect($result['status'])->toBe('denied')
+
+  1   tests/Feature/Evidence/PostgresExtensionActionRaceTest.php:94
+
+
+  Tests:    1 failed, 1 passed (10 assertions)
+  Duration: 16.70s
+  Random Order Seed: 1790694796

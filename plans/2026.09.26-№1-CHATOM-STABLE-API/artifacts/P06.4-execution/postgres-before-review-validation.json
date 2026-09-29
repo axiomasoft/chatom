@@ -1,0 +1,10 @@
+{
+  "command": [
+    "php8.4",
+    "vendor/bin/pest",
+    "tests/Feature/Evidence"
+  ],
+  "exit_code": 0,
+  "db_profile": "disposable PostgreSQL 17 / chatom_p063_test",
+  "isolation": "guarded _test target; per-test owned schema aliases"
+}

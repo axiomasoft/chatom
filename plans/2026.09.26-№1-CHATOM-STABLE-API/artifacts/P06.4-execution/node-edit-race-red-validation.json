@@ -1,0 +1,24 @@
+[
+  {
+    "operation": "node-edit-race-red",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ExtensionActionIdempotencyTest.php"
+    ],
+    "exit_code": 0,
+    "log": "node-edit-race-red-sqlite.log"
+  },
+  {
+    "operation": "node-edit-race-red",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresExtensionActionRaceTest.php"
+    ],
+    "exit_code": 2,
+    "log": "node-edit-race-red-pgsql.log"
+  }
+]

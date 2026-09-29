@@ -1,0 +1,38 @@
+[
+  {
+    "log": "composer-check.log",
+    "exit_code": 0,
+    "summaries": [
+      "Tests:    4 skipped, 744 passed (4594 assertions)"
+    ]
+  },
+  {
+    "log": "composer-packages.log",
+    "exit_code": 0,
+    "summaries": [
+      "Tests:    1 skipped, 187 passed (543 assertions)",
+      "Tests:    10 passed (26 assertions)",
+      "Tests:    25 skipped, 587 passed (1832 assertions)",
+      "Tests:    3 skipped, 224 passed (1155 assertions)",
+      "Tests:    1 skipped, 7 passed (21 assertions)",
+      "Tests:    73 passed (109 assertions)",
+      "Tests:    23 passed (55 assertions)",
+      "Tests:    48 passed (1182 assertions)",
+      "Tests:    2 skipped, 79 passed (320 assertions)"
+    ]
+  },
+  {
+    "log": "composer-golden.log",
+    "exit_code": 0,
+    "summaries": [
+      "Tests:    1 skipped, 84 passed (1330 assertions)"
+    ]
+  },
+  {
+    "log": "pipelines-graph.log",
+    "exit_code": 0,
+    "summaries": [
+      "Tests:    2 passed (26 assertions)"
+    ]
+  }
+]

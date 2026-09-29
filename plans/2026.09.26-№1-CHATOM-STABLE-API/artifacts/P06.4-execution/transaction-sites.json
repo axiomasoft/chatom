@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "OutboundIntent::stage",
+        "--",
+        "packages/core/src"
+      ],
+      "exit_code": 0,
+      "stdout": "packages/core/src/Operations/Internal/Pipeline/Stages/RecordOutboxIntents.php:30:            OutboundIntent::stage(\n"
+    },
+    {
+      "command": [
+        "git",
+        "grep",
+        "-nE",
+        "SpaceTransactions|->run\\(",
+        "--",
+        "packages/core/src/Messages/Internal/Services/MessageService.php"
+      ],
+      "exit_code": 0,
+      "stdout": "packages/core/src/Messages/Internal/Services/MessageService.php:30:use Chatom\\Spaces\\Contracts\\SpaceTransactions;\npackages/core/src/Messages/Internal/Services/MessageService.php:41:        private SpaceTransactions $transactions,\npackages/core/src/Messages/Internal/Services/MessageService.php:60:            $operation = $this->runner->run($this->starts->for(\npackages/core/src/Messages/Internal/Services/MessageService.php:117:        $operation = $this->runner->run($this->starts->for(\npackages/core/src/Messages/Internal/Services/MessageService.php:135:        $operation = $this->runner->run($this->starts->for(\npackages/core/src/Messages/Internal/Services/MessageService.php:156:        $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {\n"
+    },
+    {
+      "command": [
+        "git",
+        "grep",
+        "-n",
+        "transactions->run",
+        "--",
+        "packages/core/src/Messages/Internal/Services/MessageService.php"
+      ],
+      "exit_code": 0,
+      "stdout": "packages/core/src/Messages/Internal/Services/MessageService.php:156:        $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {\n"
+    }
+  ],
+  "interpretation": "OutboundIntent staging has one actual call. MessageService retains SpaceTransactions only for purge. The broad ->run pattern also matches the required operation runner calls; exact transactions->run finds purge only."
+}

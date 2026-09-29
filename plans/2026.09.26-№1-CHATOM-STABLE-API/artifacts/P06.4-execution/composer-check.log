@@ -1,0 +1,963 @@
+> vendor/bin/pint --test
+{"tool":"pint","result":"passed"}> vendor/bin/phpstan analyse --memory-limit=1G
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+   0/836 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 836/836 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors
+
+> vendor/bin/rector process --dry-run
+
+ [OK] Rector is done!
+
+> @php scripts/generate-api-reference.php --check
+{
+    "ok": true,
+    "errors": []
+}
+> @php scripts/generate-config-schema.php --check
+config-schema: 5 packages OK (attachments, core, forum, voice-message, webhooks)
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Golden\RestGoldenTest
+  ✓ it every route has golden coverage                                   0.12s
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.18s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.suc… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.in… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.succ… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.attach… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.reads.store.err… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.store… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.su… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.err… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.presence.online… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.pins.store.erro… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.su… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.member… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.reads.unread.su… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.recove… 0.16s
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.16s
+  ✓ it preserves the REST contract with dataset "chatom.forum.categorie… 0.16s
+  ✓ it preserves the REST contract with dataset "chatom.messages.update… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.archiv… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.destro… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.mentions.index.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.messages.store.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.unarch… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.fl… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.e… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.pins.s… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.index.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.search… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.channels.store.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.messages.destro… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.update… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.search.su… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.re… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.messages.index.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.sh… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.nodes.actions.s… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.ac… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.typing.start.er… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.presence.heartb… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.reactions.destr… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.typing.stop.suc… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.channels.show.s… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.pins.destroy.er… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.flags.res… 0.16s
+  ✓ it preserves the REST contract with dataset "chatom.forum.tags.inde… 0.16s
+  ✓ it preserves the REST contract with dataset "chatom.forum.topics.st… 0.14s
+  ✓ it preserves the REST contract with dataset "chatom.forum.messages.… 0.15s
+  ✓ it preserves the REST contract with dataset "chatom.forum.subscript… 0.14s
+
+   PASS  Tests\Golden\AttachmentGoldenTest
+  ✓ it preserves the committed attachment upload REST contract           0.22s
+  ✓ it preserves the mapped attachment failure contract with dataset "s… 0.10s
+  ✓ it preserves the mapped attachment failure contract with dataset "d… 0.10s
+
+   PASS  Tests\Golden\EventGoldenTest
+  ✓ it preserves all registered wire event contracts                     0.29s
+
+   WARN  Tests\Golden\SchemaGoldenTest
+  - it preserves the PostgreSQL default space schema → Schema golden re… 0.05s
+
+   PASS  Tests\Golden\NormalizerTest
+  ✓ it sorts only explicitly documented unordered collections before as… 0.01s
+  ✓ it normalizes repeated identities, links and noise while preserving… 0.01s
+
+   PASS  Tests\Unit\Operations\Pipeline\SignalsTest
+  ✓ it keeps the failed stage in protected traces and outside metric labels
+  ✓ it attempts the failure signal even when the exception reporter thr… 0.02s
+
+   PASS  Tests\Unit\Configuration\DefinitionReadersTest
+  ✓ it aggregates invalid roles, action names and action-list shapes
+  ✓ it collects definition field and cross-field errors before constructing a safe placeholder
+  ✓ it reads a role to action-list map without losing grants
+
+   PASS  Tests\Unit\Configuration\DefinitionsCacheTest
+  ✓ it writes and hydrates definitions only for the same fingerprint an… 0.01s
+  ✓ it fingerprints associative key and section order independently but retains list order, values and context
+  ✓ it refuses closures and objects in raw configuration instead of fingerprinting them as empty maps with (Closure Object ()) #1
+  ✓ it refuses closures and objects in raw configuration instead of fingerprinting them as empty maps with (Closure Object ()) #2
+
+   PASS  Tests\Unit\Configuration\DefinitionsCodecTest
+  ✓ it round trips nested objects, enums and marker-like map keys losslessly
+  ✓ it refuses nested closures instead of losing executable state
+  ✓ it refuses object state outside promoted constructor parameters
+
+   PASS  Tests\Unit\Configuration\SectionCompilerTest
+  ✓ it refuses unsafe production settings without an override
+  ✓ it rejects duplicate settings producers
+  ✓ it collects each callback exceptions at the item path
+  ✓ it compiles env integers, missing values and nullable defaults without a container
+  ✓ it rejects a section returning a different settings class
+  ✓ it records unsafe paths in local and explicitly allowed production with ('production', true)
+  ✓ it records unsafe paths in local and explicitly allowed production with ('local', false)
+  ✓ it aggregates all eleven problems by path with suggestions and no secret values
+
+   PASS  Tests\Unit\Configuration\CoreSectionsTest
+  ✓ it compiles all sixteen core sections with bounded message defaults
+
+   PASS  Tests\Unit\Operations\Pipeline\PipelineCompilerTest
+  ✓ it rejects contributed database effects before receipt work while preserving core locks
+  ✓ it permits only the internal targeted unsafe replacement
+  ✓ it reports every problem in one sorted exception
+  ✓ it compiles the accepted core chain and anchored contributions
+  ✓ it requires exactly one core persist stage
+  ✓ it resets errors between compilations
+  ✓ it rejects stages after a terminal core stage
+  ✓ it is deterministic across registration order with (false)
+  ✓ it is deterministic across registration order with (true)
+
+   PASS  Tests\Unit\Operations\Pipeline\OperationRunnerTest
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "project rollback"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "validate failure"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "receipt rollback and deferred exception"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "happy path"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "isolated after-commit failure"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "unchanged skips projections and effects"
+  ✓ it cleans up after-commit transaction leaks and preserves the committed rows
+  ✓ it cleans up a transaction leaked before the operation transaction begins
+  ✓ it continues after-commit stages even when reporting and completion telemetry throw
+  ✓ it applies channel type and space conditions
+  ✓ it freezes the change flag after completion even when the last phase was persist
+  ✓ it waits for outer commit and discards after-commit work on outer rollback
+  ✓ it freezes the command after operation completion
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('voice-message.probe', 'change-space', 'changed the target space')
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('core.attach-nodes', 'open-tx', 'left the transaction level at…cted 1')
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('attachments.persist', 'replace-late', 'only prepare and validate may')
+  ✓ it refuses absent facts
+  ✓ it retries a failed receipt and replays a committed receipt without side effects
+  ✓ it allows unchanged only during persist with (Chatom\Operations\Pipeline\Phase Enum (Prepare, 'prepare'))
+  ✓ it allows unchanged only during persist with (Chatom\Operations\Pipeline\Phase Enum (Project, 'project'))
+  ✓ it protects write-once facts
+
+   PASS  Tests\Unit\Configuration\CompanionSectionsTest
+  ✓ it aggregates invalid companion values without clamps or disabled z… 0.01s
+  ✓ it validates complete attachment override maps before applying an unsafe lift
+  ✓ it compiles the nine companion sections with bounded defaults
+
+   PASS  Tests\Consumers\Docs\DocsClaimGateTest
+  ✓ deliberately broken command, import, link and target-as-current are… 0.01s
+  ✓ current documentation claims bind packed artifacts and pass the rel… 0.01s
+  ✓ API-reference inputs are a subset of the P07 public inventory
+
+   PASS  Tests\Consumers\Laravel\LaravelReferenceConsumerTest
+  ✓ the packed Laravel comments receipt is green and bound to the P09 core cell
+
+   PASS  Tests\Consumers\Docs\GovernanceInventoryTest
+  ✓ governance inventory has a file or an omission reason
+
+   PASS  Tests\Consumers\Docs\GeneratedApiReferenceTest
+  ✓ public-export generator is byte-identical across two runs
+  ✓ generated PHP and TS export pages equal the approved P07 inventory   0.01s
+
+   PASS  Tests\Consumers\TypeScript\ExampleSurfaceTest
+  ✓ the TypeScript and forum examples import packed package names
+
+   PASS  Tests\Consumers\TypeScript\TypeScriptReferenceConsumerTest
+  ✓ the packed TypeScript and forum receipt is green
+
+   PASS  Tests\Consumers\Laravel\ExampleSurfaceTest
+  ✓ the Laravel comments example uses only documented public seams
+
+   PASS  Tests\Performance\QueryPathTest
+  ✓ it pages QRY-PIN without a per-pin query                             0.24s
+  ✓ it pages QRY-MEMBERSHIP without loading the whole roster (CH-107)    0.16s
+  ✓ it runs channel search (QRY-ID-STRATEGY uses the suite id strategy)  0.17s
+  ✓ it keeps QRY-CHANNEL-LIST query count independent of membership car… 0.19s
+  ✓ it computes QRY-UNREAD in one statement regardless of membership co… 0.17s
+  ✓ it pins the environment manifest for every QRY-* number              0.17s
+  ✓ it orders QRY-FORUM-FEED by rank key plus channel_id                 0.17s
+  ✓ it keeps QRY-HISTORY-FIRST query count independent of channel depth  0.17s
+  ✓ it batches QRY-REACTION own-reactions for a history page             0.16s
+  ✓ it keeps QRY-EXT-VIEWER query count flat as the page grows (A15)     0.16s
+  ✓ it derives a query-count ceiling from a repeated series (median × 1… 0.16s
+  ✓ it keeps QRY-CHANNEL-LIST on an exists membership predicate without… 0.16s
+  ✓ it batches QRY-POLL-VIEWER for the page instances (A15)              0.17s
+  ✓ it claims QRY-OUTBOX-DUE with a single due-row read                  0.17s
+  ✓ it runs QRY-FORUM-SEARCH as one bounded document query               0.17s
+
+   PASS  Tests\Performance\JsonFilterAbsenceTest
+  ✓ it records QRY-JSON-FILTER absence: query owners do not contain JSO… 0.06s
+
+   WARN  Tests\Performance\PostgresContentionTest
+  - it records independent-session lock wait on OPS-SEND and none on QR… 0.21s
+  - it records SKIP LOCKED so a second due-claim session does not wait…  0.20s
+
+   WARN  Tests\Performance\PostgresPlanTest
+  - it records a PostgreSQL plan for each critical QRY-* owner → Postgr… 0.16s
+
+   PASS  Tests\Arch\NoRawSavepointTest
+  ✓ it reports the exact line of a raw-savepoint fixture                 0.08s
+  ✓ it keeps raw savepoints and connection transactions inside their ow… 1.06s
+
+   PASS  Tests\Arch\GlossaryTest
+  ✓ retired glossary names do not appear in code, contracts, clients or… 5.55s
+  ✓ glossary mutation: retired names in a fixture are reported           0.01s
+
+   PASS  Tests\Arch\PackageBoundaryTest
+  ✓ negative control: a synthetic companion import would fail the boundary scan
+  ✓ packages/core source never imports companion namespaces              0.01s
+
+   PASS  Tests\Arch\SafeDefaultsTest
+  ✓ it keeps every numeric setting bounded
+  ✓ it detects each violation class (negative control)
+
+   PASS  Tests\Arch\ApiClassificationTest
+  ✓ it reports every rule on the negative fixtures                       0.05s
+  ✓ it classifies every public type and leaks nothing across layers or…  1.83s
+
+   PASS  Tests\Arch\ProviderRegistrationTest
+  ✓ it registers each package publish group commands sections and optim… 0.02s
+
+   PASS  Tests\Arch\ContractsTest
+  ✓ domain exceptions extend the base ChatomException                    0.02s
+  ✓ enums live in the Enums namespace
+  ✓ contracts are interfaces
+
+   PASS  Tests\Arch\NoRuntimeConfigTest
+  ✓ it reads configuration only through compiled settings                0.87s
+  ✓ it detects every rule on the fixtures (negative control)
+
+   PASS  Tests\Arch\ArchTest
+  ✓ no debugging leftovers                                               1.83s
+  ✓ strict types everywhere                                              1.04s
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ negative control: double-table                                       0.01s
+  ✓ negative control: npm names are owned by their actual package direc… 0.01s
+  ✓ AST scan detects named command attributes, config keys and publish…  0.01s
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.01s
+  ✓ surface globs cannot overlap a foreign exact declaration             0.01s
+  ✓ missing ownership declarations fail closed                           0.01s
+  ✓ negative control: undeclared-command                                 0.01s
+  ✓ ownership gate: live surfaces have strict ownership                  0.99s
+  ✓ negative control: dynamic declarations remain unresolved             0.01s
+  ✓ negative control: foreign-namespace                                  0.01s
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ residue terminology renames preserve the inventory and reject large… 0.03s
+  ✓ core companion residue matches the shrink-only inventory             0.06s
+
+   PASS  Tests\Arch\LegacyRegistrationTest
+  ✓ each Legacy seam has a documented removal owner
+  ✓ negative control: a direct chatom.* write is reported
+  ✓ only LegacyRegistration writes core chatom.* configuration           0.01s
+
+   PASS  Tests\Arch\ContainerLifecycleTest
+  ✓ it has no static properties in package source                        0.57s
+  ✓ it keeps lifecycle dependencies out of package singletons            0.01s
+  ✓ it detects singleton request capture and static properties exactly   0.01s
+  ✓ it registers companion driver factories on every new scope           0.01s
+  ✓ it shares immutable definitions and resets the driver cache per sco… 0.01s
+  ✓ it keeps scoped dependencies out of singleton object graphs          0.01s
+
+   PASS  Tests\Arch\ArchitectureGatesTest
+  ✓ L2: engine composer.json does not require a companion
+  ✓ L4 mutation: injected foreign-table write is detected, then core st… 0.01s
+  ✓ L1 mutation: injected core→companion import is detected, then the l… 0.01s
+  ✓ L4: core does not write companion-owned tables                       0.02s
+  ✓ D21 mutation: a stray top-level namespace and a duplicate short name are detected
+  ✓ companions require the engine and only forum and voice-message may require attachments
+  ✓ resources do not query or persist
+  ✓ D21: every core file lives in a declared module and no type is declared twice
+  ✓ resource-query mutation is detected, then live resources stay clean
+  ✓ the provider facade guard permits binding a port whose name ends in Gate
+  ✓ invalid-provider mutation is detected, then live providers stay clean
+  ✓ L3: companions do not import internal core prefixes
+  ✓ providers keep I/O out of register()
+  ✓ L3 mutation: injected internal-core import is detected, then companions stay clean
+
+   PASS  Tests\Arch\ErrorCodesTest
+  ✓ it rejects successful transition outcomes as exception identities
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "malformed code"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "payload"
+  ✓ it rejects unsafe diagnostic contexts and malformed codes with dataset "secret"
+  ✓ it keeps error codes unique and owned by their package               0.67s
+  ✓ it carries stable identity and safe context with the original cause
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it keeps every php-api.json manifest in sync with the code           1.54s
+  ✓ it identifies package ownership below a parent directory also named… 0.01s
+  ✓ it preserves declared self separately from an explicit class return… 0.01s
+
+   PASS  Tests\Arch\ForumStructureTest
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteTally"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Taxonomy\ForumTagRuleValidator"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Taxonomy\ForumTaxonomyController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumCategoryResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumCategoryTagRuleReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroupMember"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Topics\ForumTopic"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTopicTag"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTopicTagStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Actions\Topics\CreateTopicAction"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\ForumVoteAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Taxonomy\ForumTagResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Votes\ForumMessageVoteStat"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Enums\Taxonomy\ForumTagType"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\CastVoteCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Topics\ForumTopicResource"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Votes\CastVoteRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Actions\Votes\CastVoteAction"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Topics\ForumTopicAuthorization"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Taxonomy\ForumTagReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Votes\ForumVoteProjection"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Topics\ForumTopicReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteStoreRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Requests\Topics\CreateTopicRequest"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Services\Votes\WilsonScore"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Data\Topics\CreateTopicCommand"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Votes\ForumVoteController"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Resources\Votes\ForumPostVote"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumTagGroup"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Repositories\Votes\ForumVoteReadRepository"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategory"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Models\Taxonomy\ForumCategoryTagRule"
+  ✓ it places every forum class under its tech-folder/Domain-subfolder namespace with dataset "Http\Controllers\Topics\ForumTopicController"
+  ✓ it keeps the ForumServiceProvider at the package src root namespace
+  ✓ it leaves no forum class in a flat tech-folder namespace after the relocation
+  ✓ it keeps the forum Schema namespace FLAT (no domain subfolder, like core)
+
+   PASS  Tests\Feature\Lifecycle\HttpLifecycleTest
+  ✓ it isolates actors spaces and the public realtime state across two…  0.08s
+  ✓ it retains test database ownership through definitions and request…  0.05s
+
+   PASS  Tests\Feature\Configuration\ProductionGuardTest
+  ✓ it aggregates invalid overrides across spaces and validates attachm… 0.05s
+  ✓ it allows explicitly accepted production risk and records every uns… 0.05s
+  ✓ it reports each enabled unsafe limit in the doctor JSON configurati… 0.05s
+  ✓ it rejects all unsafe limits in production without explicit accepta… 0.05s
+  ✓ it allows local unsafe settings while retaining bounded space overr… 0.05s
+
+   PASS  Tests\Feature\Api\ActorRefTypesTest
+  ✓ it keeps overlapping ids distinct across actor types                 0.01s
+  ✓ it rejects actors that no configured provider recognizes             0.01s
+
+   PASS  Tests\Feature\Configuration\DefinitionsLoaderTest
+  ✓ it hydrates the entire runtime graph losslessly from the optimized…  0.04s
+  ✓ it ignores a cache when live configuration changes and clears it on… 0.03s
+  ✓ it resolves one definitions generation and recompiles the same dige… 0.01s
+
+   PASS  Tests\Feature\Operations\ReceiptWorkSavepointTest
+  ✓ it discards after-commit callbacks registered by rolled-back receip… 0.19s
+  ✓ it runs successful receipt callbacks once after the outer commit an… 0.16s
+  ✓ it runs successful receipt callbacks once after the outer commit an… 0.19s
+  ✓ it discards leaked receipt levels and keeps the callers transaction… 0.30s
+  ✓ it discards failed SQL work callbacks before the caller can commit   0.23s
+  ✓ it binds the real receipt gate and distinguishes fresh work from re… 0.21s
+  ✓ it binds the real receipt gate and distinguishes fresh work from re… 0.19s
+
+   PASS  Tests\Feature\Operations\SpaceTransactionsTest
+  ✓ it routes both real transaction ports and discards callbacks for ne… 0.01s
+  ✓ it rolls back every level leaked by a failing run without touching…  0.01s
+  ✓ it rolls back every level leaked by a failing run without touching…  0.01s
+  ✓ it rolls back leaked stage writes while preserving already committe… 0.01s
+
+   PASS  Tests\Feature\Lifecycle\QueueLifecycleTest
+  ✓ it resets scoped services and public facade state between database…  0.10s
+
+   PASS  Tests\Feature\Configuration\ChatomConfigTest
+  ✓ it reports invalid overrides on the next resolution                  0.01s
+  ✓ it rebuilds typed settings after a test overrides configuration      0.01s
+
+   PASS  Tests\Feature\Operations\PipelineDefinitionsCacheTest
+  ✓ it rejects a legacy registration for an unknown operation            0.01s
+  ✓ it round trips a populated graph and hydrates it without compiling…  0.03s
+  ✓ it optimizes the graph and resolves the runner and inspection comma… 0.02s
+  ✓ it never reads or writes a cache with bound unsafe overrides         0.01s
+  ✓ it pins space contributions after the final id is set and freezes t… 0.01s
+
+   PASS  Tests\Feature\Api\ApplicationApiTest
+  ✓ it exposes message commands and queries without returning models     0.06s
+  ✓ it exposes reaction and pin commands with matching queries           0.07s
+  ✓ it includes attachment contributions in sent, found, and history me… 0.07s
+  ✓ it exposes member commands and reports domain errors as ChatomExcep… 0.06s
+  ✓ it exposes space and channel commands and queries through views      0.05s
+  ✓ it exposes mention and read-state queries with a read command        0.06s
+  ✓ it exposes realtime commands and queries with typed actors           0.07s
+  ✓ it maps document action failures to the public Chatom exception hie… 0.05s
+
+   PASS  Tests\Feature\Lifecycle\QueueRestartTest
+  ✓ it stops on queue restart and processes the remaining job with iden… 0.04s
+
+   PASS  Tests\Feature\Configuration\OptimizeDefinitionsCommandTest
+  ✓ it registers the compiled definitions command with framework optimi… 0.03s
+  ✓ it reports invalid configuration as a failed optimize command        0.02s
+
+   PASS  Tests\Integration\SpaceTablesBuilderTest
+  ✓ it omits the attachments table when the attachments feature is off   0.01s
+  ✓ it carries the space discriminator on the prefixed channels and mes… 0.01s
+  ✓ it carries the space discriminator on the prefixed channels and mes… 0.01s
+  ✓ it omits extra_data when the space disables the extra_data feature   0.01s
+  ✓ it adds extra_data when the space has the extra_data feature enable… 0.01s
+  ✓ it builds the full prefixed schema under the ulid id strategy        0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it creates every prefixed per-space table for a members space with…  0.01s
+  ✓ it drops every prefixed table via dropAll                            0.01s
+  ✓ it builds the prefixed messages table with its key columns           0.01s
+  ✓ it omits the reactions table when the reactions feature is off       0.01s
+  ✓ it omits the pins table when the pins feature is off                 0.01s
+  ✓ it builds the full prefixed schema under the bigint id strategy wit… 0.01s
+  ✓ it omits the members table when members are disabled                 0.01s
+
+   PASS  Tests\Integration\BroadcastDomainEventsTest
+  ✓ it broadcasts reaction.added with message_id, channel_id, emoji and… 0.06s
+  ✓ it broadcasts message.deleted with id, channel_id and scope on dele… 0.06s
+  ✓ it broadcasts message.updated with the right id, channel_id and bod… 0.06s
+  ✓ it does NOT broadcast a second reaction.added on an idempotent re-a… 0.06s
+  ✓ it emits exactly one message.created on send and the subscriber nev… 0.06s
+  ✓ it broadcasts member.removed with channel_id and user_id when a mem… 0.06s
+  ✓ it does NOT broadcast message.read when the channel type has readEv… 0.05s
+  ✓ it broadcasts member.added with channel_id, user_id and role when a… 0.05s
+  ✓ it broadcasts reaction.removed with message_id, channel_id, emoji a… 0.06s
+  ✓ it broadcasts message.read exactly once on a cursor advance and not… 0.05s
+  ✓ it fires MessagesRead exactly once on a cursor advance and stays si… 0.06s
+  ✓ it neither fires MessagesRead nor broadcasts message.read when re-m… 0.05s
+  ✓ it broadcasts message.read on a forward read when the channel type…  0.05s
+
+   PASS  Tests\Integration\AttachmentPurgeLifecycleTest
+  ✓ it waits for pending delivery but lets suppressed delivery release…  0.11s
+  ✓ it retains the message and attachment reference until blob deletion… 0.10s
+
+   PASS  Tests\Integration\SpaceConnectionIsolationTest
+  ✓ it rejects a model that would write on a different connection than…  1.58s
+  ✓ it keeps overlapping ids on two named connections physically isolat… 3.24s
+  ✓ it lets an explicit alias share the named connection and channel ro… 1.61s
+  ✓ it does not create tables on another named connection                1.55s
+  ✓ it fails closed when the named connection is not declared            0.05s
+  ✓ it keeps forum moderation and flag rows in the forum space transact… 1.69s
+
+   PASS  Tests\Integration\DefaultSpaceModelsTest
+  ✓ it resolves Channel::messages() through the config model map         0.07s
+  ✓ it casts Message.type and Message.status to their enums              0.05s
+  ✓ it resolves the Channel hasMany relations (members, messages, pins)  0.05s
+  ✓ it round-trips the settings json array on Channel                    0.05s
+  ✓ it casts ChannelMember.channel_role to the MemberRole enum           0.05s
+  ✓ it round-trips extra_data on Message too                             0.05s
+  ✓ it round-trips the payload json array on OutboxMessage and WebhookD… 0.05s
+  ✓ it creates a Mention without an updated_at column                    0.05s
+  ✓ it round-trips the meta json array on Attachment                     0.05s
+  ✓ it resolves Pin belongsTo channel and message                        0.05s
+  ✓ it persists and reads back the extra_data escape hatch               0.05s
+  ✓ it resolves the webhook endpoint/delivery relations                  0.05s
+  ✓ it generates a string uuid7 key on create under the default strateg… 0.05s
+  ✓ it round-trips the reaction_summary json array on Message            0.05s
+  ✓ it creates a Pin without created_at/updated_at columns               0.05s
+  ✓ it leaves extra_data null-safe when never set                        0.04s
+  ✓ it casts the boolean columns to real bools after a round-trip        0.05s
+  ✓ it does not overwrite an explicitly supplied key                     0.05s
+  ✓ it creates a Reaction without an updated_at column                   0.05s
+  ✓ it casts Attachment.type to the AttachmentType enum                  0.05s
+  ✓ it casts datetime columns to Carbon instances                        0.05s
+  ✓ it resolves ChannelMember belongsTo channel                          0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it marks the model non-incrementing with a string key type under uu… 0.05s
+  ✓ it resolves Message belongsTo channel, hasMany reactions/attachment… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "me… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "at… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "ch… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "re… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "pi… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "we… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "me… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "ou… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "me… 0.05s
+  ✓ it resolves getTable() from config for every model with dataset "we… 0.05s
+  ✓ it honours a config override of a table name                         0.05s
+
+   PASS  Tests\Integration\ViewerProjectionReadPathTest
+  ✓ it nests poll voted/option_ids for the acting viewer on GET history  0.08s
+  ✓ it sets read false for every foreign message when the viewer has ne… 0.07s
+  ✓ it carries read alongside own_reactions and poll viewer_state on th… 0.07s
+  ✓ it shows a forum reader NO foreign viewer_state (per-distinct-viewe… 0.09s
+  ✓ it keeps the GET history query count flat as the page grows (no per… 0.15s
+  ✓ it adds exactly one query to the projection hook for the read overl… 0.07s
+  ✓ it omits read on the viewer own message and emits it on a foreign o… 0.07s
+  ✓ it shows each distinct viewer ONLY their own reactions               0.06s
+  ✓ it keys projection by (message, instance) so a shared instance_id n… 0.07s
+  ✓ it declares PollHandler as a ProvidesViewerProjection capability     0.05s
+  ✓ it nests both own_reactions and poll state on the same message       0.07s
+  ✓ it computes viewer_state with batched queries that do not scale per… 0.11s
+  ✓ it adds a bounded, page-size-independent query cost for the read ov… 0.11s
+  ✓ it omits the read overlay on a silent foreign message (parity with…  0.07s
+  ✓ it never persists viewer_state to the poll instance row (canonical…  0.07s
+  ✓ it omits the read overlay when no channelId is supplied (standalone… 0.06s
+  ✓ it agrees with the real markRead cursor and unreadCount (overlay↔cu… 0.07s
+  ✓ it omits an instance the viewer never voted on from the projection…  0.07s
+  ✓ it shows two members at different cursors different read flags on t… 0.06s
+  ✓ it shows each distinct viewer ONLY their own poll vote (no cross-vi… 0.08s
+  ✓ it projects poll viewer-state for many instances in ONE batched que… 0.09s
+  ✓ it shows a non-voting viewer no poll viewer_state while the shared…  0.07s
+  ✓ it never persists the read overlay: reading history leaves message…  0.06s
+  ✓ it returns an empty projection for a blank viewer or an empty id se… 0.05s
+  ✓ it nests the acting viewer poll voted/option_ids on GET forum topic… 0.09s
+  ✓ it nests own_reactions for the acting viewer on GET history          0.06s
+  ✓ it omits the read overlay for a viewer who can view but is not a me… 0.06s
+  ✓ it omits own_reactions and poll state when the viewer has no reacti… 0.06s
+  ✓ it sets read true for messages at/under the cursor and false for ne… 0.07s
+  ✓ it surfaces the per-viewer voted on a FRESH read with no prior vote… 0.07s
+
+   PASS  Tests\Integration\Repair\CompanionRepairTest
+  ✓ it rebuilds forum vote stats from ballots and refuses the default s… 0.06s
+  ✓ it rebuilds forum search documents from the post body                0.05s
+  ✓ it rebuilds forum rank keys from stored scores without inventing sc… 0.05s
+  ✓ it rebuilds poll tallies from ballots and keeps closed without stor… 0.05s
+
+   PASS  Tests\Integration\CoreOnlyCapabilityTest
+  ✓ it serves nonempty history without querying a missing attachments t… 0.08s
+  ✓ it reports disabled attachments in compiled capability state and di… 0.05s
+  ✓ it does not treat disabled attachments as readable in the capabilit… 0.05s
+
+   PASS  Tests\Integration\SpaceMigrationGeneratorTest
+  ✓ it writes a syntactically valid PHP migration file                   0.03s
+  ✓ it refuses to overwrite an existing migration without force          0.01s
+  ✓ it substitutes the space prefix into the generated filename          0.01s
+  ✓ it overwrites an existing migration when force is passed             0.01s
+  ✓ it generates a timestamped migration file in the configured temp pa… 0.01s
+  ✓ it builds and tears down the prefixed schema through the loaded gen… 0.02s
+  ✓ it rejects a prefix-less default-style space                         0.01s
+
+   PASS  Tests\Integration\ContractFixtureParityTest
+  ✓ shared contract fixtures normalize identically on PHP (P02.4)        0.01s
+  ✓ contract fixture negative control fails when expectation is mutated… 0.01s
+
+   PASS  Tests\Integration\ConfigurationCompilerTest
+  ✓ it yields the same digest for a json-round-tripped config array      0.01s
+  ✓ it accepts an explicit alias of the default space                    0.01s
+  ✓ it rejects an invalid SQL table identifier                           0.01s
+  ✓ it rejects an unregistered namespaced extension config key           0.01s
+  ✓ it rejects mutation of a frozen compiled space                       0.01s
+  ✓ it rejects a second shared-table space that is not an alias          0.01s
+  ✓ it rejects an unknown core config key                                0.01s
+  ✓ it compiles the live config into a frozen snapshot without querying… 0.01s
+  ✓ it freezes the compiled connection so a later database.default chan… 0.01s
+  ✓ it accepts two spaces with the same table names on distinct named c… 0.01s
+  ✓ it does not let a retained builder mutate the compiled snapshot      0.01s
+
+   PASS  Tests\Integration\ConfigurationGraphCodecTest
+  ✓ it round trips the complete compiled application graph without drop… 0.02s
+
+   PASS  Tests\Integration\AltIdStrategyMigrationsTest
+  ✓ it builds the full default-space schema under an alternative id str… 0.08s
+  ✓ it builds the full default-space schema under an alternative id str… 0.08s
+
+   PASS  Tests\Integration\DomainViewWireTest
+  ✓ it preserves persisted array-object extra data in events and wire s… 0.07s
+  ✓ it distinguishes reaction rows from aggregates and preserves the ev… 0.06s
+  ✓ it preserves primitive forward and backward cursor coordinates when… 0.05s
+  ✓ it reads a bounded message batch in request order with one message…  0.06s
+  ✓ it keeps message event snapshots immutable and serializes raw nulla… 0.06s
+  ✓ it keeps pin and mention row identities and omits unloaded nested m… 0.07s
+
+   PASS  Tests\Integration\ExtensionActionRoundTripTest
+  ✓ it advances the child row and returns the actor projection on a rea… 0.07s
+  ✓ it short-circuits a retried key directly through the service withou… 0.06s
+  ✓ it rejects a body missing the required action_id and idempotency_ke… 0.06s
+  ✓ it does not double-apply a retried idempotency key and fires no sec… 0.07s
+  ✓ it denies the action with 403 and changes nothing for an unauthoriz… 0.06s
+  ✓ it denies the action with 403 and changes nothing for an unauthoriz… 0.06s
+  ✓ it denies the action with 403 and changes nothing for an unauthoriz… 0.06s
+  ✓ it advances again under a different idempotency key from a differen… 0.07s
+  ✓ it returns 404 for an action on an unknown instanceId                0.06s
+  ✓ it fans extension.updated after commit with the exact aggregate pay… 0.06s
+  ✓ it reconciles stateful child rows on edit: add creates, change upda… 0.07s
+  ✓ it returns 422 for an action on a render-only / non-interactive ext… 0.06s
+  ✓ it conflicts when the same key carries a different action and write… 0.06s
+  ✓ it fires no extension.updated for an action that yields no state ch… 0.06s
+
+   PASS  Tests\Integration\ErrorContractTest
+  ✓ it 403s action_not_allowed unarchiving a channel as a member withou… 0.06s
+  ✓ it 403s not_a_member marking a channel read as an outsider           0.05s
+  ✓ it 403s not_a_member on the message index as an outsider             0.05s
+  ✓ it 403s not_a_member starting typing as an outsider                  0.05s
+  ✓ it 403s action_not_allowed editing another member message (not the…  0.05s
+  ✓ it 403s not_a_member showing a channel as an outsider                0.05s
+  ✓ it renders companion failures by their own identity and transport-n… 0.05s
+  ✓ it renders companion failures by their own identity and transport-n… 0.05s
+  ✓ it renders companion failures by their own identity and transport-n… 0.05s
+  ✓ it renders companion failures by their own identity and transport-n… 0.05s
+  ✓ it 403s action_not_allowed deleting a channel as a member without t… 0.05s
+  ✓ it serves a domain JSON 404, not the default Laravel ModelNotFound…  0.05s
+  ✓ it 403s action_not_allowed adding a member as a member without the…  0.05s
+  ✓ it returns the SAME 404 contract form for an unknown message as for… 0.05s
+  ✓ it lets the owner update the channel — proving the 403 is the missi… 0.06s
+  ✓ it 403s action_not_allowed archiving a channel as a member without…  0.05s
+  ✓ it lets a moderator delete another member message (delete_any grant… 0.06s
+  ✓ it 404s message_not_found when deleting an unknown message as a cha… 0.05s
+  ✓ it 403s action_not_allowed removing a member as a member without th… 0.05s
+  ✓ it uses DISTINCT 403 codes for a grant denial vs a membership denia… 0.05s
+  ✓ it 403s action_not_allowed updating a channel as a member without t… 0.05s
+  ✓ it 403s action_not_allowed deleting another member message without…  0.05s
+  ✓ it 404s message_not_found when editing an unknown message as a chan… 0.05s
+
+   PASS  Tests\Integration\SendExtensionContentTest
+  ✓ it rolls back the whole send when a link-card imageUrl is a javascr… 0.06s
+  ✓ it rolls back the whole send when the message-document is nested pa… 0.05s
+  ✓ it flattens an unregistered-slug rejection to message_rejected at t… 0.05s
+  ✓ it flattens an invalid-payload rejection to message_rejected at the… 0.05s
+  ✓ it persists a message whose content carries a valid registered link… 0.06s
+  ✓ it accepts a valid registered link-card node over HTTP (201)         0.06s
+  ✓ it binds the ExtensionRegistry as a shared singleton seeded with th… 0.07s
+  ✓ it rolls back the whole send when a registered extension payload is… 0.05s
+  ✓ it resolves the DocumentValidator from the container carrying the b… 0.05s
+
+   PASS  Tests\Integration\Pipelines\SendPipelineGraphTest
+  ✓ it prints the approved send graph with all companion contributions   0.01s
+
+   PASS  Chatom\Tests\Feature\CoreOnlyBootTest
+  ✓ engine boots without companion routes or real drivers                0.01s
+
+   PASS  Tests\Integration\DefaultSpaceMigrationsTest
+  ✓ it builds the webhook_deliveries table with its key columns          0.05s
+  ✓ it builds the channels table with its key columns                    0.04s
+  ✓ it creates exactly the configured default-space tables               0.05s
+  ✓ it builds the members table with its key columns                     0.05s
+  ✓ it carries the space discriminator on the shared-schema tables (D12… 0.05s
+  ✓ it carries the space discriminator on the shared-schema tables (D12… 0.05s
+  ✓ it builds the outbox table with its key columns                      0.05s
+  ✓ it builds the messages table with its key columns                    0.05s
+  ✓ it creates every default-space table after migration with ('mention… 0.05s
+  ✓ it creates every default-space table after migration with ('channel… 0.05s
+  ✓ it creates every default-space table after migration with ('message… 0.05s
+  ✓ it creates every default-space table after migration with ('attachm… 0.05s
+  ✓ it creates every default-space table after migration with ('members… 0.05s
+  ✓ it creates every default-space table after migration with ('pins')   0.05s
+  ✓ it creates every default-space table after migration with ('outbox'… 0.05s
+  ✓ it creates every default-space table after migration with ('receipt… 0.05s
+  ✓ it creates every default-space table after migration with ('webhook… 0.05s
+  ✓ it creates every default-space table after migration with ('reactio… 0.05s
+  ✓ it creates every default-space table after migration with ('webhook… 0.05s
+
+   PASS  Tests\Integration\HttpSchemaContractTest
+  ✓ it lists every core route operationId in the OpenAPI document and i… 0.05s
+  ✓ it validates the error envelope and rejects a numeric id             0.25s
+  ✓ it validates live channel and message resources against JSON Schema… 0.08s
+  ✓ it does not treat MessageResource as a second schema owner           0.05s
+
+   PASS  Tests\Integration\PollPresetLayeringTest
+  ✓ it pushes the poll definition into chatom.nodes config without clob… 0.01s
+
+   PASS  Tests\Integration\SpaceScopeBoundaryTest
+  ✓ it 404s unknown_space for an unknown HTTP selector before lookup     0.05s
+  ✓ it lets the owner read the overlapping id on its own space           3.89s
+  ✓ it keeps slow-mode cache claims from crossing overlapping channel i… 3.82s
+  ✓ it keeps typing keys from crossing overlapping channel ids           3.83s
+  ✓ it 404s unknown_space for a non-string HTTP selector                 0.05s
+  ✓ it stamps space on broadcast payloads and never defaults an unknown… 0.05s
+  ✓ it throws UnknownSpaceException for an unknown PHP space selector    0.05s
+  ✓ it does not disclose a foreign overlapping channel id on the wrong…  3.19s
+  ✓ it lets HTTP and PHP agree on an omitted selector as the default sp… 0.05s
+
+   PASS  Tests\Integration\BroadcastViewerReadTest
+  ✓ it fans NEITHER event when re-marking a pre-seeded held position (n… 0.05s
+  ✓ it does NOT fan viewer.read again on a no-op re-mark of the held po… 0.05s
+  ✓ it fans BOTH message.read and viewer.read on a real cursor advance   0.05s
+  ✓ it carries unread_count 0 when the read reaches the latest message   0.05s
+  ✓ it carries unread_count == ReadReceiptService::unreadCount for a pa… 0.06s
+  ✓ it fans NEITHER message.read NOR viewer.read when the type has read… 0.05s
+
+   PASS  Tests\Integration\Pipelines\AllPipelinesGraphTest
+  ✓ it prints all 20 pipelines and matches every new operation to the a… 0.01s
+
+   PASS  Tests\Integration\MessagePipelineTest
+  ✓ it rejects an attachment over the configured size limit              0.05s
+  ✓ it is idempotent on client_message_id: two sends write one row with… 0.06s
+  ✓ it returns a cursor-paginated history newest-first                   0.07s
+  ✓ it does not double-stage the outbox row for an idempotent resend     0.06s
+  ✓ it parses @-mentions from the body into the command, merging caller… 0.05s
+  ✓ it clamps the history limit to the configured maximum                0.05s
+  ✓ it edits a message body, stamps edited_at and fires MessageEdited    0.06s
+  ✓ it rejects a non-member with NotAMemberException                     0.05s
+  ✓ it persists a Sent message and fires MessageSent on the happy path   0.06s
+  ✓ it rejects the send when a contributed validation stage refuses it   0.05s
+  ✓ it rejects a muted member                                            0.05s
+  ✓ it enforces slow mode: a second immediate send is rate-limited       0.06s
+  ✓ it soft-deletes a message and fires MessageDeleted carrying the act… 0.06s
+  ✓ it signs a payload with a deterministic HMAC-SHA256                  0.05s
+  ✓ it rejects a member whose role is not granted send_message           0.06s
+  ✓ it stages a message.created outbox row through the Null-driver side… 0.06s
+
+   PASS  Tests\Integration\ViewerProjectionCapabilitiesTest
+  ✓ it sets can_delete true on the viewer OWN message (DeleteOwnMessage… 0.06s
+  ✓ it matches MessagePolicy across a mixed page for every (viewer, mes… 0.08s
+  ✓ it adds a bounded, page-size-independent overhead for capabilities…  0.07s
+  ✓ it shows a plain member can_delete=false on a FOREIGN message (no D… 0.06s
+  ✓ it keeps the GET history query count flat as the page grows with ca… 0.11s
+  ✓ it omits capabilities for a viewer who is not a member of the chann… 0.08s
+  ✓ it matches MessagePolicy on the viewer OWN message (member)          0.06s
+  ✓ it omits capabilities when no channelId is supplied (standalone for… 0.06s
+  ✓ it matches MessagePolicy on a FOREIGN message for a plain member     0.06s
+  ✓ it never persists capabilities: reading history leaves the message…  0.06s
+  ✓ it shows a moderator can_delete=true on a FOREIGN message (DeleteAn… 0.06s
+  ✓ it sets can_edit true on the viewer OWN message and false on a fore… 0.07s
+  ✓ it matches MessagePolicy on a FOREIGN message for a privileged role… 0.06s
+  ✓ it shows an owner can_delete=true on a FOREIGN message (DeleteAnyMe… 0.06s
+  ✓ it carries capabilities alongside read, own_reactions and poll view… 0.08s
+
+   PASS  Tests\Integration\MakeExtensionCommandTest
+  ✓ it renders a valid handler implementing ExtensionHandler for --inte… 0.04s
+  ✓ it always emits the Vue renderer carrying the required fallbackText  0.02s
+  ✓ it --force prunes the prior child-table migration: exactly one rema… 0.02s
+  ✓ it overwrites an existing extension when --force is passed           0.01s
+  ✓ it rejects an invalid slug that is not vendor.kind lowercase-kebab…  0.01s
+  ✓ it rejects an invalid slug that is not vendor.kind lowercase-kebab…  0.01s
+  ✓ it rejects an invalid slug that is not vendor.kind lowercase-kebab…  0.01s
+  ✓ it rejects an invalid slug that is not vendor.kind lowercase-kebab…  0.02s
+  ✓ it rejects an invalid slug that is not vendor.kind lowercase-kebab…  0.01s
+  ✓ it emits a child-table migration delegating to SpaceTablesBuilder w… 0.01s
+  ✓ it prints the stateful non-interactive registration snippet (model,… 0.02s
+  ✓ it matches the hand-written poll package table name (ground truth p… 0.01s
+  ✓ it does NOT collapse a third-party vendor: acme.foo -> chatom_acme_… 0.01s
+  ✓ it switches reference_policy to both when --source is given          0.01s
+  ✓ it prints the handler line ONLY for --interactive and flips interac… 0.02s
+  ✓ it collapses the framework vendor: chatom.poll -> chatom_poll_exten… 0.01s
+  ✓ it weaves --source into the generated payload stub as an @see refer… 0.03s
+  ✓ it rejects --interactive together with --render-only                 0.02s
+  ✓ it refuses to overwrite an existing extension without --force        0.01s
+  ✓ it renders a valid payload DTO implementing MessageNodePayload with… 0.03s
+  ✓ it applies the generated child-table schema on SQLite via up()/down… 0.02s
+  ✓ it leaves NO @see source reference in the payload stub when --sourc… 0.01s
+  ✓ it renders a valid child model and migration that parse under php -… 0.05s
+  ✓ it omits the handler line for the default (non-interactive) snippet  0.01s
+  ✓ it rejects a path-traversal slug and writes no file outside the tar… 0.01s
+  ✓ it rejects a path-traversal slug and writes no file outside the tar… 0.01s
+  ✓ it rejects a path-traversal slug and writes no file outside the tar… 0.01s
+  ✓ it rejects a path-traversal slug and writes no file outside the tar… 0.01s
+  ✓ it rejects a path-traversal slug and writes no file outside the tar… 0.01s
+  ✓ it default (stateful non-interactive): payload + child model + migr… 0.01s
+  ✓ it --interactive (stateful + interactive): also emits the handler    0.01s
+  ✓ it prints storage:inline and no model line for --render-only         0.01s
+  ✓ it --render-only (inline): ONLY payload + Vue renderer, no model/mi… 0.01s
+
+   PASS  Tests\Integration\PackageGraphTest
+  ✓ it keeps the engine free of companion requires                       0.02s
+  ✓ it ships extracted classes from the package src roots with their de… 0.01s
+  ✓ it pins the batteries metapackage to engine, attachments, webhooks,… 0.01s
+
+   PASS  Tests\Integration\OptionalCapabilityMatrixTest
+  ✓ it includes capability posture in the compiled digest generation     0.01s
+  ✓ it maps attachments to disabled, enabled, or misconfigured from com… 0.01s
+  ✓ it emits stable CAP-* diagnostics for disabled capabilities without… 0.01s
+
+   PASS  Tests\Integration\ExtensionActionReviewFixesTest
+  ✓ it DELETES an instance row when its node is removed on edit          0.07s
+  ✓ it does not treat a cache entry as a completed action                0.07s
+  ✓ it still gives a GRANTED member the normal 404 / 422 / 200 (existen… 0.08s
+  ✓ it returns a uniform 403 for a NON-MEMBER regardless of the instanc… 0.06s
+  ✓ it returns a uniform 403 for a NON-MEMBER regardless of the instanc… 0.06s
+  ✓ it returns a uniform 403 for a NON-MEMBER regardless of the instanc… 0.06s
+  ✓ it returns a uniform 403 for a MUTED member on a real instance       0.06s
+  ✓ it does not double-apply a replayed idempotency key and fires Exten… 0.07s
+  ✓ it CREATES and seeds a brand-new instance row added on edit while p… 0.07s
+  ✓ it keeps dedup on the receipt when the configured cache store is a…  0.07s
+  ✓ it returns a uniform 403 for a MEMBER WITHOUT the interact grant on… 0.06s
+  ✓ it preserves accumulated child state on a body-only edit re-carryin… 0.09s
+
+   PASS  Tests\Integration\NamingRetainTest
+  ✓ it keeps the D24 retain spellings loadable                           0.01s
+  ✓ it keeps accepted_by_member_id as the actor column spelling          0.01s
+
+   PASS  Tests\Integration\Forum\ForumSearchTest
+  ✓ it does NOT project a search document for a chat (default-space) me… 0.06s
+  ✓ it matches the q term case-insensitively                             0.07s
+  ✓ it returns a topic solved AFTER projection under ?solved=1 with NO…  0.09s
+  ✓ it includes a solved post and excludes an unsolved one when ?solved… 0.09s
+  ✓ it returns an empty page for an unknown ?category slug (no-match se… 0.09s
+  ✓ it returns an empty result for a q term that matches nothing         0.07s
+  ✓ it composes the q term with a facet                                  0.08s
+  ✓ it treats a whitespace-only q as absent — a facet-only scan over th… 0.07s
+  ✓ it narrows results by the ?category facet                            0.08s
+  ✓ it computes the accepted badge from the CURRENT accepted answer and… 0.11s
+  ✓ it cursor-paginates the default recent sort stably across pages (ne… 0.10s
+  ✓ it excludes a moderator-hidden post from search results for a norma… 0.10s
+  ✓ it re-projects body_text when a post is edited                       0.08s
+  ✓ it projects a search document for a forum reply                      0.08s
+  ✓ it projects a search document for a forum topic first post           0.07s
+  ✓ it drops the search document when a post is deleted                  0.09s
+  ✓ it narrows results by the ?tag facet via the topic-tags pivot        0.08s
+  ✓ it excludes an unsolved topic from ?solved=1 and includes it in ?so… 0.08s
+  ✓ it narrows results by the ?author facet                              0.09s
+  ✓ it returns only posts whose body matches the q term                  0.09s
+  ✓ it registers the forum search route under the chatom prefix          0.05s
+
+   PASS  Tests\Integration\StatefulExtensionStorageTest
+  ✓ it surfaces the live child-row state in nodes[], overriding the nod… 0.07s
+  ✓ it writes exactly one child row keyed by the node instanceId, messa… 0.06s
+  ✓ it emits the ExtensionResource shape in the message API nodes[]      0.06s
+  ✓ it writes the child row to the prefixed space table and resolves it… 0.06s
+  ✓ it passes a render-only node through with its own node data and mer… 0.06s
+  ✓ it writes no child row for a render-only inline link-card node       0.06s
+  ✓ it resolves nodes[] space-scoped from the message when no batch is…  0.06s
+  ✓ it writes one row per distinct instanceId carried by the document    0.06s
+  ✓ it batch-resolves a message list with one child-row query per state… 0.07s
+  ✓ it writes no child row for a render-only attachment image node       0.06s
+  ✓ it keeps exactly one child row across an idempotent re-send (same c… 0.06s
+  ✓ it maps the reference policy onto the persisted child columns with…  0.06s
+  ✓ it maps the reference policy onto the persisted child columns with…  0.06s
+  ✓ it maps the reference policy onto the persisted child columns with…  0.06s
+
+   PASS  Tests\Integration\BroadcastViewerExtensionStateTest
+  ✓ it does NOT fan viewer.extension_state again on a no-op re-vote of…  0.08s
+  ✓ it stays silent on the Null broadcast driver                         0.08s
+  ✓ it carries exactly the documented viewer.extension_state payload ke… 0.07s
+  ✓ it emits NO viewer-scoped event for a kind whose handler lacks Prov… 0.06s
+  ✓ it fans BOTH extension.updated and a viewer-scoped viewer.extension… 0.06s
+  ✓ it carries a viewer_state equal to the handler projectForViewer for… 0.07s
+
+   PASS  Tests\Integration\SendMessageAttachmentsTest
+  ✓ it includes attachments[] on search hits                             0.06s
+  ✓ it carries attachments[] identically on the send response as on a r… 0.06s
+  ✓ it exposes the persisted attachments[] in the read-back MessageReso… 0.06s
+  ✓ it persists one attachment row per AttachmentData linked by message… 0.06s
+  ✓ it persists an empty meta as null (matching the extra_data conventi… 0.06s
+  ✓ it binds a staged token to the uploader and channel                  0.06s
+  ✓ it does not wipe persisted attachments on an idempotent resend carr… 0.06s
+  ✓ it does not duplicate attachment rows for an idempotent resend with… 0.06s
+  ✓ it exposes an empty attachments[] on the send response itself (no r… 0.06s
+  ✓ it leaves no attachment rows when the send is rejected before the b… 0.06s
+  ✓ it rejects an arbitrary attachment URL and rolls the message back    0.05s
+  ✓ it persists two attachments preserving order (index 0/1 map to the…  0.06s
+  ✓ it exposes an empty attachments[] for a message sent without attach… 0.06s
+  ✓ it round-trips a populated meta intact                               0.06s
+  ✓ it resolves a chatom.image node attachmentIndex to the persisted im… 0.06s
+  ✓ it eager-loads attachments across a history page without N+1         0.09s
+  ✓ it resolves a chatom.voice-message node attachmentIndex to the pers… 0.06s
+  ✓ it uses server-owned attachment metadata and rejects a changed type… 0.07s
+
+   PASS  Tests\Integration\PollVoteRoundTripTest
+  ✓ it rejects a multi-value vote on a single-select poll with a 422     0.07s
+  ✓ it treats a re-vote of the same single-select option as a no-op wit… 0.07s
+  ✓ it tallies a single-select vote and fans the aggregate broadcast on… 0.06s
+  ✓ it rejects a vote for an unknown option with a 422                   0.06s
+  ✓ it does NOT yet surface a per-viewer voted on a fresh read — only t… 0.06s
+  ✓ it tallies multiselect votes and projects voted as the list of chos… 0.07s
+  ✓ it replaces the single-select ballot when the actor switches option… 0.07s
+  ✓ it toggles a multiselect ballot off when the same option is voted a… 0.07s
+  ✓ it aggregates tallies across several distinct voters                 0.09s
+
+   PASS  Tests\Integration\PresenceConfigTest
+  ✓ it reads the configured presence driver name                         0.01s
+
+   PASS  Tests\Integration\ChatManagerRealDriversTest
+  ✓ it resolves the echo broadcast driver by explicit name               0.01s
+  ✓ it caches each resolved real driver and returns the same instance f… 0.01s
+  ✓ it distinguishes the echo and redis broadcast built-ins              0.01s
+  ✓ it still fails fast on an unknown presence store name alongside the… 0.01s
+  ✓ it still fails fast on an unknown broadcast driver name alongside t… 0.01s
+  ✓ it resolves the flysystem storage driver by explicit name            0.01s
+  ✓ it resolves the redis broadcast driver by explicit name              0.01s
+  ✓ it resolves the redis presence store by explicit name without openi… 0.01s
+  ✓ it resolves the database search driver by explicit name              0.01s
+
+   PASS  Tests\Integration\GoldenRenameMapTest
+  ✓ golden rename maps apply cumulatively and verify the resulting fixt… 0.18s
+
+   PASS  Tests\Integration\HttpAccessLayerTest
+  ✓ it records a presence heartbeat and lists the actor online in a cha… 0.05s
+  ✓ it 422s a message-document that fails the write-boundary node allow… 0.05s
+  ✓ it 403s a non-member posting to a channel                            0.05s
+  ✓ it removes a reaction (idempotent): 204                              0.06s
+  ✓ it 404s a message route against an unknown message                   0.05s
+  ✓ it starts and stops typing for a member: 204                         0.05s
+  ✓ it does not leak internal columns in the MessageResource             0.06s
+  ✓ it creates a channel: 201 with the ChannelResource shape and the ac… 0.05s
+  ✓ it 403s a channel update for a plain member without the grant        0.05s
+  ✓ it responds on a protected route for a resolved actor (channels ind… 0.05s
+  ✓ it 429s a too-soon second send under slow mode, with a Retry-After…  0.06s
+  ✓ it 404s a request against an unknown channel                         0.05s
+  ✓ it 413s an attachment over the configured size limit                 0.05s
+  ✓ it accepts a structured message-document and returns it on the Mess… 0.06s
+  ✓ it reports the unread count via the unread route                     0.06s
+  ✓ it 401s a write route too when no actor can be resolved              0.05s
+  ✓ it adds a reaction: 201 with the ReactionResource shape and refresh… 0.06s
+  ✓ it 422s a reaction with no emoji (FormRequest validation)            0.05s
+  ✓ it requires a channel revision and rejects a stale channel update    0.06s
+  ✓ it 422s creating a channel without a type (FormRequest validation)   0.05s
+  ✓ it shows a single channel for a member: 200                          0.05s
+  ✓ it 422s a send with neither body nor attachments (FormRequest valid… 0.05s
+  ✓ it archives and unarchives a channel for the owner                   0.06s
+  ✓ it lets a member post a message: 201 with the MessageResource shape  0.06s
+  ✓ it registers the chatom.* route names under the configured prefix    0.05s
+  ✓ it 401s a protected route when no actor can be resolved              0.05s
+  ✓ it 403s a reaction in a type where reactions are disabled (support)  0.05s
+  ✓ it 403s (NotAMember) marking read in a channel the actor is not in   0.06s
+  ✓ it soft-deletes a channel for the owner                              0.06s
+  ✓ it does not leak internal columns in the ChannelResource             0.05s
+  ✓ it marks a channel read and returns the unread count                 0.06s
+  ✓ it adds and removes a member through the channel members routes      0.06s
+  ✓ it updates a channel for a privileged actor: 200                     0.06s
+  ✓ it 403s show for a non-member                                        0.05s
+  ✓ it indexes only the channels the actor belongs to                    0.06s
+
+  Tests:    4 skipped, 744 passed (4594 assertions)
+  Duration: 80.89s
+  Random Order Seed: 1790696515

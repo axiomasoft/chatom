@@ -1,0 +1,8 @@
+
+   PASS  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  ✓ it rejects a node action that waited for a concurrently removed mem… 0.73s
+  ✓ it gives one session the extension transition and the other a repla… 1.10s
+
+  Tests:    2 passed (16 assertions)
+  Duration: 1.87s
+  Random Order Seed: 1790694958
