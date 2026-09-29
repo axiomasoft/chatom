@@ -13,6 +13,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -192,27 +193,27 @@ it('lists a single message-less channel on its own (degenerate cursor page)', fu
 });
 
 // ---------------------------------------------------------------------------
-// after-commit events — ChannelCreated fires AFTER the create transaction
-// commits, so a throwing listener surfaces the error but CANNOT roll the channel
-// back (it is already persisted). Contrast with an in-transaction dispatch, where
-// the throw would roll the row back and leave count 0.
+// after-commit events — listener failures are reported after the row commits.
 // ---------------------------------------------------------------------------
 
-it('persists the channel even when a ChannelCreated listener throws (event fires after commit)', function (): void {
+it('reports a failing ChannelCreated listener and returns the committed channel', function (): void {
+    $reporter = Mockery::mock(ExceptionHandler::class);
+    $reporter->shouldReceive('report')->once()->withArgs(
+        static fn (Throwable $exception): bool => $exception->getMessage() === 'boom in the ChannelCreated listener',
+    );
+    app()->instance(ExceptionHandler::class, $reporter);
     Event::listen(ChannelCreated::class, function (): void {
         throw new RuntimeException('boom in the ChannelCreated listener');
     });
 
-    // The listener throw propagates out of create()...
-    expect(fn () => unit9bService()->create(new CreateChannelInput(
+    $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
         createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-    )))->toThrow(RuntimeException::class, 'boom in the ChannelCreated listener');
-
-    // ...but the channel is already committed: the after-commit event cannot undo it.
-    expect(Channel::query()->count())->toBe(1)
+    ));
+    expect($channel->exists)->toBeTrue()
+        ->and(Channel::query()->count())->toBe(1)
         ->and(Channel::withTrashed()->count())->toBe(1);
-})->note('after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER the space transaction returns, so the row survives');
+});
 
 // ---------------------------------------------------------------------------
 // direct() uuid-guard — on a non-uuid space (bigint) direct() fails fast with

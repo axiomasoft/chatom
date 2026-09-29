@@ -1,0 +1,14 @@
+[
+  {
+    "operation": "channel.open-direct",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ChannelServiceTest.php",
+      "tests/Feature/ChannelServiceUnit9bTest.php"
+    ],
+    "exit_code": 1,
+    "log": "channel.open-direct-sqlite.log"
+  }
+]

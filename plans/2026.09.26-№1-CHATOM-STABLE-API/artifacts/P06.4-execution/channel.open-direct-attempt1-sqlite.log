@@ -1,0 +1,59 @@
+
+   FAIL  Tests\Feature\ChannelServiceUnit9bTest
+  ✓ it increments member_count by one when a new member is added         0.10s
+  ✓ it allows direct() on the default uuid7 space and yields exactly on… 0.02s
+  ✓ it rejects direct() on a ulid-keyed space with DirectChannelsUnsupp… 0.02s
+  ✓ it leaves member_count unchanged when an active member only changes… 0.02s
+  ✓ it soft-deletes via delete(): trashed() true, deleted_at set, defau… 0.02s
+  ⨯ it persists the channel even when a ChannelCreated listener throws…  0.02s
+  // after-commit modelled by an Event::listen on ChannelCreated that throws; create() dispatches the event AFTER the space transaction returns, so the row survives
+  ✓ it does not double-count the creator in member_count when they appe… 0.02s
+  ✓ it lists a single message-less channel on its own (degenerate curso… 0.02s
+  ✓ it rejects direct() on a bigint-keyed space with DirectChannelsUnsu… 0.02s
+  ✓ it re-increments member_count when a previously-removed member rejo… 0.03s
+  ✓ it decrements member_count by one when an active member is removed   0.02s
+  ✓ it clamps member_count at zero: a double remove never drives it neg… 0.03s
+  ✓ it cursor-paginates message-less channels created via the service w… 0.03s
+  ✓ it counts the creator plus the seated roster in member_count on cre… 0.02s
+  ✓ it restores a soft-deleted channel back into the default scope       0.02s
+  ✓ it seeds last_message_at on create so a message-less channel has a…  0.02s
+
+   PASS  Tests\Feature\ChannelServiceTest
+  ✓ it mutes a member until a given time and clears it on unmute         0.03s
+  ✓ it updates a member role and fires MemberRoleChanged with the previ… 0.02s
+  ✓ it returns a cursor paginator of the channels the actor belongs to   0.03s
+  ✓ it rejects add with a different role for an already-active seat      0.02s
+  ✓ it does not seat the creator twice when they appear in memberIds     0.02s
+  ✓ it soft-removes a member (left_at stamped) and fires MemberRemoved   0.02s
+  ✓ it is idempotent on direct(): a second call returns the same channe… 0.02s
+  ✓ it adds a member and fires MemberAdded                               0.02s
+  ✓ it creates a channel, seats the creator as Owner plus the member ro… 0.02s
+  ✓ it resolves the same direct channel regardless of member order (a,b… 0.02s
+  ✓ it unarchives a channel (clears archived_at) and fires ChannelArchi… 0.02s
+  ✓ it soft-deletes a channel via delete() (deleted_at stamped, row rec… 0.02s
+  ✓ it archives a channel (archived_at) and fires ChannelArchived(true)  0.02s
+  ✓ it does not fire MemberAdded when the same seat is added again unch… 0.02s
+  ✓ it creates a frozen direct channel with both members seated          0.02s
+  ✓ it fires ChannelCreated once and one MemberAdded per seated member…  0.03s
+  ✓ it excludes archived channels from query() unless includeArchived i… 0.03s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\ChannelServiceUnit9bTest > it persists the channel…
+  Exception [RuntimeException] not thrown.
+
+  at tests/Feature/ChannelServiceUnit9bTest.php:210
+    206▕     // The listener throw propagates out of create()...
+    207▕     expect(fn () => unit9bService()->create(new CreateChannelInput(
+    208▕         type: 'messaging',
+    209▕         createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+  ➜ 210▕     )))->toThrow(RuntimeException::class, 'boom in the ChannelCreated listener');
+    211▕
+    212▕     // ...but the channel is already committed: the after-commit event cannot undo it.
+    213▕     expect(Channel::query()->count())->toBe(1)
+    214▕         ->and(Channel::withTrashed()->count())->toBe(1);
+
+  1   tests/Feature/ChannelServiceUnit9bTest.php:210
+
+
+  Tests:    1 failed, 32 passed (102 assertions)
+  Duration: 0.88s
+  Random Order Seed: 1790693695

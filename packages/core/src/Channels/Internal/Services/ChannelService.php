@@ -21,8 +21,10 @@ use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Data\OpenDirectInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
+use Chatom\Channels\Internal\Pipeline\DirectChannels;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
@@ -49,7 +51,6 @@ use DateTimeInterface;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Ramsey\Uuid\Uuid;
 use RuntimeException;
 
 /**
@@ -66,21 +67,10 @@ use RuntimeException;
  */
 final readonly class ChannelService
 {
-    /**
-     * Namespace for the deterministic direct-channel UUIDv5 (D15). A fixed
-     * namespace makes the hash stable across processes and deployments.
-     */
-    private const string DIRECT_NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
-
-    /**
-     * The id-strategy keys for which deterministic direct-channel ids are valid
-     * (D15): only the uuid family has a key column that can store a UUIDv5 hash.
-     */
-    private const array DIRECT_ID_STRATEGIES = ['uuid7'];
-
     public function __construct(
         private OperationRunner $runner,
         private OperationStarts $starts,
+        private DirectChannels $directChannels,
         private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
@@ -129,10 +119,9 @@ final readonly class ChannelService
      */
     public function direct(Actor $a, Actor $b, ?string $space = null): Channel
     {
-        $this->assertSupportsDirectChannels($space);
-
-        $channelId = $this->directChannelId(a: $a, b: $b);
-
+        $target = $this->space($space);
+        $this->directChannels->assertSupported($target);
+        $channelId = $this->directChannels->id($a, $b);
         $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
         if ($existing instanceof Channel) {
@@ -140,34 +129,8 @@ final readonly class ChannelService
         }
 
         try {
-            /** @var array{0: Channel, 1: array<int, ChannelMember>}|null $result */
-            $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use ($channelId, $a, $b, $space): ?array {
-                $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
-
-                if ($existing instanceof Channel) {
-                    return null;
-                }
-
-                $channel = $this->channels->create(
-                    attributes: [
-                        'id' => $channelId,
-                        'type' => 'direct',
-                        'created_by' => $a->getChatomId(),
-                        'frozen' => true,
-                    ],
-                    space: $space,
-                );
-
-                $seated = [
-                    $this->seat(channel: $channel, userId: $a->getChatomId(), role: MemberRole::Member, space: $space),
-                    $this->seat(channel: $channel, userId: $b->getChatomId(), role: MemberRole::Member, space: $space),
-                ];
-
-                return [$channel, $seated];
-            });
+            $run = $this->runner->run($this->starts->for(operation: 'channel.open-direct', space: $target, actor: $a, command: new OpenDirectInput(first: $a, second: $b, space: $target->getId()), channelType: 'direct'));
         } catch (UniqueConstraintViolationException $exception) {
-            // A concurrent creator may have committed the deterministic id while
-            // this transaction waited on its unique key. Read only after rollback.
             $existing = $this->channels->findDirectChannel(channelId: $channelId, space: $space);
 
             if (! $existing instanceof Channel) {
@@ -176,21 +139,8 @@ final readonly class ChannelService
 
             return $existing;
         }
-
-        // Another writer won the race inside the transaction: return the existing
-        // channel without re-firing creation events.
-        if ($result === null) {
-            return $this->channels->findDirectChannel(channelId: $channelId, space: $space)
-                ?? throw new RuntimeException("Direct channel [{$channelId}] vanished after creation.");
-        }
-
-        [$channel, $seated] = $result;
-
-        $this->events->dispatch(new ChannelCreated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
-
-        foreach ($seated as $member) {
-            $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($member)));
-        }
+        $channel = $run->get(TransitionOutcome::class)->result;
+        assert($channel instanceof Channel);
 
         return $channel;
     }
@@ -604,31 +554,6 @@ final readonly class ChannelService
     }
 
     /**
-     * Persist one membership (persist-only, no events). Shared by create/direct/
-     * addMember so the seat step lives in exactly one place; the caller decides
-     * when to fire MemberAdded so creation events can be deferred until after the
-     * transaction commits (F10).
-     */
-    private function seat(Channel $channel, string|int $userId, MemberRole $role, ?string $space): ChannelMember
-    {
-        $channelId = (string) $channel->getKey();
-        $context = $this->channels->lockMembershipTransition(
-            channelId: $channelId,
-            userId: $userId,
-            space: $space,
-        );
-        $result = $this->channels->transitionMembershipAdd(context: $context, role: $role, bootstrap: true);
-
-        if (! $result->member instanceof ChannelMember) {
-            throw new RuntimeException(
-                "Unable to seat [{$userId}] on channel [{$channelId}]: {$result->code->value}.",
-            );
-        }
-
-        return $result->member;
-    }
-
-    /**
      * @param  Closure(MembershipTransitionResult):void  $onCreated
      */
     private function finishMembershipMutation(
@@ -665,40 +590,6 @@ final readonly class ChannelService
     private function space(?string $spaceId): Space
     {
         return $this->spaces->get($spaceId ?? 'default');
-    }
-
-    /**
-     * Guard the D15 uuid-only constraint: a deterministic DM id is a UUIDv5 hash,
-     * so the target space must use a uuid id strategy. A bigint or ulid key cannot
-     * hold the hash, so we fail fast before touching the database.
-     *
-     * @throws DirectChannelsUnsupportedException
-     */
-    private function assertSupportsDirectChannels(?string $space): void
-    {
-        $resolved = $this->spaces->get($space ?? 'default');
-        $strategy = $resolved->idStrategyKey();
-
-        if (in_array($strategy, self::DIRECT_ID_STRATEGIES, true)) {
-            return;
-        }
-
-        throw DirectChannelsUnsupportedException::forSpace(space: $resolved->getId(), strategy: $strategy);
-    }
-
-    /**
-     * The deterministic direct-channel id for a pair (D15): a UUIDv5 over the
-     * sorted set of the two member ids under a fixed namespace. Stable across
-     * processes, order-independent, and a valid uuid-strategy key. The hash maps
-     * the unordered pair to one canonical channel.
-     */
-    private function directChannelId(Actor $a, Actor $b): string
-    {
-        $ids = [(string) $a->getChatomId(), (string) $b->getChatomId()];
-
-        sort($ids);
-
-        return Uuid::uuid5(self::DIRECT_NAMESPACE, implode(':', $ids))->toString();
     }
 
     /**
