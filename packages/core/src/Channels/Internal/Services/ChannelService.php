@@ -11,7 +11,6 @@ use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -31,21 +30,15 @@ use Chatom\Members\Exceptions\MembershipTransitionException;
 use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
-use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Closure;
 use DateTimeInterface;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use RuntimeException;
@@ -71,12 +64,9 @@ final readonly class ChannelService
         private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
-        private Dispatcher $events,
         private ChannelPolicy $channelPolicy,
         private Audits $audits,
         private ActorDirectory $actors,
-        private ScopeResolver $scopes,
-        private MemberViewMapper $memberViews,
         private ActorRefs $actorRefs,
     ) {}
 
@@ -256,33 +246,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $role, $expectedRevision, $space, $caller, $actor): MembershipTransitionResult {
-            $context = $this->channels->lockMembershipTransition(
-                channelId: $channelId,
-                userId: $userId,
-                space: $space,
-            );
-
-            if (! $this->channelPolicy->changeMemberRole(caller: $caller, channel: $context->channel, target: $actor)) {
-                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
-            }
-
-            if ($expectedRevision === null) {
-                return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
-            }
-
-            return $this->stageMembership(
-                space: $this->space($space),
-                channelId: $channelId,
-                result: $this->channels->transitionMembershipRole(
-                    context: $context,
-                    role: $role,
-                    expectedRevision: $expectedRevision,
-                ),
-                event: OutboxEvent::MemberRoleChanged,
-                eventId: 'member.role_changed:'.$channelId.':'.$userId.':'.$expectedRevision,
-            );
-        });
+        $result = $this->runMembershipMutation($channel, 'member.change-role', $actor, $caller, role: $role, expectedRevision: $expectedRevision);
 
         $this->audits->record(
             action: AuditAction::Role,
@@ -301,14 +265,7 @@ final readonly class ChannelService
         return $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: function (MembershipTransitionResult $result) use ($channel): void {
-                $this->events->dispatch(new MemberRoleChanged(
-                    space: SpaceId::from($this->scopes->spaceIdFromModel($channel)),
-                    channel: ChannelId::from($channel->getKey()),
-                    member: $this->memberViews->map($result->member),
-                    previousRole: $result->previousRole ?? MemberRole::Member,
-                ));
-            },
+            onCreated: static function (): void {},
         );
     }
 
@@ -432,27 +389,6 @@ final readonly class ChannelService
         }
         $result = $run->get(TransitionOutcome::class)->result;
         assert($result instanceof MembershipTransitionResult);
-
-        return $result;
-    }
-
-    private function stageMembership(
-        Space $space,
-        string $channelId,
-        MembershipTransitionResult $result,
-        OutboxEvent $event,
-        string $eventId,
-    ): MembershipTransitionResult {
-        if ($result->code === MembershipTransitionCode::Created) {
-            OutboundIntent::stage(
-                space: $space,
-                event: $event,
-                eventId: $eventId,
-                payload: ['channel_id' => $channelId],
-                topic: $channelId,
-                resourceRevision: $result->member instanceof ChannelMember ? (int) $result->member->revision : null,
-            );
-        }
 
         return $result;
     }

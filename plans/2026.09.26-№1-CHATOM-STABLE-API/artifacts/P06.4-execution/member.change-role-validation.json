@@ -1,0 +1,27 @@
+[
+  {
+    "operation": "member.change-role",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ChannelServiceTest.php",
+      "tests/Feature/MutationTransitionSafetyTest.php",
+      "tests/Feature/OperationReplayAuthorizationTest.php",
+      "tests/Feature/Audit/MembershipAuditTest.php"
+    ],
+    "exit_code": 0,
+    "log": "member.change-role-sqlite.log"
+  },
+  {
+    "operation": "member.change-role",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "member.change-role-pgsql.log"
+  }
+]
