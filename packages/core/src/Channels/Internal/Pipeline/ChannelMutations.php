@@ -10,6 +10,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionInput;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
+use Chatom\Channels\Models\Channel;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
@@ -47,7 +48,7 @@ final readonly class ChannelMutations
 
         if ($verb !== 'delete') {
             $channel = $result->channel;
-            assert($channel !== null);
+            assert($channel instanceof Channel);
             PendingEvents::of($context)->add(fn (): ChannelUpdated|ChannelArchived => $verb === 'update'
                 ? new ChannelUpdated(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)))
                 : new ChannelArchived(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)), archived: $verb === 'archive'));

@@ -197,7 +197,7 @@ it('lists a single message-less channel on its own (degenerate cursor page)', fu
 // ---------------------------------------------------------------------------
 
 it('reports a failing ChannelCreated listener and returns the committed channel', function (): void {
-    $reporter = Mockery::mock(ExceptionHandler::class);
+    $reporter = $this->mock(ExceptionHandler::class);
     $reporter->shouldReceive('report')->once()->withArgs(
         static fn (Throwable $exception): bool => $exception->getMessage() === 'boom in the ChannelCreated listener',
     );

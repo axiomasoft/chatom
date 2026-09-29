@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\ChatomServiceProvider;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
@@ -95,6 +96,7 @@ function runExtensionActionActor(array $payload): array
     app()->instance(ExtensionRegistry::class, new ExtensionRegistry([...$registry->all(), 'test.counter' => $definition]));
 
     $role = (string) $payload['role'];
+    DB::select('select set_config(?, ?, false)', ['application_name', 'chatom_extension_'.$role]);
     $pdo = MessageRaceHoldStage::pdo($connection);
     $backend = (int) DB::connection('testing')->selectOne('select pg_backend_pid() as pid')->pid;
 
@@ -134,6 +136,8 @@ function runExtensionActionActor(array $payload): array
             idempotencyKey: 'race-key',
             space: 'default',
         );
+    } catch (ActionNotAllowedException $exception) {
+        return ['status' => 'denied', 'backend_pid' => $backend, 'count' => null, 'message' => $exception->getMessage()];
     } catch (ReceiptContentionException $exception) {
         return [
             'status' => 'retry',

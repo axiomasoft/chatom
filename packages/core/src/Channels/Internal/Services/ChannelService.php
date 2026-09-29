@@ -167,9 +167,8 @@ final readonly class ChannelService
             operation: 'update',
             attributes: $attributes,
         );
-        $channel = $this->finishChannelMutation($channel, $result);
 
-        return $channel;
+        return $this->finishChannelMutation($channel, $result);
     }
 
     /**
@@ -182,10 +181,7 @@ final readonly class ChannelService
         MemberRole $role = MemberRole::Member,
         ?Actor $caller = null,
     ): ChannelMember {
-        $space = $this->spaceOf($channel);
         $caller ??= $actor;
-        $channelId = (string) $channel->getKey();
-        $userId = $actor->getChatomId();
 
         $result = $this->runMembershipMutation($channel, 'member.add', $actor, $caller, role: $role);
 
@@ -201,7 +197,6 @@ final readonly class ChannelService
      */
     public function removeMember(Channel $channel, Actor $actor, ?Actor $caller = null): void
     {
-        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
@@ -237,7 +232,6 @@ final readonly class ChannelService
         ?int $expectedRevision = null,
         ?Actor $caller = null,
     ): ChannelMember {
-        $space = $this->spaceOf($channel);
         $caller ??= $actor;
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
@@ -274,10 +268,7 @@ final readonly class ChannelService
         ?DateTimeInterface $until = null,
         ?Actor $caller = null,
     ): ChannelMember {
-        $space = $this->spaceOf($channel);
         $caller ??= $actor;
-        $channelId = (string) $channel->getKey();
-        $userId = $actor->getChatomId();
 
         $result = $this->runMembershipMutation($channel, 'member.mute', $actor, $caller, until: $until);
 
@@ -304,9 +295,8 @@ final readonly class ChannelService
     public function archive(Channel $channel, Actor $actor, int $expectedRevision): Channel
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'archive');
-        $channel = $this->finishChannelMutation($channel, $result);
 
-        return $channel;
+        return $this->finishChannelMutation($channel, $result);
     }
 
     /**
@@ -315,9 +305,8 @@ final readonly class ChannelService
     public function unarchive(Channel $channel, Actor $actor, int $expectedRevision): Channel
     {
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'unarchive');
-        $channel = $this->finishChannelMutation($channel, $result);
 
-        return $channel;
+        return $this->finishChannelMutation($channel, $result);
     }
 
     /**
@@ -339,21 +328,8 @@ final readonly class ChannelService
         $channel->setRawAttributes($deleted->getAttributes(), true);
     }
 
-    /**
-     * @param  array<string, mixed>  $attributes
-     */
-    private function channelMutation(
-        Channel $channel,
-        Actor $actor,
-        int $expectedRevision,
-        string $operation,
-        array $attributes = [],
-    ): ChannelTransitionResult {
-        return $this->runChannelMutation($channel, $actor, $expectedRevision, $operation, $attributes);
-    }
-
     /** @param array<string, mixed> $attributes */
-    private function runChannelMutation(Channel $channel, Actor $actor, int $expectedRevision, string $operation, array $attributes = []): ChannelTransitionResult
+    private function channelMutation(Channel $channel, Actor $actor, int $expectedRevision, string $operation, array $attributes = []): ChannelTransitionResult
     {
         $space = $this->space($this->spaceOf($channel));
         $run = $this->runner->run($this->starts->for(operation: 'channel.'.$operation, space: $space, actor: $actor, command: new ChannelTransitionInput(channelId: (string) $channel->getKey(), space: $space->getId(), actor: $actor, expectedRevision: $expectedRevision, attributes: $attributes), channelType: $channel->type));
@@ -369,7 +345,7 @@ final readonly class ChannelService
 
         try {
             $run = $this->runner->run($this->starts->for(operation: $operation, space: $space, actor: $caller, command: new MembershipInput(channelId: (string) $channel->getKey(), space: $space->getId(), member: $member, caller: $caller, role: $role, until: $until, expectedRevision: $expectedRevision), channelType: $channel->type));
-        } catch (ActionNotAllowedException $exception) {
+        } catch (ActionNotAllowedException) {
             // Preserve the rejected outcome for the service's audit and existing finisher.
             return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
         }

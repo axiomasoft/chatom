@@ -8,6 +8,7 @@ use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Services\ExtensionActionFingerprint;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
@@ -49,7 +50,7 @@ final readonly class NodeActionReceipts implements ReceiptPolicy
         $this->authorization->handle($context);
         $current = $this->messages->findWithTrashed(id: $input->messageId, space: $input->space);
 
-        if ($current === null || $current->trashed()) {
+        if (! $current instanceof Message || $current->trashed()) {
             throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
         }
         $node = $context->get(ResolvedNode::class);

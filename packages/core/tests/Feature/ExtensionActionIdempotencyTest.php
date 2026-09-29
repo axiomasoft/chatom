@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Events\ExtensionUpdated;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -14,9 +15,13 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -79,6 +84,44 @@ it('writes no receipt when the action has no client key', function (): void {
 
     expect(IdempotencyReceipt::query()->count())->toBe(0)
         ->and(CounterExtension::query()->where('instance_id', 'cnt-open')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
+});
+
+it('publishes a node action only after the outer transaction commits', function (): void {
+    $sender = extensionActor('f76304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = extensionChannel($sender);
+    $message = extensionMessage($channel, $sender, 'cnt-outer');
+    $seen = [];
+    $baseline = DB::connection()->transactionLevel();
+    Event::listen(ExtensionUpdated::class, static function ($event) use (&$seen, $baseline): void {
+        expect(DB::connection()->transactionLevel())->toBe($baseline);
+        $seen[] = $event->data['count'];
+    });
+    app(SpaceTransactions::class)->run(SpaceId::from('default'), function () use ($message, $sender, &$seen): void {
+        app(ExtensionActionService::class)->act($message, 'cnt-outer', 'increment', null, $sender, 'outer-key');
+        expect($seen)->toBe([]);
+    });
+    expect($seen)->toBe([1]);
+});
+
+it('discards node state, receipt, outbox and event when an outer transaction rolls back', function (): void {
+    $sender = extensionActor('f86304e6-b54e-47f0-ba31-897fcb5d783a');
+    $channel = extensionChannel($sender);
+    $message = extensionMessage($channel, $sender, 'cnt-rollback');
+    $seen = 0;
+    Event::listen(ExtensionUpdated::class, static function () use (&$seen): void {
+        $seen++;
+    });
+    $outboxBefore = DB::table('chatom_outbox')->count();
+    expect(fn () => app(SpaceTransactions::class)->run(SpaceId::from('default'), function () use ($message, $sender, &$seen): void {
+        app(ExtensionActionService::class)->act($message, 'cnt-rollback', 'increment', null, $sender, 'rollback-key');
+        expect($seen)->toBe(0);
+
+        throw new RuntimeException('abort outer transaction');
+    }))->toThrow(RuntimeException::class, 'abort outer transaction');
+    expect($seen)->toBe(0)
+        ->and(CounterExtension::query()->where('instance_id', 'cnt-rollback')->firstOrFail()->getAttribute('data')['count'])->toBe(0)
+        ->and(IdempotencyReceipt::query()->count())->toBe(0)
+        ->and(DB::table('chatom_outbox')->count())->toBe($outboxBefore);
 });
 
 function extensionActor(string $id): Actor

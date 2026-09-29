@@ -12,7 +12,7 @@ use Ramsey\Uuid\Uuid;
 /** The deterministic direct-channel identity and its storage constraint (D15). */
 final class DirectChannels
 {
-    private const string NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
+    private const string DIRECT_NAMESPACE = '6f0f0b9a-7a4e-5d3c-9c2a-2b1f7e9d4c10';
 
     public function assertSupported(Space $space): void
     {
@@ -28,6 +28,6 @@ final class DirectChannels
         $ids = [(string) $first->getChatomId(), (string) $second->getChatomId()];
         sort($ids);
 
-        return Uuid::uuid5(self::NAMESPACE, implode(':', $ids))->toString();
+        return Uuid::uuid5(self::DIRECT_NAMESPACE, implode(':', $ids))->toString();
     }
 }

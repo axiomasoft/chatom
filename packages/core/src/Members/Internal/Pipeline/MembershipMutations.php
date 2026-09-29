@@ -15,6 +15,7 @@ use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
@@ -62,14 +63,14 @@ final readonly class MembershipMutations
         };
         $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
         $member = $result->member;
-        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member !== null ? (int) $member->revision : null);
+        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
 
         if ($verb === 'remove') {
             PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->actors->fromStoredId($userId)));
 
             return;
         }
-        assert($member !== null);
+        assert($member instanceof ChannelMember);
         PendingEvents::of($context)->add(fn (): MemberAdded|MemberRoleChanged => $verb === 'add'
             ? new MemberAdded(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member))
             : new MemberRoleChanged(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member), previousRole: $result->previousRole ?? MemberRole::Member));
