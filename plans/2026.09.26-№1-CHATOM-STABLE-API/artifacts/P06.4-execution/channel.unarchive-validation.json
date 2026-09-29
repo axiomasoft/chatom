@@ -1,0 +1,26 @@
+[
+  {
+    "operation": "channel.unarchive",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ChannelServiceTest.php",
+      "tests/Feature/MutationTransitionSafetyTest.php",
+      "tests/Feature/OperationReplayAuthorizationTest.php"
+    ],
+    "exit_code": 0,
+    "log": "channel.unarchive-sqlite.log"
+  },
+  {
+    "operation": "channel.unarchive",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "channel.unarchive-pgsql.log"
+  }
+]
