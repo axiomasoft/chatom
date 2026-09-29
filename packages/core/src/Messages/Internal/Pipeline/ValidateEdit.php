@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Internal\Pipeline;
+
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Internal\Services\DocumentValidator;
+use Chatom\Documents\Internal\Services\PlainTextRenderer;
+use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+
+final readonly class ValidateEdit implements Stage
+{
+    public function __construct(private DocumentValidator $validator, private PlainTextRenderer $renderer) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $input = $context->command();
+        assert($input instanceof EditMessageInput);
+
+        if ($input->expectedRevision === null) {
+            throw MessageTransitionException::fromOutcome(outcome: MessageTransitionCode::InvalidIntent->value, message: 'Message edit requires expected revision.');
+        }
+        $document = $input->content;
+        assert($document instanceof MessageDocument);
+        $this->validator->validate(document: $document);
+        $body = $this->renderer->render(document: $document);
+        $attributes = ['content' => $document->toArray(), 'body' => $body, 'edited_at' => now()];
+
+        if ($input->extraData !== null) {
+            $attributes['extra_data'] = $input->extraData;
+        }
+        $context->replaceCommand($input->normalized($document, $body, $attributes));
+    }
+}

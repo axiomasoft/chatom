@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Data;
 
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 
 /**
  * Command describing an edit to an existing message.
@@ -18,19 +20,47 @@ use Chatom\Messages\Models\Message;
  * uses, then updates BOTH `content` and `body` atomically so the canonical doc
  * never desyncs from the derived plaintext.
  */
-final readonly class EditMessageInput
+final readonly class EditMessageInput implements OperationCommand
 {
     /**
      * @param  MessageDocument|null  $content  the canonical document; null on a
      *                                         plain-string edit (wrapped by the request)
      * @param  array<string, mixed>|null  $extraData  null = leave extra data untouched
+     * @param  array<string, mixed>  $attributes
      */
     public function __construct(
         public string $body,
         public ?MessageDocument $content = null,
         public ?array $extraData = null,
         public ?int $expectedRevision = null,
+        public string $messageId = '',
+        public string $channelId = '',
+        public ?string $space = null,
+        public ?Actor $actor = null,
+        public array $attributes = [],
     ) {}
+
+    public function targetSpace(): ?string
+    {
+        return $this->space;
+    }
+
+    public function forOperation(Message $message, Actor $actor, string $space): self
+    {
+        return new self(
+            body: $this->body, content: $this->content, extraData: $this->extraData, expectedRevision: $this->expectedRevision,
+            messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $space, actor: $actor,
+        );
+    }
+
+    /** @param array<string, mixed> $attributes */
+    public function normalized(MessageDocument $document, string $body, array $attributes = []): self
+    {
+        return new self(
+            body: $body, content: $document, extraData: $this->extraData, expectedRevision: $this->expectedRevision,
+            messageId: $this->messageId, channelId: $this->channelId, space: $this->space, actor: $this->actor, attributes: $attributes,
+        );
+    }
 
     /**
      * @param  array<string, mixed>|null  $extraData

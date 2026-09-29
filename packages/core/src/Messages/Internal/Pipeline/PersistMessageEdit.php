@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Messages\Internal\Pipeline;
+
+use Chatom\Messages\Events\MessageEdited;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Enums\MessageTransitionCode;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+
+final readonly class PersistMessageEdit implements Stage
+{
+    public function __construct(private MessageRepository $messages, private MessageViewMapper $views, private SpaceDefinitions $spaces) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $input = $context->command();
+        assert($input instanceof EditMessageInput && $input->expectedRevision !== null);
+        $result = $this->messages->transitionMessageUpdate(context: $context->get(LockedMessage::class)->context, attributes: $input->attributes, expectedRevision: $input->expectedRevision);
+        $context->put(new TransitionOutcome($result));
+
+        if ($result->code !== MessageTransitionCode::Created || ! $result->message instanceof Message) {
+            $context->markUnchanged();
+
+            return;
+        }
+        $message = $result->message;
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessageUpdated, eventId: 'message.updated:'.$input->messageId.':'.$message->revision, payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: (int) $message->revision, channelPosition: (int) $message->position);
+        PendingEvents::of($context)->add(fn (): MessageEdited => new MessageEdited(space: $context->space(), message: $this->views->map($message, $this->spaces->get($context->space()))));
+    }
+}

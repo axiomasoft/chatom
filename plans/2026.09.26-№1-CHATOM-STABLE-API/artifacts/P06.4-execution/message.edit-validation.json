@@ -1,0 +1,25 @@
+[
+  {
+    "operation": "message.edit",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/EditMessageContentTest.php",
+      "tests/Feature/HttpConcurrencyContractTest.php"
+    ],
+    "exit_code": 0,
+    "log": "message.edit-sqlite.log"
+  },
+  {
+    "operation": "message.edit",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresMessageRevisionRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "message.edit-pgsql.log"
+  }
+]

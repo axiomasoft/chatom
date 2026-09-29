@@ -1,0 +1,20 @@
+
+   PASS  Tests\Feature\EditMessageContentTest
+  ✓ it edits content + body through the real PATCH route                 0.11s
+  ✓ it wraps a plain-string edit into a single-paragraph doc and update… 0.03s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.02s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.02s
+  ✓ it rejects an invalid edit document and does not mutate the message… 0.02s
+  ✓ it 422s an oversized edit content payload at the HTTP edge (request… 0.03s
+  ✓ it edits with a structural content doc and updates content + the re… 0.03s
+  ✓ it rejects an oversized edit document and does not mutate the messa… 0.02s
+  ✓ it keeps content and body consistent after an edit (regression for…  0.03s
+
+   PASS  Tests\Feature\HttpConcurrencyContractTest
+  ✓ it rejects a missing revision and a mismatched If-Match/body pair    0.03s
+  ✓ it returns 409 fingerprint_mismatch when the same client key carrie… 0.03s
+  ✓ it accepts If-Match as the same revision clock and returns 412 when… 0.04s
+
+  Tests:    12 passed (51 assertions)
+  Duration: 0.46s
+  Random Order Seed: 1790692465

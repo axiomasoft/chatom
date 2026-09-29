@@ -11,13 +11,8 @@ use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
-use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\Internal\Services\DocumentValidator;
-use Chatom\Documents\Internal\Services\ExtensionChildWriter;
-use Chatom\Documents\Internal\Services\PlainTextRenderer;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Events\MessageDeleted;
-use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -30,6 +25,7 @@ use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Internal\Data\MessageSendResult;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
@@ -57,9 +53,6 @@ final readonly class MessageService
         private ChannelRepository $channels,
         private MessageRepository $messages,
         private Dispatcher $events,
-        private DocumentValidator $documentValidator,
-        private PlainTextRenderer $plainTextRenderer,
-        private ExtensionChildWriter $extensionChildWriter,
         private SpaceRegistry $spaces,
         private ReceiptRetention $retention,
         private SpacePolicyResolver $policies,
@@ -121,8 +114,8 @@ final readonly class MessageService
      * transaction (review finding #3): new stateful instanceIds get a child row,
      * existing ones are refreshed, and a row whose instanceId no longer appears in
      * the document is DELETED — so an edit that removes an extension cleans up its
-     * row. The per-node write reuses the SAME ExtensionChildWriter the send pipe
-     * (PersistExtensionNodeState) drives, never a duplicate.
+     * row. The per-node write reuses the SAME ExtensionChildWriter the send Project stage
+     * (AttachNodes) drives, never a duplicate.
      *
      * TODO(realtime-slice): the message.updated broadcast still carries only the
      * derived `body`; add the `content` document to the payload there (DEFER #4 —
@@ -132,88 +125,16 @@ final readonly class MessageService
      */
     public function edit(Message $message, EditMessageInput $data, Actor $actor): Message
     {
-        if ($data->expectedRevision === null) {
-            throw MessageTransitionException::fromOutcome(
-                outcome: MessageTransitionCode::InvalidIntent->value,
-                message: 'Message edit requires expected revision.',
-            );
-        }
-
-        $document = $data->content ?? MessageDocument::fromPlainText($data->body);
-
-        $this->documentValidator->validate(document: $document);
-
-        $attributes = [
-            'content' => $document->toArray(),
-            'body' => $this->plainTextRenderer->render(document: $document),
-            'edited_at' => now(),
-        ];
-
-        if ($data->extraData !== null) {
-            $attributes['extra_data'] = $data->extraData;
-        }
-
         $space = $this->spaces->get($this->spaceOf($message));
-        $channelId = (string) $message->getAttribute('channel_id');
-        $messageId = (string) $message->getKey();
+        $operation = $this->runner->run($this->starts->for(
+            operation: 'message.edit', space: $space, actor: $actor,
+            command: $data->forOperation($message, $actor, $space->getId()),
+            channelType: $this->channels->find(id: (string) $message->getAttribute('channel_id'), space: $space->getId())?->type,
+        ));
+        $result = $operation->get(TransitionOutcome::class)->result;
+        assert($result instanceof MessageTransitionResult);
 
-        $result = $this->transactions->run($space->spaceId(), function () use (
-            $channelId,
-            $messageId,
-            $attributes,
-            $document,
-            $data,
-            $space,
-            $actor,
-        ): MessageTransitionResult {
-            $context = $this->messages->lockMessageTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                space: $space->getId(),
-            );
-
-            if (! $context->message instanceof Message || ! $this->policies->forMessage($context->message)->update($actor, $context->message)) {
-                throw ActionNotAllowedException::forMessage("Actor may not edit message [{$messageId}].");
-            }
-            $outcome = $this->messages->transitionMessageUpdate(
-                context: $context,
-                attributes: $attributes,
-                expectedRevision: $data->expectedRevision,
-            );
-
-            if ($outcome->code === MessageTransitionCode::Created && $outcome->message instanceof Message) {
-                $this->extensionChildWriter->reconcile(
-                    document: $document,
-                    messageId: $messageId,
-                    space: $space->getId(),
-                );
-                OutboundIntent::stage(
-                    space: $space,
-                    event: OutboxEvent::MessageUpdated,
-                    eventId: 'message.updated:'.$messageId.':'.$outcome->message->revision,
-                    payload: [
-                        'message_id' => $messageId,
-                        'channel_id' => $channelId,
-                    ],
-                    topic: $channelId,
-                    resourceRevision: (int) $outcome->message->revision,
-                    channelPosition: (int) $outcome->message->position,
-                );
-            }
-
-            return $outcome;
-        });
-
-        $message = $this->finishMessageMutation(
-            message: $message,
-            result: $result,
-        );
-
-        if ($result->code === MessageTransitionCode::Created) {
-            $this->events->dispatch(new MessageEdited(space: SpaceId::from($space->getId()), message: $this->views->map($message, $space)));
-        }
-
-        return $message;
+        return $this->finishMessageMutation(message: $message, result: $result);
     }
 
     /**
@@ -317,7 +238,7 @@ final readonly class MessageService
     /**
      * The space a message lives on, read from its discriminator column — the
      * 'default' space name when the column is null (the child-row write keys on the
-     * concrete space name, mirroring PersistExtensionNodeState).
+     * concrete space name, mirroring AttachNodes).
      */
     private function spaceOf(Message $message): string
     {

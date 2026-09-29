@@ -6,17 +6,23 @@ namespace Chatom\Operations\Internal\Pipeline;
 
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AttachNodes;
+use Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate;
 use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
 use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
 use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
 use Chatom\Messages\Internal\Pipeline\LockChannel;
+use Chatom\Messages\Internal\Pipeline\LockMessage;
 use Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers;
 use Chatom\Messages\Internal\Pipeline\ParseMentions;
 use Chatom\Messages\Internal\Pipeline\PersistMentions;
 use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\PersistMessageEdit;
+use Chatom\Messages\Internal\Pipeline\ReconcileNodes;
 use Chatom\Messages\Internal\Pipeline\ResolveDocument;
+use Chatom\Messages\Internal\Pipeline\ResolveEditDocument;
 use Chatom\Messages\Internal\Pipeline\SendMessageReceipts;
 use Chatom\Messages\Internal\Pipeline\ValidateContent;
+use Chatom\Messages\Internal\Pipeline\ValidateEdit;
 use Chatom\Messages\Internal\Pipeline\ValidateLength;
 use Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents;
 use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
@@ -53,6 +59,17 @@ final class CoreOperations
                 receipts: SendMessageReceipts::class,
                 terminal: ['core.rate-limit'],
             ),
+            new OperationDefinition(id: 'message.edit', stages: [
+                StageDefinition::make('core.resolve-document')->in(Phase::Prepare)->effects(Effects::None)->handledBy(ResolveEditDocument::class),
+                StageDefinition::make('core.authorize-edit')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMessageUpdate::class),
+                StageDefinition::make('core.validate-edit')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateEdit::class),
+                StageDefinition::make('core.lock-message')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMessage::class),
+                StageDefinition::make('core.reauthorize-edit')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMessageUpdate::class),
+                StageDefinition::make('core.persist-edit')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMessageEdit::class),
+                StageDefinition::make('core.reconcile-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(ReconcileNodes::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
         ];
     }
 }
