@@ -78,3 +78,9 @@
 - **Fork:** `OutboxStageResult` was proposed internalize ("no external consumer"), but `WebhookDispatcher` calls `OutboxWriter::stage()` and reads `status` and `replayed`. A public Spi method cannot return an Internal type.
 - **Choice:** keep `Outbox\Data\OutboxStageResult` as `#[Spi(CALL)]`. `OutboxWriter` is the same layer and returns it.
 - **Criterion:** webhooks stage an event without importing a core Internal type, and the result fields stay `eventId`, `status`, `replayed`, and `consumers`.
+
+## D-P04-X14 — preserve the existing attachment enum value in generated docs
+
+- **Trigger:** P04.5 generates the manifest-backed `AttachmentType` enum row `Voice = 'voice'`. The glossary scanner previously saw this wire value only in source/manifests and now also sees it in Markdown.
+- **Choice:** add one byte-exact G09 preserve entry for that row in `docs/reference/public-api.md`. Keep the manifest/wire value and every glossary prohibition unchanged. Remove the obsolete classification-baseline fallback from the consumer example test as part of retiring the baseline.
+- **Criterion:** generated docs match the package manifests; GlossaryTest and its negative fixtures pass; no wildcard glossary allowance or new API is introduced.

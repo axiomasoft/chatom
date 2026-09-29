@@ -254,7 +254,7 @@
             "id": "API-FACADE-CORE",
             "class": "current",
             "kind": "API",
-            "page": "docs/reference/public-surface.md",
+            "page": "docs/reference/public-api.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -276,7 +276,8 @@
                 "readState",
                 "documents",
                 "realtime"
-            ]
+            ],
+            "notes": "P04.5: facade inventory moved from manual public-surface lists to the generated manifest-backed PHP API."
         },
         {
             "id": "API-ERROR-BODY",

@@ -599,6 +599,12 @@
             "path": "tests/TestCase.php",
             "contains": "* ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no",
             "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/reference/public-api.md",
+            "contains": "- `Voice = 'voice'`",
+            "term": "voice"
         }
     ],
     "schema": "chatom-glossary-gate/v1",

@@ -4,37 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ApiSurface;
 
-const API_BASELINE = __DIR__.'/api-classification-baseline.json';
-
-/** @return list<string> */
-function apiBaseline(): array
-{
-    if (! is_file(API_BASELINE)) {
-        return [];
-    }
-    $json = json_decode((string) file_get_contents(API_BASELINE), true, flags: JSON_THROW_ON_ERROR);
-
-    return $json['violations'];
-}
-
 it('classifies every public type and leaks nothing across layers or packages', function (): void {
-    $current = ApiSurface::fromRoot(dirname(__DIR__, 2))->violations();
-
-    if (getenv('CHATOM_UPDATE_API_BASELINE') === '1') {
-        $grown = array_values(array_diff($current, apiBaseline()));
-        // Shrink-only: the first write creates the file; afterwards a new violation is fixed, never baselined.
-        expect(is_file(API_BASELINE) ? $grown : [])->toBe([]);
-        file_put_contents(API_BASELINE, json_encode(
-            ['schema' => 'chatom.api-baseline/1', 'violations' => $current],
-            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
-        )."\n");
-
-        return;
-    }
-
-    $baseline = apiBaseline();
-    expect(array_values(array_diff($current, $baseline)))->toBe([])      // new violations
-        ->and(array_values(array_diff($baseline, $current)))->toBe([]); // stale baseline lines
+    expect(ApiSurface::fromRoot(dirname(__DIR__, 2))->violations())->toBe([]);
 });
 
 it('reports every rule on the negative fixtures', function (): void {

@@ -7,10 +7,6 @@ use Chatom\Tests\Arch\Support\ApiSurface;
 test('the Laravel comments example uses only documented public seams', function (): void {
     $root = dirname(__DIR__, 3);
     $surface = ApiSurface::fromRoot($root);
-    $baselinePath = $root.'/tests/Arch/api-classification-baseline.json';
-    $baseline = is_file($baselinePath)
-        ? json_decode((string) file_get_contents($baselinePath), true, flags: JSON_THROW_ON_ERROR)['violations']
-        : [];
     $files = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($root.'/examples', FilesystemIterator::SKIP_DOTS),
     );
@@ -37,8 +33,7 @@ test('the Laravel comments example uses only documented public seams', function 
             $chatomImports++;
 
             $ok = ! ApiSurface::isInternal($import)
-                && ($surface->classify($import)['layer'] !== 'none'
-                    || in_array('R2 '.$import.' unclassified', $baseline, true));
+                && $surface->classify($import)['layer'] !== 'none';
 
             if (! $ok) {
                 throw new RuntimeException("{$file->getPathname()} imports unclassified/internal {$import}");

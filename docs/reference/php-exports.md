@@ -1,6 +1,6 @@
 ---
 title: PHP public exports
-description: Generated PHP package names, providers, contracts, exceptions, facade methods and artisan commands from the P07 inventory.
+description: PHP package entry points and manifest-backed public API layers.
 release_truth: current
 generated: true
 ---
@@ -9,126 +9,10 @@ generated: true
 
 # PHP public exports
 
-Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).
-Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a packed-install proof.
+The [PHP public API](/reference/public-api) lists all classified types and signatures from the package manifests.
+Application API (`#[Api]`) is called by applications. Extension SPI (`#[Spi]`) distinguishes implementer and caller contracts.
+The [SemVer policy](/reference/semver-policy) defines compatibility for each layer.
 
-## Composer packages
-
-| Package | Provider | Manifest |
-| --- | --- | --- |
-| `axiomasoft/chatom` | `Chatom\ChatomServiceProvider` | `packages/core/composer.json` |
-| `axiomasoft/chatom-attachments` | `Chatom\Attachments\AttachmentsServiceProvider` | `packages/attachments/composer.json` |
-| `axiomasoft/chatom-broadcasting` | `Chatom\Broadcasting\BroadcastingServiceProvider` | `packages/broadcasting/composer.json` |
-| `axiomasoft/chatom-forum` | `Chatom\Forum\ForumServiceProvider` | `packages/forum/composer.json` |
-| `axiomasoft/chatom-full` | —(metapackage) | `packages/full/composer.json` |
-| `axiomasoft/chatom-poll` | `Chatom\Poll\PollServiceProvider` | `packages/poll/composer.json` |
-| `axiomasoft/chatom-presence` | `Chatom\Presence\PresenceServiceProvider` | `packages/presence/composer.json` |
-| `axiomasoft/chatom-search` | `Chatom\Search\SearchServiceProvider` | `packages/search/composer.json` |
-| `axiomasoft/chatom-voice-message` | `Chatom\VoiceMessage\VoiceMessageServiceProvider` | `packages/voice-message/composer.json` |
-| `axiomasoft/chatom-webhooks` | `Chatom\Webhooks\WebhooksServiceProvider` | `packages/webhooks/composer.json` |
-
-## Artisan commands
-
-- `chatom:attachments:sweep`
-- `chatom:backfill-message-positions`
-- `chatom:doctor`
-- `chatom:forum:rerank`
-- `chatom:install`
-- `chatom:make-extension`
-- `chatom:make-space`
-- `chatom:prune`
-- `chatom:redrive`
-- `chatom:relay`
-- `chatom:repair`
-- `chatom:restore-rehearse`
-- `chatom:space:migrations`
-
-## Facade methods (`Chatom\Facades\Chatom`)
-
-- `channels`
-- `messages`
-- `pins`
-- `presence`
-- `reactions`
-- `readReceipts`
-- `registerSpace`
-- `space`
-- `spaces`
-- `typing`
-
-## Contracts
-
-- `Chatom\Actors\Contracts\Actor`
-- `Chatom\Actors\Contracts\ActorProvider`
-- `Chatom\Agents\Contracts\Agent`
-- `Chatom\Agents\Contracts\AgentHandler`
-- `Chatom\Attachments\Contracts\AttachmentProbe`
-- `Chatom\Audit\Contracts\AuditRecorder`
-- `Chatom\Documents\Contracts\ExtensionHandler`
-- `Chatom\Documents\Contracts\MessageNodePayload`
-- `Chatom\Documents\Contracts\ProjectsActionState`
-- `Chatom\Documents\Contracts\ProvidesViewerProjection`
-- `Chatom\Messages\Contracts\MessagePipe`
-- `Chatom\Messages\Contracts\SearchDriver`
-- `Chatom\Notifications\Contracts\PushDriver`
-- `Chatom\Outbox\Contracts\OutboundEventSink`
-- `Chatom\Realtime\Contracts\BroadcastDriver`
-- `Chatom\Realtime\Contracts\PresenceStore`
-- `Chatom\Repair\Contracts\ProjectionRebuilder`
-- `Chatom\Schema\Contracts\IdStrategy`
-- `Chatom\Storage\Contracts\AddressableStorageDriver`
-- `Chatom\Storage\Contracts\StorageDriver`
-- `Chatom\Telemetry\Contracts\SignalRecorder`
-
-## Exceptions
-
-- `Chatom\Attachments\Exceptions\AttachmentTooLargeException`
-- `Chatom\Attachments\Exceptions\AttachmentsDisabledException`
-- `Chatom\Authorization\Exceptions\ActionNotAllowedException`
-- `Chatom\Capabilities\Exceptions\CapabilityAbsentException`
-- `Chatom\Channels\Exceptions\ChannelNotFoundException`
-- `Chatom\Channels\Exceptions\ChannelTransitionException`
-- `Chatom\Channels\Exceptions\DirectChannelsUnsupportedException`
-- `Chatom\Channels\Exceptions\InvalidChannelTypeException`
-- `Chatom\Configuration\Exceptions\FrozenDefinitionException`
-- `Chatom\Configuration\Exceptions\InvalidConfigurationException`
-- `Chatom\Documents\Exceptions\DuplicateExtensionException`
-- `Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException`
-- `Chatom\Documents\Exceptions\ExtensionNotInteractiveException`
-- `Chatom\Documents\Exceptions\InvalidExtensionDefinitionException`
-- `Chatom\Documents\Exceptions\UnknownExtensionException`
-- `Chatom\Errors\Exceptions\ChatomException`
-- `Chatom\Members\Exceptions\MembershipTransitionException`
-- `Chatom\Members\Exceptions\NotAMemberException`
-- `Chatom\Messages\Exceptions\InvalidPipelineException`
-- `Chatom\Messages\Exceptions\MessageNotFoundException`
-- `Chatom\Messages\Exceptions\MessageRejectedException`
-- `Chatom\Messages\Exceptions\MessageTransitionException`
-- `Chatom\Messages\Exceptions\RateLimitExceededException`
-- `Chatom\Operations\Exceptions\ReceiptConflictException`
-- `Chatom\Operations\Exceptions\ReceiptContentionException`
-- `Chatom\Operations\Exceptions\ReceiptIntentException`
-- `Chatom\Operations\Exceptions\ReceiptIsolationException`
-- `Chatom\Operations\Exceptions\UnknownFingerprintVersionException`
-- `Chatom\Pins\Exceptions\PinTransitionException`
-- `Chatom\Reactions\Exceptions\ReactionNotAllowedException`
-- `Chatom\Reactions\Exceptions\ReactionTransitionException`
-- `Chatom\Repair\Exceptions\RepairRefusedException`
-- `Chatom\Spaces\Exceptions\MixedConnectionException`
-- `Chatom\Spaces\Exceptions\SharedStorageException`
-- `Chatom\Spaces\Exceptions\StaleScopeException`
-- `Chatom\Spaces\Exceptions\UnknownSpaceConnectionException`
-- `Chatom\Spaces\Exceptions\UnknownSpaceException`
-- `Chatom\Storage\Exceptions\StorageDriverUnavailableException`
-
-## Providers
-
-- `Chatom\Attachments\AttachmentsServiceProvider`
-- `Chatom\Broadcasting\BroadcastingServiceProvider`
-- `Chatom\ChatomServiceProvider`
-- `Chatom\Forum\ForumServiceProvider`
-- `Chatom\Poll\PollServiceProvider`
-- `Chatom\Presence\PresenceServiceProvider`
-- `Chatom\Search\SearchServiceProvider`
-- `Chatom\VoiceMessage\VoiceMessageServiceProvider`
-- `Chatom\Webhooks\WebhooksServiceProvider`
+Machine-readable package and client inventory: [`generated/public-exports.json`](./generated/public-exports.json).
+Package names and provider discovery are platform metadata; they do not expose provider implementation methods.
+This page is not a packed-install proof.

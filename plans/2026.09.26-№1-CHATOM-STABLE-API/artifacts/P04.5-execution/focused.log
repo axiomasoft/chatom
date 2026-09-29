@@ -1,0 +1,61 @@
+{
+    "ok": true,
+    "errors": []
+}
+
+  ..
+
+  ──────────────────────────────────────────────────────────────────── Laravel  
+    PASS   ........................................................... 2 files  
+
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\GeneratedApiReferenceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mpublic-export generator is byte-identical across two runs[39m[90m           [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mgenerated PHP and TS export pages equal the approved P07 inventory[39m[90m  [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\ApiClassificationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit classifies every public type and leaks nothing across layers or[39m[90m… [39m [90m1.53s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports every rule on the negative fixtures[39m[90m                      [39m [90m0.01s[39m  
+
+  [90mTests:[39m    [32;1m4 passed[39;22m[90m (13 assertions)[39m
+  [90mDuration:[39m [39m1.59s[39m
+  [90mRandom Order Seed:[39m [39m1790665552[39m
+
+{
+    "ok": true,
+    "errors": []
+}
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it preserves declared self separately from an explicit class return… 0.05s  
+  ✓ it identifies package ownership below a parent directory also named packages
+  ✓ it keeps every php-api.json manifest in sync with the code           1.28s  
+
+  Tests:    3 passed (23 assertions)
+  Duration: 1.38s
+  Random Order Seed: 1790665553
+
+{
+    "ok": true,
+    "errors": [],
+    "fences": 316,
+    "claims": 15
+}
+DEVIATION Chatom\Attachments\AttachmentsServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Broadcasting\BroadcastingServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Capabilities\Enums\Capability is api; proposal spi-call
+DEVIATION Chatom\Capabilities\Enums\CapabilityState is api; proposal spi-call
+DEVIATION Chatom\ChatomServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Forum\ForumServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Forum\ForumSpaceProvider is spi-implement; proposal api
+DEVIATION Chatom\Outbox\Data\OutboxStageResult still public (spi-call); proposal internalize
+DEVIATION Chatom\Plugins\Legacy\ProvidesErrorCode is gone; proposal spi-implement
+DEVIATION Chatom\Poll\Data\PollData is spi-implement; proposal api
+DEVIATION Chatom\Poll\PollServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Presence\PresenceServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Search\SearchServiceProvider is spi-call; proposal api
+DEVIATION Chatom\VoiceMessage\Data\VoiceMessageData is spi-implement; proposal api
+DEVIATION Chatom\VoiceMessage\Testing\FakeAttachmentProbe is spi-implement; proposal api
+DEVIATION Chatom\VoiceMessage\VoiceMessageServiceProvider is spi-call; proposal api
+DEVIATION Chatom\Webhooks\WebhooksServiceProvider is spi-call; proposal api
+public_types=264 layers={"api":146,"spi-call":70,"spi-implement":48} deviations=17 unclassified=0 internal_leaks=0 foreign_internal=0

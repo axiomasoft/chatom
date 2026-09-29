@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-29
-inputs_sha256: 068be416ec04cce7a732e9b4bf5933e4d8fbfbc0ab5c86927e4ff3b4998070df
+inputs_sha256: b0daa6d1f08b2e9a62c265c5ce214e119311a6e8288d7b286bbd5c77bc1df39c
 generated_by: task plan-views status
 -->
 
@@ -27,7 +27,7 @@ generated_by: task plan-views status
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
-| P04 | Application API и Extension SPI: классификация и гейт | 5/6 | 🟡 In progress |
+| P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
 | P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
@@ -84,7 +84,7 @@ generated_by: task plan-views status
 | P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | 🟢 Done | 2026-09-28 |
 | P04.3 | Исключения и `ErrorCode` | 🟢 Done | 2026-09-28 |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | 🟢 Done | 2026-09-29 |
-| P04.5 | Snapshot/docs/semver-policy + reconciliation | ⬜ Not started | — |
+| P04.5 | Snapshot/docs/semver-policy + reconciliation | 🟢 Done | 2026-09-29 |
 | P04.6 | События и HTTP Resources на views (один mapper, D24) | 🟢 Done | 2026-09-28 |
 
 ## Phase P05
@@ -300,6 +300,13 @@ review: cursor/grok-4.7/high GREEN
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | cursor/grok-4.7/high | plan-run · in-progress · — |
 | 2026-09-29 | cursor/grok-4.7/high | plan-run · closed-green · P04.4 GREEN. Companions use Api/Spi; classification baseline 0; crosscheck unclassified=0 internal_leaks=0 foreign_internal=0. review: codex/gpt-5.6-sol/high GREEN. Evidence: artifacts/P04.4-execution/validation.md. |
+| 2026-09-29 | codex | plan-exec · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-exec · closed-green · P04.5 GREEN: strict gate; manifest-generated public API/reference and layer SemVer; reconciliation 264 types, zero violations. A04 gpt-5.6-sol/high GREEN. Evidence: artifacts/P04.5-execution/validation.md. write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-close · in-progress · Inline P04 close within P04.5 after all item evidence and independent A04 GREEN. |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-close · closed-green · P04 GREEN: six items accepted; phase-level checks and A04 GREEN; direct closure allowed. write-site: pre_mutation: allow · pre_final: allow. Evidence: artifacts/P04.5-execution/validation.md; artifacts/P04.5-execution/A04-review.md. |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-design · no-op · D46: rebind existing finished design/GREEN audit to exact relocated test path; no new independent audit or P05 product implementation. |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-audit · audit-green · D46: rebind existing finished design/GREEN audit to exact relocated test path; no new independent audit or P05 product implementation. |
+| 2026-09-29 | codex/gpt-6-sol/medium | plan-exec · no-op · write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

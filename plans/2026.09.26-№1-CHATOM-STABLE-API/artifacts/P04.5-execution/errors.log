@@ -1,0 +1,13 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\ErrorCodesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects successful transition outcomes as exception identities[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe diagnostic contexts and malformed codes with dataset "secret"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe diagnostic contexts and malformed codes with dataset "payload"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects unsafe diagnostic contexts and malformed codes with dataset "malformed code"[39m
+  [32;1m✓[39;22m[90m [39m[90mit carries stable identity and safe context with the original cause[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps error codes unique and owned by their package[39m[90m              [39m [90m0.59s[39m  
+
+  [90mTests:[39m    [32;1m6 passed[39;22m[90m (150 assertions)[39m
+  [90mDuration:[39m [39m0.63s[39m
+  [90mRandom Order Seed:[39m [39m1790665737[39m
+

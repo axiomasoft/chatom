@@ -91,6 +91,7 @@
             "@lint:check",
             "@analyse",
             "@refactor:check",
+            "@php scripts/generate-api-reference.php --check",
             "@test"
         ],
         "fix": [
