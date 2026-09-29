@@ -1,0 +1,92 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+    "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+    "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+    "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `$PHP84 vendor/bin/pest tests/Arch/ContainerLifecycleTest.php tests/Arch/ProviderRegistrationTest.php` → passed (негативные фикстуры дают ровно ожидаемые нарушения).",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `$PHP84 vendor/bin/pest tests/Feature/Lifecycle` → 3 файла passed (`QueueLifecycleTest`: 2 разных id `ChatManager`, 1 id `RuntimeDefinitions`).",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E17",
+      "command": "- `git grep -nE \"^\\s*(private|protected|public)?\\s*static\\s+(\\??[A-Za-z\\\\\\\\|]+\\s+)?\\\\$\" -- 'packages/*/src'` → пусто.",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E18",
+      "command": "- `bash scripts/test-consumer-install.sh` → все строки `expect: green` зелёные (receipt на строку), `diff smoke-uncached.txt smoke-optimized.txt` пуст в каждой.",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E19",
+      "command": "- `$PHP84 composer check`, `$PHP84 composer test:packages`, `$PHP84 composer test:golden` → зелёные; `php scripts/docs-claim-gate.php` → OK.",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E20",
+      "command": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+      "contract_sha256": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3",
+      "spec_sha256": "c12e339034613b273b806fd2c2b787095188aec97a3eac132f2cdeb9e56d399a",
+      "head": "95dc65a19c90fc8f486b488409e878d2ae605d5d",
+      "tree": "29a897bbe505e21dde5aa2b7e60f9a6cd504f97c5d05b1f9f5b9f8d15ef6ed18",
+      "environment_sha256": "761ea62733b20a81ebf0bfc591a5462012517aaebc79fff6eaa434330ea16af8",
+      "exit_code": 0,
+      "executed_at": "2026-09-29T11:18:15Z"
+    }
+  ],
+  "outcome": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "bab95deaa600d7328fdc8aabe81b5b84e7dc6bfb7f7dd3c0ce4618e7fecb98c3"
+  }
+}

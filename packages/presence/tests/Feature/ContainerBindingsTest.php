@@ -11,25 +11,22 @@ use Chatom\Schema\IdStrategyResolver;
 use Chatom\Spaces\Internal\Services\SpaceTableResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 
-/*
-|--------------------------------------------------------------------------
-| Singletons — one shared instance per app
-|--------------------------------------------------------------------------
-| The provider binds ChatManager / ChannelTypeRegistry / IdStrategyResolver /
-| SpaceRegistry as singletons, so repeated resolution must return the very
-| same object (cached driver registry, hydrated read-only registries).
-*/
+// Immutable definitions are shared; driver caches belong to a request/job scope.
 
-it('resolves ChatManager as a singleton', function (): void {
-    expect(app(ChatManager::class))->toBe(app(ChatManager::class));
+it('resolves ChatManager once per scope', function (): void {
+    $manager = app(ChatManager::class);
+    expect(app(ChatManager::class) === $manager)->toBeTrue();
+    app()->forgetScopedInstances();
+    expect(app(ChatManager::class) !== $manager)->toBeTrue();
 });
 
-it('resolves ChannelTypeRegistry as a singleton', function (): void {
+it('resolves ChannelTypeRegistry from immutable definitions', function (): void {
     expect(app(ChannelTypeRegistry::class))->toBe(app(ChannelTypeRegistry::class));
 });
 
-it('resolves IdStrategyResolver as a singleton', function (): void {
-    expect(app(IdStrategyResolver::class))->toBe(app(IdStrategyResolver::class));
+it('resolves IdStrategyResolver without sharing mutable instances', function (): void {
+    $resolver = app(IdStrategyResolver::class);
+    expect(app(IdStrategyResolver::class) !== $resolver)->toBeTrue();
 });
 
 it('resolves SpaceRegistry as a singleton', function (): void {

@@ -50,7 +50,7 @@ final class ChatManager
     private array $factories = [];
 
     /**
-     * Resolved singletons, indexed by type then driver name.
+     * Resolved drivers for the current request or job, indexed by type then driver name.
      *
      * @var array<string, array<string, object>>
      */

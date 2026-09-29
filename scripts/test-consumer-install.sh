@@ -120,6 +120,19 @@ write_receipt() {
   php "$ROOT/scripts/consumer-receipt.php" "$row_file" "$app_dir" "$status" "$ARTIFACTS" "$RECEIPTS"
 }
 
+check_smoke_output() {
+  local path="$1"
+  php -r '
+    $output = file_get_contents($argv[1]);
+    if (!preg_match("/^smoke: ok providers=[0-9]+ routes=[0-9]+$/m", $output)
+      || !preg_match("/^chatom-definitions-digest=[a-f0-9]{64}$/m", $output)
+      || !preg_match("/^chatom-settings=[0-9]+$/m", $output)) {
+      fwrite(STDERR, "smoke: missing success or definitions evidence in ".$argv[1]."\n");
+      exit(1);
+    }
+  ' "$path"
+}
+
 run_row() {
   local row_file="$1"
   local row_id expect profile php laravel database
@@ -152,22 +165,10 @@ run_row() {
   guard_disposable_target "$app_dir"
   log "row ${row_id}: php=${php} laravel=${laravel} db=${database} profile=${profile}"
 
-  composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction
-
   (
-    cd "$app_dir"
-    composer config repositories.chatom-artifact artifact "$ARTIFACTS"
-    composer config minimum-stability RC
-    composer config prefer-stable true
-    reqs="$(profile_requirements "$profile")"
-    # shellcheck disable=SC2086
-    composer require $reqs:"$PACKAGE_VERSION" --no-interaction --with-all-dependencies
-    cp "$SMOKE_SRC" ./smoke.php
-
     if [[ "$database" == "sqlite" ]]; then
       export DB_CONNECTION=sqlite
       export DB_DATABASE="${app_dir}/database/database.sqlite"
-      touch "$DB_DATABASE"
     else
       export DB_CONNECTION=pgsql
       export DB_HOST="${DB_HOST:-127.0.0.1}"
@@ -177,9 +178,30 @@ run_row() {
       export DB_PASSWORD="${DB_PASSWORD:-secret}"
     fi
 
+    # Composer hooks bootstrap Laravel too: use this row's database from creation.
+    composer create-project "laravel/laravel:${laravel}" "$app_dir" --prefer-dist --no-interaction
+    cd "$app_dir"
+    composer config repositories.chatom-artifact artifact "$ARTIFACTS"
+    composer config minimum-stability RC
+    composer config prefer-stable true
+    reqs="$(profile_requirements "$profile")"
+    # shellcheck disable=SC2086
+    composer require $reqs:"$PACKAGE_VERSION" --no-interaction --with-all-dependencies
+    cp "$SMOKE_SRC" ./smoke.php
+
     export CHATOM_SMOKE_PROVIDERS="$(profile_providers "$profile")"
-    php artisan config:cache --no-interaction
-    php smoke.php
+    php smoke.php > smoke-uncached.txt
+    check_smoke_output smoke-uncached.txt
+    php artisan optimize --no-interaction
+    test -f bootstrap/cache/chatom.php || die "chatom:optimize did not run under optimize"
+    php smoke.php > smoke-optimized.txt
+    check_smoke_output smoke-optimized.txt
+    php artisan optimize:clear --no-interaction
+    test ! -f bootstrap/cache/chatom.php || die "chatom:clear did not run under optimize:clear"
+    php smoke.php > smoke-cleared.txt
+    check_smoke_output smoke-cleared.txt
+    diff -u smoke-uncached.txt smoke-optimized.txt || die "smoke differs under optimize"
+    diff -u smoke-uncached.txt smoke-cleared.txt || die "smoke differs after optimize:clear"
   )
 
   write_receipt "$row_file" "$app_dir" "green"

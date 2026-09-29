@@ -149,15 +149,25 @@ forum 3 (`ForumSection`, `ForumModerationSection`, `ForumContentLimitsSection`),
 | `ChannelTypeRegistry`, `ExtensionRegistry` | singleton | `bind` через `SectionRegistrar` (settings) | settings резолвятся из одного singleton |
 | `ChatManager` | singleton, `Container` в конструкторе, кэш драйверов | **scoped** | кэш на жизненный цикл; контейнер песочницы Octane |
 | `IdStrategyResolver` | singleton | **bind** | без состояния; зависит от settings |
-| `SignalRecorder`, `AuditRecorder`, `Signals`, `Audits`, `Chatom` (+alias), `ProjectionRepairRegistry`, `$abstract`-репейры (:255) | singleton | singleton | проверить конструкторы тестом (без запрещённых типов) |
+| `SignalRecorder`, `AuditRecorder`, `Signals`, `Audits`, `ProjectionRepairRegistry`, `$abstract`-репейры (:255) | singleton | singleton | проверить конструкторы тестом (без запрещённых типов) |
 | репозитории, `OutboundEventSink`, `OperationReceiptStore`, `RecoveryReader`, `AttachmentProbe`, `PresenceStore`, `PushDriver`, `DnsResolver` | bind | bind | — |
 | `extend(type: …)` (6), `when(DatabaseAuditRecorder)` | — | без изменений | регистрация драйверов/контекстная зависимость |
 | settings-классы (≈30) | — | `bind` (`SectionRegistrar`) | — |
 | `EventFamilyRegistry` | статические методы | singleton (instance) | static state запрещён (research/02 §1.6) |
+| `Chatom` (+alias `chatom`) | singleton | **scoped** | транзитивно держит `RealtimeApi → TypingService → ChatManager` и `PresenceStore`; иначе scope-reset не освобождает состояние |
+| `DefinitionsLoader`, `SpaceDefinitions`, `Authorizer`, `ChannelPolicies`, `SpaceTransactions` | singleton | **bind** | захват контейнера напрямую или через адаптеры; определения/политики/транзакции резолвятся для текущего lifecycle |
+
+**Уточнение P05.5, 2026-09-29 (разрешено владельцем):** дополнительные биндинги выше получены из фактического дерева, а не из снимка P04.
+Daemon-тест воспроизвёл presence первого job через singleton `Chatom`; запрет singleton → scoped проверяется обходом графа объектов.
+`EventFamilyRegistry::withDefaults()` — stateless-фабрика прежней таблицы; остальные методы — instance.
+Статическая сигнатура `EventEnvelope::wrap()` сохранена: реестр получается из текущего контейнера на границе статического вызова, без кэша.
 
 ### 3.7 Static state (`static-state.tsv`)
 
-2 строки: `Events/EventFamilyRegistry.php:15,18` (`private static ?array $byWire/$byFamily`) — единственный static state в `packages/*/src`.
+Исходный снимок содержал 2 строки `EventFamilyRegistry`. На актуальном дереве P05.5 обнаружены также 3 static-свойства
+`testkit/Internal/Services/IsolatedSpaceDatabase`. Они перенесены в `IsolatedSpaceResources`, принадлежащий текущему приложению.
+Статические register/forget/tearDown сохраняют сигнатуры и делегируют cleanup этому владельцу; tracker переживает config/scope-reset,
+но не переносится между приложениями. Правило отсутствия static-свойств охватывает все `packages/*/src`.
 `ServiceProvider::$optimizeCommands` — фреймворк, не наш код.
 
 ### 3.8 Не-config строки `config-reads.tsv` (`section=?`) и прочие фреймворк-чтения
@@ -281,6 +291,7 @@ forum 3 (`ForumSection`, `ForumModerationSection`, `ForumContentLimitsSection`),
 | PHPStan: `class-string<T>` generics в `ConfigReader` | уровень 6 не выводит T из `className()` | аннотации как в `$D/code`; не добавлять ignore — сообщить при повторе |
 | `queue:work` в тесте висит | нет `--stop-when-empty` или очередь не `database` | параметры из §P05.5; таймаут теста 30 с |
 | consumer-строка красная только под `optimize` | `view:cache`/`route:cache` пакета | `php artisan route:cache` отдельно для диагностики; маршруты-closure в пакете запрещены — перевести на контроллер; иначе стоп и эскалация |
+| Smoke одинаков, но нет digest/success-строки | Laravel exception handler может вернуть exit 0 для необработанного исключения | smoke ловит Throwable и возвращает 1; скрипт требует success/digest/settings до записи receipt. Actor-фикстура core-only наследует модель User, распознаваемую штатным провайдером; typed config не меняется после boot. |
 | Любое изменение публичного типа не из этого досье | — | стоп и эскалация (SemVer-поверхность) |
 
 ## 5 Решения дизайна
@@ -304,6 +315,7 @@ forum 3 (`ForumSection`, `ForumModerationSection`, `ForumContentLimitsSection`),
 | D-P05-15 | Лимиты | таблица §3.4 нормативна; молчаливые clamp'ы заменены ошибкой компиляции. |
 | D-P05-16 | Queue-leakage | доказывается daemon-воркером (`queue:work --stop-when-empty --max-jobs=2`, database queue), не `sync`/`--once` (E2). |
 | D-P05-17 | Кэш-комбинации | доказываются consumer-матрицей (реальное приложение, `optimize` → smoke → `optimize:clear`, digest равен), не in-process Testbench (E4). |
+| D-P05-19 | Уточнение lifecycle при исполнении (2026-09-29, принято владельцем) | `Chatom` scoped из-за транзитивного захвата драйверов; контейнерные адаптеры и loader bind; testkit resource owner принадлежит приложению и переживает config/scope-reset; static entrypoints без static state. Арх-гейт запрещает singleton → scoped, daemon/HTTP тесты вызывают публичный фасад. |
 | D-P05-18 | Маршруты items | без изменений §3 Routing: P05.1 solo impl/high full; B05-B = P05.2 (impl/high) + P05.3 (impl/medium) + P05.4 (impl/high), review light, порядок .2 → .3 → .4; P05.5 solo impl/high full. |
 
 ## 6 Для последующих фаз

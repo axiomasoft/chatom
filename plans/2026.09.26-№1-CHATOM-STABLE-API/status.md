@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-29
-inputs_sha256: a137e8b3ceb796b5d632dd21cbe0e68f03e6ef8ca5ef5dc507415b9915777494
+inputs_sha256: 39c5090017b09d2f1dd7800cacbf95b4634da8f7abd319f7a11c5e3591e3866c
 generated_by: task plan-views status
 -->
 
@@ -28,7 +28,7 @@ generated_by: task plan-views status
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
-| P05 | Типизированная конфигурация и runtime lifecycle | 4/5 | 🟡 In progress |
+| P05 | Типизированная конфигурация и runtime lifecycle | 5/5 | 🟢 Done |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
 
@@ -95,7 +95,7 @@ generated_by: task plan-views status
 | P05.2 | Typed sections core; удаление runtime `config()` в core | 🟢 Done | 2026-09-29 |
 | P05.3 | Typed sections companions; удаление `Configuration\Config`, strict-гейт | 🟢 Done | 2026-09-29 |
 | P05.4 | Safe defaults/unsafe flags + production guard | 🟢 Done | 2026-09-29 |
-| P05.5 | Lifecycle-правила, удаление static state, leakage-тесты, cache-комбинации | ⬜ Not started | — |
+| P05.5 | Lifecycle-правила, удаление static state, leakage-тесты, cache-комбинации | 🟢 Done | 2026-09-29 |
 
 ## Phase P06
 
@@ -323,6 +323,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.3 GREEN, product 98dc092f: nine companion sections, typed callers, strict gate without baseline, five schemas. Root 674 passed, all package suites and golden GREEN. Continue authorized P05.4 in this session. |
 | 2026-09-29 | codex | plan-run · in-progress · — |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.4 GREEN, product a14497ab. Safety gate 2 passed, production/doctor scenarios 5 passed; root 681 passed, all package/dependency checks GREEN, schemas/docs in sync. Original P05.2/P05.3/P05.4 request complete. P05.5 not started; next separate item per roadmap. |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.5 GREEN, D51; root 692 passed; packages/golden/docs GREEN; consumers 14/14 incl PG. review: cursor/grok-4.7 GREEN. Evidence: artifacts/P05.5-execution/validation.md. Next gate: design finish/audit.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-close · in-progress · Inline P05 close after P05.5: runtime phase assurance direct-close admission confirmed. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-close · closed-green · P05 GREEN: five items accepted, direct-close eligible; inline closure after P05.5. Evidence: artifacts/P05.5-execution/validation.md and phase-close-admission.json. D51 requires amended design finish/audit before P06.1. |
 
 ## Owner Gates
 

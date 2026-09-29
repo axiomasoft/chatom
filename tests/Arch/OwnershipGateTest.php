@@ -55,7 +55,7 @@ test('ownership gate: live surfaces have strict ownership', function (): void {
         expect($name)->toBeString('Package routes must be named: '.$controller);
         $runtime[] = ['kind' => 'routes', 'object' => $name, 'found_in' => $match[1]];
     }
-    foreach (EventFamilyRegistry::all() as $event) {
+    foreach (app(EventFamilyRegistry::class)->all() as $event) {
         $runtime[] = ['kind' => 'event-types', 'object' => $event->wireKey, 'found_in' => 'core'];
     }
     $registry->addRuntimeFacts($runtime);

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Attachments\AttachmentsServiceProvider;
+use Chatom\Broadcasting\BroadcastingServiceProvider;
+use Chatom\ChatomServiceProvider;
+use Chatom\Configuration\Internal\Services\SectionRegistrar;
+use Chatom\Forum\ForumServiceProvider;
+use Chatom\Poll\PollServiceProvider;
+use Chatom\Presence\PresenceServiceProvider;
+use Chatom\Search\SearchServiceProvider;
+use Chatom\Tests\TestCase;
+use Chatom\VoiceMessage\VoiceMessageServiceProvider;
+use Chatom\Webhooks\WebhooksServiceProvider;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\ServiceProvider;
+
+uses(TestCase::class);
+
+it('registers each package publish group commands sections and optimize hooks', function (): void {
+    $providers = [
+        ChatomServiceProvider::class => ['core', ['config', 'migrations'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'Pipeline', 'ChannelTypes', 'Nodes', 'Operations']],
+        AttachmentsServiceProvider::class => ['attachments', ['config', 'migrations'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments', 'AttachmentStorage']],
+        WebhooksServiceProvider::class => ['webhooks', ['config', 'migrations'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage']],
+        VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],
+        ForumServiceProvider::class => ['forum', [], 'Chatom\\Forum\\Internal\\Sections\\', ['Forum', 'ForumModeration', 'ForumContentLimits']],
+        PollServiceProvider::class => ['poll', [], '', []],
+        PresenceServiceProvider::class => ['presence', [], '', []],
+        SearchServiceProvider::class => ['search', [], '', []],
+        BroadcastingServiceProvider::class => ['broadcasting', [], '', []],
+    ];
+    $expectedGroups = [];
+    $expectedSections = [];
+    $groups = array_filter(ServiceProvider::publishableGroups(), static fn (string $group): bool => str_starts_with($group, 'chatom'));
+    foreach ($providers as $provider => [$package, $kinds, $namespace, $sections]) {
+        expect($this->app->getLoadedProviders()[$provider] ?? false)->toBeTrue();
+        $prefix = $package === 'core' ? 'chatom-' : "chatom-{$package}-";
+        $expected = array_map(static fn (string $kind): string => $prefix.$kind, $kinds);
+        $actual = array_values(array_filter($groups, static fn (string $group): bool => ServiceProvider::pathsToPublish($provider, $group) !== []));
+        sort($expected);
+        sort($actual);
+        expect($actual)->toBe($expected);
+        array_push($expectedGroups, ...$expected);
+        $expected = array_map(static fn (string $section): string => $namespace.$section.'Section', $sections);
+        $actual = defined($provider.'::CONFIG_SECTIONS') ? $provider::CONFIG_SECTIONS : [];
+        expect($actual)->toBe($expected);
+        array_push($expectedSections, ...$expected);
+    }
+    sort($groups);
+    sort($expectedGroups);
+    expect(array_values($groups))->toBe($expectedGroups);
+
+    $sections = array_map(static fn (object $section): string => $section::class, iterator_to_array($this->app->tagged(SectionRegistrar::TAG), false));
+    sort($sections);
+    sort($expectedSections);
+    expect($sections)->toBe($expectedSections);
+
+    $commands = array_values(array_filter(array_keys(Artisan::all()), static fn (string $name): bool => str_starts_with($name, 'chatom:')));
+    sort($commands);
+    expect($commands)->toBe([
+        'chatom:attachments:sweep', 'chatom:backfill-message-positions', 'chatom:clear', 'chatom:doctor',
+        'chatom:forum:rerank', 'chatom:install', 'chatom:make-extension', 'chatom:make-space',
+        'chatom:optimize', 'chatom:prune', 'chatom:redrive', 'chatom:relay', 'chatom:repair',
+        'chatom:restore-rehearse', 'chatom:space:migrations',
+    ]);
+    expect(array_filter(ServiceProvider::$optimizeCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:optimize'])
+        ->and(array_filter(ServiceProvider::$optimizeClearCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:clear']);
+});

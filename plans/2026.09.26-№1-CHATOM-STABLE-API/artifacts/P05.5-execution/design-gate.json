@@ -1,0 +1,16 @@
+{
+  "allowed": false,
+  "code": "PLAN_DESIGN_FINISH_MISSING",
+  "fingerprint": "a09c75ca93725017d6da47f0c0b81d8b564fd9a4b2ba2b79adeb657072550364",
+  "phases": [
+    "P00",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07"
+  ],
+  "items": 47
+}

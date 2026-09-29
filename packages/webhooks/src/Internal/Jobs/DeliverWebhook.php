@@ -157,7 +157,7 @@ final class DeliverWebhook implements ShouldQueue
             payload: $payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
-        $family = EventFamilyRegistry::findWire($delivery->event);
+        $family = app(EventFamilyRegistry::class)->findWire($delivery->event);
 
         if ($family === null || ! $family->webhook) {
             return (string) json_encode(EventEnvelope::sharedData($projected), JSON_THROW_ON_ERROR);

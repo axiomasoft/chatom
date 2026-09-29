@@ -56,8 +56,8 @@ it('preserves all registered wire event contracts', function (): void {
     ];
     $manifest = GoldenFiles::manifest();
     expect(array_keys($synthetic))->toEqualCanonicalizing($manifest['events']['synthetic']);
-    expect(EventFamilyRegistry::all())->toHaveCount(21);
-    foreach (EventFamilyRegistry::all() as $family) {
+    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(21);
+    foreach (app(EventFamilyRegistry::class)->all() as $family) {
         $key = $family->wireKey;
 
         if (isset($manifest['events']['exempt'][$key])) {

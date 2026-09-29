@@ -71,7 +71,7 @@ final class GoldenWorld implements ActorProvider
             });
             WebhookEndpoint::query()->create([
                 'url' => 'https://golden.test/events',
-                'events' => array_map(fn ($family) => $family->wireKey, array_filter(EventFamilyRegistry::all(), fn ($family) => $family->webhook)),
+                'events' => array_map(fn ($family) => $family->wireKey, array_filter(app(EventFamilyRegistry::class)->all(), fn ($family) => $family->webhook)),
                 'signing_secret' => 'golden-secret', 'is_active' => true, 'delivery_scope' => 'storage', 'revision' => 1, 'secret_version' => 1,
             ]);
         }

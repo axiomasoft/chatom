@@ -683,15 +683,15 @@ Doctor: `ConfigurationDiagnostics` добавляет находку `CFG-UNSAFE
 
 | Вид | Когда | Запрещено в конструкторе |
 |:--|:--|:--|
-| `singleton` | неизменяемые после построения объекты: `RuntimeDefinitions`, реестры из него, `EventFamilyRegistry`, `ProjectionRepairRegistry`, `Signals`, `Audits`, `SignalRecorder`, `AuditRecorder`, `Chatom` (фасад) | `Illuminate\Http\Request`, `Illuminate\Contracts\Config\Repository`, `Illuminate\Contracts\Container\Container`/`Application`, `Illuminate\Contracts\Auth\Guard`/`Factory`, `Illuminate\Session\*` |
-| `scoped` | объекты с кэшем на жизненный цикл: `ChatManager` (кэш драйверов) | то же |
-| `bind` | settings-объекты (из `RuntimeDefinitions`), репозитории, `IdStrategyResolver`, контракты драйверов | — |
+| `singleton` | неизменяемые после построения объекты: `RuntimeDefinitions`, реестры из него, `EventFamilyRegistry`, `ProjectionRepairRegistry`, `Signals`, `Audits`, `SignalRecorder`, `AuditRecorder` | `Illuminate\Http\Request`, `Illuminate\Contracts\Config\Repository`, `Illuminate\Contracts\Container\Container`/`Application`, `Illuminate\Contracts\Auth\Guard`/`Factory`, `Illuminate\Session\*` |
+| `scoped` | объекты с кэшем на жизненный цикл: `ChatManager` (кэш драйверов), `Chatom` (транзитивные зависимости) | то же |
+| `bind` | settings-объекты (из `RuntimeDefinitions`), репозитории, `IdStrategyResolver`, контракты драйверов, `DefinitionsLoader`, `SpaceDefinitions`, `SpaceTransactions`, `Authorizer`, `ChannelPolicies` | — |
 
 `ChatManager`: `singleton` → `scoped`; конструктор `Container $container` допустим только для `scoped` (драйверы резолвятся на
 жизненный цикл) — правило теста: singleton-классы не принимают перечисленные типы; `scoped` — исключение для `Container`.
 `EventFamilyRegistry`: static `$byWire`/`$byFamily` → `final readonly class` с конструктором `(array $families)` и instance-методами
 (`all()`, `findWire()`, `requireWire()`, `findFamily()`), строится один раз в singleton-фабрике из прежней статической таблицы;
-вызовы `EventFamilyRegistry::x()` (2 вне класса + внутренние) → инъекция. Гейт static state в `ContainerLifecycleTest`:
+вызовы `EventFamilyRegistry::x()` → instance; stateless `withDefaults()` строит прежнюю таблицу. Static API `EventEnvelope::wrap()` сохраняется и резолвит registry на границе вызова. Гейт static state в `ContainerLifecycleTest`:
 `packages/*/src` не содержит `static` свойств, кроме `const` (`git grep -nE "^\s*(private|protected|public)?\s*static\s+(?!function)"` → пусто;
 реализация — nikic/php-parser `Stmt\Property` с `isStatic()`); негативный контроль — фикстура со static свойством.
 
@@ -881,3 +881,16 @@ publish-теги (`ServiceProvider::publishableGroups()` после boot, фил
 config-секции (`CONFIG_SECTIONS`), optimize-команды; ожидаемое — таблица в тесте (заполняется фактическим выводом на зелёном
 дереве и сверяется с правилом `chatom-<pkg>-<kind>`: core — `chatom-config`, `chatom-migrations`; companion — `chatom-<pkg>-config`,
 `chatom-<pkg>-migrations`); провайдер без бизнес-логики — правило ревью (не тест).
+
+
+### Уточнение P05.5 при исполнении (2026-09-29, принято владельцем)
+
+Таблица выше и §3.6 досье расширены по фактическим singleton-цепочкам. Помимо прямых constructor capture, арх-тест обходит
+объектный граф singleton и запрещает захват scoped-объектов. HTTP и daemon jobs проверяют presence через публичный `Chatom::realtime()`.
+`IsolatedSpaceDatabase` сохраняет static entrypoints, но все списки ресурсов принадлежат application-owned `IsolatedSpaceResources`;
+cleanup подтверждается тестом после `ChatomConfig::set()` и `forgetScopedInstances()`. Scoped tracker не подходит: reset потерял бы cleanup.
+
+Consumer smoke должен завершаться exit 1 при Throwable и печатать success/digest/settings только после всех проверок.
+Скрипт проверяет эти три строки для каждого режима до сравнения и записи receipt: одинаковые тексты исключения не доказывают parity.
+Core actor-фикстура наследует consumer User и реализует Actor, поэтому штатный EloquentUserProvider её распознаёт;
+config/definitions после boot не переопределяются и optimized cache действительно используется.

@@ -1,0 +1,2 @@
+git grep -nE static-property-pattern -- packages/*/src: no matches (exit 1).
+AST package-source scan: GREEN. Negative control: packages/demo/src/Memo.php:7 static $cache detected exactly.

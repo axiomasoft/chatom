@@ -22,7 +22,6 @@ use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\RegistryCapabilities;
-use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -58,10 +57,10 @@ use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Documents\Contracts\Documents;
-use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Console\MakeExtensionCommand;
 use Chatom\Documents\Internal\Services\DocumentsApi;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Http\Internal\Contract\ErrorStatus;
 use Chatom\Internal\Console\InstallCommand;
 use Chatom\Internal\Console\PruneCommand;
@@ -141,7 +140,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Minimal bootstrap provider (scaffold baseline).
  *
  * NOTE: this is the thin substrate. The full provider (model/driver/registry
- * bindings, ChatManager singleton, space + channel-type registries, routes,
+ * bindings, ChatManager scoped binding, space + channel-type registries, routes,
  * commands, gate/policies) is implemented in the dedicated provider phase.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
@@ -171,7 +170,7 @@ final class ChatomServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
-        $this->app->singleton(DefinitionsLoader::class);
+        $this->app->bind(DefinitionsLoader::class);
 
         $this->app->bind(ActorDirectory::class, static function (Application $app): ActorDirectory {
             $classes = $app->make(ActorSettings::class)->providers;
@@ -207,11 +206,11 @@ final class ChatomServiceProvider extends ServiceProvider
             SpaceRegistry::class,
             static fn (Application $app): SpaceRegistry => $app->make(RuntimeDefinitions::class)->spaces,
         );
-        $this->app->singleton(
+        $this->app->bind(
             SpaceDefinitions::class,
             static fn (Application $app): SpaceDefinitions => new RegistrySpaceDefinitions($app),
         );
-        $this->app->singleton(
+        $this->app->bind(
             SpaceTransactions::class,
             static fn (Application $app): SpaceTransactions => new ConnectionSpaceTransactions(
                 $app->make(SpaceDefinitions::class),
@@ -220,27 +219,10 @@ final class ChatomServiceProvider extends ServiceProvider
         );
         $this->app->alias(SpaceTransactions::class, OperationTransactions::class);
 
-        // The driver registry (ADR-004) is shared per app: it caches resolved
-        // driver instances, so a single instance must own that cache.
-        $this->app->singleton(
+        // Driver factories and resolved instances belong to the current request or job.
+        $this->app->scoped(
             ChatManager::class,
             static fn (Application $app): ChatManager => new ChatManager(drivers: $app->make(DriverSettings::class), container: $app),
-        );
-
-        // Channel-type definitions (ADR-005) are hydrated once from config
-        // presets; the resolved registry is read-only and shared per app.
-        $this->app->singleton(
-            ChannelTypeRegistry::class,
-            static fn (Application $app): ChannelTypeRegistry => $app->make(RuntimeDefinitions::class)->get(ChannelTypeRegistry::class),
-        );
-
-        // Extension-type definitions (ADR, Part A1) are hydrated once from the
-        // in-core presets with the config block layered on top; the resolved
-        // registry is read-only and shared per app and doubles as the document
-        // node allowlist consulted by the DocumentValidator.
-        $this->app->singleton(
-            ExtensionRegistry::class,
-            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->get(ExtensionRegistry::class),
         );
 
         $this->app->singleton(
@@ -251,15 +233,15 @@ final class ChatomServiceProvider extends ServiceProvider
             Capabilities::class,
             static fn (Application $app): Capabilities => new RegistryCapabilities($app->make(CapabilityRegistry::class)),
         );
-        $this->app->singleton(Authorizer::class, MemberAuthorizer::class);
-        $this->app->singleton(ChannelPolicies::class, ResolvingChannelPolicies::class);
+        $this->app->bind(Authorizer::class, MemberAuthorizer::class);
+        $this->app->bind(ChannelPolicies::class, ResolvingChannelPolicies::class);
         $this->app->bind(ChannelLookup::class, RepositoryChannelLookup::class);
         $this->app->bind(MessageLookup::class, RepositoryMessageLookup::class);
         $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
-        // Zero-config resolver (no own state), bound explicitly for consistency
-        // with the other registry singletons and to keep one instance per app.
-        $this->app->singleton(IdStrategyResolver::class);
+        // Stateless resolver obtains immutable settings from the current definitions.
+        $this->app->bind(IdStrategyResolver::class);
+        $this->app->singleton(EventFamilyRegistry::class, static fn (): EventFamilyRegistry => EventFamilyRegistry::withDefaults());
 
         // Read/store repositories (the swap seam for a non-Eloquent store at
         // extreme scale): the default space-aware Eloquent implementations.
@@ -323,10 +305,9 @@ final class ChatomServiceProvider extends ServiceProvider
             static fn (Application $app): PushDriver => $app->make(ChatManager::class)->pushDriver(),
         );
 
-        // The public root manager / façade target (Appendix C): one object handing
-        // out the orchestration services and the space registry. Bound as a
-        // singleton under both the FQCN and the 'chatom' alias the Facade resolves.
-        $this->app->singleton(Chatom::class);
+        // The public facade owns services that capture scoped drivers, so it must
+        // be rebuilt alongside them for each request or daemon job.
+        $this->app->scoped(Chatom::class);
         $this->app->alias(Chatom::class, 'chatom');
 
         $this->registerRepair();

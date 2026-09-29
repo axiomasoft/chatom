@@ -60,7 +60,7 @@ final class EventEnvelope
         ?int $channelPosition = null,
         bool $shared = true,
     ): array {
-        $family = EventFamilyRegistry::requireWire($wireKey);
+        $family = app(EventFamilyRegistry::class)->requireWire($wireKey);
 
         if ($shared && ! $family->webhook && $family->kind !== EventKind::Ephemeral && $family->audience !== EventAudience::Viewer) {
             throw UnknownEventException::forWireKey($wireKey);

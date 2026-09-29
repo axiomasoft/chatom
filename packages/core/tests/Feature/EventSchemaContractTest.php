@@ -11,13 +11,13 @@ use Chatom\Testkit\ContractSchema;
 use Opis\JsonSchema\Validator;
 
 it('registers every P06 family once and validates a string-id fixture', function (): void {
-    $families = EventFamilyRegistry::all();
+    $families = app(EventFamilyRegistry::class)->all();
     $names = array_map(fn ($family) => $family->family, $families);
 
     expect($names)->toHaveCount(count(array_unique($names)))
-        ->and(EventFamilyRegistry::findFamily('message.sent')?->wireKey)->toBe('message.created')
-        ->and(EventFamilyRegistry::findFamily('message.edited')?->wireKey)->toBe('message.updated')
-        ->and(EventFamilyRegistry::findFamily('messages.read')?->wireKey)->toBe('message.read');
+        ->and(app(EventFamilyRegistry::class)->findFamily('message.sent')?->wireKey)->toBe('message.created')
+        ->and(app(EventFamilyRegistry::class)->findFamily('message.edited')?->wireKey)->toBe('message.updated')
+        ->and(app(EventFamilyRegistry::class)->findFamily('messages.read')?->wireKey)->toBe('message.read');
 
     foreach ($families as $family) {
         expect(is_file(EventContractFiles::schema($family->schema)))->toBeTrue()
@@ -75,8 +75,8 @@ it('rejects a numeric id and a breaking shape', function (): void {
     $foreign = json_decode(json_encode($envelope), false);
     $foreign->checkpoint = 'chatom-recovery.v1.default.1.1';
     expect($validator->validate($foreign, $schema)->isValid())->toBeFalse()
-        ->and(EventFamilyRegistry::unknownDisposition('poll.voted'))->toBe('ignore')
-        ->and(EventFamilyRegistry::unknownDisposition('message.created'))->toBe('fail_closed');
+        ->and(app(EventFamilyRegistry::class)->unknownDisposition('poll.voted'))->toBe('ignore')
+        ->and(app(EventFamilyRegistry::class)->unknownDisposition('message.created'))->toBe('fail_closed');
 });
 
 /**

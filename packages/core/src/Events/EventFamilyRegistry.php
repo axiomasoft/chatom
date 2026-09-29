@@ -14,72 +14,57 @@ use Chatom\Outbox\Enums\OutboxEvent;
  * Exactly one row per P06 family. Wire keys stay the live WebhookEvent names.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
-final class EventFamilyRegistry
+final readonly class EventFamilyRegistry
 {
-    /** @var array<string, EventFamily>|null */
-    private static ?array $byWire = null;
+    /** @var array<string, EventFamily> */
+    private array $byWire;
 
-    /** @var array<string, EventFamily>|null */
-    private static ?array $byFamily = null;
+    /** @var array<string, EventFamily> */
+    private array $byFamily;
 
-    /**
-     * @return list<EventFamily>
-     */
-    public static function all(): array
+    /** @param list<EventFamily> $families */
+    public function __construct(array $families)
     {
-        return array_values(self::byFamily());
-    }
-
-    public static function findWire(string $wireKey): ?EventFamily
-    {
-        return self::byWire()[$wireKey] ?? null;
-    }
-
-    public static function requireWire(string $wireKey): EventFamily
-    {
-        return self::findWire($wireKey) ?? throw UnknownEventException::forWireKey($wireKey);
-    }
-
-    public static function findFamily(string $family): ?EventFamily
-    {
-        return self::byFamily()[$family] ?? null;
-    }
-
-    /**
-     * Additive unknown keys are ignored. A known key with a foreign shape fails closed.
-     */
-    public static function unknownDisposition(string $wireKey): string
-    {
-        return self::findWire($wireKey) instanceof EventFamily ? 'fail_closed' : 'ignore';
-    }
-
-    /**
-     * @return array<string, EventFamily>
-     */
-    private static function byWire(): array
-    {
-        self::boot();
-
-        return self::$byWire ?? [];
-    }
-
-    /**
-     * @return array<string, EventFamily>
-     */
-    private static function byFamily(): array
-    {
-        self::boot();
-
-        return self::$byFamily ?? [];
-    }
-
-    private static function boot(): void
-    {
-        if (self::$byFamily !== null) {
-            return;
+        $byWire = [];
+        $byFamily = [];
+        foreach ($families as $family) {
+            $byWire[$family->wireKey] = $family;
+            $byFamily[$family->family] = $family;
         }
+        $this->byWire = $byWire;
+        $this->byFamily = $byFamily;
+    }
 
-        $rows = [
+    /** @return list<EventFamily> */
+    public function all(): array
+    {
+        return array_values($this->byFamily);
+    }
+
+    public function findWire(string $wireKey): ?EventFamily
+    {
+        return $this->byWire[$wireKey] ?? null;
+    }
+
+    public function requireWire(string $wireKey): EventFamily
+    {
+        return $this->findWire($wireKey) ?? throw UnknownEventException::forWireKey($wireKey);
+    }
+
+    public function findFamily(string $family): ?EventFamily
+    {
+        return $this->byFamily[$family] ?? null;
+    }
+
+    /** Additive unknown keys are ignored. A known key with a foreign shape fails closed. */
+    public function unknownDisposition(string $wireKey): string
+    {
+        return $this->findWire($wireKey) instanceof EventFamily ? 'fail_closed' : 'ignore';
+    }
+
+    public static function withDefaults(): self
+    {
+        return new self([
             self::fact('message.sent', OutboxEvent::MessageCreated->value, 'message', 'snapshot'),
             self::fact('message.edited', OutboxEvent::MessageUpdated->value, 'message', 'snapshot'),
             self::fact('message.deleted', OutboxEvent::MessageDeleted->value, 'message', 'snapshot'),
@@ -155,18 +140,8 @@ final class EventFamilyRegistry
                 revisionScope: 'none',
                 recovery: 'not_recovered',
             ),
-        ];
+        ]);
 
-        $byFamily = [];
-        $byWire = [];
-
-        foreach ($rows as $row) {
-            $byFamily[$row->family] = $row;
-            $byWire[$row->wireKey] = $row;
-        }
-
-        self::$byFamily = $byFamily;
-        self::$byWire = $byWire;
     }
 
     private static function fact(string $family, string $wireKey, string $scope, string $recovery): EventFamily

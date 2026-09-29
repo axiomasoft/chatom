@@ -1,0 +1,32 @@
+{
+  "estimate": {
+    "route_attested": true,
+    "capabilities_attested": true,
+    "capabilities_sufficient": true,
+    "context_attested": true,
+    "context_health": "sufficient",
+    "batch_receipt_valid": true,
+    "remaining_batch_digest": "34b32c3a78947cec73e89c001994c11e26a6167c387c01392a3dfa8512de9509",
+    "loaded_inputs_reusable": true,
+    "cold_start_cost": 1,
+    "lifecycle": "scope-complete",
+    "isolated_review": false,
+    "reviewer_task": null,
+    "checkpoint": "artifacts/P05.5-execution/validation.md",
+    "external_pause": null,
+    "schema_version": "session-work-estimate/v1"
+  },
+  "decision": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "batch:34b32c3a78947cec73e89c001994c11e26a6167c387c01392a3dfa8512de9509",
+      "loaded-inputs:reusable",
+      "cold-start-cost:1",
+      "lifecycle:scope-complete",
+      "checkpoint:artifacts/P05.5-execution/validation.md"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  }
+}

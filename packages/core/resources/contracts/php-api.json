@@ -1664,14 +1664,17 @@
             "spiKind": "call",
             "since": "1.0",
             "modifiers": [
-                "final"
+                "final",
+                "readonly"
             ],
             "methods": {
-                "all": "static all(): array",
-                "findFamily": "static findFamily(string $family): ?\\Chatom\\Events\\EventFamily",
-                "findWire": "static findWire(string $wireKey): ?\\Chatom\\Events\\EventFamily",
-                "requireWire": "static requireWire(string $wireKey): \\Chatom\\Events\\EventFamily",
-                "unknownDisposition": "static unknownDisposition(string $wireKey): string"
+                "__construct": "__construct(array $families)",
+                "all": "all(): array",
+                "findFamily": "findFamily(string $family): ?\\Chatom\\Events\\EventFamily",
+                "findWire": "findWire(string $wireKey): ?\\Chatom\\Events\\EventFamily",
+                "requireWire": "requireWire(string $wireKey): \\Chatom\\Events\\EventFamily",
+                "unknownDisposition": "unknownDisposition(string $wireKey): string",
+                "withDefaults": "static withDefaults(): \\self"
             }
         },
         "Chatom\\Events\\Exceptions\\UnknownEventException": {

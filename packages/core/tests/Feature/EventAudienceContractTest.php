@@ -19,7 +19,7 @@ it('keeps viewer fields off shared and webhook families', function (): void {
     expect($shared)->not->toHaveKey('unread_count')
         ->and($shared)->not->toHaveKey('viewer_state');
 
-    foreach (EventFamilyRegistry::all() as $family) {
+    foreach (app(EventFamilyRegistry::class)->all() as $family) {
         if ($family->audience === EventAudience::Shared) {
             expect($family->webhook)->toBeTrue()
                 ->and($family->kind)->toBe(EventKind::DomainFact);

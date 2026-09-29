@@ -1,0 +1,5 @@
+Complete local output: var/P05.5/api-manifest-check.log
+SHA-256: 9bad356e1303d9def50a63601736de7b70bea48bcbdd42dc03c651efdf7ccff1
+
+  Tests:    3 passed (23 assertions)
+  Duration: 3.44s

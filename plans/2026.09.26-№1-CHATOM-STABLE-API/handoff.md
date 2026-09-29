@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-29 — after P05.4
+# HANDOFF — 2026-09-29 — after P05.5
 
-**Next:** exec: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5
+**Next:** design-finish: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish
 
 | Параметр | Значение |
 | --- | --- |
 | Batch | solo |
-| Model | implementation |
+| Model | frontier |
 | Thinking | high |
 | Context | continue-root |
-| Суть | B05-B полностью GREEN; следующий отдельный пункт P05.5 требует full independent review. |
+| Суть | P05.5 и P05 GREEN; D51 требует текущего finish и design audit перед P06.1. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["lifecycle:scope-complete","checkpoint:artifacts/P05.4-execution/validation.md"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["batch:34b32c3a78947cec73e89c001994c11e26a6167c387c01392a3dfa8512de9509","loaded-inputs:reusable","cold-start-cost:1","lifecycle:scope-complete","checkpoint:artifacts/P05.5-execution/validation.md"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P05.2/P05.3/P05.4 GREEN, original requested scope complete. Typed core and nine companion sections, strict runtime gate without baseline; safe-defaults gate, aggregated space overrides, production risk guard and doctor warnings. Final root check 681 passed, all package suites/dependency checks GREEN; golden contracts unchanged.
+**Done:** P05.5 and all P05 items GREEN. Scoped public root and driver caches; transient container adapters; readonly event registry; no static package properties; HTTP/database-daemon/restart isolation; provider registration; fourteen artifact consumers including PostgreSQL with three-way cache equality. Root 692 passed/4395 assertions; packages, golden, docs GREEN. review: cursor/grok-4.7 GREEN.
 
-**Remaining:** None in the requested batch. P05.5 is the next separately planned lifecycle item, not started: scoped bindings, static state, leakage/cache/consumer tests, full independent review (roadmap row 24).
+**Remaining:** None in the requested P05.5 implementation. Finish the amended design and run its current-fingerprint independent design audit. After GREEN, next product admission is roadmap row 25: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1, frontier/high (planned executor cursor/grok-4.7/high).
 
-**Open risks:** PostgreSQL-specific checks skip on SQLite. Permission and relocated-input gates resolved with preserved audit lineage (D49); no gate bypass. Bind/scoped lifecycle changes remain P05.5, outside this batch.
+**Open risks:** Prior design GREEN applies to the original fingerprint; no rebind to D51. Root/package/golden PostgreSQL schema cases retain SQLite-profile skips; the real PostgreSQL artifact-consumer row passed. Actual Octane smoke stays PLAN3.P14.
 
-**Checkpoint:** artifacts/P05.4-execution/validation.md
+**Checkpoint:** artifacts/P05.5-execution/validation.md
 
-**Sources of truth:** journal.jsonl; phases/P05/P05.4.state.md; artifacts/P05.3-execution/validation.md; artifacts/P05.4-execution/validation.md; decisions/D49-p053-relocated-required-reads.md; decisions/D50-p053-typed-route-and-test-boundaries.md.
+**Sources of truth:** journal.jsonl; phases/P05/P05.5.state.md; phases/P05/P05.closed.md; artifacts/P05.5-execution/validation.md; artifacts/P05.5-execution/review-round-2.md; decisions/D51-p055-lifecycle-amendment.md.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

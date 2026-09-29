@@ -1,0 +1,31 @@
+Complete local output: var/P05.5/consumer-final.log
+SHA-256: d9ba1dcdcb7cf2d06901565bf26fec1c88f3e2235d650a6d1eb89895b8b9b002
+
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l12-sqlite-core.json
+[consumer] row cell-php84-l13-sqlite-core: php=8.4 laravel=13.* db=sqlite profile=core-only
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-core.json
+[consumer] row cell-php84-l13-pgsql-core: php=8.4 laravel=13.* db=pgsql profile=core-only
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-pgsql-core.json
+[consumer] row cell-php84-l13-sqlite-full: php=8.4 laravel=13.* db=sqlite profile=full-stack
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-full.json
+[consumer] row cell-php84-l13-sqlite-forum: php=8.4 laravel=13.* db=sqlite profile=forum
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-forum.json
+[consumer] row cell-php84-l13-sqlite-poll: php=8.4 laravel=13.* db=sqlite profile=poll
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-poll.json
+[consumer] row cell-php84-l13-sqlite-voice: php=8.4 laravel=13.* db=sqlite profile=voice-message
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-voice.json
+[consumer] row cell-php84-l13-sqlite-batteries: php=8.4 laravel=13.* db=sqlite profile=batteries
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-batteries.json
+[consumer] row cell-php84-l13-sqlite-webhooks: php=8.4 laravel=13.* db=sqlite profile=webhooks
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-webhooks.json
+[consumer] row cell-php84-l13-sqlite-broadcasting: php=8.4 laravel=13.* db=sqlite profile=broadcasting
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-broadcasting.json
+[consumer] row cell-php84-l13-sqlite-attachments: php=8.4 laravel=13.* db=sqlite profile=attachments
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-attachments.json
+[consumer] row cell-php84-l13-sqlite-presence: php=8.4 laravel=13.* db=sqlite profile=presence
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-presence.json
+[consumer] row cell-php84-l13-sqlite-search: php=8.4 laravel=13.* db=sqlite profile=search
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-search.json
+[consumer] row cell-php84-l13-sqlite-forum-poll: php=8.4 laravel=13.* db=sqlite profile=forum-poll
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumer/receipts/cell-php84-l13-sqlite-forum-poll.json
+[consumer] done

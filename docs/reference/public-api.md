@@ -3195,15 +3195,17 @@ Methods:
 
 ### `Chatom\Events\EventFamilyRegistry` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Methods:
 
-- `static all(): array`
-- `static findFamily(string $family): ?\Chatom\Events\EventFamily`
-- `static findWire(string $wireKey): ?\Chatom\Events\EventFamily`
-- `static requireWire(string $wireKey): \Chatom\Events\EventFamily`
-- `static unknownDisposition(string $wireKey): string`
+- `__construct(array $families)`
+- `all(): array`
+- `findFamily(string $family): ?\Chatom\Events\EventFamily`
+- `findWire(string $wireKey): ?\Chatom\Events\EventFamily`
+- `requireWire(string $wireKey): \Chatom\Events\EventFamily`
+- `unknownDisposition(string $wireKey): string`
+- `static withDefaults(): \self`
 
 ### `Chatom\Http\Resources\CursorResourceCollection` <Badge text="since 1.0" />
 
