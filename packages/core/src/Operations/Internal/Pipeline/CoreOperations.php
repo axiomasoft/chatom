@@ -14,6 +14,11 @@ use Chatom\Channels\Internal\Pipeline\PersistDirectChannel;
 use Chatom\Channels\Internal\Pipeline\PersistNewChannel;
 use Chatom\Channels\Internal\Pipeline\ValidateChannelType;
 use Chatom\Channels\Internal\Pipeline\ValidateDirectSupported;
+use Chatom\Documents\Internal\Pipeline\ApplyNodeAction;
+use Chatom\Documents\Internal\Pipeline\AuthorizeInteraction;
+use Chatom\Documents\Internal\Pipeline\LockMessageChannel;
+use Chatom\Documents\Internal\Pipeline\NodeActionReceipts;
+use Chatom\Documents\Internal\Pipeline\ResolveNode;
 use Chatom\Members\Internal\Pipeline\AuthorizeMembershipChange;
 use Chatom\Members\Internal\Pipeline\LockMembership;
 use Chatom\Members\Internal\Pipeline\PersistMembershipAdd;
@@ -231,6 +236,15 @@ final class CoreOperations
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),
+            new OperationDefinition(id: 'node.act', stages: [
+                StageDefinition::make('core.authorize-interaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeInteraction::class),
+                StageDefinition::make('core.resolve-node')->in(Phase::Validate)->effects(Effects::None)->handledBy(ResolveNode::class),
+                StageDefinition::make('core.lock-channel')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMessageChannel::class),
+                StageDefinition::make('core.reauthorize-interaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeInteraction::class),
+                StageDefinition::make('core.apply-node-action')->in(Phase::Persist)->effects(Effects::Db)->handledBy(ApplyNodeAction::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ], receipts: NodeActionReceipts::class),
         ];
     }
 }

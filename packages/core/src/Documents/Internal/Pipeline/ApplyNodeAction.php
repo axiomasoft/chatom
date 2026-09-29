@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Documents\Internal\Pipeline;
+
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Documents\Events\ExtensionUpdated;
+use Chatom\Documents\Internal\Data\NodeActionInput;
+use Chatom\Messages\Data\MessageId;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+
+final readonly class ApplyNodeAction implements Stage
+{
+    public function __construct(private NodeActions $nodes, private SpaceTransactions $transactions) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $input = $context->command();
+        assert($input instanceof NodeActionInput);
+        $node = $context->get(ResolvedNode::class);
+        // Resolve again under the channel lock: a handler receives current stored state.
+        $instance = $this->nodes->childRow(definition: $node->definition, messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);
+        $this->transactions->assertSame($context->space(), $instance);
+        $instance->setRelation('message', $node->message);
+        $state = $node->handler->handle(actionId: $input->actionId, value: $input->value, instance: $instance, actor: $input->actor);
+        $changed = $instance->wasChanged();
+        $context->put(new NodeActionOutcome(state: $state, data: $this->nodes->resolvedData($instance->fresh() ?? $instance), version: $node->version));
+
+        if (! $changed) {
+            $context->markUnchanged();
+
+            return;
+        }
+        OutboxIntents::of($context)->add(event: OutboxEvent::ExtensionUpdated, eventId: 'extension.updated:'.$input->instanceId.':'.($input->idempotencyKey ?? $input->actionId.':'.$node->version), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'instance_id' => $input->instanceId], topic: $input->channelId, resourceRevision: $node->version);
+        $data = $this->nodes->resolvedData($instance);
+        $viewer = $this->nodes->viewerState(handler: $node->handler, messageId: $input->messageId, instanceId: $input->instanceId, actorId: (string) $input->actor->getChatomId());
+        PendingEvents::of($context)->add(fn (): ExtensionUpdated => new ExtensionUpdated(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), instanceId: $input->instanceId, type: $node->definition->slug, version: $node->version, data: $data, actor: $context->actor(), idempotencyKey: $input->idempotencyKey, viewerState: $viewer));
+    }
+}
