@@ -153,6 +153,7 @@ function runExtensionActionActor(array $payload): array
         'sqlstate' => null,
         'backend_pid' => $backend,
         'count' => $state['count'] ?? null,
+        'document_label' => $state['document_label'] ?? null,
         'message' => null,
     ];
 }

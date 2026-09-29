@@ -13,6 +13,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Illuminate\Contracts\Container\Container;
@@ -21,7 +22,23 @@ use Illuminate\Database\Eloquent\Model;
 /** Resolves a registered node's stored state and its handler projections. */
 final readonly class NodeActions
 {
-    public function __construct(private ExtensionRegistry $nodes, private Container $container) {}
+    public function __construct(private ExtensionRegistry $nodes, private Container $container, private MessageRepository $messages) {}
+
+    public function resolve(string $messageId, string $instanceId, string $space): ResolvedNode
+    {
+        $message = $this->messages->findWithTrashed(id: $messageId, space: $space)
+            ?? throw ExtensionInstanceNotFoundException::forMessage('Extension instance is not available.');
+        $node = $this->node(message: $message, instanceId: $instanceId);
+        $definition = $this->interactiveDefinition($node);
+
+        return new ResolvedNode(
+            message: $message,
+            definition: $definition,
+            instance: $this->childRow(definition: $definition, messageId: $messageId, instanceId: $instanceId, space: $space),
+            handler: $this->handler($definition),
+            version: $this->version($node, $definition),
+        );
+    }
 
     /**
      * @return array<string, mixed>

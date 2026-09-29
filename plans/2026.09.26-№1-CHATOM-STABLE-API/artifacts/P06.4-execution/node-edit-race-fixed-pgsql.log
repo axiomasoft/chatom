@@ -1,0 +1,9 @@
+
+   PASS  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  ✓ it rejects a node action that waited for a concurrently removed mem… 0.69s
+  ✓ it gives one session the extension transition and the other a repla… 1.06s
+  ✓ it uses the committed document when a node action waits behind a me… 0.63s
+
+  Tests:    3 passed (21 assertions)
+  Duration: 2.41s
+  Random Order Seed: 1790696489

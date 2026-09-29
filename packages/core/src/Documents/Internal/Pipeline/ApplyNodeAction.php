@@ -13,20 +13,17 @@ use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Spaces\Contracts\SpaceTransactions;
 
 final readonly class ApplyNodeAction implements Stage
 {
-    public function __construct(private NodeActions $nodes, private SpaceTransactions $transactions) {}
+    public function __construct(private NodeActions $nodes) {}
 
     public function handle(OperationContext $context): void
     {
         $input = $context->command();
         assert($input instanceof NodeActionInput);
-        $node = $context->get(ResolvedNode::class);
-        // Resolve again under the channel lock: a handler receives current stored state.
-        $instance = $this->nodes->childRow(definition: $node->definition, messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);
-        $this->transactions->assertSame($context->space(), $instance);
+        $node = $context->get(LockedMessageChannel::class)->node;
+        $instance = $node->instance;
         $instance->setRelation('message', $node->message);
         $state = $node->handler->handle(actionId: $input->actionId, value: $input->value, instance: $instance, actor: $input->actor);
         $changed = $instance->wasChanged();

@@ -3,11 +3,16 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Internal\Data\EditMessageInput;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Services\CounterExtension;
+use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -113,6 +118,59 @@ it('rejects a node action that waited for a concurrently removed membership', fu
     }
 })->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
 
+it('uses the committed document when a node action waits behind a message edit', function (): void {
+    [$race, $config, $lockKey, $channelId, $senderId, $messageId] = seedExtensionRace();
+    $previousConnection = DB::getDefaultConnection();
+    DB::setDefaultConnection('extension_race');
+    $race->table('message_race_gate')->insert(['id' => 1]);
+    $race->beginTransaction();
+    $worker = null;
+
+    try {
+        CounterExtensionFixture::register();
+        $message = Message::on('extension_race')->findOrFail($messageId);
+        $content = $message->getAttribute('content');
+        $content['content'][0]['attrs']['data']['label'] = 'Edited while action waits';
+        app(MessageService::class)->edit(
+            message: $message,
+            data: new EditMessageInput(body: '', content: MessageDocument::fromArray($content), expectedRevision: 1),
+            actor: new TestActor($senderId),
+        );
+        $worker = startExtensionActionActor($config, $lockKey, 'B', $messageId, $senderId, inspectDocument: true);
+        $deadline = microtime(true) + 15;
+        do {
+            $race->select('select pg_stat_clear_snapshot()');
+            $waiting = (int) $race->selectOne("select count(*) as total from pg_stat_activity activity where activity.application_name = 'chatom_extension_B' and pg_backend_pid() = any(pg_blocking_pids(activity.pid))")->total;
+
+            if ($waiting > 0) {
+                break;
+            }
+
+            if (! $worker->isRunning()) {
+                throw new RuntimeException('Node worker returned before waiting for the edit lock: '.$worker->getOutput());
+            }
+            usleep(20_000);
+        } while (microtime(true) < $deadline);
+        expect($waiting)->toBeGreaterThan(0);
+        $race->commit();
+        $worker->wait();
+        $result = decodeExtensionActionActor($worker);
+        expect($result['status'])->toBe('ok')
+            ->and($result['document_label'])->toBe('Edited while action waits')
+            ->and(extensionRaceCount($race))->toBe(1)
+            ->and($race->table('chatom_receipts')->value('state'))->toBe('committed');
+    } finally {
+        if ($race->transactionLevel() > 0) {
+            $race->rollBack();
+        }
+
+        if ($worker !== null && $worker->isRunning()) {
+            $worker->stop();
+        }
+        DB::setDefaultConnection($previousConnection);
+    }
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
+
 /** @return array{Connection, array<string, mixed>, int, string, string, string} */
 function seedExtensionRace(): array
 {
@@ -202,7 +260,7 @@ afterEach(function (): void {
 /**
  * @param  array<string, mixed>  $config
  */
-function startExtensionActionActor(array $config, int $lockKey, string $role, string $messageId, string $senderId): Process
+function startExtensionActionActor(array $config, int $lockKey, string $role, string $messageId, string $senderId, bool $inspectDocument = false): Process
 {
     $path = sys_get_temp_dir().'/chatom-extension-race-'.$role.'-'.bin2hex(random_bytes(4)).'.json';
     file_put_contents($path, json_encode([
@@ -211,6 +269,7 @@ function startExtensionActionActor(array $config, int $lockKey, string $role, st
         'message_id' => $messageId,
         'sender_id' => $senderId,
         'connection' => $config,
+        'inspect_document' => $inspectDocument,
     ], JSON_THROW_ON_ERROR));
 
     $process = new Process(

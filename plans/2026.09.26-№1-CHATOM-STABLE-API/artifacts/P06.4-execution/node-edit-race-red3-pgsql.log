@@ -1,0 +1,29 @@
+
+   FAIL  Tests\Feature\Evidence\PostgresExtensionActionRaceTest
+  ⨯ it uses the committed document when a node action waits behind a me… 0.64s
+  ✓ it rejects a node action that waited for a concurrently removed mem… 0.60s
+  ✓ it gives one session the extension transition and the other a repla… 1.01s
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\Evidence\PostgresExtensionActionRaceTest > it uses…
+  Failed asserting that two strings are identical.
+  -'Edited while action waits'
+  +'Votes'
+
+
+  at tests/Feature/Evidence/PostgresExtensionActionRaceTest.php:159
+    155▕         $race->commit();
+    156▕         $worker->wait();
+    157▕         $result = decodeExtensionActionActor($worker);
+    158▕         expect($result['status'])->toBe('ok')
+  ➜ 159▕             ->and($result['document_label'])->toBe('Edited while action waits')
+    160▕             ->and(extensionRaceCount($race))->toBe(1)
+    161▕             ->and($race->table('chatom_receipts')->value('state'))->toBe('committed');
+    162▕     } finally {
+    163▕         if ($race->transactionLevel() > 0) {
+
+  1   tests/Feature/Evidence/PostgresExtensionActionRaceTest.php:159
+
+
+  Tests:    1 failed, 2 passed (19 assertions)
+  Duration: 2.29s
+  Random Order Seed: 1790696398

@@ -8,5 +8,5 @@ use Chatom\Channels\Models\Channel;
 
 final readonly class LockedMessageChannel
 {
-    public function __construct(public Channel $channel) {}
+    public function __construct(public Channel $channel, public ResolvedNode $node) {}
 }

@@ -1,0 +1,11 @@
+
+   PASS  Tests\Feature\ExtensionActionIdempotencyTest
+  ✓ it conflicts when the same message key changes the action value      0.11s
+  ✓ it writes no receipt when the action has no client key               0.03s
+  ✓ it does not let the same client key collide across messages that sh… 0.04s
+  ✓ it publishes a node action only after the outer transaction commits  0.03s
+  ✓ it discards node state, receipt, outbox and event when an outer tra… 0.03s
+
+  Tests:    5 passed (19 assertions)
+  Duration: 0.28s
+  Random Order Seed: 1790696488
