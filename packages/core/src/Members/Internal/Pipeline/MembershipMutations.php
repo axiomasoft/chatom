@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Members\Internal\Pipeline;
+
+use Chatom\Actors\Internal\Services\ActorRefs;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Events\MemberAdded;
+use Chatom\Members\Events\MemberRemoved;
+use Chatom\Members\Events\MemberRoleChanged;
+use Chatom\Members\Internal\Data\MembershipInput;
+use Chatom\Members\Internal\Data\MembershipTransitionResult;
+use Chatom\Members\Internal\Enums\MembershipTransitionCode;
+use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Outbox\Enums\OutboxEvent;
+
+/** Membership transitions preserve their repository outcomes and creation-only facts. */
+final readonly class MembershipMutations
+{
+    public function __construct(private ChannelRepository $channels, private MemberViewMapper $views, private ActorRefs $actors) {}
+
+    public function apply(OperationContext $context, string $verb): void
+    {
+        $input = $context->command();
+        assert($input instanceof MembershipInput);
+
+        if ($context->has(TransitionOutcome::class)) {
+            $context->markUnchanged();
+
+            return;
+        }
+        $locked = $context->get(LockedMembership::class)->context;
+        $result = match ($verb) {
+            'add' => $this->channels->transitionMembershipAdd(context: $locked, role: $input->role ?? MemberRole::Member),
+            'remove' => $this->channels->transitionMembershipRemove(context: $locked),
+            'change-role' => $input->expectedRevision === null
+                ? MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent)
+                : $this->channels->transitionMembershipRole(context: $locked, role: $input->role ?? MemberRole::Member, expectedRevision: $input->expectedRevision),
+            default => $this->channels->transitionMembershipMute(context: $locked, until: $input->until),
+        };
+        $context->put(new TransitionOutcome($result));
+
+        if ($result->code !== MembershipTransitionCode::Created) {
+            $context->markUnchanged();
+
+            return;
+        }
+
+        if (in_array($verb, ['mute', 'unmute'], true)) {
+            return;
+        }
+        $userId = $input->member->getChatomId();
+        $event = match ($verb) {
+            'add' => OutboxEvent::MemberAdded, 'remove' => OutboxEvent::MemberRemoved, default => OutboxEvent::MemberRoleChanged
+        };
+        $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
+        $member = $result->member;
+        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member !== null ? (int) $member->revision : null);
+
+        if ($verb === 'remove') {
+            PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->actors->fromStoredId($userId)));
+
+            return;
+        }
+        assert($member !== null);
+        PendingEvents::of($context)->add(fn (): MemberAdded|MemberRoleChanged => $verb === 'add'
+            ? new MemberAdded(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member))
+            : new MemberRoleChanged(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->views->map($member), previousRole: $result->previousRole ?? MemberRole::Member));
+    }
+}

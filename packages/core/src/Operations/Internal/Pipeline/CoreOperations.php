@@ -14,6 +14,9 @@ use Chatom\Channels\Internal\Pipeline\PersistDirectChannel;
 use Chatom\Channels\Internal\Pipeline\PersistNewChannel;
 use Chatom\Channels\Internal\Pipeline\ValidateChannelType;
 use Chatom\Channels\Internal\Pipeline\ValidateDirectSupported;
+use Chatom\Members\Internal\Pipeline\AuthorizeMembershipChange;
+use Chatom\Members\Internal\Pipeline\LockMembership;
+use Chatom\Members\Internal\Pipeline\PersistMembershipAdd;
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AttachNodes;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageDelete;
@@ -181,6 +184,14 @@ final class CoreOperations
                 StageDefinition::make('core.lock-channel-transition')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannelTransition::class),
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-delete')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelDelete::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'member.add', stages: [
+                StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
+                StageDefinition::make('core.lock-membership')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMembership::class),
+                StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
+                StageDefinition::make('core.persist-membership-add')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipAdd::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

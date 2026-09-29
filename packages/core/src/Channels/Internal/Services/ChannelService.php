@@ -28,6 +28,7 @@ use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Events\MemberRemoved;
 use Chatom\Members\Events\MemberRoleChanged;
 use Chatom\Members\Exceptions\MembershipTransitionException;
+use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Internal\Views\MemberViewMapper;
@@ -200,32 +201,12 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $role, $space, $caller, $actor): MembershipTransitionResult {
-            $context = $this->channels->lockMembershipTransition(
-                channelId: $channelId,
-                userId: $userId,
-                space: $space,
-            );
-
-            if (! $this->channelPolicy->addMember(caller: $caller, channel: $context->channel, target: $actor)) {
-                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
-            }
-
-            return $this->stageMembership(
-                space: $this->space($space),
-                channelId: $channelId,
-                result: $this->channels->transitionMembershipAdd(context: $context, role: $role),
-                event: OutboxEvent::MemberAdded,
-                eventId: 'member.added:'.$channelId.':'.$userId,
-            );
-        });
+        $result = $this->runMembershipMutation($channel, 'member.add', $actor, $caller, role: $role);
 
         return $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: function (MembershipTransitionResult $result) use ($channel): void {
-                $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($result->member)));
-            },
+            onCreated: static function (): void {},
         );
     }
 
@@ -455,6 +436,22 @@ final readonly class ChannelService
         $run = $this->runner->run($this->starts->for(operation: 'channel.'.$operation, space: $space, actor: $actor, command: new ChannelTransitionInput(channelId: (string) $channel->getKey(), space: $space->getId(), actor: $actor, expectedRevision: $expectedRevision, attributes: $attributes), channelType: $channel->type));
         $result = $run->get(TransitionOutcome::class)->result;
         assert($result instanceof ChannelTransitionResult);
+
+        return $result;
+    }
+
+    private function runMembershipMutation(Channel $channel, string $operation, Actor $member, Actor $caller, ?MemberRole $role = null, ?DateTimeInterface $until = null, ?int $expectedRevision = null): MembershipTransitionResult
+    {
+        $space = $this->space($this->spaceOf($channel));
+
+        try {
+            $run = $this->runner->run($this->starts->for(operation: $operation, space: $space, actor: $caller, command: new MembershipInput(channelId: (string) $channel->getKey(), space: $space->getId(), member: $member, caller: $caller, role: $role, until: $until, expectedRevision: $expectedRevision), channelType: $channel->type));
+        } catch (ActionNotAllowedException $exception) {
+            // Preserve the rejected outcome for the service's audit and existing finisher.
+            return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
+        }
+        $result = $run->get(TransitionOutcome::class)->result;
+        assert($result instanceof MembershipTransitionResult);
 
         return $result;
     }

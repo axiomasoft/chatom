@@ -115,6 +115,11 @@ function runMembershipTransitionActor(array $payload): array
         default => throw new RuntimeException("unknown scenario [{$scenario}]"),
     };
 
+    $created = false;
+    Event::listen(MemberAdded::class, static function () use (&$created): void {
+        $created = true;
+    });
+
     $code = $role === 'A'
         ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $payload, $perform): string {
             app(ChannelRepository::class)->lockChannelForSend(channelId: $channelId);
@@ -123,6 +128,10 @@ function runMembershipTransitionActor(array $payload): array
             return $perform();
         })
         : $perform();
+
+    if ($scenario === 'add_add' && in_array($code, ['created', 'unchanged'], true)) {
+        $code = $created ? MembershipTransitionCode::Created->value : MembershipTransitionCode::Unchanged->value;
+    }
 
     return [
         'status' => 'ok',
