@@ -10,12 +10,8 @@ use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Events\ChannelArchived;
-use Chatom\Channels\Events\ChannelCreated;
-use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -26,7 +22,6 @@ use Chatom\Channels\Internal\Data\OpenDirectInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Internal\Pipeline\DirectChannels;
-use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Events\MemberAdded;
@@ -77,11 +72,9 @@ final readonly class ChannelService
         private SpaceRegistry $spaces,
         private Dispatcher $events,
         private ChannelPolicy $channelPolicy,
-        private SpacePolicyResolver $policies,
         private Audits $audits,
         private ActorDirectory $actors,
         private ScopeResolver $scopes,
-        private ChannelViewMapper $channelViews,
         private MemberViewMapper $memberViews,
         private ActorRefs $actorRefs,
     ) {}
@@ -452,65 +445,7 @@ final readonly class ChannelService
         string $operation,
         array $attributes = [],
     ): ChannelTransitionResult {
-        $space = $this->space($this->spaceOf($channel));
-        $channelId = (string) $channel->getKey();
-
-        if (in_array($operation, ['update', 'archive', 'unarchive'], true)) {
-            return $this->runChannelMutation($channel, $actor, $expectedRevision, $operation, $attributes);
-        }
-
-        return $this->transactions->run($space->spaceId(), function () use ($space, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
-            $locked = $this->channels->lockChannelTransition(channelId: $channelId, space: $space->getId());
-            $policy = $this->policies->forChannel($locked);
-            $allowed = $operation === 'update'
-                ? $policy->update($actor, $locked)
-                : $policy->delete($actor, $locked);
-
-            if (! $allowed) {
-                throw ActionNotAllowedException::forMessage("Actor may not {$operation} channel [{$channelId}].");
-            }
-
-            if ($operation === 'delete') {
-                $deleted = $this->channels->transitionChannelDelete($locked, $expectedRevision);
-
-                if ($deleted->code === ChannelTransitionCode::Created) {
-                    OutboundIntent::stage(
-                        space: $space,
-                        event: OutboxEvent::ChannelArchived,
-                        eventId: 'channel.archived:'.$channelId.':'.$expectedRevision,
-                        payload: ['channel_id' => $channelId, 'archived' => true],
-                        topic: $channelId,
-                        resourceRevision: $expectedRevision + 1,
-                    );
-                }
-
-                return $deleted;
-            }
-
-            if ($operation === 'archive' && $locked->archived_at === null) {
-                $attributes = ['archived_at' => now()];
-            } elseif ($operation === 'unarchive') {
-                $attributes = ['archived_at' => null];
-            } elseif ($operation === 'archive') {
-                $attributes = [];
-            }
-
-            $updated = $this->channels->transitionChannelUpdate($locked, $attributes, $expectedRevision);
-
-            if ($updated->code === ChannelTransitionCode::Created) {
-                $event = $operation === 'update' ? OutboxEvent::ChannelUpdated : OutboxEvent::ChannelArchived;
-                OutboundIntent::stage(
-                    space: $space,
-                    event: $event,
-                    eventId: $event->value.':'.$channelId.':'.$expectedRevision,
-                    payload: ['channel_id' => $channelId],
-                    topic: $channelId,
-                    resourceRevision: $expectedRevision + 1,
-                );
-            }
-
-            return $updated;
-        });
+        return $this->runChannelMutation($channel, $actor, $expectedRevision, $operation, $attributes);
     }
 
     /** @param array<string, mixed> $attributes */
