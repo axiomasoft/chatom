@@ -1,0 +1,25 @@
+[
+  {
+    "operation": "reaction.remove",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ReactionServiceTest.php",
+      "tests/Feature/MutationTransitionSafetyTest.php"
+    ],
+    "exit_code": 0,
+    "log": "reaction.remove-sqlite.log"
+  },
+  {
+    "operation": "reaction.remove",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresReactionPinRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "reaction.remove-pgsql.log"
+  }
+]

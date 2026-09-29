@@ -1,0 +1,22 @@
+
+   PASS  Tests\Feature\MutationTransitionSafetyTest
+  ✓ it linearizes channel changes, ignores repeated intent and rejects…  0.10s
+  ✓ it deletes a message once and rejects an edit based on an old revis… 0.03s
+  ✓ it rechecks the actor after loading a channel or message for mutati… 0.03s
+
+   PASS  Tests\Feature\ReactionServiceTest
+  ✓ it annotates the summary with me for the emojis the actor reacted w… 0.03s
+  ✓ it rejects a reaction from a non-member                              0.02s
+  ✓ it aggregates distinct emojis and counts in the message summary      0.03s
+  ✓ it adds a reaction, refreshes the message summary and fires Reactio… 0.02s
+  ✓ it is idempotent on the same message+user+emoji: no duplicate row,…  0.02s
+  ✓ it returns the emoji counts as a summary collection                  0.03s
+  ✓ it nulls the message summary when the last reaction is removed       0.02s
+  ✓ it fires ReactionAdded exactly once on the transition, not on the i… 0.02s
+  ✓ it removes a reaction, refreshes the summary and fires ReactionRemo… 0.03s
+  ✓ it removing a reaction that was never there is a no-op: fires NO Re… 0.02s
+  ✓ it rejects a reaction on a channel type with reactions disabled      0.02s
+
+  Tests:    14 passed (49 assertions)
+  Duration: 0.46s
+  Random Order Seed: 1790692906

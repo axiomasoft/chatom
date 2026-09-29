@@ -35,6 +35,7 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Reactions\Internal\Pipeline\AuthorizeReaction;
 use Chatom\Reactions\Internal\Pipeline\LockReaction;
 use Chatom\Reactions\Internal\Pipeline\PersistReactionAdd;
+use Chatom\Reactions\Internal\Pipeline\PersistReactionRemove;
 
 final class CoreOperations
 {
@@ -90,6 +91,14 @@ final class CoreOperations
                 StageDefinition::make('core.lock-reaction')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReaction::class),
                 StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
                 StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionAdd::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'reaction.remove', stages: [
+                StageDefinition::make('core.authorize-reaction')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
+                StageDefinition::make('core.lock-reaction')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReaction::class),
+                StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
+                StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionRemove::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

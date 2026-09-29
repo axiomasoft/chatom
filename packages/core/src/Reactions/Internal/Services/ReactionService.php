@@ -5,33 +5,20 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Internal\SenderAuthorization;
-use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
-use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Internal\Data\OutboundIntent;
-use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Data\ReactionInput;
-use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Spaces\Contracts\SpaceTransactions;
-use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Closure;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
@@ -46,16 +33,11 @@ use Illuminate\Support\Collection;
 readonly class ReactionService
 {
     public function __construct(
-        private SpaceTransactions $transactions,
         private OperationRunner $runner,
         private OperationStarts $starts,
         private ChannelRepository $channels,
         private ReactionRepository $reactions,
-        private SenderAuthorization $authorization,
-        private Dispatcher $events,
         private SpaceRegistry $spaces,
-        private ActorDirectory $actors,
-        private ScopeResolver $scopes,
     ) {}
 
     /**
@@ -85,67 +67,10 @@ readonly class ReactionService
      */
     public function remove(Message $message, Actor $actor, string $emoji): void
     {
-        $spaceId = $this->spaceOf($message);
-        $channelId = (string) $message->getAttribute('channel_id');
-        $messageId = (string) $message->getKey();
-
-        $result = $this->transactions->run($this->spaces->get($spaceId ?? 'default')->spaceId(), function () use (
-            $channelId,
-            $messageId,
-            $actor,
-            $emoji,
-            $spaceId,
-        ): ReactionTransitionResult {
-            $context = $this->reactions->lockReactionTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                userId: $actor->getChatomId(),
-                emoji: $emoji,
-                space: $spaceId,
-            );
-
-            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
-
-            if ($authorized instanceof ReactionTransitionResult) {
-                return $authorized;
-            }
-
-            $result = $this->reactions->transitionReactionRemove(context: $context);
-
-            if ($result->code->writesState()) {
-                $this->reactions->projectReactionSummary(context: $context);
-            }
-
-            if ($result->code === ReactionTransitionCode::Created) {
-                OutboundIntent::stage(
-                    space: $this->spaces->get($spaceId ?? 'default'),
-                    event: OutboxEvent::ReactionRemoved,
-                    eventId: 'reaction.removed:'.$messageId.':'.$actor->getChatomId().':'.$emoji,
-                    payload: [
-                        'message_id' => $messageId,
-                        'channel_id' => $channelId,
-                        'emoji' => $emoji,
-                    ],
-                    topic: $channelId,
-                );
-            }
-
-            return $result;
-        });
-
         $this->finishReactionRemove(
-            message: $message,
-            actor: $actor,
-            result: $result,
-            onCreated: function () use ($message, $actor, $emoji): void {
-                $this->events->dispatch(new ReactionRemoved(
-                    space: SpaceId::from($this->scopes->spaceIdFromModel($message)),
-                    channel: ChannelId::from($message->getAttribute('channel_id')),
-                    message: MessageId::from($message->getKey()),
-                    actor: $this->actors->refOf($actor),
-                    emoji: $emoji,
-                ));
-            },
+            message: $message, actor: $actor,
+            result: $this->runReaction('reaction.remove', $message, $actor, $emoji),
+            onCreated: static function (): void {},
         );
     }
 
@@ -233,37 +158,6 @@ readonly class ReactionService
                 message: "Reaction transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
             );
         }
-    }
-
-    /**
-     * Enforce the reaction rule under the held locks via SenderAuthorization::canReact.
-     */
-    private function authorizeAtLinearization(
-        ReactionTransitionContext $context,
-        Actor $actor,
-    ): ?ReactionTransitionResult {
-        if (! $context->message instanceof Message) {
-            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
-        }
-
-        if ((string) $context->message->getAttribute('channel_id') !== (string) $context->channel->getKey()) {
-            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
-        }
-
-        $member = $context->member;
-
-        if (! $member instanceof ChannelMember || $member->left_at !== null) {
-            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
-        }
-
-        if (! $this->authorization->canReact(
-            member: $member,
-            channelType: (string) $context->channel->getAttribute('type'),
-        )) {
-            return ReactionTransitionResult::rejected(ReactionTransitionCode::Unauthorized);
-        }
-
-        return null;
     }
 
     private function runReaction(string $operation, Message $message, Actor $actor, string $emoji): ReactionTransitionResult
