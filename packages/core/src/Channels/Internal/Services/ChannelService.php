@@ -19,6 +19,7 @@ use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Data\ChannelTransitionInput;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\OpenDirectInput;
@@ -187,10 +188,6 @@ final readonly class ChannelService
             attributes: $attributes,
         );
         $channel = $this->finishChannelMutation($channel, $result);
-
-        if ($result->code === ChannelTransitionCode::Created) {
-            $this->events->dispatch(new ChannelUpdated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
-        }
 
         return $channel;
     }
@@ -466,6 +463,10 @@ final readonly class ChannelService
         $space = $this->space($this->spaceOf($channel));
         $channelId = (string) $channel->getKey();
 
+        if ($operation === 'update') {
+            return $this->runChannelMutation($channel, $actor, $expectedRevision, $operation, $attributes);
+        }
+
         return $this->transactions->run($space->spaceId(), function () use ($space, $channelId, $actor, $expectedRevision, $operation, $attributes): ChannelTransitionResult {
             $locked = $this->channels->lockChannelTransition(channelId: $channelId, space: $space->getId());
             $policy = $this->policies->forChannel($locked);
@@ -518,6 +519,17 @@ final readonly class ChannelService
 
             return $updated;
         });
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function runChannelMutation(Channel $channel, Actor $actor, int $expectedRevision, string $operation, array $attributes = []): ChannelTransitionResult
+    {
+        $space = $this->space($this->spaceOf($channel));
+        $run = $this->runner->run($this->starts->for(operation: 'channel.'.$operation, space: $space, actor: $actor, command: new ChannelTransitionInput(channelId: (string) $channel->getKey(), space: $space->getId(), actor: $actor, expectedRevision: $expectedRevision, attributes: $attributes), channelType: $channel->type));
+        $result = $run->get(TransitionOutcome::class)->result;
+        assert($result instanceof ChannelTransitionResult);
+
+        return $result;
     }
 
     private function stageMembership(

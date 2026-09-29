@@ -1,0 +1,11 @@
+
+   PASS  Tests\Feature\Evidence\PostgresMembershipTransitionRaceTest
+  ✓ it rejects role change on a seat removed under lock ordering         1.09s
+  ✓ it linearizes add after remove as a single active rejoin seat        1.01s
+  ✓ it rejects removing the last owner under concurrency                 0.97s
+  ✓ it linearizes concurrent duplicate add as one created and one uncha… 0.94s
+  ✓ it linearizes concurrent rejoin so member_count matches the active…  1.01s
+
+  Tests:    5 passed (33 assertions)
+  Duration: 5.06s
+  Random Order Seed: 1790693895
