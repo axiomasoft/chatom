@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-29
-inputs_sha256: b529a96cc76a01214478da0425fb47fadf0e7d49038c36c0b26f767209919276
+inputs_sha256: a137e8b3ceb796b5d632dd21cbe0e68f03e6ef8ca5ef5dc507415b9915777494
 generated_by: task plan-views status
 -->
 
@@ -28,7 +28,7 @@ generated_by: task plan-views status
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
-| P05 | Типизированная конфигурация и runtime lifecycle | 3/5 | 🟡 In progress |
+| P05 | Типизированная конфигурация и runtime lifecycle | 4/5 | 🟡 In progress |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
 
@@ -94,7 +94,7 @@ generated_by: task plan-views status
 | P05.1 | `ConfigSection` SPI, компилятор с агрегированием ошибок, кэш + `optimizes()` | 🟢 Done | 2026-09-29 |
 | P05.2 | Typed sections core; удаление runtime `config()` в core | 🟢 Done | 2026-09-29 |
 | P05.3 | Typed sections companions; удаление `Configuration\Config`, strict-гейт | 🟢 Done | 2026-09-29 |
-| P05.4 | Safe defaults/unsafe flags + production guard | ⬜ Not started | — |
+| P05.4 | Safe defaults/unsafe flags + production guard | 🟢 Done | 2026-09-29 |
 | P05.5 | Lifecycle-правила, удаление static state, leakage-тесты, cache-комбинации | ⬜ Not started | — |
 
 ## Phase P06
@@ -321,6 +321,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-audit · audit-green · D49: rebind existing finished design/GREEN audit to two exact relocated helper paths; no new independent audit. |
 | 2026-09-29 | codex | plan-run · in-progress · — |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.3 GREEN, product 98dc092f: nine companion sections, typed callers, strict gate without baseline, five schemas. Root 674 passed, all package suites and golden GREEN. Continue authorized P05.4 in this session. |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.4 GREEN, product a14497ab. Safety gate 2 passed, production/doctor scenarios 5 passed; root 681 passed, all package/dependency checks GREEN, schemas/docs in sync. Original P05.2/P05.3/P05.4 request complete. P05.5 not started; next separate item per roadmap. |
 
 ## Owner Gates
 

@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-29 — after P05.3
+# HANDOFF — 2026-09-29 — after P05.4
 
-**Next:** exec: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.4
+**Next:** exec: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5
 
 | Параметр | Значение |
 | --- | --- |
-| Batch | B05-B |
+| Batch | solo |
 | Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P05.2/P05.3 GREEN; продолжить P05.4 в исходном разрешённом объёме. |
+| Суть | B05-B полностью GREEN; следующий отдельный пункт P05.5 требует full independent review. |
 
 ```session-continuity-decision/v1
-{"outcome":"continue-root","reason":"warm-compatible-root","evidence":["loaded-inputs:reusable","cold-start-cost:0"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["lifecycle:scope-complete","checkpoint:artifacts/P05.4-execution/validation.md"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P05.2 and P05.3 GREEN. Products cfc63b5f and 98dc092f. Nine companion sections and typed consumers; Config adapters removed; strict runtime gate, five schemas. Root check 674 passed; all package suites/dependency checks GREEN; golden 84 passed, unchanged.
+**Done:** P05.2/P05.3/P05.4 GREEN, original requested scope complete. Typed core and nine companion sections, strict runtime gate without baseline; safe-defaults gate, aggregated space overrides, production risk guard and doctor warnings. Final root check 681 passed, all package suites/dependency checks GREEN; golden contracts unchanged.
 
-**Remaining:** P05.4 safety gate, space override validation, production/doctor tests and Safety docs. Continue in the current session.
+**Remaining:** None in the requested batch. P05.5 is the next separately planned lifecycle item, not started: scoped bindings, static state, leakage/cache/consumer tests, full independent review (roadmap row 24).
 
 **Open risks:** PostgreSQL-specific checks skip on SQLite. Permission and relocated-input gates resolved with preserved audit lineage (D49); no gate bypass. Bind/scoped lifecycle changes remain P05.5, outside this batch.
 
-**Checkpoint:** artifacts/P05.3-execution/validation.md
+**Checkpoint:** artifacts/P05.4-execution/validation.md
 
-**Sources of truth:** journal.jsonl; phases/P05/P05.3.state.md; artifacts/P05.3-execution/validation.md; decisions/D49-p053-relocated-required-reads.md; decisions/D50-p053-typed-route-and-test-boundaries.md.
+**Sources of truth:** journal.jsonl; phases/P05/P05.4.state.md; artifacts/P05.3-execution/validation.md; artifacts/P05.4-execution/validation.md; decisions/D49-p053-relocated-required-reads.md; decisions/D50-p053-typed-route-and-test-boundaries.md.
 
 ## Запрошенный владельцем follow-up — до P03.1
 
