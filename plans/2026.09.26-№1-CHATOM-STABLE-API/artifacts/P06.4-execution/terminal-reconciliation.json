@@ -1,0 +1,109 @@
+{
+  "schema_version": "plan-terminal-reconciliation/v1",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "item_id": "P06.4",
+  "terminal": {
+    "line": 199,
+    "sha256": "sha256:b1986beeec103bf255160c075f0a97369bcbece035bdd6586d6536a6b09fd0f8",
+    "run_id": "0c27d4622246b1c29a53cdbc98d2db4ebbf0e4887310fc915903512d6d707a2e",
+    "result": "closed-green",
+    "command": "plan-run",
+    "batch_receipt": {
+      "batch_id": "B06-C",
+      "completed_prefix": [
+        "P06.3"
+      ],
+      "handoff_digest": "61d7acb6525b4a46e897d0ce8a13d80d896a721c8c7788c7ed152a209a39d575",
+      "invocation_digest": "9eb1367eee972b6a79c9576738413cd22716072249df4011e40d2874414322c3",
+      "membership": [
+        "P06.3",
+        "P06.4"
+      ],
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "schema_version": "batch-receipt/v1",
+      "spec_digest": "032b0483c4288f170ba6aeab5428a555565147f990fc4c2075a27e00b417e97e",
+      "stop_disposition": "continue"
+    }
+  },
+  "reconciled_items": [
+    "P06.4"
+  ],
+  "next_bundle": "bundles/P06.5.json",
+  "receipt": {
+    "schema_version": "terminal-delivery-receipt/v1",
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "subject": "P06.4",
+    "status": "🟢 Done",
+    "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6",
+    "recommendation": "**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | B06-D |\n| Model | implementation |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P06.3 и P06.4 GREEN; далее P06.5/P06.6 по B06-D. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"compatible-active-work\",\"evidence\":[\"batch:1ec1f95d07cc3939fc9edfe0399fdd60f489731b7416d8428a7789f2696108d5\",\"loaded-inputs:reusable\",\"cold-start-cost:0\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+    "route": {
+      "batch": "B06-D",
+      "model": "implementation",
+      "thinking": "high",
+      "context": "continue-root",
+      "command": null,
+      "continuity": {
+        "outcome": "continue-root",
+        "reason": "compatible-active-work",
+        "evidence": [
+          "batch:1ec1f95d07cc3939fc9edfe0399fdd60f489731b7416d8428a7789f2696108d5",
+          "loaded-inputs:reusable",
+          "cold-start-cost:0"
+        ],
+        "runnable": true,
+        "schema_version": "session-continuity-decision/v1"
+      }
+    },
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "compatible-active-work",
+      "evidence": [
+        "batch:1ec1f95d07cc3939fc9edfe0399fdd60f489731b7416d8428a7789f2696108d5",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "rationale": {
+      "remaining": "Запрошенный batch P06.3 P06.4 завершён. Следующие P06.5/P06.6 не входят в текущий запрос. Для переноса companion-стадий P06.5 соблюдать ADR-0005: typed public projections; Internal TransitionOutcome/NodeActionOutcome/команды импортировать запрещено.",
+      "open_risks": "Integration proof использует in-memory projected P05 и synthetic P06 pipeline fixture; полный будущий DefinitionsLoader/boot/registry и real pipelines suites остаются product acceptance P07.1. Historical metadata recovery не доказывает исходные product write-site evaluations (findings/11 и /12). Actual Octane smoke — PLAN3.P14. Sol author/reviewer разрешены владельцем; CLI route/thread refusals раскрыты, фиктивной frontier/provider attestation нет."
+    },
+    "commit_sha": "ba20cf59531164ec9b39d45443cfaf7972ec93de",
+    "journal": {
+      "line": 199,
+      "sha256": "sha256:b1986beeec103bf255160c075f0a97369bcbece035bdd6586d6536a6b09fd0f8",
+      "run_id": "0c27d4622246b1c29a53cdbc98d2db4ebbf0e4887310fc915903512d6d707a2e",
+      "result": "closed-green",
+      "command": "plan-run",
+      "batch_receipt": {
+        "batch_id": "B06-C",
+        "completed_prefix": [
+          "P06.3"
+        ],
+        "handoff_digest": "61d7acb6525b4a46e897d0ce8a13d80d896a721c8c7788c7ed152a209a39d575",
+        "invocation_digest": "9eb1367eee972b6a79c9576738413cd22716072249df4011e40d2874414322c3",
+        "membership": [
+          "P06.3",
+          "P06.4"
+        ],
+        "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+        "schema_version": "batch-receipt/v1",
+        "spec_digest": "032b0483c4288f170ba6aeab5428a555565147f990fc4c2075a27e00b417e97e",
+        "stop_disposition": "continue"
+      }
+    },
+    "adapter_attestation": {
+      "package": "task",
+      "version": "0.25.2",
+      "command_id": "task:plan-run",
+      "canonical_command_sha256": "sha256:6c420f5f37689d7d76abae710f281ae09fa891a5a86f97ffd9a58c95e682b3cf"
+    },
+    "digests": {
+      "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "handoff": "sha256:80f0fbc1711383af4862cdd47833b388a2d8842c9a03bd1d911573f520d3c4c7",
+      "state": "sha256:a3cd536b63fc154c649a2bd71c942369d5e5e2f315757b9ea78387b2ae683914",
+      "closure": null
+    }
+  }
+}
