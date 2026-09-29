@@ -58,7 +58,7 @@ final readonly class MembershipMutations
         }
         $userId = $input->member->getChatomId();
         $event = match ($verb) {
-            'add' => OutboxEvent::MemberAdded, 'remove' => OutboxEvent::MemberRemoved, default => OutboxEvent::MemberRoleChanged
+            'add' => OutboxEvent::MemberAdded, 'remove' => OutboxEvent::MemberRemoved, default => OutboxEvent::MemberRoleChanged,
         };
         $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
         $member = $result->member;

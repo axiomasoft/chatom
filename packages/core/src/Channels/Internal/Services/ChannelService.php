@@ -220,25 +220,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $space, $caller, $actor): MembershipTransitionResult {
-            $context = $this->channels->lockMembershipTransition(
-                channelId: $channelId,
-                userId: $userId,
-                space: $space,
-            );
-
-            if (! $this->channelPolicy->removeMember(caller: $caller, channel: $context->channel, target: $actor)) {
-                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
-            }
-
-            return $this->stageMembership(
-                space: $this->space($space),
-                channelId: $channelId,
-                result: $this->channels->transitionMembershipRemove(context: $context),
-                event: OutboxEvent::MemberRemoved,
-                eventId: 'member.removed:'.$channelId.':'.$userId,
-            );
-        });
+        $result = $this->runMembershipMutation($channel, 'member.remove', $actor, $caller);
 
         $this->audits->record(
             action: AuditAction::Remove,
@@ -254,9 +236,7 @@ final readonly class ChannelService
         $this->finishMembershipMutation(
             channel: $channel,
             result: $result,
-            onCreated: function (MembershipTransitionResult $result) use ($channel, $userId): void {
-                $this->events->dispatch(new MemberRemoved(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->actorRefs->fromStoredId($userId)));
-            },
+            onCreated: static function (): void {},
         );
     }
 
